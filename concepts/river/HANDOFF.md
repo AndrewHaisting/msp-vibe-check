@@ -15,18 +15,18 @@ Headless Chrome 159.0.8154.59 on an Apple M1 Max using Metal. Actual buffer 1920
 
 | View | Original | Matched | New view |
 | --- | ---: | ---: | ---: |
-| Close afternoon | 30.01 / 60.08 | 60.05 / 60.02 | 59.93 / 60.10 |
-| Close night | 29.98 / 60.00 | 60.01 / 59.98 | 59.94 / 59.94 |
-| River afternoon | 30.01 / 59.91 | 60.07 / 60.05 | 60.00 / 60.01 |
-| River night | 30.01 / 60.00 | 60.08 / 60.05 | 60.08 / 60.06 |
-| Underneath afternoon | 29.99 / 60.04 | 60.04 / 59.98 | 59.95 / 59.95 |
-| Underneath night | 30.00 / 59.98 | 60.00 / 60.01 | 60.01 / 60.02 |
+| Close afternoon | 30.05 / 60.01 | 60.02 / 60.03 | 59.98 / 60.01 |
+| Close night | 30.01 / 60.04 | 59.96 / 59.94 | 60.04 / 60.08 |
+| River afternoon | 30.00 / 60.05 | 59.97 / 60.04 | 59.97 / 60.05 |
+| River night | 30.00 / 60.03 | 60.06 / 60.04 | 59.97 / 60.01 |
+| Underneath afternoon | 30.03 / 60.01 | 60.10 / 59.95 | 60.06 / 60.01 |
+| Underneath night | 30.02 / 60.00 | 60.00 / 60.02 | 60.01 / 60.11 |
 
-The original throttles animation at rest. The updated build aims for 60 FPS throughout. Its slowest sample averaged 59.93 FPS (Close afternoon, idle). The slowest full second contained 59 draws. The worst 95th-percentile interval was 24.4 ms. The longest gap was 30.0 ms. No updated interval exceeded 1/30 s.
+The original throttles animation at rest. The updated build aims for 60 FPS throughout. Its slowest sample averaged 59.94 FPS (Close night, moving). The slowest full second contained 59 draws. The worst 95th-percentile interval was 24.1 ms. The longest gap was 27.6 ms. No updated interval exceeded 1/30 s.
 
-Standalone HTML grew from 6,492,222 to 7,572,492 bytes. The original took 0.738 s to submit its first frame locally. The updated world took 1.385 s with the original cameras and 1.331 s with the new ones.
+Standalone HTML grew from 6,492,222 to 7,573,371 bytes. The original took 0.718 s to submit its first frame locally. The updated world took 1.383 s with the original cameras and 1.320 s with the new ones.
 
-See the [36 samples](checks/measurements.csv) and [method](checks/README.md#motion-and-frame-rate). These measure local draw submissions. Browser tests also covered offline startup, navigation, reduced motion and ten emulated touch layouts. Physical phone performance and Safari remain unmeasured.
+See the [36 samples](checks/measurements.csv) and [method](checks/README.md#motion-and-frame-rate). These measure local draw submissions. Browser tests also covered offline startup, [WebGL recovery](checks/README.md#webgl-recovery), keyboard focus, movement, reduced motion and ten emulated touch layouts. Physical phone performance and Safari remain unmeasured.
 
 ## Remaining weaknesses
 
