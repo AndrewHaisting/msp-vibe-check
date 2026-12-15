@@ -27,6 +27,14 @@ node concepts/river/checks/viewer.mjs
 
 Chrome checks all 18 images and opens all 12 Explore links in the standalone build. Five layouts exercise the matched and reframed pages, thumbnail links, mouse and touch drags, keyboard comparison, 1:1 panning, independent divider movement and crop bounds. The first argument controls where screenshots go. Pass `quick` as the second argument to skip opening the 12 live views.
 
+## Design journal
+
+```sh
+node concepts/river/checks/journal.mjs
+```
+
+This checks the four questions, timestamps, numbering, fragment links and image dimensions in the journal. It pages through the chapter names, scrolls to each section at six widths from 320 to 1456 CSS px and exercises the screenshot viewer.
+
 ## Motion and frame rate
 
 ```sh

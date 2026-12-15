@@ -42,15 +42,57 @@ if (dialog.showModal) {
   })
 }
 
-const links = [...document.querySelectorAll('.chapters a')]
+// Page through whole chapter names on phones. Keep native fragment links
+// and horizontal scrolling usable with or without the controls.
+const strip = document.querySelector('.chapters')
+const links = [...strip.querySelectorAll('a')]
+const anchors = links.map((link) => document.getElementById(link.hash.slice(1)))
+const prev = document.getElementById('previous-chapters')
+const next = document.getElementById('next-chapters')
+let current
+
+function edges() {
+  prev.disabled = strip.scrollLeft < 1
+  next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 1
+}
+function reveal(link) {
+  if (!link || prev.hidden) return
+  const start = link.offsetLeft - strip.scrollLeft
+  if (start < -1 || start + link.offsetWidth > strip.clientWidth + 1)
+    strip.scrollLeft = link.offsetLeft - (strip.clientWidth - link.offsetWidth) / 2
+}
 function locate() {
-  const here = links.findLast(
-    (a) => document.getElementById(a.hash.slice(1)).getBoundingClientRect().top <= 90,
-  )
-  for (const link of links) {
-    if (link === here) link.setAttribute('aria-current', 'location')
-    else link.removeAttribute('aria-current')
+  const threshold = strip.offsetHeight + 32
+  const i = anchors.findLastIndex((section) => section.getBoundingClientRect().top <= threshold)
+  const here = links[Math.max(0, i)]
+  if (current === here) return
+  current?.removeAttribute('aria-current')
+  current = here
+  current.setAttribute('aria-current', 'location')
+  reveal(current)
+}
+function fit() {
+  // Measure the text in the user's font before deciding if it fits in one row.
+  prev.hidden = next.hidden = true
+  strip.classList.remove('paged')
+  if (strip.scrollWidth > strip.clientWidth) {
+    const widest = Math.max(...links.map((link) => link.offsetWidth))
+    prev.hidden = next.hidden = false
+    const slots = Math.max(1, Math.floor(strip.clientWidth / (widest + 12)))
+    strip.style.setProperty('--slot', 100 / slots + '%')
+    strip.classList.add('paged')
+    reveal(strip.contains(document.activeElement) ? document.activeElement : current)
+    edges()
   }
 }
+prev.onclick = () => {
+  strip.scrollLeft -= strip.clientWidth
+}
+next.onclick = () => {
+  strip.scrollLeft += strip.clientWidth
+}
+strip.addEventListener('scroll', edges, { passive: true })
+strip.addEventListener('focusin', (e) => reveal(e.target))
 locate()
+new ResizeObserver(fit).observe(strip.parentElement)
 addEventListener('scroll', locate, { passive: true })

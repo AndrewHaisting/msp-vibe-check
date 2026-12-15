@@ -35,10 +35,16 @@ p {
 }
 header,
 main,
-.chapters,
+.chapter-row,
 footer {
   width: min(72rem, 90%);
   margin-inline: auto;
+}
+nav a,
+button,
+.frames a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 a {
   color: inherit;
@@ -118,11 +124,42 @@ nav {
   top: 0;
   z-index: 1;
 }
+.chapter-row {
+  display: flex;
+}
+.chapter-row button {
+  border: 0;
+  font: 1.45rem/1 sans-serif;
+  padding: 0;
+}
+.chapter-row button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+.chapter-row button:focus-visible {
+  outline-offset: -3px;
+}
+.chapter-row button:not(:disabled):is(:hover, :active) {
+  background: color-mix(in srgb, var(--paper) 14%, transparent);
+}
 .chapters {
+  position: relative;
+  flex: 1;
+  min-width: 0;
   display: flex;
   gap: 1.35rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+}
+.chapters.paged {
+  gap: 0;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.chapters.paged a {
+  scroll-snap-align: start;
+  flex-basis: var(--slot);
+  text-align: center;
 }
 .chapters a {
   flex: none;
@@ -287,7 +324,7 @@ button {
   min-width: 2.75rem;
   cursor: pointer;
 }
-button:hover {
+dialog button:hover {
   background: #2c4036;
 }
 #close {
@@ -312,6 +349,9 @@ button:hover {
   h2 {
     padding-top: 2.25rem;
   }
+  .chapter-row {
+    width: 100%;
+  }
   .chapters {
     gap: 1rem;
   }
@@ -323,9 +363,18 @@ button:hover {
   }
   .mast {
     font-size: 0.735rem;
+    padding-block: 0.5rem;
+    row-gap: 0;
+    min-height: 3.6rem;
   }
   .mast div {
     gap: 0.85rem;
+  }
+  .mast a,
+  footer > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
   .intro {
     margin-bottom: 1.6rem;
