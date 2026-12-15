@@ -5,8 +5,8 @@ const { clamp, degToRad, radToDeg } = MathUtils
 // spread to zoom. Choose a mode once per gesture from the latest position of each finger.
 export function gestures(canvas, camera, redraw, travel, restore) {
   const contacts = new Map()
-  const aim = { yaw: 0, pitch: 0, zoom: 1, reset, cancel, update }
-  let origin, pair, pending, tap
+  const aim = { yaw: 0, pitch: 0, zoom: 1, reset, cancel, update, reframe }
+  let origin, pair, pending, tap, adjusted
   function cancel() {
     contacts.clear()
     origin = pair = null
@@ -14,13 +14,21 @@ export function gestures(canvas, camera, redraw, travel, restore) {
   }
   function reset() {
     cancel()
+    adjusted = false
     aim.yaw = aim.pitch = 0
     aim.zoom = 1
   }
   function look(yaw, pitch) {
+    adjusted = true
     aim.yaw = clamp(yaw, -0.68, 0.68)
     aim.pitch = clamp(pitch, -0.62, 0.62)
     redraw()
+  }
+  // The untouched preset adapts to the screen. After looking or zooming,
+  // retain the chosen world direction as the preset bearing shifts.
+  function reframe({ bearing, pitch }) {
+    if (adjusted) look(-camera.rotation.y - bearing, camera.rotation.x - pitch)
+    else redraw()
   }
   function single(e) {
     origin = { x: e.clientX, y: e.clientY, yaw: aim.yaw, pitch: aim.pitch }
@@ -129,6 +137,7 @@ export function gestures(canvas, camera, redraw, travel, restore) {
     (e) => {
       e.preventDefault()
       if (pair) return
+      adjusted = true
       aim.zoom = clamp(aim.zoom * Math.exp(e.deltaY * 0.0007), Math.min(aim.zoom, 0.64), 1.4)
       redraw()
     },

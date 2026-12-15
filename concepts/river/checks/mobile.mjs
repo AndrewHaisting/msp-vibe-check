@@ -68,6 +68,18 @@ try {
     assert.ok(turn > 0.0001 && turn < 0.009, 'Jump or stuck pointer after lifting one finger')
     await touch('touchEnd')
     assert.ok(await page.locator('#hud').isHidden(), 'Drag restored hidden controls')
+    for (const [width, height] of [
+      [844, 390],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height })
+      const rotated = await pose(page)
+      assert.ok(
+        rotated.orientation.angleTo(resume.orientation) < 0.0001,
+        'Rotation changed viewing direction',
+      )
+      if (width === 390) assert.equal(rotated.scale, resume.scale)
+    }
     await page.touchscreen.tap(200, 260)
     await tap(view(i))
     const reset = await pose(page)

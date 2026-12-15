@@ -71,7 +71,7 @@ async function start() {
       height,
       Math.min(devicePixelRatio, 1.65, Math.sqrt(3000000 / (width * height))),
     )
-    frame()
+    aim.reframe(framing(presets, index, camera.aspect))
   }
   function select(i) {
     const framing = el('#framing')
