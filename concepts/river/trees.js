@@ -175,6 +175,24 @@ export async function riparianForest(scene) {
   ]) {
     tree(V(x, 7.15, z), top - 7.15, 1)
   }
+  // Thickets just beyond the path, seen through the bridge openings.
+  for (const [x, z, h] of [
+    [89, -49, 5.13],
+    [91, -44, 3.2],
+    [94, -49, 6.27],
+    [98, -48, 4.96],
+    [103, -52, 8.98],
+    [107, -47.5, 8.56],
+    [31, -47, 5.04],
+    [28, -45, 4.24],
+    [24, -49, 5.61],
+    [35.8, -3, 1.72],
+    [37, 2.6, 0.91],
+    [84, -2, 1.52],
+    [86, -3.3, 1.91],
+  ]) {
+    tree(V(x, bed(x, shore(x) - z) - 0.16, z), h, 2)
+  }
   distantTrees(tree)
   finish()
   return foliage(scene, stands, atlas, time)

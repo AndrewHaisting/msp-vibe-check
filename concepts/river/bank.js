@@ -48,11 +48,17 @@ function profile(x, column) {
 }
 
 export const canopy = (x) => profile(x, 8)
+// The fitted stone embankment straightens the channel at the bridge.
+const landing = (x) => T.MathUtils.smoothstep(x, 33, 37.5) * (1 - T.MathUtils.smoothstep(x, 84.5, 89))
 export const shore = (x) =>
-  profile(x, 1) +
-  0.32 * Math.sin(0.92 * x) +
-  0.23 * Math.sin(1.47 * x + 1.4) +
-  0.6 * Math.sin(0.21 * x - 0.27)
+  lerp(
+    profile(x, 1) +
+      0.32 * Math.sin(0.92 * x) +
+      0.23 * Math.sin(1.47 * x + 1.4) +
+      0.6 * Math.sin(0.21 * x - 0.27),
+    0.95 - 0.103 * (x - 60.73),
+    landing(x),
+  )
 export function bed(x, d) {
   if (d < 0) return d * 0.68
   let i = 1
@@ -63,7 +69,14 @@ export function bed(x, d) {
     0.12 * Math.sin(0.91 * x + 0.7 * d) +
     0.111 * Math.sin(1.32 * x - 1.8 * d) +
     0.055 * Math.sin(x * 5.12 + d)
-  return cross + bump * Math.min(1, d * 1.35)
+  const ground = cross + bump * Math.min(1, d * 1.35)
+  const extent = landing(x)
+  if (!extent) return ground
+  const inland = d - shore(x)
+  const front = d < 6.55 ? d * 0.285 : 1.87 + clamp(inland - 5, 0, 19) * 0.024
+  const rear = 2.32 + clamp(inland - 38.5, 0, 10) * 0.298 + clamp(inland - 51, 0, 14) * 0.293
+  const ramp = inland < 37 ? front : rear
+  return lerp(ground, ramp, extent * (1 - T.MathUtils.smoothstep(inland, 66, 89)))
 }
 
 function foundation(parent, outline, material, depth) {
@@ -80,7 +93,7 @@ function slope(parent, map) {
     index = []
   const across = [
     -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22,
-    33, 52, 75, 96,
+    29, 33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
   ]
   const rows = across.length
   for (let i = 0; i <= 1168; i++) {
@@ -163,6 +176,31 @@ function riprap(parent, m, map) {
       )
       const p = V(x, bed(x, d) + 0.11 * r, shore(x) - d)
       place(r > 0.2 ? large : small, stone, p, V(r * (1.26 + random()), r, r * 1.38), q, tint)
+    }
+  }
+  // Armour the toe of the stone paving. Overlap two intermittent bands
+  // so adjacent slabs disappear into the river at different heights.
+  const rubble = seedRandom(77914)
+  for (const pass of [0, 1]) {
+    for (let x = 34.6; x < 86; x += 0.145 + rubble() * 0.29) {
+      if (pass && Math.sin(x * 0.77) + 2 * rubble() < 0.61) continue
+      const d = -0.42 + rubble() * 0.75 + pass * 0.55
+      const a = 0.059 + rubble() ** 1.27 * (pass ? 0.37 : 0.289)
+      const tint = new T.Color(palette[Math.floor(rubble() * palette.length)]).multiplyScalar(
+        0.36 + 0.68 * rubble(),
+      )
+      const q = new T.Quaternion().setFromEuler(
+        new T.Euler(rubble() * 0.45, 6.28 * rubble(), 0.66 * (rubble() - 0.5)),
+      )
+      const y = Math.max(-a * 0.14, bed(x, d) + a * 0.176)
+      place(
+        a > 0.162 ? large : small,
+        stone,
+        V(x, y, shore(x) - d),
+        V(a * (0.98 + rubble()), a * 0.913, a * 1.33),
+        q,
+        tint,
+      )
     }
   }
   for (let i = 0; i < 65; i++) {
