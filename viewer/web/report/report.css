@@ -19,7 +19,7 @@
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body { width: min(90%, 1240px); margin: auto; background: var(--paper); color: var(--ink); font: 16px/1.58 var(--display); overflow-wrap: break-word }
-figcaption, .source, footer, .metadata, #guide, .specs, .return { font-family: var(--ui) }
+figcaption, footer, .metadata, #guide, .specs, .return { font-family: var(--ui) }
 header, footer, header strong, .group { display: flex; align-items: center; gap: 12px }
 header, footer { justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--rule); font-size: 14px }
 footer { border-block: 1px solid var(--rule) 0; margin-top: 52px; flex-wrap: wrap }
@@ -125,7 +125,7 @@ a.excerpt:hover { border-color: #8c99a5; background: #eef2f6 }
 .specs td { padding-left: 8px; text-align: right; font: 500 14px Mono, monospace; white-space: nowrap }
 .specs .added { color: #166534 }
 .specs .removed { color: #ab311d }
-figcaption, .source { font-size: 14px; line-height: 1.45; color: var(--quiet); margin: 6px 0 24px }
+figcaption { font-size: 14px; line-height: 1.45; color: var(--quiet); margin: 6px 0 24px }
 dd, figure { margin: 0 }
 .research, #journal { border-top: 1px solid var(--rule); padding: 62px 0; scroll-margin-top: 10px }
 #journal { min-height: 85vh; padding-bottom: 0 }
@@ -369,7 +369,6 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
 .related a { display: block; padding-block: 6px }
 .related a:last-child { margin-bottom: 10px }
 .return { display: block; width: fit-content; margin: 12px 0 24px; padding-block: 10px; font-size: 15px }
-.source { border-top: 1px solid var(--rule); padding-top: 16px }
 #finder { width: min(640px, 95vw); padding: 0; max-height: 85dvh; border-radius: 6px }
 #finder[open] { display: flex; flex-direction: column }
 #scope { padding: 12px 16px }
