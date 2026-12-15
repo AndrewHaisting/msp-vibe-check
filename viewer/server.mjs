@@ -62,7 +62,8 @@ export async function serve({ getHistory = history, port = 0 } = {}) {
       if (pathname === '/history.json') {
         refreshing ??= getHistory(commits).finally(() => { refreshing = null })
         commits = await refreshing
-        return send(200, JSON.stringify({ commits, branch }), 'application/json')
+        data ??= report()
+        return send(200, JSON.stringify({ commits, branch, decisions: (await data).decisions }), 'application/json')
       }
       const match = /^\/scene\/([a-f0-9]{40})$/.exec(pathname)
       if (!match || !commits.some(c => c.sha === match[1])) return send(404, 'Unknown commit')

@@ -30,7 +30,7 @@ opening a browser.
 
 ### Overnight report
 
-Open **Overnight report** from the viewer or append `/report/` to its base URL.
+Open **Settings → Read the full report** in the viewer or append `/report/` to its base URL.
 Compare the river in daylight or at night. The live viewer also offers Bridge
 and Underneath viewpoints. Expand five notes on the prompt to read excerpts and
 the eight steps Astra followed. Select a linked excerpt or inline prompt link to highlight
@@ -85,9 +85,9 @@ them on phones. Expand **What Astra tried** for separate trial notes or
 to inspect it and use the arrows to compare images. **Back to the bridge**
 returns to the selected cable.
 
-A viewer history link opens the first matching decision in a new tab with
-links to any others. A revision without a decision opens the timeline with
-a notice explaining the missing entry.
+In the viewer’s commit list, **See why Astra did this** opens the first
+matching decision in a new tab with links to any others. Revisions without
+a recorded decision offer **Browse the journal** instead.
 Uncommitted experiments remain in the decision index. A decision's 3D link
 opens the matching viewer revision in history mode, including at the endpoints.
 
@@ -103,7 +103,9 @@ floating commit picker on the left. Click its message to expand the list or
 press **C** to open it directly. Turning history off returns to the last
 endpoint you selected. Search by message or hash. Open the
 ellipsis for the full body or click the short hash to copy it. Commits appear
-newest first in the list. Commits tagged `docs:` or `docs(scope):` are omitted. The current URL links back to the selected commit.
+newest first in the list. The **Final** badge marks the last revision in both
+the list and the picker. Choose a viewpoint under **Settings → POV**.
+Commits tagged `docs:` or `docs(scope):` are omitted. The current URL links back to the selected commit.
 
 | Action | Shortcut |
 | --- | --- |

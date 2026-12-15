@@ -27,7 +27,6 @@
   <main id="stage" aria-label="Hennepin Avenue, Minneapolis"></main>
   <div id="notice" role="status"><span>Reading commits…</span><button hidden>Retry</button></div>
   <div id="controls" hidden>
-    <a id="report" href="./report/" target="_blank" rel="noopener">Overnight report ↗</a>
     <div id="tips">
       <span class="desktop">
         <span>Drag to look</span>
@@ -79,30 +78,33 @@
       <div class="history">
         <button class="arrow" id="prev" title="Previous commit (←)" aria-label="Previous commit" aria-keyshortcuts="ArrowLeft"><kbd>←</kbd>Previous</button>
         <button id="chooser" aria-expanded="false" aria-controls="commits" title="Browse commits (C)">
-          <span class="metadata"><svg><use href="#i-commit"/></svg><strong id="endpoint"></strong><code id="hash"></code><span id="count"></span><span id="time"></span></span>
+          <span class="metadata"><svg><use href="#i-commit"/></svg><strong class="final" id="endpoint">Final</strong><code id="hash"></code><span id="count"></span><span id="time"></span></span>
           <span id="subject"></span><svg class="caret"><use href="#i-up"/></svg>
         </button>
         <button class="arrow" id="next" title="Next commit (→)" aria-label="Next commit" aria-keyshortcuts="ArrowRight"><kbd>→</kbd>Next</button>
       </div>
-      <a id="why" href="./report/" target="_blank" rel="noopener">Explore the decisions ↗</a>
       <section id="commits" hidden aria-label="Commit history">
         <header><strong>Commits</strong><span id="total"></span>
           <span class="branch"><svg><use href="#i-branch"/></svg><code></code></span>
           <button aria-label="Collapse history" class="close"><svg><use href="#i-x"/></svg></button>
         </header>
-        <label class="filter"><svg><use href="#i-search"/></svg><input type="search" id="query" placeholder="Filter by commit message or SHA" autocomplete="off" aria-label="Filter commits"></label>
+        <label class="filter"><svg><use href="#i-search"/></svg><input type="search" id="query" placeholder="Filter by message or SHA" autocomplete="off" aria-label="Filter commits"></label>
         <div id="list"></div>
         <footer><button id="first">Before <kbd>Home</kbd></button><span id="progress"></span><button id="last">After <kbd>End</kbd></button></footer>
       </section>
     </aside>
     <section id="camera" class="panel" hidden aria-label="Viewer settings">
-      <div class="switch">
-        <button data-view="close">Bridge</button><button data-view="river">River</button><button data-view="underneath">Underneath</button>
-      </div>
+      <a id="report" href="./report/" target="_blank" rel="noopener">Read the full report <span aria-hidden="true">↗</span></a>
       <label class="history-option">
         <input id="full-history" type="checkbox" role="switch" aria-controls="timeline">
         Show full commit history
       </label>
+      <div class="pov">
+        <span id="pov-label">POV</span>
+        <div class="switch" role="group" aria-labelledby="pov-label">
+          <button data-view="close">Bridge</button><button data-view="river">River</button><button data-view="underneath">Underneath</button>
+        </div>
+      </div>
     </section>
   </div>
   <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
@@ -111,6 +113,7 @@
       <svg class="mark"><use href="#i-commit"/></svg>
       <button class="pick"><b></b><span></span></button>
       <button class="details" aria-expanded="false" title="Show full commit message" aria-label="Show full commit message">•••</button>
+      <a class="decision" target="_blank" rel="noopener"></a>
       <button class="sha" title="Copy commit hash"></button>
       <pre hidden></pre>
     </div>

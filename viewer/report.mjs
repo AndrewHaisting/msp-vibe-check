@@ -83,6 +83,7 @@ export async function report() {
     }
   }
   const notes = []
+  const decisions = {}
   for (const section of source.split('<section id=').slice(1)) {
     const chapter = section.match(/class="number">\d+ \/ (.*?)<\/span>/)[1]
     for (const [, id, article] of section.matchAll(/<article id="([\w-]+)">([\s\S]*?)<\/article>/g)) {
@@ -93,16 +94,19 @@ export async function report() {
         return { file: 'journal-' + file, caption: plain(figure.match(/<figcaption>([\s\S]*?)<\/figcaption>/)[1]) }
       })
       if (answers.length !== 4) throw Error('Incomplete journal decision ' + id)
+      const hash = article.match(/<code>([a-f0-9]{7})<\/code>/)?.[1]
       notes.push({
         id, chapter, title: plain(article.match(/<h3>(.*?)<\/h3>/s)[1]),
         time: article.match(/<time datetime="(.*?)"/)[1],
-        hash: article.match(/<code>([a-f0-9]{7})<\/code>/)?.[1], answers, frames,
+        hash, answers, frames,
       })
+      // The first entry links to any other decisions from the same commit.
+      if (hash) decisions[hash] ??= id
     }
   }
   if (notes.length !== 90 || notes.flatMap(n => n.frames).length !== 213) throw Error('Incomplete report')
   return {
-    files,
+    files, decisions,
     asset: name => read(files.get(name)),
     json: JSON.stringify(notes),
   }
@@ -116,4 +120,5 @@ export async function exportReport(output) {
   await writeFile(join(dir, 'inspect.js'), await buildInspector())
   await writeFile(join(dir, 'notes.json'), data.json)
   for (const name of data.files.keys()) await writeFile(join(dir, 'frames', name), await data.asset(name))
+  return data.decisions
 }

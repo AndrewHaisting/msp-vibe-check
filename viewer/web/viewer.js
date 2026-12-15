@@ -1,8 +1,7 @@
 const $ = selector => document.querySelector(selector)
 const $$ = selector => [...document.querySelectorAll(selector)]
 const params = new URLSearchParams(location.search)
-const report = './report/'
-$('#report').href = report
+const report = $('#report').href
 const stage = $('#stage')
 const list = $('#list')
 const query = $('#query')
@@ -12,6 +11,7 @@ let comparison = 'before'
 const dates = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 const times = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 const views = ['close', 'river', 'underneath']
+let decisions = {}
 let commits = [], index = 0, view = 'river', light = 'afternoon'
 let frame, pose, selection, panel, refreshTimer, idleTimer, loadingTimer
 let hover = false
@@ -38,10 +38,8 @@ function wake() {
 
 function closePanel() {
   if (panel) {
-    const wasHistory = panel === $('#commits')
     panel.hidden = true
     panel = null
-    if (wasHistory) updateChooser()
     $('#chooser').setAttribute('aria-expanded', 'false')
     $('#settings').setAttribute('aria-expanded', 'false')
     if (frame && !frame.inert) frame.contentWindow.focus()
@@ -61,7 +59,6 @@ function showPanel(target) {
   const history = panel === $('#commits')
   $(history ? '#chooser' : '#settings').setAttribute('aria-expanded', 'true')
   if (history) {
-    updateChooser()
     query.value = ''
     renderList()
     if (!matchMedia('(pointer: coarse)').matches) query.focus({ preventScroll: true })
@@ -70,7 +67,6 @@ function showPanel(target) {
 
 function setHistory(enabled) {
   fullHistory.checked = enabled
-  $('#report').hidden = enabled
   $('#timeline').hidden = !enabled
   $('#compare').hidden = enabled
   if (!enabled) select(comparison === 'before' ? 0 : commits.length - 1)
@@ -104,6 +100,12 @@ function renderList() {
     row.setAttribute('aria-current', String(i === index))
     row.querySelector('.pick').onclick = () => select(i, true)
     row.querySelector('b').textContent = commit.headline
+    const link = row.querySelector('.decision')
+    const decision = decisions[commit.sha.slice(0, 7)]
+    link.href = report + '#' + (decision || 'journal')
+    const label = decision ? 'See why Astra did this' : 'Browse the journal'
+    link.textContent = label + ' ↗'
+    link.setAttribute('aria-label', label + ' — ' + commit.headline)
     if (i === 0) {
       row.querySelector('.pick span').remove()
       row.querySelector('.sha').remove()
@@ -112,8 +114,13 @@ function renderList() {
       continue
     }
     row.querySelector('.pick span').textContent = (commit.author ? commit.author + ' · ' : '') + times.format(date) +
-      (i === commits.length - 1 ? ' · Latest' : '') +
       (commit.unavailable ? ' · Unavailable' : '')
+    if (i === commits.length - 1) {
+      const badge = document.createElement('strong')
+      badge.className = 'final'
+      badge.textContent = 'Final'
+      row.querySelector('.pick span').prepend(badge, ' ')
+    }
     if (commit.prefix) {
       const prefix = document.createElement('code')
       prefix.textContent = commit.prefix
@@ -154,16 +161,11 @@ function updateChooser() {
   const commit = current()
   const first = index === 0
   const last = index === commits.length - 1
-  const finalPrototype = last && !first && panel !== $('#commits')
   $('#chooser .metadata').hidden = first
-  $('#chooser .metadata use').setAttribute('href', finalPrototype ? '#i-branch' : '#i-commit')
-  for (const field of $$('#hash, #count, #time')) field.hidden = finalPrototype
   $('#endpoint').hidden = !last
-  $('#endpoint').textContent = finalPrototype ? 'final prototype' : 'After'
   $('#hash').textContent = commit.sha.slice(0, 7)
   $('#count').textContent = (index + 1) + ' of ' + commits.length
   $('#time').textContent = times.format(new Date(commit.time))
-  $('#why').href = report + '#why-' + commit.sha
   $('#subject').textContent = commit.headline
   $('#chooser').title = commit.subject + '\nBrowse commits (C)'
   $('#prev').disabled = first
@@ -199,6 +201,7 @@ async function refresh() {
       const initial = !commits.length
       const selected = initial ? location.hash.slice(1) : current().sha
       data.commits[0].subject = 'original prototype'
+      decisions = data.decisions
       commits = data.commits.map(displayCommit)
       const keep = commits.findIndex(c => c.sha === selected)
       index = keep >= 0 ? keep : (initial ? 0 : commits.length - 1)

@@ -11,6 +11,10 @@ test('public notes and stills cover the journal and reference real viewer commit
   assert.equal(new Set(notes.map(n => n.id)).size, 90)
   assert.equal(new Set(notes.map(n => n.chapter)).size, 17)
   const commits = await history()
+  for (const commit of commits) {
+    const first = notes.find(note => note.hash && commit.sha.startsWith(note.hash))
+    assert.equal(data.decisions[commit.sha.slice(0, 7)], first?.id)
+  }
   for (const note of notes) {
     if (note.hash) assert.equal(commits.filter(c => c.sha.startsWith(note.hash)).length, 1)
     for (const { file } of note.frames) assert.ok(data.files.has(file))
@@ -333,10 +337,10 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   const popup = page.waitForEvent('popup')
   await page.click('article .metadata a')
   const viewer = await popup
-  await viewer.waitForSelector('#why')
+  await viewer.click('#chooser')
   assert.match(viewer.url(), /\?history#b56e0a6/)
   const back = viewer.waitForEvent('popup')
-  await viewer.click('#why')
+  await viewer.click('.entry[aria-current=true] .decision')
   const linked = await back
   await linked.waitForSelector('article h3')
   const sign = JSON.parse((await report()).json).find(n => n.id === 'sign')

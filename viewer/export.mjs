@@ -42,7 +42,7 @@ function publicMessage(body) {
 }
 
 try {
-  await exportReport(output)
+  const decisions = await exportReport(output)
   for (const name of ['index.html', 'viewer.js', 'viewer.css', 'theme.css',
     ...Array.from(reportFiles.keys(), file => 'report/' + file)]) {
     await copyFile(new URL('./web/' + name, import.meta.url), join(output, name))
@@ -70,7 +70,7 @@ try {
     entry.asset = asset
   }
   if (!scenes.size) throw Error('No scenes could be built. Keeping the last export.')
-  await writeFile(join(output, 'history.json'), JSON.stringify({ branch, commits: entries }))
+  await writeFile(join(output, 'history.json'), JSON.stringify({ branch, commits: entries, decisions }))
   const old = output + '-old'
   if (existsSync(target)) await rename(target, old)
   try {

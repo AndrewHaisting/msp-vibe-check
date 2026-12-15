@@ -39,8 +39,17 @@ body.idle #controls { opacity: 0 }
 #timeline .history { flex: none; padding: 5px }
 #timeline #chooser[aria-expanded=false] .caret { transform: rotate(180deg) }
 #timeline #chooser[aria-expanded=true] .caret { transform: none }
-#endpoint { color: var(--fg) }
-.history-option { display: flex; align-items: center; justify-content: space-between; cursor: pointer; border-top: 1px solid var(--line); padding: 13px 17px; margin-top: 14px; font-size: 13px; font-weight: 500 }
+.final { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--accent); color: white; font-size: 11px; line-height: 15px; font-weight: 600 }
+.metadata:has(.final:not([hidden])) svg { display: none }
+#camera { bottom: 64px; width: min(100%, 368px); overflow: auto; font-size: 13px; font-weight: 500 }
+#camera > * { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px }
+#camera > * + * { border-top: 1px solid var(--line) }
+#camera .switch { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 282px); min-width: 0 }
+#camera .switch button { padding-inline: 2px }
+#report, .decision { color: var(--accent); text-decoration: none; font-weight: 600 }
+#report:hover, .decision:hover { text-decoration: underline }
+#report span { font-size: 16px; line-height: 1; text-align: center; width: 32px }
+.history-option { cursor: pointer }
 #full-history { order: 1; appearance: none; margin: 0; width: 32px; height: 18px; border-radius: 12px; background: #484f58; padding: 3px; cursor: pointer }
 #full-history::before { content: ""; display: block; background: white; border-radius: 50%; width: 12px; height: 12px }
 #full-history:checked { background: var(--accent) }
@@ -62,11 +71,10 @@ body.idle #controls { opacity: 0 }
 #chooser .caret { position: absolute; right: 6px; top: calc(50% - 8px) }
 .caret { width: 14px; color: var(--muted) }
 [aria-expanded=true] .caret { transform: rotate(180deg) }
-.metadata { gap: 6px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 16px }
+.metadata { flex-wrap: wrap; gap: 2px 6px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 16px }
 .metadata svg { width: 15px; height: 15px }
-.metadata code { color: var(--blue) }
 .metadata span::before { content: "·"; margin-right: 6px }
-#subject { display: block; text-overflow: ellipsis; overflow: hidden; margin-top: 2px; font-weight: 550 }
+#subject { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; margin-top: 2px; font-weight: 550 }
 .actions { gap: 6px; padding: 0 4px 0 13px; border-left: 1px solid var(--line) }
 .switch { display: grid; grid-template-columns: repeat(2, 1fr); position: relative; isolation: isolate; gap: 2px; background: var(--wash); border: 1px solid var(--rule); border-radius: 8px; padding: 3px }
 .switch button { font-size: 13px; padding: 6px 11px; color: var(--muted) }
@@ -158,11 +166,11 @@ input { width: 100%; height: 34px; font-size: 14px; outline: 0; color: var(--fg)
 input::placeholder { color: var(--quiet) }
 #list { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 6px }
 #list h3 { margin: 12px 19px 7px; font-size: 12px; font-weight: 500; color: var(--muted) }
-.entry { position: relative; display: grid; align-items: center; grid-template-columns: 23px 1fr auto auto; column-gap: 6px; padding: 0 14px 0 18px; border-block: 1px solid transparent }
+.entry { position: relative; display: grid; align-items: center; grid-template-columns: 23px minmax(0, 1fr) auto; column-gap: 6px; padding: 10px 14px 7px 18px; border-block: 1px solid transparent }
 .entry + .entry { border-top-color: var(--rule) }
 .entry::before { content: ""; position: absolute; left: 25px; inset-block: -1px; width: 1px; background: var(--line) }
-.entry .mark { z-index: 1; color: var(--muted); background: var(--paper); border-radius: 50% }
-.entry .pick { flex-direction: column; align-items: start; gap: 3px; white-space: normal; text-align: left; padding: 10px 0; overflow-wrap: anywhere }
+.entry .mark { align-self: start; margin-top: 2px; z-index: 1; color: var(--muted); background: var(--paper); border-radius: 50% }
+.entry .pick { grid-column: 2; flex-direction: column; align-items: start; gap: 3px; white-space: normal; text-align: left; padding: 0; overflow-wrap: anywhere }
 .pick b { font-size: 14px; font-weight: 590; line-height: 1.35 }
 .pick:hover:enabled { background: transparent }
 .pick:hover b { color: var(--blue); text-decoration: underline }
@@ -170,12 +178,12 @@ input::placeholder { color: var(--quiet) }
 .pick span { color: var(--muted); font-size: 12px; font-weight: 400 }
 .entry[aria-current=true] { background: var(--wash); box-shadow: inset 3px 0 var(--blue) }
 .entry[aria-current=true] .mark, .entry[aria-current=true] .pick b { color: var(--accent) }
-.details { font-size: 10px; padding: 1px 5px; color: var(--muted); background: var(--rule); border-radius: 4px; letter-spacing: 1px }
-.sha { font-size: 12px; font-weight: 400; border: 1px solid var(--line); padding: 4px 7px; color: var(--accent) }
+.details { justify-self: end; font-size: 10px; padding: 1px 5px; color: var(--muted); background: var(--rule); border-radius: 4px; letter-spacing: 1px }
+.decision { grid-area: 2 / 2; justify-self: start; font-size: 12px; padding-block: 6px }
+.sha { grid-area: 2 / 3; justify-self: end; font-size: 11px; font-weight: 400; padding: 6px 3px; color: var(--muted) }
+.sha:hover:enabled { color: var(--accent); text-decoration: underline }
+.entry:has(.details[hidden]) .pick { grid-column-end: -1 }
 .entry pre { grid-column: 2 / -1; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; margin: 0 0 12px; user-select: text }
-#camera { bottom: 64px; width: min(100%, 336px); overflow: auto }
-#camera .switch { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 12px 0 }
-#camera .switch button { padding-inline: 5px }
 @media (max-width: 790px) {
   .panel { max-height: calc(100dvh - 104px - env(safe-area-inset-bottom)) }
   #timeline { max-height: min(68dvh, 100% - 72px) }
@@ -184,7 +192,7 @@ input::placeholder { color: var(--quiet) }
   #progress { font-size: 11px }
 }
 @media (max-width: 460px) {
-  .entry { padding-inline: 11px; grid-template-columns: 18px 1fr auto auto }
+  .entry { padding-inline: 11px; grid-template-columns: 18px minmax(0, 1fr) auto }
   .entry::before { left: 18px }
   .branch { margin-left: 0; font-size: 11px }
   .actions, .history { gap: 1px }
@@ -192,18 +200,24 @@ input::placeholder { color: var(--quiet) }
   #lighting button { width: 39px }
   #settings { padding-inline: 5px }
   #chooser { padding-left: 3px; padding-right: 22px }
-  .arrow { width: 58px }
-  #time, footer button kbd { display: none }
+  .arrow { width: 40px; font-size: 0; gap: 0 }
+  .arrow kbd { border: 0; background: transparent; font-size: 18px }
+  footer button kbd { display: none }
   #commits header { padding-left: 12px }
   .branch { overflow: hidden; white-space: nowrap }
 }
 @media (max-width: 370px) {
-  #chooser[aria-expanded=true] #endpoint { display: none }
-  .metadata { gap: 4px; font-size: 11px }
+  #camera > * { padding-inline: 10px; gap: 6px }
+  #camera .switch button { font-size: 12px }
+  #timeline .history { padding-inline: 2px }
+  .arrow { width: 34px }
+  .metadata { column-gap: 3px; font-size: 11px }
+  .metadata span::before { margin-right: 3px }
+  .branch svg { display: none }
 }
 @media (max-height: 510px) and (orientation: landscape) {
   #controls { bottom: 6px }
-  #time, #commits header { display: none }
+  #commits header { display: none }
   #timeline { max-height: calc(100% - 64px) }
   .panel { max-height: calc(100dvh - 90px) }
   #credit { top: 3px; bottom: auto }
@@ -212,7 +226,3 @@ input::placeholder { color: var(--quiet) }
   #controls { transition: none }
   #notice::before { animation: none !important }
 }
-#report, #why { display: block; background: var(--paper); text-decoration: none; font-size: 13px; font-weight: 550 }
-#report { position: absolute; left: 0; top: 0; padding: 9px 13px; border-radius: var(--radius); color: var(--ink); box-shadow: 0 1px 5px #0003 }
-#why { border-top: 1px solid var(--line); padding: 8px; text-align: center; color: var(--accent) }
-#report:hover, #why:hover { text-decoration: underline }
