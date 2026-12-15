@@ -208,8 +208,14 @@ export function lettering(group, rig, halo, depth) {
     )
     halo.dot(x, y, 0.22, '255,151,58', 0.28)
   })
-  return (night) => {
-    ivory.emissive.set(night ? 0xff9e5e : 0).multiplyScalar(0.83)
-    glass.emissive.set(night ? 0xffeac8 : 0).multiplyScalar(5)
+  return {
+    // Allow for both socket radii when routing the red contour past a letter.
+    canMount(x, y) {
+      return !bulbs.some(([u, v]) => (x - u) ** 2 + (y - v) ** 2 < 0.074 ** 2)
+    },
+    setNight(night) {
+      ivory.emissive.set(night ? 0xff9e5e : 0).multiplyScalar(0.83)
+      glass.emissive.set(night ? 0xffeac8 : 0).multiplyScalar(5)
+    },
   }
 }

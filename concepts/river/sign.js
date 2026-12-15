@@ -87,8 +87,7 @@ function contours(parent, rig, bloom, m) {
     [red, '255,54,20'],
   ])
   const socket = new T.CylinderGeometry(0.039, 0.045, 0.085, 6).rotateX(Math.PI / 2)
-  const one = V(1, 1, 1)
-  function path(pts, mat, radius) {
+  function path(pts, mat, radius, canMount) {
     const samples = pts.map(([x, y, z]) => V(x, y, z))
     const points = [],
       normals = [],
@@ -106,8 +105,12 @@ function contours(parent, rig, bloom, m) {
       const normal = V(-tangent.y, tangent.x, 0).normalize()
       const out = tangent.clone().cross(normal)
       if (i > 0) length += a.distanceTo(prev)
-      if (length - last > 0.6 && colors.has(mat)) {
-        rig.place(socket, m.dark, V(a.x, a.y, a.z - 0.052), one)
+      if (length - last > 0.6 && colors.has(mat) && (!canMount || canMount(a.x, a.y))) {
+        // Stands on the diamond reach down past the trim to the steel.
+        const base = canMount ? 0 : a.z - 0.095
+        const rise = a.z - base - 0.01
+        const scale = canMount ? 0.62 : 1
+        rig.place(socket, m.dark, V(a.x, a.y, base + 0.5 * rise), V(scale, scale, rise / 0.085))
         last = length
       }
       for (let k = 0; k < n; k++) {
@@ -201,7 +204,7 @@ function frame(group, rig, circuit) {
     0,
     -0.116,
   )
-  for (const inset of [0.08, 0.233]) circuit.path(rounded(inset, 0.062), circuit.green, 0.027)
+  for (const inset of [0.05, 0.261]) circuit.path(rounded(inset, 0.062), circuit.green, 0.021)
   const clip = signFinish(0x3c4941, { metalness: 0.54, roughness: 0.7 })
   for (const side of [-1, 1]) {
     for (let i = -5; i <= 5; i++) {
@@ -244,22 +247,25 @@ function roundel(group, circuit) {
   )
   mesh(badge, new T.ExtrudeGeometry(mark, { depth: 0.012, bevelEnabled: false }), cream, 0, 0, 0.045)
   const circle = Array.from({ length: 65 }, (_, i) => [
-    0.726 * Math.cos((Math.PI * i) / 32),
-    y + 0.726 * Math.sin((Math.PI * i) / 32),
+    0.769 * Math.cos((Math.PI * i) / 32),
+    y + 0.769 * Math.sin((Math.PI * i) / 32),
     0.236,
   ])
-  circuit.path(circle, circuit.green, 0.027)
-  const bars = [
-    [-0.473, -0.389],
-    [-0.265, 0.493],
-    [0, -0.266],
-    [0.265, 0.493],
-    [0.473, -0.389],
-  ]
+  circuit.path(circle, circuit.green, 0.021)
+  // Formed bends stay round even at the peaks of the M.
+  const bars = new T.Path()
+  bars.moveTo(-0.49, -0.52)
+  bars.bezierCurveTo(-0.437, -0.21, -0.403, 0.13, -0.334, 0.48)
+  bars.quadraticCurveTo(-0.273, 0.765, -0.204, 0.513)
+  bars.lineTo(-0.056, 0.075)
+  bars.quadraticCurveTo(0, -0.083, 0.056, 0.075)
+  bars.lineTo(0.21, 0.53)
+  bars.quadraticCurveTo(0.256, 0.724, 0.323, 0.489)
+  bars.bezierCurveTo(0.376, 0.251, 0.437, -0.206, 0.49, -0.498)
   circuit.path(
-    bars.map(([x, h]) => [x, y + h, 0.24]),
+    bars.getPoints(10).map(({ x, y: v }) => [x, y + v, 0.24]),
     circuit.green,
-    0.027,
+    0.023,
   )
 }
 
@@ -274,31 +280,41 @@ function rhombus(parent, m) {
   function polygon(scale) {
     return [
       [-9.26 * scale, 0],
-      [0, 4.834 * scale],
+      [0, 4.959 * scale],
       [9.26 * scale, 0],
-      [0, -4.834 * scale],
+      [0, -4.959 * scale],
     ]
   }
   panel(group, polygon(1), 0, 0.14, 0x39271d)
   const gold = panel(group, polygon(0.99), 0.045, 0.052, 0xebb039)
   const red = panel(group, polygon(0.954), 0.088, 0.043, 0xbf1920, true)
-  const points = polygon(0.966)
-  points.push(points[0])
-  for (let i = 1; i < points.length; i++) {
-    const a = V(...points[i - 1], 0.146),
-      b = V(...points[i], 0.146)
-    circuit.path(
-      Array.from({ length: 21 }, (_, j) =>
-        a
-          .clone()
-          .lerp(b, j / 20)
-          .toArray(),
-      ),
-      circuit.red,
-      0.039,
-    )
-  }
   const letters = lettering(group, rig, spill, 0.11)
+  // Two runs of red tubing. The upper runs ride on taller stands where
+  // they pass in front of the raised lettering. Ease each corner separately.
+  for (const scale of [0.992, 0.961]) {
+    const corners = polygon(scale).map(([x, y]) => new T.Vector2(x, y))
+    const points = []
+    const reach = (a, b) =>
+      a.clone().addScaledVector(b.clone().sub(a).normalize(), a.x === 0 ? 0.075 : 0.16)
+    for (let i = 0; i < 4; i++) {
+      const here = corners[i],
+        next = corners[(i + 1) % 4],
+        prev = corners[(i + 3) % 4]
+      const bend = new T.QuadraticBezierCurve(reach(here, prev), here, reach(here, next))
+      points.push(...bend.getPoints(6))
+      const a = bend.v2,
+        b = reach(next, here)
+      for (let j = 1; j < 48; j++) points.push(a.clone().lerp(b, j / 48))
+    }
+    points.push(points[0])
+    const run = points.map(({ x, y }) => {
+      const u = Math.abs(x)
+      const lift =
+        y > 0 ? T.MathUtils.smoothstep(u, 4.4, 5.63) * (1 - T.MathUtils.smoothstep(u, 8.12, 8.81)) : 0
+      return [x, y, 0.19 + 0.148 * lift]
+    })
+    circuit.path(run, circuit.red, 0.018, letters.canMount)
+  }
   roundel(group, circuit)
   for (let i = -7; i <= 7; i++) {
     const half = 4.5 * (1 - Math.abs(i) / 8)
@@ -309,7 +325,7 @@ function rhombus(parent, m) {
   return (n) => {
     red.emissive.set(n ? 0x650708 : 0)
     gold.emissive.set(n ? 0xaf3014 : 0)
-    letters(n)
+    letters.setNight(n)
     circuit.setNight(n)
   }
 }
@@ -326,16 +342,16 @@ export function landmark(scene, m) {
   const frameLight = frame(group, rig, circuit)
   const ink = signFinish(0x342c21)
   const skirtLight = skirt(group, circuit, ink)
-  panel(group, rim(), -0.022, 0.135, 0x2f2923)
-  const bevel = panel(group, rim(0.985), 0.019, 0.041, 0xc5c5bc)
-  const black = panel(group, rim(0.918), 0.054, 0.032, 0x14161a, true)
-  for (const k of [0.956, 0.904])
+  panel(group, rim(1.18), -0.022, 0.135, 0x2f2923)
+  const bevel = panel(group, rim(1.05), 0.019, 0.041, 0xc5c5bc)
+  const black = panel(group, rim(0.04), 0.054, 0.032, 0x14161a, true)
+  for (const k of [0.96, 0.075])
     circuit.path(
       rim(k).map(([x, y]) => [x, y, 0.116]),
       circuit.cream,
       0.026,
     )
-  const seam = rim(0.964)
+  const seam = rim(0.58)
   for (let i = 0; i < 160; i += 4) {
     const [x, y] = seam[i]
     rig.sphere(ink, x, y, 0.044, 0.07)

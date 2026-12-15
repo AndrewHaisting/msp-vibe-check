@@ -12,13 +12,21 @@ const c = Math.cos(tilt),
 function plate(x, y) {
   return [x * c - y * s, centerY + y * c + x * s]
 }
-function cap(angle, scale = 1) {
+// Two profiles fitted independently in the diamond's coordinate system.
+// The silver band widens towards the sides, especially along the upper arc.
+// Blend between top and bottom under the diamond, where the join is concealed.
+function cap(angle, band = 1) {
   const x = Math.sin(angle),
     y = Math.cos(angle)
-  return [7.226 * x * scale, 5.59 * y * (1 - 0.108 * x * x) * scale]
+  const up = T.MathUtils.smoothstep(y, -0.25, 0.25)
+  const lerp = T.MathUtils.lerp
+  const a = lerp(6.18 + 0.75 * band, 6.67 + 0.77 * band, up)
+  const b = lerp(5.06 + 0.35 * band, 5.39 + 0.23 * band, up)
+  const curve = lerp(0.102 + 0.045 * band, 0.092 + 0.019 * band, up)
+  return [a * x, b * y * (1 - curve * x * x)]
 }
-export function rim(scale = 1) {
-  return Array.from({ length: 161 }, (_, i) => plate(...cap((i * tau) / 160, scale)))
+export function rim(band = 1) {
+  return Array.from({ length: 161 }, (_, i) => plate(...cap((i * tau) / 160, band)))
 }
 
 // The white rim is about 47'5" across. In the photographs the outer
@@ -27,7 +35,7 @@ const folds = 11
 function flutedEdge(a, band) {
   const t = 2 * a - 1
   const angle = t * (1.66 - 0.177 * t * t)
-  const [x, y] = cap(Math.PI - angle, 0.96)
+  const [x, y] = cap(Math.PI - angle, 0.72)
   const roll = Math.cos(a * folds * tau)
   const lip = (0.5 - 0.5 * roll) ** 0.84
   const flare = t * (1.77 - 0.406 * t * t)
