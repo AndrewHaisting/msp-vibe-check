@@ -1210,6 +1210,36 @@
             </div>
           </div>
         </article>
+        <article id="pinch">
+          <div class="meta">
+            <a class="sequence" href="#pinch">Decision 35</a>
+            <time datetime="2026-12-15T02:31:00-06:00">Dec 15 · 02:31</time>
+            <code>0d89444</code>
+          </div>
+          <div>
+            <h3>Pinch zoom and two-finger movement</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Phones had no wheel or movement keys. A second touch took over the first drag.</dd>
+              <dt>How could you tell?</dt>
+              <dd>At 2.5×, zooming toward screen center pushed nearly the entire sign out of River.</dd>
+              <dt>What did you try?</dt>
+              <dd>Tracked both fingers. A change in distance selects zoom. Sliding them together moves the camera. Reading each finger separately could confuse the two.</dd>
+              <dt>What worked?</dt>
+              <dd>The camera follows the point between the fingers. A <a href="../checks/mobile.mjs">Chrome test</a> measured under 0.1 px drift across all three views and checked lifting either finger.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/pinch-center.webp"><img src="frames/pinch-center.webp" alt="Only the right edge of the sign remains." width="390" height="560" loading="lazy" /></a>
+                <figcaption><b>Centered</b> · Only the right edge of the sign remains.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/pinch-solved.webp"><img src="frames/pinch-solved.webp" alt="The sign stays under the same touch point." width="390" height="560" loading="lazy" /></a>
+                <figcaption><b>Anchored</b> · The sign stays under the same touch point.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
