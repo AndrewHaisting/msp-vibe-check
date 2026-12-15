@@ -27,6 +27,21 @@ node concepts/river/checks/viewer.mjs
 
 Chrome checks all 18 images and opens all 12 Explore links in the standalone build. Five layouts exercise the matched and reframed pages, thumbnail links, mouse and touch drags, keyboard comparison, 1:1 panning, independent divider movement and crop bounds. The first argument controls where screenshots go. Pass `quick` as the second argument to skip opening the 12 live views.
 
+## Motion and frame rate
+
+```sh
+node concepts/river/checks/desktop.mjs
+node concepts/river/checks/performance.mjs path/to/old/index.html
+```
+
+The desktop check opens the local file with network access disabled and verifies live motion, reduced motion, the controls, camera resets and nonzero movement with each of the four keys. It reads the actual rendered pose at both framing choices. It also tries a direct link, rotation and a viewport larger than the three-megapixel drawing budget.
+
+For a full timing comparison, supply an independent build of `d215a50` as the first argument. Omit it or use `-` to time just the updated world. Both commands accept a path to the current build, first for the desktop check and second for performance. The third performance argument changes the results directory. Run one performance test at a time, with no other GPU tests running.
+
+Performance uses headless Google Chrome at 1920 × 1080, device scale 1, controls visible and animation enabled. After two seconds of warm-up per view and light it records four seconds stationary, then two seconds holding A and two holding D. Each render clears the default draw buffer once. The counter ignores intermediate framebuffers, including reflections and bloom. It measures frame submissions, so a high rate cannot guarantee smooth physical display or the absence of shimmer.
+
+The JSON summaries give the browser, GPU, HTML size, SHA-256, local time to the first frame submission, drawing resolution, FPS and frame intervals in milliseconds. FPS uses the number of intervals divided by the elapsed time between the first and last submissions. `minOneSecond` counts draws in the slowest complete second starting just after a draw. `above33ms` counts gaps over 1/30 s. Separate files ending in `-frames.json` preserve timestamps. The command flags an updated view averaging below 30 FPS.
+
 ## Touch and rotation
 
 ```sh
