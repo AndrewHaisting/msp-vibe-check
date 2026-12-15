@@ -149,6 +149,13 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal((await fetch(url + 'frames/index.html')).status, 404)
   await page.goto(url)
   await page.waitForSelector('article h3')
+  assert.equal(await page.locator('header a').count(), 1)
+  assert.ok(await page.locator('header').getByRole('link', { name: 'Explore in 3D' }).isVisible())
+  assert.doesNotMatch(await page.innerText('.intro'), /Minneapolis, MN/i)
+  assert.ok(await page.locator('.elevation').isVisible())
+  const intro = page.locator('.intro p')
+  const comparison = page.locator('.compare')
+  assert.ok((await intro.boundingBox()).y < (await comparison.boundingBox()).y)
   assert.deepEqual(await page.locator('.compare .toolbar button').evaluateAll(
     buttons => buttons.map(button => button.getAttribute('aria-label'))), ['Day', 'Night'])
   for (const light of ['night', 'afternoon']) {
@@ -319,6 +326,9 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.reload()
   await page.waitForSelector('article h3')
   assert.equal(await page.getAttribute('article', 'data-id'), 'sign')
+  assert.ok(await page.locator('.elevation').isHidden())
+  const mobileComparison = await comparison.boundingBox()
+  assert.ok(mobileComparison.y + mobileComparison.height <= (await intro.boundingBox()).y)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const popup = page.waitForEvent('popup')
   await page.click('article .metadata a')

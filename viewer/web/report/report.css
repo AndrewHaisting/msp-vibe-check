@@ -19,22 +19,20 @@
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body { width: min(90%, 1240px); margin: auto; background: var(--paper); color: var(--ink); font: 16px/1.58 var(--display); overflow-wrap: break-word }
-nav, figcaption, .source, footer, .metadata, #guide, .specs, .return { font-family: var(--ui) }
-header, footer, nav, header strong, .group { display: flex; align-items: center; gap: 12px }
+figcaption, .source, footer, .metadata, #guide, .specs, .return { font-family: var(--ui) }
+header, footer, header strong, .group { display: flex; align-items: center; gap: 12px }
 header, footer { justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--rule); font-size: 14px }
 footer { border-block: 1px solid var(--rule) 0; margin-top: 52px; flex-wrap: wrap }
 footer a:first-of-type { color: var(--quiet); margin-right: auto }
 header strong { font: 700 19px var(--ui); letter-spacing: -.055em }
 header strong svg, em, .drawing { color: var(--accent) }
-nav { gap: 32px }
 a { color: inherit; text-underline-offset: 4px }
-nav a, .action { text-decoration: none; font-weight: 600 }
-nav a:hover, .return:hover { text-decoration: underline }
+.return:hover { text-decoration: underline }
 button, select, input, .action { font: 600 14px/1.4 var(--ui); cursor: pointer; background: var(--paper); color: inherit; padding: 9px 13px; border: 1px solid var(--rule); border-radius: var(--radius); min-width: 0 }
 button:hover:enabled, select:hover { background: var(--wash) }
 button:disabled { opacity: .4; cursor: default }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.action { display: inline-block; color: var(--paper); background: var(--accent); border-color: transparent }
+.action { display: inline-block; text-decoration: none; color: var(--paper); background: var(--accent); border-color: transparent }
 .action:hover:enabled, a.action:hover { background: var(--ink) }
 .live { display: flex; align-items: center; gap: 12px; padding: 11px 17px }
 .live span { font: 18px/1 Arial; transition: transform .2s }
@@ -47,15 +45,21 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .label { font: 500 11px/1.5 Mono, monospace; letter-spacing: .095em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px }
 
 /* Bridge elevation and matched river views */
-.intro { display: grid; grid-template-columns: 1.86fr 1fr; gap: 2%; align-items: center; position: relative; padding-block: 44px 38px }
-.intro::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background-image: var(--grid); background-size: 25px 25px; mask-image: linear-gradient(#0009,black 58%,transparent) }
-.intro .label i { display: inline-block; width: 28px; border-top: 1px solid; margin: 0 6px; vertical-align: middle }
-.intro p { max-width: 65ch; margin: 0; font: clamp(17px,1.34vw,20px)/1.45 var(--display); color: var(--quiet); text-wrap: pretty }
-.elevation { margin-top: 40px }
+.intro {
+  display: grid;
+  grid-template-columns: 1.86fr 1fr;
+  grid-template-areas: "title bridge" "copy bridge" "comparison comparison";
+  column-gap: 2%;
+  position: relative;
+}
+.intro::before { grid-area: 1 / 1 / 3 / -1; content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background-image: var(--grid); background-size: 25px 25px; mask-image: linear-gradient(#0009,black 58%,transparent) }
+.intro h1 { grid-area: title; align-self: end; margin-top: 44px }
+.intro p { grid-area: copy; max-width: 65ch; margin: 0 0 38px; font: clamp(17px,1.34vw,20px)/1.45 var(--display); color: var(--quiet); text-wrap: pretty }
+.elevation { grid-area: bridge; align-self: center }
 .drawing { display: block; width: 100% }
 .elevation .label { display: flex; justify-content: space-between; margin: 12px 0 0; border-top: 1px solid; padding-top: 6px; font-size: 10px }
 .elevation .label span { color: var(--marker) }
-.compare { position: relative; isolation: isolate; aspect-ratio: 2.29; overflow: hidden; background: var(--wash) }
+.compare { grid-area: comparison; width: 100%; position: relative; isolation: isolate; aspect-ratio: 2.29; overflow: hidden; background: var(--wash) }
 .compare img, .compare input { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24% }
 #before { clip-path: inset(0 calc(100% - var(--split)) 0 0) }
 .compare span { position: absolute; left: 20px; top: 20px; background: var(--paper); padding: 5px 12px; border-radius: var(--radius); font: 500 12px Mono, monospace; text-transform: uppercase; letter-spacing: .08em }
@@ -172,18 +176,16 @@ dd, figure { margin: 0 }
 }
 @media (max-width: 1000px) {
   .intro { grid-template-columns: 2.3fr 1fr }
-  .elevation { margin-top: 0 }
   .elevation .label { font-size: 8px }
   .object { column-gap: 3% }
 }
 @media (max-width: 850px) {
   body { width: 92% }
-  .brief, .study, .object, .intro { display: block }
+  .brief, .study, .object { display: block }
   .brief { margin: 54px 0 }
   .brief .action { margin-top: 24px }
-  nav { gap: 18px }
-  .elevation { width: 31%; position: absolute; bottom: 40px; right: 0 }
-  .intro p { width: 64% }
+  .intro { grid-template-columns: 64% 31%; column-gap: 5%; grid-template-areas: "title title" "copy bridge" "comparison comparison" }
+  .elevation { margin-bottom: 38px }
   h1 { font-size: 5.5vw }
   .elevation .label { display: none }
   .compare { aspect-ratio: 1.95 }
@@ -203,22 +205,21 @@ dd, figure { margin: 0 }
   header { padding: 14px 0; gap: 5px }
   header strong { gap: 6px; font-size: clamp(14px,3.8vw,17px); white-space: nowrap }
   header strong svg { width: 22px }
-  nav { gap: 13px; font-size: 13px }
   .live { gap: 5px; padding: 9px; font-size: 12px }
   .live span { font-size: 14px }
-  nav .studies-link { display: none }
   .label { font-size: 10px; letter-spacing: .05em; margin-bottom: 13px }
-  h1 { font-size: 7.5vw; line-height: 1.1 }
   h2 { font-size: 34px }
-  .intro { padding: 28px 0 23px; display: flex; flex-direction: column; align-items: start }
-  .elevation { position: static; width: 54%; align-self: center; margin: 10px 0 -12px }
-  .intro p { font-size: 15px; width: auto }
-  .compare { width: 100vw; margin-left: -5vw; aspect-ratio: 1.53 }
+  .intro { grid-template-columns: 100%; grid-template-areas: "title" "comparison" "copy" }
+  .intro::before { grid-row: 1 / 2; mask-image: none }
+  .intro h1 { font-size: 8.55vw; line-height: 1.1; letter-spacing: -.041em; margin: 22px 0 21px }
+  .elevation { display: none }
+  .intro p { font-size: 16px; line-height: 1.48; margin: 19px 0 0 }
+  .compare { width: 100vw; margin-left: -5vw; aspect-ratio: 1.31 }
   .compare span { left: 10px; top: 10px; font-size: 11px; padding: 4px 8px }
   .compare span + span { right: 10px }
   .compare b { width: 39px }
   .brief p, .research > p, .study p { font-size: 17px }
-  .brief { margin: 43px 0 52px }
+  .brief { border-top: 1px solid var(--rule); margin: 25px 0 52px; padding-top: 25px }
   .brief .action { font-size: 14px }
   .specs { padding: 6px 12px }
   .specs th { font-size: 14px }
@@ -229,8 +230,6 @@ dd, figure { margin: 0 }
   footer a:first-of-type { flex-basis: 100%; order: 2 }
 }
 @media (max-width: 385px) {
-  header strong svg, .live span { display: none }
-  nav { gap: 9px }
   .topics button { font-size: 13px }
 }
 @media (max-width: 365px) {
