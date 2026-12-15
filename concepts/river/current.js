@@ -35,14 +35,46 @@ export function spectrum() {
     }
   }
   const bytes = Uint8Array.from(samples, (v) => T.MathUtils.clamp(Math.round(v * 32 + 128), 0, 255))
-  const waves = new T.DataTexture(bytes, side, side)
-  waves.name = 'Wind wave slopes'
-  waves.wrapS = waves.wrapT = T.RepeatWrapping
-  waves.generateMipmaps = true
-  waves.minFilter = T.LinearMipmapLinearFilter
-  waves.magFilter = T.LinearFilter
-  waves.needsUpdate = true
-  return waves
+  return periodic(bytes, side, T.RGBAFormat, 'Wind wave slopes')
+}
+
+function periodic(data, side, format, name) {
+  const texture = new T.DataTexture(data, side, side, format)
+  texture.name = name
+  texture.wrapS = texture.wrapT = T.RepeatWrapping
+  texture.generateMipmaps = true
+  texture.minFilter = T.LinearMipmapLinearFilter
+  texture.magFilter = T.LinearFilter
+  texture.needsUpdate = true
+  return texture
+}
+
+// A few loose trails of pale flecks on the river. Preserve the integrated
+// coverage when they become smaller than a pixel and wrap at each border.
+export function flecks() {
+  const random = seedRandom(5862627)
+  const side = 512
+  const data = new Uint8Array(side * side)
+  function deposit(x, y, r, intensity) {
+    const n = Math.ceil(2.5 * r)
+    for (let v = Math.floor(y) - n; v <= Math.floor(y) + n; v++)
+      for (let u = Math.floor(x) - n; u <= Math.floor(x) + n; u++) {
+        const d = ((u - x) * (u - x) + (v - y) * (v - y)) / (r * r)
+        const j = ((v + side) % side) * side + ((u + side) % side)
+        data[j] = Math.max(data[j], Math.round(intensity * Math.exp(-0.5 * d)))
+      }
+  }
+  for (let i = 0; i < 1550; i++) {
+    const x = random() * side,
+      y = random() * side
+    const count = 1 + Math.floor(9 * random() ** 4)
+    for (let j = 0; j < count; j++) {
+      const dx = (random() - 0.5) * j * 13
+      const dy = (random() - 0.5) * j * 7
+      deposit(x + dx, y + dy, 0.351 + 0.214 * random(), 54 + 198 * random() ** 2)
+    }
+  }
+  return periodic(data, side, T.RedFormat, 'Floating flecks')
 }
 
 // Signed distances to the island and the wall. Interpolate the same two

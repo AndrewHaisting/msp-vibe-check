@@ -59,7 +59,7 @@ At the island end of the bridge, three estimated eye positions at X = 41 m, Y = 
 ## Conditions and cameras
 
 - The [NOAA equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) give about 268° azimuth and 25.5° elevation for August 7 at 18:00 CDT in Minneapolis. The direct light, foliage, bridge and water use this direction. Clouds, exposure, haze and the blue night illumination are artistic choices.
-- [Historic July flow at Anoka](https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html) supplies regional context. The mid-channel velocity near (+0.45, −0.067) m/s in X and Z is an estimate. Depth, color, near-bank shear and ripple speed are visual approximations.
+- [Historic July flow at Anoka](https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html) supplies regional context. The mid-channel velocity near (+0.45, −0.067) m/s in X and Z is an estimate. Depth, color, near-bank shear, ripple speed and the distribution of floating flecks are visual approximations.
 - `views.js` preserves all three original camera presets separately. New Close has its eye about 1.76 m above the modeled walk. River and Underneath use virtual viewpoints 1.85 m and 1.55 m above water. Movement limits serve composition and exploration. There is no routing or collision simulation.
 
 Data derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) are shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Elevations derive from USGS 3DEP public domain data.

@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { reflection } from './reflection.js'
-import { spectrum, banks } from './current.js'
+import { spectrum, banks, flecks } from './current.js'
 import { gust } from './wind.js'
+import { toSun } from './sky.js'
 
 const surface = /* glsl */ `
   varying vec4 worldPosition;
@@ -22,6 +23,8 @@ const shading =
   /* glsl */ `
   uniform sampler2D image,rangeMap,ripple,crossSection;
   uniform mat4 reflectedClip;
+  uniform vec3 toSun;
+  uniform sampler2D drift;
   uniform float maxRise,time,night;
   uniform vec2 frustumScale;
   varying vec4 worldPosition;
@@ -46,7 +49,7 @@ const shading =
     return rotation*((a*255.-128.)*weights.x+(b*255.-128.)*weights.y)/32.;
   }
 
-  vec2 waves(vec2 p, float footprint, out float rough, out float bank){
+  vec2 waves(vec2 p, float footprint, out float rough, out float bank, out float coverage){
     vec4 limits=texture2D(crossSection,vec2((p.x+312.)/512.,.5));
     vec2 d=vec2(p.y-limits.r,limits.g-p.y);
     float shoreRise=mix(limits.b,limits.a,smoothstep(-35.,35.,d.x-d.y));
@@ -71,6 +74,17 @@ const shading =
     vec2 weights=normalize(.5-.5*cos(clock*6.283185));
     clock=(clock-.5)/.164;
     q+=.114*field+.012*swirls;
+    // Flecks travel with the water. Use the same normalized weights as
+    // the slopes so a change of patch does not wash out the highlights.
+    coverage=0.;
+    if(night<.5 && footprint<.122){
+      vec2 uv1=(q-shear*clock.x)/5.54;
+      vec2 uv2=(q-shear*clock.y)/5.54+vec2(.38,.291);
+      float lod=max(0.,log2(71.*footprint));
+      vec2 cover=vec2(textureLod(drift,uv1,lod).r,textureLod(drift,uv2,lod).r);
+      float trail=smoothstep(-.62,.67,field.y*.6+swirls.y*.55-slick.y*.28);
+      coverage=min(1.,dot(cover,weights))*(.19+.81*trail)*(1.-smoothstep(.026,.122,footprint));
+    }
     vec2 longWave=packet(q,shear,clock,weights,vec2(.94,-.34),31.7,1.51,footprint);
     vec2 crossWave=packet(q,shear,clock,weights,vec2(-.34,-.940),12.3,.82,footprint);
     vec2 shortWave=packet(q,shear,clock,weights,vec2(.88,-.475),4.36,.45,footprint);
@@ -91,8 +105,8 @@ const shading =
     vec3 towardEye=cameraPosition-p;
     float dist=length(towardEye);
     vec3 eye=towardEye/dist;
-    float rough,bank;
-    vec2 slope=waves(p.xz,footprint,rough,bank);
+    float rough,bank,coverage;
+    vec2 slope=waves(p.xz,footprint,rough,bank,coverage);
     vec3 n=normalize(vec3(slope.x,1.,slope.y));
     vec3 ray=reflect(-eye,n);
     ray.y=abs(ray.y);
@@ -104,7 +118,10 @@ const shading =
     vec2 at=mix(anchor,farUV,damp);
     // Short unresolved crests widen the specular lobe. At a low eye
     // angle it is much narrower across the channel than up and down.
-    float span=min(.62*eye.y,rough*0.67)*damp;
+    // A slightly wider daytime lobe softens the moving treeline without
+    // spreading the narrow colored reflections of individual lamps.
+    float spread=night>.5 ? rough : sqrt(rough*rough+.000128);
+    float span=min(.62*eye.y,.67*spread)*damp;
     vec2 smear=vec2(.0,frustumScale.y*span);
     float lod=clamp(log2(.01+float(textureSize(image,0).y)*length(smear)*0.33),.65,5.1);
     vec3 mirror=.26*textureLod(image,at,lod).rgb;
@@ -117,15 +134,21 @@ const shading =
     float cloud=texture2D(ripple,(p.xz-vec2(.45,-.067)*time)/361.).a;
     float s=clamp(.22+.45*cloud+.17*smoothstep(4.,80.,bank),0.,1.);
     float shallow=1.-smoothstep(.25,4.8,bank);
-    vec3 sediment=mix(vec3(.081,.051,.015),vec3(.046,.029,.013),s);
+    vec3 sediment=mix(vec3(.086,.046,.012),vec3(.051,.024,.009),s);
     sediment+=vec3(.034,.011,.002)*shallow;
-    vec3 scattered=1.17*sun*sediment+vec3(.012,.013,.014)*(1.-shade);
+    // Vary direct light with the wave face. The water is too turbid
+    // here to justify a visible bottom or a pattern of focused light.
+    float incidence=clamp(dot(n,toSun)/toSun.y,.45,1.55);
+    float diffuse=mix(1.1,.69,smoothstep(.06,.92,shade));
+    vec3 scattered=diffuse*sun*sediment*incidence+vec3(.012,.013,.014)*(1.-shade);
     scattered=mix(scattered,vec3(.0014,.0025,.0047)*(1.-shade),night);
-    vec3 reflected=mirror*vec3(.78,.84,.88);
+    vec3 reflected=mirror*mix(vec3(.716,.878,.998),vec3(.78,.84,.88),night);
     float facing=clamp(dot(eye,n),0.,1.);
     float fresnel=.0203+.9797*pow(1.-facing,5.);
     fresnel*=1.-.18*smoothstep(.9,1.,fresnel);
-    return mix(scattered,reflected,fresnel);
+    vec3 water=mix(scattered,reflected,fresnel);
+    vec3 speck=vec3(.279,.239,.161)*(.04+sun*incidence);
+    return mix(water,speck,coverage);
   }
 
   void main(){
@@ -156,8 +179,10 @@ export function river(scene, renderer, night, time) {
         ...uniforms,
         time,
         night,
+        toSun: { value: toSun },
         ripple: { value: spectrum() },
         crossSection: { value: banks() },
+        drift: { value: flecks() },
       },
       lights: true,
     }),
