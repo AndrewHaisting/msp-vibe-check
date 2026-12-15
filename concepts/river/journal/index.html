@@ -39,6 +39,7 @@
           <a href="#sign-materials">Materials</a>
           <a href="#island-trees">Canopy</a>
           <a href="#review-ui">Review</a>
+          <a href="#leaves">Leaves</a>
           <!-- chapters -->
         </div>
         <button type="button" id="next-chapters" aria-label="Later chapters" hidden>›</button>
@@ -2289,6 +2290,155 @@
               <figure>
                 <a href="frames/zoom-focused.webp"><img src="frames/zoom-focused.webp" alt="The selected detail stays in view." width="390" height="350" loading="lazy" /></a>
                 <figcaption><b>Tapped</b> · The selected detail stays in view.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="leaves">
+        <h2><span class="number">14 / Leaves</span>Leaves beside the walk</h2>
+        <article id="folded-sprays">
+          <div class="meta">
+            <a class="sequence" href="#folded-sprays">Decision 68</a>
+            <time datetime="2026-12-15T05:45:00-06:00">Dec 15 · 05:45</time>
+          </div>
+          <div>
+            <h3>Folds in the nearest branches</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The nearest foliage folded into fans when viewed along the railing.</dd>
+              <dt>How could you tell?</dt>
+              <dd>In a close crop, dozens of leaves narrowed to a point along the same diagonal.</dd>
+              <dt>What did you try?</dt>
+              <dd>Fading the edges opened gaps. More subdivisions raised the nearby view from 5.92 to 9.79 million triangles and left the folds visible.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep the simpler surfaces for distant crowns. Test separate leaves on the branches within sight of the walk.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/fans-before.webp"><img src="frames/fans-before.webp" alt="Several fans meet above the fork." width="881" height="700" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Several fans meet above the fork.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/fans-bent.webp"><img src="frames/fans-bent.webp" alt="The ridges still cross the upper right." width="881" height="700" loading="lazy" /></a>
+                <figcaption><b>More subdivisions</b> · The ridges still cross the upper right.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="separate-leaves">
+          <div class="meta">
+            <a class="sequence" href="#separate-leaves">Decision 69</a>
+            <time datetime="2026-12-15T05:49:00-06:00">Dec 15 · 05:49</time>
+          </div>
+          <div>
+            <h3>Fitting individual leaves</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Leaves on one surface all turned together.</dd>
+              <dt>How could you tell?</dt>
+              <dd>A bright streak followed a whole row of leaves through a slow pan across the fork.</dd>
+              <dt>What did you try?</dt>
+              <dd>Tested six <a href="https://polyhaven.com/a/island_tree_01">photographic leaf shapes</a> on tapered twigs. Larger leaves hid the fork. Finer branches pushed the 95th-percentile frame time from 22.2 to 26.7 ms.</dd>
+              <dt>What worked?</dt>
+              <dd>Smaller, separately angled leaves cut the live pan score from 2.17 to 1.79 RMS. The worst frame in one 32 × 32 px patch rose from 2.10 to 2.42.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/blades-large.webp"><img src="frames/blades-large.webp" alt="Overlapping leaves conceal the main fork." width="881" height="700" loading="lazy" /></a>
+                <figcaption><b>Larger</b> · Overlapping leaves conceal the main fork.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/blades-regular.webp"><img src="frames/blades-regular.webp" alt="Gaps separate the fork from the foliage behind it." width="881" height="700" loading="lazy" /></a>
+                <figcaption><b>Smaller</b> · Gaps separate the fork from the foliage behind it.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="sightline-detail">
+          <div class="meta">
+            <a class="sequence" href="#sightline-detail">Decision 70</a>
+            <time datetime="2026-12-15T05:55:00-06:00">Dec 15 · 05:55</time>
+          </div>
+          <div>
+            <h3>Choosing the visible shoots</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Distance alone gave hidden branches as much detail as those in front.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Coloring shoots by distance revealed gaps through several layers of foliage.</dd>
+              <dt>What did you try?</dt>
+              <dd>Traced sightlines through the canopy grid from three points along the walk. The densest trial added 1.70 million triangles over the lightest with little visible change.</dd>
+              <dt>What worked?</dt>
+              <dd>Choose the exposed shoots once at startup. Their detail stays fixed as the camera moves, including in reflections.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/sprig-distance.webp"><img src="frames/sprig-distance.webp" alt="Red marks the nearest layer. Cyan, pink and yellow show successive layers." width="1000" height="617" loading="lazy" /></a>
+                <figcaption><b>Distance test</b> · Red marks the nearest layer. Cyan, pink and yellow show successive layers.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/sprig-coverage.webp"><img src="frames/sprig-coverage.webp" alt="Individual leaves continue into gaps beneath the sign." width="1000" height="617" loading="lazy" /></a>
+                <figcaption><b>Sightlines</b> · Individual leaves continue into gaps beneath the sign.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="leaf-pivots">
+          <div class="meta">
+            <a class="sequence" href="#leaf-pivots">Decision 71</a>
+            <time datetime="2026-12-15T06:04:00-06:00">Dec 15 · 06:04</time>
+          </div>
+          <div>
+            <h3>Keeping the leaf attached in wind</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Twisting a leaf pulled its base away from the twig.</dd>
+              <dt>How could you tell?</dt>
+              <dd>A geometry check found gaps up to 1.85 mm per meter of shoot across 367 leaves.</dd>
+              <dt>What did you try?</dt>
+              <dd>Pivoting at the pictured stem fixed the swing. The two triangles still placed the base slightly off center.</dd>
+              <dt>What worked?</dt>
+              <dd>Offset the twist and move each base with its stem. The modeled gap now measures below 0.001 mm per meter on all four shapes. The stem positions in the photos are estimates.</dd>
+            </dl>
+          </div>
+        </article>
+        <article id="sprig-depth">
+          <div class="meta">
+            <a class="sequence" href="#sprig-depth">Decision 72</a>
+            <time datetime="2026-12-15T06:08:00-06:00">Dec 15 · 06:08</time>
+            <code>e1b80da</code>
+          </div>
+          <div>
+            <h3>Clearing the last ridge behind the fork</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>A crease still showed above the fork at high zoom. The wood looked black in daylight.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Coloring only the grouped leaves isolated the crease in the second layer.</dd>
+              <dt>What did you try?</dt>
+              <dd>Fading edges exposed holes. Looking deeper through the canopy covered the crease. More light on the wood gave it an orange cast.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep modest reflected daylight and a second layer of detailed leaves. At 1080p, the walk test reached 60.13 FPS. Live pan RMS fell from 2.17 to 2.02 overall and from 2.10 to 2.07 in the tracked patch. Deeper sprays can still look flat.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/leaf-layer-map.webp"><img src="frames/leaf-layer-map.webp" alt="Purple and blue mark the simpler surfaces behind the leaves." width="585" height="458" loading="lazy" /></a>
+                <figcaption><b>Diagnostic</b> · Purple and blue mark the simpler surfaces behind the leaves.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/leaf-layer-after.webp"><img src="frames/leaf-layer-after.webp" alt="Smaller leaves replace the diagonal crease above the branch." width="585" height="458" loading="lazy" /></a>
+                <figcaption><b>After</b> · Smaller leaves replace the diagonal crease above the branch.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/walk-branch-before.webp"><img src="frames/walk-branch-before.webp" alt="Dark wood and compressed sprays beside the railing." width="815" height="635" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Dark wood and compressed sprays beside the railing.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/walk-branch-finish.webp"><img src="frames/walk-branch-finish.webp" alt="Reflected daylight reveals the shape of the branch." width="815" height="635" loading="lazy" /></a>
+                <figcaption><b>After</b> · Reflected daylight reveals the shape of the branch.</figcaption>
               </figure>
             </div>
           </div>
