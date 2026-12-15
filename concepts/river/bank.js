@@ -75,7 +75,7 @@ export function bed(x, d) {
   const inland = d - shore(x)
   const front = d < 6.55 ? d * 0.285 : 1.87 + clamp(inland - 5, 0, 19) * 0.024
   const rear = 2.32 + clamp(inland - 38.5, 0, 10) * 0.298 + clamp(inland - 51, 0, 14) * 0.293
-  const ramp = inland < 37 ? front : rear
+  const ramp = inland < 37 ? front : rear - 1.51 * T.MathUtils.smoothstep(inland, 65, 76)
   return lerp(ground, ramp, extent * (1 - T.MathUtils.smoothstep(inland, 66, 89)))
 }
 

@@ -101,7 +101,7 @@ function avenue(parts, m, stone, rail) {
   }
   // Rear terrace and abutment below the open slot in the median.
   box(stone, 0, 5.3, -50.02, 42.73, 0.657, 4.53)
-  box(stone, 0, 7.96, -54.18, 42.37, 4.931, 4.76)
+  box(stone, 0, 7.62, -54.18, 42.37, 4.51, 4.76)
   box(stone, 0, 8.263, -51.56, 42.95, 0.417, 0.87, 0xab9d89)
   for (let i = -6; i <= 6; i++) box(stone, 3.32 * i, 7, -51.58, 0.48, 3.19, 0.69, 0xae9e87)
   for (const y of [6.191, 6.71]) beam(rail, [-21.33, y, -48.116], [21.33, y, -48.116], 0.069, true)
