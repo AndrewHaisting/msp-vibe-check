@@ -54,6 +54,8 @@ A denser 3DEP selection of 78 tiles retained 1,460,648 returns. The two strips a
 
 The stored tree shapes include three adjustments for the view. Reduce the crown below the sign by 10.5% above 6 m to clear the green tubes. Lift the pale forks by 2.6% above 5 m and lower the adjacent foliage by 5% above 4 m. The browser adds the smallest twigs, leaf sprays and wind. The low scrub and more distant trees still use estimated spacing.
 
+At the island end of the bridge, three estimated eye positions at X = 41 m, Y = 14 m and Z = 6, 15 and 26 m identify the shoots visible from the walk. At startup, each nearby shoot traces to these points through the 0.75 m canopy grid. A clear sightline up to 16.65 m qualifies for individual leaves, and intervening foliage reduces that range. Other shoots retain curved sprays. These thresholds control rendering detail. The scan cannot resolve the leaf shapes or growth pattern.
+
 ## Conditions and cameras
 
 - The [NOAA equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) give about 268° azimuth and 25.5° elevation for August 7 at 18:00 CDT in Minneapolis. The direct light, foliage, bridge and water use this direction. Clouds, exposure, haze and the blue night illumination are artistic choices.

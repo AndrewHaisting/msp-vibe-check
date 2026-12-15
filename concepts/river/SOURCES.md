@@ -10,11 +10,13 @@
 | Map features | Island, roads, bridge alignment, building plans and IDs | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The local geographic datasets are shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). |
 | Elevations | Local fits for grades, structure, terrain, roof heights and canopy | [USGS 3DEP LiDAR Point Clouds](https://registry.opendata.aws/usgs-lidar/), US government public domain. Accessed December 14–15, 2026. |
 | Sky | Radiance-compressed upper hemisphere and smaller JPEG fallback | [Evening Road 01 Pure Sky](https://polyhaven.com/a/evening_road_01_puresky), [Poly Haven CC0](https://polyhaven.com/license). |
-| Foliage | Diffuse and alpha samples arranged in curved branch sprays, plus bark | [Island Tree 01](https://polyhaven.com/a/island_tree_01), [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark), [Poly Haven CC0](https://polyhaven.com/license). |
+| Foliage | Diffuse and alpha samples for curved sprays and six individual leaf shapes, plus bark | [Island Tree 01](https://polyhaven.com/a/island_tree_01), [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark), [Poly Haven CC0](https://polyhaven.com/license). |
 | Bank and buildings | Gravel color, concrete and brick color and normal maps | [Rocky Gravel](https://polyhaven.com/a/rocky_gravel), [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), [Red Brick 03](https://polyhaven.com/a/red_brick_03), [Poly Haven CC0](https://polyhaven.com/license). |
 | Metal | Wear and normal detail on painted steel | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Poly Haven CC0](https://polyhaven.com/license). |
 
 The sky contains no buildings, land or water. To prepare it from the original 8K Radiance file, run `node concepts/river/tools/sky.mjs path/to/sky.hdr new-output-directory` with FFmpeg and libsvtav1. Preparation is optional. The build uses local assets.
+
+The foreground leaf atlas uses the 1K [leaf color](https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg) and [opacity](https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_alpha_1k.jpg) maps from Island Tree 01. To reproduce it in Chrome, run `node concepts/river/tools/blades.mjs color.jpg alpha.jpg new-blades.webp`. The six stem positions in `sprig.js` refer to these crops. The branching and wind are procedural.
 
 The sign is an original model of the real landmark. The lettering uses custom outlines. Grain Belt and the marks on the sign belong to their respective owners. The scene makes no claim to the brand or endorsement by it.
 

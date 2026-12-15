@@ -8,6 +8,7 @@ import { shore, canopy, bed } from './bank.js'
 import { foliage, barkMaterial } from './leaves.js'
 import spraysURL from './assets/sprays.webp'
 import barkURL from './assets/bark.webp'
+import bladesURL from './assets/blades.webp'
 
 const { sin, cos, PI } = Math
 const up = V(0, 1, 0)
@@ -167,11 +168,14 @@ function plant(tree) {
 
 export async function riparianForest(scene) {
   const loader = new T.TextureLoader()
-  const [atlas, bark] = await Promise.all([spraysURL, barkURL].map((url) => loader.loadAsync(url)))
+  const [atlas, bark, blades] = await Promise.all(
+    [spraysURL, barkURL, bladesURL].map((url) => loader.loadAsync(url)),
+  )
   atlas.anisotropy = 2
-  const time = { value: 0 }
+  const time = { value: 0 },
+    night = { value: 0 }
   const stands = new Map()
-  const { tree, finish } = nursery(scene, barkMaterial(bark, time), stands)
+  const { tree, finish } = nursery(scene, barkMaterial(bark, time, night), stands)
   plant(tree)
   // Tall crowns between the school and Grove Street, set back from shore.
   for (const [x, z, top] of [
@@ -208,5 +212,5 @@ export async function riparianForest(scene) {
   distantTrees(tree)
   interiorTrees(tree)
   finish()
-  return foliage(scene, stands, atlas, time)
+  return foliage(scene, stands, atlas, blades, time, night)
 }

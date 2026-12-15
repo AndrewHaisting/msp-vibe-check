@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { sprig } from './sprig.js'
 import { gust } from './wind.js'
 import { V } from './model.js'
 import { toSun } from './sky.js'
@@ -16,12 +17,18 @@ function transmittance(stands) {
   const origin = V(width / 2, 0, depth / 2)
   const slice = width * height
   const density = new Float32Array(slice * depth)
+  const candidates = []
   const point = V(0, 0, 0)
   for (const cells of stands.values())
-    for (const { matrix } of cells) {
-      point.set(0.0, 0.56, 0).applyMatrix4(matrix).divideScalar(step).add(origin)
+    for (const item of cells) {
+      const { matrix } = item
+      point.set(0.0, 0.56, 0).applyMatrix4(matrix)
+      // Only trees beside the island end of the walk come this close.
+      const near = point.x > 21 && point.x < 41.25 && point.z > -13.5 && point.z < 18
+      point.divideScalar(step).add(origin)
       const { x, y, z } = point
       if (x < 1 || x >= width - 2 || y < 0 || y >= height - 2 || z < 1 || z >= depth - 2) continue
+      if (near) candidates.push([item, point.clone()])
       const i = x | 0,
         j = y | 0,
         k = z | 0
@@ -35,6 +42,29 @@ function transmittance(stands) {
             density[i + a + (j + b) * width + (k + c) * slice] += f * opacity
           }
     }
+
+  // Trace through the same density grid towards three points on the
+  // bridge walk. Keep this choice fixed under camera motion and reflection.
+  const eyes = [6, 15, 26].map((z) => V(41, 14, z).divideScalar(step).add(origin))
+  const delta = V(0, 0, 0)
+  function visible(tip, eye) {
+    delta.subVectors(eye, tip)
+    const cells = delta.length()
+    // Equivalent range in open air. A layer of foliage shortens it.
+    let reach = 16.65 - cells * step
+    if (reach <= 0) return false
+    if (cells < 1.5) return true
+    delta.divideScalar(cells)
+    for (let i = 1.5; i < cells; i++) {
+      const ix = Math.round(tip.x + i * delta.x)
+      const iy = Math.round(tip.y + i * delta.y)
+      const iz = Math.round(tip.z + i * delta.z)
+      reach -= 2.8 * density[ix + iy * width + iz * slice]
+      if (reach <= 0) return false
+    }
+    return true
+  }
+  for (const [item, tip] of candidates) item.individual = eyes.some((eye) => visible(tip, eye))
 
   const data = new Uint8Array(density.length * 2).fill(255)
   // Advance along the dominant horizontal axis so the previous slice is
@@ -88,20 +118,33 @@ const wind =
   }
 `
 
-export function barkMaterial(map, time) {
+export function barkMaterial(map, time, night) {
   map.colorSpace = T.SRGBColorSpace
   map.wrapS = map.wrapT = T.RepeatWrapping
   const bark = new T.MeshStandardMaterial({ map, roughness: 0.96, color: 0x797369 })
   bark.onBeforeCompile = (s) => {
+    s.uniforms.night = night
+    s.fragmentShader =
+      'uniform float night;\nvarying float openBark;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      // Indirect daylight within the crown
+      outgoingLight+=diffuseColor.rgb*vec3(.295,.32,.195)*openBark*(1.-night);
+      #include <opaque_fragment>
+    `,
+      )
     s.uniforms.time = time
     s.vertexShader =
       wind +
+      'varying float openBark;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
       vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
       vMapUv=uv*vec2(1.,length(instanceMatrix[1].xyz)*.72)+instanceMatrix[3].xy;
+      openBark=smoothstep(2.,12.,p.y);
       transformed+=inverse(mat3(instanceMatrix))*bend(p,0.);
     `,
       )
@@ -113,7 +156,12 @@ const leafVertex = /* glsl */ `
   uniform highp sampler3D shade;
   uniform vec3 voxel,origin,signCenter,toSun;
   uniform float night;
-  attribute vec2 cell;
+  #ifdef INDIVIDUAL
+    attribute float tone;
+    attribute vec3 bud;
+  #else
+    attribute vec2 cell;
+  #endif
   varying vec2 leafUv;
   varying vec3 irradiance;
   varying float distanceZ;
@@ -130,8 +178,13 @@ const leafVertex = /* glsl */ `
     float beam=transmission.y;
     vec3 branch=normalize(instanceMatrix[1].xyz);
     float facing=dot(branch,toSun);
-    float direct=clamp(.77+.24*facing+.19*(uv.y-.5),.23,1.4);
-    float diffuse=clamp(.81+.23*branch.y+.22*(uv.y-.5),.4,1.4);
+    #ifdef INDIVIDUAL
+      float growth=clamp(bud.y,0.,1.);
+    #else
+      float growth=uv.y;
+    #endif
+    float direct=clamp(.77+.24*facing+.19*(growth-.5),.23,1.4);
+    float diffuse=clamp(.81+.23*branch.y+.22*(growth-.5),.4,1.4);
     float shadeDeck=1.-smoothstep(-2.,1.,max(abs(p.x-60.)-21.,p.y-10.));
     float forward=pow(max(0.,dot(normalize(p-cameraPosition),toSun)),5.);
     vec3 ambient=vec3(.286,.418,.54)*(.15+.85*openSky)*diffuse;
@@ -151,8 +204,41 @@ const leafVertex = /* glsl */ `
     dusk+=vec3(4.,1.48,.42)*exp(-apron*.198)*spill;
     dusk+=vec3(.09,.64,.6)*exp(-rim*.44)*spill;
     irradiance=instanceColor*mix(evening,dusk,night);
-    leafUv=(uv+cell)*.25;
-    vec3 displaced=p+bend(p,uv.y*uv.y);
+    #ifdef INDIVIDUAL
+      // Linear displacement along the leader keeps each leaf base
+      // on its moving shoot. Only the free end has additional flutter.
+      vec3 root=instanceMatrix[3].xyz;
+      vec3 anchor=(instanceMatrix*vec4(bud,1.)).xyz;
+      vec3 tip=root+instanceMatrix[1].xyz;
+      vec3 displaced=p+mix(bend(root,0.),bend(tip,1.),bud.y);
+      float phase=dot(anchor,vec3(2.7,3.9,.79));
+      float dance=sin(time*7.1+phase)*windAt(anchor.xz,time);
+      vec3 twist=vec3(.2,.14,1.)*dance*.093;
+      displaced+=cross(twist,p-anchor);
+
+      // Dappled light changes as each blade turns away from the sky.
+      // The branch can have different scale along each of its three axes.
+      mat3 m=mat3(instanceMatrix);
+      vec3 scale2=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));
+      vec3 n=normalize(m*(normal/scale2));
+      n=normalize(n+cross(twist,n));
+      float light=abs(dot(n,toSun));
+      float field=.72+.73*light;
+      float exposure=.76+.43*abs(n.y);
+      float lobe=mix((field*beam+exposure*.21)/(beam+.21),exposure,night);
+      vec3 toEye=normalize(cameraPosition-p);
+      vec3 h=toEye+toSun;
+      vec3 halfLight=h*inversesqrt(max(dot(h,h),1e-6));
+      float gloss=pow(abs(dot(halfLight,n)),17.0);
+      vec3 yellow=vec3(1.25,1.,.91);
+      vec3 tint=tone<0.?vec3(.75,.5,.29):mix(vec3(.86,1.,1.16),yellow,smoothstep(.8,1.55,tone))*tone*lobe;
+      if(tone>=0.) tint+=vec3(.4,.32,.56)*gloss*(1.-night)*beam;
+      irradiance*=tint;
+      leafUv=uv;
+    #else
+      leafUv=(uv+cell)*.25;
+      vec3 displaced=p+bend(p,growth*growth);
+    #endif
     ray=displaced-cameraPosition;
     vec4 eye=modelViewMatrix*vec4(displaced,1.);
     distanceZ=-eye.z;
@@ -203,8 +289,7 @@ function spray() {
   return geometry
 }
 
-export function foliage(scene, stands, atlas, time) {
-  const night = { value: 0 }
+export function foliage(scene, stands, atlas, blades, time, night) {
   const material = new T.ShaderMaterial({
     uniforms: {
       time,
@@ -238,21 +323,56 @@ export function foliage(scene, stands, atlas, time) {
     `,
       )
   }
-  for (const items of stands.values()) {
-    const shape = spray()
-    const cells = new Float32Array(items.length * 2)
-    const mesh = new T.InstancedMesh(shape, material, items.length)
-    items.forEach(({ matrix, pigment, tile }, i) => {
+  const detailed = new T.ShaderMaterial({
+    defines: { INDIVIDUAL: 1 },
+    uniforms: { ...material.uniforms, atlas: { value: blades } },
+    side: T.DoubleSide,
+    alphaToCoverage: true,
+    vertexShader: material.vertexShader,
+    fragmentShader: material.fragmentShader,
+  })
+  // Three uses the map for the alpha cutout in the depth pass.
+  detailed.map = blades
+
+  function addMesh(shape, surface, items, depth) {
+    const mesh = new T.InstancedMesh(shape, surface, items.length)
+    items.forEach(({ matrix, pigment }, i) => {
       mesh.setMatrixAt(i, matrix)
       mesh.setColorAt(i, pigment)
+    })
+    if (depth) mesh.customDepthMaterial = depth
+    mesh.castShadow = true
+    scene.add(mesh)
+  }
+
+  const tips = Array.from({ length: 4 }, () => [])
+  for (const items of stands.values()) {
+    let sprays = items
+    if (items.some((item) => item.individual)) {
+      sprays = []
+      for (const item of items) {
+        if (!item.individual) {
+          sprays.push(item)
+          continue
+        }
+        const m = item.matrix.elements
+        const variant = (item.tile + Math.floor(m[12] * 93 + m[13] * 19)) & 3
+        tips[variant].push(item)
+      }
+    }
+    if (!sprays.length) continue
+    const shape = spray()
+    const cells = new Float32Array(sprays.length * 2)
+    sprays.forEach(({ tile }, i) => {
       cells[2 * i] = tile % 4
       cells[2 * i + 1] = Math.floor(tile / 4)
     })
     shape.setAttribute('cell', new T.InstancedBufferAttribute(cells, 2))
-    mesh.customDepthMaterial = shadow
-    mesh.castShadow = true
-    scene.add(mesh)
+    addMesh(shape, material, sprays, shadow)
   }
+  tips.forEach((items, i) => {
+    if (items.length) addMesh(sprig(i), detailed, items)
+  })
   return (elapsed, n) => {
     time.value = elapsed
     night.value = Number(n)
