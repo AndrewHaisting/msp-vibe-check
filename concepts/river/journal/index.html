@@ -34,6 +34,7 @@
         <a href="#island">Island</a>
         <a href="#bridge">Bridge</a>
         <a href="#water">Water</a>
+        <a href="#instability">Motion</a>
         <!-- chapters -->
       </div>
     </nav>
@@ -529,6 +530,92 @@
               </figure>
             </div>
             <p>I gave the reflected camera room outside the visible frame, clipped at water level and used reflected depth to reduce distortion where the bank touches water. Holding the mirror still between updates saved work when the camera rested. Moving the camera refreshes it each frame. The moving night check averaged 59.94 FPS at 1920 × 1080. The bright streaks still looked brittle in motion.</p>
+          </div>
+        </article>
+        <article id="packets">
+          <div class="meta">
+            <time datetime="2026-12-15T00:55:00-06:00">Dec 15 · 00:55</time>
+          </div>
+          <div>
+            <h3>One band of ripples is never enough</h3>
+            <p>The first longer reflection slipped between two extremes. It looked like polished glass at a distance, then broke into tiny sharp pieces close by. I tried four bands of directional wave slopes and moved them at different speeds. Two overlapping phases let streaks bend at the shoreline, following the approach in <a href="https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf">Valve’s water study</a>. A slower wind front also drives the branches.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/soft-water.webp"><img src="frames/soft-water.webp" alt="The shore and the far ripples smear into wide bands." width="900" height="454" loading="lazy" /></a>
+                <figcaption><b>Heavy filtering</b> · The shore and the far ripples smear into wide bands.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/sharp-water.webp"><img src="frames/sharp-water.webp" alt="Gold, green and red separate again, but many glints are only one pixel deep." width="900" height="454" loading="lazy" /></a>
+                <figcaption><b>Light filtering</b> · Gold, green and red separate again, but many glints are only one pixel deep.</figcaption>
+              </figure>
+            </div>
+            <p>I tried spreading the reflected light over a wider angle where the shorter ripples fall below a pixel. <a href="https://diglib.eg.org/items/fb727c69-2be2-4edd-833e-f7a9baea9b63">Bruneton, Neyret and Holzschuch</a> describe the connection between unresolved slope variation and reflection width. The wide filter erased the color changes I liked. The sharp version needed a motion test before choosing a middle ground.</p>
+          </div>
+        </article>
+      </section>
+      <section id="instability">
+        <h2><span class="number">05 / Motion</span>The frames between the stills</h2>
+        <article id="measure">
+          <div class="meta">
+            <time datetime="2026-12-15T01:09:00-06:00">Dec 15 · 01:09</time>
+            <code>b4d755e</code>
+          </div>
+          <div>
+            <h3>Could a perfect frame rate hide a flicker?</h3>
+            <p>A timing log says when a frame was drawn. It could give a window that blinked on every second frame a perfect score. A direct pixel difference would also light up every moving silhouette. I fixed the eye, panned in small diagonal steps and followed the same viewing rays through three successive draws. I measured how far each middle brightness fell outside its two neighbors.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/control.webp"><img src="frames/control.webp" alt="One synthetic white square added to the middle readback. It never appears in the world." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Positive control</b> · One synthetic white square added to the middle readback. It never appears in the world.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/unstable.webp"><img src="frames/unstable.webp" alt="The Pinnacle’s lit crown breaks into dark triangles and comes back." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>A real fault</b> · The Pinnacle’s lit crown breaks into dark triangles and comes back.</figcaption>
+              </figure>
+            </div>
+            <p>Repeated frozen draws returned zero. The detector localized the inserted square at the right time and place. Across all six views I ran the pan with time frozen and again with the wind and water running. The same crown failed in both passes. I kept the <a href="../checks/README.md">test and its controls</a> so each fix could be checked against the same motion.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/night-heat.webp"><img src="frames/night-heat.webp" alt="Bright areas mark single-frame brightness reversals in the night pan." width="1280" height="720" loading="lazy" /></a>
+                <figcaption><b>Peak changes</b> · Bright areas mark single-frame brightness reversals in the night pan.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/live-water.webp"><img src="frames/live-water.webp" alt="A moving wave can also cause a short flash. These are candidates to inspect." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Interpret with care</b> · A moving wave can also cause a short flash. These are candidates to inspect.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="window-depth">
+          <div class="meta">
+            <time datetime="2026-12-15T01:15:00-06:00">Dec 15 · 01:15</time>
+            <code>6d4c608</code>
+          </div>
+          <div>
+            <h3>Give the glass its own opening</h3>
+            <p>The window boxes sat slightly proud of a continuous wall. Nearly six hundred meters away, that small difference could round to the same stored depth. I tested near clipping distances of 8, 23, 34, 55 and 125 cm. Moving the plane away from the camera <a href="https://www.opengl.org/archives/resources/faq/technical/depthbuffer.htm">improves distant precision</a>. The 23 cm test still lost triangles and the largest distances would cut into the bridge on foot.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/depth-before.webp"><img src="frames/depth-before.webp" alt="The lit panels at right disappear in the middle frame." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The lit panels at right disappear in the middle frame.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/depth-after.webp"><img src="frames/depth-after.webp" alt="The same three frames with real openings and recessed panes." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>After</b> · The same three frames with real openings and recessed panes.</figcaption>
+              </figure>
+            </div>
+            <p>I compared openings alone, changed clipping planes alone and the two together. I kept both. The nearest visible depth is 18 cm on the sidewalk and 64 cm over water. The worst 32 × 32 patch score at the crown fell from 38.4 to 5.1 in a 27-frame pan. At the flats behind the canopy, it fell from 26.0 to 6.0. These are root mean square excursions on a 0–255 brightness scale. They describe those two locations only.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/railing-clip.webp"><img src="frames/railing-clip.webp" alt="An inspection camera using the river setting cuts through the post." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>64 cm trial</b> · An inspection camera using the river setting cuts through the post.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/railing-safe.webp"><img src="frames/railing-safe.webp" alt="At the same eye position the cap, flanks and both rail ends are solid." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>18 cm on foot</b> · At the same eye position the cap, flanks and both rail ends are solid.</figcaption>
+              </figure>
+            </div>
+            <p>I repeated the tests with time advancing. The two patches stayed at 5.1 and 6.1. Very fine steel, lettering and the reflected lamps still lit up on the heat map.</p>
           </div>
         </article>
         <!-- entries -->
