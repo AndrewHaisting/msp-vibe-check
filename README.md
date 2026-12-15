@@ -49,6 +49,13 @@ git diff --shortstat d215a50 5bc9c07 -- 'concepts/river/*.js' 'concepts/river/*.
   ':!concepts/river/journal/index.html'
 ```
 
+The geography note’s “more than two dozen” counts 26 additional references in
+the pinned river revision. In `concepts/river/SOURCES.md`, “What informed the
+design” lists 19 after excluding the supplied essay and two games named in the
+prompt. `SURVEY.md` adds two bulb specifications, three bridge references,
+NOAA solar equations and USGS flow records. This excludes map and LiDAR
+datasets, assets, licenses and duplicate citations.
+
 **Look closer** highlights one story in each of seven topics. Select a timestamp
 to open its journal entry. Expand a topic to browse decisions by the problem Astra found.
 
