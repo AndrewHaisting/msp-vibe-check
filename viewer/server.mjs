@@ -1,0 +1,79 @@
+import { execFile } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { pathToFileURL } from 'node:url'
+import { branch, buildScene, history } from './history.mjs'
+const views = ['close', 'river', 'underneath']
+const lights = ['afternoon', 'night']
+
+const staticFiles = new Map([
+  ['/', ['index.html', 'text/html']],
+  ['/viewer.css', ['viewer.css', 'text/css']],
+  ['/viewer.js', ['viewer.js', 'text/javascript']],
+])
+
+export async function serve({ getHistory = history, port = 0 } = {}) {
+  let commits = await getHistory()
+  let refreshing
+  const server = createServer(async (request, response) => {
+    function send(status, body, type = 'text/plain', cache = false) {
+      response.writeHead(status, {
+        'Content-Type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''),
+        'Cache-Control': cache ? 'private, max-age=86400, immutable' : 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Cross-Origin-Resource-Policy': 'same-origin',
+        'X-Frame-Options': 'SAMEORIGIN',
+      })
+      response.end(body)
+    }
+    try {
+      if (request.headers.host !== '127.0.0.1:' + server.address().port ||
+          request.headers['sec-fetch-site'] === 'cross-site') return send(403, 'Local viewer only')
+      if (request.method !== 'GET') return send(405, 'GET only')
+      const { pathname, searchParams } = new URL(request.url, 'http://127.0.0.1')
+      if (staticFiles.has(pathname)) {
+        const [filename, mime] = staticFiles.get(pathname)
+        return send(200, await readFile(new URL('./web/' + filename, import.meta.url)), mime)
+      }
+      const view = searchParams.get('view') || 'river'
+      const light = searchParams.get('light') || 'afternoon'
+      if (!views.includes(view) || !lights.includes(light)) return send(400, 'Unknown camera or lighting')
+      if (pathname === '/history.json') {
+        refreshing ??= getHistory(commits).finally(() => { refreshing = null })
+        commits = await refreshing
+        return send(200, JSON.stringify({ commits, branch }), 'application/json')
+      }
+      const match = /^\/scene\/([a-f0-9]{40})$/.exec(pathname)
+      if (!match || !commits.some(c => c.sha === match[1])) return send(404, 'Unknown commit')
+      return send(200, await readFile(await buildScene(match[1])), 'text/html', true)
+    } catch (error) {
+      send(500, error.message)
+    }
+  })
+
+  await new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(port, '127.0.0.1', resolve)
+  })
+  return {
+    url: 'http://127.0.0.1:' + server.address().port,
+    close: () => server.close(),
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const viewer = await serve({ port: Number(process.env.PORT || 0) })
+  console.log('Astra Overnighter  ' + viewer.url + '\nPress Ctrl+C to stop.')
+  if (!process.argv.includes('--no-open')) {
+    const command = process.platform === 'darwin' ? 'open' : 'xdg-open'
+    execFile(command, [viewer.url], error => {
+      if (error) console.log('Open ' + viewer.url + ' in your browser.')
+    })
+  }
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, async () => {
+      await viewer.close()
+      process.exit()
+    })
+  }
+}

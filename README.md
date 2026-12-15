@@ -1,1 +1,92 @@
 This is my landing site.
+
+## Astra Overnighter
+
+The viewer builds live scenes from Git history. Generated snapshots and build caches
+stay local. Use Node 20+, Git, tar and a browser with WebGL 2.
+
+### First run
+
+Use a full clone of this repository. The viewer reads the local `river/astra-evening`
+branch and runs its historical scene build scripts, so use a trusted copy. If that
+branch is missing locally, create it without switching away from the viewer.
+
+```sh
+git fetch origin river/astra-evening
+git branch river/astra-evening FETCH_HEAD
+```
+
+Install dependencies and start the viewer.
+
+```sh
+npm ci
+npm run viewer
+```
+
+On macOS you can also open `Open Overnight Viewer.command`. The loopback server
+opens the original prototype in Before view. Keep the terminal open while reviewing.
+Ctrl+C stops the server. Use `npm run viewer -- --no-open` to print the URL without
+opening a browser.
+
+### Reviewing the run
+
+**Before** shows the first commit and **After** shows the latest. Open **Settings**
+and enable **Show full commit history** to replace the comparison with a
+floating commit picker on the left. Click its message to expand the list or
+press **C** to open it directly. Turning history off returns to the last
+endpoint you selected. Search by message or hash. Open the
+ellipsis for the full body or click the short hash to copy it. Commits appear
+newest first in the list. Commits tagged `docs:` or `docs(scope):` are omitted. The current URL links back to the selected commit.
+
+| Action | Shortcut |
+| --- | --- |
+| Before or After, or step one commit in history mode | ← / → |
+| Baseline or latest | Home / End |
+| Viewer settings | V |
+| Bridge, River, Underneath | 1 / 2 / 3 |
+| Day or night | N |
+| Look, zoom, move | Drag, wheel, WASD |
+| Close an open panel | Esc |
+
+The viewer opens directly in the interactive 3D world. Your position, direction,
+zoom and lighting carry across commits. The current scene remains visible
+until the next one has rendered. Choosing a preset resets your position.
+All commits use the updated framing, including the first two scenes.
+
+The local viewer reads Git every 15 seconds. After follows new commits,
+while full history keeps the selected commit. It builds scenes on demand in `.overnight-viewer/` and
+reuses identical builds across commits.
+
+### Vibe Check
+
+Run `npm run viewer:export` to regenerate the snapshot. The final overnight run spans
+`d215a50` through `5bc9c07` on `river/astra-evening`. The exporter reads the local branch tip
+and builds a self-contained static site in `dist/public/astra-overnighter/`.
+The export contains live scenes, shared textures and a commit manifest.
+It excludes the private reference
+library, journal, author fields, and co-author and model trailers. Review the
+commit messages before publishing. Broken revisions stay in the list and are
+marked unavailable. The terminal shows their diagnostics.
+
+For hosting, copy only that generated directory into Vibe Check as a sibling of
+`public/psychosis-report/`. Keep the other public sites intact. The following
+local staging commands assume the two worktrees are siblings.
+
+```sh
+npm run viewer:export
+mkdir -p ../vibe-check/public/astra-overnighter
+cp -R dist/public/astra-overnighter/. ../vibe-check/public/astra-overnighter/
+```
+
+Preview and publish from Vibe Check using its README. The public route is
+`/astra-overnighter/`. The hosted site needs no Node process or Git access.
+New commits reach it when you regenerate, stage and publish the export.
+The viewer checks for a new manifest without resetting the current selection.
+
+### Verification
+
+With desktop Chrome installed, run `npm run viewer:test` for Git, HTTP, navigation, error recovery
+and camera checks. With a local Vibe Check preview running, use
+`node viewer/check-export.mjs http://127.0.0.1:8787/astra-overnighter/`
+to visit each exported commit and verify that its 3D scene loads.
+Use the port printed by Wrangler.

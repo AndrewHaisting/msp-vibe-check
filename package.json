@@ -6,6 +6,12 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  },
+  "scripts": {
+    "viewer": "node viewer/server.mjs",
+    "viewer:test": "node --test viewer/*.test.mjs",
+    "viewer:export": "node viewer/export.mjs"
   }
 }
