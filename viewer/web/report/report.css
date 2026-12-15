@@ -102,13 +102,14 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
   font: 500 14px/1.65 Mono, monospace; text-decoration: none;
 }
 .excerpt code { font: inherit }
-.excerpt::after { content: '↗'; margin-left: .5em; color: var(--quiet) }
-.excerpt:hover { border-color: #8c99a5; background: #eef2f6 }
-.prompt-notes p, .prompt-notes ul li { font-size: 17px; line-height: 1.5 }
+a.excerpt::after { content: '↗'; margin-left: .5em; color: var(--quiet) }
+a.excerpt:hover { border-color: #8c99a5; background: #eef2f6 }
+.prompt-notes p { font-size: 17px; line-height: 1.5 }
 .prompt-notes ol { padding-left: 3em }
-.prompt-notes ul { padding-left: 24px; margin: 0 0 22px }
 .prompt-notes li { margin: 5px 0; padding-left: 4px }
-.prompt-notes ul li::marker { color: var(--accent); font: 500 14px Mono, monospace }
+.references { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 20px; font: 500 14px/1.5 var(--ui) }
+.references a { color: var(--quiet) }
+.references a:hover { color: var(--accent) }
 .brief .action { justify-self: start; margin-top: 6px; padding: 13px 20px }
 .specs { padding: 10px 20px 16px; background: var(--wash); border-radius: 6px; margin-bottom: 22px }
 .specs table { width: 100%; border-collapse: collapse }
@@ -252,6 +253,7 @@ body:has(dialog[open]) { overflow: hidden }
 #prompt .filebar :is(button, a):hover { color: var(--accent); background: #e3eaf2 }
 #prompt .filebar svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none }
 #copy-status:not(:empty) { position: absolute; z-index: 1; top: 64px; right: 12px; padding: 6px 12px; border-radius: 5px; background: var(--ink); color: white; font: 500 14px var(--ui) }
+#prompt-topics { margin: 10px 16px; background: #fff; flex: none }
 .markdown { position: relative; overflow: auto; overscroll-behavior: contain; padding: clamp(18px,4vw,40px); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-wrap: anywhere }
 .markdown :is(h1,h2) { color: inherit; font-family: inherit; font-size: 1.5em; font-weight: 600; line-height: 1.25; letter-spacing: normal; padding-bottom: .3em; border-bottom: 1px solid #d1d9e0; margin: 24px 0 16px }
 .markdown h1 { margin-top: 0; font-size: 2em }

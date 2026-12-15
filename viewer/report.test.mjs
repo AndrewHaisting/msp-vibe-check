@@ -161,6 +161,13 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal(await page.locator('.compare input').inputValue(), '100')
   const notes = page.locator('.prompt-notes details')
   assert.equal(await notes.count(), 5)
+  assert.deepEqual(await notes.first().locator('a').allTextContents(), [
+    'a list of things', 'GTA VI and Red Dead Redemption 2', 'how to spend the rest of the night',
+  ])
+  const geography = notes.nth(1)
+  assert.equal(await geography.locator('.excerpt').count(), 1)
+  assert.equal(await geography.locator('.references a').count(), 3)
+  assert.match(await geography.textContent(), /three photos just to set the starting camera angles/)
   const session = notes.filter({ hasText: 'I gave it all night.' })
   assert.equal(await session.locator('table').count(), 1)
   const stats = await session.locator('tr').evaluateAll(rows =>
@@ -184,9 +191,24 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
       const passage = await link.getAttribute('data-passage') || await link.textContent()
       await link.click()
       const target = page.locator('#prompt[open] .highlight')
-      assert.equal(await target.count(), 1)
-      assert.ok((await target.textContent()).includes(passage))
-      assert.ok(await target.evaluate(node => {
+      const jump = page.locator('#prompt-topics')
+      if (await link.getAttribute('data-headings') !== null) {
+        assert.deepEqual(await target.allTextContents(), [
+          'The Grain Belt sign', 'Vegetation', 'Lighting and atmosphere', 'The Mississippi River',
+          'Bridge architecture', 'Geographic accuracy', 'Supporting environmental detail',
+        ])
+        assert.equal(await page.locator('#prompt h2.highlight').count(), 7)
+        await jump.selectOption({ label: 'Bridge architecture' })
+        assert.ok(await target.nth(4).evaluate(node =>
+          Math.abs(node.offsetTop - node.parentElement.scrollTop - 20) < 2))
+        await jump.selectOption({ label: 'The Grain Belt sign' })
+      } else {
+        assert.ok(await jump.isHidden())
+        assert.equal(await target.count(), 1)
+        if (passage === 'GTA VI') assert.match(await target.textContent(), /Red Dead Redemption 2/)
+      }
+      assert.ok((await target.first().textContent()).includes(passage))
+      assert.ok(await target.first().evaluate(node => {
         const rect = node.getBoundingClientRect()
         const pane = node.parentElement.getBoundingClientRect()
         return rect.top >= pane.top && rect.top < pane.bottom

@@ -33,10 +33,11 @@ opening a browser.
 Open **Overnight report** from the viewer or append `/report/` to its base URL.
 Compare the river in daylight or at night. The live viewer also offers Bridge
 and Underneath viewpoints. Expand five notes on the prompt to read excerpts and
-the eight steps Astra followed. Select a quote or inline prompt link to highlight
+the eight steps Astra followed. Select a linked excerpt or inline prompt link to highlight
 the passage in the original launch prompt
 (`viewer/web/report/OVERNIGHT_PROMPT.md`). The Markdown preview leaves private
-reference links inactive. Open **I gave it all night** for timing, token use,
+reference links inactive. **A list of things** highlights all seven investigation
+headings and lets you jump between them. Open **I gave it all night** for timing, token use,
 source changes and journal totals. Times use the recorded goal interval in
 Minneapolis. The diff includes scripts, styles, templates, tools and tests.
 It excludes data files, media, documentation and the journal’s HTML entries.

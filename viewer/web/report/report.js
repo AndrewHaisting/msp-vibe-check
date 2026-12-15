@@ -48,17 +48,47 @@ $('#copy-prompt').onclick = async () => {
 const markdown = $('.markdown')
 promptDialog.onclose = () => { copyStatus.textContent = '' }
 
-function openPrompt(passage) {
-  markdown.querySelector('.highlight')?.classList.remove('highlight')
+const promptTopics = $('#prompt-topics')
+
+function showPassage(target) {
+  const inset = target.tagName === 'H2' ? 20 : Math.max(16, (markdown.clientHeight - target.offsetHeight) / 2)
+  markdown.scrollTop = target.offsetTop - inset
+}
+
+function openPrompt(link) {
+  for (const block of markdown.querySelectorAll('.highlight')) block.classList.remove('highlight')
+  promptTopics.hidden = true
   promptDialog.showModal()
   markdown.scrollTop = 0
-  if (!passage) return
+  if (!link) return
+
+  const passage = link.dataset.passage || link.textContent
+  if (link.hasAttribute('data-headings')) {
+    // The investigation list runs from the sign through the end of the prompt.
+    const headings = [...markdown.querySelectorAll('h2')]
+    const start = headings.findIndex(heading => heading.textContent === passage)
+    if (start < 0) return
+    const topics = headings.slice(start)
+    promptTopics.replaceChildren(new Option('Jump to a highlighted heading (' + topics.length + ')', ''))
+    for (const heading of topics) {
+      heading.classList.add('highlight')
+      promptTopics.add(new Option(heading.textContent))
+    }
+    promptTopics.onchange = () => {
+      const heading = topics[promptTopics.selectedIndex - 1]
+      if (heading) showPassage(heading)
+      promptTopics.selectedIndex = 0
+    }
+    promptTopics.hidden = false
+    showPassage(topics[0])
+    return
+  }
+
   // Match the rendered block so Markdown emphasis and list numbering don't split a quote.
   const target = [...markdown.children].find(block => block.textContent.includes(passage))
   if (!target) return
   target.classList.add('highlight')
-  const inset = Math.max(16, (markdown.clientHeight - target.offsetHeight) / 2)
-  markdown.scrollTop = target.offsetTop - inset
+  showPassage(target)
 }
 
 $('[data-prompt]').onclick = () => openPrompt()
@@ -66,7 +96,7 @@ for (const link of document.querySelectorAll('[data-passage]')) {
   link.onclick = event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    openPrompt(link.dataset.passage || link.textContent)
+    openPrompt(link)
   }
 }
 
