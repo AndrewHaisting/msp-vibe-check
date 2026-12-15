@@ -35,6 +35,7 @@
         <a href="#fabrication">Fabrication</a>
         <a href="#occlusion">Occlusion</a>
         <a href="#sign-materials">Materials</a>
+        <a href="#island-trees">Canopy</a>
         <!-- chapters -->
       </div>
     </nav>
@@ -1948,6 +1949,248 @@
               <figure>
                 <a href="frames/metal-bridge-result.webp"><img src="frames/metal-bridge-result.webp" alt="Panel joints, deeper red and local shadows." width="554" height="510" loading="lazy" /></a>
                 <figcaption><b>After</b> · Panel joints, deeper red and local shadows.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="island-trees">
+        <h2><span class="number">12 / Canopy</span>Island trees</h2>
+        <article id="crown-sightlines">
+          <div class="meta">
+            <a class="sequence" href="#crown-sightlines">Decision 57</a>
+            <time datetime="2026-12-15T05:03:00-06:00">Dec 15 · 05:03</time>
+            <code>95e6cff</code>
+          </div>
+          <div>
+            <h3>Locating the break in the trees</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The bank formed a level hedge. Almost no school windows showed above it.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The July bridge photo shows a dip at the school and a tall tree just left of the sign.</dd>
+              <dt>What did you try?</dt>
+              <dd>Height averages flattened both features. Matching ten corners on the sign and school located the photographer within the scene. The fit missed by 3.25 pixels per coordinate on average.</dd>
+              <dt>What worked?</dt>
+              <dd>Project the <a href="https://registry.opendata.aws/usgs-lidar/">USGS scan</a> from that position. The tall shoot lines up with returns 21.6 m above water. Trunk positions remain estimates.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/grove-profile.webp"><img src="frames/grove-profile.webp" alt="Blue points mark the higher crowns. The sign is the orange grid." width="1400" height="431" loading="lazy" /></a>
+                <figcaption><b>Elevation</b> · Blue points mark the higher crowns. The sign is the orange grid.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/grove-sightline.webp"><img src="frames/grove-sightline.webp" alt="The roof shows through the dip left of the blue crown." width="1400" height="462" loading="lazy" /></a>
+                <figcaption><b>Photo angle</b> · The roof shows through the dip left of the blue crown.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="branch-competition">
+          <div class="meta">
+            <a class="sequence" href="#branch-competition">Decision 58</a>
+            <time datetime="2026-12-15T05:07:00-06:00">Dec 15 · 05:07</time>
+            <code>95e6cff</code>
+          </div>
+          <div>
+            <h3>Branch paths across the bank</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Trees overlapped in rows. Adjacent crowns repeated the same shape.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The scan shows separate lobes reaching out over the channel, with gaps between them.</dd>
+              <dt>What did you try?</dt>
+              <dd>Let nearby stems <a href="https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf#page=3">compete for space</a>. Coarse sampling closed the gaps. The finest pass added 138,000 triangles in River and opened holes around the sign.</dd>
+              <dt>What worked?</dt>
+              <dd>Use 25,727 occupied cells to guide 57 trees. At 78 cm per cell, the dip and the overhangs show from both cameras. Individual branch paths are inferred.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/grove-regular.webp"><img src="frames/grove-regular.webp" alt="Early branches obscure the school." width="1250" height="440" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Early branches obscure the school.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/grove-compete.webp"><img src="frames/grove-compete.webp" alt="The roof and more windows show in the dip." width="1250" height="440" loading="lazy" /></a>
+                <figcaption><b>After</b> · The roof and more windows show in the dip.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/grove-channel-old.webp"><img src="frames/grove-channel-old.webp" alt="Evenly spaced crowns across the lower frame." width="1000" height="446" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Evenly spaced crowns across the lower frame.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/grove-channel-fit.webp"><img src="frames/grove-channel-fit.webp" alt="Separate lower branches lean over the rocks." width="1000" height="446" loading="lazy" /></a>
+                <figcaption><b>After</b> · Separate lower branches lean over the rocks.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="lower-tube-clearance">
+          <div class="meta">
+            <a class="sequence" href="#lower-tube-clearance">Decision 59</a>
+            <time datetime="2026-12-15T05:09:00-06:00">Dec 15 · 05:09</time>
+            <code>95e6cff</code>
+          </div>
+          <div>
+            <h3>Clearance below the sign</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>One new crown cut through the bottom green line in River.</dd>
+              <dt>How could you tell?</dt>
+              <dd>In the night photo the green tube runs continuously. A night capture showed the exact overlap.</dd>
+              <dt>What did you try?</dt>
+              <dd>All three branch densities crossed the tube. Shortening one tree above 6 m kept the surrounding canopy intact.</dd>
+              <dt>What worked?</dt>
+              <dd>Compress that upper crown by 10.5%, roughly a meter. Both green runs are visible from River. This is a framing adjustment.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/canopy-over-tube.webp"><img src="frames/canopy-over-tube.webp" alt="Leaves cover a section of the lower tubes." width="620" height="300" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Leaves cover a section of the lower tubes.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/canopy-clear-tube.webp"><img src="frames/canopy-clear-tube.webp" alt="Light runs above the same branch." width="620" height="300" loading="lazy" /></a>
+                <figcaption><b>After</b> · Light runs above the same branch.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="leaf-edges">
+          <div class="meta">
+            <a class="sequence" href="#leaf-edges">Decision 60</a>
+            <time datetime="2026-12-15T05:11:00-06:00">Dec 15 · 05:11</time>
+          </div>
+          <div>
+            <h3>Flicker at the leaf edges</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Fine leaves shimmered when the view turned.</dd>
+              <dt>How could you tell?</dt>
+              <dd>With wind frozen, a 27-frame pan gave 2.09 RMS in Close and 2.02 in River.</dd>
+              <dt>What did you try?</dt>
+              <dd>Four filters varied texture detail and edge opacity. Correcting the color of partly transparent leaves made the greens glow and raised Close to 2.41.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep the earlier texture settings. All four trials increased whole-frame flicker. Test diffusion after combining the canopy and sky.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/grove-overbright.webp"><img src="frames/grove-overbright.webp" alt="Bright green covers the shaded gaps." width="930" height="436" loading="lazy" /></a>
+                <figcaption><b>Rejected</b> · Bright green covers the shaded gaps.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/grove-slope.webp"><img src="frames/grove-slope.webp" alt="Darker gaps still separate overlapping leaves." width="930" height="436" loading="lazy" /></a>
+                <figcaption><b>Retained</b> · Darker gaps still separate overlapping leaves.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="branch-storage">
+          <div class="meta">
+            <a class="sequence" href="#branch-storage">Decision 61</a>
+            <time datetime="2026-12-15T05:20:00-06:00">Dec 15 · 05:20</time>
+            <code>95e6cff</code>
+          </div>
+          <div>
+            <h3>Survey data in one offline file</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The first branch table added 294 KB of text to an offline scene.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The 11,329 points spanned about 235 m along the bank. Each individual branch moved at most 77 cm along any axis.</dd>
+              <dt>What did you try?</dt>
+              <dd>Full coordinates repeated the same digits. Relative offsets fit in three signed bytes at centimeter precision.</dd>
+              <dt>What worked?</dt>
+              <dd>Pack each limb into eight bytes. The trees added about 124 KB to the HTML. An offline rebuild matched every point, and all nine Chrome captures matched the full-coordinate version.</dd>
+            </dl>
+          </div>
+        </article>
+        <article id="canopy-elbows">
+          <div class="meta">
+            <a class="sequence" href="#canopy-elbows">Decision 62</a>
+            <time datetime="2026-12-15T05:21:00-06:00">Dec 15 · 05:21</time>
+            <code>1a4595f</code>
+          </div>
+          <div>
+            <h3>Bends between forks</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The nearest limbs looked like black pipes joined at sharp angles.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Looking down from the end of the walk showed each segment narrowing by 37% before widening again.</dd>
+              <dt>What did you try?</dt>
+              <dd>A nearly constant diameter looked tubular. Keeping every fork fixed and smoothing only the points between them removed the abrupt kinks.</dd>
+              <dt>What worked?</dt>
+              <dd>Give each short segment a 14% taper. Check the curve against the bright leaves. The same branch still reaches both forks.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/crooked-limb.webp"><img src="frames/crooked-limb.webp" alt="A hard angle above the large fork." width="728" height="512" loading="lazy" /></a>
+                <figcaption><b>Before</b> · A hard angle above the large fork.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/smooth-limb.webp"><img src="frames/smooth-limb.webp" alt="The limb curves into the light." width="728" height="512" loading="lazy" /></a>
+                <figcaption><b>After</b> · The limb curves into the light.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="dry-shoots">
+          <div class="meta">
+            <a class="sequence" href="#dry-shoots">Decision 63</a>
+            <time datetime="2026-12-15T05:24:00-06:00">Dec 15 · 05:24</time>
+            <code>1a4595f</code>
+          </div>
+          <div>
+            <h3>Pale trees in front of the school</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Two bare trees disappeared into the shade. Brightening them exposed identical Y-shaped forks.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The July photo shows fine pale branches over the brick. In Close, the model’s tips all split at the same point.</dd>
+              <dt>What did you try?</dt>
+              <dd>Denser twigs filled the silhouette but flickered almost as much as the regular forks. Longer twigs rose in spikes.</dd>
+              <dt>What worked?</dt>
+              <dd>Vary where the side shoots begin and let some stop early. Peak flicker near the windows fell from 7.70 to 5.78 RMS in the trial and measured 5.83 after packing.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/canopy-fan-tips.webp"><img src="frames/canopy-fan-tips.webp" alt="Repeated upright forks against the foliage." width="898" height="650" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · Repeated upright forks against the foliage.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/canopy-staggered.webp"><img src="frames/canopy-staggered.webp" alt="Short shoots split partway up the larger branch." width="898" height="650" loading="lazy" /></a>
+                <figcaption><b>After</b> · Short shoots split partway up the larger branch.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="daytime-diffusion">
+          <div class="meta">
+            <a class="sequence" href="#daytime-diffusion">Decision 64</a>
+            <time datetime="2026-12-15T05:28:00-06:00">Dec 15 · 05:28</time>
+            <code>37acf47</code>
+          </div>
+          <div>
+            <h3>Daylight shimmer and lettering detail</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Smoothing the canopy also softened the small bulbs.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Comparing the sign with a one-pixel blur measured fine contrast. The widest filter lost 31%.</dd>
+              <dt>What did you try?</dt>
+              <dd>Tested fixed strengths, then varied diffusion with color, local contrast or brightness. Brightness kept the folds distinct and reduced flicker most among the three.</dd>
+              <dt>What worked?</dt>
+              <dd>Soften dark edges more than bright enamel. With wind on, Close fell from 2.13 to 1.82 RMS and River from 2.07 to 1.80. The Close sign lost 18% of fine contrast.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/diffusion-heavy.webp"><img src="frames/diffusion-heavy.webp" alt="Broad diffusion softened the socket rows." width="578" height="616" loading="lazy" /></a>
+                <figcaption><b>Rejected</b> · Broad diffusion softened the socket rows.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/diffusion-fine.webp"><img src="frames/diffusion-fine.webp" alt="The red panel and pale letters keep a firmer edge." width="578" height="616" loading="lazy" /></a>
+                <figcaption><b>After</b> · The red panel and pale letters keep a firmer edge.</figcaption>
               </figure>
             </div>
           </div>
