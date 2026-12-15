@@ -1,0 +1,30 @@
+# Materials, data and visual references
+
+[Scene guide](README.md) · [Measurements and estimates](SURVEY.md) · [Illustrated decisions](journal/index.html)
+
+## What ships in the world
+
+| Input | Use | Source and terms |
+| --- | --- | --- |
+| Three.js r187 | Renderer, math, geometry utilities and loaders | [Three.js](https://github.com/mrdoob/three.js/tree/r187), MIT. The build copies its license from the installed package into the HTML. |
+| Map features | Island, roads, bridge alignment, building plans and IDs | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The local geographic datasets are shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). |
+| Elevations | Local fits for grades, structure, terrain, roof heights and canopy | [USGS 3DEP LiDAR Point Clouds](https://registry.opendata.aws/usgs-lidar/), US government public domain. Accessed December 14–15, 2026. |
+| Sky | Radiance-compressed upper hemisphere and smaller JPEG fallback | [Evening Road 01 Pure Sky](https://polyhaven.com/a/evening_road_01_puresky), [Poly Haven CC0](https://polyhaven.com/license). |
+| Foliage | Diffuse and alpha samples arranged in curved branch sprays, plus bark | [Island Tree 01](https://polyhaven.com/a/island_tree_01), [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark), [Poly Haven CC0](https://polyhaven.com/license). |
+| Bank and buildings | Gravel color, concrete and brick color and normal maps | [Rocky Gravel](https://polyhaven.com/a/rocky_gravel), [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), [Red Brick 03](https://polyhaven.com/a/red_brick_03), [Poly Haven CC0](https://polyhaven.com/license). |
+| Metal | Wear and normal detail on painted steel | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Poly Haven CC0](https://polyhaven.com/license). |
+
+The sky contains no buildings, land or water. To prepare it from the original 8K Radiance file, run `node concepts/river/tools/sky.mjs path/to/sky.hdr new-output-directory` with FFmpeg and libsvtav1. Preparation is optional. The build uses local assets.
+
+The sign is an original model of the real landmark. The lettering uses custom outlines. Grain Belt and the marks on the sign belong to their respective owners. The scene makes no claim to the brand or endorsement by it.
+
+The comparison contains six supplied baseline renders of this project, six updated renders from the original cameras and six renders with new framing. The journal uses scene captures and diagnostics. The supplied location photos and third-party study images and videos remain outside both.
+
+## What informed the design
+
+- The [National Register file](https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d) records the dimensions and shows earlier conditions. The [restoration proposal](https://lims.minneapolismn.gov/Download/RCA/1308/wcmsp-201149.pdf), [lighting supplier's account](https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark) and [relighting photographs](https://www.startribune.com/after-21-years-of-darkness-landmark-grain-belt-sign-relit-above-hennepin-avenue-bridge/467331393) distinguish individual lamps from the continuous contours. The model depicts the restored sign.
+- [David Denenberg's photographs](https://www.bridgemeister.com/pic.php?pid=1631) show the railing curls, fittings and cable clamps. [Island bank](https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg), [underside](https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg) and [night](https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_%2835996605063%29.jpg) views supplied checks for the openings, bracing, crowns and spacing of light on the sidewalk.
+- [Streets.mn on the Grain Belt sign](https://streets.mn/2024/11/06/framing-the-familiar-exploring-perspectives-on-the-grain-belt-sign/) and [the streets of Nicollet Island](https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/) informed sightlines, brickwork and rooflines.
+- In motion, [GTA VI Trailer 1](https://www.rockstargames.com/VI/downloads/videos) showed how separate lights break across water and how backlight changes the edges of tall grass. The [Red Dead Redemption 2 PC trailer](https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/) offered examples of near-bank silhouettes against distant haze. These were observations from video. No game assets are included.
+- The foliage wind separates the large motion of branches from tip flutter, informed by [GPU Gems 3, chapter 16](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis).
+- The water combines wave slopes, two staggered flow phases and filtered reflections. References include [GPU Gems, chapter 1](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models), [Valve's flow maps](https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf) and [Bruneton, Neyret and Holzschuch on scales of water detail](https://anato-data.inrialpes.fr/Publications/2010/BNH10/article.pdf#page=4).
