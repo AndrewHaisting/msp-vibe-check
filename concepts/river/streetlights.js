@@ -25,6 +25,19 @@ function mast(height) {
 
 function streets({ details, lens, flare }, bronze) {
   const { place, box } = details
+  // The recessed plate shines down. A narrow edge visible over the
+  // railing picks up far less direct light than the underside.
+  const plate = lens.clone()
+  plate.emissive = lens.emissive
+  plate.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+        float facing=abs(dot(normal,normalize(vViewPosition)));
+        float down=max(0.,-inverseTransformDirection(normal,viewMatrix).y);
+        totalEmissiveRadiance*=vColor.rgb*(.048+down*smoothstep(.04,.53,facing));`,
+    )
+  }
   const pole = mast(8.186)
   const bracket = new T.TubeGeometry(
     new T.CubicBezierCurve3(V(0, 8.169, 0), V(0, 8.952, 0), V(0.283, 9.596, 0), V(1.234, 9.596, 0)),
@@ -45,7 +58,7 @@ function streets({ details, lens, flare }, bronze) {
       const y = base + 9.64
       box(bronze, p, y, z, 0.865, 0.162, 0.449)
       box(bronze, p, y - 0.084, z, 0.79, 0.036, 0.41, 0x69675e)
-      box(lens, p + side * 0.068, y - 0.116, z, 0.514, 0.038, 0.303, 0xffb664)
+      box(plate, p + side * 0.068, y - 0.116, z, 0.514, 0.038, 0.303, 0xffb664)
       flare(p + side * 0.068, y - 0.166, z, 3.72, 0xff8c34, 3.29)
     }
   }
