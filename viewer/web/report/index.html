@@ -99,17 +99,20 @@
         <button aria-pressed="false" aria-controls="sun-study">Light</button>
         <button aria-pressed="false" aria-controls="camera-study">Camera &amp; controls</button>
       </div>
+      <template id="zoom-controls">
+        <div class="zoom group" role="group" aria-label="Model view">
+          <button data-tool="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+          <button data-tool="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+          <button data-tool="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 .6 5"/></svg></button>
+        </div>
+      </template>
       <div class="object" data-model="sign" id="sign-study">
         <div class="stage">
           <div class="viewport">
             <img class="poster" loading="lazy" src="sign.webp" alt="Grain Belt sign, isolated model">
-          </div>
-          <div class="tools" hidden>
-            <button data-tool="focus">Show me the I</button>
-            <button data-tool="light" aria-pressed="false">Lights</button>
-            <button data-tool="out" aria-label="Zoom out">−</button>
-            <button data-tool="in" aria-label="Zoom in">+</button>
-            <button data-tool="reset">Reset</button>
+            <div class="tools" hidden>
+              <button data-tool="focus">Show me the I</button>
+            </div>
           </div>
         </div>
         <div class="description">
@@ -118,19 +121,15 @@
           <p>Astra rebuilt the sign <a href="#sign">layer by layer</a>, from the folded bottle cap to the raised letters. Using the 63 × 52 ft frame in the <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register file</a>, Astra straightened a photo and spotted a <a href="#cap-alignment">6.4° tilt</a> in both the cap and diamond. Even the <a href="#monogram">two Rs have different shapes</a>.</p>
           <p>Matching daylight sockets to bright spots in a <a href="https://www.loc.gov/pictures/item/2020723473/">night photograph</a> gave Astra <a href="#socket-rows">17 staggered rows of bulbs above and 15 below</a>. Some lamps were dark or obscured. The photos can’t settle the count.</p>
           <p>Turn the sign sideways to see the <a href="#twin-contours">twin red tubes</a>. Astra fitted <a href="#clear-posts">128 supports</a> around the sockets without a single collision. The <a href="#sheet-wear">rain streaks</a> run straight down across the tilted metal.</p>
-          <a class="revision" target="_blank" rel="noopener" hidden data-decision="socket-rows">View revision in 3D ↗</a>
         </div>
       </div>
       <div class="object" data-model="bridge" id="bridge-study" hidden>
         <div class="stage">
           <div class="viewport">
             <img class="poster" loading="lazy" src="bridge.webp" alt="Hennepin Avenue Bridge, isolated model">
-          </div>
-          <div class="tools" hidden>
-            <button data-tool="focus">Between decks</button>
-            <button data-tool="out" aria-label="Zoom out">−</button>
-            <button data-tool="in" aria-label="Zoom in">+</button>
-            <button data-tool="reset">Reset</button>
+            <div class="tools" hidden>
+              <button data-tool="focus">Between decks</button>
+            </div>
           </div>
         </div>
         <div class="description">
@@ -139,7 +138,6 @@
           <p>An <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineering cross section</a> showed two decks. A <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg">photograph from below</a> showed how the braces met. Astra <a href="#frames">split the deck</a>, added six beams on each side and bolted them together with cross frames every 7.62 meters.</p>
           <p>Above the deck, the <a href="#handrail">rolled iron railing</a> follows the rise of the sidewalk. Four <a href="#suspension">suspension cables</a> carry lights on clamps. After dark, individual panes of turquoise glass pick out the <a href="#crowning">crowns of the towers</a>.</p>
           <p>At the island end, Astra <a href="#island-arches">opened a passage</a> through what had been a solid wall. You can see the stairs in the sun beyond the piers.</p>
-          <a class="revision" target="_blank" rel="noopener" hidden data-decision="frames">View revision in 3D ↗</a>
         </div>
       </div>
       <div class="study" id="river-study" hidden>

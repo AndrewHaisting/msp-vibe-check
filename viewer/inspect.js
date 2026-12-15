@@ -65,7 +65,11 @@ function create(name) {
       view.setNight?.(n)
       sun.intensity = n ? 0.22 : 4.1
       ambient.intensity = n ? 0.4 : 1.65
-      rim.intensity = n ? 0.5 : 2.35
+      // The isolated bridge has no lamps of its own. Keep its steel visible
+      // against the night background with cool reflected light from below.
+      const bridgeNight = n && name === 'bridge'
+      rim.color.set(bridgeNight ? 0x72caff : 0xc0deff)
+      rim.intensity = bridgeNight ? 2.9 : n ? 0.5 : 2.35
     },
   }
 }
@@ -100,15 +104,20 @@ export function inspectModel(item) {
   const model = (active = cache.get(name))
   const canvas = renderer.domElement
   const poster = item.querySelector('.poster')
-  const light = tools.querySelector('[data-tool=light]')
+  const lights = tools.querySelectorAll('[data-light]')
   const focus = tools.querySelector('[data-tool=focus]')
   canvas.tabIndex = 0
   canvas.setAttribute(
     'aria-label',
     name + ' model. Arrow keys rotate, plus and minus zoom, Home resets.',
   )
-  let lit = false
-  model.light(false)
+  function setLighting(light) {
+    const night = light === 'night'
+    model.light(night)
+    viewport.classList.toggle('lit', night)
+    for (const button of lights) button.setAttribute('aria-pressed', button.dataset.light === light)
+  }
+  setLighting(tools.querySelector('[data-light][aria-pressed=true]').dataset.light)
   renderer.shadowMap.needsUpdate = true
   function aim([target, yaw, elevation, distance]) {
     orbit.target.copy(target)
@@ -121,15 +130,16 @@ export function inspectModel(item) {
       h = viewport.clientHeight
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
     renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
+    // Extend the view below the original framing to leave room for the controls.
+    const inset = parseFloat(getComputedStyle(viewport).paddingBottom)
+    camera.setViewOffset(w, h - inset, 0, 0, w, h)
     renderer.render(model.scene, camera)
   }
   aim(model.home)
   resize()
   const observer = new ResizeObserver(resize)
   observer.observe(viewport)
-  viewport.append(canvas)
+  viewport.insertBefore(canvas, tools)
   poster.hidden = true
   tools.hidden = false
   function zoom(factor) {
@@ -142,7 +152,14 @@ export function inspectModel(item) {
     focus.setAttribute('aria-pressed', false)
   }
   tools.onclick = (event) => {
-    switch (event.target.dataset.tool) {
+    const button = event.target.closest('button')
+    if (!button) return
+    if (button.dataset.light) {
+      setLighting(button.dataset.light)
+      renderer.render(model.scene, camera)
+      return
+    }
+    switch (button.dataset.tool) {
       case 'reset':
         reset()
         break
@@ -155,13 +172,6 @@ export function inspectModel(item) {
         break
       case 'out':
         zoom(1.37)
-        break
-      case 'light':
-        lit = !lit
-        model.light(lit)
-        viewport.classList.toggle('lit', lit)
-        light.setAttribute('aria-pressed', lit)
-        renderer.render(model.scene, camera)
         break
     }
   }
@@ -190,7 +200,6 @@ export function inspectModel(item) {
     canvas.onkeydown = tools.onclick = null
     tools.hidden = true
     viewport.classList.remove('lit')
-    light?.setAttribute('aria-pressed', false)
     focus.setAttribute('aria-pressed', false)
     poster.hidden = false
     active = null

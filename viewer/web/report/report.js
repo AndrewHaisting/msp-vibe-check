@@ -9,7 +9,12 @@ function split() {
 }
 range.oninput = split
 split()
-for (const button of document.querySelectorAll('.toolbar button')) {
+const lighting = $('.compare .toolbar')
+for (const tools of document.querySelectorAll('.viewport .tools')) {
+  tools.prepend($('#zoom-controls').content.cloneNode(true))
+  tools.append(lighting.cloneNode(true))
+}
+for (const button of lighting.querySelectorAll('button')) {
   button.onclick = () => {
     const light = button.dataset.light
     for (const item of button.parentElement.children) item.setAttribute('aria-pressed', item === button)
@@ -180,9 +185,11 @@ function gallery(note) {
       const figure = element('figure')
       const button = element('button')
       button.setAttribute('aria-label', 'Enlarge ' + frame.stage + ' · ' + frame.detail)
-      button.append(image(frame), element('b', frame.stage))
+      button.append(image(frame))
       button.onclick = () => enlarge(pair * 2 + i)
-      figure.append(button, element('figcaption', frame.detail))
+      const caption = element('figcaption')
+      caption.append(element('b', frame.stage), ' ', frame.detail)
+      figure.append(button, caption)
       images.append(figure)
     })
   }
@@ -238,40 +245,50 @@ function identity(note) {
 function render(note) {
   const article = $('article')
   const [problem, evidence, experiment, outcome] = note.answers
+  const explanation = element('div')
+  explanation.className = 'explanation'
   const lead = element('div')
   lead.className = 'decision'
   const headline = element('h3', problem)
   headline.id = 'problem'
+  const label = element('span', ['river-composite', 'steel-night-control'].includes(note.id)
+    ? 'What Astra checked' : 'The problem Astra found')
+  label.className = 'label'
+  headline.prepend(label, ' ')
   lead.append(headline, element('p', evidence))
-
-  article.dataset.id = note.id
-  article.replaceChildren(identity(note), lead)
-  if (note.frames.length) article.append(gallery(note))
 
   const solution = element('div')
   solution.className = 'solution'
-  solution.append(element('h4', findings.has(note.id) ? 'What did you find?' : 'What was the fix?'))
-  if (fixInTrial.has(note.id)) {
-    solution.append(element('p', experiment + ' ' + outcome))
-  } else {
-    const trial = element('details')
-    trial.append(element('summary', 'What did you try?'), element('p', experiment))
-    solution.append(element('p', outcome), trial)
-  }
-  article.append(solution)
+  const heading = element('h4', findings.has(note.id) ? 'What Astra found' : 'The solution')
+  heading.className = 'label'
+  const combined = fixInTrial.has(note.id)
+  solution.append(heading, element('p', combined ? experiment + ' ' + outcome : outcome))
+  explanation.append(lead, solution)
 
+  article.dataset.id = note.id
+  article.replaceChildren(identity(note), explanation)
+  if (note.frames.length) article.append(gallery(note))
+
+  const notes = element('div')
+  notes.className = 'notes'
+  if (!combined) {
+    const trial = element('details')
+    trial.append(element('summary', 'What Astra tried'), element('p', experiment))
+    notes.append(trial)
+  }
   const related = entries.filter(other => note.sha && other.sha === note.sha && other !== note)
   if (related.length) {
-    const more = element('div')
+    const more = element('details')
     more.className = 'related'
-    more.append(element('h4', 'More from this commit'))
+    more.append(element('summary', 'Other decisions from this commit (' + related.length + ')'))
     for (const other of related) {
-      const link = element('a', 'Decision ' + (other.index + 1) + ' · ' + other.answers[0] + ' →')
+      const link = element('a', 'Decision ' + (other.index + 1) + ' · ' + other.title)
       link.href = '#' + other.id
       more.append(link)
     }
-    article.append(more)
+    notes.append(more)
   }
+  if (notes.childElementCount) article.append(notes)
 }
 
 function select(note, preserveURL = false) {
@@ -377,12 +394,6 @@ function setup(notes, commits) {
     if (note.hash) note.sha = commits.find(c => c.sha.startsWith(note.hash))?.sha
   })
   linkStudies()
-  for (const link of document.querySelectorAll('.revision')) {
-    const note = entries.find(n => n.id === link.dataset.decision)
-    if (!note?.sha) continue
-    link.href = '../?history#' + note.sha
-    link.hidden = false
-  }
   $('.live').href = '../#' + commits.at(-1).sha
   $('#reader').hidden = false
   updateBridge = bridge(notes, jump)

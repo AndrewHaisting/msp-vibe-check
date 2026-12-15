@@ -41,14 +41,14 @@ each summary or expand the full list for that topic to open a journal entry.
 
 In **Look closer**, select Sign or Bridge. The models load automatically. Drag to
 rotate, pinch or use + and − to zoom, or use the arrow keys and Home with the
-model focused. Try **Show me the I** and **Lights** on the sign or **Between
-decks** on the bridge. Browsers without WebGL show a still image of each model.
+model focused. Use the sun and moon controls inside each model. Try **Show me
+the I** on the sign or **Between decks** on the bridge. Browsers without WebGL show a still image of each model.
 
 The inspector loads as you approach the section and shares one canvas. It builds from the same
 pinned river revision as the report. The sign has its original lamp circuits.
 The bridge shows one 7.62 m bay with simplified cut slabs and steel finish.
-Both use studio lighting. **View revision in 3D** opens the full historical
-scene with its original lighting. The report serves its typefaces locally
+Both use studio lighting. Open a decision in the journal to visit the full
+historical scene in 3D with its original lighting. The report serves its typefaces locally
 alongside their licenses.
 
 Each bridge cable marks a decision. The cables turn blue through the selected
@@ -58,12 +58,12 @@ With the bridge focused, use the arrow keys, Home or End. The scale runs
 from 11 PM to 7 AM Minneapolis time. Within each hour the cables are evenly
 spaced, including entries that share a timestamp. Filter by hour in search.
 Find a decision searches the original answers, titles, chapters and SHAs.
-Each decision has a direct link such as `/report/#frames`. It opens with
-the problem and evidence, followed by any captured images and the fix
-or finding. “Back to the bridge” returns to the selected cable.
-Expand “What did you try?” for the trial notes where they aren't already
-part of the fix. Open a screenshot to inspect it and use the arrows to
-compare images.
+Each decision has a direct link such as `/report/#frames`. The problem
+and solution or finding appear beside the screenshots on desktop and above
+them on phones. Expand **What Astra tried** for separate trial notes or
+**Other decisions from this commit** for related entries. Open a screenshot
+to inspect it and use the arrows to compare images. **Back to the bridge**
+returns to the selected cable.
 
 A viewer history link opens the first matching decision in a new tab with
 links to any others. A revision without a decision opens the timeline with
