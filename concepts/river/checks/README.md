@@ -50,6 +50,14 @@ Performance uses headless Google Chrome at 1920 × 1080, device scale 1, control
 
 The JSON summaries give the browser, GPU, HTML size, SHA-256, local time to the first frame submission, drawing resolution, FPS and frame intervals in milliseconds. FPS uses the number of intervals divided by the elapsed time between the first and last submissions. `minOneSecond` counts draws in the slowest complete second starting just after a draw. `above33ms` counts gaps over 1/30 s. Separate files ending in `-frames.json` preserve timestamps. The command flags an updated view averaging below 30 FPS.
 
+## WebGL recovery
+
+```sh
+node concepts/river/checks/recovery.mjs
+```
+
+Chrome uses `WEBGL_lose_context` to interrupt an offline launch during texture loading, then compares the result with a clean launch. It also interrupts each camera twice after a drag and zoom. In reduced motion the screenshots must match exactly, including after switching to the other light and back. A live River run checks that animation resumes. All four runs check the rendered camera and hidden controls. The optional argument selects a different standalone HTML file.
+
 ## Touch and rotation
 
 ```sh

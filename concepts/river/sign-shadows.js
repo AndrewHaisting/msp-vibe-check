@@ -23,29 +23,34 @@ export function signShadows(renderer, group) {
   // The sockets already have a filtered projection on the letter faces.
   // Leave the shared steel materials on the main directional shadow.
   const receivers = new Set(),
-    hidden = []
+    fittings = []
   group.traverse((obj) => {
     if (!obj.isMesh) return
-    if (obj.material.userData.fitting && obj.visible) {
-      obj.visible = false
-      hidden.push(obj)
-    }
+    if (obj.material.userData.fitting && obj.visible) fittings.push(obj)
     if (obj.material.userData.signPaint) receivers.add(obj.material)
   })
-  const scene = new T.Scene(),
-    parent = group.parent
-  scene.overrideMaterial = new T.MeshDepthMaterial({ side: T.DoubleSide, colorWrite: false })
-  const previous = renderer.getRenderTarget()
-  scene.add(group)
-  try {
-    renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
-  } finally {
-    renderer.setRenderTarget(previous)
-    parent.add(group)
-    for (const obj of hidden) obj.visible = true
-    scene.overrideMaterial.dispose()
+  // Refilling this target after context loss must leave each paint
+  // shader's existing signDepth uniform and compile hook intact.
+  function project() {
+    if (renderer.getContext().isContextLost()) return
+    const scene = new T.Scene(),
+      parent = group.parent
+    scene.overrideMaterial = new T.MeshDepthMaterial({ side: T.DoubleSide, colorWrite: false })
+    const previous = renderer.getRenderTarget()
+    for (const obj of fittings) obj.visible = false
+    scene.add(group)
+    try {
+      renderer.setRenderTarget(target)
+      renderer.render(scene, camera)
+    } finally {
+      renderer.setRenderTarget(previous)
+      parent.add(group)
+      for (const obj of fittings) obj.visible = true
+      scene.overrideMaterial.dispose()
+    }
   }
+  renderer.domElement.addEventListener('webglcontextrestored', project)
+  project()
   for (const mat of receivers) {
     const compile = mat.onBeforeCompile
     const key = mat.customProgramCacheKey()

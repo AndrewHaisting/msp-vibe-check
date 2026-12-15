@@ -135,6 +135,9 @@ a {
   border-radius: 2px;
 }
 #status {
+  padding: 24px;
+  text-align: center;
+  line-height: 1.5;
   position: fixed;
   inset: 0;
   display: grid;

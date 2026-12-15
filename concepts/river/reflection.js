@@ -45,9 +45,6 @@ export function reflection(renderer, time, night) {
   const hdr = renderer.extensions.has('EXT_color_buffer_float')
   const target = new T.WebGLRenderTarget(1, 1, {
     type: hdr ? T.HalfFloatType : T.UnsignedByteType,
-    // Preserve the coverage of thin glowing wires and distant path lamps
-    // before filtering. A missed highlight throws an entire streak away.
-    samples: samples(renderer, hdr),
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
     depthTexture: new T.DepthTexture(1, 1),
@@ -69,6 +66,11 @@ export function reflection(renderer, time, night) {
   const size = new T.Vector2()
   let light,
     stamp = -1
+  // A restored framebuffer has no pixels, even if time, view and size
+  // are unchanged. Reduced motion may not advance time for the whole visit.
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    stamp = -1
+  })
   function paint(r, s, c) {
     if (c === mirror) return
     renderer.getDrawingBufferSize(size)
@@ -87,6 +89,10 @@ export function reflection(renderer, time, night) {
     )
       return
     if (!frame(mirror, c, clip, viewport, rise)) return
+    // A missed lamp can erase an entire reflected streak. Query sample
+    // support on the first real draw, since a context lost during loading
+    // reports no supported sample counts until it comes back.
+    if (stamp < 0) target.samples = samples(renderer, hdr)
     light = night.value
     stamp = time.value
     projection.copy(c.projectionMatrix)

@@ -169,7 +169,9 @@ async function start() {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let elapsed = 0,
     last = performance.now()
+  const gl = renderer.getContext()
   function draw(now) {
+    if (gl.isContextLost()) return
     const dt = Math.min(0.08, (now - last) / 1000)
     last = now
     aim.update()
@@ -182,10 +184,30 @@ async function start() {
     render(scene, camera, night)
     dirty = false
   }
-  progress('Rendering first frame…')
-  draw(last)
+  // Three restores WebGL before these listeners run. The camera stays
+  // where the viewer left it, but the saved depth and color buffers are
+  // gone. Force one complete draw even when reduced motion is enabled.
+  function pause() {
+    keys.clear()
+    aim.cancel()
+    status.hidden = false
+    progress('Graphics paused. Reload if the scene does not return.')
+  }
+  function resume() {
+    keys.clear()
+    aim.cancel()
+    last = performance.now()
+    renderer.shadowMap.needsUpdate = true
+    dirty = true
+    progress('Rendering first frame…')
+    draw(last)
+    if (!gl.isContextLost()) window.dispatchEvent(new Event('river-ready'))
+  }
+  canvas.addEventListener('webglcontextlost', pause)
+  canvas.addEventListener('webglcontextrestored', resume)
+  if (gl.isContextLost()) pause()
+  else resume()
   renderer.setAnimationLoop(draw)
-  window.dispatchEvent(new Event('river-ready'))
 }
 
 start().catch((error) => {
