@@ -18,7 +18,7 @@ async function read(path) {
 
 // Shared allowlist for the HTTP server and the static export.
 export const reportFiles = new Map([
-  ['OVERNIGHT-v2.md', 'text/markdown'],
+  ['OVERNIGHT_PROMPT.md', 'text/markdown'],
   ['bridge.js', 'text/javascript'],
   ['report.js', 'text/javascript'],
   ['report.css', 'text/css'],
@@ -63,7 +63,7 @@ export async function buildInspector() {
 // isn't part of the report, so its table cells are labels rather than links.
 export async function reportPage() {
   const dir = new URL('./web/report/', import.meta.url)
-  const [template, prompt] = await Promise.all(['index.html', 'OVERNIGHT-v2.md'].map(
+  const [template, prompt] = await Promise.all(['index.html', 'OVERNIGHT_PROMPT.md'].map(
     file => readFile(new URL(file, dir), 'utf8')))
   const html = marked.parse(prompt)
     .replace(/<a href="references\/[^"]+">([^<]+)<\/a>/g, '$1')

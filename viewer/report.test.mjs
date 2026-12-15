@@ -162,8 +162,18 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   const notes = page.locator('.prompt-notes details')
   assert.equal(await notes.count(), 5)
   const session = notes.filter({ hasText: 'I gave it all night.' })
-  assert.deepEqual(await session.locator('h3').allTextContents(), ['Run', 'Input', 'Output'])
-  assert.deepEqual(await session.locator('.run-totals dd').allTextContents(), ['3', '6', '3', '104', '90', '213'])
+  assert.equal(await session.locator('table').count(), 1)
+  const stats = await session.locator('tr').evaluateAll(rows =>
+    Object.fromEntries(rows.map(row => [...row.cells].map(cell => cell.textContent))))
+  assert.deepEqual(stats, {
+    Model: 'GPT-6.3 Astra', 'Reasoning effort': 'Persistent',
+    Start: 'Dec 14, 11:09:16 PM', End: 'Dec 15, 7:00:53 AM', Duration: '7h 51m 37s',
+    'Token budget': '6,000,000', 'Tokens used': '5,999,470', Commits: '104',
+    'Source files changed': '71', 'Lines of code added': '+11,070', 'Lines of code removed': '−1,247',
+    Decisions: '90', 'Journal images': '213',
+  })
+  const [start, end] = await session.locator('time').evaluateAll(times => times.map(t => Date.parse(t.dateTime)))
+  assert.equal(end - start, 28297000)
   for (const note of await notes.all()) {
     const summary = note.locator('summary')
     await summary.click()
@@ -197,8 +207,8 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal(await page.textContent('#prompt h1'), 'Minneapolis, one summer evening')
   assert.equal(await page.locator('#prompt tbody tr').count(), 3)
   assert.equal(await page.locator('#prompt a[href^="references/"]').count(), 0)
-  assert.equal(await page.textContent('#prompt-title'), 'OVERNIGHT.md')
-  const original = await fetch(url + 'OVERNIGHT-v2.md')
+  assert.equal(await page.textContent('#prompt-title'), 'OVERNIGHT_PROMPT.md')
+  const original = await fetch(url + 'OVERNIGHT_PROMPT.md')
   assert.equal(original.status, 200)
   const markdown = await original.text()
   // Keep the test off the system clipboard.
@@ -214,7 +224,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   const pending = page.waitForEvent('download')
   await page.getByRole('link', { name: 'Download prompt' }).click()
   const download = await pending
-  assert.equal(download.suggestedFilename(), 'OVERNIGHT.md')
+  assert.equal(download.suggestedFilename(), 'OVERNIGHT_PROMPT.md')
   assert.equal(await new Response(await download.createReadStream()).text(), markdown)
   await page.evaluate(() => { navigator.clipboard.write = async () => { throw Error('Denied') } })
   await copy.click()

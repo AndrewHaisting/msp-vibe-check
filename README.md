@@ -35,9 +35,18 @@ Compare the river in daylight or at night. The live viewer also offers Bridge
 and Underneath viewpoints. Expand five notes on the prompt to read excerpts and
 the eight steps Astra followed. Select a quote or inline prompt link to highlight
 the passage in the original launch prompt
-(`viewer/web/report/OVERNIGHT-v2.md`). The Markdown preview leaves private
-reference links inactive. Open **I gave it all night** for the run settings,
-reference materials and final totals.
+(`viewer/web/report/OVERNIGHT_PROMPT.md`). The Markdown preview leaves private
+reference links inactive. Open **I gave it all night** for timing, token use,
+source changes and journal totals. Times use the recorded goal interval in
+Minneapolis. The diff includes scripts, styles, templates, tools and tests.
+It excludes data files, media, documentation and the journal’s HTML entries.
+Reproduce the source counts with the pinned baseline and final revision.
+
+```sh
+git diff --shortstat d215a50 5bc9c07 -- 'concepts/river/*.js' 'concepts/river/*.mjs' \
+  'concepts/river/*.py' 'concepts/river/*.css' 'concepts/river/*.html' \
+  ':!concepts/river/journal/index.html'
+```
 
 **Look closer** highlights one story in each of seven topics. Select a timestamp
 to open its journal entry. Expand a topic to browse decisions by the problem Astra found.
