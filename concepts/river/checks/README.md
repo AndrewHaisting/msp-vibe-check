@@ -19,6 +19,14 @@ node concepts/river/checks/capture.mjs concepts/river/checks/results/review conc
 
 The last argument also accepts a standalone copy of the scene built from `d215a50`. This additionally checks its rendered cameras against the preserved original presets. Temporary PNG files and camera measurements are in `checks/results/capture`. GPU rounding can vary slightly between rerenders. The comparison uses the supplied baseline pixels.
 
+## Comparison viewer
+
+```sh
+node concepts/river/checks/viewer.mjs
+```
+
+Chrome checks all 18 images and opens all 12 Explore links in the standalone build. Five layouts exercise the matched and reframed pages, thumbnail links, mouse and touch drags, keyboard comparison, 1:1 panning, independent divider movement and crop bounds. The first argument controls where screenshots go. Pass `quick` as the second argument to skip opening the 12 live views.
+
 ## Touch and rotation
 
 ```sh
