@@ -21,7 +21,7 @@ function sign(scene, renderer) {
     .applyAxisAngle(V(0, 0, 1), tilt)
     .add(V(0, centerY, 0))
   root.localToWorld(letter)
-  return { center, setNight, home: [center, 0.65, 0.095, 37], focus: [letter, 0.36, 0.07, 5.4] }
+  return { center, setNight, home: [center, 0.65, 0.095, 37], focus: [letter, 0.98, 0.28, 0.82] }
 }
 function bridge(scene) {
   const j = 11,
@@ -94,7 +94,6 @@ export function inspectModel(item) {
     orbit.enablePan = false
     orbit.touches.TWO = T.TOUCH.DOLLY_PAN
     orbit.maxDistance = 128
-    orbit.minDistance = 1.3
     orbit.rotateSpeed = 0.74
     orbit.addEventListener('change', () => {
       if (active) renderer.render(active.scene, camera)
@@ -102,6 +101,7 @@ export function inspectModel(item) {
   }
   if (!cache.has(name)) cache.set(name, create(name))
   const model = (active = cache.get(name))
+  orbit.minDistance = name === 'sign' ? 0.42 : 1.3
   const canvas = renderer.domElement
   const poster = item.querySelector('.poster')
   const lights = tools.querySelectorAll('[data-light]')

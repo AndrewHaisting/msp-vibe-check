@@ -159,6 +159,15 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   }
   await page.locator('.compare input').press('End')
   assert.equal(await page.locator('.compare input').inputValue(), '100')
+  const notes = page.locator('.prompt-notes details')
+  assert.equal(await notes.count(), 4)
+  for (const note of await notes.all()) {
+    const summary = note.locator('summary')
+    await summary.click()
+    assert.ok(await note.locator('p').first().isVisible())
+    await summary.press('Enter')
+    assert.ok(await note.locator('p').first().isHidden())
+  }
   await page.click('.brief [data-prompt]')
   assert.equal(await page.textContent('#prompt h1'), 'Minneapolis, one summer evening')
   assert.equal(await page.locator('#prompt tbody tr').count(), 3)
@@ -188,7 +197,13 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.getByRole('button', { name: 'Close prompt' }).click()
   assert.equal(await page.locator('.research [data-prompt]').count(), 0)
   assert.equal(await page.getByText('View in prompt').count(), 0)
-  assert.match(await page.textContent('#sign-study .question'), /Where are the other 56/)
+  const steps = await page.locator('.prompt-notes ol li').allTextContents()
+  assert.equal(steps.length, 8)
+  const originalSteps = await page.locator('#prompt ol').first().locator('li').allTextContents()
+  assert.deepEqual(steps, originalSteps.map(step => step.trim()))
+  assert.match(await page.textContent('#sign-study .moment'), /4:14 AM.*Decision 50/)
+  await page.click('#sign-study .moment')
+  await page.waitForSelector('article[data-id="frosted-bulbs"]')
   const decisions = JSON.parse((await report()).json).map(n => '#' + n.id)
   const indexed = []
   for (const topic of await page.locator('.topics button').all()) {
@@ -200,6 +215,9 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     await study.locator('.decisions summary').click()
     const list = study.locator('.decisions a')
     const ids = await list.evaluateAll(links => links.map(a => a.hash))
+    const moment = study.locator('.moment')
+    assert.match(await moment.textContent(), /[AP]M.*Decision \d+/)
+    assert.ok(ids.includes(await moment.getAttribute('href')))
     indexed.push(...ids)
     for (const link of links) assert.ok(ids.includes(link), link)
     const id = ids[0].slice(1)

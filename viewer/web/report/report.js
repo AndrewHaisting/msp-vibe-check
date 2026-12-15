@@ -356,7 +356,7 @@ const bySubject = {
     'panel-pitch', 'casting-tubes', 'sheet-wear', 'distant-tubes', 'daytime-diffusion'],
   bridge: ['handrail', 'frames', 'bounce', 'island-arches', 'crowning', 'suspension', 'beyond',
     'footlights', 'fascia', 'stair-light', 'lamp-angle', 'deck-light', 'anchored-glare'],
-  river: ['edge', 'reach', 'mirror', 'packets', 'shore-flow', 'river-dark-strip', 'sun-angle-river',
+  river: ['motion', 'edge', 'reach', 'mirror', 'packets', 'shore-flow', 'river-dark-strip', 'sun-angle-river',
     'river-small-flecks', 'drifting-groups', 'frozen-flow', 'day-lobe', 'flow-fit', 'river-composite'],
   trees: ['crowns', 'stands', 'amber-return', 'crown-sightlines', 'branch-competition',
     'lower-tube-clearance', 'leaf-edges', 'branch-storage', 'canopy-elbows', 'dry-shoots',
@@ -364,7 +364,7 @@ const bySubject = {
   skyline: ['roofline', 'space', 'window-depth'],
   sun: ['sky', 'sky-codec', 'sun-angle', 'sun-speckle', 'bay-contrast', 'directed-steel',
     'wind-on-steel', 'wave-footprint', 'steel-night-control'],
-  camera: ['baseline', 'motion', 'framing', 'measure', 'canvas-width', 'thumb-targets', 'pinch',
+  camera: ['baseline', 'framing', 'measure', 'canvas-width', 'thumb-targets', 'pinch',
     'portrait', 'turn-zoom', 'first-touch', 'equality', 'inspect', 'chapter-visibility',
     'comparison-rotate', 'frame-detail', 'interrupted-view', 'recovery-layers', 'recovery-sign',
     'recovery-samples', 'hidden-focus'],
@@ -374,15 +374,20 @@ function linkStudies() {
   for (const [subject, ids] of Object.entries(bySubject)) {
     const details = element('details')
     const list = element('div')
+    const study = $('#' + subject + '-study')
+    const moment = study.querySelector('.moment')
     details.className = 'decisions'
     for (const note of entries.filter(note => ids.includes(note.id))) {
       const link = element('a')
       link.href = '#' + note.id
+      if (link.hash === moment.hash) {
+        moment.textContent = note.stamp + '  ·  Decision ' + (note.index + 1) + ' ↗'
+      }
       link.append(element('span', String(note.index + 1).padStart(2, '0')), note.title)
       list.append(link)
     }
     details.append(element('summary', 'All ' + list.childElementCount + ' decisions in this topic'), list)
-    $('#' + subject + '-study').append(details)
+    study.append(details)
   }
 }
 

@@ -66,11 +66,54 @@
     <section class="brief" aria-labelledby="brief-title">
       <div>
         <div class="label">01 &nbsp; / &nbsp; Assignment</div>
-        <h2 id="brief-title">The prompt:</h2>
+        <h2 id="brief-title">The prompt</h2>
         <blockquote>“Build the place that makes someone stop.”</blockquote>
-        <p>I opened with a moment halfway across the bridge. You’re on your way somewhere else, but you stay at the railing to watch the last strip of sunlight break up in the current.</p>
-        <p>I gave Astra photos to answer questions like how the Grain Belt sign was bolted together. The geography was fixed. The weather, light and framing were Astra’s to choose.</p>
-        <p>I left the order of work open, too. “What gives away the illusion first? Fix that. Look again.” I asked Astra to move the camera between the three planned views, check each change in motion and compare all three views by day and by night.</p>
+        <p>I opened with a feeling. This is a prototype for my personal landing page, and I want it to immediately suck people in.</p>
+        <p>You’re halfway across the Hennepin Avenue Bridge, on your way somewhere else, when something makes you stop at the railing.</p>
+        <p>Here’s what was interesting about the prompt.</p>
+        <div class="prompt-notes">
+          <details>
+            <summary>I let Astra set its own priorities.</summary>
+            <blockquote>“What gives away the illusion first? Fix that. Look again.”</blockquote>
+            <p>I gave Astra a list of things to investigate, from vegetation to bridge architecture. I suggested studying GTA VI for contemporary urban America and Red Dead Redemption 2 for riverbanks and atmospheric depth.</p>
+            <p>The Grain Belt sign was the centerpiece. Astra decided how to spend the rest of the night.</p>
+          </details>
+          <details>
+            <summary>I made the real world the source of truth.</summary>
+            <blockquote>“Someone who knows this stretch of the Mississippi should recognize it even if they cover the sign with their hand.”</blockquote>
+            <p>I supplied three photographs and links to a photo essay, a bridge record and an engineering paper. I asked Astra to investigate these sources, too.</p>
+            <ul>
+              <li>Minnesota LiDAR</li>
+              <li>Minneapolis and Hennepin County GIS</li>
+              <li>Digital elevation models</li>
+              <li>Building footprints and heights</li>
+              <li>Bridge engineering documents</li>
+              <li>Aerial imagery</li>
+              <li>OpenStreetMap</li>
+            </ul>
+            <blockquote>“Document which dimensions are measured, sourced, inferred, or artistically approximated.”</blockquote>
+            <p>Astra tracked down the sign’s National Register nomination and a nighttime photograph in the Library of Congress. Together they helped Astra work out how far apart the bulbs sit.</p>
+          </details>
+          <details>
+            <summary>I gave it a process.</summary>
+            <p>I suspect these eight instructions were the most important part of the entire prompt.</p>
+            <ol>
+              <li>Capture the current visual baseline.</li>
+              <li>Identify specific visual shortcomings.</li>
+              <li>Research promising solutions.</li>
+              <li>Implement an improvement.</li>
+              <li>Render the affected viewpoints in a browser.</li>
+              <li>Visually inspect the resulting screenshots.</li>
+              <li>Evaluate performance.</li>
+              <li>Retain improvements and revise or discard regressions.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>I asked it to break the illusion.</summary>
+            <blockquote>“Occasionally put the camera somewhere awkward between the composed views. Watch the scene sit still, then move slowly.”</blockquote>
+            <p>It’s easy to make a scene look convincing from one angle. I wanted it to hold up everywhere.</p>
+          </details>
+        </div>
         <button class="action" data-prompt aria-haspopup="dialog">Read the original prompt</button>
       </div>
       <div class="specs">
@@ -87,9 +130,9 @@
       </div>
     </section>
     <section class="research" aria-labelledby="research-title" id="research">
-      <div class="label">02 &nbsp; / &nbsp; Fieldwork</div>
+      <div class="label">02 &nbsp; / &nbsp; Highlights</div>
       <h2 id="research-title">Look closer</h2>
-      <p>Astra reshaped the riverbank from a laser survey and modeled shadows as small as a single bulb’s. Rotate the sign and bridge, then follow the links to see how each change came together.</p>
+      <p>Of the 90 decisions in Astra’s journal, these are the seven that surprised me most.</p>
       <div class="topics" role="group" aria-label="Explore changes by topic">
         <button aria-pressed="true" aria-controls="sign-study"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-linejoin="round" fill="none"><path d="m8 1 6.5 3.5v7L8 15l-6.5-3.5v-7ZM1.5 4.5 8 8l6.5-3.5M8 8v7"/></svg>Sign</button>
         <button aria-pressed="false" aria-controls="bridge-study"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-linejoin="round" fill="none"><path d="m8 1 6.5 3.5v7L8 15l-6.5-3.5v-7ZM1.5 4.5 8 8l6.5-3.5M8 8v7"/></svg>Bridge</button>
@@ -111,16 +154,16 @@
           <div class="viewport">
             <img class="poster" loading="lazy" src="sign.webp" alt="Grain Belt sign, isolated model">
             <div class="tools" hidden>
-              <button data-tool="focus">Show me the I</button>
+              <button data-tool="focus">Show me the bulbs</button>
             </div>
           </div>
         </div>
         <div class="description">
-          <h3>Grain Belt sign</h3>
-          <p class="question">Astra placed 1,044 lamps. The <a href="https://www.startribune.com/article/467331393">restoration report</a> counted 1,100. Where are the other 56?</p>
-          <p>Astra rebuilt the sign <a href="#sign">layer by layer</a>, from the folded bottle cap to the raised letters. Using the 63 × 52 ft frame in the <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register file</a>, Astra straightened a photo and spotted a <a href="#cap-alignment">6.4° tilt</a> in both the cap and diamond. Even the <a href="#monogram">two Rs have different shapes</a>.</p>
-          <p>Matching daylight sockets to bright spots in a <a href="https://www.loc.gov/pictures/item/2020723473/">night photograph</a> gave Astra <a href="#socket-rows">17 staggered rows of bulbs above and 15 below</a>. Some lamps were dark or obscured. The photos can’t settle the count.</p>
-          <p>Turn the sign sideways to see the <a href="#twin-contours">twin red tubes</a>. Astra fitted <a href="#clear-posts">128 supports</a> around the sockets without a single collision. The <a href="#sheet-wear">rain streaks</a> run straight down across the tilted metal.</p>
+          <a class="moment" href="#frosted-bulbs">View decision</a>
+          <h3>Astra tracked down the specs for a light bulb.</h3>
+          <p>The unlit bulbs on the Grain Belt sign looked like bolt heads. So Astra looked up the <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">lighting supplier</a> and found a <a href="https://tmb.com/docs/ims/cad/IMS-Mk2-bulb-2D-drawing.pdf">technical drawing</a>.</p>
+          <p>The drawing gave Astra the shape of a <a href="#frosted-bulbs">45&nbsp;mm globe with a 26&nbsp;mm neck</a>. The exact model on the sign is still a guess.</p>
+          <p>Astra fitted <a href="#socket-rows">1,044 bulbs</a> into staggered rows. Then it gave each one <a href="#socket-sun">its own shadow</a>.</p>
         </div>
       </div>
       <div class="object" data-model="bridge" id="bridge-study" hidden>
@@ -133,11 +176,11 @@
           </div>
         </div>
         <div class="description">
-          <h3>Hennepin Avenue Bridge</h3>
-          <p class="question">From river level, you can see daylight between the decks. The first version had no gap.</p>
-          <p>An <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineering cross section</a> showed two decks. A <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg">photograph from below</a> showed how the braces met. Astra <a href="#frames">split the deck</a>, added six beams on each side and bolted them together with cross frames every 7.62 meters.</p>
-          <p>Above the deck, the <a href="#handrail">rolled iron railing</a> follows the rise of the sidewalk. Four <a href="#suspension">suspension cables</a> carry lights on clamps. After dark, individual panes of turquoise glass pick out the <a href="#crowning">crowns of the towers</a>.</p>
-          <p>At the island end, Astra <a href="#island-arches">opened a passage</a> through what had been a solid wall. You can see the stairs in the sun beyond the piers.</p>
+          <a class="moment" href="#frames">View decision</a>
+          <h3>There’s daylight between the decks.</h3>
+          <p>I’d given Astra a paper about the Hennepin Avenue Bridge. Buried on pages 41 and 42 was a detail the original scene missed.</p>
+          <p>An <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineering cross section</a> showed <a href="#frames">two separate decks</a>. A <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg">photo from below</a> showed how the braces fit together.</p>
+          <p>Astra split the deck, added six beams on each side and spaced the cross frames 7.62 meters apart. From below, you can see <a href="#bounce">river light on the steel</a> and <a href="#deck-light">a lamp through the gap</a>.</p>
         </div>
       </div>
       <div class="study" id="river-study" hidden>
@@ -146,10 +189,10 @@
           <figcaption>The sign’s reflection at night. Lights stay in the water even when the camera tilts away from their source.</figcaption>
         </figure>
         <div>
-          <h3>A current you can follow</h3>
-          <p>The original river held an almost perfect second sign. Tilt the camera and its lights vanished. Astra <a href="#mirror">extended the reflected view</a> past the edges of the screen and broke up the lettering with <a href="#packets">four sizes of ripples</a>, each moving at a different speed.</p>
-          <p>Along the island, Astra used <a href="#edge">28 cross sections of the shore</a> to carry the slope below the waterline. The water <a href="#shore-flow">smooths out near the bank</a>, where branches and half-submerged stones interrupt the reflection.</p>
-          <p>Under the bridge, Astra tracked <a href="#drifting-groups">groups of bright flecks</a> across 57 frames. They moved downstream in <a href="#flow-fit">all 56 intervals</a>, at a median of 0.49 m/s in the animation.</p>
+          <a class="moment" href="#motion">View decision</a>
+          <h3>Astra studied the water in GTA VI.</h3>
+          <p>At <a href="#motion">31 seconds into the trailer</a>, Astra spotted individual colors breaking up on the water. In my original scene, the whole sign cast one amber glow.</p>
+          <p>Astra broke the reflection into <a href="#packets">four sizes of ripples</a>, each moving at a different speed. It <a href="#mirror">extended the reflected view</a> so the lights stay on the river even when you tilt the camera away from the sign.</p>
         </div>
       </div>
       <div class="study" id="trees-study" hidden>
@@ -159,10 +202,11 @@
           <figcaption>USGS LiDAR, seen from across the river and from the bridge. The orange grid marks the Grain Belt sign.</figcaption>
         </figure>
         <div>
-          <h3>Finding the gap in the trees</h3>
-          <p>In a photo from the bridge, the school peeks through a dip in the treetops. The first scene hid it behind a hedge. Astra matched ten points on the sign and school to <a href="#crown-sightlines">find the camera position</a> and look through a <a href="https://registry.opendata.aws/usgs-lidar/">USGS laser survey</a> from the same spot.</p>
-          <p>The scan gave the canopy its shape. Astra let branches from <a href="#branch-competition">57 estimated trunks compete for space</a> inside it. One crown still cut across the green tube at night, so Astra <a href="#lower-tube-clearance">shortened its top by about a meter</a>.</p>
-          <p>Up close, <a href="#separate-leaves">individual leaves</a> catch the light at different angles. Each <a href="#leaf-pivots">pivots at its stem</a> so it stays attached when the wind turns it.</p>
+          <a class="moment" href="#branch-competition">View decision</a>
+          <h3>Astra made 57 trees compete for space.</h3>
+          <p>A laser survey showed where the treetops were. How do you grow branches to fill them?</p>
+          <p>Astra found a <a href="https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf#page=3">paper on how trees grow</a>. Starting with 57 estimated trunk positions, it let <a href="#branch-competition">branches compete for room</a> inside the measured canopy.</p>
+          <p>There’s a <a href="#crown-sightlines">dip in the trees</a> where you can just see the school. Up close, each leaf <a href="#leaf-pivots">pivots at its stem</a> in the wind.</p>
         </div>
       </div>
       <div class="study" id="skyline-study" hidden>
@@ -171,10 +215,11 @@
           <figcaption>DeLaSalle High School and the rooflines of Nicollet Island, viewed from the bridge.</figcaption>
         </figure>
         <div>
-          <h3>Giving the skyline its shape</h3>
-          <p>Astra compared 292 building outlines from <a href="https://www.openstreetmap.org/#map=16/44.9861/-93.2634">OpenStreetMap</a> to a laser survey. It could <a href="#roofline">estimate heights for 259 buildings</a>. For the rest it used floor counts or estimates.</p>
-          <p><a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">Street photographs</a> helped Astra pick out DeLaSalle’s entrance crest and the slope of the roof at Grove Street Flats. Recessing the <a href="#window-depth">glass behind the walls</a> reduced flicker in distant windows as the camera moved.</p>
-          <p>One tower still appeared to grow out of the sign. Astra tested eight views. Moving the camera <a href="#space">16.2 meters downstream</a> opened a sliver of sky between them and kept the red reflection in frame.</p>
+          <a class="moment" href="#roofline">View decision</a>
+          <h3>Astra measured the skyline, roof by roof.</h3>
+          <p>Astra lined up 292 building outlines from <a href="https://www.openstreetmap.org/#map=16/44.9861/-93.2634">OpenStreetMap</a> with millions of points from a laser survey. It could <a href="#roofline">estimate heights for 259 buildings</a>.</p>
+          <p>It set the <a href="#window-depth">windows back into the walls</a> and shaped the roof of DeLaSalle High School from <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">street photos</a>.</p>
+          <p>One tower still looked like it grew out of the sign. Astra tried eight camera positions. <a href="#space">16.2 meters downstream</a>, a sliver of sky opened between them.</p>
         </div>
       </div>
       <div class="study" id="sun-study" hidden>
@@ -183,10 +228,11 @@
           <figcaption>The afternoon scene uses the sun’s position over Minneapolis at 6 p.m. on August 7.</figcaption>
         </figure>
         <div>
-          <h3>Following the sun under the bridge</h3>
-          <p>Astra compared <a href="#sun-angle">eight sun angles</a> using <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA’s solar equations</a>. At 6 p.m. on August 7, sunlight reaches the braces and cuts diagonally across the river. The clouds overhead also supply the <a href="#sky">colors reflected in the steel and water</a>.</p>
-          <p>Look at the two decks. Astra <a href="#directed-steel">traced the light back to the river</a> and found that much of the far deck sits above shaded water. The nearer one catches more reflected sunlight.</p>
-          <p>Astra used the <a href="#wind-on-steel">same waves that move across the river</a> to move light across the girders. From that distance the smallest ripples blur together, leaving <a href="#wave-footprint">broad patches of light</a> that slide behind the braces.</p>
+          <a class="moment" href="#sun-angle">View decision</a>
+          <h3>Why August 7 at 6 p.m.?</h3>
+          <p>I asked for a summer evening. Astra used <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA’s solar equations</a> to try <a href="#sun-angle">eight sun angles</a> over Minneapolis. At this one, sunlight catches the braces and cuts diagonally across the Mississippi.</p>
+          <p>Astra <a href="#directed-steel">traced the light back to the river</a>. The near deck catches more reflected sunlight because the far deck sits over shaded water.</p>
+          <p>Watch the light slide across the steel. The <a href="#wind-on-steel">same waves</a> moving downriver are moving it, too.</p>
         </div>
       </div>
       <div class="study" id="camera-study" hidden>
@@ -196,10 +242,11 @@
           <figcaption>The river view on a 390-pixel phone, before and after the camera adjustment.</figcaption>
         </figure>
         <div>
-          <h3>Keeping the sign in reach</h3>
-          <p>On a phone, pinching to zoom could push the sign almost entirely offscreen. Astra <a href="#pinch">anchored the zoom between your fingers</a>. Slide both fingers together and you move through the scene.</p>
-          <p>Astra also <a href="#portrait">reframed each view for narrow screens</a>. On a 390-pixel phone the sign grew from 79 to 95 pixels wide, with two towers still in view. For the before-and-after comparison, Astra <a href="#equality">kept the original camera positions and lenses</a>.</p>
-          <p>When Astra forced Chrome to interrupt the graphics, the river came back black. Restoring <a href="#recovery-layers">reflections and shadows</a> in order, including <a href="#recovery-sign">the tiny shadows behind the letters</a>, brought all six paused views back pixel for pixel.</p>
+          <a class="moment" href="#portrait">View decision</a>
+          <h3>Astra found 16 more pixels for the sign.</h3>
+          <p>On a 390-pixel phone, the Grain Belt sign was just 79 pixels wide. Zoom in too far and one of the bridge towers disappears.</p>
+          <p>Astra tested <a href="#portrait">four lens settings</a> by day and by night. The camera now turns toward the sign as the screen narrows. Both towers stay in view and the sign reaches 95 pixels across.</p>
+          <p>You can <a href="#pinch">pinch to zoom</a> around the point between your fingers. The before and after views still use <a href="#equality">the same camera</a>.</p>
         </div>
       </div>
     </section>
