@@ -16,7 +16,7 @@ const original = [
 ]
 const evening = [
   { pos: [42.34, 14.15, 46.25], bearing: -0.977, pitch: 0.091, fov: 36.5 },
-  { pos: [-3, 1.8, 141], bearing: 0.185, pitch: 0.07, fov: 29.6 },
+  { pos: [13.2, 1.85, 141], bearing: 0.094, pitch: 0.052, fov: 29.2 },
   { pos: [46.9, 1.55, 131], bearing: 0.009, pitch: 0.016, fov: 34 },
 ]
 const request = new URLSearchParams(location.search)
