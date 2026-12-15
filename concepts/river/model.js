@@ -7,11 +7,13 @@ import steel from './assets/rusty_metal_02_diff.jpg'
 import steelN from './assets/rusty_metal_02_nor_gl.jpg'
 
 export const V = (x, y, z) => new T.Vector3(x, y, z)
-let seed = 41923
-export function rand() {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-  return seed / 4294967296
+export function seedRandom(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
 }
+export const rand = seedRandom(41923)
 
 export function surface(color, options = {}) {
   return new T.MeshStandardMaterial({ color, roughness: 0.85, ...options })

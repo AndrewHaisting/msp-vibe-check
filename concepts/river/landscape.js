@@ -1,3 +1,4 @@
+import { banks, shore as waterline, bed, canopy } from './bank.js'
 import * as T from 'three'
 import { batch, mesh, V, surface, canvasMap, rand } from './model.js'
 import plan from './plan.json'
@@ -108,7 +109,7 @@ function grove(scene, shore, far) {
   function tree(x, z, y, r) {
     const tint = new T.Color(palette[Math.floor(rand() * palette.length)])
     const boughs = far ? 4 : 10
-    beam(bark, [x, 0.65, z], [x, y, z], r * 0.11, true)
+    beam(bark, [x, far ? 0.65 : bed(x, waterline(x) - z) - 0.4, z], [x, y, z], r * 0.11, true)
     for (let j = 0; j < boughs; j++) {
       const phi = j * 2.4
       const dx = Math.cos(phi) * r * 0.61,
@@ -145,7 +146,7 @@ function grove(scene, shore, far) {
       if (px > 32 && px < 87) continue
       const s = far ? -1 : 1
       tree(px, pz - s * (2 + rand() * 3), 2.5 + rand() * 1.65, 1.9 + rand() * 1.51)
-      const h = (Math.abs(px) < 19 ? 5 : 7.4 + 1.25 * Math.sin(px * 0.14)) + rand() * 1.85
+      const h = (far ? 7 : canopy(px) - 5.7) + rand() * 1.85
       tree(px, pz - s * (9 + rand() * 7), h, 3.4 + rand() * 1.96)
     }
   }
@@ -190,65 +191,11 @@ function grove(scene, shore, far) {
   }
 }
 
-export function landscape(scene, m) {
-  const stone = surface(0x817466),
-    earth = surface(0x493f2f)
-  const { box, place, finish } = batch(scene)
-  const rock = new T.DodecahedronGeometry(1)
-  const island = new T.Shape(plan.island.map(([x, z]) => new T.Vector2(x, -z)))
-  const ground = mesh(
-    scene,
-    new T.ExtrudeGeometry(island, { depth: 1.7, bevelEnabled: false }),
-    earth,
-    0,
-    -1,
-    0,
-  )
-  ground.rotation.x = -Math.PI / 2
-  const shore = plan.island
-    .filter(([x, z]) => x > -335 && x < 260 && z > -75)
-    .sort((a, b) => a[0] - b[0])
-  const west = plan.west
-  const bank = new T.Shape([...west, [300, 550], [-420, 550]].map(([x, z]) => new T.Vector2(x, -z)))
-  mesh(
-    scene,
-    new T.ExtrudeGeometry(bank, { depth: 4, bevelEnabled: false }),
-    earth,
-    0,
-    -1,
-    0,
-  ).rotation.x = -Math.PI / 2
-  for (let i = 1; i < shore.length; i++) {
-    const [x, z] = shore[i - 1],
-      [u, v] = shore[i]
-    box(
-      earth,
-      (x + u) / 2,
-      1.05,
-      (z + v) / 2 - 6,
-      Math.hypot(u - x, v - z) + 1,
-      2.3,
-      7,
-      0x807761,
-      Math.atan2(z - v, u - x),
-    )
-    for (let d = x; d < u; d += 0.41) {
-      const t = (d - x) / (u - x)
-      const r = 0.14 + rand() * 0.43
-      const q = new T.Quaternion().setFromEuler(new T.Euler(rand(), rand(), rand()))
-      place(
-        rock,
-        stone,
-        V(d, 0.28 + rand() * 0.46, z * (1 - t) + v * t + rand()),
-        V(r * 1.58, r * 1.1, r),
-        q,
-        new T.Color().setScalar(0.27 + 0.58 * rand()),
-      )
-    }
-  }
-  finish()
-  const a = grove(scene, shore, false),
-    b = grove(scene, west, true),
+export async function landscape(scene, m) {
+  await banks(scene, m)
+  const line = Array.from({ length: 118 }, (_, i) => [-348 + i * 5, waterline(-348 + i * 5)])
+  const a = grove(scene, line, false),
+    b = grove(scene, plan.west, true),
     lights = buildings(scene, m)
   return (t, n) => {
     a(t, n)

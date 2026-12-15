@@ -35,7 +35,7 @@ async function start() {
   progress('Building island and bridge…')
   const structure = bridge(scene, m)
   const sign = landmark(scene, m)
-  const land = landscape(scene, m)
+  const land = await landscape(scene, m)
   progress('Preparing sky and water…')
   const sky = await atmosphere(scene, renderer, m, structure.fixtures)
   const views = [...document.querySelectorAll('[data-view]')]
