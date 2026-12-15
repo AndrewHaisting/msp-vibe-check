@@ -40,6 +40,7 @@
           <a href="#island-trees">Canopy</a>
           <a href="#review-ui">Review</a>
           <a href="#leaves">Leaves</a>
+          <a href="#water-detail">Water detail</a>
           <!-- chapters -->
         </div>
         <button type="button" id="next-chapters" aria-label="Later chapters" hidden>›</button>
@@ -2439,6 +2440,232 @@
               <figure>
                 <a href="frames/walk-branch-finish.webp"><img src="frames/walk-branch-finish.webp" alt="Reflected daylight reveals the shape of the branch." width="815" height="635" loading="lazy" /></a>
                 <figcaption><b>After</b> · Reflected daylight reveals the shape of the branch.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="water-detail">
+        <h2><span class="number">15 / Water detail</span>Daylight on moving water</h2>
+        <article id="river-dark-strip">
+          <div class="meta">
+            <a class="sequence" href="#river-dark-strip">Decision 73</a>
+            <time datetime="2026-12-15T06:12:00-06:00">Dec 15 · 06:12</time>
+          </div>
+          <div>
+            <h3>The unbroken reflection under the bridge</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The water under the deck looked like a flat brown surface.</dd>
+              <dt>How could you tell?</dt>
+              <dd>After subtracting a blurred copy, brightness varied by 0.75 levels on a 0–255 scale in the center. The June photo measured 3.14. Beside the strip the render already had more contrast.</dd>
+              <dt>What did you try?</dt>
+              <dd>Rendered the reflected scene, wave normals, shadow and scattered light separately.</dd>
+              <dt>What worked?</dt>
+              <dd>The ripples were present. Nearly uniform light from sediment hid them. Keep the reflections and test the sunlight separately. Exposure and framing differ between the two samples.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/water-split-rays.webp"><img src="frames/water-split-rays.webp" alt="The broken stripe at right follows the bridge." width="1000" height="378" loading="lazy" /></a>
+                <figcaption><b>Reflection alone</b> · The broken stripe at right follows the bridge.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/water-split-tint.webp"><img src="frames/water-split-tint.webp" alt="A nearly even brown field fills the same area." width="1000" height="378" loading="lazy" /></a>
+                <figcaption><b>Scattered light</b> · A nearly even brown field fills the same area.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="sun-angle-river">
+          <div class="meta">
+            <a class="sequence" href="#sun-angle-river">Decision 74</a>
+            <time datetime="2026-12-15T06:15:00-06:00">Dec 15 · 06:15</time>
+          </div>
+          <div>
+            <h3>Sunlight on the face of a wave</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Reducing the brown tint alone left even less detail.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Halving the direct light reduced fine contrast to 0.70 levels.</dd>
+              <dt>What did you try?</dt>
+              <dd>Studied <a href="https://graphics.unizar.es/projects/EG24Underwater/">light below the surface</a>, then varied the direct sunlight by wave slope, height and both together.</dd>
+              <dt>What worked?</dt>
+              <dd>Slope alone raised contrast to 1.08. Adding height reached 2.44 but made the river look shallow and rocky when viewed from above. Keep the slope response.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/sediment-height-off.webp"><img src="frames/sediment-height-off.webp" alt="The central band is almost smooth." width="1000" height="655" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The central band is almost smooth.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/sediment-height-both.webp"><img src="frames/sediment-height-both.webp" alt="Brown spots resemble stones on a streambed." width="1000" height="655" loading="lazy" /></a>
+                <figcaption><b>Height and slope</b> · Brown spots resemble stones on a streambed.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="river-small-flecks">
+          <div class="meta">
+            <a class="sequence" href="#river-small-flecks">Decision 75</a>
+            <time datetime="2026-12-15T06:19:00-06:00">Dec 15 · 06:19</time>
+          </div>
+          <div>
+            <h3>Spacing the bright breaks</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Bright areas covered too much water.</dd>
+              <dt>How could you tell?</dt>
+              <dd>In the June photo, fewer than 1% of pixels in the central sample were 12 levels brighter than their local average. The brightest groups were just one to three pixels wide.</dd>
+              <dt>What did you try?</dt>
+              <dd>Tested <a href="https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-2-rendering-water-caustics">light concentrated by curved waves</a>. Even the finer pattern covered the foreground.</dd>
+              <dt>What worked?</dt>
+              <dd>Discard the extra curvature texture. Test small groups of flecks that drift downstream. Their material cannot be identified from the photo.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/bend-dense.webp"><img src="frames/bend-dense.webp" alt="The same fine mottling extends to the bottom." width="1000" height="655" loading="lazy" /></a>
+                <figcaption><b>Wave curvature</b> · The same fine mottling extends to the bottom.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/bend-sparse.webp"><img src="frames/bend-sparse.webp" alt="The pattern recedes but still follows every group of waves." width="1000" height="655" loading="lazy" /></a>
+                <figcaption><b>Brighter crests only</b> · The pattern recedes but still follows every group of waves.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="drifting-groups">
+          <div class="meta">
+            <a class="sequence" href="#drifting-groups">Decision 76</a>
+            <time datetime="2026-12-15T06:22:00-06:00">Dec 15 · 06:22</time>
+          </div>
+          <div>
+            <h3>Flecks in the current</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The viewer had few cues to the speed of the current under the bridge.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Counting the bright pixels in five strips of the photo found a band of flecks above a clear foreground.</dd>
+              <dt>What did you try?</dt>
+              <dd>Moved small groups with the local flow. Larger groups covered the clear patches. The brightest ones pushed fine contrast to 5.03 levels.</dd>
+              <dt>What worked?</dt>
+              <dd>Smaller groups reached 2.71. All five night crops matched the original pixels. In motion, darkening the whole river increased shimmer where trees met sky.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/drift-dense.webp"><img src="frames/drift-dense.webp" alt="Bright points run to the shadow edge." width="900" height="366" loading="lazy" /></a>
+                <figcaption><b>Dense</b> · Bright points run to the shadow edge.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/drift-small.webp"><img src="frames/drift-small.webp" alt="Irregular bands break up the reflected deck." width="900" height="366" loading="lazy" /></a>
+                <figcaption><b>Sparse</b> · Irregular bands break up the reflected deck.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="frozen-flow">
+          <div class="meta">
+            <a class="sequence" href="#frozen-flow">Decision 77</a>
+            <time datetime="2026-12-15T06:25:00-06:00">Dec 15 · 06:25</time>
+          </div>
+          <div>
+            <h3>Distinguishing drift from flicker</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>New highlights could blink as the camera moved.</dd>
+              <dt>How could you tell?</dt>
+              <dd>A 27-frame pan measured changes in the same 32 × 32 pixel patch with time frozen, then with the current moving.</dd>
+              <dt>What did you try?</dt>
+              <dd>Tested five combinations of filtering, tint and sunlight. A cooler version scored 0.16 RMS frozen and 0.82 live. The previous patch measured 0.15 and 0.23.</dd>
+              <dt>What worked?</dt>
+              <dd>Most of the extra change required the current to move. Track the flecks across frames to check their direction and speed.</dd>
+            </dl>
+          </div>
+        </article>
+        <article id="day-lobe">
+          <div class="meta">
+            <a class="sequence" href="#day-lobe">Decision 78</a>
+            <time datetime="2026-12-15T06:27:00-06:00">Dec 15 · 06:27</time>
+          </div>
+          <div>
+            <h3>The moving edge of the reflected sky</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>A darker river made the boundary between reflections of trees and sky flicker more.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Live pan RMS below the bridge rose from 1.44 to 1.51 even with the new flecks disabled.</dd>
+              <dt>What did you try?</dt>
+              <dd>Broadened the range of angles contributing to each reflection. The widest filter reached 1.19 but blurred the reflection of the tower.</dd>
+              <dt>What worked?</dt>
+              <dd>Use a smaller spread in daylight. Retain the sharper night reflections. The test looks at the lower 45% of the frame, including real movement.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/tower-reflect-wide.webp"><img src="frames/tower-reflect-wide.webp" alt="The reflection of the left tower leg fades toward the pier." width="1000" height="355" loading="lazy" /></a>
+                <figcaption><b>Wide filter</b> · The reflection of the left tower leg fades toward the pier.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/tower-reflect-narrow.webp"><img src="frames/tower-reflect-narrow.webp" alt="Short ripples break up the leg down to the foreground." width="1000" height="355" loading="lazy" /></a>
+                <figcaption><b>Selected</b> · Short ripples break up the leg down to the foreground.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="flow-fit">
+          <div class="meta">
+            <a class="sequence" href="#flow-fit">Decision 79</a>
+            <time datetime="2026-12-15T06:29:00-06:00">Dec 15 · 06:29</time>
+          </div>
+          <div>
+            <h3>Measuring the current from the rendered pixels</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The flecks briefly faded together.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Projected a 1.2 × 4 m patch onto a regular grid in 57 frames, 0.2 s apart. Tracking the pattern showed a dip in correlation to 0.48 at ten seconds.</dd>
+              <dt>What did you try?</dt>
+              <dd>Changed how the two moving layers overlap. Compared 768 and 512 px textures.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep the smaller texture. The weakest correlation rose to 0.75. All 56 intervals moved downstream with a median speed of 0.49 m/s. This checks the animation. The real speed is unknown.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/water-track-a.webp"><img src="frames/water-track-a.webp" alt="Track the pale groups along the bottom." width="550" height="390" loading="lazy" /></a>
+                <figcaption><b>10.0 s</b> · Track the pale groups along the bottom.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/water-track-b.webp"><img src="frames/water-track-b.webp" alt="Groups on the right have moved about ten centimeters." width="550" height="390" loading="lazy" /></a>
+                <figcaption><b>10.2 s</b> · Groups on the right have moved about ten centimeters.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="river-composite">
+          <div class="meta">
+            <a class="sequence" href="#river-composite">Decision 80</a>
+            <time datetime="2026-12-15T06:31:00-06:00">Dec 15 · 06:31</time>
+            <code>57b0772</code>
+          </div>
+          <div>
+            <h3>The complete reflection</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The daylight changes needed to preserve the sign and bridge reflections at night.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The same water material renders all six views.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared six test crops and all three 1080p night frames pixel by pixel. Repeated the pan with daylight and motion enabled.</dd>
+              <dt>What worked?</dt>
+              <dd>All nine matched their expected images. Fine contrast in the central patch rose from 0.75 to 2.62. The lower-frame live pan score fell from 1.44 to 1.39. The cast of the water remains an estimate.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/water-before-last.webp"><img src="frames/water-before-last.webp" alt="A smooth strip runs from the pier to the foreground." width="1110" height="450" loading="lazy" /></a>
+                <figcaption><b>Before</b> · A smooth strip runs from the pier to the foreground.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/water-after-last.webp"><img src="frames/water-after-last.webp" alt="Small groups pass from sunlight into the deck shadow." width="1110" height="450" loading="lazy" /></a>
+                <figcaption><b>After</b> · Small groups pass from sunlight into the deck shadow.</figcaption>
               </figure>
             </div>
           </div>
