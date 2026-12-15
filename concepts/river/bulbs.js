@@ -100,6 +100,7 @@ export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
   const collar = sockets()
   const seat = signFinish(0xffffff, { roughness: 0.49, metalness: 0.26, vertexColors: true })
   const frost = signFinish(0xf4f4f2, { roughness: 0.36 })
+  seat.userData.fitting = frost.userData.fitting = true
   // Dimensions from the IMS Mk2 drawing. The neck meets the rim
   // just inside its final ring. Height is relative to the letter face.
   const radius = 0.0226,

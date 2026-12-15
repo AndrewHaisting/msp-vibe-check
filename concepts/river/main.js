@@ -27,7 +27,7 @@ async function start() {
   const m = await materials()
   progress('Building island and bridge…')
   const structure = bridge(scene, m)
-  const sign = landmark(scene, m)
+  const sign = landmark(scene, m, renderer)
   const land = await landscape(scene, m)
   progress('Preparing sky and water…')
   const sky = await atmosphere(scene, renderer)

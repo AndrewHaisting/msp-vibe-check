@@ -19,6 +19,7 @@ function covered(shader) {
 
 export function signFinish(color, options) {
   const mat = surface(color, options)
+  mat.userData.signPaint = true
   mat.onBeforeCompile = covered
   return mat
 }

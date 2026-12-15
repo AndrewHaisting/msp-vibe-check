@@ -4,6 +4,7 @@ import { batch, mesh, V } from './model.js'
 import { spillMap } from './sign-light.js'
 import { signFinish } from './enamel.js'
 import { centerY, tilt, rim, panel, skirt } from './cap.js'
+import { signShadows } from './sign-shadows.js'
 import { sheets } from './porcelain.js'
 import { trestle } from './trestle.js'
 import { lettering } from './lettering.js'
@@ -273,7 +274,7 @@ function rhombus(parent, m, stock) {
   }
 }
 
-export function landmark(scene, m) {
+export function landmark(scene, m, renderer) {
   const group = new T.Group()
   group.position.copy(signCenter)
   group.rotation.y = signAngle
@@ -305,6 +306,7 @@ export function landmark(scene, m) {
   const label = rhombus(group, m, stock)
   rig.finish()
   circuit.finish()
+  signShadows(renderer, group)
   return (n) => {
     circuit.setNight(n)
     label(n)
