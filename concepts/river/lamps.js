@@ -8,6 +8,19 @@ import { directions, grade, outer, station } from './alignment.js'
 export function lamps(parent) {
   const details = batch(parent)
   const lens = new T.MeshStandardMaterial({ color: 0xbfc3c2, roughness: 0.2, metalness: 0.16 })
+  // The recessed plate shines down. A narrow edge visible over the
+  // railing picks up far less direct light than the underside.
+  const plate = lens.clone()
+  plate.emissive = lens.emissive
+  plate.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+        float facing=abs(dot(normal,normalize(vViewPosition)));
+        float down=max(0.,-inverseTransformDirection(normal,viewMatrix).y);
+        totalEmissiveRadiance*=vColor.rgb*(.048+down*smoothstep(.04,.53,facing));`,
+    )
+  }
   const glow = new T.ShaderMaterial({
     transparent: true,
     blending: T.AdditiveBlending,
@@ -20,9 +33,13 @@ export function lamps(parent) {
      offset=position.xy*2.;
      vec4 eye=modelViewMatrix*instanceMatrix[3];
      float w=length(instanceMatrix[0].xyz);
-     tint=instanceColor*mix(.29,1.,smoothstep(1.,17.,-eye.z));
+     // The lens itself supplies most of the halo at large angular size.
+     float angle=w*projectionMatrix[1][1]/max(.1,-eye.z);
+     tint=instanceColor*mix(1.,.053,smoothstep(.192,.74,angle));
      eye.xy+=position.xy*max(w,-.006*eye.z);
-     eye.z+=min(.165,.1*w);
+     // Let the scatter clear the lamp housing without shifting its
+     // projected center toward the edge of the screen.
+     eye.xyz*=max(.25,1.-min(.6,.158*w)/max(.1,-eye.z));
      gl_Position=projectionMatrix*eye;
    }`,
     fragmentShader: `
@@ -66,7 +83,7 @@ export function lamps(parent) {
        totalEmissiveRadiance*=vColor.rgb;`,
     )
   }
-  return { details, lens, flare, finish }
+  return { details, lens, plate, flare, finish }
 }
 
 export function channelLights(lights, m) {

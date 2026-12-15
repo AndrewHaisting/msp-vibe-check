@@ -241,7 +241,7 @@ function streets(parent, m, parts, night) {
 // narrow poles. Infer the shafts on the pavement side of each head.
 function furniture(parts, fixtures, m) {
   const { box, beam } = parts
-  const { lens, details, flare } = fixtures
+  const { plate, details, flare } = fixtures
   const poles = surface(0x777c79, { roughness: 0.57, metalness: 0.34 })
   let previousHeel
   for (const [x, y, z, heel, base] of heads) {
@@ -251,7 +251,7 @@ function furniture(parts, fixtures, m) {
     beam(poles, [heel, y - 1.55, z], joint, 0.127, true)
     beam(poles, joint, [x, y - 0.06, z], 0.11, true)
     box(poles, x, y - 0.061, z, 0.894, 0.155, 0.437)
-    details.box(lens, x, y - 0.177, z, 0.667, 0.091, 0.329, 0xffc588)
+    details.box(plate, x, y - 0.177, z, 0.667, 0.091, 0.329, 0xffc588)
     flare(x, y - 0.206, z, 3.6, 0xffaf6f, 1.85)
   }
   for (const [x, y, z, canopy] of [

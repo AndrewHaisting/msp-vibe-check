@@ -113,7 +113,7 @@ function saddleBand(parts, bulbs, m, x, at, angle, near) {
   if (Math.abs(x) > 20) lantern(parts, bulbs, m, x, at.y, at.z)
 }
 
-function lantern(parts, { details, lens, flare }, m, x, y, z) {
+function lantern(parts, { details, flare }, m, x, y, z) {
   const a = Math.sign(x)
   const p = x + 0.445 * a
   const color = 0xe7f7ff
@@ -121,8 +121,8 @@ function lantern(parts, { details, lens, flare }, m, x, y, z) {
   parts.beam(m.paint, [x + 0.164 * a, y - 0.116, z], [x + 0.395 * a, y + 0.081, z], 0.048)
   parts.place(rounded, m.iron, V(p, y + 0.157, z), size)
   parts.place(housing, m.zinc, V(p, y + 0.249, z), size)
-  details.place(bulb, lens, V(p, y + 0.381, z), size, undefined, color)
-  flare(p, y + 0.362, z, 1.465, color, 1.25)
+  details.place(bulb, m.lantern, V(p, y + 0.381, z), size, undefined, color)
+  flare(p, y + 0.362, z, 1.465, color, 1.3)
 }
 
 class MainCable extends T.Curve {
@@ -155,7 +155,14 @@ function anchorage(parts, bulbs, m, x, a, b, c, k) {
 
 export function suspension(parent, m, bulbs, night) {
   const parts = batch(parent)
+  // Redistribute the small, bright cores into the surrounding glow.
+  // Occlusion of one sample by a girder should not light a whole pixel.
+  const lantern = bulbs.lens.clone()
+  lantern.emissive = bulbs.lens.emissive
+  lantern.onBeforeCompile = bulbs.lens.onBeforeCompile
+  lantern.emissiveIntensity = 0.081
   const finish = {
+    lantern,
     paint: banding(m, night),
     zinc: galvanised(m, night),
     iron: surface(0x958d81, { metalness: 0.73, roughness: 0.427 }),
