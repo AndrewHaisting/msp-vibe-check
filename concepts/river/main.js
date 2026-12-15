@@ -31,7 +31,7 @@ async function start() {
   const land = await landscape(scene, m)
   progress('Preparing sky and water…')
   const sky = await atmosphere(scene, renderer)
-  const views = [...document.querySelectorAll('[data-view]')]
+  const views = [...document.querySelectorAll('button[data-view]')]
   let presets = request.get('camera') === 'original' ? original : evening
   let index = 0,
     night = false,
@@ -119,28 +119,6 @@ async function start() {
     sign(n)
     dirty = true
   }
-  const menuModes = ['Off', 'Type', 'Cloud', 'Marquee']
-  let mode = 0
-  function cycleMenu() {
-    mode = (mode + 1) % menuModes.length
-    const menu = el('#sample')
-    menu.hidden = mode === 0
-    menu.className = menuModes[mode].toLowerCase()
-    el('#mode').textContent = menuModes[mode]
-    el('#menu').setAttribute('aria-label', 'Cycle menu preview, current ' + menuModes[mode])
-    el('#response').textContent = ''
-  }
-  el('#menu').onclick = cycleMenu
-  let feedbackTimer
-  el('#sample').onclick = (e) => {
-    const button = e.target.closest('button')
-    if (!button) return
-    clearTimeout(feedbackTimer)
-    feedbackTimer = setTimeout(() => {
-      el('#response').textContent = ''
-    }, 1800)
-    el('#response').textContent = button.textContent + ' · Layout preview only'
-  }
   el('#hide').onclick = () => {
     hud.hidden = true
     canvas.focus()
@@ -157,7 +135,6 @@ async function start() {
     if (/^[123]$/.test(key)) select(Number(key) - 1)
     if (key === 'n') lighting(!night)
     if (key === 'f') switchFraming()
-    if (key === 'm') cycleMenu()
     if (key === 'h') hud.hidden = !hud.hidden
     if (key === 'escape') {
       hud.hidden = false

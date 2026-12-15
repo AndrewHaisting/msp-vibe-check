@@ -3,27 +3,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Hennepin Avenue · Starting</title>
-  <style>/* MENU_CSS */</style>
+  <style>/* CONTROLS_CSS */</style>
   <canvas
     aria-label="Nicollet Island from the Hennepin Avenue Bridge. Drag to look around."
     tabindex="0"
   ></canvas>
-  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-    <filter id="wisps" x="-25%" y="-60%" width="150%" height="220%">
-      <feTurbulence type="fractalNoise" baseFrequency=".027" numOctaves="4" seed="2" result="cloud" />
-      <feDisplacementMap
-        in="SourceGraphic"
-        in2="cloud"
-        scale="32"
-        xChannelSelector="R"
-        yChannelSelector="B"
-      />
-    </filter>
-  </svg>
-  <div id="sample" role="group" aria-label="Portfolio layout preview" hidden>
-    <button>Band</button><button>Photos</button><button>Project</button><button>Contact</button>
-  </div>
-  <output id="response" aria-live="polite"></output>
   <div id="hud">
     <header>
       <div><small>Minneapolis, MN</small>Hennepin Avenue</div>
@@ -44,9 +28,6 @@
         <button data-view="0"><span class="number" aria-hidden="true">01</span>Close</button>
         <button data-view="1"><span class="number" aria-hidden="true">02</span>River</button>
         <button data-view="2"><span class="number" aria-hidden="true">03</span>Underneath</button>
-        <button id="menu" aria-label="Cycle menu preview" title="Cycle menu previews · M">
-          <span>Menu</span><b id="mode">Off</b>
-        </button>
         <button id="hide" title="Hide controls · H. Tap the scene to restore." aria-label="Hide controls. Tap the scene to restore.">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M8.7 5.6a10.5 10.5 0 0 1 3.3-.5c6 0 10 6.9 10 6.9a19 19 0 0 1-3.2 4M5.7 7.2A21 21 0 0 0 2 12s4 6.9 10 6.9c1.6 0 3-.5 4.3-1.2M9.8 9.8a3.1 3.1 0 0 0 4.4 4.4"/></svg>
         </button>
@@ -54,7 +35,7 @@
       <footer>
         <div class="keys">
           Drag to look &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; 1–3 views &nbsp; · &nbsp; N light
-          &nbsp; · &nbsp; F framing &nbsp; · &nbsp; M menu &nbsp; · &nbsp; H controls &nbsp; · &nbsp; Esc reset
+          &nbsp; · &nbsp; F framing &nbsp; · &nbsp; H controls &nbsp; · &nbsp; Esc reset
         </div>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
           >© OpenStreetMap contributors</a

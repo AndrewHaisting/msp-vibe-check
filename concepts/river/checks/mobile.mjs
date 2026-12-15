@@ -129,26 +129,21 @@ try {
             !b.contains(document.elementFromPoint(x + w / 2, y + h / 2))
           )
             throw Error('Target ' + id + ' failed at ' + [x, y, w, h])
-          if (!b.closest('#sample')) buttons[id] = [x, y, w, h]
+          buttons[id] = [x, y, w, h]
         }
         return buttons
       }, insets)
     const positions = await boxes()
-    assert.equal(Object.keys(positions).length, 8)
+    assert.equal(Object.keys(positions).length, 7)
     for (const id of ['#day', '#night', view(0), view(1), view(2)]) {
       await tap(id)
       assert.equal(await page.locator(id).getAttribute('aria-pressed'), 'true')
     }
-    for (const mode of ['type', 'cloud', 'marquee', 'off']) {
-      await tap('#menu')
+    for (const name of ['original', 'evening']) {
+      await tap('#framing')
       await settle(page)
-      assert.equal(await page.locator('#sample').getAttribute('class'), mode)
-      assert.equal(await page.locator('#sample').isHidden(), mode === 'off')
-      assert.deepEqual(await boxes(), positions, 'Buttons moved when selecting ' + mode)
-      if (mode !== 'off') {
-        await tap('#sample button:nth-child(2)')
-        assert.match(await page.locator('#response').textContent(), /Photos/)
-      }
+      assert.equal(await page.locator('body').getAttribute('data-framing'), name)
+      assert.deepEqual(await boxes(), positions, 'Targets moved with camera choice')
     }
     console.log(width, height, cutout ? 'insets' : 'flat', 'pass')
   }

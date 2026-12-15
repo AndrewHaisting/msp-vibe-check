@@ -5,10 +5,11 @@ An independent Three.js scene for comparing three views of the Grain Belt sign. 
 ## Controls
 
 - **1 / 2 / 3** switch between Close, River and Underneath. Clicking an active viewpoint restores its framing.
-- **N** toggles afternoon and night. **M** cycles plain type, cloud, companion marquee and no menu. These are screen-space design previews. Buttons acknowledge selections without navigating.
+- **N** toggles afternoon and night. **F** switches between the original and reframed cameras.
 - **Drag** looks around. **Wheel** adjusts the field of view. **WASD** moves along the sidewalk in Close or over a limited section of water in the other views.
-- **H** hides or restores controls. The selected sample menu stays visible. Tap the image to restore the controls. **Escape** restores the preset and controls.
-- Reduced motion freezes the environment. Camera and menu controls remain available.
+- **Touch** with one finger to look around. Pinch to zoom and slide two fingers together to move. Tap a selected view to reset it.
+- **H** hides or restores controls. Tap the image to restore the controls. **Escape** restores the preset and controls.
+- Reduced motion freezes the environment. All controls remain available.
 
 ## Geography and assumptions
 

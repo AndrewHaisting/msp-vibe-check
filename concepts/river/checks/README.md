@@ -11,7 +11,7 @@ node concepts/river/checks/mobile.mjs
 
 The optional argument is a path to a standalone build. Chrome sends touch input on a 390 × 844 viewport at device scale 3. The test reads the matrices passed to WebGL, projects a point through an off-center pinch, then checks that a 2.5× zoom keeps it within 0.1 CSS px of the new midpoint. It also checks handoff to one finger, cancellation, two-finger movement, hiding controls and resetting each view.
 
-The same page rotates through ten layouts. Checks cover viewport overflow, cutouts, 44 × 44 CSS px button targets, center hits, menu feedback and stable button positions. This uses Chrome emulation on the development machine. It cannot measure a physical phone's GPU, touch latency or Safari behavior.
+The same page rotates through ten layouts. Checks cover viewport overflow, cutouts, 44 × 44 CSS px button targets, center hits and stable button positions across camera changes. This uses Chrome emulation on the development machine. It cannot measure a physical phone's GPU, touch latency or Safari behavior.
 
 ## Flicker while panning
 
