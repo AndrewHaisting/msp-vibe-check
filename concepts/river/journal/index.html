@@ -30,6 +30,7 @@
         <a href="#water">Water</a>
         <a href="#instability">Motion</a>
         <a href="#afternoon">Light</a>
+        <a href="#enamel">Sign</a>
         <!-- chapters -->
       </div>
     </nav>
@@ -1058,6 +1059,49 @@
               <figure>
                 <a href="frames/sun-cool.webp"><img src="frames/sun-cool.webp" alt="Residual changes concentrate on the edges." width="490" height="314" loading="lazy" /></a>
                 <figcaption><b>Same pan</b> · Residual changes concentrate on the edges.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="enamel">
+        <h2><span class="number">07 / Sign</span>Grain Belt · construction and lighting</h2>
+        <article id="cap-motion">
+          <div class="meta">
+            <a class="sequence" href="#cap-motion">Decision 31</a>
+            <time datetime="2026-12-15T02:06:00-06:00">Dec 15 · 02:06</time>
+            <code>d958b67</code>
+          </div>
+          <div>
+            <h3>Shimmer along the painted folds</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Fine stripes on the bottle cap flashed during slow pans.</dd>
+              <dt>How could you tell?</dt>
+              <dd>All three daytime heat maps pointed to the lower edge. A thin triangle sometimes covered only the corner of a pixel, leaving the color sample outside the triangle.</dd>
+              <dt>What did you try?</dt>
+              <dd>Hiding the tubes and changing camera depth had little effect. Removing the painted bands helped but erased the design. Tested sampling color and surface direction separately, then together.</dd>
+              <dt>What worked?</dt>
+              <dd>Sampling both inside the visible metal preserved the folds. Peak flicker fell from 13.5 to 7.7 in Close and 14.0 to 7.6 in River. The same patches held with motion enabled. Fine wires still fluctuate.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/shimmer-before.webp"><img src="frames/shimmer-before.webp" alt="Watch the narrow slivers at the left edge of the cap." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Watch the narrow slivers at the left edge of the cap.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/shimmer-covered.webp"><img src="frames/shimmer-covered.webp" alt="The same three frames with samples inside the metal." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>After</b> · The same three frames with samples inside the metal.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/shimmer-map.webp"><img src="frames/shimmer-map.webp" alt="Bright marks follow several vertical folds." width="504" height="294" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Bright marks follow several vertical folds.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/shimmer-held.webp"><img src="frames/shimmer-held.webp" alt="The strongest marks on the skirt have faded." width="504" height="294" loading="lazy" /></a>
+                <figcaption><b>After</b> · The strongest marks on the skirt have faded.</figcaption>
               </figure>
             </div>
           </div>
