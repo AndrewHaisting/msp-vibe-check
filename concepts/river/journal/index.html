@@ -41,6 +41,7 @@
           <a href="#review-ui">Review</a>
           <a href="#leaves">Leaves</a>
           <a href="#water-detail">Water detail</a>
+          <a href="#recovery">Recovery</a>
           <!-- chapters -->
         </div>
         <button type="button" id="next-chapters" aria-label="Later chapters" hidden>›</button>
@@ -2666,6 +2667,136 @@
               <figure>
                 <a href="frames/water-after-last.webp"><img src="frames/water-after-last.webp" alt="Small groups pass from sunlight into the deck shadow." width="1110" height="450" loading="lazy" /></a>
                 <figcaption><b>After</b> · Small groups pass from sunlight into the deck shadow.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="recovery">
+        <h2><span class="number">16 / Recovery</span>Recovering the view</h2>
+        <article id="interrupted-view">
+          <div class="meta">
+            <a class="sequence" href="#interrupted-view">Decision 81</a>
+            <time datetime="2026-12-15T06:34:00-06:00">Dec 15 · 06:34</time>
+          </div>
+          <div>
+            <h3>Blank frame after a graphics interruption</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>A phone could come back to a blank scene with “3D ready” in the title.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Forced Chrome to discard its WebGL context. With reduced motion, the draw count stayed at five after restoration. No error appeared.</dd>
+              <dt>What did you try?</dt>
+              <dd>Repeated with animation on. Frames resumed, but shadows were missing. Switching lights forced a redraw in the frozen view.</dd>
+              <dt>What worked?</dt>
+              <dd>Show a pause notice and request a fresh frame on restoration, even when time is stopped. The lighting still needed repair.</dd>
+            </dl>
+          </div>
+        </article>
+        <article id="recovery-layers">
+          <div class="meta">
+            <a class="sequence" href="#recovery-layers">Decision 82</a>
+            <time datetime="2026-12-15T06:35:00-06:00">Dec 15 · 06:35</time>
+          </div>
+          <div>
+            <h3>Missing reflections and shadows</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>A fresh draw lit the underside like an exterior wall and left the Mississippi nearly black.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The camera matrices were unchanged. The renderer still treated its empty shadow and reflection textures as current.</dd>
+              <dt>What did you try?</dt>
+              <dd>Rebuilt the main shadow first. The girders darkened, but the river stayed black. Invalidating the reflection restored the bank and sky in the water.</dd>
+              <dt>What worked?</dt>
+              <dd>Rebuild both before hiding the notice. A closer inspection still found missing shadows on the sign.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/reset-redraw.webp"><img src="frames/reset-redraw.webp" alt="Direct light reaches the girders. The island has no reflection." width="1000" height="463" loading="lazy" /></a>
+                <figcaption><b>Redraw alone</b> · Direct light reaches the girders. The island has no reflection.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/reset-recovered.webp"><img src="frames/reset-recovered.webp" alt="The deck shades the wall. The tree line continues into the water." width="1000" height="463" loading="lazy" /></a>
+                <figcaption><b>Recovered</b> · The deck shades the wall. The tree line continues into the water.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="recovery-sign">
+          <div class="meta">
+            <a class="sequence" href="#recovery-sign">Decision 83</a>
+            <time datetime="2026-12-15T06:38:00-06:00">Dec 15 · 06:38</time>
+          </div>
+          <div>
+            <h3>Shadows behind the lettering</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The letters lost depth even after the bridge and water returned.</dd>
+              <dt>How could you tell?</dt>
+              <dd>42,702 pixels still differed in Close. The largest differences followed the raised edges of the lettering and cap.</dd>
+              <dt>What did you try?</dt>
+              <dd>Restored the separate high-resolution shadow map for the painted sign. Repeated the interruption twice per camera after turning and zooming.</dd>
+              <dt>What worked?</dt>
+              <dd>All six frozen frames matched exactly. Live River resumed twice. The test uses real WebGL interruptions in desktop Chrome with emulated phone layouts.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/reset-sign-flat.webp"><img src="frames/reset-sign-flat.webp" alt="Look below the B and along the inner rim." width="490" height="448" loading="lazy" /></a>
+                <figcaption><b>Main shadow only</b> · Look below the B and along the inner rim.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/reset-sign-depth.webp"><img src="frames/reset-sign-depth.webp" alt="The raised letters and gold trim cast short shadows again." width="490" height="448" loading="lazy" /></a>
+                <figcaption><b>Both shadows</b> · The raised letters and gold trim cast short shadows again.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="recovery-samples">
+          <div class="meta">
+            <a class="sequence" href="#recovery-samples">Decision 84</a>
+            <time datetime="2026-12-15T06:43:00-06:00">Dec 15 · 06:43</time>
+            <code>fbb171a</code>
+          </div>
+          <div>
+            <h3>Reflections after an interrupted launch</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Interrupting the initial texture load gave the river rougher highlights.</dd>
+              <dt>How could you tell?</dt>
+              <dd>All 223,954 changed pixels fell below the bank. Chrome returned no supported sample counts while graphics were paused.</dd>
+              <dt>What did you try?</dt>
+              <dd>Disabled multisampling on the reflection alone during a clean launch. The result matched the damaged frame exactly.</dd>
+              <dt>What worked?</dt>
+              <dd>Check sample support on the first draw. Interruptions with 200 ms and 1,800 ms delays both produced the clean opening frame. The <a href="../checks/README.md#webgl-recovery">recovery test</a> covers startup and later interruptions.</dd>
+            </dl>
+          </div>
+        </article>
+        <article id="hidden-focus">
+          <div class="meta">
+            <a class="sequence" href="#hidden-focus">Decision 85</a>
+            <time datetime="2026-12-15T06:45:00-06:00">Dec 15 · 06:45</time>
+            <code>9ae9bb5</code>
+          </div>
+          <div>
+            <h3>Keyboard focus with controls hidden</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Switching lights after dragging left a white line around the entire view.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The interior matched after switching back. Only the outer six pixels differed.</dd>
+              <dt>What did you try?</dt>
+              <dd>Removing focus cleared the line, but lost the keyboard position. Checked Tab and Shift+Tab with the controls visible and hidden.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep focus. Hide the canvas outline only while the controls are hidden. Tab restores both. Switching lights twice now returns the exact original image.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/focus-shortcut.webp"><img src="frames/focus-shortcut.webp" alt="The keyboard outline crosses the sky and the steel." width="1000" height="463" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The keyboard outline crosses the sky and the steel.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/focus-hidden.webp"><img src="frames/focus-hidden.webp" alt="The view reaches all four edges." width="1000" height="463" loading="lazy" /></a>
+                <figcaption><b>After</b> · The view reaches all four edges.</figcaption>
               </figure>
             </div>
           </div>
