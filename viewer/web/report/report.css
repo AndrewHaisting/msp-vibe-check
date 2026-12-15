@@ -25,7 +25,7 @@ header, footer { justify-content: space-between; padding: 22px 0; border-bottom:
 footer { border-block: 1px solid var(--rule) 0; margin-top: 52px; flex-wrap: wrap }
 footer a:first-of-type { color: var(--quiet); margin-right: auto }
 header strong { font: 700 19px var(--ui); letter-spacing: -.055em }
-header strong svg, em, .drawing { color: var(--accent) }
+header strong svg, .drawing { color: var(--accent) }
 a { color: inherit; text-underline-offset: 4px }
 .return:hover { text-decoration: underline }
 button, select, input, .action { font: 600 14px/1.4 var(--ui); cursor: pointer; background: var(--paper); color: inherit; padding: 9px 13px; border: 1px solid var(--rule); border-radius: var(--radius); min-width: 0 }
@@ -39,7 +39,6 @@ button:disabled { opacity: .4; cursor: default }
 .live:hover span { transform: translate(2px, -2px) }
 h1, h2, h3 { font-family: var(--display); font-weight: 590; letter-spacing: -.045em; line-height: 1.05; margin: 0 0 16px; text-wrap: balance }
 h1 { font-size: clamp(36px,4.04vw,58px); font-weight: 620; letter-spacing: -.036em; line-height: 1.075 }
-h1 em { display: block; font-style: normal }
 h2 { font-size: clamp(38px,4vw,56px) }
 h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .label { font: 500 11px/1.5 Mono, monospace; letter-spacing: .095em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px }
