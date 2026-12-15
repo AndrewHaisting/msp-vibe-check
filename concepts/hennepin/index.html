@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hennepin Avenue · Camera studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#eee;font:15px system-ui;display:grid;grid-template-rows:auto 1fr auto;min-height:100dvh}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header,footer{padding:16px 3vw;gap:12px}
+h1{margin:0;font:normal 25px Georgia,serif}
+small,span{color:#a6aaa9;font:12px monospace;letter-spacing:.08em}
+button{font:inherit;background:#202225;color:#ddd;border:1px solid transparent;padding:10px 15px;border-radius:6px;cursor:pointer}
+button:hover{border-color:#999}
+button[aria-pressed=true]{background:#f5e6c7;color:#191918}
+main{display:grid;place-items:center;min-height:42dvh}
+figure{margin:0;position:relative;aspect-ratio:var(--ratio);width:min(96vw,calc((100dvh - 165px)*var(--ratio)));min-width:min(90vw,420px);overflow:hidden}
+img,input,i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#day{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+i{left:var(--split);width:2px;background:white;pointer-events:none}
+i:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:#fff;color:#111;border-radius:50%;padding:9px;font:22px system-ui}
+input{margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+figure:focus-within{outline:2px solid #f5e6c7}
+@media(max-width:800px){header,footer{justify-content:center}button{padding:10px;font-size:13px}small{display:none}}
+</style>
+<header><h1>Hennepin Avenue</h1><nav id="views" aria-label="Viewpoint"><button>A · Close</button><button>B · River</button><button>C · Walkway</button></nav><button id="crop">16:9 crop</button></header>
+<main><figure><img id="night"><img id="day"><i></i><input type="range" value="50" aria-label="Afternoon visible percentage"></figure></main>
+<footer><span>MINNEAPOLIS / 02</span><nav id="lights" aria-label="Lighting"><button>Afternoon</button><button>Compare</button><button>Night</button></nav><small>← → View &nbsp; · &nbsp; D / N Light</small></footer>
+<script>
+const get=s=>document.querySelector(s),frame=get('figure'),slider=get('input'),crop=get('#crop')
+let camera=1,mode=0,wide=false
+function draw(){
+ const key='abc'[camera]
+ for(const time of ['day','night']){
+ const img=get('#'+time),src=key+'-'+time+'.png'
+ if(img.getAttribute('src')!==src)img.src=src
+ img.alt=['Close bridge view','Across the river','Bridge walkway'][camera]+(time==='day'?' in afternoon':' at night')
+ }
+ frame.style.setProperty('--ratio',camera===1&&!wide?1521/1034:16/9)
+ frame.style.setProperty('--split',[100,slider.value,0][mode]+'%')
+ slider.hidden=get('i').hidden=mode!==1
+ crop.setAttribute('aria-pressed',wide)
+ for(const [id,selected] of [['views',camera],['lights',mode]])
+ Array.from(get('#'+id).children).forEach((b,i)=>{b.setAttribute('aria-pressed',i===selected);b.onclick=()=>{if(id==='views')camera=i;else mode=i;draw()}})
+}
+slider.oninput=draw
+crop.onclick=()=>{wide=!wide;draw()}
+document.onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key.startsWith('Arrow')&&e.target===slider)return
+ if(e.key==='ArrowLeft')camera=(camera+2)%3
+ else if(e.key==='ArrowRight')camera=(camera+1)%3
+ else if(['d','c','n'].includes(e.key.toLowerCase()))mode='dcn'.indexOf(e.key.toLowerCase())
+ else return
+ draw()
+}
+draw()
+</script></html>
