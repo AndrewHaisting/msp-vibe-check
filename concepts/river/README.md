@@ -22,7 +22,7 @@ Edit `template.html` and `controls.css` for the interface. The two rows in `lett
 - **N** switches afternoon and night. **F** switches between the original and new camera sets.
 - Drag to look. Scroll to zoom. **WASD** moves along the sidewalk in Close or over a bounded section of water in the other views.
 - On touchscreens, drag with one finger to look, pinch to zoom, or slide two fingers together to move.
-- **H** hides or restores controls. Tapping the scene also restores them. **Escape** restores the controls and the current camera preset.
+- **H** hides or restores controls. Tap the scene or press **Tab** to restore them. **Escape** restores the controls and the current camera preset.
 - The system's reduced motion preference freezes the environment. All controls still work.
 
 A link can set the initial view, light, camera set and visibility, as in [original Close at night](index.html?view=close&light=night&camera=original&hud=off). The comparison's **Explore** links open the corresponding updated scene. They keep the controls visible and respect the system's motion preference.

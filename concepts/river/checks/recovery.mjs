@@ -52,7 +52,6 @@ async function check(view, light, width, height, mobile, live = false) {
   await page.mouse.up()
   await page.mouse.wheel(0, -120)
   await settle(page)
-  await page.evaluate(() => document.activeElement.blur())
   const start = await pose(page)
   const frame = await page.screenshot()
   for (let pass = 1; pass <= 2; pass++) {

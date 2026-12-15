@@ -158,6 +158,12 @@ canvas:focus-visible {
   outline-offset: -3px;
   box-shadow: 0 0 0 1px #10231e;
 }
+/* The scene keeps focus while shortcuts are in use. Tab brings back
+   the controls and their focus indicators before moving focus. */
+canvas:focus-visible:has(+ #hud[hidden]) {
+  outline: none;
+  box-shadow: none;
+}
 button:active:not([aria-pressed='true']) {
   background-color: #ffffff25;
 }

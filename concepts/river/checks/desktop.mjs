@@ -62,7 +62,28 @@ try {
   assert.ok(paused.equals(await snap()), 'Reduced motion changed without input')
   await page.mouse.click(910, 510)
   await controls(true)
-  console.log('offline startup, animation, reduced motion and controls passed')
+  const focus = () =>
+    page.evaluate(() => {
+      const target = document.activeElement
+      return [target.id || target.localName, getComputedStyle(target).outlineStyle]
+    })
+  await key('h')
+  await controls(false)
+  assert.deepEqual(await focus(), ['canvas', 'none'])
+  await key('Tab')
+  await controls(true)
+  assert.deepEqual(await focus(), ['framing', 'solid'])
+  await key('Shift+Tab')
+  assert.deepEqual(await focus(), ['canvas', 'solid'])
+  await key('h')
+  await controls(false)
+  await key('n')
+  await key('n')
+  await settle(page)
+  assert.ok(paused.equals(await snap()), 'A shortcut left an overlay on the hidden view')
+  await key('h')
+  await controls(true)
+  console.log('offline startup, animation, reduced motion, controls and keyboard focus passed')
 
   for (const [set, presets] of [
     ['evening', evening],

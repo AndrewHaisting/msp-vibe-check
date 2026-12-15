@@ -131,6 +131,7 @@ async function start() {
     if (key === 'n') lighting(!night)
     if (key === 'f') switchFraming()
     if (key === 'h') hud.hidden = !hud.hidden
+    if (key === 'tab') hud.hidden = false
     if (key === 'escape') {
       hud.hidden = false
       select(index)
