@@ -168,6 +168,9 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal(await geography.locator('.excerpt').count(), 1)
   assert.match(await geography.textContent(), /three photos just to set the starting camera angles/)
   const session = notes.filter({ hasText: 'I gave it all night.' })
+  assert.match(await session.locator('p').textContent(), /a rough 3D scene in three\.js/)
+  assert.equal(await session.locator('blockquote strong').textContent(), 'If it takes all night long')
+  assert.equal(await session.locator('.specs small').count(), 0)
   assert.equal(await session.locator('table').count(), 1)
   const stats = await session.locator('tr').evaluateAll(rows =>
     Object.fromEntries(rows.map(row => [...row.cells].map(cell => cell.textContent))))
