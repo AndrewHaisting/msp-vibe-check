@@ -218,6 +218,7 @@ async function start() {
     if (!still.matches) elapsed += dt
     if (still.matches && !dirty) return
     land(elapsed, night)
+    structure.update(elapsed)
     sky(elapsed, night)
     render(scene, camera, night)
     dirty = false

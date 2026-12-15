@@ -1,50 +1,27 @@
 import * as T from 'three'
 import { batch, mesh, tube, surface } from './model.js'
 
+import { girders } from './girders.js'
 import { walkway } from './walkway.js'
 import { origin, skew, span, start } from './alignment.js'
 const deck = 12.4
 export function bridge(scene, m) {
   const { box, beam, sphere, finish } = batch(scene)
-  const { girder, rail, stone, mortar, dark, light } = m
+  const { girder, stone, mortar, dark, light } = m
   const buttress = surface(0x51483c)
-  const soffit = surface(0x102328, { roughness: 0.73 })
   const concrete = surface(0x70695d)
   const trim = surface(0x998368)
   const cable = surface(0x214346, { roughness: 0.53 })
   const jewel = surface(0x437e71)
   const fixtures = []
-  const girderY = deck - 1.85
   const root = new T.Group()
   root.position.x = origin
   root.rotation.y = skew
   scene.add(root)
-  const night = { value: 0 }
+  const night = { value: 0 },
+    time = { value: 0 }
   walkway(root, m, night)
-  // Plate webs, flange plates, transverse stiffeners and lower X-bracing
-  for (const x of [39.65, 58.94, 61.06, 80.35]) {
-    box(girder, x, girderY, 104, 0.18, 2.64, 312)
-    for (const y of [girderY - 1.29, girderY + 1.24]) box(rail, x, y, 104, 0.75, 0.14, 312)
-    for (let z = -51; z <= 258; z += 2.5) box(rail, x, girderY, z, 0.46, 2.62, 0.055)
-  }
-  for (let x = 42; x < 80; x += 3) {
-    box(girder, x, deck - 0.94, 104, 0.13, 0.84, 312, 0x757d7f)
-    box(rail, x, deck - 1.36, 104, 0.37, 0.09, 312)
-  }
-  for (let j = 0; j <= 25; j++) {
-    const z = start + (j * span) / 25
-    box(soffit, 60, girderY + 0.22, z, 40.6, 2.18, 0.17, 0x989a94)
-    box(soffit, 60, girderY - 0.89, z, 40.6, 0.14, 0.58)
-    for (let x = 40; x < 80; x += 4) box(rail, x, girderY + 0.23, z, 0.15, 2.1, 0.35)
-    if (j < 25)
-      for (const x of [40, 60]) {
-        for (const d of [1, -1])
-          beam(girder, [x + 10 - d * 9.7, 9.34, z], [x + 10 + d * 9.7, 9.34, z + span / 25], 0.23)
-        box(rail, x + 10, 9.26, z + span / 50, 1.6, 0.09, 1.12)
-        for (const off of [-0.54, 0.54])
-          for (const k of [-0.3, 0.3]) sphere(dark, x + 10 + off, 9.21, z + span / 50 + k, 0.11)
-      }
-  }
+  girders(root, m, night, time)
   for (const z of [start, start + span]) {
     box(stone, 60, 1.08, z, 53, 3.1, 10.6, 0x958773)
     // Recessed retaining wall and battered footings behind the pier.
@@ -127,9 +104,11 @@ export function bridge(scene, m) {
   finish()
   return {
     fixtures,
+    update(t) {
+      time.value = t
+    },
     setNight(n) {
       night.value = Number(n)
-      soffit.emissive.set(n ? 0x050e14 : 0)
       jewel.emissive.set(n ? 0x2affaa : 0)
       trim.emissive.set(n ? 0x251608 : 0)
       concrete.emissive.set(n ? 0x35200e : 0)

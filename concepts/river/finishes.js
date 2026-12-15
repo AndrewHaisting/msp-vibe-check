@@ -65,6 +65,8 @@ export function concrete(m) {
    float above=stationP.y-(12.744-.000131*(stationP.z-74.25)*(stationP.z-74.25));
    // Moisture and rust collect at the seam and run down from the feet.
    float edge=abs(abs(stationP.x)-20.05);
+   float under=1.-smoothstep(-.44,-.28,above);
+   diffuseColor.rgb*=1.-under*.81;
    float zone=1.-smoothstep(.015,.26,edge);
    float contact=1.-zone*.58*(1.-smoothstep(.001,.155,abs(above)));
    float panel=mod(stationP.z+15.08,8.933)-4.4665;
