@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { samples } from './film.js'
 
 // Flat water datum y=0. Offset the mirrored frustum towards the sky so
 // rough facets can reflect a roof or sign that's just out of frame. Avoid
@@ -41,8 +42,12 @@ function frame(mirror, eye, clip, viewport, rise) {
 }
 
 export function reflection(renderer, time, night) {
+  const hdr = renderer.extensions.has('EXT_color_buffer_float')
   const target = new T.WebGLRenderTarget(1, 1, {
-    type: renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,
+    type: hdr ? T.HalfFloatType : T.UnsignedByteType,
+    // Preserve the coverage of thin glowing wires and distant path lamps
+    // before filtering. A missed highlight throws an entire streak away.
+    samples: samples(renderer, hdr),
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
     depthTexture: new T.DepthTexture(1, 1),

@@ -51,6 +51,16 @@ const composition = /* glsl */ `
     gl_FragColor.rgb+=(d-.5)*.0055;
   }`
 
+// A device may support floating-point color without multisampling that
+// format. Choose a sample count supported by both renderbuffers.
+export function samples(renderer, hdr) {
+  const gl = renderer.getContext()
+  const supported = (format) => gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES)
+  const color = supported(hdr ? gl.RGBA16F : gl.RGBA8)
+  const depth = supported(gl.DEPTH_COMPONENT24)
+  return [4, 2].find((n) => color?.includes(n) && depth?.includes(n)) || 0
+}
+
 export function film(renderer) {
   const capable = renderer.extensions.has('EXT_color_buffer_float')
   if (!capable) {
@@ -74,7 +84,7 @@ export function film(renderer) {
   }
   const target = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
-    samples: 4,
+    samples: samples(renderer, capable),
     resolveDepthBuffer: false,
   })
   const levels = [4, 12, 36].map((divisor) => ({
