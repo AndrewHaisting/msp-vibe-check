@@ -57,6 +57,12 @@ try {
   assert.ok(!first.equals(await snap()), 'Expected live animation')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await settle(page)
+  // A live reflection can trail the last frame by up to 190 ms.
+  // Render both passes at the frozen time before comparing HUD pixels.
+  await key('1')
+  await settle(page)
+  await key('2')
+  await settle(page)
   const paused = await snap()
   await page.waitForTimeout(350)
   assert.ok(paused.equals(await snap()), 'Reduced motion changed without input')
