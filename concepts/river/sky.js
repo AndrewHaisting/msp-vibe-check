@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { V } from './model.js'
-import skyURL from './assets/sky.webp'
+import skyURL from './assets/sky.avif'
+import smallSkyURL from './assets/sky.jpg'
 
 // Sun low in the west-northwest. +Z is down the bridge towards downtown.
 // The environment and the water use the same direction as the shadow camera.
@@ -28,8 +29,13 @@ function skyProbe(texture, index) {
       const dst = (y * w + x) * 4
       const u = (x + Math.floor(w * (0.75 + offsets[index]))) % w
       const src = ((h - 1 - y) * w + u) * 4
+      // Undo the chroma expansion and radiance curve from tools/sky.mjs.
+      const lum =
+        y < half
+          ? 0
+          : (0.2126 * encoded[src] + 0.7152 * encoded[src + 1] + 0.0722 * encoded[src + 2]) / 255
       for (let k = 0; k < 3; k++) {
-        const v = y < half ? 0 : encoded[src + k] / 255
+        const v = y < half ? 0 : Math.min(1, (lum - 0.158) * 1.25 + (encoded[src + k] / 255 - lum) / 3)
         const radiance =
           y < half ? ground[k] * (0.55 + (0.45 * y) / half) : Math.min(5, (2 * v * v) / (1.001 - v * v))
         probe[dst + k] = T.DataUtils.toHalfFloat(tint[k] * radiance)
@@ -45,7 +51,11 @@ function skyProbe(texture, index) {
 
 export async function skyDome(scene, renderer, night, time) {
   const loader = new T.TextureLoader()
-  const sky = await loader.loadAsync(skyURL)
+  const fallback = () => loader.loadAsync(smallSkyURL)
+  const sky =
+    renderer.capabilities.maxTextureSize < 6144
+      ? await fallback()
+      : await loader.loadAsync(skyURL).catch(fallback)
   sky.wrapS = T.RepeatWrapping
   const probes = renderer.extensions.has('EXT_color_buffer_float')
     ? [skyProbe(sky, 0), skyProbe(sky, 1)]
@@ -83,7 +93,9 @@ export async function skyDome(scene, renderer, night, time) {
         vec2 uv=vec2(atan(dir.x,-dir.z)/6.283185+offset,asin(max(0.,dir.y))*.63662);
         vec2 dx=dFdx(uv),dy=dFdy(uv);
         dx.x-=round(dx.x);dy.x-=round(dy.x);
-        vec3 enc=textureGrad(sky,uv,dx,dy).rgb;
+        vec3 raw=textureGrad(sky,uv,dx,dy).rgb;
+        float l=dot(raw,vec3(.2126,.7152,.0722));
+        vec3 enc=clamp((l-.158)*1.25+(raw-l)/3.,0.,1.);
         vec3 light=min(vec3(22.),2.*enc*enc/(1.001-enc*enc));
         float glare=pow(max(0.,dot(d,toSun)),9.);
         float horizon=exp(-h*11.);

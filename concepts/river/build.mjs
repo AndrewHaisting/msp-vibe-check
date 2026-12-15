@@ -13,7 +13,7 @@ const [template, css, bundle] = await Promise.all([
     bundle: true,
     minify: true,
     write: false,
-    loader: { '.jpg': 'dataurl', '.webp': 'dataurl' },
+    loader: { '.jpg': 'dataurl', '.webp': 'dataurl', '.avif': 'dataurl' },
   }),
 ])
 
