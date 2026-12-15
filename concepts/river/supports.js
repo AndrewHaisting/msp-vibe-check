@@ -71,8 +71,9 @@ function limestone(m, night, time) {
    vec2 corner=max(vec2(shaft,abs(z+21.))-vec2(2.6,2.65),0.);
    contact*=mix(.29,1.,smoothstep(0.,1.34,length(corner)+max(0.,y-2.29)));
    contact*=1.-.65*archShade*under;
+   contact*=mix(1.-under*.634,1.,isDark);
    float movement=texture2D(map,stationP.xy*.22+vec2(-.048*seconds,.024*seconds)).r;
-   vec3 bounce=vec3(.146,.103,.065)*(.46+movement*1.86)*(.2+air)*max(.12,n.z);
+   vec3 bounce=vec3(.104,.074,.041)*(.46+movement*1.86)*(.2+air)*max(.12,n.z);
    outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+
     (reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular)*contact;
    outgoingLight+=diffuseColor.rgb*bounce*(1.-isDark);

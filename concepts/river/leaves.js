@@ -37,23 +37,27 @@ function transmittance(stands) {
     }
 
   const data = new Uint8Array(density.length * 2).fill(255)
-  const dz = -toSun.z / toSun.x,
-    dy = -toSun.y / toSun.x
-  // March from high to low for skylight, and from upriver to downriver for
-  // the direct beam. Bilinear transport smooths small holes in the far field.
+  // Advance along the dominant horizontal axis so the previous slice is
+  // at most one voxel away in both other axes. Skylight travels down Y.
+  const across = -toSun.x >= toSun.z
+  const major = across ? -toSun.x : toSun.z
+  const next = 2 * (across ? -1 : slice)
+  const side = 2 * (across ? slice : -1)
+  const f = (across ? toSun.z : -toSun.x) / major
+  const rise = toSun.y / major
   for (let z = depth - 2; z >= 0; z--)
     for (let y = height - 2; y >= 0; y--) {
       for (let x = 1; x < width; x++) {
-        const i = x + y * width + z * slice,
-          at = i * 2
-        const near = at - 1
-        const far = near + slice * 2
+        const i = x + y * width + z * slice
+        const at = i * 2
+        const a = at + 1 + next
+        const b = a + 2 * width
         const sun =
-          (data[near] * (1 - dy) + data[near + 2 * width] * dy) * (1 - dz) +
-          (data[far] * (1 - dy) + data[far + 2 * width] * dy) * dz
+          (data[a] * (1 - f) + data[a + side] * f) * (1 - rise) +
+          (data[b] * (1 - f) + data[b + side] * f) * rise
         const d = density[i]
         data[at] = Math.round(data[at + 2 * width] * Math.exp(-d * 0.77))
-        data[at + 1] = Math.round(sun * Math.exp(d / toSun.x))
+        data[at + 1] = Math.round(sun * Math.exp(-d / major))
       }
     }
   const tex = new T.Data3DTexture(data, width, height, depth)
@@ -130,8 +134,8 @@ const leafVertex = /* glsl */ `
     float diffuse=clamp(.81+.23*branch.y+.22*(uv.y-.5),.4,1.4);
     float shadeDeck=1.-smoothstep(-2.,1.,max(abs(p.x-60.)-21.,p.y-10.));
     float forward=pow(max(0.,dot(normalize(p-cameraPosition),toSun)),5.);
-    vec3 ambient=vec3(.38,.49,.62)*(.15+.85*openSky)*diffuse;
-    vec3 key=vec3(2.03,1.59,.83)*(1.+forward*1.4)*direct*beam;
+    vec3 ambient=vec3(.286,.418,.54)*(.15+.85*openSky)*diffuse;
+    vec3 key=vec3(2.16,1.86,1.15)*(1.+forward*1.4)*direct*beam;
     vec3 evening=(key*(1.-shadeDeck)+ambient*(1.-.69*shadeDeck));
 
     // The two perimeter tubes are green. Most light reaching the island
@@ -173,8 +177,8 @@ const leafFragment = /* glsl */ `
     float pigment=leaf.g*leaf.g;
     vec3 color=irradiance*mix(vec3(pigment),leaf.rgb*leaf.rgb,.24)*1.95;
     color*=.78+.36*smoothstep(.54,.88,leaf.g);
-    vec3 air=mix(vec3(.597,.56,.491),vec3(.053,.066,.13),night);
-    float fog=distanceZ*mix(.00109,.00119,night);
+    vec3 air=mix(vec3(.385,.436,.50),vec3(.053,.066,.13),night);
+    float fog=distanceZ*mix(.00096,.00119,night);
     color=mix(air,color,exp(-fog*fog));
     gl_FragColor=vec4(color,a);
     #include <tonemapping_fragment>

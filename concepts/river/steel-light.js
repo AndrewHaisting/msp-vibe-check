@@ -1,5 +1,6 @@
 import { finishMaterial } from './finishes.js'
 import { bayLighting } from './bay-lighting.js'
+import { toSun } from './sky.js'
 
 export function steelFinish(m, night, time) {
   return finishMaterial(m.girder, 0x7e9eaa, {
@@ -42,24 +43,25 @@ export function steelFinish(m, night, time) {
    float water=exposure.g;
    float ray=stationP.x>0.?exposure.b:exposure.a;
    float below=max(.0,-n.y);
-   float open=.042+.332*skylight+.173*water+.148*below+(.085*water+.11*below)*isDark;
+   float open=.028+.244*skylight+.139*water+.105*below+(.014+.088*skylight+.119*water+.153*below)*isDark;
    open=mix(open,1.,outside);
    outgoingLight=reflectedLight.directDiffuse + reflectedLight.directSpecular +
     (reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular)*open;
    // Sample two scales of surface variation at the foot of the reflected
    // solar ray. Movement is carried downstream underneath the span.
-   vec2 p=stationP.xz+stationP.y*vec2(-3.27,2.84);
+   const vec3 sun=vec3(${toSun.x.toFixed(6)},${toSun.y.toFixed(6)},${toSun.z.toFixed(6)});
+   vec2 p=stationP.xz+stationP.y*sun.xz/sun.y;
    vec2 drift=vec2(seconds*.041,-seconds*.009);
    float ripple=texture2D(map,p*.062-drift).b;
    float wave=texture2D(map,p.yx*vec2(.138,.077)+drift.yx*.34).b;
    float band=smoothstep(.22,.68,ripple+wave);
    float brightWater=1.-smoothstep(-7.,3.,p.x);
-   float skyBounce=.22+.78*brightWater;
-   float bounce=max(0.,dot(n,vec3(-.72,-.32,.62)));
+   float skyBounce=.084+.916*brightWater;
+   float bounce=max(0.,dot(n,sun*vec3(1.,-1.,1.)));
    float sheen=(.74+band*.47)*(.32+.68*below);
-   vec3 reflectedSun=vec3(1.21,.895,.442)*skyBounce*bounce*sheen*(.036+.964*ray);
-   vec3 riverFill=vec3(.017,.063,.049)*(.4+.35*wave+.91*band)*water;
-   vec3 fill=reflectedSun+riverFill+vec3(.31,.44,.52)*skylight;
+   vec3 reflectedSun=vec3(1.21,.895,.442)*skyBounce*bounce*sheen*(.025+.63*ray);
+   vec3 riverFill=vec3(.021,.039,.042)*(.4+.35*wave+.91*band)*water;
+   vec3 fill=reflectedSun+riverFill+vec3(.23,.36,.41)*skylight;
    // Walkway floods, navigation lenses and amber light through the median.
    float marker=min(abs(z-9.48),abs(z-139.02));
    float green=1./(1.+.67*(z-74.25)*(z-74.25));
@@ -77,7 +79,7 @@ export function steelFinish(m, night, time) {
    vec3 bank=vec3(.23,.11,.033)*island*(.21+water);
    nightFill+=bank;
    fill*=.74+.4*smoothstep(61.,128.,z);
-   outgoingLight+=diffuseColor.rgb*mix(fill*(1.-fascia),nightFill,isDark);
+   outgoingLight+=diffuseColor.rgb*mix(fill*.697*(1.-fascia),nightFill,isDark);
   `,
   })
 }

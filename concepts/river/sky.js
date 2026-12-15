@@ -3,11 +3,23 @@ import { V } from './model.js'
 import skyURL from './assets/sky.avif'
 import smallSkyURL from './assets/sky.jpg'
 
-// Sun low in the west-northwest. +Z is down the bridge towards downtown.
-// The environment and the water use the same direction as the shadow camera.
-export const toSun = V(-0.736, 0.225, 0.638).normalize()
+// Approximate sun at 18:00 CDT on August 7 in Minneapolis, azimuth 268°,
+// elevation 25.5°. +Z runs along the bridge towards downtown. The same
+// direction drives the canopy grid, deck lighting, shadows and reflections.
+export const toSun = V(-0.44534, 0.43101, 0.78475).normalize()
 const sunU = Math.atan2(toSun.x, -toSun.z) / (2 * Math.PI)
+// Map the bright cloud bank (about 13 degrees above the horizon) to
+// the higher summer sun. The horizon and zenith remain fixed.
 const offsets = [0.607 - sunU, 0.566 - sunU]
+const altitude = T.MathUtils.radToDeg(Math.asin(toSun.y))
+const shift = (altitude / 13 - 1) / (1 - altitude / 90)
+function cloudRow(x, y, w, half) {
+  const theta = ((x + 0.5) / w - 0.5) * 2 * Math.PI
+  const facing = (toSun.x * Math.cos(theta) + toSun.z * Math.sin(theta)) / Math.hypot(toSun.x, toSun.z)
+  const v = (y - half + 0.5) / half
+  const k = shift * T.MathUtils.smoothstep(facing, 0, 1)
+  return half - 1 - Math.floor((half * v) / (1 + k * (1 - v)))
+}
 
 // A low resolution radiance probe from the same hemisphere as the visible sky.
 // Resample once, before PMREM. Avoid filtering the full 6K sky on every device.
@@ -28,7 +40,8 @@ function skyProbe(texture, index) {
     for (let x = 0; x < w; x++) {
       const dst = (y * w + x) * 4
       const u = (x + Math.floor(w * (0.75 + offsets[index]))) % w
-      const src = ((h - 1 - y) * w + u) * 4
+      const row = index || y < half ? h - 1 - y : cloudRow(x, y, w, half)
+      const src = (row * w + u) * 4
       // Undo the chroma expansion and radiance curve from tools/sky.mjs.
       const lum =
         y < half
@@ -91,6 +104,8 @@ export async function skyDome(scene, renderer, night, time) {
         // Translate the upper cloud deck, preserving the horizon at infinity.
         vec3 dir=normalize(d-vec3(.8,0.,-.56)*(.003*sin(.065*time)+.0045*sin(.021*time))*h);
         vec2 uv=vec2(atan(dir.x,-dir.z)/6.283185+offset,asin(max(0.,dir.y))*.63662);
+        float facing=dot(normalize(dir.xz+vec2(1e-6)),normalize(toSun.xz));
+        uv.y/=1.+${shift.toFixed(6)}*(1.-uv.y)*smoothstep(0.,1.,facing)*(1.-night);
         vec2 dx=dFdx(uv),dy=dFdy(uv);
         dx.x-=round(dx.x);dy.x-=round(dy.x);
         vec3 raw=textureGrad(sky,uv,dx,dy).rgb;
@@ -100,8 +115,8 @@ export async function skyDome(scene, renderer, night, time) {
         float glare=pow(max(0.,dot(d,toSun)),9.);
         float horizon=exp(-h*11.);
         float blue=smoothstep(.1,.58,light.b-light.r);
-        vec3 day=pow(light,vec3(1.31))*mix(vec3(1.18,.88,.69),vec3(.60,.74,1.01),blue)*.63;
-        day=mix(day,vec3(1.8,1.17,.75),.42*horizon);
+        vec3 day=pow(light,vec3(1.31))*mix(vec3(1.18,.88,.69),vec3(.493,.694,1.016),blue)*.557;
+        day=mix(day,vec3(1.8,1.17,.75),.31*horizon);
         day+=vec3(1.,.54,.19)*glare*.32;
         float cloud=dot(light,vec3(.24,.66,.10));
         vec3 dusk=mix(vec3(.064,.095,.155),vec3(.004,.014,.046),1.-exp(-h*6.3));
@@ -123,6 +138,6 @@ export async function skyDome(scene, renderer, night, time) {
     const k = Number(isNight)
     uniforms.offset.value = offsets[k]
     scene.environment = probes[k]
-    scene.environmentIntensity = isNight ? 0.084 : 0.365
+    scene.environmentIntensity = isNight ? 0.084 : 0.256
   }
 }

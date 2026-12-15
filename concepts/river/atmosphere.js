@@ -7,10 +7,10 @@ import { signCenter } from './sign.js'
 export async function atmosphere(scene, renderer) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
   const ambient = new T.HemisphereLight(0xcfe5ff, 0x9b8e7a, 1.7)
-  sun.target.position.set(24, 6, 28)
+  sun.target.position.set(18, 6, 45)
   sun.position.copy(sun.target.position).addScaledVector(toSun, 204)
   sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -133, right: 133, bottom: -66, top: 66, near: 3, far: 457 })
+  Object.assign(sun.shadow.camera, { left: -150, right: 150, bottom: -83, top: 74, near: 3, far: 457 })
   sun.shadow.mapSize.set(4096, 2048)
   sun.shadow.bias = -0.000085
   sun.shadow.normalBias = 0.046
@@ -59,10 +59,10 @@ export async function atmosphere(scene, renderer) {
     night.value = Number(n)
     switchSky(n)
     lamps.visible = n
-    sun.intensity = n ? 0.115 : 5.85
-    sun.color.set(n ? 0xa1beff : 0xffc489)
-    ambient.intensity = n ? 0.28 : 0.74
-    ambient.color.set(n ? 0x96bfff : 0xcaddff)
-    scene.fog = new T.FogExp2(n ? 0x414965 : 0xcbc5ba, n ? 0.00119 : 0.00109)
+    sun.intensity = n ? 0.115 : 6.46
+    sun.color.set(n ? 0xa1beff : 0xffd6a4)
+    ambient.intensity = n ? 0.28 : 0.52
+    ambient.color.set(n ? 0x96bfff : 0xb5d4ff)
+    scene.fog = new T.FogExp2(n ? 0x414965 : 0xa7b1bb, n ? 0.00119 : 0.00096)
   }
 }

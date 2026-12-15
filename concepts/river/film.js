@@ -36,6 +36,7 @@ const composition = /* glsl */ `
     light=mix(light,vec3(l),.017+.17*smoothstep(.75,4.,l));
     vec3 y=(light*(2.21*light+.192))/(light*(2.17*light+.92)+.32);
     y+=vec3(.0014,.0023,.0034)*(1.-smoothstep(.012,.072,l));
+    y=mix(pow(max(vec3(0.),y),vec3(1.085,1.067,1.052)),y,night);
     return clamp(y,0.,1.);
   }
   void main() {
