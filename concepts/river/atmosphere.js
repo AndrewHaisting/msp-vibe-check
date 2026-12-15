@@ -1,9 +1,7 @@
 import * as T from 'three'
-import { V, canvasMap } from './model.js'
 import { skyDome, toSun } from './sky.js'
 import { river } from './water.js'
 import { stableShadows } from './shadows.js'
-import { signCenter } from './sign.js'
 
 export async function atmosphere(scene, renderer) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
@@ -26,40 +24,17 @@ export async function atmosphere(scene, renderer) {
   river(scene, renderer, night, time)
   stableShadows(scene)
   let lighting
-  const glow = canvasMap(128, 128, (c) => {
-    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
-    g.addColorStop(0, '#fff')
-    g.addColorStop(0.1, '#ffedb67a')
-    g.addColorStop(0.37, '#ffcb6938')
-    g.addColorStop(1, '#ffbc6600')
-    c.fillStyle = g
-    c.fillRect(0, 0, 128, 128)
-  })
-  const lamps = new T.Group()
-  const aura = new T.Sprite(
-    new T.SpriteMaterial({
-      map: glow,
-      color: 0xff7022,
-      opacity: 0.062,
-      blending: T.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-    }),
-  )
-  aura.position.copy(signCenter).add(V(0.42, 0, 1.55))
-  aura.scale.set(26, 22, 1)
-  lamps.add(aura)
+  // Diffuse light reaching the treetops below the sign.
   const accent = new T.PointLight(0xff9743, 80, 23)
   accent.position.set(1.5, 16, 5.6)
-  lamps.add(accent)
-  scene.add(lamps)
+  scene.add(accent)
   return (t, n) => {
     time.value = t
     if (n === lighting) return
     lighting = n
     night.value = Number(n)
     switchSky(n)
-    lamps.visible = n
+    accent.visible = n
     sun.intensity = n ? 0.115 : 6.46
     sun.color.set(n ? 0xa1beff : 0xffd6a4)
     ambient.intensity = n ? 0.28 : 0.52

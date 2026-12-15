@@ -172,7 +172,7 @@ export function skirt(parent, light, ink) {
   })
   mesh(parent, geo, skirt)
   contourTubes(light, ink)
-  return (night) => skirt.emissive.set(night ? 0x2b1908 : 0)
+  light.coat(skirt, 0xffd885, 0.64)
 }
 
 // Porcelain-enamel panels. Work in metres so bolt lines, hairline gaps,
