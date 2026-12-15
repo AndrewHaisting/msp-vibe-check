@@ -18,19 +18,22 @@ function nursery(scene, bark, stands) {
   const random = seedRandom(5926)
   const between = (min, max) => min + (max - min) * random()
   const taper = new T.CylinderGeometry(0.63, 1, 1, 6, 1, true)
-  const { place, finish } = batch(scene)
+  const limbs = new Map()
+  let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
   function stem(a, b, radius) {
     const axis = b.clone().sub(a)
     const size = V(radius, axis.length() + radius * 0.91, radius)
     const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
-    place(taper, bark, a.clone().lerp(b, 0.5), size, q)
+    current.place(taper, bark, a.clone().lerp(b, 0.5), size, q)
   }
 
   function tree(root, height, tier) {
     const { x, z } = root
-    const far = x < -130 || x > 141 || z > 92
-    const stand = Math.floor(x / 42) + (z > 92 ? 100 : 0)
+    const far = x < -130 || x > 141 || Math.abs(z) > 92
+    const stand = Math.floor(x / (far ? 138 : 42)) + (z > 92 ? 100 : z < -92 ? 200 : far ? 300 : 0)
+    if (!limbs.has(stand)) limbs.set(stand, batch(scene))
+    current = limbs.get(stand)
     if (!stands.has(stand)) stands.set(stand, [])
     const leaves = stands.get(stand)
     const willow = random() < 0.23
@@ -69,16 +72,16 @@ function nursery(scene, bark, stands) {
       if (tier < 2) {
         stem(hub, joint, radius * (0.58 - 0.26 * t))
         stem(joint, end, radius * (0.41 - 0.21 * t))
-      } else if (!far) stem(hub, end, radius * 0.41)
+      } else stem(hub, end, radius * 0.41)
       const forks = far ? 3 : tier === 0 ? 8 : tier === 1 ? 5 : 3
       const tint = color.clone().multiplyScalar(between(0.75, 1.23))
       for (let j = 0; j < forks; j++) {
         const side = angle + (j % 2 === 0 ? -1 : 1) * between(0.21, 1.45)
-        const from = j === 0 ? end : joint.clone().lerp(end, random())
+        const from = j === 0 ? end : (tier < 2 ? joint.clone() : hub.clone()).lerp(end, random())
         const bud = from
           .clone()
           .add(along(side, reach * between(0.08, 0.62), length * between(-0.53, 0.62)))
-        if (tier < 2 && !far) stem(from, bud, radius * 0.14)
+        stem(from, bud, radius * (far ? 0.25 : 0.14))
         const sprays = far ? 4 : tier === 0 ? 7 : tier === 1 ? 6 : 4
         for (let k = 0; k < sprays; k++) {
           const azimuth = side + k * 2.4 + between(-0.37, 0.37)
@@ -98,7 +101,12 @@ function nursery(scene, bark, stands) {
       }
     }
   }
-  return { tree, finish }
+  return {
+    tree,
+    finish() {
+      for (const group of limbs.values()) group.finish()
+    },
+  }
 }
 
 // The bank is steep. Sample the ground again at each stem, including the
@@ -153,6 +161,20 @@ export async function riparianForest(scene) {
   const stands = new Map()
   const { tree, finish } = nursery(scene, barkMaterial(bark, time), stands)
   plant(tree)
+  // Tall crowns between the school and Grove Street, set back from shore.
+  for (const [x, z, top] of [
+    [-161, 12, 24],
+    [-154, 7, 21],
+    [-146, -15, 19],
+    [-141, -4, 18],
+    [-121, 5, 23],
+    [-114, 6, 22],
+    [-105, 4, 23],
+    [-98, -1, 22],
+    [-92, 2, 20],
+  ]) {
+    tree(V(x, 7.15, z), top - 7.15, 1)
+  }
   distantTrees(tree)
   finish()
   return foliage(scene, stands, atlas, time)
