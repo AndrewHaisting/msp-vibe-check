@@ -36,8 +36,8 @@ export function spillMap(group) {
   return {
     // Effective offsets from the enamel. The same map serves the
     // face, the edges and the thin returns behind the letters.
-    dot(x, y, power = 1) {
-      point(x, y, 0.063, [0.55, 0.218, 0.069], power)
+    dot(x, y, tint) {
+      point(x, y, 0.057, [0.55 * tint.r, 0.248 * tint.g, 0.087 * tint.b], 1)
     },
     strip(path, light) {
       for (let j = 1; j < path.length; j++) {

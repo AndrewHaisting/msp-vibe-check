@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { mesh, V } from './model.js'
+import { mesh } from './model.js'
 import { signFinish } from './enamel.js'
+import { fitBulbs } from './bulbs.js'
 
 // Original block alphabet drawn on a 14 × 20 shop grid. X grows right and Y up.
 // Contours after the first punch out the counters. No platform font dependency.
@@ -189,34 +190,14 @@ export function lettering(group, rig, spill, depth) {
     bevelSegments: 1,
   })
   mesh(group, faces, ivory, 0, 0, depth + 0.069)
-  const collar = new T.CylinderGeometry(0.039, 0.044, 0.045, 7)
-  collar.rotateX(Math.PI / 2)
-  const brass = signFinish(0x77543a, { roughness: 0.57, metalness: 0.41 })
-  const glass = signFinish(0xf8f1dc, { roughness: 0.24, metalness: 0.12 })
-  const dome = new T.IcosahedronGeometry(0.029, 0)
-  const one = V(1, 1, 1),
-    oval = V(1, 1, 1.42)
-  bulbs.forEach(([x, y], i) => {
-    rig.place(collar, brass, V(x, y, depth + 0.104), one)
-    rig.place(
-      dome,
-      glass,
-      V(x, y, depth + 0.14),
-      oval,
-      undefined,
-      new T.Color().setScalar(0.78 + 0.22 * Math.sin(1.71 * i) ** 2),
-    )
-    spill.dot(x, y)
-  })
-  spill.coat(ivory, 0xffbc7a, 2.36)
+  const setNight = fitBulbs(group, rig, spill, bulbs, ivory, faces, depth + 0.096)
+  spill.coat(ivory, 0xffdc7a, 2.58)
   spill.coat(returns, 0xb76f3c, 0.31)
   return {
     // Allow for both socket radii when routing the red contour past a letter.
     canMount(x, y) {
       return !bulbs.some(([u, v]) => (x - u) ** 2 + (y - v) ** 2 < 0.074 ** 2)
     },
-    setNight(night) {
-      glass.emissive.set(night ? 0xffca81 : 0).multiplyScalar(10)
-    },
+    setNight,
   }
 }
