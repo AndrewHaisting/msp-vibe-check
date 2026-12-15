@@ -1,6 +1,26 @@
 import { bridge } from './bridge.js'
 
 const $ = selector => document.querySelector(selector)
+document.documentElement.classList.toggle('marks', new URLSearchParams(location.search).get('art') === 'marks')
+const reveal = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue
+    entry.target.classList.add('in-view')
+    reveal.unobserve(entry.target)
+  }
+})
+document.querySelectorAll('main h2, #guide').forEach(node => reveal.observe(node))
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+function enter(node, direction = 0) {
+  if (reducedMotion.matches) return
+  node.getAnimations().find(a => a.id === 'enter')?.cancel()
+  node.animate([
+    { opacity: .28, transform: 'translate(' + direction * 12 + 'px, ' + (direction ? 0 : 6) + 'px)' },
+    { opacity: 1, transform: 'none' }
+  ], { id: 'enter', duration: 280, easing: 'cubic-bezier(.2,.72,.24,1)' })
+}
+
 const range = $('.compare input')
 function split() {
   $('.compare').style.setProperty('--split', range.value + '%')
@@ -123,11 +143,14 @@ const topics = document.querySelectorAll('.topics button')
 for (const button of topics) {
   button.onclick = () => {
     if (button.getAttribute('aria-pressed') === 'true') return
+    const previous = $('.topics [aria-pressed=true]')
     for (const topic of topics) {
       topic.setAttribute('aria-pressed', topic === button)
       document.getElementById(topic.getAttribute('aria-controls')).hidden = topic !== button
     }
     showModel()
+    enter(document.getElementById(button.getAttribute('aria-controls')),
+      Math.sign([...topics].indexOf(button) - [...topics].indexOf(previous)))
   }
 }
 
@@ -211,6 +234,7 @@ function gallery(note) {
     $('#back').disabled = index === 0
     $('#forward').disabled = index === frames.length - 1
     if (!zoom.open) zoom.showModal()
+    else enter($('#zoom img'))
   }
   $('#back').onclick = () => enlarge(current - 1)
   $('#forward').onclick = () => enlarge(current + 1)
@@ -218,7 +242,11 @@ function gallery(note) {
     if (e.key === 'ArrowLeft') enlarge(current - 1)
     if (e.key === 'ArrowRight') enlarge(current + 1)
   }
+  let visiblePair
   function show(pair) {
+    if (visiblePair === pair) return
+    if (visiblePair != null) enter(images, Math.sign(pair - visiblePair))
+    visiblePair = pair
     Array.from(pairs.children).forEach((button, i) => button.setAttribute('aria-pressed', pair === i))
     // Keep tall phone captures together even when wide comparisons stack.
     images.classList.toggle('phones', pair === 0 && ['canvas-width', 'pinch', 'portrait', 'inspect'].includes(note.id))
@@ -340,9 +368,11 @@ function select(note, preserveURL = false) {
   if (!preserveURL && location.hash !== '#' + note.id) history.replaceState(null, '', '#' + note.id)
   $('#status').hidden = true
   if (note === selected) return
+  const previous = selected
   selected = note
   updateBridge(note)
   render(note)
+  if (previous) enter($('article'), Math.sign(note.index - previous.index))
 }
 
 function jump(note) {

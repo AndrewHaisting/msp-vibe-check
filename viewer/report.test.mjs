@@ -62,7 +62,7 @@ test('bridge previews leave the decision and URL intact until selection', async 
   const trial = page.locator('.notes details p')
   assert.ok(await trial.isHidden())
   await page.click('.notes summary')
-  assert.ok(await trial.isVisible())
+  await trial.waitFor({ state: 'visible' })
   assert.equal(await trial.textContent(), notes.at(-1).answers[2])
 
   await page.setViewportSize({ width: 390, height: 844 })
@@ -186,7 +186,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await notes.first().locator('summary').click()
   await notes.nth(1).locator('summary').press('Enter')
   assert.equal(await page.locator('.prompt-notes details[open]').count(), 1)
-  assert.ok(await notes.nth(1).locator('.excerpt').isVisible())
+  await notes.nth(1).locator('.excerpt').waitFor({ state: 'visible' })
   await notes.nth(1).locator('summary').press('Enter')
   assert.equal(await page.locator('.prompt-notes details[open]').count(), 0)
   assert.deepEqual(await notes.first().locator('a').allTextContents(), [
@@ -216,7 +216,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   for (const note of await notes.all()) {
     const summary = note.locator('summary')
     await summary.click()
-    assert.ok(await note.locator('p').first().isVisible())
+    await note.locator('p').first().waitFor({ state: 'visible' })
     const links = await note.locator('[data-passage]').all()
     assert.ok(links.length)
     for (const link of links) {
@@ -245,7 +245,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
       assert.ok(await link.evaluate(node => node === document.activeElement))
     }
     await summary.press('Enter')
-    assert.ok(await note.locator('p').first().isHidden())
+    await note.locator('p').first().waitFor({ state: 'hidden' })
   }
   await promptLink.click()
   assert.equal(await page.locator('#prompt .highlight').count(), 0)
@@ -358,7 +358,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.reload()
   await page.waitForSelector('article h3')
   assert.equal(await page.getAttribute('article', 'data-id'), 'sign')
-  assert.ok(await page.locator('.elevation').isHidden())
+  assert.ok(await page.locator('.elevation .drawing:visible').isVisible())
   const mobileComparison = await comparison.boundingBox()
   assert.ok(mobileComparison.y + mobileComparison.height <= (await intro.boundingBox()).y)
   const mobileHeading = await page.locator('.brief-heading').boundingBox()
@@ -457,4 +457,25 @@ test('Look closer automatically shows one interactive model with a still fallbac
   assert.ok(await page.locator('#sign-study .poster').isVisible())
   assert.ok(await page.locator('#sign-study .tools').isHidden())
   assert.ok(await page.locator('#sign-study .description a[href="#socket-rows"]').isVisible())
+})
+
+test('compact drawings and reduced motion survive rapid topic changes on a phone', async t => {
+  const server = await serve()
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' })
+  await page.goto(server.url + '/report/?art=marks')
+  await page.waitForSelector('article[data-id]')
+  assert.ok(await page.locator('.bridge-mark').isVisible())
+  assert.equal(await page.locator('main h2 .plate:visible').count(), 3)
+  assert.equal(await page.locator('summary .plate:visible').count(), 5)
+  assert.equal(await page.locator('.topics .plate:visible').count(), 7)
+  await page.locator('.topics button').evaluateAll(buttons => {
+    for (const i of [2, 4, 3, 6, 2]) buttons[i].click()
+  })
+  assert.equal(await page.getAttribute('.topics [aria-pressed=true]', 'aria-controls'), 'river-study')
+  assert.ok(await page.locator('#river-study').isVisible())
+  assert.equal(await page.evaluate(() => document.querySelector('#river-study').getAnimations().length), 0)
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 })
