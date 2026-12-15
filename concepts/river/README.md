@@ -1,24 +1,32 @@
-# Hennepin Avenue camera study
+# Hennepin Avenue Bridge
 
-An independent Three.js scene for comparing three views of the Grain Belt sign. Use the root project's installed dependencies. From the repository root, run `node concepts/river/build.mjs`, then open `concepts/river/index.html` in a WebGL 2 browser. The build inlines the scripts, styles and textures in one standalone HTML file. No server or external API is needed. Edit `template.html` for markup. Rebuild after changing the template, styles, scripts, textures or geometry data.
+A local Three.js scene of the Mississippi and Nicollet Island in Minneapolis. It opens on River in late afternoon.
+
+| Open | Contents |
+| --- | --- |
+| [Live world](index.html) | One offline HTML file. WebGL 2 required. |
+| [Matched cameras](comparison/index.html) | Six pairs with the original camera positions, angles and lenses. |
+| [New compositions](comparison/index.html?set=reframed) | The three alternative views in both lighting conditions. |
+| [Design decisions](journal/index.html) | Chronological experiments, evidence and screenshot comparisons. |
+| [Handoff](HANDOFF.md) | Measurements, limitations and technical summary. |
+
+## Build
+
+Use the installed dependencies or run `npm ci` from the repository root with Node 20.6+ and npm. Run `node concepts/river/build.mjs`, then open `concepts/river/index.html` in Chrome. The generated HTML is ignored by Git. It embeds the scene, shaders, styles, map data and textures. The journal and comparison use their own local folders and open without a server.
+
+Edit `template.html` and `controls.css` for the interface. The two rows in `lettering.js` control the sign copy, proportions and tracking. The mesh and bulb layout use the same block alphabet. Rebuild after changes. See the [browser checks](checks/README.md) to refresh comparisons and test a build.
 
 ## Controls
 
-- **1 / 2 / 3** switch between Close, River and Underneath. Clicking an active viewpoint restores its framing.
-- **N** toggles afternoon and night. **F** switches between the original and reframed cameras.
-- **Drag** looks around. **Wheel** adjusts the field of view. **WASD** moves along the sidewalk in Close or over a limited section of water in the other views.
-- **Touch** with one finger to look around. Pinch to zoom and slide two fingers together to move. Tap a selected view to reset it.
-- **H** hides or restores controls. Tap the image to restore the controls. **Escape** restores the preset and controls.
-- Reduced motion freezes the environment. All controls remain available.
+- Select **Close**, **River** or **Underneath** with **1**, **2** or **3**. Select the current view again to reset it.
+- **N** switches afternoon and night. **F** switches between the original and new camera sets.
+- Drag to look. Scroll to zoom. **WASD** moves along the sidewalk in Close or over a bounded section of water in the other views.
+- On touchscreens, drag with one finger to look, pinch to zoom, or slide two fingers together to move.
+- **H** hides or restores controls. Tapping the scene also restores them. **Escape** restores the controls and the current camera preset.
+- The system's reduced motion preference freezes the environment. All controls still work.
 
-## Geography and assumptions
+A link can set the initial view, light, camera set and visibility, as in [original Close at night](index.html?view=close&light=night&camera=original&hud=off). The comparison's **Explore** links open the corresponding updated scene. They keep the controls visible and respect the system's motion preference.
 
-Units are meters. The sign is at the horizontal origin, with positive Y up from the water and positive Z following the bridge toward downtown. The plan is projected from OpenStreetMap using a local linear approximation at 44.9861386° N, 93.2634441° W. The 190.5 m span, paired cable layout and approach proportions come from the [1993 engineering paper, pp. 41–42](https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43). See also [MnDOT's bridge record](https://www.dot.state.mn.us/historicbridges/27636.html).
+## Sources
 
-The bridge is a procedural model aligned to mapped tower stations. The island outline, opposite shore and nearby building plans use map coordinates. The [sign dimensions](https://mspmag.com/arts-and-culture/what-did-the-grain-belt-beer-sign-look-like-back-w/) are approximate. Camera positions, deck elevation, tower heights, sign angle and elevation, lights, vegetation, facade details and missing building heights are visual estimates. River and Underneath are virtual cameras above water. Movement is bounded for preview and has no physics or pedestrian routing. The sky is photographic, and the night variant regrades the same sky. Tree crowns use instanced cutout branches. The sign artwork is a temporary canvas texture on a modeled support. The water uses a [Three.js mirrored camera](https://threejs.org/docs/pages/Water.html) with custom ripple shading. No generative concept images are used by this scene.
-
-## Data and credits
-
-[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived `plan.json` is shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). To refresh it, download the [OSM XML extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) to a local file, then run `python3 map.py path/to/extract.osm > plan.json` from this directory. The script reads specific OSM way IDs, so check for map changes when refreshing.
-
-[Poly Haven CC0 assets](https://polyhaven.com/license) include [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) converted to 6144 × 3072 WebP and 1K diffuse and OpenGL normal textures for [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), [Red Brick 03](https://polyhaven.com/a/red_brick_03) and [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02).
+See [measurements, estimates and asset credits](SOURCES.md). The geographic data in `plan.json`, `roofs.json` and `island.json` are shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The scene also uses USGS 3DEP elevation data and CC0 textures from Poly Haven. The build includes the Three.js license.
