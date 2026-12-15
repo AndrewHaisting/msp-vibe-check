@@ -11,6 +11,8 @@ node "$checks/flicker.mjs"
 STEPS=9 node "$checks/flicker.mjs" "$checks/results/control" 2night still,flash,steady
 PATCH=848,336,18 MAX_RMS=9 node "$checks/flicker.mjs" "$checks/results/tower" 2night both
 PATCH=240,656,11 MAX_RMS=10 node "$checks/flicker.mjs" "$checks/results/flats" 1night both
+PATCH=1008,752,11 MAX_RMS=10 node "$checks/flicker.mjs" "$checks/results/lamp" 2night both
+PATCH=816,656,3 MAX_RMS=12 node "$checks/flicker.mjs" "$checks/results/stairs" 3night both
 ```
 
 The default scans all three reframed views in afternoon and night. It sends small diagonal pointer movements to the standalone page at 1920 × 1080, device scale 1, and steps through 27 real draws at 1/60 s of simulated time. `pan` freezes the environment. `live` repeats the path with animation running. `both` runs those two passes. The test deliberately stalls on pixel readback, so measure performance separately.
@@ -21,4 +23,4 @@ The detector tracks fixed rays through a pure rotation. For each ray, it samples
 
 Use a still control to verify repeatability and a flash control to verify sensitivity. The latter injects one bright or dark square into a copy of one frame **after** readback. `steady` holds the camera still with animation running. Change the output directory, view selector, modes and HTML path with positional arguments. For example, `123original` selects the original camera set and `3day` selects Underneath in afternoon. Set `STEPS`, `STEP` and `TILT` to change the count and horizontal and vertical pointer increments in pixels. Defaults are 27, 0.64 and 0.16.
 
-For a known defect, set `PATCH=x,y,frame` using top-left pixel coordinates and a zero-based frame. The test saves an extra strip there and checks the maximum tile RMS across all interior frames against the optional `MAX_RMS`. The two examples target the original trouble spots on this branch. Recheck coordinates after changing a camera. The limits allow headroom for driver differences and are specific to those patches. A general scan finds candidates for visual review. It cannot prove stability on every path, catch every multi-frame change or compensate for parallax during a walk.
+For a known defect, set `PATCH=x,y,frame` using top-left pixel coordinates and a zero-based frame. The test saves an extra strip there and checks the maximum tile RMS across all interior frames against the optional `MAX_RMS`. The four examples target the high-rise crown, the flats and two reflected path lights. Recheck coordinates after changing a camera. The limits allow headroom for driver differences and are specific to those patches. A general scan finds candidates for visual review. It cannot prove stability on every path, catch every multi-frame change or compensate for parallax during a walk.

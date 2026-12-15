@@ -112,14 +112,18 @@ function avenue(parts, m, stone, rail) {
 function lighting({ details, lens, flare }, m) {
   const glow = new T.CylinderGeometry(0.185, 0.119, 0.398, 8)
   const rim = new T.CylinderGeometry(0.06, 0.261, 0.146, 8)
+  // The frosted path globes spread their light over more area than the
+  // clear navigation lenses. A hot core would blink through the branches
+  // and throw a bright streak across the water for a single frame.
+  const amber = new T.Color(0xffb462).multiplyScalar(0.147)
   for (const side of directions) {
     const x = 25.2 * side,
       z = -37.9
     details.beam(m.dark, [x, 2.19, z], [x, 6.51, z], 0.092, true)
     details.box(m.dark, x, 2.77, z, 0.237, 0.82, 0.237)
-    details.place(glow, lens, V(x, 6.63, z), V(1, 1, 1), undefined, 0xffb462)
+    details.place(glow, lens, V(x, 6.63, z), V(1, 1, 1), undefined, amber)
     details.place(rim, m.dark, V(x, 6.884, z), V(1, 1, 1))
-    flare(x, 6.62, z, 3.92, 0xff9748, 1.58)
+    flare(x, 6.62, z, 3.92, 0xff9748, 2.13)
     const a = 12.5 * side
     details.box(m.dark, a, 8.56, -31, 1.68, 0.482, 0.69)
     details.box(lens, a, 8.29, -31, 1.393, 0.08, 0.421, 0xffc588)
