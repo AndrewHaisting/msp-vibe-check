@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { mesh, surface, canvasMap } from './model.js'
+import { mesh, canvasMap } from './model.js'
+import { signFinish } from './enamel.js'
 
 const tau = 2 * Math.PI
 const centerY = 1.62
@@ -66,7 +67,7 @@ export function skirt(parent, light, ink) {
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setIndex(indices)
   geo.computeVertexNormals()
-  const skirt = surface(0xffffff, {
+  const skirt = signFinish(0xffffff, {
     vertexColors: true,
     roughness: 0.56,
     metalness: 0.16,
@@ -154,7 +155,7 @@ export function panel(parent, points, z, depth, color, stock = false) {
     bevelSize: 0.012,
     bevelThickness: 0.012,
   })
-  const finish = surface(color, { metalness: 0.13, roughness: 0.44 })
+  const finish = signFinish(color, { metalness: 0.13, roughness: 0.44 })
   if (stock) {
     const position = geo.getAttribute('position'),
       uv = geo.getAttribute('uv')

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { batch, canvasMap, mesh, surface, V } from './model.js'
+import { batch, canvasMap, mesh, V } from './model.js'
+import { signFinish } from './enamel.js'
 import { rim, panel, skirt } from './cap.js'
 import { trestle } from './trestle.js'
 import { lettering } from './lettering.js'
@@ -78,9 +79,9 @@ function halo(parent, z) {
 // than spend a separate draw for each bend, clip and hairpin.
 function contours(parent, rig, bloom, m) {
   const shapes = new Map()
-  const green = surface(0xc8ead4),
-    cream = surface(0xeee5c2),
-    red = surface(0x94372e)
+  const green = signFinish(0xc8ead4),
+    cream = signFinish(0xeee5c2),
+    red = signFinish(0x94372e)
   const colors = new Map([
     [green, '26,255,149'],
     [cream, '255,208,87'],
@@ -156,7 +157,7 @@ function contours(parent, rig, bloom, m) {
 }
 
 function frame(group, rig, circuit) {
-  const enamel = surface(0x248451, { roughness: 0.52, metalness: 0.19, side: T.DoubleSide })
+  const enamel = signFinish(0x248451, { roughness: 0.52, metalness: 0.19, side: T.DoubleSide })
   function rounded(inset, z) {
     const pts = []
     const r = 2.42 - inset,
@@ -202,7 +203,7 @@ function frame(group, rig, circuit) {
     -0.116,
   )
   for (const inset of [0.08, 0.233]) circuit.path(rounded(inset, 0.062), circuit.green, 0.027)
-  const clip = surface(0x3c4941, { metalness: 0.54, roughness: 0.7 })
+  const clip = signFinish(0x3c4941, { metalness: 0.54, roughness: 0.7 })
   for (const side of [-1, 1]) {
     for (let i = -5; i <= 5; i++) {
       rig.box(clip, side * 9.442, i * 1.08, 0.014, 0.328, 0.071, 0.055)
@@ -290,7 +291,7 @@ export function landmark(scene, m) {
     bloom = halo(group, 0.196),
     circuit = contours(group, rig, bloom, m)
   const frameLight = frame(group, rig, circuit)
-  const ink = surface(0x342c21)
+  const ink = signFinish(0x342c21)
   const skirtLight = skirt(group, circuit, ink)
   panel(group, rim(), -0.022, 0.135, 0x2f2923)
   const bevel = panel(group, rim(0.986), 0.019, 0.041, 0xc7c8c3)

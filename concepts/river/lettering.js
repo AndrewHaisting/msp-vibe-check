@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { mesh, surface, V } from './model.js'
+import { mesh, V } from './model.js'
+import { signFinish } from './enamel.js'
 
 // Original block alphabet drawn on a 14 × 20 shop grid. X grows right and Y up.
 // Contours after the first punch out the counters. No platform font dependency.
@@ -124,8 +125,8 @@ export function lettering(group, rig, halo, depth) {
     bulbs = []
   for (const row of copy) layout(row, shapes, bulbs)
   // Shallow black returns make much of the definition in the unlit letters.
-  const returns = surface(0x301e16, { metalness: 0.22, roughness: 0.6 })
-  const ivory = surface(0xfff3d7, { roughness: 0.44, metalness: 0.08 })
+  const returns = signFinish(0x301e16, { metalness: 0.22, roughness: 0.6 })
+  const ivory = signFinish(0xfff3d7, { roughness: 0.44, metalness: 0.08 })
   const base = new T.ExtrudeGeometry(shapes, {
     depth: 0.05,
     bevelThickness: 0.017,
@@ -142,8 +143,8 @@ export function lettering(group, rig, halo, depth) {
   mesh(group, faces, ivory, 0, 0, depth + 0.069)
   const collar = new T.CylinderGeometry(0.039, 0.044, 0.045, 7)
   collar.rotateX(Math.PI / 2)
-  const brass = surface(0x77543a, { roughness: 0.57, metalness: 0.41 })
-  const glass = surface(0xf8f1dc, { roughness: 0.24, metalness: 0.12 })
+  const brass = signFinish(0x77543a, { roughness: 0.57, metalness: 0.41 })
+  const glass = signFinish(0xf8f1dc, { roughness: 0.24, metalness: 0.12 })
   const dome = new T.IcosahedronGeometry(0.029, 0)
   const one = V(1, 1, 1),
     oval = V(1, 1, 1.42)
@@ -161,7 +162,7 @@ export function lettering(group, rig, halo, depth) {
   })
   const monogram = []
   layout({ text: 'M', center: 3.33, width: 1.06, height: 1.18, tracking: 0 }, monogram)
-  const seal = surface(0x24241f, { roughness: 0.35 })
+  const seal = signFinish(0x24241f, { roughness: 0.35 })
   mesh(
     group,
     new T.CylinderGeometry(0.78, 0.8, 0.062, 56).rotateX(Math.PI / 2),
