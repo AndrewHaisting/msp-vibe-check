@@ -1310,6 +1310,76 @@
             </div>
           </div>
         </article>
+        <article id="first-touch">
+          <div class="meta">
+            <a class="sequence" href="#first-touch">Decision 38</a>
+            <time datetime="2026-12-15T02:45:00-06:00">Dec 15 · 02:45</time>
+            <code>1972dbc</code>
+          </div>
+          <div>
+            <h3>A hint for two-finger movement</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Two fingers can move the camera as well as zoom. Neither gesture had a label.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The phone layout hid the desktop instructions, leaving just the view and lighting buttons.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared the uncluttered layout with one line above the buttons in portrait and landscape.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep the hint until the first touch on the scene. The text clears the controls at 320 × 568 and 568 × 320.</dd>
+            </dl>
+          </div>
+        </article>
+        <article id="equality">
+          <div class="meta">
+            <a class="sequence" href="#equality">Decision 39</a>
+            <time datetime="2026-12-15T02:49:00-06:00">Dec 15 · 02:49</time>
+            <code>9b429c1</code>
+          </div>
+          <div>
+            <h3>Matched views at the original eye height</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The sign moved up in the frame. A camera change could have caused the same effect.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The original Close now cuts off the sign and looks directly through the handrail.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared camera matrices from WebGL, then checked the supplied pixels against fresh captures of the old build. A few values differed by one color level.</dd>
+              <dt>What worked?</dt>
+              <dd>Use lossless copies of the supplied originals. All six updated views match the original eyes, rotations and lenses. The <a href="../comparison/index.html?set=reframed">new angles</a> appear separately.</dd>
+            </dl>
+          </div>
+        </article>
+        <article id="inspect">
+          <div class="meta">
+            <a class="sequence" href="#inspect">Decision 40</a>
+            <time datetime="2026-12-15T02:59:00-06:00">Dec 15 · 02:59</time>
+            <code>3ed4fb3</code>
+          </div>
+          <div>
+            <h3>Comparing individual bulbs on a phone</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Fitting the entire picture hid the smallest details.</dd>
+              <dt>How could you tell?</dt>
+              <dd>A 390 px phone showed the 1080 px frame at just 219 px high.</dd>
+              <dt>What did you try?</dt>
+              <dd>The first divider worked across the image, leaving no gesture for panning. At full resolution, restrict dragging the split to the handle and line.</dd>
+              <dt>What worked?</dt>
+              <dd>The 1:1 view opens on the sign. Both images pan together. Touch, mouse and keyboard checks passed across five layouts.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/fit-split.webp"><img src="frames/fit-split.webp" alt="One frame at phone width." width="390" height="844" loading="lazy" /></a>
+                <figcaption><b>Fit</b> · One frame at phone width.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/detail-split.webp"><img src="frames/detail-split.webp" alt="The same source area on both sides." width="390" height="844" loading="lazy" /></a>
+                <figcaption><b>1:1</b> · The same source area on both sides.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
