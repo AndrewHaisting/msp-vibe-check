@@ -1,0 +1,24 @@
+# Browser checks
+
+Run from the repository root with the project dependencies installed, Node 20+ and desktop Google Chrome. Rebuild after editing the scene. All checks open local files. The Playwright driver is a development dependency and contributes zero bytes to the world.
+
+## Flicker while panning
+
+```sh
+node concepts/river/build.mjs
+checks=concepts/river/checks
+node "$checks/flicker.mjs"
+STEPS=9 node "$checks/flicker.mjs" "$checks/results/control" 2night still,flash,steady
+PATCH=848,336,18 MAX_RMS=9 node "$checks/flicker.mjs" "$checks/results/tower" 2night both
+PATCH=240,656,11 MAX_RMS=10 node "$checks/flicker.mjs" "$checks/results/flats" 1night both
+```
+
+The default scans all three reframed views in afternoon and night. It sends small diagonal pointer movements to the standalone page at 1920 × 1080, device scale 1, and steps through 27 real draws at 1/60 s of simulated time. `pan` freezes the environment. `live` repeats the path with animation running. `both` runs those two passes. The test deliberately stalls on pixel readback, so measure performance separately.
+
+Each view produces a heat map and a strip of three successive raw crops around the most variable patch. Read from left to right. The brighter pixels in the heat map mark larger excursions. Look for missing pieces of a lamp or window, a wire that drops out, or a reflection that switches on for just one frame. Check the same feature across passes. Some changes come from real motion or sampling along a high-contrast edge.
+
+The detector tracks fixed rays through a pure rotation. For each ray, it samples display luma on a 0–255 scale with a cubic B-spline to reduce bias between integer and fractional pixel offsets. It records how far the middle sample falls outside the interval formed by the previous and next samples. Steady and monotonic changes score zero. `flicker.json` contains the root mean square (RMS) of that excursion, the percentage over 16 levels, the worst 32 × 32 tile and counts by frame. A horizontal split roughly separates water from buildings in River and Underneath. Close has foliage on both sides of the split.
+
+Use a still control to verify repeatability and a flash control to verify sensitivity. The latter injects one bright or dark square into a copy of one frame **after** readback. `steady` holds the camera still with animation running. Change the output directory, view selector, modes and HTML path with positional arguments. For example, `123original` selects the original camera set and `3day` selects Underneath in afternoon. Set `STEPS`, `STEP` and `TILT` to change the count and horizontal and vertical pointer increments in pixels. Defaults are 27, 0.64 and 0.16.
+
+For a known defect, set `PATCH=x,y,frame` using top-left pixel coordinates and a zero-based frame. The test saves an extra strip there and checks the maximum tile RMS across all interior frames against the optional `MAX_RMS`. The two examples target the original trouble spots on this branch. Recheck coordinates after changing a camera. The limits allow headroom for driver differences and are specific to those patches. A general scan finds candidates for visual review. It cannot prove stability on every path, catch every multi-frame change or compensate for parallax during a walk.
