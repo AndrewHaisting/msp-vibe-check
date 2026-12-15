@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { batch, seedRandom, V } from './model.js'
 import plan from './plan.json'
+import { fittedForest } from './grove.js'
 import { interiorTrees } from './east-approach.js'
 import { distantTrees } from './reach.js'
 import { shore, canopy, bed } from './bank.js'
@@ -22,21 +23,27 @@ function nursery(scene, bark, stands) {
   const limbs = new Map()
   let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
-  function stem(a, b, radius) {
+  function stem(a, b, radius, tint) {
     const axis = b.clone().sub(a)
     const size = V(radius, axis.length() + radius * 0.91, radius)
     const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
-    current.place(taper, bark, a.clone().lerp(b, 0.5), size, q)
+    current.place(taper, bark, a.clone().lerp(b, 0.5), size, q, tint)
   }
 
-  function tree(root, height, tier) {
-    const { x, z } = root
-    const far = x < -130 || x > 141 || Math.abs(z) > 92
+  const distant = (x, z) => x < -130 || x > 141 || Math.abs(z) > 92
+  function newStand(x, z) {
+    const far = distant(x, z)
     const stand = Math.floor(x / (far ? 138 : 42)) + (z > 92 ? 100 : z < -92 ? 200 : far ? 300 : 0)
     if (!limbs.has(stand)) limbs.set(stand, batch(scene))
     current = limbs.get(stand)
     if (!stands.has(stand)) stands.set(stand, [])
-    const leaves = stands.get(stand)
+    return stands.get(stand)
+  }
+
+  function tree(root, height, tier) {
+    const { x, z } = root
+    const far = distant(x, z)
+    const leaves = newStand(x, z)
     const willow = random() < 0.23
     const color = new T.Color(colorRange[Math.floor(random() * colorRange.length)]).multiplyScalar(
       between(0.65, 1.19),
@@ -105,6 +112,7 @@ function nursery(scene, bark, stands) {
   return {
     tree,
     finish() {
+      fittedForest(stem, newStand)
       for (const group of limbs.values()) group.finish()
     },
   }
@@ -113,6 +121,7 @@ function nursery(scene, bark, stands) {
 // The bank is steep. Sample the ground again at each stem, including the
 // scrub that leans over the riprap. Keep the bridge landing clear.
 function plant(tree) {
+  const fitted = (x) => (x >= -131 && x < 38) || (x >= 87 && x < 111)
   const random = seedRandom(4429)
   const between = (min, max) => min + (max - min) * random()
   for (const [tier, gap, low, high] of [
@@ -132,7 +141,7 @@ function plant(tree) {
           : tier === 1
             ? Math.max(3.5, ceiling * between(0.48, 0.86))
             : between(1.28, 4.96)
-      tree(V(x, base, shore(x) - d), height, tier)
+      if (tier === 2 || !fitted(x)) tree(V(x, base, shore(x) - d), height, tier)
     }
   }
   // Background canopy past gaps in the closer stand.
@@ -140,7 +149,8 @@ function plant(tree) {
     if ((x > 29 && x < 85) || (x > -101 && x < -29)) continue
     const d = between(13, 21)
     const y = bed(x, d)
-    tree(V(x, y - 0.25, shore(x) - d), Math.max(4, canopy(x) - y + between(-6.3, -0.6)), 1)
+    if (!fitted(x))
+      tree(V(x, y - 0.25, shore(x) - d), Math.max(4, canopy(x) - y + between(-6.3, -0.6)), 1)
   }
   for (let j = 1; j < plan.west.length; j++) {
     const [a, b] = plan.west[j - 1],
