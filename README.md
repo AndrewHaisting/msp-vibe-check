@@ -28,6 +28,39 @@ opens the original prototype in Before view. Keep the terminal open while review
 Ctrl+C stops the server. Use `npm run viewer -- --no-open` to print the URL without
 opening a browser.
 
+### Overnight report
+
+Open **Overnight report** from the viewer or append `/report/` to its base URL.
+Compare the river in daylight or at night. The live viewer also offers Bridge
+and Underneath viewpoints. The brief includes the original launch prompt
+(`viewer/web/report/OVERNIGHT-v2.md`) and the final goal counters. The initial
+budget was raised during the run. The research examples link the requested
+evidence to the sources and survey notes in the river branch and to individual
+decisions. The Markdown preview leaves private reference links inactive.
+
+Each bridge cable marks a decision. Hover to preview the original problem
+and click to open it. On touchscreens, drag to preview and release to open.
+With the bridge focused, use the arrow keys, Home or End. The scale runs
+from 11 PM to 7 AM Minneapolis time. Within each hour the cables are evenly
+spaced, including entries that share a timestamp. Filter by hour in search.
+Find a decision searches the original answers, titles, chapters and SHAs.
+Each decision has a direct link such as `/report/#frames`. It opens with
+the problem and evidence, followed by any captured images and the fix
+or finding. “Back to the bridge” returns to the selected cable.
+Expand “What did you try?” for the trial notes where they aren't already
+part of the fix. Open a screenshot to inspect it and use the arrows to
+compare images.
+
+A viewer history link opens the first matching decision in a new tab with
+links to any others. A revision without a decision opens the timeline with
+a notice explaining the missing entry.
+Uncommitted experiments remain in the decision index. A decision's 3D link
+opens the matching viewer revision in history mode, including at the endpoints.
+
+The parsed report and stills are pinned to `5bc9c07`. If updating the source,
+review the extracted fields and image inventory in `viewer/report.mjs` before
+changing the revision. The viewer history itself follows the local branch.
+
 ### Reviewing the run
 
 **Before** shows the first commit and **After** shows the latest. Open **Settings**
@@ -72,9 +105,9 @@ reuses identical builds across commits.
 Run `npm run viewer:export` to regenerate the snapshot. The final overnight run spans
 `d215a50` through `5bc9c07` on `river/astra-evening`. The exporter reads the local branch tip
 and builds a self-contained static site in `dist/public/astra-overnighter/`.
-The export contains live scenes, shared textures and a commit manifest.
-It excludes the private reference
-library, journal, author fields, and co-author and model trailers. Review the
+The export contains live scenes, shared textures, a commit manifest and the
+report at `/astra-overnighter/report/`. It excludes the private reference library,
+raw journal, author fields, and co-author and model trailers. Review the
 commit messages before publishing. Broken revisions stay in the list and are
 marked unavailable. The terminal shows their diagnostics.
 

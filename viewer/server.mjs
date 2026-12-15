@@ -1,3 +1,4 @@
+import { report, reportPage } from './report.mjs'
 import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -7,6 +8,11 @@ const views = ['close', 'river', 'underneath']
 const lights = ['afternoon', 'night']
 
 const staticFiles = new Map([
+  ['/theme.css', ['theme.css', 'text/css']],
+  ['/report/OVERNIGHT-v2.md', ['report/OVERNIGHT-v2.md', 'text/markdown']],
+  ['/report/bridge.js', ['report/bridge.js', 'text/javascript']],
+  ['/report/report.js', ['report/report.js', 'text/javascript']],
+  ['/report/report.css', ['report/report.css', 'text/css']],
   ['/', ['index.html', 'text/html']],
   ['/viewer.css', ['viewer.css', 'text/css']],
   ['/viewer.js', ['viewer.js', 'text/javascript']],
@@ -14,7 +20,7 @@ const staticFiles = new Map([
 
 export async function serve({ getHistory = history, port = 0 } = {}) {
   let commits = await getHistory()
-  let refreshing
+  let refreshing, data
   const server = createServer(async (request, response) => {
     function send(status, body, type = 'text/plain', cache = false) {
       response.writeHead(status, {
@@ -31,9 +37,19 @@ export async function serve({ getHistory = history, port = 0 } = {}) {
           request.headers['sec-fetch-site'] === 'cross-site') return send(403, 'Local viewer only')
       if (request.method !== 'GET') return send(405, 'GET only')
       const { pathname, searchParams } = new URL(request.url, 'http://127.0.0.1')
+      if (pathname === '/report/') return send(200, await reportPage(), 'text/html')
       if (staticFiles.has(pathname)) {
         const [filename, mime] = staticFiles.get(pathname)
         return send(200, await readFile(new URL('./web/' + filename, import.meta.url)), mime)
+      }
+      if (pathname.startsWith('/report/')) {
+        data ??= report()
+        const journal = await data
+        if (pathname === '/report/notes.json') return send(200, journal.json, 'application/json')
+        const name = pathname.slice('/report/frames/'.length)
+        if (pathname.startsWith('/report/frames/') && journal.files.has(name))
+          return send(200, await journal.asset(name), 'image/webp', true)
+        return send(404, 'Unknown report file')
       }
       const view = searchParams.get('view') || 'river'
       const light = searchParams.get('light') || 'afternoon'

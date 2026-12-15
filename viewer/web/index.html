@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Astra Overnighter · Hennepin Avenue</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./theme.css">
   <link rel="stylesheet" href="./viewer.css">
   <script type="module" src="./viewer.js"></script>
 </head>
@@ -26,6 +27,7 @@
   <main id="stage" aria-label="Hennepin Avenue, Minneapolis"></main>
   <div id="notice" role="status"><span>Reading commits…</span><button hidden>Retry</button></div>
   <div id="controls" hidden>
+    <a id="report" href="./report/" target="_blank" rel="noopener">Overnight report ↗</a>
     <div id="tips">
       <span class="desktop">
         <span>Drag to look</span>
@@ -82,6 +84,7 @@
         </button>
         <button class="arrow" id="next" title="Next commit (→)" aria-label="Next commit" aria-keyshortcuts="ArrowRight"><kbd>→</kbd>Next</button>
       </div>
+      <a id="why" href="./report/" target="_blank" rel="noopener">Explore the decisions ↗</a>
       <section id="commits" hidden aria-label="Commit history">
         <header><strong>Commits</strong><span id="total"></span>
           <span class="branch"><svg><use href="#i-branch"/></svg><code></code></span>

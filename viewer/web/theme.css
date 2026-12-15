@@ -1,0 +1,11 @@
+:root {
+  color-scheme: light;
+  --paper: #fbfdff;
+  --ink: #143250;
+  --quiet: #48627b;
+  --rule: #c8d7e3;
+  --accent: #185e9e;
+  --wash: #e9f1f8;
+  --radius: 2px;
+  --display: 'Helvetica Neue', Arial, sans-serif;
+}

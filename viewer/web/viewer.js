@@ -1,5 +1,8 @@
 const $ = selector => document.querySelector(selector)
 const $$ = selector => [...document.querySelectorAll(selector)]
+const params = new URLSearchParams(location.search)
+const report = './report/'
+$('#report').href = report
 const stage = $('#stage')
 const list = $('#list')
 const query = $('#query')
@@ -67,6 +70,7 @@ function showPanel(target) {
 
 function setHistory(enabled) {
   fullHistory.checked = enabled
+  $('#report').hidden = enabled
   $('#timeline').hidden = !enabled
   $('#compare').hidden = enabled
   if (!enabled) select(comparison === 'before' ? 0 : commits.length - 1)
@@ -159,6 +163,7 @@ function updateChooser() {
   $('#hash').textContent = commit.sha.slice(0, 7)
   $('#count').textContent = (index + 1) + ' of ' + commits.length
   $('#time').textContent = times.format(new Date(commit.time))
+  $('#why').href = report + '#why-' + commit.sha
   $('#subject').textContent = commit.headline
   $('#chooser').title = commit.subject + '\nBrowse commits (C)'
   $('#prev').disabled = first
@@ -199,7 +204,7 @@ async function refresh() {
       index = keep >= 0 ? keep : (initial ? 0 : commits.length - 1)
       if (initial) {
         comparison = index === 0 && commits.length > 1 ? 'before' : 'after'
-        setHistory(index > 0 && index < commits.length - 1)
+        setHistory(params.has('history') || (index > 0 && index < commits.length - 1))
       }
       if (!fullHistory.checked) index = comparison === 'before' ? 0 : commits.length - 1
       if (initial || current().sha !== selected) {

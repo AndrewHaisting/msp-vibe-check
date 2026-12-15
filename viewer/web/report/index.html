@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>One night on the Mississippi · Astra Overnighter</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="report.css">
+  <script type="module" src="report.js"></script>
+</head>
+<body>
+  <header>
+    <strong><svg width="38" height="28" viewBox="0 0 38 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M0 16h38M7 16V2h2v14M29 16V2h2v14M0 13Q5 10 7 4M9 4q10 16 20 0M31 4q2 6 7 9M14 10v6m5-4v4m5-6v6"/>
+      <path d="M1 21q3-2 6 0t6 0t6 0t6 0t6 0t6 0M7 25q3 2 6 0t6 0t6 0t6 0"/>
+    </svg>Astra Overnighter</strong>
+    <nav><a href="#journal">Decisions</a><a class="action live" href="../" target="_blank" rel="noopener">Explore in 3D ↗</a></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>I left Astra running overnight. <em>It chose what to fix.</em></h1>
+        <p>I wanted my 3D homepage to feel like standing on the Hennepin Avenue Bridge. Cover the Grain Belt sign with your hand. Would you still recognize Minneapolis?</p>
+      </div>
+      <svg class="drawing" viewBox="0 0 360 134" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
+        <defs>
+          <g id="tower">
+            <path d="M-9 112v-7h2l2-86 2-6h6l2 6 2 86h2v7ZM-6 99H6M-5 21H5M-3 21l-1 74h8L3 21M0 13v85M-7 105H7"/>
+            <path d="M-10 112h20m-18 3H8M-3 16h6"/>
+          </g>
+          <g id="span">
+            <path d="M0 18Q45 79 91 79M0 21Q45 82 91 82M-84 89Q-38 84 0 18M-83 91Q-38 87 0 21"/>
+            <path d="M10 31v59m10-48v48m10-38v38m10-30v30m10-23v23m10-18v18m10-14v14m10-12v12m10-11v11M-10 34v56m-10-42v42m-10-31v31m-10-22v22m-10-15v15m-10-10v10m-10-5v5"/>
+          </g>
+        </defs>
+        <g opacity=".45" stroke-width=".6">
+          <path stroke-dasharray="5 3" d="M90 0v130M270 0v130M0 18h360M180 44v88"/>
+          <path d="M78 6h204M88 9l4-6m176 6 4-6M12 113h336"/>
+        </g>
+        <use href="#span" x="90"/><use href="#span" transform="translate(270) scale(-1 1)"/>
+        <use href="#tower" x="90"/><use href="#tower" x="270"/>
+        <path d="M2 90h356M7 92h346M10 97h340M28 94h304M30 98v14m6-14v14m288-14v14m6-14v14"/>
+        <path d="M10 118h103m8 0h42m54 0h94m8 0h34M66 121h35m66 0h104m-27 4h45m-184 0h36m-61 3h22m135 2h28"/>
+      </svg>
+    </section>
+    <div class="compare">
+      <img id="after" src="frames/matched-river-afternoon.webp" alt="The finished river scene">
+      <img id="before" src="frames/before-river-afternoon.webp" alt="The original river scene">
+      <span>Before</span><span>After</span><b aria-hidden="true">‹ ›</b>
+      <input type="range" min="0" max="100" value="42" aria-label="Reveal original scene">
+    </div>
+    <div class="toolbar">
+      <div class="group" aria-label="Lighting" role="group">
+        <button data-light="afternoon" aria-pressed="true">Day</button><button data-light="night">Night</button>
+      </div>
+      <span>Drag to compare</span>
+      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+    </div>
+    <section class="brief" aria-labelledby="brief-title">
+      <div>
+        <h2 id="brief-title">The brief</h2>
+        <blockquote>“What gives away the illusion first? Fix that. Look again.”</blockquote>
+        <p>I gave GPT-6.3 Astra my rough 3D scene and photos of the riverfront. The goal was to get someone to stop halfway across the bridge just to watch the Mississippi.</p>
+        <p>Astra walked through the scene in a browser, picked out what looked wrong and changed the code. It checked the results in motion, decided what to keep and chose what to tackle next.</p>
+        <p>Astra tried <a href="#leaf-edges">four ways to stop the leaves from shimmering</a>. All four made the flicker worse, so it kept the original settings.</p>
+        <button class="action" data-prompt aria-haspopup="dialog">Read the original prompt</button>
+      </div>
+      <div class="specs">
+        <h3>The run</h3>
+        <dl>
+          <div><dt>Model</dt><dd>GPT-6.3 Astra</dd></div>
+          <div><dt>Reasoning effort</dt><dd>Persistent</dd></div>
+          <div><dt>Goal duration</dt><dd>7h 51m 37s</dd></div>
+          <div><dt>Token budget</dt><dd>6,000,000</dd></div>
+          <div><dt>Tokens used</dt><dd>5,999,470</dd></div>
+          <div><dt>Git history</dt><dd>104 commits</dd></div>
+          <div><dt>Journal</dt><dd>90 decisions · 213 images</dd></div>
+        </dl>
+        <p>Dec 14–15, 2026, Minneapolis time. I raised the budget from 5 to 6 million tokens partway through the night. The count includes uncached input and output only.</p>
+      </div>
+    </section>
+    <section class="research" aria-labelledby="research-title">
+      <h2 id="research-title">How Astra rebuilt the riverfront</h2>
+      <p>I asked Astra to look for public maps, elevation data and engineering drawings. Here’s how it turned those records into a place you could walk through.</p>
+      <div class="topics" role="group" aria-label="Explore the research">
+        <button aria-pressed="true" aria-controls="trees-study">Trees</button>
+        <button aria-pressed="false" aria-controls="skyline-study">Skyline</button>
+        <button aria-pressed="false" aria-controls="bridge-study">Bridge</button>
+        <button aria-pressed="false" aria-controls="sign-study">Sign</button>
+        <button aria-pressed="false" aria-controls="sun-study">Sunlight</button>
+      </div>
+      <div class="study" id="trees-study">
+        <figure>
+          <img loading="lazy" src="frames/journal-grove-profile.webp" alt="A side view of laser returns along the riverbank, with the sign outlined in orange.">
+          <img loading="lazy" src="frames/journal-grove-sightline.webp" alt="The same point cloud seen from the bridge, with a gap in the trees beside the sign.">
+          <figcaption>USGS LiDAR, seen from across the river and from the bridge. The orange grid marks the Grain Belt sign.</figcaption>
+        </figure>
+        <div>
+          <h3>Growing trees into a laser scan</h3>
+          <button data-prompt aria-haspopup="dialog"><q>Minnesota LiDAR datasets.</q> <span>View in prompt</span></button>
+          <p>Astra found a dip in the treetops in a photo I supplied. You could see the school through it. The first version of the scene buried the school behind a wall of leaves.</p>
+          <p>It isolated 431,156 possible vegetation points in a <a href="https://registry.opendata.aws/usgs-lidar/">USGS laser survey</a>. Then it grew branches from 57 estimated trunks toward clusters of those points. The scan gave the canopy its shape. The code worked out where each branch should go.</p>
+          <a href="#branch-competition">See the gap open up →</a>
+        </div>
+      </div>
+      <div class="study" id="skyline-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-new-roof.webp" alt="The DeLaSalle school roof rising through the trees to the left of the Grain Belt sign.">
+          <figcaption>DeLaSalle High School and the rooflines of Nicollet Island, viewed from the bridge.</figcaption>
+        </figure>
+        <div>
+          <h3>Putting roofs on a street map</h3>
+          <button data-prompt aria-haspopup="dialog"><q>Building footprints and heights.</q> <span>View in prompt</span></button>
+          <p>Astra started with 292 building outlines from <a href="https://www.openstreetmap.org/#map=16/44.9861/-93.2634">OpenStreetMap</a>. For each one it looked for two heights in the laser scan, the ground around the perimeter and the roof above it.</p>
+          <p>It found both for 259 buildings. For the rest it used floor counts or estimates. <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">Street-level photos of Nicollet Island</a> helped it pick out the school entrance and dormers.</p>
+          <a href="#roofline">Compare the rooflines →</a>
+        </div>
+      </div>
+      <div class="study" id="bridge-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-frames.webp" alt="Looking up between two bridge decks, with rows of steel braces receding toward Nicollet Island.">
+          <figcaption>The gap between the decks and the repeating steel cross frames, seen from river level.</figcaption>
+        </figure>
+        <div>
+          <h3>Rebuilding the view from below</h3>
+          <button data-prompt aria-haspopup="dialog"><q>Structural girders and underside bracing.</q> <span>View in prompt</span></button>
+          <p>The original bridge looked hollow from the water. I’d linked an <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineering paper</a> in the prompt. Its cross section showed two separate decks. A <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg">photograph from below</a> showed how the braces met.</p>
+          <p>Astra split the deck down the middle, added six beams on each side and placed bolted cross frames every 7.62 meters along the span.</p>
+          <a href="#frames">Look between the girders →</a>
+        </div>
+      </div>
+      <div class="study" id="sign-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-row-fitted.webp" alt="Close-up of staggered rows of bulbs fitted to the letters A, I and N.">
+          <figcaption>On the narrow stroke of the I, the model alternates rows of three bulbs and two.</figcaption>
+        </figure>
+        <div>
+          <h3>Counting lights on the Grain Belt sign</h3>
+          <button data-prompt aria-haspopup="dialog"><q>Individual illuminated bulbs.</q> <span>View in prompt</span></button>
+          <p>Astra used the sign’s 63 × 52 foot frame from the <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register file</a> to straighten a photograph. Then it compared dark sockets in daylight with bright spots in a <a href="https://www.loc.gov/pictures/item/2020723473/">Library of Congress night photograph</a>.</p>
+          <p>It fitted 1,044 sockets to the letters. The <a href="https://www.startribune.com/article/467331393">restoration report</a> counted 1,100 replacement lamps. The photos left some bulbs hidden or dark.</p>
+          <a href="#socket-rows">Inspect the bulb spacing →</a>
+        </div>
+      </div>
+      <div class="study" id="sun-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-august-under.webp" alt="Light from the west catching the steel and water below the bridge.">
+          <figcaption>The afternoon scene uses the sun’s position over Minneapolis at 6 p.m. on August 7.</figcaption>
+        </figure>
+        <div>
+          <h3>Picking an evening down to the hour</h3>
+          <button data-prompt aria-haspopup="dialog"><q>Choose conditions that could really happen here.</q> <span>View in prompt</span></button>
+          <p>Astra picked an August evening and used <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA’s solar equations</a> to put the sun 25.5° above the horizon, almost due west.</p>
+          <p>That one angle determined which braces caught the light, where shadows fell across the sign and which patches of river lit up. Astra still chose the clouds, haze and exposure by eye.</p>
+          <a href="#sun-angle">Compare the two sun angles →</a>
+        </div>
+      </div>
+    </section>
+    <section id="journal">
+      <div class="journal-title">
+        <h2>90 decisions in one night</h2>
+        <button id="find" aria-label="Find a decision" aria-haspopup="dialog" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Find a decision</span>
+        </button>
+      </div>
+      <p id="status" role="status">Loading decisions…</p>
+      <div id="reader" hidden>
+        <p id="guide">Each cable marks a decision. <span class="mouse-guide">Hover to preview, click to open.</span><span class="touch-guide">Drag to preview, release to open.</span></p>
+        <div class="timeline">
+          <svg id="bridge" role="slider" tabindex="0" aria-label="Decision" aria-valuemin="1" aria-describedby="guide" aria-valuenow="1"></svg>
+          <div id="preview-line" hidden></div>
+          <div id="bridge-tip" role="tooltip" hidden><b></b><span></span></div>
+        </div>
+        <article aria-labelledby="problem" aria-live="polite" aria-atomic="true"></article>
+        <a class="return" href="#journal">↑ Back to the bridge</a>
+      </div>
+      <p class="source">Minneapolis time. Astra reconstructed entries through 12:50 a.m. from notes, renders and commits. Some experiments have no associated commit.</p>
+    </section>
+  </main>
+  <footer><span>Astra Overnighter</span><a href="#">Back to top ↑</a></footer>
+  <dialog id="prompt" aria-labelledby="prompt-title">
+    <div class="filebar">
+      <span id="prompt-title">OVERNIGHT-v2.md</span>
+      <a href="OVERNIGHT-v2.md" download>Download</a>
+      <button aria-label="Close prompt" autofocus>×</button>
+    </div>
+    <div class="markdown" tabindex="0">
+      <!-- original-prompt -->
+    </div>
+  </dialog>
+  <dialog id="finder" aria-label="Find a decision">
+    <div class="filebar">
+      <input type="search" id="search" aria-label="Search decisions" placeholder="Search decisions or SHA" autofocus>
+      <button aria-label="Close search">×</button>
+    </div>
+    <div id="scope">
+      <select id="hour" aria-label="Filter by hour"><option value="">All hours</option></select>
+      <select id="chapter" aria-label="Filter by chapter"><option value="">All chapters</option></select>
+    </div>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="zoom" aria-label="Enlarged screenshot">
+    <div class="filebar">
+      <span id="image-title"></span>
+      <button aria-label="Close image">×</button>
+    </div>
+    <img alt="">
+    <div class="image-controls">
+      <button id="back" aria-label="Previous image">←</button>
+      <p></p>
+      <button id="forward" aria-label="Next image">→</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { exportReport } from './report.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -6,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { branch, buildScene, history } from './history.mjs'
 
 // Publish only the files the browser needs. Keep Git data, private references,
-// the journal, research and the working cache outside Vibe Check's public tree.
+// the raw journal, research and the working cache outside Vibe Check's public tree.
 const root = fileURLToPath(new URL('../dist/', import.meta.url))
 const target = join(root, 'public', 'astra-overnighter')
 await mkdir(join(root, 'public'), { recursive: true })
@@ -41,7 +42,9 @@ function publicMessage(body) {
 }
 
 try {
-  for (const name of ['index.html', 'viewer.js', 'viewer.css']) {
+  await exportReport(output)
+  for (const name of ['index.html', 'viewer.js', 'viewer.css', 'theme.css',
+    'report/OVERNIGHT-v2.md', 'report/bridge.js', 'report/report.js', 'report/report.css']) {
     await copyFile(new URL('./web/' + name, import.meta.url), join(output, name))
   }
   await mkdir(join(output, 'textures'))
