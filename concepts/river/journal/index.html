@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Hennepin Avenue · Design journal</title>
+    <link rel="stylesheet" href="journal.css" />
+    <script defer src="viewer.js"></script>
+  </head>
+  <body>
+    <header id="top">
+      <div class="mast">
+        <span>Minneapolis, Minnesota</span>
+        <div><a href="../index.html">Live world ↗</a></div>
+      </div>
+      <p class="label">Hennepin Avenue &nbsp; / &nbsp; Design journal</p>
+      <h1>One summer evening<br />on the Mississippi</h1>
+      <p class="lead">
+        From the sidewalk, the first thing I noticed was how little the letters changed as I moved.
+        Then I looked past the sign. The bank had a perfectly regular row of rocks.
+      </p>
+      <p class="intro">
+        These are working captures from Chrome. Select a frame to enlarge it and use the arrow keys
+        to compare its neighbors. Some tests change the camera or use a crop. The times are local
+        to Minneapolis. I reconstructed the first entries from the saved renders, study notes and
+        commits through 00:50 on December 15, then kept the record as I worked.
+      </p>
+    </header>
+    <nav aria-label="Journal chapters">
+      <div class="chapters">
+        <a href="#top" aria-label="Back to top">↑</a>
+        <a href="#first-walk">First walk</a>
+        <!-- chapters -->
+      </div>
+    </nav>
+    <main>
+      <section id="first-walk">
+        <h2><span class="number">01 / First walk</span>The first walk across the bridge</h2>
+        <article id="baseline">
+          <div class="meta">
+            <time datetime="2026-12-14T23:01:00-06:00">Dec 14 · 23:01</time>
+            <code>d215a50</code>
+          </div>
+          <div>
+            <h3>What changed as I walked?</h3>
+            <p>The cap stayed as flat as its lettering. A few steps along the rail also turned the island into a hedge with the same little stone repeated along its foot. From below, I could see straight through the bracing to two black rectangles. Each view had a different giveaway.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/first-walk.webp"><img src="frames/first-walk.webp" alt="The cut bank and repeated green clusters just beyond the hanger." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Walking</b> · The cut bank and repeated green clusters just beyond the hanger.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/first-bays.webp"><img src="frames/first-bays.webp" alt="The far end reads as a closed wall." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Moving below</b> · The far end reads as a closed wall.</figcaption>
+              </figure>
+            </div>
+            <p>I saved the old build and checked it against the six supplied captures. With Chrome at 1920 × 1080, scale 1, reduced motion, menus off and controls hidden, the RGB pixels matched. I kept those conditions for comparisons and used separate moving runs to find problems. The first timing pass showed about 30 rendered frames per second at rest and 60 while moving.</p>
+          </div>
+        </article>
+        <article id="motion">
+          <div class="meta">
+            <time datetime="2026-12-14T23:04:00-06:00">Dec 14 · 23:04</time>
+          </div>
+          <div>
+            <h3>How the light should move</h3>
+            <p>I stepped through <a href="https://www.rockstargames.com/VI/downloads/videos">GTA VI Trailer 1</a>. Near 14 and 19 seconds, successive layers of vegetation separate against the light. Around 31 seconds the waterfront lights keep distinct colors even as their reflections fragment. In the <a href="https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/">Red Dead Redemption 2 PC trailer</a>, the bank around 20 seconds has much more contrast nearby than across the river.</p>
+            <p>I used those observations as tests. Could I follow a gust from one crown to another? Could I distinguish the sign’s lamps from the glow on the trees? The old tree clusters and single amber patch under the sign failed both. I started with the sign because its size and position affect everything below it.</p>
+          </div>
+        </article>
+        <article id="sign">
+          <div class="meta">
+            <time datetime="2026-12-14T23:12:00-06:00">Dec 14 · 23:12</time>
+            <code>b56e0a6</code>
+          </div>
+          <div>
+            <h3>Give the bottle cap an edge</h3>
+            <p>The original canvas combined the flutes, border, letters and highlights. Their apparent depths never shifted. Section 7 of the <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register nomination</a> records a 63 × 52 ft frame and 11 ft 6 in of support depth. The local laser returns put its top around 33.8 m above the river, with the face turned about 18° from the bridge’s cross axis.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/old-sign.webp"><img src="frames/old-sign.webp" alt="The old, flatter graphic and smaller support in Close." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The old, flatter graphic and smaller support in Close.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/new-sign.webp"><img src="frames/new-sign.webp" alt="Same camera. The frame now runs out of the top of the image." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Rebuilt</b> · Same camera. The frame now runs out of the top of the image.</figcaption>
+              </figure>
+            </div>
+            <p>I compared the drawn scallops with a corrugated skirt, a rolled edge and separate painted steps up to the gold and red diamond. I kept the shallow relief because the folds hold their own highlights at an angle while the cap still reads as a painted illustration. Four braced frames carry the face, with gussets, catwalks, cabinets and a ladder. Small fittings and fold depths are interpretations of photos.</p>
+            <p>The <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">restoration account</a> and <a href="https://lims.minneapolismn.gov/Download/RCA/1308/wcmsp-201149.pdf">city proposal</a> helped separate the contour lighting from the lamps in the letters. I drew a block alphabet and used each outline to shape its dark returns, ivory face, rows of collars, bulbs and spill. This keeps the words independently editable. A single glow around the old lettering hid the lamp pattern.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/old-light.webp"><img src="frames/old-light.webp" alt="The original border and lit graphic." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The original border and lit graphic.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/new-light.webp"><img src="frames/new-light.webp" alt="The skirt and raised letters have separate runs of light." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Rebuilt</b> · The skirt and raised letters have separate runs of light.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="framing">
+          <div class="meta">
+            <time datetime="2026-12-14T23:18:00-06:00">Dec 14 · 23:18</time>
+            <code>9983144</code>
+          </div>
+          <div>
+            <h3>Move the eye, keep the survey</h3>
+            <p>The taller sign lost its top rail in Close. From Underneath the girder clipped the green border. I compared the original eyes with a wider, higher aim on the sidewalk and a position farther upriver below the deck. The latter opened a triangular gap between sign and steel. At phone widths the scene also needed a wider vertical field to hold both towers and the sign.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/clip.webp"><img src="frames/clip.webp" alt="The outer girder intersects the corner of the frame." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Original eye</b> · The outer girder intersects the corner of the frame.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/gap.webp"><img src="frames/gap.webp" alt="A wedge of sky separates the two silhouettes." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>First reframe</b> · A wedge of sky separates the two silhouettes.</figcaption>
+              </figure>
+            </div>
+            <p>I kept both sets, instantly switchable with <kbd>F</kbd>. The world stays in place. I also removed the idle frame cap. Water and tree motion had been changing cadence as soon as a movement key went down. Close and River both ran near 60 FPS at rest and moving in the next lighting test.</p>
+          </div>
+        </article>
+        <article id="sky">
+          <div class="meta">
+            <time datetime="2026-12-14T23:22:00-06:00">Dec 14 · 23:22</time>
+            <code>214e790</code>
+          </div>
+          <div>
+            <h3>Find an evening that reaches the steel</h3>
+            <p>The high blue sky left the whole scene looking like midday. I tried a clear gradient, a pale warm cloud layer and a version with stronger separation between blue gaps and peach cloud edges. The first washed out the face. The second lost most cloud detail after dark.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/pale.webp"><img src="frames/pale.webp" alt="The sign nearly floats in the featureless sky." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Early trial</b> · The sign nearly floats in the featureless sky.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/cloud-break.webp"><img src="frames/cloud-break.webp" alt="Scattered clouds and a warmer horizon behind the trees." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Retained here</b> · Scattered clouds and a warmer horizon behind the trees.</figcaption>
+              </figure>
+            </div>
+            <p>I kept the third. A low west-northwest sun and an encoded <a href="https://polyhaven.com/a/evening_road_01_puresky">Poly Haven sky</a> feed the dome, a filtered radiance map for materials and the reflection camera. The night grade leaves a trace of light near the horizon. Three scales of bloom soften the brightest lights before the final display curve. The clouds still showed compression close up.</p>
+          </div>
+        </article>
+        <!-- entries -->
+      </section>
+      <!-- sections -->
+    </main>
+    <footer>
+      <p>Scene and screenshots include data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+        Photographs and video used for study stay out of the journal.</p>
+      <a href="#top">Back to the start ↑</a>
+    </footer>
+    <dialog id="viewer" aria-label="Study frames">
+      <div class="bar">
+        <span id="count"></span>
+        <button type="button" data-step="-1" aria-label="Previous image">←</button>
+        <button type="button" data-step="1" aria-label="Next image">→</button>
+        <button type="button" autofocus id="close">Close ×</button>
+      </div>
+      <img alt="" />
+      <p aria-live="polite" id="caption"></p>
+    </dialog>
+  </body>
+</html>
