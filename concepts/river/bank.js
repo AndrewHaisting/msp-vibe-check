@@ -1,5 +1,6 @@
 import * as T from 'three'
 import plan from './plan.json'
+import { east, west } from './reach.js'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
 import gravelURL from './assets/gravel.webp'
 
@@ -192,7 +193,8 @@ export async function banks(scene, m) {
     z > -75 && x >= -348 && x <= 236 ? Math.min(shore(x) - 12, z) : z,
   ])
   foundation(scene, island, earth, 3.51)
-  foundation(scene, [...plan.west, [300, 550], [-420, 550]], earth, 5.2)
+  foundation(scene, [...west, [1240, 790], [-1450, 790]], earth, 5.2)
+  foundation(scene, [...east, [1250, -1580], [-1450, -1580]], earth, 8.2)
   slope(scene, map)
   riprap(scene, m, map)
 }

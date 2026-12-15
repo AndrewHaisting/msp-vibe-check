@@ -1,4 +1,5 @@
 import { banks } from './bank.js'
+import { crossings } from './reach.js'
 import { riparianForest } from './trees.js'
 import { batch, surface, rand } from './model.js'
 import plan from './plan.json'
@@ -63,9 +64,11 @@ function buildings(scene, m) {
 
 export async function landscape(scene, m) {
   const lights = buildings(scene, m)
+  const lanterns = crossings(scene, m)
   const [animate] = await Promise.all([riparianForest(scene), banks(scene, m)])
   return (t, n) => {
     animate(t, n)
     lights(n)
+    lanterns(n)
   }
 }

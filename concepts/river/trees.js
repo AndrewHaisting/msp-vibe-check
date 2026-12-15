@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { batch, seedRandom, V } from './model.js'
 import plan from './plan.json'
+import { distantTrees } from './reach.js'
 import { shore, canopy, bed } from './bank.js'
 import { foliage, barkMaterial } from './leaves.js'
 import spraysURL from './assets/sprays.webp'
@@ -152,6 +153,7 @@ export async function riparianForest(scene) {
   const stands = new Map()
   const { tree, finish } = nursery(scene, barkMaterial(bark, time), stands)
   plant(tree)
+  distantTrees(tree)
   finish()
   return foliage(scene, stands, atlas, time)
 }
