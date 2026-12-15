@@ -4,192 +4,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Hennepin Avenue · Starting</title>
   <style>/* MENU_CSS */</style>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      color: white;
-      background: #10181a;
-      font: 14px system-ui;
-      overflow: hidden;
-    }
-    canvas {
-      display: block;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: grab;
-      outline: none;
-    }
-    canvas:active {
-      cursor: grabbing;
-    }
-    #hud {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 24px 26px 13px;
-      background: linear-gradient(#101b232b, transparent 17%, transparent 78%, #07141b80);
-    }
-    header,
-    nav,
-    footer,
-    section {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-    }
-    header {
-      justify-content: flex-start;
-      gap: 22px;
-      font-weight: 550;
-      text-shadow: 0 1px 6px #0006;
-      align-items: flex-start;
-      letter-spacing: 0.01em;
-    }
-    small {
-      display: block;
-      text-transform: uppercase;
-      font:
-        10px ui-monospace,
-        monospace;
-      letter-spacing: 0.16em;
-      margin-bottom: 5px;
-    }
-    nav,
-    section {
-      padding: 4px;
-      border-radius: 12px;
-      background: #0d171ada;
-      backdrop-filter: blur(12px);
-      border: 1px solid #fff3;
-      pointer-events: auto;
-      box-shadow: 0 3px 22px #00101a26;
-    }
-    section {
-      max-width: 100%;
-      width: max-content;
-      margin-inline: auto;
-      align-self: center;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-    button {
-      padding: 10px 15px;
-      background: transparent;
-      color: #fff;
-      font: 500 14px system-ui;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #ffffff20;
-    }
-    button[aria-pressed='true'] {
-      background: #f2f0e8;
-      color: #1b292a;
-    }
-    button span {
-      font: 11px monospace;
-      opacity: 0.6;
-      margin-right: 9px;
-    }
-    footer {
-      font-size: 11px;
-      text-shadow: 0 1px 4px #000;
-    }
-    a {
-      color: inherit;
-      pointer-events: auto;
-    }
-    #framing {
-      padding-left: 12px;
-      padding-right: 14px;
-      border-right: 1px solid #ffffff30;
-      border-radius: 6px 0 0 6px;
-      font-size: 12px;
-      color: #ecf1ef;
-      margin-right: 2px;
-    }
-    #framing::before {
-      content: '';
-      display: inline-block;
-      width: 12px;
-      height: 9px;
-      margin-right: 6px;
-      border: 1px solid;
-      border-radius: 2px;
-    }
-    #status {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: #0c1416;
-      letter-spacing: 0.1em;
-    }
-    [hidden],
-    #hud[hidden],
-    #status[hidden] {
-      display: none;
-    }
-    @media (max-width: 650px) {
-      #hud {
-        padding: 14px 9px 12px;
-      }
-      header {
-        font-size: 13px;
-        justify-content: space-between;
-        gap: 6px;
-      }
-      small {
-        font-size: 8px;
-      }
-      button {
-        padding: 10px;
-        font-size: 13px;
-      }
-      button span,
-      .keys {
-        display: none;
-      }
-      section button {
-        font-size: 12px;
-        padding: 10px 6px;
-      }
-      section {
-        gap: 1px;
-      }
-      #framing {font-size:11px;padding-inline:5px}
-      #framing::before {display:none}
-      nav button {font-size:12px;padding-inline:7px}
-      #menu {
-        font-size: 11px;
-      }
-      #mode {
-        font-size: 12px;
-      }
-      footer {
-        justify-content: center;
-      }
-    }
-    @media (max-width:375px){
-     header {font-size:11px}
-     header small {letter-spacing:.07em}
-     header nav {gap:1px}
-     section button {font-size:11px;padding-inline:4px}
-     #mode {font-size:11px}
-    }
-  </style>
   <canvas
     aria-label="Nicollet Island from the Hennepin Avenue Bridge. Drag to look around."
     tabindex="0"
@@ -215,20 +29,26 @@
       <div><small>Minneapolis, MN</small>Hennepin Avenue</div>
       <nav aria-label="Lighting and framing">
         <button id="framing" title="Switch between original and new camera framing · F" aria-keyshortcuts="F">Reframed</button>
-        <button id="day" aria-pressed="true">Afternoon</button
-        ><button id="night" aria-pressed="false">Night</button>
+        <button id="day" aria-label="Afternoon" title="Afternoon" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+          <span>Afternoon</span>
+        </button>
+        <button id="night" aria-label="Night" title="Night" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4a9.2 9.2 0 0 1-11.2-11.2 9.2 9.2 0 1 0 11.2 11.2Z"/></svg>
+          <span>Night</span>
+        </button>
       </nav>
     </header>
     <div>
       <section aria-label="Study controls">
-        <button data-view="0"><span>01</span>Close</button>
-        <button data-view="1"><span>02</span>River</button>
-        <button data-view="2"><span>03</span>Underneath</button>
+        <button data-view="0"><span class="number" aria-hidden="true">01</span>Close</button>
+        <button data-view="1"><span class="number" aria-hidden="true">02</span>River</button>
+        <button data-view="2"><span class="number" aria-hidden="true">03</span>Underneath</button>
         <button id="menu" aria-label="Cycle menu preview" title="Cycle menu previews · M">
-          Menu · <b id="mode">Off</b>
+          <span>Menu</span><b id="mode">Off</b>
         </button>
-        <button id="hide" title="Hide controls · H. Click scene to restore." aria-label="Hide controls">
-          ⛶
+        <button id="hide" title="Hide controls · H. Tap the scene to restore." aria-label="Hide controls. Tap the scene to restore.">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M8.7 5.6a10.5 10.5 0 0 1 3.3-.5c6 0 10 6.9 10 6.9a19 19 0 0 1-3.2 4M5.7 7.2A21 21 0 0 0 2 12s4 6.9 10 6.9c1.6 0 3-.5 4.3-1.2M9.8 9.8a3.1 3.1 0 0 0 4.4 4.4"/></svg>
         </button>
       </section>
       <footer>
