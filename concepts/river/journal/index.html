@@ -1454,6 +1454,176 @@
             </div>
           </div>
         </article>
+        <article id="twin-contours">
+          <div class="meta">
+            <a class="sequence" href="#twin-contours">Decision 43</a>
+            <time datetime="2026-12-15T03:34:00-06:00">Dec 15 · 03:34</time>
+            <code>5d89e6c</code>
+          </div>
+          <div>
+            <h3>Two red tubes and a widening rim</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>One red stripe disappeared behind the G. The pale arcs were too evenly spaced.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Separated pixels by color in a <a href="https://www.loc.gov/pictures/item/2020723473/">night photograph</a>. Two red lines cross the letters. The yellow lines diverge near the sides.</dd>
+              <dt>What did you try?</dt>
+              <dd>Scaling a single oval left too little room near the T. Fitted the upper and lower curves separately.</dd>
+              <dt>What worked?</dt>
+              <dd>Raise paired tubes over the letters. Both lines resolve in a front view, though they can merge from the river.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/single-diamond.webp"><img src="frames/single-diamond.webp" alt="A single stripe disappears behind the letters." width="1000" height="423" loading="lazy" /></a>
+                <figcaption><b>Before</b> · A single stripe disappears behind the letters.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/double-diamond.webp"><img src="frames/double-diamond.webp" alt="Raised tubes cross the G and T." width="1000" height="423" loading="lazy" /></a>
+                <figcaption><b>After</b> · Raised tubes cross the G and T.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="lit-enamel">
+          <div class="meta">
+            <a class="sequence" href="#lit-enamel">Decision 44</a>
+            <time datetime="2026-12-15T03:42:00-06:00">Dec 15 · 03:42</time>
+            <code>a04c0d0</code>
+          </div>
+          <div>
+            <h3>Light on the sign face</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Bands of light floated beyond the red corners.</dd>
+              <dt>How could you tell?</dt>
+              <dd>From the island end of the sidewalk the glow separated from its tubes. Two transparent sheets sat in front of the metal.</dd>
+              <dt>What did you try?</dt>
+              <dd>Lower opacity left the offset. Removing the sheets lost the color on the rim.</dd>
+              <dt>What worked?</dt>
+              <dd>Calculate the light from each tube and bulb once at startup. It follows the enamel from the side and reflects with it. The calculation approximates the distance to each surface.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/drifting-spill.webp"><img src="frames/drifting-spill.webp" alt="The faded overlay still hangs off the left tip." width="622" height="504" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · The faded overlay still hangs off the left tip.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/surface-spill.webp"><img src="frames/surface-spill.webp" alt="The color stays on the edges of the metal." width="622" height="504" loading="lazy" /></a>
+                <figcaption><b>After</b> · The color stays on the edges of the metal.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="tube-diffusion">
+          <div class="meta">
+            <a class="sequence" href="#tube-diffusion">Decision 45</a>
+            <time datetime="2026-12-15T03:45:00-06:00">Dec 15 · 03:45</time>
+            <code>ad43ded</code>
+          </div>
+          <div>
+            <h3>Glare around narrow lights</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Brighter tubes exposed square patches of glare and a shimmering green edge.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The side view showed the squares above the crest. A 27-frame pan put the strongest changes on the upright tubes.</dd>
+              <dt>What did you try?</dt>
+              <dd>A wide blur filled the diamond with yellow. Heavy smoothing merged the small lamps.</dd>
+              <dt>What worked?</dt>
+              <dd>Filter each glow size separately and soften bright edges by a fraction of a pixel. Close upper-frame flicker fell from 1.07 to 0.76 RMS. The River letters still shimmer.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/boxy-halo.webp"><img src="frames/boxy-halo.webp" alt="Square steps above the M and along the rim." width="696" height="438" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · Square steps above the M and along the rim.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/diffuse-halo.webp"><img src="frames/diffuse-halo.webp" alt="A smoother falloff leaves the red pair distinct." width="696" height="438" loading="lazy" /></a>
+                <figcaption><b>After</b> · A smoother falloff leaves the red pair distinct.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/heavy-halo.webp"><img src="frames/heavy-halo.webp" alt="Heavier blur obscures the bulb rows." width="554" height="510" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · Heavier blur obscures the bulb rows.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/tight-halo.webp"><img src="frames/tight-halo.webp" alt="Lighter filtering preserves separate points." width="554" height="510" loading="lazy" /></a>
+                <figcaption><b>After</b> · Lighter filtering preserves separate points.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="lamp-angle">
+          <div class="meta">
+            <a class="sequence" href="#lamp-angle">Decision 46</a>
+            <time datetime="2026-12-15T03:49:00-06:00">Dec 15 · 03:49</time>
+            <code>aeba41f</code>
+          </div>
+          <div>
+            <h3>A streetlamp behind the rail</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>A point of orange flashed through the railing for one frame.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The River heat map led to frame 15. Hiding just the glass reduced peak flicker in that patch from 6.08 to 3.15 RMS.</dd>
+              <dt>What did you try?</dt>
+              <dd>Dimming the whole lens dulled the light from below. Tested a brighter underside and a shaded edge.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep the directional lens. The same patch measured 3.74 alone and 3.65 with the final filter. The gap still exposes some light.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/through-iron.webp"><img src="frames/through-iron.webp" alt="Watch the orange spot in the center frame." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Watch the orange spot in the center frame.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/aimed-light.webp"><img src="frames/aimed-light.webp" alt="The same gap reveals a dimmer edge." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>After</b> · The same gap reveals a dimmer edge.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/low-road.webp"><img src="frames/low-road.webp" alt="Uniform dimming seen from below." width="648" height="396" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · Uniform dimming seen from below.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/lit-road.webp"><img src="frames/lit-road.webp" alt="The underside stays bright." width="648" height="396" loading="lazy" /></a>
+                <figcaption><b>After</b> · The underside stays bright.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="clear-posts">
+          <div class="meta">
+            <a class="sequence" href="#clear-posts">Decision 47</a>
+            <time datetime="2026-12-15T03:51:00-06:00">Dec 15 · 03:51</time>
+            <code>5d89e6c</code>
+          </div>
+          <div>
+            <h3>Clearance around the lamp sockets</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Five tube supports ran through lamp sockets.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Checked the distance from each proposed mount to all 1,044 sockets. An oblique view of the G confirmed a collision.</dd>
+              <dt>What did you try?</dt>
+              <dd>The fixed spacing lined up with four sockets on one run and one on the other.</dd>
+              <dt>What worked?</dt>
+              <dd>Skip occupied locations until the centers clear 74 mm. The current layout fits 128 supports with no socket collisions. Replacing the letters recalculates the spacing.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/socket-clash.webp"><img src="frames/socket-clash.webp" alt="A support enters the lower left bulb." width="654" height="394" loading="lazy" /></a>
+                <figcaption><b>Before</b> · A support enters the lower left bulb.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/socket-room.webp"><img src="frames/socket-room.webp" alt="The support moves into the opening." width="654" height="394" loading="lazy" /></a>
+                <figcaption><b>After</b> · The support moves into the opening.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
