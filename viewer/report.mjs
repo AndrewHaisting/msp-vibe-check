@@ -25,7 +25,7 @@ export const reportFiles = new Map([
   ['sign.webp', 'image/webp'],
   ['bridge.webp', 'image/webp'],
 ])
-for (const family of ['dm-sans', 'ibm-plex-sans', 'ibm-plex-mono']) {
+for (const family of ['archivo', 'public-sans', 'ibm-plex-mono']) {
   reportFiles.set(family + '-normal.woff2', 'font/woff2')
   reportFiles.set(family + '-license.txt', 'text/plain')
 }

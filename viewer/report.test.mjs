@@ -406,7 +406,7 @@ test('Look closer automatically shows one interactive model with a still fallbac
   assert.equal(await page.locator('footer a[href="https://www.openstreetmap.org/copyright"]').count(), 1)
   assert.ok(await page.evaluate(async () => {
     await document.fonts.ready
-    return [...document.fonts].some(font => font.family === 'Plex' && font.status === 'loaded') &&
+    return ['Public', 'Archivo'].every(family => [...document.fonts].some(font => font.family === family && font.status === 'loaded')) &&
       getComputedStyle(document.querySelector('.intro'), '::before').backgroundImage.includes('gradient')
   }))
   assert.equal(requests, 0)
