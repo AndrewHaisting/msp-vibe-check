@@ -175,10 +175,10 @@ h3 {
 }
 dl {
   display: grid;
-  grid-template-columns: 5.35rem minmax(0, 1fr);
-  gap: 0.58rem 1rem;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.55rem 0.85rem;
   margin: 1.05rem 0 0;
-  max-width: 56rem;
+  max-width: 59.25rem;
   line-height: 1.52;
 }
 dt {
@@ -190,6 +190,23 @@ dt {
 dd {
   margin: 0;
   text-wrap: pretty;
+}
+dt:last-of-type {
+  color: var(--accent);
+}
+.method {
+  color: var(--quiet);
+  font-size: 0.925rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+.method summary {
+  cursor: pointer;
+  color: var(--ink);
+}
+.method p {
+  max-width: 48rem;
+  margin-top: 0.5rem;
 }
 dd a {
   color: var(--accent);
@@ -299,7 +316,7 @@ button:hover {
     gap: 1rem;
   }
 }
-@media (max-width: 32rem) {
+@media (max-width: 39rem) {
   .label {
     font-size: 0.7rem;
     letter-spacing: 0.04em;

@@ -17,9 +17,8 @@
       <p class="label">Hennepin Avenue Bridge &nbsp; / &nbsp; December 2026</p>
       <h1>Design decisions</h1>
       <p class="intro">
-        Times are local to Minneapolis. Entries through 00:50 on December 15 were reconstructed
-        from saved renders, notes and commits. Select any Chrome capture to enlarge it.
-        Use the arrow keys to compare consecutive images. Some tests use crops or alternate cameras.
+        Minneapolis time. Entries through Dec 15 at 00:50 were reconstructed from notes, renders and commits.
+        Select a screenshot to enlarge it. Use the arrow keys to compare images.
       </p>
     </header>
     <nav aria-label="Journal chapters">
@@ -44,14 +43,16 @@
             <code>d215a50</code>
           </div>
           <div>
-            <h3>Separate still comparisons from motion checks</h3>
+            <h3>The first walk through the original scene</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Flat lettering, repeated stones and a wall behind the bracing were more conspicuous during movement.</dd>
-              <dt>Trials</dt>
-              <dd>Compared the original build with all six supplied captures in Chrome at 1920 × 1080, scale 1, with reduced motion, menus off and controls hidden.</dd>
-              <dt>Result</dt>
-              <dd>All six matched pixel for pixel in RGB. Separate runs with animation enabled measured about 30 FPS at rest and 60 FPS while moving.</dd>
+              <dt>What was off?</dt>
+              <dd>The sign looked printed. The riverbank repeated the same stones.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Walking past a hanger exposed flat letters and identical leaf clusters. A wall blocked the far end of the bridge.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared all six views pixel by pixel in Chrome with motion paused, then repeated the walk with animation on.</dd>
+              <dt>What worked?</dt>
+              <dd>All six matched the supplied images at 1920 × 1080, scale 1. With motion enabled the original ran at 30 FPS at rest and 60 FPS while moving.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -71,14 +72,16 @@
             <time datetime="2026-12-14T23:04:00-06:00">Dec 14 · 23:04</time>
           </div>
           <div>
-            <h3>Use motion references to evaluate depth, wind and reflections</h3>
+            <h3>Wind, distance and city lights in motion</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>In <a href="https://www.rockstargames.com/VI/downloads/videos">GTA VI Trailer 1</a>, backlighting separates layers of foliage at 14–19 s. Waterfront lights retain distinct colors in broken reflections at 31 s. The <a href="https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/">Red Dead Redemption 2 PC trailer</a> shows less contrast on the far bank at 20 s.</dd>
-              <dt>Trials</dt>
-              <dd>In the original scene, a single sine wave moved leaf tips and one amber patch represented spill. Neither distinguished the motions and light sources in the reference sequences.</dd>
-              <dt>Result</dt>
-              <dd>The review criteria cover coordinated gusts, distinct reflected colors and lower contrast on distant banks. Sign dimensions took priority because they determine the position of the lamps and spill.</dd>
+              <dt>What was off?</dt>
+              <dd>All the leaves swayed together. One amber patch stood in for light from the sign.</dd>
+              <dt>How could you tell?</dt>
+              <dd><a href="https://www.rockstargames.com/VI/downloads/videos">GTA VI Trailer 1</a> shows backlit foliage in layers at 14–19 s and separate reflected colors at 31 s. The far bank loses contrast at 20 s in the <a href="https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/">Red Dead Redemption 2 PC trailer</a>.</dd>
+              <dt>What did you try?</dt>
+              <dd>Stepped through both clips and compared the moving edges, highlights and silhouettes with the original walk.</dd>
+              <dt>What worked?</dt>
+              <dd>Later motion tests checked for gusts traveling between trees, fading contrast across the river and distinct colors in broken reflections.</dd>
             </dl>
           </div>
         </article>
@@ -89,14 +92,16 @@
             <code>b56e0a6</code>
           </div>
           <div>
-            <h3>Model the folded cap, frame and letters separately</h3>
+            <h3>The folded bottle cap and raised lettering</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register nomination</a> gives a 63 × 52 ft frame and 11 ft 6 in support depth. LiDAR places the top about 33.8 m above water. The <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">restoration account</a> and <a href="https://lims.minneapolismn.gov/Download/RCA/1308/wcmsp-201149.pdf">city proposal</a> distinguish contour lights from letter bulbs.</dd>
-              <dt>Trials</dt>
-              <dd>The original flat artwork kept the same highlights at oblique angles. A single glow obscured the bulb rows. Tested a shallow corrugated edge, raised diamond and separate lamp runs.</dd>
-              <dt>Result</dt>
-              <dd>Folds catch light as the camera moves. Each editable letter outline controls its sidewalls, face, collars and bulbs. Four braced frames carry the face. Fittings and fold depth are estimates from photographs.</dd>
+              <dt>What was off?</dt>
+              <dd>The cap looked flat from the side. At night one glow hid the bulb rows.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register nomination</a> gives a 63 × 52 ft frame and supports 11 ft 6 in deep. The <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">restoration account</a> and <a href="https://lims.minneapolismn.gov/Download/RCA/1308/wcmsp-201149.pdf">city proposal</a> distinguish perimeter lighting from letter bulbs.</dd>
+              <dt>What did you try?</dt>
+              <dd>Set the frame top 33.8 m above water from laser returns. Separated the folded skirt, red diamond, letter faces and lamp runs.</dd>
+              <dt>What worked?</dt>
+              <dd>Side views now show changing highlights across the folds. Editing a letter moves its walls, sockets and bulbs together. Fold depth and fittings remain estimates.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -127,14 +132,16 @@
             <code>9983144</code>
           </div>
           <div>
-            <h3>Add alternate cameras and remove the idle frame cap</h3>
+            <h3>Room around the sign and a steady frame rate</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The taller sign exceeded the original Close frame. The outer girder obscured the border in Underneath. Water motion also changed cadence when a movement key was pressed.</dd>
-              <dt>Trials</dt>
-              <dd>Compared the original views with a wider, higher Close aim and an upstream position under the bridge. Increased vertical coverage on narrow screens.</dd>
-              <dt>Result</dt>
-              <dd>The wider Close view includes the top rail. The upriver angle separates the sign and girder. <kbd>F</kbd> switches between camera sets. Close and River averaged about 60 FPS at rest and moving in the subsequent lighting check.</dd>
+              <dt>What was off?</dt>
+              <dd>The taller sign clipped at the top. The water moved more smoothly while walking.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The Close capture lost the top rail. In Underneath, the girder covered the border. Frame logs showed an idle cap.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared wider and higher framing, moved the waterline camera upriver and removed the idle cap.</dd>
+              <dt>What worked?</dt>
+              <dd>The top rail fits in Close. The girder clears the sign in Underneath. Close and River held about 60 FPS at rest and in motion. <kbd>F</kbd> restores the original cameras.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -155,14 +162,16 @@
             <code>214e790</code>
           </div>
           <div>
-            <h3>Use one sky for the background, materials and river</h3>
+            <h3>One sky for the steel and water</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The midday sky and warm surfaces implied different lighting conditions. The <a href="https://polyhaven.com/a/evening_road_01_puresky">Poly Haven sky</a> includes open sky and a bright cloud bank.</dd>
-              <dt>Trials</dt>
-              <dd>A clear gradient reduced contrast around the sign. A pale cloud layer lost detail at night. Tested stronger separation of open sky and warm cloud edges with a low west-northwest sun.</dd>
-              <dt>Result</dt>
-              <dd>The third version preserved cloud structure in both modes. A filtered environment map lights the materials. Three bloom scales soften bright sources. Compression remained visible in Close.</dd>
+              <dt>What was off?</dt>
+              <dd>The sky looked like midday above an evening river.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The warm metal and its reflection had no corresponding patch of light overhead.</dd>
+              <dt>What did you try?</dt>
+              <dd>A clear gradient reduced contrast around the sign. Pale clouds vanished at night. A <a href="https://polyhaven.com/a/evening_road_01_puresky">Poly Haven sky</a> supplied both the visible clouds and the light reflected by surfaces.</dd>
+              <dt>What worked?</dt>
+              <dd>Warm cloud edges and cooler gaps remained visible in both modes. Close still showed compression blocks.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -186,14 +195,16 @@
             <code>3a9553d</code>
           </div>
           <div>
-            <h3>Fit the island bank to 28 survey sections</h3>
+            <h3>The island bank in 28 cross sections</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Local photographs and elevations from the <a href="https://registry.opendata.aws/usgs-lidar/">USGS 3DEP survey</a> show a steep bank near the sign and a gentler slope beneath the bridge. The map alone cannot resolve terrain under overhanging leaves.</dd>
-              <dt>Trials</dt>
-              <dd>The original uniform slope and regular stones formed a continuous bright edge. Tested varying slopes, a submerged shelf and patches of gravel with rocks at different depths.</dd>
-              <dt>Result</dt>
-              <dd>Irregular rocks and branches interrupted the reflection at the shoreline. The first terrain pass left excess bare soil under the trees.</dd>
+              <dt>What was off?</dt>
+              <dd>The shoreline formed a bright, even stripe.</dd>
+              <dt>How could you tell?</dt>
+              <dd>In local photos and <a href="https://registry.opendata.aws/usgs-lidar/">USGS 3DEP survey</a> elevations, the bank is steep under the sign and flatter under the bridge. Leaves hide the slope in plan view.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared 28 slices across the shore. Varied the slope, continued it below water and set stones at different depths.</dd>
+              <dt>What worked?</dt>
+              <dd>Rocks and low branches broke up the reflection at the waterline. Too much soil remained visible under the trees.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -214,14 +225,16 @@
             <code>39c072b</code>
           </div>
           <div>
-            <h3>Layer the canopy and coordinate wind across the bank</h3>
+            <h3>Tree crowns, understory and wind</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The revised slope exposed intersecting leaf planes. Curved branches use <a href="https://polyhaven.com/a/island_tree_01">photographic leaves</a>. <a href="https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis">GPU Gems 3</a> informed the separate rates of branch motion and leaf flutter.</dd>
-              <dt>Trials</dt>
-              <dd>Curved leaf clusters on forked limbs improved close views. A sparse stand left an unbroken strip of sky at trunk height. Tested four vegetation layers with local estimates of sunlight and skylight.</dd>
-              <dt>Result</dt>
-              <dd>Understory shrubs filled the gap. Exposed tips catch sunlight while shaded leaves stay cool. The denser River view averaged 59.7 FPS in motion at 1080p. Individual clusters remain visible at close range.</dd>
+              <dt>What was off?</dt>
+              <dd>Leaf clusters looked flat and the lower bank showed through.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The steeper slope exposed intersecting sheets of leaves. <a href="https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis">GPU Gems 3</a> separates branch sway from faster leaf movement.</dd>
+              <dt>What did you try?</dt>
+              <dd>Bent clusters of <a href="https://polyhaven.com/a/island_tree_01">photographic leaves</a> around forked limbs. The first sparse stand left a bright gap between trunks.</dd>
+              <dt>What worked?</dt>
+              <dd>Four layers of vegetation filled the gap. Direct sun and skylight separated bright tips from the shaded interior. River averaged 59.7 FPS moving at 1080p. Some clusters remain visible up close.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -242,14 +255,16 @@
             <code>a933da9</code>
           </div>
           <div>
-            <h3>Extend the banks to the upstream and downstream crossings</h3>
+            <h3>The river beyond the island</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Both ends of the river opened onto empty water. An expanded survey, the <a href="https://johnmarvigbridges.org/new/bridge.php?id=46">rail crossing record</a> and the <a href="https://www.dot.state.mn.us/historicbridges/2440.html">Third Avenue bridge record</a> locate two distinct crossings beyond Nicollet Island.</dd>
-              <dt>Trials</dt>
-              <dd>The first truss placed an end diagonal outside its frame. Reversed that member and extended the tree line behind the bridge.</dd>
-              <dt>Result</dt>
-              <dd>The rail truss and curved road arches now appear in moving reflections. Some distant arch openings still lack detail.</dd>
+              <dt>What was off?</dt>
+              <dd>Turning either way revealed empty water.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The extended survey, <a href="https://johnmarvigbridges.org/new/bridge.php?id=46">rail crossing record</a> and <a href="https://www.dot.state.mn.us/historicbridges/2440.html">Third Avenue bridge record</a> placed a truss upriver and curved arches downstream.</dd>
+              <dt>What did you try?</dt>
+              <dd>Extended the banks, turned an end diagonal that crossed outside the truss and filled the gap in the tree line.</dd>
+              <dt>What worked?</dt>
+              <dd>Both crossings stay visible in moving reflections. A few distant arches still frame empty sky.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -270,14 +285,16 @@
             <code>a09cfb3</code>
           </div>
           <div>
-            <h3>Group trees by location for visibility checks</h3>
+            <h3>Which trees each camera draws</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Removing stems from distant trees left detached leaves. A single drawing batch also forced both cameras to process an entire bank whenever one trunk came into view.</dd>
-              <dt>Trials</dt>
-              <dd>Restored connecting stems and divided foliage and branches into stands about 42 m across nearby and 138 m farther away.</dd>
-              <dt>Result</dt>
-              <dd>Each camera can skip stands outside its field of view. Distant branches retain a simpler shape. The individual FPS gain was not measured.</dd>
+              <dt>What was off?</dt>
+              <dd>A glimpse of one tree made the renderer draw the entire bank.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The main camera and the reflection camera each treated the bank as one object. Removing distant stems left leaves hanging in midair.</dd>
+              <dt>What did you try?</dt>
+              <dd>Restored simple stems and grouped trees by location, about 42 m across nearby and 138 m farther away.</dd>
+              <dt>What worked?</dt>
+              <dd>Each camera can skip groups beyond its field of view. Distant crowns remain attached. The frame rate gain from this change alone is unknown.</dd>
             </dl>
           </div>
         </article>
@@ -288,14 +305,16 @@
             <code>8b5b3a6</code>
           </div>
           <div>
-            <h3>Fit building heights and model the prominent roofs</h3>
+            <h3>Roof heights and recognizable silhouettes</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">island walk photographs</a> show DeLaSalle’s entrance and the mansard at Grove Street Flats. East bank LiDAR separates podiums, apartment towers and rooftop enclosures.</dd>
-              <dt>Trials</dt>
-              <dd>One height per footprint produced a flat roofline and obscured the setbacks. Applied local height estimates to 259 of 292 footprints and modeled the most visible profiles separately.</dd>
-              <dt>Result</dt>
-              <dd>The entrance crest and the upper floors of <a href="https://www.crescentheights.com/portfolio/falls-and-pinnacle">the Pinnacle</a> remain distinct as the camera moves. Balconies, floor divisions, roof equipment and occupied rooms are estimates. The tower façade remains repetitive.</dd>
+              <dt>What was off?</dt>
+              <dd>The school and apartment towers ended in flat boxes.</dd>
+              <dt>How could you tell?</dt>
+              <dd><a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">Island photographs</a> show DeLaSalle’s entrance crest and a sloping roof at Grove Street Flats. Survey returns separate towers from their lower floors.</dd>
+              <dt>What did you try?</dt>
+              <dd>One height per footprint erased setbacks. Estimated local heights for 259 of 292 footprints, then modeled prominent roof profiles separately.</dd>
+              <dt>What worked?</dt>
+              <dd>The school crest and <a href="https://www.crescentheights.com/portfolio/falls-and-pinnacle">the Pinnacle</a> remain distinct in motion. Balconies and roof equipment are estimates. The tower windows still repeat.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -316,14 +335,16 @@
             <code>9ee681f</code>
           </div>
           <div>
-            <h3>Move the alternate River camera 16.2 m downstream</h3>
+            <h3>Separation between the sign and the Pinnacle</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The first alternate view placed the tower directly behind the sign’s supporting frame.</dd>
-              <dt>Trials</dt>
-              <dd>Eight positions and bearings were compared. Moving left exposed the roof through the lattice. Moving too far right overlapped the tower with the bridge.</dd>
-              <dt>Result</dt>
-              <dd>At local x = 13.2 m and 1.85 m above water, a strip of sky separates the tower and sign while the crossing and red reflection remain visible. The original preset is unchanged.</dd>
+              <dt>What was off?</dt>
+              <dd>The apartment tower appeared to grow out of the sign.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Its roof showed through the steel lattice in the first River composition.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared eight positions and bearings. Shifting left exposed more roof. Too far right put the tower behind the bridge.</dd>
+              <dt>What worked?</dt>
+              <dd>Moving 16.2 m downstream at an eye height of 1.85 m opened a strip of sky and kept the red reflection in frame. The original preset remains available.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -347,14 +368,16 @@
             <code>c81bfec</code>
           </div>
           <div>
-            <h3>Follow the deck grade and model the iron scrollwork</h3>
+            <h3>The crowned sidewalk and rolled iron railing</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineers’ section</a> gives the parapet and rail heights. <a href="https://www.bridgemeister.com/pic.php?pid=1631">David Denenberg’s photographs</a> show curled flat strips. LiDAR indicates a crowned deck and posts about 8.93 m apart.</dd>
-              <dt>Trials</dt>
-              <dd>Uniform paint left the handrail smooth at every angle. Added wear to exposed edges and thickness to the scrolls. The revised handrail obscured the island in the original Close view.</dd>
-              <dt>Result</dt>
-              <dd>Walking follows the survey profile. The higher alternate position clears the rail and retains the top of the scrollwork. The original view remains available.</dd>
+              <dt>What was off?</dt>
+              <dd>The handrail looked too smooth and stayed level along the span.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineers’ section</a> gives rail heights. <a href="https://www.bridgemeister.com/pic.php?pid=1631">David Denenberg’s photographs</a> show curled metal strips. The laser profile rises toward midspan, with posts about 8.93 m apart.</dd>
+              <dt>What did you try?</dt>
+              <dd>Gave the curls thickness and wore down exposed edges. Raising the rail to the measured height blocked the original Close view.</dd>
+              <dt>What worked?</dt>
+              <dd>The alternate view clears the rail and keeps the scrollwork visible. Walking follows the deck profile. The original preset remains available.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -385,14 +408,16 @@
             <code>2222096</code>
           </div>
           <div>
-            <h3>Separate the decks and add bolted cross frames</h3>
+            <h3>The two decks and their connections</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The engineering section shows two decks. The <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_(15807862385).jpg">view between the girders</a> shows thick flanges, seams and plates at the intersections.</dd>
-              <dt>Trials</dt>
-              <dd>The original narrow bars left most of the underside empty. Tested box girders, six stringers per deck, floor beams on 7.62 m centers and bolted crossing plates.</dd>
-              <dt>Result</dt>
-              <dd>An upward view now shows the connection at each brace and the median opening. Uniform lighting still reduced separation between adjacent members.</dd>
+              <dt>What was off?</dt>
+              <dd>Thin bars made the underside look hollow.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_(15807862385).jpg">view between the girders</a> shows thick flanges, seams and plates where braces cross. The engineering section shows two decks.</dd>
+              <dt>What did you try?</dt>
+              <dd>Split the deck, added six longitudinal beams per side and placed bolted cross frames every 7.62 m.</dd>
+              <dt>What worked?</dt>
+              <dd>Looking up from the river reveals the connections and the gap at the median. Even lighting still flattened the steel.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -413,14 +438,16 @@
             <code>2a9531b</code>
           </div>
           <div>
-            <h3>Calculate reflected light within each structural bay</h3>
+            <h3>River light on the underside</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The Underneath photograph shows light reaching vertical webs from the river. Uniform blue fill gave exposed and recessed steel similar brightness.</dd>
-              <dt>Trials</dt>
-              <dd>Sampled openings above and below one repeating bay, including two paths for reflected sunlight. Strong moving highlights made dry steel appear wet. At night, colored patches lacked visible sources.</dd>
-              <dt>Result</dt>
-              <dd>Weaker reflected light preserved dark joints and bolt detail. Separate red and green lenses identify the source of each pool of light and its reflection.</dd>
+              <dt>What was off?</dt>
+              <dd>Recesses and exposed steel were equally blue.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The Underneath reference shows light from the water reaching the sides of the girders. The deep joints stay dark.</dd>
+              <dt>What did you try?</dt>
+              <dd>Traced openings above and below a repeating bay. Strong moving highlights made dry steel look wet. Colored patches at night had no visible source.</dd>
+              <dt>What worked?</dt>
+              <dd>Weaker reflected light preserved bolt detail. Red and green marker lenses now line up with the colored light on the steel and water.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -451,14 +478,16 @@
             <code>cb438fc</code>
           </div>
           <div>
-            <h3>Open the island approach above West Island Avenue</h3>
+            <h3>The passage over West Island Avenue</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The original wall blocked the view beneath the bridge. An <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island-side photograph</a> shows tapered piers over <a href="https://www.openstreetmap.org/way/908585608">West Island Avenue</a>. Mapped paths and ground elevations locate the stairs.</dd>
-              <dt>Trials</dt>
-              <dd>Opening the arches exposed the roadway. Paving the slope to the water introduced a straight, uniform tile edge in close views.</dd>
-              <dt>Result</dt>
-              <dd>A varied wet edge and rubble break up the reflection without obscuring the stairs. Daylight reaches the passage between the piers.</dd>
+              <dt>What was off?</dt>
+              <dd>A solid wall closed off the island end of the bridge.</dd>
+              <dt>How could you tell?</dt>
+              <dd>An <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island-side photograph</a> shows tapered piers over <a href="https://www.openstreetmap.org/way/908585608">West Island Avenue</a>. Mapped paths and ground heights locate the stairs.</dd>
+              <dt>What did you try?</dt>
+              <dd>Opened the arches and paved the slope. From river level, the paving ended in a straight line of identical tiles.</dd>
+              <dt>What worked?</dt>
+              <dd>An uneven wet edge and loose stones broke up the reflection. The stairs stayed visible through the sunlit passage. Individual steps are estimates.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -489,14 +518,16 @@
             <code>8665204</code>
           </div>
           <div>
-            <h3>Taper the towers and light the faceted crowns</h3>
+            <h3>The fluted towers and glass crowns</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The survey places the tower tips about 42 m above water. In <a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_(35996605063).jpg">the August night view</a>, turquoise glass follows each facet, and the upper arches are cooler than the stone above the road.</dd>
-              <dt>Trials</dt>
-              <dd>Point lights obscured the crown profiles. A broad wash over the fluted shafts and cable hoods filled the eleven recesses in each upper span.</dd>
-              <dt>Result</dt>
-              <dd>Reduced lighting inside the recesses preserves their edges from River. The separate glass faces retain the shape of each crown at night.</dd>
+              <dt>What was off?</dt>
+              <dd>Bright points at the top hid the tower shape.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Laser returns put the tips about 42 m above water. In <a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_(35996605063).jpg">the August night view</a>, the turquoise glass follows each facet and cool light marks the upper arches.</dd>
+              <dt>What did you try?</dt>
+              <dd>Built tapered shafts and separate panes. A broad wash of light flattened the eleven recesses across each upper span.</dd>
+              <dt>What worked?</dt>
+              <dd>Dimming the recesses kept their edges visible from River. The glass facets preserve the crown silhouette at night.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -527,14 +558,16 @@
             <code>de84a1a</code>
           </div>
           <div>
-            <h3>Fit four cables with paired hangers, clamps and lamps</h3>
+            <h3>Cable profiles, clamps and lamps</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The <a href="https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136">MnDOT notes</a> describe the cable wrapping. Photographs show pins, paired suspenders and wiring below the cable. LiDAR places the low point at 15.74 m above water and shows different slopes beyond each tower.</dd>
-              <dt>Trials</dt>
-              <dd>The original rods left the lamps visibly unsupported. A thicker connection intruded into Close. Compared four small changes to the alternate camera position and bearing.</dd>
-              <dt>Result</dt>
-              <dd>The second position clears the hanger while preserving the railing and sign corners. Lamps sit on the outer clamps and illuminate the adjacent wrap.</dd>
+              <dt>What was off?</dt>
+              <dd>The suspension lights appeared to hang in midair.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The <a href="https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136">MnDOT notes</a> describe the wrapped cables. Photos show lamp brackets and paired hangers. The survey puts the cable low point at 15.74 m.</dd>
+              <dt>What did you try?</dt>
+              <dd>Fitted four cable curves and attached the lamps to the clamps. A thicker hanger blocked Close, so four nearby camera positions were compared.</dd>
+              <dt>What worked?</dt>
+              <dd>The second position cleared the hanger and retained the rail and sign corners. Light on the wrap now shows where each lamp attaches.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -565,14 +598,16 @@
             <code>69b2e92</code>
           </div>
           <div>
-            <h3>Continue both carriageways across Nicollet Island</h3>
+            <h3>The road across Nicollet Island</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Turning toward the island exposed an abrupt road ending. The <a href="https://www.openstreetmap.org/way/202321052">East Hennepin</a> map shows both carriageways, sidewalks and two stops. Ground and canopy elevations define the slope alongside the road.</dd>
-              <dt>Trials</dt>
-              <dd>The first extension met the deck at a different height. A dark seam crossed the approach and lane markings ended at the joint.</dd>
-              <dt>Result</dt>
-              <dd>Matching the grade and extending the stripes closed the seam. Curbs, lights and stops locate the next block. Distant streets remain simplified.</dd>
+              <dt>What was off?</dt>
+              <dd>Turning toward the island exposed a dead end.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The <a href="https://www.openstreetmap.org/way/202321052">East Hennepin</a> map continues past two bus stops. Survey elevations trace the slope beyond the bridge.</dd>
+              <dt>What did you try?</dt>
+              <dd>Extended both sides of the road using the mapped curves. A height mismatch left a dark seam and interrupted the lane stripes.</dd>
+              <dt>What worked?</dt>
+              <dd>Matching the deck slope and continuing the stripes closed the gap in the approach view. Distant side streets remain simplified.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -593,14 +628,16 @@
             <code>1659c41</code>
           </div>
           <div>
-            <h3>Separate walkway lighting from the road lamps</h3>
+            <h3>The walkway at night</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The <a href="#crowning">August night reference</a> shows white pools along the walkway beside a warmer road. LiDAR places the high lamps about 3.45 m on each side of the median. Low fixture positions are inferred.</dd>
-              <dt>Trials</dt>
-              <dd>Cable lamps alone left the pavement dark. Tested warm light from the arched poles and cooler spill from shielded slots in the rail posts.</dd>
-              <dt>Result</dt>
-              <dd>The post hood conceals the source from above. Concrete joints and surface wear remain visible in each pool of light.</dd>
+              <dt>What was off?</dt>
+              <dd>Cable lights left the pavement almost black.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The <a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_(35996605063).jpg">August night reference</a> shows pools of white light beside a warmer road. Survey returns place the high lamps 3.45 m either side of the median.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared cable lights alone with warm arched streetlights and cooler lights tucked into the rail posts.</dd>
+              <dt>What worked?</dt>
+              <dd>The shields hide the bulbs from above. The pools reveal joints and wear as the camera moves. Low fixture positions are inferred.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -621,14 +658,16 @@
             <code>3b8b2a8</code>
           </div>
           <div>
-            <h3>Distinguish the blue girder from the concrete edge</h3>
+            <h3>Blue paint along the outer girder</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Warm sunlight made the outer box and curb nearly the same gray. The River photograph shows blue paint below a tan parapet.</dd>
-              <dt>Trials</dt>
-              <dd>Separated the outer paint from the inner bracing. Saturated cyan dominated the tower in River. Compared a lower saturation and narrow rust stains along the lap joints.</dd>
-              <dt>Result</dt>
-              <dd>The revised blue remains distinct against the bright curb and the green light reflected onto the shaded steel in Underneath.</dd>
+              <dt>What was off?</dt>
+              <dd>Sunlight turned the girder and curb the same gray.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The supplied River photo shows a strip of blue below a tan parapet.</dd>
+              <dt>What did you try?</dt>
+              <dd>Separated the outer paint from the inner bracing. Saturated cyan pulled attention away from the tower.</dd>
+              <dt>What worked?</dt>
+              <dd>A muted blue with rust at the seams stays distinct from the bright curb in River and green reflected light in Underneath.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -652,14 +691,16 @@
             <code>a13ebc5</code>
           </div>
           <div>
-            <h3>Extend the reflection camera and use depth at the bank</h3>
+            <h3>Reflections beyond the camera frame</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The sign reflected almost intact and lights disappeared on tilt. River photographs and the <a href="#motion">motion references</a> show separated highlights that extend across the water.</dd>
-              <dt>Trials</dt>
-              <dd>Uniform distortion moved the bank with the waves. Expanded the reflected field of view, clipped it at water level and reduced distortion near points of contact using reflected depth.</dd>
-              <dt>Result</dt>
-              <dd>Lights remain visible beyond the main frame. The mirror updates on every camera change and less often at rest. River at night averaged 59.94 FPS moving at 1080p. Narrow highlights still flickered.</dd>
+              <dt>What was off?</dt>
+              <dd>The sign reflected almost intact, then lights vanished when the camera tilted.</dd>
+              <dt>How could you tell?</dt>
+              <dd>River photos and the <a href="#motion">motion references</a> show distinct trails of color extending across the water.</dd>
+              <dt>What did you try?</dt>
+              <dd>Widened the reflected view. Applying the same distortion everywhere made the bank move, so reflected depth now reduces it at the shoreline.</dd>
+              <dt>What worked?</dt>
+              <dd>The bank stays anchored and lights outside the frame still reflect. River ran at 59.94 FPS moving at night in 1080p. Small highlights still flickered.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -679,14 +720,16 @@
             <time datetime="2026-12-15T00:55:00-06:00">Dec 15 · 00:55</time>
           </div>
           <div>
-            <h3>Test four wave scales before selecting a reflection filter</h3>
+            <h3>Four sizes of ripples</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The river was smooth in the distance and excessively sharp nearby. The approach in <a href="https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf">Valve’s water study</a> informed the overlapping phases used to bend waves near the shore. <a href="https://diglib.eg.org/items/fb727c69-2be2-4edd-833e-f7a9baea9b63">Bruneton, Neyret and Holzschuch</a> relate unresolved slope variation to reflection width.</dd>
-              <dt>Trials</dt>
-              <dd>Compared wide and narrow filters across four bands of waves moving at different speeds. The wider filter merged colors. The narrower filter produced isolated one-pixel highlights.</dd>
-              <dt>Result</dt>
-              <dd>Retained the four bands for <a href="#shore-flow">motion tests</a>. Neither filter alone preserved both the distant water texture and stable highlights.</dd>
+              <dt>What was off?</dt>
+              <dd>The water looked glassy in the distance and sharp enough to sparkle nearby.</dd>
+              <dt>How could you tell?</dt>
+              <dd><a href="https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf">Valve’s water study</a> shows how waves bend along the bank. <a href="https://diglib.eg.org/items/fb727c69-2be2-4edd-833e-f7a9baea9b63">Bruneton, Neyret and Holzschuch</a> relate tiny ripples to the width of reflections.</dd>
+              <dt>What did you try?</dt>
+              <dd>Moved four wave sizes at different speeds. Wide filtering merged reflected colors. Narrow filtering left isolated bright pixels.</dd>
+              <dt>What worked?</dt>
+              <dd>Kept the four sizes because they broke up the mirror at several distances. Choosing a filter required <a href="#shore-flow">motion tests</a>.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -703,6 +746,13 @@
       </section>
       <section id="instability">
         <h2><span class="number">05 / Motion</span>Motion and flicker tests</h2>
+        <details class="method">
+          <summary>How to read the flicker scores</summary>
+          <p>Each 27-frame pan follows the same scene detail across the screen. A flash is a one-frame
+            jump in brightness. Peak flicker is the highest root mean square jump in a 32 × 32 pixel
+            patch on a 0–255 scale. Large flashes exceed 16 levels. Lower scores mean less fluctuation.
+            Moving water can also cause a flash.</p>
+        </details>
         <article id="measure">
           <div class="meta">
             <a class="sequence" href="#measure">Decision 23</a>
@@ -710,14 +760,16 @@
             <code>b4d755e</code>
           </div>
           <div>
-            <h3>Measure one-frame brightness changes during camera pans</h3>
+            <h3>A flicker test for camera pans</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Frame counts miss blinking windows. Direct pixel differences also flag ordinary movement along silhouettes.</dd>
-              <dt>Trials</dt>
-              <dd>The <a href="../checks/README.md">pan test</a> tracks the same viewing ray through three consecutive frames during rotation. It measures how far the middle brightness falls outside the range of the two neighbors.</dd>
-              <dt>Result</dt>
-              <dd>Frozen repeats scored zero. An injected square was detected at the expected time and position. Across six views, frozen and animated pans both identified missing triangles in the Pinnacle. Moving waves require visual review.</dd>
+              <dt>What was off?</dt>
+              <dd>Windows blinked even when frame timings looked smooth.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Comparing pixels at the same screen position flagged every moving edge. Following the same line of sight exposed one-frame flashes.</dd>
+              <dt>What did you try?</dt>
+              <dd>The <a href="../checks/README.md">pan test</a> checks whether brightness in the middle of three frames jumps outside its neighbors’ range. Tested a frozen scene, a deliberate flash and six views with animation off and on.</dd>
+              <dt>What worked?</dt>
+              <dd>Frozen repeats scored zero. The test located the flash and flagged missing triangles in the Pinnacle in both runs. Moving waves still need visual review.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -748,16 +800,16 @@
             <code>6d4c608</code>
           </div>
           <div>
-            <h3>Recess windows and adjust the near clipping distance</h3>
+            <h3>Blinking glass on the Pinnacle and Grove Street Flats</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>At nearly 600 m, the glass and backing wall at the Pinnacle could round to the same depth. Moving the near plane outward <a href="https://www.opengl.org/archives/resources/faq/technical/depthbuffer.htm">improves distant precision</a>.</dd>
-              <dt>Trials</dt>
-              <dd>Compared 8, 23, 34, 55 and 125 cm. At 23 cm, triangles still disappeared. At 64 cm, the sidewalk camera cut into the rail. Compared openings alone, clipping alone and both changes together.</dd>
-              <dt>Result</dt>
-              <dd>Window openings plus near planes of 18 cm on foot and 64 cm over water resolved both conflicts. Peak patch RMS fell from 38.4 to 5.1 at the crown and 26.0 to 6.0 at the flats. Animated pans scored 5.1 and 6.1.</dd>
-              <dt>Scope</dt>
-              <dd>Each value covers a 32 × 32 pixel patch in a 27-frame pan. RMS measures the root mean square brightness reversal on a 0–255 scale. Fine steel, lettering and reflected lights still showed changes.</dd>
+              <dt>What was off?</dt>
+              <dd>Dark triangles crossed the lit windows during a slow pan.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Nearly 600 m away, the glass and wall could round to the same depth. Moving the nearest visible plane outward <a href="https://www.opengl.org/archives/resources/faq/technical/depthbuffer.htm">improves distant precision</a>.</dd>
+              <dt>What did you try?</dt>
+              <dd>Tested 8–125 cm. At 23 cm triangles still vanished. At 64 cm the camera cut into the rail. Also tested openings behind the glass.</dd>
+              <dt>What worked?</dt>
+              <dd>Recessed the panes and set the near plane to 18 cm on foot, 64 cm over water. Peak flicker fell from 38.4 to 5.1 at the crown and 26.0 to 6.0 at the flats. Animated pans scored 5.1 and 6.1.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -788,14 +840,16 @@
             <code>5bdb6bf</code>
           </div>
           <div>
-            <h3>Multisample reflected lights before filtering</h3>
+            <h3>A flash in the stair lamp reflection</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>An amber streak appeared for one frame with the waves frozen. Disabling the red channel markers had no effect. Disabling the stair lamps removed it. A partially hidden lamp could fall between samples.</dd>
-              <dt>Trials</dt>
-              <dd>Peak patch RMS was 18.2 initially, 18.6 after blur, 14.1 at higher resolution and 6.0 with four coverage samples at the original resolution. Increasing both size and coverage provided little further improvement.</dd>
-              <dt>Result</dt>
-              <dd>The mirror uses up to four samples, depending on device support. River and Underneath averaged 59.95–60.06 FPS on the M1 Max at 1080p, across both lighting modes and at rest and in motion.</dd>
+              <dt>What was off?</dt>
+              <dd>An amber streak appeared for one frame even with the waves frozen.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Switching off the red markers had no effect. Switching off the stair lights removed the streak.</dd>
+              <dt>What did you try?</dt>
+              <dd>Peak flicker measured 18.2 initially, 18.6 with more blur, 14.1 with a larger reflection and 6.0 with four samples per pixel.</dd>
+              <dt>What worked?</dt>
+              <dd>Four samples caught the partly hidden lamp. A larger image added little. River and Underneath held 59.95–60.06 FPS at 1080p on the M1 Max.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -826,16 +880,16 @@
             <code>0c35acb</code>
           </div>
           <div>
-            <h3>Vary surface roughness with wind and shoreline distance</h3>
+            <h3>Wind, current and smoother water at the bank</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island photograph</a> shows smooth patches beside fine ripples. The first shader produced uniform grain and nighttime shimmer across the entire river.</dd>
-              <dt>Trials</dt>
-              <dd>Higher precision alone had little effect. Strong filtering removed texture. Compared two and three samples along the projected pixel. Two samples with distance filtering preserved color and reduced shimmer.</dd>
-              <dt>Result</dt>
-              <dd>In the lower part of River at night, reversals over 16 brightness levels fell from 0.365% to 0.046% in a frozen pan and from 1.013% to 0.315% with animation. The <a href="#amber-return">largest lamp fluctuation</a> increased.</dd>
-              <dt>Scope</dt>
-              <dd>Bank profiles steer the flow. One gust affects trees and water. The 0.45 m/s mid-channel speed is an artistic estimate informed by <a href="https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html">historic upstream discharge</a>. Local velocity was not measured.</dd>
+              <dt>What was off?</dt>
+              <dd>The same fine grain covered the entire river.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island photograph</a> shows smooth patches beside ripples. <a href="https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html">Upstream discharge</a> informed the estimated 0.45 m/s midstream current.</dd>
+              <dt>What did you try?</dt>
+              <dd>Extra precision changed little. Strong blur erased texture. Compared two and three samples per pixel, with finer ripples fading at a distance.</dd>
+              <dt>What worked?</dt>
+              <dd>Two samples kept the colors. Large flashes in the lower River night view fell from 1.01% to 0.32% with animation and 0.37% to 0.05% with waves paused. One <a href="#amber-return">lamp</a> got worse.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -866,14 +920,16 @@
             <code>33adf2e</code>
           </div>
           <div>
-            <h3>Diffuse the light from partially obscured path lamps</h3>
+            <h3>Path lamps behind the leaves</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>The same concentrated core lit path globes and navigation lenses. Leaves intermittently covered the core of a path lamp and amplified the change in its reflection.</dd>
-              <dt>Trials</dt>
-              <dd>Removing the halo had no effect. Removing the core eliminated the streak. Moving the fixture 90 cm cleared the test patch but left the core visible through other openings.</dd>
-              <dt>Result</dt>
-              <dd>A dimmer core and broader halo preserved the lit landing. Peak patch RMS fell from 16.6 to 4.6 in River and from 8.4 to 1.7 in Underneath. Both patches have <a href="../checks/README.md">repeatable checks</a>.</dd>
+              <dt>What was off?</dt>
+              <dd>The amber reflection still flashed as leaves crossed a path lamp.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Taking out the halo changed nothing. Removing the bright center eliminated the flash.</dd>
+              <dt>What did you try?</dt>
+              <dd>Moving the lamp 90 cm cleared one sightline. The same bright center still appeared through other gaps.</dd>
+              <dt>What worked?</dt>
+              <dd>A softer core and wider halo kept the landing lit. Peak flicker fell from 16.6 to 4.6 in River and 8.4 to 1.7 in Underneath. Both patches have <a href="../checks/README.md">repeatable checks</a>.</dd>
             </dl>
             <div class="frames">
               <figure>
@@ -903,16 +959,16 @@
             <code>8a8eb3b</code>
           </div>
           <div>
-            <h3>Preserve cloud color in a smaller sky texture</h3>
+            <h3>Color blocks in the clouds</h3>
             <dl>
-              <dt>Evidence</dt>
-              <dd>Square patches were visible in Close. Reconstructing high dynamic range from the compressed texture amplified small color errors along cloud edges.</dd>
-              <dt>Trials</dt>
-              <dd>Increasing WebP quality to 100 left visible blocks. A near-lossless texture added 3.6 MB. Standard AVIF softened the edges. Expanding color differences before 10-bit AVIF encoding retained more detail.</dd>
-              <dt>Result</dt>
-              <dd>In a 1030 × 530 sky crop, the share of RGB samples more than eight levels from the near-lossless render fell from 1.91% to 0.38%. The standalone page shrank by 64 KB including a small JPEG fallback.</dd>
-              <dt>Scope</dt>
-              <dd>Both crops use the same experimental lighting. Chrome produced identical fallback images for a simulated texture limit and an invalid AVIF file.</dd>
+              <dt>What was off?</dt>
+              <dd>Small squares broke up the sky in Close.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Comparing the same 1030 × 530 crop against a near-lossless render showed color errors along cloud edges.</dd>
+              <dt>What did you try?</dt>
+              <dd>Maximum-quality WebP left blocks. Near-lossless added 3.6 MB. Ordinary AVIF softened edges. Expanding color differences before 10-bit encoding preserved more detail.</dd>
+              <dt>What worked?</dt>
+              <dd>Color samples off by more than eight levels fell from 1.91% to 0.38%. The page shrank by 64 KB. Chrome loaded the JPEG fallback for both a rejected file and a simulated texture limit.</dd>
             </dl>
             <div class="frames">
               <figure>
