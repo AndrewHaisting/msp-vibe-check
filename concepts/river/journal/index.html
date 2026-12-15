@@ -1812,6 +1812,146 @@
             </div>
           </div>
         </article>
+        <article id="panel-pitch">
+          <div class="meta">
+            <a class="sequence" href="#panel-pitch">Decision 53</a>
+            <time datetime="2026-12-15T04:26:00-06:00">Dec 15 · 04:26</time>
+            <code>930662d</code>
+          </div>
+          <div>
+            <h3>Joints across the painted cap</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Panel lines changed direction at the diamond and disappeared below the rim.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Correcting perspective in the <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">Register photo</a> revealed five vertical and eleven horizontal lines. Comparing red pixels with their local average made the dark seams visible across paint colors.</dd>
+              <dt>What did you try?</dt>
+              <dd>A separate grid on each part broke the alignment. Heavy bends made the sheets look inflated.</dd>
+              <dt>What worked?</dt>
+              <dd>Use one grid at roughly 3 × 1.165 m. A bridge close-up shows the center seam continuing through the rim and folds.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/joint-mismatch.webp"><img src="frames/joint-mismatch.webp" alt="The center joint stops at the diamond." width="1000" height="682" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The center joint stops at the diamond.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/joint-through.webp"><img src="frames/joint-through.webp" alt="One seam crosses the red, black and silver paint." width="1000" height="682" loading="lazy" /></a>
+                <figcaption><b>After</b> · One seam crosses the red, black and silver paint.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="casting-tubes">
+          <div class="meta">
+            <a class="sequence" href="#casting-tubes">Decision 54</a>
+            <time datetime="2026-12-15T04:33:00-06:00">Dec 15 · 04:33</time>
+            <code>719b565</code>
+          </div>
+          <div>
+            <h3>Shadows under the tubes</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The tubes looked painted onto the folds.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Each shadow sample spanned about 73 mm. The pale tubes are 46–52 mm wide in the model.</dd>
+              <dt>What did you try?</dt>
+              <dd>A closer light camera showed stripes on flat panels. Increasing the sampling offset removed the stripes. Too much offset erased the smaller shadows.</dd>
+              <dt>What worked?</dt>
+              <dd>Render a 21 m square around the sign once at startup. At 12 mm per sample, daylight shows the gap between the glass and the folds.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/tubes-no-shadow.webp"><img src="frames/tubes-no-shadow.webp" alt="Daylight reaches the paint under the glass." width="1000" height="748" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Daylight reaches the paint under the glass.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/tube-bracket-cast.webp"><img src="frames/tube-bracket-cast.webp" alt="The shadows follow both the tubes and their brackets." width="1000" height="748" loading="lazy" /></a>
+                <figcaption><b>After</b> · The shadows follow both the tubes and their brackets.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="sheet-wear">
+          <div class="meta">
+            <a class="sequence" href="#sheet-wear">Decision 55</a>
+            <time datetime="2026-12-15T04:38:00-06:00">Dec 15 · 04:38</time>
+            <code>930662d</code>
+          </div>
+          <div>
+            <h3>Glaze and runoff</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Glare turned the diamond peach. The finish looked new.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The local July bridge photo shows strong red at an angle. The survey photo shows two rows of marks around BEER and little damage elsewhere.</dd>
+              <dt>What did you try?</dt>
+              <dd>More gloss washed out the red. The first rain streaks ended in black dashes where the calculation ran a pixel beyond the stain.</dd>
+              <dt>What worked?</dt>
+              <dd>Soften the glare and stop each streak at its assigned length. The streaks follow gravity across the tilted panels. The locations of individual fittings are estimates.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/glaze-test.webp"><img src="frames/glaze-test.webp" alt="Bright bands obscure the red paint." width="1000" height="682" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · Bright bands obscure the red paint.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/glaze-retained.webp"><img src="frames/glaze-retained.webp" alt="Slight differences in gloss separate the sheets." width="1000" height="682" loading="lazy" /></a>
+                <figcaption><b>After</b> · Slight differences in gloss separate the sheets.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/rain-tail.webp"><img src="frames/rain-tail.webp" alt="Hard black lines below the fasteners." width="840" height="600" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · Hard black lines below the fasteners.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/rain-stops.webp"><img src="frames/rain-stops.webp" alt="The marks taper into the red." width="840" height="600" loading="lazy" /></a>
+                <figcaption><b>After</b> · The marks taper into the red.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="distant-tubes">
+          <div class="meta">
+            <a class="sequence" href="#distant-tubes">Decision 56</a>
+            <time datetime="2026-12-15T04:49:00-06:00">Dec 15 · 04:49</time>
+            <code>719b565</code>
+          </div>
+          <div>
+            <h3>Shadow detail in motion</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The sharper tube shadows shimmered across the river.</dd>
+              <dt>How could you tell?</dt>
+              <dd>In a 27-frame daylight pan, peak flicker on the lower folds rose from 5.37 to 6.75 RMS.</dd>
+              <dt>What did you try?</dt>
+              <dd>Baking shadows into the paint missed the crest. Including the crest restored it, but the best baked version still scored 6.16.</dd>
+              <dt>What worked?</dt>
+              <dd>Reduce contrast when a pixel covers several shadow samples. River scored 5.93, still above the earlier 5.37. Close kept the tube shadows. Both moving views held 60 FPS.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/missing-monogram.webp"><img src="frames/missing-monogram.webp" alt="The tube above the M casts no shadow." width="828" height="694" loading="lazy" /></a>
+                <figcaption><b>Trial</b> · The tube above the M casts no shadow.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/monogram-shadow.webp"><img src="frames/monogram-shadow.webp" alt="A clear shadow behind the green tube." width="828" height="694" loading="lazy" /></a>
+                <figcaption><b>After</b> · A clear shadow behind the green tube.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/metal-bridge-wide.webp"><img src="frames/metal-bridge-wide.webp" alt="Original finish and scene shadows." width="554" height="510" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Original finish and scene shadows.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/metal-bridge-result.webp"><img src="frames/metal-bridge-result.webp" alt="Panel joints, deeper red and local shadows." width="554" height="510" loading="lazy" /></a>
+                <figcaption><b>After</b> · Panel joints, deeper red and local shadows.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
