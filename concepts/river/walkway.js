@@ -1,15 +1,22 @@
 import * as T from 'three'
 import { surface, seedRandom } from './model.js'
-import { assembly, cast, directions, rail, start, end, pitch } from './alignment.js'
+import {
+  assembly,
+  cast,
+  directions,
+  rail,
+  start,
+  end,
+  pitch,
+  firstPost,
+  postSpacing,
+} from './alignment.js'
 import { scrollwork } from './ironwork.js'
-import { concrete, railPaint } from './finishes.js'
+import { concrete, railPaint, roadPaint } from './finishes.js'
 
-const firstPost = start + 5.92
-const postSpacing = (end - start - 11.84) / 20
-
-function pavement(parent, m, castStone) {
+function pavement(parent, m, castStone, night) {
   const { run, finish } = assembly(parent)
-  const paint = surface(0xcebe99)
+  const paint = roadPaint(m, night)
   const random = seedRandom(1444)
   for (const side of directions) {
     for (let j = -4; j < 37; j++) {
@@ -56,10 +63,10 @@ function pavement(parent, m, castStone) {
 }
 
 export function walkway(parent, m, night) {
-  const castStone = concrete(m)
+  const castStone = concrete(m, night)
   const enamel = railPaint(m, night)
   const zinc = surface(0x8f8979, { metalness: 0.78, roughness: 0.44 })
-  pavement(parent, m, castStone)
+  pavement(parent, m, castStone, night)
   const detail = scrollwork(14)
   const distant = scrollwork(2)
   const pier = cast([

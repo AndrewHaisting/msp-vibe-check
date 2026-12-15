@@ -59,11 +59,65 @@ export function finishMaterial(base, color, options) {
   return mat
 }
 
-export function concrete(m) {
+// An analytic approximation to the six pairs of streetlights. Keep the
+// same spacing and source direction on the concrete, stripes and ironwork.
+const street = `
+   float roadX=abs(stationP.x);
+   float across=sign(stationP.x);
+   float z=stationP.z;
+   float offset=mod(z-2.32+24.,48.)-24.;
+   vec3 sodium=vec3(1.,.42,.138);
+   vec3 toward=vec3(across*(3.47-roadX),10.03,-offset);
+   float spot=max(.0,dot(n,normalize(toward)));
+   float local=exp(-.00405*offset*offset-.0062*(roadX-6.)*(roadX-6.));
+   float streetlight=(.044+.416*local)*(.39+.738*spot);
+   float endGlow=exp(-.215*abs(abs(z-74.25)-95.25));
+   float towerFoot=min(abs(roadX-21.48),roadX);
+   vec3 arch=vec3(.89,.75,.536)*endGlow*exp(-.26*towerFoot);
+`
+const pavingLight = `
+  vec3 n=inverseTransformDirection(normal,viewMatrix);
+  ${street}
+  vec3 incident=sodium*streetlight+arch*.98;
+  // The step light is shielded from below by a shallow recess and
+  // from above by its hood. Its beam widens as it crosses the slab.
+  float setback=19.939-roadX;
+  float side=abs(mod(z+15.08+4.4665,8.933)-4.4665);
+  float span=step(-15.81,z)*step(z,164.31);
+  float run=max(0.,setback);
+  float width=.225+.52*run;
+  float aim=(run-.601)*1.564/(.53+.779*run);
+  float scallop=exp(-aim*aim-1.79*side*side/(width*width))*smoothstep(.005,.198,run);
+  scallop*=max(.0,n.y)*exp(-.445*run)*step(above,.11);
+  float spill=exp(-3.9*length(vec3(side,above-.224,setback-.18)));
+  float fixture=exp(-12.*length(vec3(side,above-.39,setback)));
+  incident+=vec3(1.,.9,.814)*(3.17*scallop+.364*spill+.421*fixture)*span;
+  vec3 reflected=diffuseColor.rgb*incident;
+  outgoingLight+=isDark*reflected*smoothstep(-.44,-.31,above);
+`
+
+export function roadPaint(m, night) {
+  return finishMaterial(m.stone, 0xddcda9, {
+    scale: 1.19,
+    roughness: 0.71,
+    strength: 0.41,
+    uniforms: { isDark: night },
+    coating: `
+   float above=-.232;
+   vec3 aggregate=texture2D(map,vMapUv*3.18).rgb;
+   diffuseColor.rgb*=.46+1.143*aggregate.r;
+  `,
+    shading: pavingLight,
+  })
+}
+
+export function concrete(m, night) {
   return finishMaterial(m.stone, 0xffedcc, {
     scale: 3.8,
     roughness: 0.9,
     strength: 0.56,
+    uniforms: { isDark: night },
+    shading: pavingLight,
     coating: `
    vec3 stone=texture2D(map,vMapUv).rgb;
    vec3 grain=texture2D(map,vMapUv.yx*5.83).rgb;
@@ -113,6 +167,25 @@ export function railPaint(m, night) {
    // Broad reflections of the low sun and the illuminated sign
    // enamel on the glossy shoulder of the rail, fading down the span.
    vec3 n=inverseTransformDirection(normal,viewMatrix);
+   ${street}
+   vec3 eye=inverseTransformDirection(normalize(vViewPosition),viewMatrix);
+   vec3 direct=normalize(toward);
+   vec3 halfAngle=normalize(direct+eye);
+   float mirror=pow(max(.0,dot(n,halfAngle)),97.);
+   float highlight=mirror*smoothstep(-.05,.23,spot)*(.14+.72*local)*(1.-smoothstep(19.,24.,abs(offset)));
+   // White cable lamps just beyond the rails. Reflected highlights
+   // travel along the rounded top as the viewer moves.
+   float c=z-74.38;
+   float point=15.74+.002564*c*c-.643;
+   vec3 source=vec3(1.55*across,point-12.72,3.81-mod(z+24.81,7.62));
+   vec3 bright=normalize(source);
+   float atten=smoothstep(.0,2.16,3.81-abs(source.z))/(4.5+dot(source,source));
+   float rim=pow(max(.0,dot(n,normalize(eye+bright))),98.);
+   float lit=max(.0,dot(n,bright));
+   vec3 nightLight=diffuseColor.rgb*(sodium*streetlight*.621+.49*arch+.009);
+   nightLight+=sodium*highlight;
+   nightLight+=vec3(.74,.96,1.19)*(diffuseColor.rgb*lit*1.21+rim*4.96)*atten;
+   outgoingLight+=isDark*nightLight;
    float crown=smoothstep(.26,1.,n.y);
    float shine=pow(max(.0,dot(n,normalize(vec3(.39,.92,-.01)))),44.);
    float light=1./(1.+.00074*stationP.z*stationP.z);

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { suspension } from './suspension.js'
 
+import { streetLighting } from './streetlights.js'
 import { lamps, channelLights } from './lamps.js'
 import { supports } from './supports.js'
 import { towers } from './towers.js'
@@ -18,6 +19,7 @@ export function bridge(scene, m) {
     time = { value: 0 }
   const bulbs = lamps(root)
   channelLights(bulbs, m)
+  streetLighting(bulbs, night)
   walkway(root, m, night)
   girders(root, m, night, time)
   const rock = supports(root, m, night, time)

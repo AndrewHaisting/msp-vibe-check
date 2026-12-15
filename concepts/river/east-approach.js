@@ -77,7 +77,63 @@ function hillside(parent, m) {
   mesh(parent, geo, surface(0x85885c, { map: m.stone.map, roughness: 0.93 }))
 }
 
-function streets(parent, m, parts) {
+const heads = [
+  [58.05, 19.94, -79.4, 60.14, 9.12],
+  [62.23, 19.94, -79.4, 60.14, 9.12],
+  [78.74, 20.57, -100.3, 81, 7.77],
+  [41.78, 20.12, -128, 39.58, 7.8],
+  [65.02, 20.08, -124.91, 62.78, 7.85],
+  [55.74, 20.4, -139.45, 57.81, 7.9],
+  [82.47, 19.79, -146.6, 84.07, 7.61],
+  [68.28, 19.91, -170.67, 66.24, 7.97],
+  [35.8, 20.68, -181.4, 33.62, 8.47],
+]
+
+function asphalt(m, night) {
+  const road = surface(0xffffff, {
+    map: m.stone.map,
+    side: T.DoubleSide,
+    vertexColors: true,
+    roughness: 0.83,
+  })
+  road.onBeforeCompile = (s) => {
+    s.uniforms.isDark = night
+    s.vertexShader =
+      'varying vec2 where;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+   #include <begin_vertex>
+   where=position.xz;
+  `,
+      )
+    // Include the last median pair to carry the spill across the joint.
+    const lamps = [...heads, [57.03, 20.87, -43.79], [63.98, 20.87, -43.79]]
+    const spill = lamps
+      .map(([x, , z]) => 'pool(vec2(' + x.toFixed(2) + ',' + z.toFixed(2) + '))')
+      .join('+')
+    s.fragmentShader =
+      `
+    varying vec2 where;
+    uniform float isDark;
+    float pool(vec2 lamp){
+     vec2 p=(where-lamp)*vec2(.067,.059);
+     return exp(-dot(p,p));
+    }
+  ` +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+    float area=${spill};
+    outgoingLight+=isDark*diffuseColor.rgb*vec3(1.,.51,.201)*(.057+.316*area);
+    #include <opaque_fragment>
+  `,
+      )
+  }
+  return road
+}
+
+function streets(parent, m, parts, night) {
   const pos = [],
     cols = [],
     uv = [],
@@ -178,11 +234,7 @@ function streets(parent, m, parts) {
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(idx)
   geo.computeVertexNormals()
-  mesh(
-    parent,
-    geo,
-    surface(0xffffff, { map: m.stone.map, side: T.DoubleSide, vertexColors: true, roughness: 0.83 }),
-  )
+  mesh(parent, geo, asphalt(m, night))
 }
 
 // Lamp heads are much easier to pick out in the laser returns than
@@ -192,17 +244,7 @@ function furniture(parts, fixtures, m) {
   const { lens, details, flare } = fixtures
   const poles = surface(0x777c79, { roughness: 0.57, metalness: 0.34 })
   let previousHeel
-  for (const [x, y, z, heel, base] of [
-    [58.05, 19.94, -79.4, 60.14, 9.12],
-    [62.23, 19.94, -79.4, 60.14, 9.12],
-    [78.74, 20.57, -100.3, 81, 7.77],
-    [41.78, 20.12, -128, 39.58, 7.8],
-    [65.02, 20.08, -124.91, 62.78, 7.85],
-    [55.74, 20.4, -139.45, 57.81, 7.9],
-    [82.47, 19.79, -146.6, 84.07, 7.61],
-    [68.28, 19.91, -170.67, 66.24, 7.97],
-    [35.8, 20.68, -181.4, 33.62, 8.47],
-  ]) {
+  for (const [x, y, z, heel, base] of heads) {
     if (heel !== previousHeel) beam(poles, [heel, base - 1.23, z], [heel, y - 0.92, z], 0.224, true)
     previousHeel = heel
     const joint = [lerp(heel, x, 0.46), y - 0.238, z]
@@ -232,9 +274,14 @@ function furniture(parts, fixtures, m) {
 export function eastApproach(parent, m) {
   const parts = batch(parent)
   const fixtures = lamps(parent)
+  const night = { value: 0 }
   hillside(parent, m)
-  streets(parent, m, parts)
+  streets(parent, m, parts, night)
   furniture(parts, fixtures, m)
   parts.finish()
-  return fixtures.finish()
+  const lights = fixtures.finish()
+  return (isDark) => {
+    night.value = Number(isDark)
+    lights(isDark)
+  }
 }
