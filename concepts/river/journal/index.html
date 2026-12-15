@@ -18,7 +18,7 @@
       <h1>Design decisions</h1>
       <p class="intro">
         Minneapolis time. Entries through Dec 15 at 00:50 were reconstructed from notes, renders and commits.
-        Select a screenshot to enlarge it. Use the arrow keys to compare images.
+        Select a screenshot, then tap a detail for 1:1. Use the arrows to switch images.
       </p>
     </header>
     <nav aria-label="Journal chapters">
@@ -38,6 +38,7 @@
           <a href="#occlusion">Occlusion</a>
           <a href="#sign-materials">Materials</a>
           <a href="#island-trees">Canopy</a>
+          <a href="#review-ui">Review</a>
           <!-- chapters -->
         </div>
         <button type="button" id="next-chapters" aria-label="Later chapters" hidden>›</button>
@@ -2195,6 +2196,99 @@
               <figure>
                 <a href="frames/diffusion-fine.webp"><img src="frames/diffusion-fine.webp" alt="The red panel and pale letters keep a firmer edge." width="578" height="616" loading="lazy" /></a>
                 <figcaption><b>After</b> · The red panel and pale letters keep a firmer edge.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="review-ui">
+        <h2><span class="number">13 / Review</span>Reviewing the scene on a phone</h2>
+        <article id="chapter-visibility">
+          <div class="meta">
+            <a class="sequence" href="#chapter-visibility">Decision 65</a>
+            <time datetime="2026-12-15T05:38:00-06:00">Dec 15 · 05:38</time>
+            <code>4181442</code>
+          </div>
+          <div>
+            <h3>Finding a decision on a narrow screen</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The journal cut off chapter names. Scrolling down could leave the active chapter out of sight.</dd>
+              <dt>How could you tell?</dt>
+              <dd>At 390 px wide, only the last letter of Mobile remained beside Fabrication.</dd>
+              <dt>What did you try?</dt>
+              <dd>Free scrolling kept more links visible but stopped midway through a word. Tested equal slots sized to the text on each screen.</dd>
+              <dt>What worked?</dt>
+              <dd>Measure the longest label and fit whole links between two arrow buttons. Chrome reached every chapter and kept the active one visible at six widths.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/chapters-clipped.webp"><img src="frames/chapters-clipped.webp" alt="A stray letter at the left edge." width="390" height="224" loading="lazy" /></a>
+                <figcaption><b>Before</b> · A stray letter at the left edge.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/chapters-aligned.webp"><img src="frames/chapters-aligned.webp" alt="An entire label at each edge." width="390" height="224" loading="lazy" /></a>
+                <figcaption><b>After</b> · An entire label at each edge.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="comparison-rotate">
+          <div class="meta">
+            <a class="sequence" href="#comparison-rotate">Decision 66</a>
+            <time datetime="2026-12-15T05:41:00-06:00">Dec 15 · 05:41</time>
+            <code>aa4f62c</code>
+          </div>
+          <div>
+            <h3>Comparison detail during rotation</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Turning a phone moved the area under inspection. Tapping Compare also left a blue rectangle over the viewer.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Chrome’s tap highlight matched the size and position of the button beneath the image.</dd>
+              <dt>What did you try?</dt>
+              <dd>Holding the upper-left pixel fixed shifted the subject as the crop widened. Centering on the sign would discard any manual pan.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep the selected center and show feedback only while pressing. Rotation moved the center by at most one pixel. Turning back restored the exact crop.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/card-highlight.webp"><img src="frames/card-highlight.webp" alt="The button highlight below the bridge." width="844" height="390" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The button highlight below the bridge.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/card-clear.webp"><img src="frames/card-clear.webp" alt="The highlight clears when the viewer opens." width="844" height="390" loading="lazy" /></a>
+                <figcaption><b>After</b> · The highlight clears when the viewer opens.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="frame-detail">
+          <div class="meta">
+            <a class="sequence" href="#frame-detail">Decision 67</a>
+            <time datetime="2026-12-15T05:43:00-06:00">Dec 15 · 05:43</time>
+            <code>c0a9b38</code>
+          </div>
+          <div>
+            <h3>Checking small details in journal images</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Opening an image on a 390 px phone shrank it from 351 to 338 px.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The enlarged view lost space to margins. The sign was still too small to inspect.</dd>
+              <dt>What did you try?</dt>
+              <dd>Using the full width helped. A fixed center at 1:1 cut off most of the sign.</dd>
+              <dt>What worked?</dt>
+              <dd>Tap the sign to center the full-resolution crop. Matching frame dimensions preserve the same spot. All 167 images fit before zooming at six test sizes.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/zoom-fixed.webp"><img src="frames/zoom-fixed.webp" alt="The fixed center cuts off the cap." width="390" height="350" loading="lazy" /></a>
+                <figcaption><b>Centered</b> · The fixed center cuts off the cap.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/zoom-focused.webp"><img src="frames/zoom-focused.webp" alt="The selected detail stays in view." width="390" height="350" loading="lazy" /></a>
+                <figcaption><b>Tapped</b> · The selected detail stays in view.</figcaption>
               </figure>
             </div>
           </div>
