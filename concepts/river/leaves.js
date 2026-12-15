@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { gust } from './wind.js'
 import { V } from './model.js'
 import { toSun } from './sky.js'
 import { signCenter } from './sign.js'
@@ -68,12 +69,13 @@ function transmittance(stands) {
 
 // A gust has a moving front, a lull, and a quicker tremor out at the tips.
 // Phase is evaluated in world space, also for the mirror camera and bark.
-const wind = /* glsl */ `
+const wind =
+  gust +
+  /* glsl */ `
   uniform float time;
   vec3 bend(vec3 p, float tip){
     float along=dot(p.xz,vec2(.94,-.35));
-    float wave=along*.14-time*.48 + .48*sin(p.z*.22 +time*.54);
-    float gust=.24+.76*smoothstep(-.08,.98,sin(wave));
+    float gust=windAt(p.xz,time);
     float sway=sin(time*1.69-along*.38+p.y*.15);
     float flutter=sin(time*5.1+p.x*2.4+p.z*.9);
     float reach=clamp((p.y-2.)*.063,0.,1.25);
