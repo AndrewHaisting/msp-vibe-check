@@ -110,7 +110,11 @@ test('decision links open a case study and return to its selected cable', async 
 
   await page.goto(url + '#portrait')
   await page.waitForSelector('article[data-id="portrait"]')
-  assert.equal((await before.boundingBox()).y, (await after.boundingBox()).y)
+  // Measure both figures in the same frame during the gallery entrance animation.
+  const tops = await page.locator('.images figure').evaluateAll(
+    figures => figures.map(figure => figure.getBoundingClientRect().top))
+  assert.equal(tops.length, 2)
+  assert.equal(tops[0], tops[1])
   await page.locator('.pairs button').last().click()
   assert.ok((await before.boundingBox()).y < (await after.boundingBox()).y)
   await page.goto(url + '#branch-competition')
