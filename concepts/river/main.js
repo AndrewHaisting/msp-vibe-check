@@ -8,11 +8,17 @@ import { atmosphere } from './atmosphere.js'
 const el = (s) => document.querySelector(s),
   canvas = el('canvas'),
   status = el('#status')
-const presets = [
+const original = [
   { pos: [edge + 2.83, deck + 1.62, 45.6], bearing: -1.004, pitch: 0.026, fov: 33 },
   { pos: [4, 2.8, 139], bearing: 0.157, pitch: 0.057, fov: 24 },
   { pos: [51.2, 1.32, 128], bearing: -0.023, pitch: 0.006, fov: 35 },
 ]
+const evening = [
+  { pos: [42.34, 14.15, 46.25], bearing: -0.977, pitch: 0.091, fov: 36.5 },
+  { pos: [-3, 1.8, 141], bearing: 0.185, pitch: 0.07, fov: 29.6 },
+  { pos: [46.9, 1.55, 131], bearing: 0.009, pitch: 0.016, fov: 34 },
+]
+const request = new URLSearchParams(location.search)
 function progress(message) {
   status.textContent = message
   document.title = 'Hennepin Avenue · ' + message
@@ -31,6 +37,7 @@ async function start() {
   progress('Preparing sky and water…')
   const sky = await atmosphere(scene, renderer, m, structure.fixtures)
   const views = [...document.querySelectorAll('[data-view]')]
+  let presets = request.get('camera') === 'original' ? original : evening
   let index = 0,
     night = false,
     yaw = 0,
@@ -43,16 +50,21 @@ async function start() {
     const p = presets[index]
     camera.aspect = innerWidth / innerHeight
     const portrait = Math.max(0, 1 - Math.min(1, camera.aspect / 1.6))
-    camera.fov = Math.min(
-      96,
-      p.fov * (1 + portrait * (index === 0 ? 1.25 : index === 1 ? 3.45 : 1.86)) * zoom,
-    )
-    camera.rotation.set(
-      p.pitch + pitch,
-      -p.bearing - yaw - portrait * [0.36, 0.046, -0.33][index],
-      0,
-      'YXZ',
-    )
+    const classic = presets === original
+    const fov = classic
+      ? p.fov * (1 + portrait * [1.25, 3.45, 1.86][index])
+      : T.MathUtils.radToDeg(
+          2 *
+            Math.atan(
+              Math.tan(T.MathUtils.degToRad(p.fov * 0.5)) *
+                Math.max(1, [0.83, 1.3, 1.18][index] / camera.aspect),
+            ),
+        )
+    camera.fov = Math.min(96, fov * zoom)
+    const pan = classic
+      ? portrait * [0.36, 0.046, -0.33][index]
+      : T.MathUtils.smoothstep(portrait, 0, 0.71) * [0.2, -0.008, -0.167][index]
+    camera.rotation.set(p.pitch + pitch, -p.bearing - yaw - pan, 0, 'YXZ')
     camera.updateProjectionMatrix()
     dirty = true
   }
@@ -64,6 +76,16 @@ async function start() {
     frame()
   }
   function select(i) {
+    const framing = el('#framing')
+    framing.textContent = presets === original ? 'Original' : 'Reframed'
+    framing.setAttribute(
+      'aria-label',
+      'Camera framing, currently ' +
+        framing.textContent +
+        '. Switch to ' +
+        (presets === original ? 'Reframed' : 'Original'),
+    )
+    document.body.dataset.framing = presets === original ? 'original' : 'evening'
     document.body.dataset.view = i
     index = i
     zoom = 1
@@ -72,6 +94,11 @@ async function start() {
     views.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
     frame()
   }
+  function switchFraming() {
+    presets = presets === original ? evening : original
+    select(index)
+  }
+  el('#framing').onclick = switchFraming
   function lighting(n) {
     document.body.classList.toggle('night', n)
     night = n
@@ -142,6 +169,7 @@ async function start() {
     if (e.repeat) return
     if (/^[123]$/.test(key)) select(Number(key) - 1)
     if (key === 'n') lighting(!night)
+    if (key === 'f') switchFraming()
     if (key === 'm') cycleMenu()
     if (key === 'h') hud.hidden = !hud.hidden
     if (key === 'escape') {
@@ -168,13 +196,14 @@ async function start() {
     dirty = true
   }
   resize()
-  select(0)
-  lighting(false)
+  const initial = ['close', 'river', 'underneath'].indexOf(request.get('view'))
+  select(initial < 0 ? 1 : initial)
+  lighting(request.get('light') === 'night')
+  hud.hidden = request.get('hud') === 'off'
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let elapsed = 0,
     last = performance.now()
   function draw(now) {
-    if (!dirty && !keys.size && now - last < 1000 / 36) return
     const dt = Math.min(0.08, (now - last) / 1000)
     last = now
     move(dt)
