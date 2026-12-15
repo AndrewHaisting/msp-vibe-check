@@ -2,6 +2,23 @@
 
 Run from the repository root with the project dependencies installed, Node 20+ and desktop Google Chrome. Rebuild after editing the scene. All checks open local files. The Playwright driver is a development dependency and contributes zero bytes to the world.
 
+## Matched screenshots
+
+```sh
+node concepts/river/build.mjs
+node concepts/river/checks/capture.mjs
+```
+
+This command refreshes the 12 updated images in `comparison/frames` and leaves the six baseline images alone. Install the WebP command-line tool `cwebp` for lossless conversion. Chrome opens the standalone file twice at 1920 × 1080 with device scale 1, reduced motion on and the controls hidden. It sends the usual view and lighting shortcuts. It checks the position, rotation and vertical field of view read from WebGL against `views.js` before taking each screenshot.
+
+The optional arguments specify the output directory, current HTML path and source for the six baseline images. Use a separate output directory when checking a fresh baseline build. For example, if the local reference library is available, run
+
+```sh
+node concepts/river/checks/capture.mjs concepts/river/checks/results/review concepts/river/index.html references/river/baseline
+```
+
+The last argument also accepts a standalone copy of the scene built from `d215a50`. This additionally checks its rendered cameras against the preserved original presets. Temporary PNG files and camera measurements are in `checks/results/capture`. GPU rounding can vary slightly between rerenders. The comparison uses the supplied baseline pixels.
+
 ## Touch and rotation
 
 ```sh
