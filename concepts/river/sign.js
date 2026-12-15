@@ -4,6 +4,7 @@ import { batch, mesh, V } from './model.js'
 import { spillMap } from './sign-light.js'
 import { signFinish } from './enamel.js'
 import { centerY, tilt, rim, panel, skirt } from './cap.js'
+import { sheets } from './porcelain.js'
 import { trestle } from './trestle.js'
 import { lettering } from './lettering.js'
 
@@ -211,7 +212,7 @@ function roundel(group, circuit) {
   )
 }
 
-function rhombus(parent, m) {
+function rhombus(parent, m, stock) {
   const group = new T.Group()
   group.position.set(0, centerY, 0.2)
   group.rotation.z = tilt
@@ -228,8 +229,8 @@ function rhombus(parent, m) {
     ]
   }
   panel(group, polygon(1), 0, 0.14, 0x39271d)
-  const gold = panel(group, polygon(0.99), 0.045, 0.052, 0xebb039)
-  const red = panel(group, polygon(0.954), 0.088, 0.043, 0xbf1920, true)
+  const gold = panel(group, polygon(0.99), 0.045, 0.052, 0xd69d31, stock.plate)
+  const red = panel(group, polygon(0.954), 0.088, 0.043, 0xa30d22, stock.plate)
   const letters = lettering(group, rig, spill, 0.11)
   // Two runs of red tubing. The upper runs ride on taller stands where
   // they pass in front of the raised lettering. Ease each corner separately.
@@ -283,10 +284,11 @@ export function landmark(scene, m) {
     circuit = contours(group, rig, spill, m)
   frame(group, rig, circuit)
   const ink = signFinish(0x342c21)
-  skirt(group, circuit, ink)
+  const stock = sheets(tilt, centerY)
+  skirt(group, circuit, ink, stock.cap)
   panel(group, rim(1.18), -0.022, 0.135, 0x2f2923)
-  const bevel = panel(group, rim(1.05), 0.019, 0.041, 0xc5c5bc)
-  const black = panel(group, rim(0.04), 0.054, 0.032, 0x14161a, true)
+  const bevel = panel(group, rim(1.05), 0.019, 0.041, 0xc5c5bc, stock.cap)
+  const black = panel(group, rim(0.04), 0.054, 0.032, 0x121824, stock.cap)
   for (const k of [0.96, 0.075])
     circuit.path(
       rim(k).map(([x, y]) => [x, y, 0.116]),
@@ -300,7 +302,7 @@ export function landmark(scene, m) {
   }
   circuit.coat(bevel, 0xffdf99, 0.73)
   circuit.coat(black, 0x9e9587, 0.083)
-  const label = rhombus(group, m)
+  const label = rhombus(group, m, stock)
   rig.finish()
   circuit.finish()
   return (n) => {

@@ -135,7 +135,7 @@ function contourTubes(light, ink) {
   }
 }
 
-export function skirt(parent, light, ink) {
+export function skirt(parent, light, ink, stock) {
   const positions = [],
     uvs = [],
     colors = [],
@@ -170,60 +170,13 @@ export function skirt(parent, light, ink) {
     metalness: 0.09,
     side: T.DoubleSide,
   })
+  stock(skirt, geo)
   mesh(parent, geo, skirt)
   contourTubes(light, ink)
   light.coat(skirt, 0xffd885, 0.64)
 }
 
-// Porcelain-enamel panels. Work in metres so bolt lines, hairline gaps,
-// rain streaks and slight panel-to-panel color differences align at any zoom.
-function enamel(width, height) {
-  let state = 669
-  const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
-  return canvasMap(2048, 1024, (c) => {
-    c.scale(2048 / width, 1024 / height)
-    c.fillStyle = '#fff5e2'
-    c.fillRect(0, 0, width, height)
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 8; j++) {
-        const x = (i * width) / 6,
-          y = (j * height) / 8,
-          w = width / 6,
-          h = height / 8
-        const wash = c.createLinearGradient(x, y, x + 0.07, y + h)
-        wash.addColorStop(0, 'rgba(76,38,29,.27)')
-        wash.addColorStop(0.12, 'rgba(76,38,29,' + random() * 0.12 + ')')
-        wash.addColorStop(0.8, 'rgba(76,38,29,' + random() * 0.08 + ')')
-        wash.addColorStop(1, 'rgba(76,38,29,.16)')
-        c.fillStyle = wash
-        c.fillRect(x, y, w, h)
-        c.fillStyle = '#230f0aba'
-        c.fillRect(x, y, w, 0.016)
-        c.fillRect(x, y, 0.023, h)
-        c.fillStyle = '#fff6ba85'
-        c.fillRect(x + 0.028, y, 0.011, h)
-        c.fillRect(x, y + 0.022, w, 0.014)
-        for (const offset of [0.05, w - 0.05]) {
-          const bolt = x + offset
-          const fall = c.createLinearGradient(bolt, y, bolt, y + 0.07 + random() * 0.46)
-          fall.addColorStop(0, '#401702a1')
-          fall.addColorStop(1, '#40170200')
-          c.fillStyle = fall
-          c.fillRect(bolt - 0.018, y, 0.037, 0.58)
-          c.fillStyle = '#503725'
-          c.fillRect(bolt - 0.015, y + 0.046, 0.035, 0.032)
-        }
-      }
-    for (let i = 0; i < 19200; i++) {
-      const x = random() * width,
-        y = random() * height
-      c.fillStyle = i % 2 ? '#33140921' : '#ffedc85c'
-      c.fillRect(x, y, 0.004 + random() * 0.026, 0.006 + random() ** 6 * 0.095)
-    }
-  })
-}
-
-export function panel(parent, points, z, depth, color, stock = false) {
+export function panel(parent, points, z, depth, color, stock) {
   const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
   const geo = new T.ExtrudeGeometry(shape, {
     depth,
@@ -232,16 +185,8 @@ export function panel(parent, points, z, depth, color, stock = false) {
     bevelSize: 0.012,
     bevelThickness: 0.012,
   })
-  const finish = signFinish(color, { metalness: 0.13, roughness: 0.44 })
-  if (stock) {
-    const position = geo.getAttribute('position'),
-      uv = geo.getAttribute('uv')
-    const w = 18.55,
-      h = 9.75
-    for (let i = 0; i < uv.count; i++)
-      uv.setXY(i, 0.5 + position.getX(i) / w, 0.5 + position.getY(i) / h)
-    finish.map = enamel(w, h)
-  }
+  const finish = signFinish(color, { metalness: 0.017, roughness: 0.44 })
+  if (stock) stock(finish, geo)
   mesh(parent, geo, finish, 0, 0, z - depth)
   return finish
 }
