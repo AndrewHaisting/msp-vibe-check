@@ -107,9 +107,6 @@ a.excerpt:hover { border-color: #8c99a5; background: #eef2f6 }
 .prompt-notes p { font-size: 17px; line-height: 1.5 }
 .prompt-notes ol { padding-left: 3em }
 .prompt-notes li { margin: 5px 0; padding-left: 4px }
-.references { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 20px; font: 500 14px/1.5 var(--ui) }
-.references a { color: var(--quiet) }
-.references a:hover { color: var(--accent) }
 .brief .action { justify-self: start; margin-top: 6px; padding: 13px 20px }
 .specs { padding: 10px 20px 16px; background: var(--wash); border-radius: 6px; margin-bottom: 22px }
 .specs table { width: 100%; border-collapse: collapse }
