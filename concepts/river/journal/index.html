@@ -31,6 +31,7 @@
         <a href="#instability">Motion</a>
         <a href="#afternoon">Light</a>
         <a href="#enamel">Sign</a>
+        <a href="#touch">Mobile</a>
         <!-- chapters -->
       </div>
     </nav>
@@ -1142,6 +1143,39 @@
               <figure>
                 <a href="frames/rim-lit.webp"><img src="frames/rim-lit.webp" alt="The bends read clearly. Hard bands in the glow remain visible." width="1000" height="563" loading="lazy" /></a>
                 <figcaption><b>Night trial</b> · The bends read clearly. Hard bands in the glow remain visible.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="touch">
+        <h2><span class="number">08 / Mobile</span>Mobile layout and touch controls</h2>
+        <article id="canvas-width">
+          <div class="meta">
+            <a class="sequence" href="#canvas-width">Decision 33</a>
+            <time datetime="2026-12-15T02:16:00-06:00">Dec 15 · 02:16</time>
+            <code>518b3be</code>
+          </div>
+          <div>
+            <h3>Missing controls on phones</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Night and the entire view selector were off screen on a phone.</dd>
+              <dt>How could you tell?</dt>
+              <dd>With touch emulation, Chrome reported a 495 px layout on a 390 px screen. The canvas started at 300 px, then grew by the 1.65 render scale before the page measured it.</dd>
+              <dt>What did you try?</dt>
+              <dd>A narrow desktop window passed. Enabling the mobile viewport and rotating it exposed the error. The previous canvas width survived the turn.</dd>
+              <dt>What worked?</dt>
+              <dd>CSS now sizes the canvas. Only the drawing buffer scales. Seven emulated sizes fit after rotation. Desktop Close and River captures remained pixel-identical.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/canvas-out.webp"><img src="frames/canvas-out.webp" alt="Lighting controls extend beyond the right edge." width="390" height="844" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Lighting controls extend beyond the right edge.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/canvas-fit.webp"><img src="frames/canvas-fit.webp" alt="The view selector and credit are visible again." width="390" height="844" loading="lazy" /></a>
+                <figcaption><b>After</b> · The view selector and credit are visible again.</figcaption>
               </figure>
             </div>
           </div>
