@@ -42,6 +42,7 @@
           <a href="#leaves">Leaves</a>
           <a href="#water-detail">Water detail</a>
           <a href="#recovery">Recovery</a>
+          <a href="#steel-bounce">Steel light</a>
           <!-- chapters -->
         </div>
         <button type="button" id="next-chapters" aria-label="Later chapters" hidden>›</button>
@@ -2791,12 +2792,161 @@
             </dl>
             <div class="frames">
               <figure>
-                <a href="frames/focus-shortcut.webp"><img src="frames/focus-shortcut.webp" alt="The keyboard outline crosses the sky and the steel." width="1000" height="463" loading="lazy" /></a>
+                <a href="frames/focus-shortcut.webp"><img src="frames/focus-shortcut.webp" alt="The keyboard outline crosses the sky and the steel." width="580" height="210" loading="lazy" /></a>
                 <figcaption><b>Before</b> · The keyboard outline crosses the sky and the steel.</figcaption>
               </figure>
               <figure>
-                <a href="frames/focus-hidden.webp"><img src="frames/focus-hidden.webp" alt="The view reaches all four edges." width="1000" height="463" loading="lazy" /></a>
-                <figcaption><b>After</b> · The view reaches all four edges.</figcaption>
+                <a href="frames/focus-hidden.webp"><img src="frames/focus-hidden.webp" alt="The scene reaches the corner without a border." width="580" height="210" loading="lazy" /></a>
+                <figcaption><b>After</b> · The scene reaches the corner without a border.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="steel-bounce">
+        <h2><span class="number">17 / Steel light</span>Reflected light on the steel</h2>
+        <article id="bay-contrast">
+          <div class="meta">
+            <a class="sequence" href="#bay-contrast">Decision 86</a>
+            <time datetime="2026-12-15T06:46:00-06:00">Dec 15 · 06:46</time>
+          </div>
+          <div>
+            <h3>Separating the braces from the deck</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Looking up from the river, the braces and the plates behind them merged into a single dark surface.</dd>
+              <dt>How could you tell?</dt>
+              <dd>In the June 12 photo, the diagonal braces cross lighter steel. Brightness varied by 22 levels in a sample of the near span, versus 9 in the render.</dd>
+              <dt>What did you try?</dt>
+              <dd>Reduced the ambient light between beams. The far deck darkened, but the near one lost more detail.</dd>
+              <dt>What worked?</dt>
+              <dd>Keep the joints dark and test light from the river on the vertical plates. The two crops have different exposures, so the photo only guides contrast.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/deck-original-contrast.webp"><img src="frames/deck-original-contrast.webp" alt="The nearer diagonals almost disappear." width="1040" height="366" loading="lazy" /></a>
+                <figcaption><b>Initial</b> · The nearer diagonals almost disappear.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/deck-reduce-ambient.webp"><img src="frames/deck-reduce-ambient.webp" alt="The edges darken with the plates." width="1040" height="366" loading="lazy" /></a>
+                <figcaption><b>Less ambient light</b> · The edges darken with the plates.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="directed-steel">
+          <div class="meta">
+            <a class="sequence" href="#directed-steel">Decision 87</a>
+            <time datetime="2026-12-15T06:49:00-06:00">Dec 15 · 06:49</time>
+          </div>
+          <div>
+            <h3>Where sunlight returns from the water</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Both decks received nearly equal light from below.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Tracing the reflected sun back to the river put most of the far deck over shaded water.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared five settings across eleven views. The brightest made the entire near deck green and threw a green stripe across the river.</dd>
+              <dt>What worked?</dt>
+              <dd>Use the deck edge to separate lit water from shaded water. Favor faces turned toward the reflected sun. The bright bands still extended too far toward shore.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/deck-overfill.webp"><img src="frames/deck-overfill.webp" alt="The green reflection extends across the water." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Too strong</b> · The green reflection extends across the water.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/deck-partial-fill.webp"><img src="frames/deck-partial-fill.webp" alt="The two spans separate. The nearer one is still too uniform." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Directional light</b> · The two spans separate. The nearer one is still too uniform.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="wind-on-steel">
+          <div class="meta">
+            <a class="sequence" href="#wind-on-steel">Decision 88</a>
+            <time datetime="2026-12-15T06:50:00-06:00">Dec 15 · 06:50</time>
+          </div>
+          <div>
+            <h3>Matching the river’s motion</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The old moving light came from sliding a steel texture across the beam surfaces.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The pattern had no connection to the waves below. The mapped bank also cuts off the river near the end of the span.</dd>
+              <dt>What did you try?</dt>
+              <dd>Used the river’s two broad wave patterns at the foot of each reflected ray. Compared four strengths over 13 frames. Small bright spots moved too quickly at the highest strength.</dd>
+              <dt>What worked?</dt>
+              <dd>Fade the effect at the bank. Filter small ripples over the distance from the water to the steel.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/deck-before-light.webp"><img src="frames/deck-before-light.webp" alt="The braces and plates have almost the same value." width="1034" height="742" loading="lazy" /></a>
+                <figcaption><b>Original</b> · The braces and plates have almost the same value.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/deck-ripple-hard.webp"><img src="frames/deck-ripple-hard.webp" alt="Distinct dark and light spots crowd the painted surface." width="1034" height="742" loading="lazy" /></a>
+                <figcaption><b>Unfiltered</b> · Distinct dark and light spots crowd the painted surface.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="wave-footprint">
+          <div class="meta">
+            <a class="sequence" href="#wave-footprint">Decision 89</a>
+            <time datetime="2026-12-15T06:52:00-06:00">Dec 15 · 06:52</time>
+            <code>f28f1de</code>
+          </div>
+          <div>
+            <h3>Softness of the moving light</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Tight ripples on the steel competed with the physical edges of the braces.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The first four frames, sampled at 60 Hz, showed jumps of up to 6.86 brightness levels in the central patch at the strongest setting.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared minimum sampling widths from 30 to 81 cm. The broadest setting blurred details into moving pools. The narrowest needed weaker light.</dd>
+              <dt>What worked?</dt>
+              <dd>Kept 49 cm. Maximum change in that patch fell to 4.50 levels. Contrast across the near span rose from 9.1 to 16.7. Light spread is an estimate.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/deck-early-light.webp"><img src="frames/deck-early-light.webp" alt="A light patch crosses the plate behind the brace." width="830" height="306" loading="lazy" /></a>
+                <figcaption><b>0 seconds</b> · A light patch crosses the plate behind the brace.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/deck-later-light.webp"><img src="frames/deck-later-light.webp" alt="The light shifts. The joint shadow stays put." width="830" height="306" loading="lazy" /></a>
+                <figcaption><b>0.8 seconds</b> · The light shifts. The joint shadow stays put.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+        <article id="steel-night-control">
+          <div class="meta">
+            <a class="sequence" href="#steel-night-control">Decision 90</a>
+            <time datetime="2026-12-15T06:53:00-06:00">Dec 15 · 06:53</time>
+          </div>
+          <div>
+            <h3>Checking the other views</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The same material covers the steel in both lighting modes and in the reflection.</dd>
+              <dt>How could you tell?</dt>
+              <dd>An evening adjustment could also change the lamps or the reflection of the sign at night.</dd>
+              <dt>What did you try?</dt>
+              <dd>Compared 19 trial frames to the installed shader and checked the six previous night images. Ran two 27-frame afternoon pans, one with motion frozen.</dd>
+              <dt>What worked?</dt>
+              <dd>At most four pixels per trial frame differed by one level. Only six pixels across all night views changed, also by one level. The live pan score rose from 1.57 to 1.60. The sharper joints justify the small increase.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/deck-off-axis.webp"><img src="frames/deck-off-axis.webp" alt="The diagonal members remain distinct from the vertical plates." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Off axis</b> · The diagonal members remain distinct from the vertical plates.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/deck-final-on-axis.webp"><img src="frames/deck-final-on-axis.webp" alt="The darker far span frames the path of light on the water." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Underneath</b> · The darker far span frames the path of light on the water.</figcaption>
               </figure>
             </div>
           </div>
