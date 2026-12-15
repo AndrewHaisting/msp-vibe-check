@@ -2,7 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { batch, canvasMap, mesh, V } from './model.js'
 import { signFinish } from './enamel.js'
-import { rim, panel, skirt } from './cap.js'
+import { centerY, tilt, rim, panel, skirt } from './cap.js'
 import { trestle } from './trestle.js'
 import { lettering } from './lettering.js'
 
@@ -10,7 +10,6 @@ import { lettering } from './lettering.js'
 // *not* square to the bridge. Its plane and top rail are fitted to 3DEP returns.
 export const signCenter = V(0.36, 25.46, 2.78)
 const signAngle = 0.32
-const diamondAngle = 0.107
 
 // Keep bloom close to the hardware instead of putting a radial light over the
 // whole sign. These two low-frequency irradiance maps are built once from the
@@ -215,18 +214,18 @@ function frame(group, rig, circuit) {
 
 function rhombus(parent, m) {
   const group = new T.Group()
-  group.position.set(0, 1.62, 0.2)
-  group.rotation.z = diamondAngle
+  group.position.set(0, centerY, 0.2)
+  group.rotation.z = tilt
   parent.add(group)
   const rig = batch(group),
     spill = halo(group, 0.34),
     circuit = contours(group, rig, spill, m)
   function polygon(scale) {
     return [
-      [-9.27 * scale, 0],
-      [0, 4.81 * scale],
-      [9.27 * scale, 0],
-      [0, -4.81 * scale],
+      [-9.26 * scale, 0],
+      [0, 4.834 * scale],
+      [9.26 * scale, 0],
+      [0, -4.834 * scale],
     ]
   }
   panel(group, polygon(1), 0, 0.14, 0x39271d)
@@ -294,8 +293,8 @@ export function landmark(scene, m) {
   const ink = signFinish(0x342c21)
   const skirtLight = skirt(group, circuit, ink)
   panel(group, rim(), -0.022, 0.135, 0x2f2923)
-  const bevel = panel(group, rim(0.986), 0.019, 0.041, 0xc7c8c3)
-  const black = panel(group, rim(0.917), 0.054, 0.032, 0x211f20, true)
+  const bevel = panel(group, rim(0.985), 0.019, 0.041, 0xc5c5bc)
+  const black = panel(group, rim(0.918), 0.054, 0.032, 0x14161a, true)
   for (const k of [0.956, 0.904])
     circuit.path(
       rim(k).map(([x, y]) => [x, y, 0.116]),

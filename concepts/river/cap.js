@@ -3,60 +3,147 @@ import { mesh, canvasMap } from './model.js'
 import { signFinish } from './enamel.js'
 
 const tau = 2 * Math.PI
-const centerY = 1.62
-const cap = (angle, scale = 1) => {
+// The folds and the diamond share an axis within the green frame.
+// Fit to the front elevation, with the frame as the scale reference.
+export const centerY = 1.66
+export const tilt = 0.111
+const c = Math.cos(tilt),
+  s = Math.sin(tilt)
+function plate(x, y) {
+  return [x * c - y * s, centerY + y * c + x * s]
+}
+function cap(angle, scale = 1) {
   const x = Math.sin(angle),
     y = Math.cos(angle)
-  // Slight ogee to the silhouette. The cap is seen in perspective in the mark.
-  return [7.2 * x * scale, centerY + 5.49 * y * (1 - 0.13 * x * x) * scale]
+  return [7.226 * x * scale, 5.59 * y * (1 - 0.108 * x * x) * scale]
 }
 export function rim(scale = 1) {
-  return Array.from({ length: 161 }, (_, i) => cap((i * tau) / 160, scale))
+  return Array.from({ length: 161 }, (_, i) => plate(...cap((i * tau) / 160, scale)))
 }
 
+// The white rim is about 47'5" across. In the photographs the outer
+// pleats flare past it. Their spacing narrows around the ends of the cap.
+const folds = 11
 function flutedEdge(a, band) {
-  const angle = (a - 0.5) * 2.78
-  const t = a * 11,
-    az = t * tau,
-    fold = Math.cos(az)
-  const [x, y] = cap(Math.PI - angle, 0.966)
-  const r = 7.11 + 0.12 * fold
-  const endX = r * Math.sin(angle)
-  const endY = centerY - (8.66 + 0.31 * fold) * Math.cos(angle) ** 0.91
-  return [
-    T.MathUtils.lerp(x, endX, band),
-    T.MathUtils.lerp(y, endY, band),
-    -0.094 - 0.115 * band + band * (0.11 * fold + 0.021 * Math.cos(2 * az)),
-  ]
+  const t = 2 * a - 1
+  const angle = t * (1.66 - 0.177 * t * t)
+  const [x, y] = cap(Math.PI - angle, 0.96)
+  const roll = Math.cos(a * folds * tau)
+  const lip = (0.5 - 0.5 * roll) ** 0.84
+  const flare = t * (1.77 - 0.406 * t * t)
+  const endX = (7.96 - 0.235 * lip) * Math.sin(flare)
+  const endY = -(8.94 - 0.517 * lip) * Math.cos(t * (1.53 - 0.16 * t * t))
+  // Most of the relief is the enamel artwork. Keep a shallow return
+  // and a slight curl in the actual sheet metal around the bottom.
+  const z =
+    -0.097 + band * (-0.054 + 0.045 * roll + 0.009 * Math.cos(2 * a * folds * tau)) - 0.055 * band ** 12
+  return [...plate(T.MathUtils.lerp(x, endX, band), T.MathUtils.lerp(y, endY, band)), z]
 }
 
-// The lower skirt is a shallow corrugated return. Pieces are shaded in strips of
-// porcelain grey like the actual graphic, with a black rolled edge at the fold.
+// One painted bay. Keep the inset oval, rolled edges and lower arch
+// readable down to a few pixels across by filtering them as a texture.
+function pleatPaint() {
+  const map = canvasMap(384, 512, (ctx) => {
+    ctx.scale(384, 512)
+    const dark = '#2f3034',
+      gray = '#585960',
+      silver = '#92979a',
+      pearl = '#bdc0be',
+      white = '#e5e6db'
+    const fill = (color, d) => {
+      ctx.fillStyle = color
+      ctx.fill(new Path2D(d))
+    }
+    ctx.fillStyle = dark
+    ctx.fillRect(0, 0, 1, 1)
+    for (let side = 0; side < 2; side++) {
+      ctx.save()
+      if (side) {
+        ctx.translate(1, 0)
+        ctx.scale(-1, 1)
+      }
+      fill(silver, 'M-.01 0 H.34 Q.125 .49 .116 1 H-.01Z')
+      fill(pearl, 'M-.01 0 H.17 C.228 .28 .079 .53 .074 1 H-.01Z')
+      fill(white, 'M.08 .19 C.095 .23 .08 .61 .01 .93 Q.09 .88 .126 .42Z')
+      fill(gray, 'M.14 .96 Q.15 .28 .367 .166 Q.266 .66 .242 1Z')
+      fill(white, 'M.148 .95 Q.133 .45 .304 .225 C.247 .416 .244 .787 .217 .94Z')
+      fill(gray, 'M.24 .5 Q.3 .63 .518 .608 L.51 .686 Q.345 .66 .24 .574Z')
+      ctx.restore()
+    }
+    fill(silver, 'M.266 .401 C.258 .08 .742 .08 .734 .401 Q.723 .602 .5 .597 Q.27 .59 .266 .401Z')
+    fill(pearl, 'M.312 .363 C.32 .108 .644 .121 .68 .348 Q.697 .537 .496 .531 Q.297 .545 .312 .363Z')
+    fill(gray, 'M.226 1 Q.245 .639 .50 .643 Q.755 .639 .774 1Z')
+    fill(silver, 'M.27 1 Q.294 .708 .50 .705 Q.72 .708 .73 1Z')
+    fill(pearl, 'M.29 1 Q.325 .799 .50 .796 Q.683 .788 .71 1Z')
+    fill(dark, 'M0 0 H1 V.128 H0 Z M0 .974 H1 V1 H0 Z')
+  })
+  map.wrapS = T.RepeatWrapping
+  return map
+}
+
+// Paired returns over each scallop. The outer legs run into the light
+// above the rolled hem. A second curve connects the legs at mid-height.
+function contourTubes(light, ink) {
+  const hem = Array.from({ length: folds * 32 + 1 }, (_, i) => i / (folds * 32))
+  light.path(
+    hem.map((a) => flutedEdge(a, 1)),
+    ink,
+    0.04,
+  )
+  function forward(a, v, depth = 0.093) {
+    const [x, y, z] = flutedEdge(a, v)
+    return [x, y, z + depth]
+  }
+  light.path(
+    hem.map((a) => forward(a, 0.898)),
+    light.cream,
+    0.025,
+  )
+  const leg = new T.Path()
+  leg.moveTo(0.154, 0.895)
+  leg.bezierCurveTo(0.162, 0.62, 0.201, 0.336, 0.295, 0.214)
+  leg.quadraticCurveTo(0.317, 0.18, 0.309, 0.245)
+  leg.quadraticCurveTo(0.275, 0.475, 0.391, 0.554)
+  const arc = new T.Path()
+  arc.moveTo(0.154, 0.891)
+  arc.quadraticCurveTo(0.206, 0.699, 0.391, 0.554)
+  arc.quadraticCurveTo(0.5, 0.544, 0.609, 0.554)
+  arc.quadraticCurveTo(0.794, 0.699, 0.846, 0.891)
+  const prong = leg.getPoints(8)
+  const bar = arc.getPoints(9)
+  for (let i = 0; i < folds; i++) {
+    const home = (u, v) => forward((i + u) / folds, v)
+    for (const right of [false, true])
+      light.path(
+        prong.map(({ x, y }) => home(right ? 1 - x : x, y)),
+        light.cream,
+        0.023,
+      )
+    light.path(
+      bar.map(({ x, y }) => home(x, y)),
+      light.cream,
+      0.023,
+    )
+  }
+}
+
 export function skirt(parent, light, ink) {
   const positions = [],
+    uvs = [],
     colors = [],
     indices = []
-  const paint = [0x302e2a, 0x4c4945, 0x807c74, 0xaba99f, 0xe6e1d1, 0xfffae6].map((c) => new T.Color(c))
-  const cols = 11 * 42,
-    rows = 26
+  const cols = folds * 32,
+    rows = 14
   for (let j = 0; j <= rows; j++)
     for (let i = 0; i <= cols; i++) {
-      const band = j / rows,
-        a = i / cols
-      const [x, y, z] = flutedEdge(a, band)
-      const d = Math.abs(((a * 11) % 1) - 0.5) * 2
-      const h = (band - 0.4) * 3.85
-      let tone = d * d + h * h * 0.42 < 0.37 ? 4 : d < 0.58 ? 1 : d < 0.73 ? 2 : 3
-      if (d * d + h * h * 0.42 < 0.19) tone = 5
-      if (band > 0.74 + 0.18 * (d / 0.56) ** 2) tone = 3
-      if (band > 0.783 + 0.18 * (d / 0.56) ** 2) tone = 4
-      if (d > 0.68 && d < 0.84 && band > 0.2) tone = 5
-      if (d > 0.84 && band > 0.35) tone = 2
-      if (band < 0.195) tone = 2
-      if (band < 0.09 || j === rows || d > 0.965) tone = 0
-      positions.push(x, y, z)
-      const shade = (0.81 + 0.18 * Math.cos(a * 29)) * (0.7 + 0.3 * band)
-      colors.push(...paint[tone].clone().multiplyScalar(shade).toArray())
+      const a = i / cols,
+        band = j / rows
+      positions.push(...flutedEdge(a, band))
+      uvs.push(a * folds, 1 - band)
+      // The central panels lie in the shade of the rim, while the
+      // shallower folds outboard expose more of their silver faces.
+      const shade = (0.46 + 0.54 * Math.abs(2 * a - 1) ** 1.55) * (0.77 + 0.23 * band)
+      colors.push(shade, shade, shade)
       if (i && j) {
         const b = j * (cols + 1) + i
         indices.push(b - cols - 2, b - 1, b - cols - 1, b - 1, b, b - cols - 1)
@@ -64,38 +151,20 @@ export function skirt(parent, light, ink) {
     }
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setIndex(indices)
   geo.computeVertexNormals()
   const skirt = signFinish(0xffffff, {
+    map: pleatPaint(),
     vertexColors: true,
-    roughness: 0.56,
-    metalness: 0.16,
+    roughness: 0.67,
+    metalness: 0.09,
     side: T.DoubleSide,
   })
   mesh(parent, geo, skirt)
-  const hem = Array.from({ length: 261 }, (_, i) => flutedEdge(i / 260, 1))
-  light.path(hem, ink, 0.045)
-  light.path(
-    hem.map(([x, y, z]) => [x, y + 0.075, z + 0.09]),
-    light.cream,
-    0.033,
-  )
-  // Double hairpin bends on each bay, interrupted by an enamel shadow.
-  for (let i = 0; i < 11; i++) {
-    const line = (u, v) => {
-      const [x, y, z] = flutedEdge((i + u) / 11, v)
-      return [x, y, z + 0.108]
-    }
-    const curve = (fn) => Array.from({ length: 25 }, (_, k) => fn(k / 24))
-    const left = curve((t) => line(0.15 + 0.15 * t, 0.955 - 0.74 * t))
-    const right = curve((t) => line(0.7 + 0.15 * t, 0.215 + 0.74 * t))
-    const bowl = curve((t) => line(0.3 + 0.4 * t, 0.215 + 0.35 * Math.sqrt(Math.sin(t * Math.PI))))
-    const arc = curve((t) => line(0.15 + 0.7 * t, 0.95 - 0.33 * Math.sin(t * Math.PI) ** 0.7))
-    light.path([...left, ...bowl, ...right], light.cream, 0.028)
-    light.path(arc, light.cream, 0.029)
-  }
-  return (n) => skirt.emissive.set(n ? 0x36250d : 0)
+  contourTubes(light, ink)
+  return (night) => skirt.emissive.set(night ? 0x2b1908 : 0)
 }
 
 // Porcelain-enamel panels. Work in metres so bolt lines, hairline gaps,
