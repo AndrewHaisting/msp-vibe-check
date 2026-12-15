@@ -1280,6 +1280,36 @@
             </div>
           </div>
         </article>
+        <article id="turn-zoom">
+          <div class="meta">
+            <a class="sequence" href="#turn-zoom">Decision 37</a>
+            <time datetime="2026-12-15T02:43:00-06:00">Dec 15 · 02:43</time>
+            <code>91d72e4</code>
+          </div>
+          <div>
+            <h3>Rotation while zoomed in</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Turning a zoomed phone sideways moved the subject out of view.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Reading camera matrices after a 2.5× pinch showed a 12.88° turn in Close and 10.60° in Underneath.</dd>
+              <dt>What did you try?</dt>
+              <dd>Holding both lens angle and direction kept the sign centered in Close but halved its width in River.</dd>
+              <dt>What worked?</dt>
+              <dd>After a drag or pinch, hold direction within the existing movement limits. Let the lens adapt. All three test rotations shifted by less than 0.001°. A tight zoom can still crop the top.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/rotate-out.webp"><img src="frames/rotate-out.webp" alt="The sign slips past the right edge." width="844" height="390" loading="lazy" /></a>
+                <figcaption><b>Before</b> · The sign slips past the right edge.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/rotate-in.webp"><img src="frames/rotate-in.webp" alt="Both words stay in view across the top line." width="844" height="390" loading="lazy" /></a>
+                <figcaption><b>After</b> · Both words stay in view across the top line.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
