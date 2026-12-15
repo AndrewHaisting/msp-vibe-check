@@ -148,21 +148,50 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal(await page.textContent('#prompt h1'), 'Minneapolis, one summer evening')
   assert.equal(await page.locator('#prompt tbody tr').count(), 3)
   assert.equal(await page.locator('#prompt a[href^="references/"]').count(), 0)
-  assert.equal((await fetch(url + 'OVERNIGHT-v2.md')).status, 200)
-  await page.keyboard.press('Escape')
+  assert.equal(await page.textContent('#prompt-title'), 'OVERNIGHT.md')
+  const original = await fetch(url + 'OVERNIGHT-v2.md')
+  assert.equal(original.status, 200)
+  const markdown = await original.text()
+  // Keep the test off the system clipboard.
+  await page.evaluate(() => {
+    navigator.clipboard.write = async ([item]) => {
+      window.copied = await (await item.getType('text/plain')).text()
+    }
+  })
+  const copy = page.getByRole('button', { name: 'Copy prompt' })
+  await copy.click()
+  await page.waitForSelector('#copy-status:not(:empty)')
+  assert.equal(await page.evaluate(() => window.copied), markdown)
+  const pending = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download prompt' }).click()
+  const download = await pending
+  assert.equal(download.suggestedFilename(), 'OVERNIGHT.md')
+  assert.equal(await new Response(await download.createReadStream()).text(), markdown)
+  await page.evaluate(() => { navigator.clipboard.write = async () => { throw Error('Denied') } })
+  await copy.click()
+  assert.match(await page.textContent('#copy-status'), /Copy failed/)
+  await page.getByRole('button', { name: 'Close prompt' }).click()
+  assert.equal(await page.locator('.research [data-prompt]').count(), 0)
+  assert.equal(await page.getByText('View in prompt').count(), 0)
+  assert.match(await page.textContent('#sign-study .question'), /Where are the other 56/)
+  const decisions = JSON.parse((await report()).json).map(n => '#' + n.id)
+  const indexed = []
   for (const topic of await page.locator('.topics button').all()) {
     await topic.click()
     const study = page.locator('.research [id$="-study"]:visible')
-    const quote = await study.locator('q').textContent()
-    await study.locator('[data-prompt]').click()
-    const highlight = page.locator('#prompt .highlight')
-    assert.ok((await highlight.textContent()).includes(quote))
-    assert.ok(await highlight.evaluate(el => el.checkVisibility() && el.getBoundingClientRect().top < innerHeight))
-    await page.click('#prompt button')
-    const id = (await study.locator('a[href^="#"]').getAttribute('href')).slice(1)
-    await study.locator('a[href^="#"]').click()
+    await study.locator('img:visible').evaluateAll(images => Promise.all(images.map(img => img.decode())))
+    const links = await study.locator('p a[href^="#"]').evaluateAll(links => links.map(a => a.hash))
+    assert.ok(links.length >= 3)
+    await study.locator('.decisions summary').click()
+    const list = study.locator('.decisions a')
+    const ids = await list.evaluateAll(links => links.map(a => a.hash))
+    indexed.push(...ids)
+    for (const link of links) assert.ok(ids.includes(link), link)
+    const id = ids[0].slice(1)
+    await list.first().click()
     await page.waitForFunction(id => document.querySelector('article').dataset.id === id, id)
   }
+  assert.deepEqual(indexed.sort(), decisions.sort())
   assert.equal(await page.locator('#hours, .timeline button').count(), 0)
   assert.deepEqual(await page.locator('#bridge .axis text').allTextContents(),
     ['11 PM', '12 AM', '1 AM', '2 AM', '3 AM', '4 AM', '5 AM', '6 AM', '7 AM'])
@@ -215,7 +244,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.deepEqual(errors, [])
 })
 
-test('report loads the design and shares one on-demand canvas between studies', async t => {
+test('Look closer automatically shows one interactive model with a still fallback', async t => {
   const server = await serve()
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
@@ -235,15 +264,18 @@ test('report loads the design and shares one on-demand canvas between studies', 
       getComputedStyle(document.querySelector('.intro'), '::before').backgroundImage.includes('gradient')
   }))
   assert.equal(requests, 0)
+  await page.locator('#research').scrollIntoViewIfNeeded()
+  await page.waitForSelector('#sign-study canvas')
+  assert.equal(await page.locator('.stage .load, .stage details, .stage p').count(), 0)
   for (const [name, hash] of [['sign', 'ba15117'], ['bridge', '2222096']]) {
     const study = page.locator('#' + name + '-study')
-    await page.click('[aria-controls="' + name + '-study"]')
+    if (name === 'bridge') await page.click('[aria-controls="bridge-study"]')
     assert.match(await study.locator('.revision').getAttribute('href'), new RegExp('history#' + hash))
-    assert.equal(await page.locator('canvas').count(), 0)
-    await study.locator('.poster').evaluate(img => img.decode())
-    await study.locator('.load').click()
     const canvas = study.locator('canvas')
     await canvas.waitFor()
+    assert.equal(await page.locator('canvas').count(), 1)
+    assert.ok(!await canvas.evaluate(el => el === document.activeElement))
+    assert.ok(await study.locator('.poster').isHidden())
     await canvas.press('ArrowRight')
     await study.locator('[data-tool=focus]').click()
     if (name === 'sign') {
@@ -255,14 +287,24 @@ test('report loads the design and shares one on-demand canvas between studies', 
     await study.locator('[data-tool=reset]').click()
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
-  await page.locator('canvas').press('Escape')
-  assert.ok(await page.locator('#bridge-study .poster').isVisible())
+  await page.click('[aria-controls="trees-study"]')
+  assert.equal(await page.locator('canvas').count(), 0)
+  await page.click('[aria-controls="sign-study"]')
+  await page.waitForSelector('#sign-study canvas')
   assert.equal(requests, 1)
   assert.deepEqual(errors, [])
 
-  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = type => {
+      if (type === 'webgl2') window.triedWebGL = true
+      return null
+    }
+  })
   await page.reload()
-  await page.click('#sign-study .load')
-  await page.waitForSelector('#sign-study details[open] img')
-  assert.ok(await page.locator('#sign-study a[href="#socket-rows"]').isVisible())
+  await page.locator('#research').scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => window.triedWebGL)
+  await page.locator('#sign-study .poster').evaluate(img => img.decode())
+  assert.ok(await page.locator('#sign-study .poster').isVisible())
+  assert.ok(await page.locator('#sign-study .tools').isHidden())
+  assert.ok(await page.locator('#sign-study .description a[href="#socket-rows"]').isVisible())
 })

@@ -73,7 +73,6 @@ function create(name) {
 export function inspectModel(item) {
   const name = item.dataset.model
   const viewport = item.querySelector('.viewport')
-  const status = item.querySelector('[role=status]')
   const tools = item.querySelector('.tools')
   if (!renderer) {
     renderer = new T.WebGLRenderer({ alpha: true, antialias: true })
@@ -83,6 +82,11 @@ export function inspectModel(item) {
     renderer.shadowMap.autoUpdate = false
     camera = new T.PerspectiveCamera(32, 1, 0.045, 350)
     orbit = new OrbitControls(camera, renderer.domElement)
+    // Let readers scroll the report over the model. Trackpad pinches still zoom.
+    renderer.domElement.addEventListener('wheel', event => {
+      if (!event.ctrlKey) event.stopImmediatePropagation()
+    }, { capture: true })
+    renderer.domElement.style.touchAction = 'pan-y'
     orbit.enablePan = false
     orbit.touches.TWO = T.TOUCH.DOLLY_PAN
     orbit.maxDistance = 128
@@ -95,20 +99,14 @@ export function inspectModel(item) {
   if (!cache.has(name)) cache.set(name, create(name))
   const model = (active = cache.get(name))
   const canvas = renderer.domElement
-  const load = item.querySelector('.load')
   const poster = item.querySelector('.poster')
   const light = tools.querySelector('[data-tool=light]')
   const focus = tools.querySelector('[data-tool=focus]')
-  const original = status.textContent
   canvas.tabIndex = 0
   canvas.setAttribute(
     'aria-label',
-    name + ' model. Arrow keys rotate, plus and minus zoom, Home resets, Escape returns to still.',
+    name + ' model. Arrow keys rotate, plus and minus zoom, Home resets.',
   )
-  viewport.append(canvas)
-  poster.hidden = load.hidden = true
-  tools.hidden = false
-  status.textContent = 'Drag to rotate · Pinch or use + / − to zoom'
   let lit = false
   model.light(false)
   renderer.shadowMap.needsUpdate = true
@@ -127,11 +125,13 @@ export function inspectModel(item) {
     camera.updateProjectionMatrix()
     renderer.render(model.scene, camera)
   }
-  const observer = new ResizeObserver(resize)
-  observer.observe(viewport)
   aim(model.home)
   resize()
-  canvas.focus({ preventScroll: true })
+  const observer = new ResizeObserver(resize)
+  observer.observe(viewport)
+  viewport.append(canvas)
+  poster.hidden = true
+  tools.hidden = false
   function zoom(factor) {
     const d = camera.position.sub(orbit.target)
     d.multiplyScalar(factor).add(orbit.target)
@@ -163,10 +163,6 @@ export function inspectModel(item) {
         light.setAttribute('aria-pressed', lit)
         renderer.render(model.scene, camera)
         break
-      case 'close':
-        stop()
-        load.focus({ preventScroll: true })
-        break
     }
   }
   canvas.onkeydown = (e) => {
@@ -182,30 +178,21 @@ export function inspectModel(item) {
     } else if (e.key === '+' || e.key === '=') zoom(0.8)
     else if (e.key === '-') zoom(1.25)
     else if (e.key === 'Home') reset()
-    else if (e.key === 'Escape') {
-      stop()
-      load.focus({ preventScroll: true })
-    } else return
+    else return
     e.preventDefault()
   }
-  const lost = () => {
-    stop()
-    status.textContent = 'Graphics interrupted. View the detail below.'
-    item.querySelector('.still').open = true
-  }
-  canvas.addEventListener('webglcontextlost', lost)
+  canvas.addEventListener('webglcontextlost', stop)
   function stop() {
     if (active !== model) return
     observer.disconnect()
-    canvas.removeEventListener('webglcontextlost', lost)
+    canvas.removeEventListener('webglcontextlost', stop)
     canvas.remove()
     canvas.onkeydown = tools.onclick = null
     tools.hidden = true
     viewport.classList.remove('lit')
     light?.setAttribute('aria-pressed', false)
     focus.setAttribute('aria-pressed', false)
-    poster.hidden = load.hidden = load.disabled = false
-    status.textContent = original
+    poster.hidden = false
     active = null
   }
   return stop

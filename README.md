@@ -32,19 +32,19 @@ opening a browser.
 
 Open **Overnight report** from the viewer or append `/report/` to its base URL.
 Compare the river in daylight or at night. The live viewer also offers Bridge
-and Underneath viewpoints. The brief includes the original launch prompt
-(`viewer/web/report/OVERNIGHT-v2.md`) and the final goal counters. The initial
-budget was raised during the run. The research examples link the requested
-evidence to the sources and survey notes in the river branch and to individual
-decisions. The Markdown preview leaves private reference links inactive.
+and Underneath viewpoints. The prompt section includes the original launch prompt
+(`viewer/web/report/OVERNIGHT-v2.md`) and the final session counters. The Markdown
+preview leaves private reference links inactive.
 
-In **Look closer**, select Sign or Bridge and choose **Rotate in 3D**. Drag to
+**Look closer** groups all 90 decisions into seven topics. Follow the links in
+each summary or expand the full list for that topic to open a journal entry.
+
+In **Look closer**, select Sign or Bridge. The models load automatically. Drag to
 rotate, pinch or use + and − to zoom, or use the arrow keys and Home with the
 model focused. Try **Show me the I** and **Lights** on the sign or **Between
-decks** on the bridge. Escape returns to the still. The studies also include
-detail images for browsers without WebGL.
+decks** on the bridge. Browsers without WebGL show a still image of each model.
 
-The inspector loads on demand and shares one canvas. It builds from the same
+The inspector loads as you approach the section and shares one canvas. It builds from the same
 pinned river revision as the report. The sign has its original lamp circuits.
 The bridge shows one 7.62 m bay with simplified cut slabs and steel finish.
 Both use studio lighting. **View revision in 3D** opens the full historical

@@ -25,7 +25,7 @@ header, footer { justify-content: space-between; padding: 22px 0; border-bottom:
 footer { border-block: 1px solid var(--rule) 0; margin-top: 52px; flex-wrap: wrap }
 footer a:first-of-type { color: var(--quiet); margin-right: auto }
 header strong { font: 700 19px var(--ui); letter-spacing: -.055em }
-header strong svg, em, .drawing, .brief p a { color: var(--accent) }
+header strong svg, em, .drawing { color: var(--accent) }
 nav { gap: 32px }
 a { color: inherit; text-underline-offset: 4px }
 nav a, .action { text-decoration: none; font-weight: 600 }
@@ -74,7 +74,7 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .toolbar button[aria-pressed=true] { background: var(--accent); color: white }
 .toolbar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 0 }
 
-/* The brief and research */
+/* Prompt and research */
 .brief, .study, .object { display: grid; gap: 5%; align-items: center; grid-template-columns: minmax(0,1.23fr) minmax(0,1fr) }
 .brief { grid-template-columns: 1.4fr 1fr; align-items: start; gap: 7%; margin: 85px 0 }
 .brief p, .research > p, .study p { font-size: 18px; line-height: 1.6; max-width: 60ch }
@@ -87,13 +87,12 @@ blockquote { font-size: clamp(23px,2vw,31px); line-height: 1.28; font-weight: 50
 .specs dl div { display: flex; justify-content: space-between; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--rule); font-size: 15px }
 .specs dt { color: var(--quiet); font-weight: 400 }
 .specs dd { text-align: right; font: 500 14px Mono, monospace }
-.specs p, figcaption, .source { font-size: 14px; line-height: 1.45; color: var(--quiet); margin: 6px 0 24px }
-.specs p { margin: 14px 0 0 }
+figcaption, .source { font-size: 14px; line-height: 1.45; color: var(--quiet); margin: 6px 0 24px }
 dd, figure { margin: 0 }
 .research, #journal { border-top: 1px solid var(--rule); padding: 62px 0 78px; scroll-margin-top: 10px }
 #journal { min-height: 85vh; padding-bottom: 0 }
 .research > p { max-width: 68ch }
-.topics { display: flex; gap: clamp(12px,3vw,38px); margin: 26px 0 36px; border-bottom: 1px solid var(--rule) }
+.topics { display: flex; flex-wrap: wrap; gap: 0 clamp(12px,3vw,38px); margin: 26px 0 36px; border-bottom: 1px solid var(--rule) }
 .topics button { display: flex; align-items: center; gap: 7px; color: var(--quiet); border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; font-size: 16px }
 .topics button[aria-pressed=true] { border-color: currentColor; color: var(--accent); font-weight: 650 }
 .study img { width: 100%; max-height: 405px; object-fit: cover; display: block }
@@ -101,11 +100,19 @@ dd, figure { margin: 0 }
 .study img + img { margin-top: 4px }
 .research h3 { letter-spacing: -.035em }
 .research a { color: var(--accent) }
-.research [data-prompt] { background: none; border: none; text-align: left; padding: 0; color: var(--quiet); font-size: 15px }
-.research [data-prompt] span { font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
-.study > div > a, .description > a { display: inline-block; padding: 7px 0; font: 550 15px var(--ui); margin-right: 16px }
+.study, .object { row-gap: 0 }
+.description > a { display: inline-block; padding: 7px 0; font: 550 15px var(--ui) }
+#camera-study figure { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-items: center }
+#camera-study img { width: auto; max-width: 100%; max-height: 430px; margin: 0; object-fit: contain }
+#camera-study figcaption { grid-column: 1 / -1 }
+.decisions { grid-column: 1 / -1; margin-top: 24px; border-block: 1px solid var(--rule); font: 15px/1.4 var(--ui) }
+.decisions summary { padding: 15px 0; color: var(--accent); font-weight: 600; cursor: pointer }
+.decisions > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 390px),1fr)); gap: 0 30px; padding-bottom: 14px }
+.decisions a { display: flex; align-items: baseline; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); text-decoration: none }
+.decisions a:hover { text-decoration: underline }
+.decisions span { color: var(--quiet); font: 500 12px Mono, monospace }
 
-/* On-demand model inspector */
+/* Model inspector */
 .description p { font-size: 17px }
 .description .question { text-wrap: balance; font-size: clamp(21px,1.8vw,26px); font-weight: 500; line-height: 1.32; letter-spacing: -.02em; margin-block: 14px 20px }
 .viewport { position: relative; aspect-ratio: 1.33; overflow: hidden; border-radius: var(--radius); background: radial-gradient(ellipse at 47% 42%,#fafcff,#deebf6); border: 1px solid var(--rule) }
@@ -114,15 +121,10 @@ dd, figure { margin: 0 }
 .viewport img, .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
 .viewport canvas { cursor: grab; outline-offset: -3px }
 .viewport canvas:active { cursor: grabbing }
-.viewport .load { position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--paper); border: 0; padding: 14px 19px; white-space: nowrap; box-shadow: 0 2px 8px #293c6026 }
-.viewport .load:hover { background: var(--ink) }
 .tools { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap }
 .tools button { min-width: 42px; min-height: 42px }
 .tools button:first-child { margin-right: auto }
 .tools button[aria-pressed=true] { color: var(--accent); border-color: var(--accent) }
-.stage p { font: 500 12px/1.6 Mono, monospace; color: var(--quiet); margin-block: 10px 4px }
-.still summary { font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; color: var(--accent); font-weight: 550 }
-.still img { width: 100%; margin-top: 12px }
 
 @media (min-width: 851px) and (max-width: 1200px) {
   h1 { font-size: 3.95vw }
@@ -131,7 +133,7 @@ dd, figure { margin: 0 }
   .intro { grid-template-columns: 2.3fr 1fr }
   .elevation { margin-top: 0 }
   .elevation .label { font-size: 8px }
-  .object { gap: 3% }
+  .object { column-gap: 3% }
 }
 @media (max-width: 850px) {
   body { width: 92% }
@@ -174,8 +176,8 @@ dd, figure { margin: 0 }
   blockquote { margin: 18px 0 }
   .brief .action { font-size: 14px }
   .specs dl div { padding-block: 8px }
-  .specs p, .specs dd { font-size: 13px }
-  .topics { justify-content: space-between; gap: 8px; margin: 20px 0 }
+  .specs dd { font-size: 13px }
+  .topics { gap: 0 18px; margin: 20px 0 }
   .topics button { font-size: 14px; gap: 3px }
   .topics svg { width: 14px }
   .tools button { padding: 6px 8px; font-size: 13px }
@@ -194,13 +196,17 @@ dialog { color: inherit; background: var(--paper); padding: 12px; border: none; 
 dialog::backdrop { background: #101817cc }
 dialog img { display: block; max-width: 100%; max-height: 78vh; margin: auto }
 dialog p { margin: 8px 0 0 }
-.markdown .highlight { background: #fff3b4; outline: 3px solid #fff3b4 }
 body:has(dialog[open]) { overflow: hidden }
 #prompt { padding: 0; width: min(840px,94vw); border-radius: 9px; background: white; color: #1f2328; box-shadow: 0 16px 50px #09182a33; max-height: 90dvh }
 #prompt[open] { display: flex; flex-direction: column }
 .filebar { display: flex; align-items: center; gap: 18px; padding: 10px 14px 10px 20px; border-bottom: 1px solid #d1d9e0; background: #f6f8fa; font-size: 14px }
 .filebar span { font: 600 14px ui-monospace, monospace; margin-right: auto }
 .filebar button { font-size: 20px; padding: 2px 10px; border-radius: 5px }
+#prompt .filebar { gap: 4px }
+#prompt .filebar :is(button, a) { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: none; border-radius: 6px; background: transparent }
+#prompt .filebar :is(button, a):hover { color: var(--accent); background: #e3eaf2 }
+#prompt .filebar svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none }
+#copy-status:not(:empty) { position: absolute; z-index: 1; top: 64px; right: 12px; padding: 6px 12px; border-radius: 5px; background: var(--ink); color: white; font: 500 14px var(--ui) }
 .markdown { position: relative; overflow: auto; overscroll-behavior: contain; padding: clamp(18px,4vw,40px); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-wrap: anywhere }
 .markdown :is(h1,h2) { color: inherit; font-family: inherit; font-size: 1.5em; font-weight: 600; line-height: 1.25; letter-spacing: normal; padding-bottom: .3em; border-bottom: 1px solid #d1d9e0; margin: 24px 0 16px }
 .markdown h1 { margin-top: 0; font-size: 2em }

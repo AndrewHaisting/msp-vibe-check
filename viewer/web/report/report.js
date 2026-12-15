@@ -18,55 +18,69 @@ for (const button of document.querySelectorAll('.toolbar button')) {
   }
 }
 for (const dialog of document.querySelectorAll('dialog')) {
-  dialog.querySelector('button').onclick = () => dialog.close()
+  dialog.querySelector('[data-close]').onclick = () => dialog.close()
   dialog.onclick = e => { if (e.target === dialog) dialog.close() }
 }
 const promptDialog = $('#prompt')
-for (const button of document.querySelectorAll('[data-prompt]')) {
-  button.onclick = () => {
-    promptDialog.showModal()
-    const content = $('.markdown')
-    content.querySelector('.highlight')?.classList.remove('highlight')
-    const excerpt = button.querySelector('q')?.textContent
-    const match = excerpt && [...content.querySelectorAll('p, li')].find(el => el.textContent.includes(excerpt))
-    match?.classList.add('highlight')
-    content.scrollTop = match ? match.offsetTop - content.clientHeight / 3 : 0
+const copyStatus = $('#copy-status')
+let copyTimeout
+async function promptText() {
+  const response = await fetch($('#prompt [download]').href)
+  if (!response.ok) throw Error('Prompt unavailable')
+  return new Blob([await response.text()], { type: 'text/plain' })
+}
+$('#copy-prompt').onclick = async () => {
+  try {
+    // Start the clipboard write during the click, even while the Markdown loads.
+    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': promptText() })])
+    copyStatus.textContent = 'Prompt copied'
+  } catch {
+    copyStatus.textContent = 'Copy failed. Try downloading the prompt.'
+  }
+  clearTimeout(copyTimeout)
+  copyTimeout = setTimeout(() => { copyStatus.textContent = '' }, 3000)
+}
+promptDialog.onclose = () => { copyStatus.textContent = '' }
+$('[data-prompt]').onclick = () => {
+  promptDialog.showModal()
+  $('.markdown').scrollTop = 0
+}
+// Warm up the inspector near the studies and share one canvas between models.
+let inspectModel, closeModel
+function showModel() {
+  closeModel?.()
+  closeModel = null
+  const item = $('.object:not([hidden])')
+  if (!item || !inspectModel) return
+  try {
+    closeModel = inspectModel(item)
+  } catch (error) {
+    // The poster remains visible when WebGL is unavailable.
+    console.warn(error)
   }
 }
-// The report and stills work without WebGL. Load the scene builders on demand
-// and share one canvas between the two studies.
-let closeModel
-for (const button of document.querySelectorAll('.load')) {
-  button.onclick = async () => {
-    const item = button.closest('.object')
-    const label = button.textContent
-    button.disabled = true
-    button.textContent = 'Loading model…'
-    try {
-      const { inspectModel } = await import('./inspect.js')
-      if (!item.hidden) closeModel = inspectModel(item)
-    } catch (error) {
-      console.error(error)
-      button.hidden = true
-      item.querySelector('[role=status]').textContent = '3D unavailable. View the detail below.'
-      item.querySelector('.still').open = true
-    } finally {
-      button.disabled = false
-      button.textContent = label
-    }
+const studies = new IntersectionObserver(async entries => {
+  if (!entries.some(entry => entry.isIntersecting)) return
+  studies.disconnect()
+  try {
+    const inspector = await import('./inspect.js')
+    inspectModel = inspector.inspectModel
+    showModel()
+  } catch (error) {
+    console.warn(error)
   }
-}
+}, { rootMargin: '300px 0px' })
+studies.observe($('#research'))
 
 const topics = document.querySelectorAll('.topics button')
 for (const button of topics) {
   button.onclick = () => {
     if (button.getAttribute('aria-pressed') === 'true') return
-    closeModel?.()
-    closeModel = null
     for (const topic of topics) {
       topic.setAttribute('aria-pressed', topic === button)
       document.getElementById(topic.getAttribute('aria-controls')).hidden = topic !== button
     }
+    showModel()
   }
 }
 
@@ -318,6 +332,43 @@ function navigate() {
   else if (sha || id === 'journal') $('#journal').scrollIntoView()
 }
 
+// Group the journal by subject here, keeping its chronological chapters intact.
+const bySubject = {
+  sign: ['sign', 'cap-motion', 'cap-alignment', 'monogram', 'socket-rows', 'twin-contours',
+    'lit-enamel', 'tube-diffusion', 'clear-posts', 'frosted-bulbs', 'socket-sun', 'uneven-output',
+    'panel-pitch', 'casting-tubes', 'sheet-wear', 'distant-tubes', 'daytime-diffusion'],
+  bridge: ['handrail', 'frames', 'bounce', 'island-arches', 'crowning', 'suspension', 'beyond',
+    'footlights', 'fascia', 'stair-light', 'lamp-angle', 'deck-light', 'anchored-glare'],
+  river: ['edge', 'reach', 'mirror', 'packets', 'shore-flow', 'river-dark-strip', 'sun-angle-river',
+    'river-small-flecks', 'drifting-groups', 'frozen-flow', 'day-lobe', 'flow-fit', 'river-composite'],
+  trees: ['crowns', 'stands', 'amber-return', 'crown-sightlines', 'branch-competition',
+    'lower-tube-clearance', 'leaf-edges', 'branch-storage', 'canopy-elbows', 'dry-shoots',
+    'folded-sprays', 'separate-leaves', 'sightline-detail', 'leaf-pivots', 'sprig-depth'],
+  skyline: ['roofline', 'space', 'window-depth'],
+  sun: ['sky', 'sky-codec', 'sun-angle', 'sun-speckle', 'bay-contrast', 'directed-steel',
+    'wind-on-steel', 'wave-footprint', 'steel-night-control'],
+  camera: ['baseline', 'motion', 'framing', 'measure', 'canvas-width', 'thumb-targets', 'pinch',
+    'portrait', 'turn-zoom', 'first-touch', 'equality', 'inspect', 'chapter-visibility',
+    'comparison-rotate', 'frame-detail', 'interrupted-view', 'recovery-layers', 'recovery-sign',
+    'recovery-samples', 'hidden-focus'],
+}
+
+function linkStudies() {
+  for (const [subject, ids] of Object.entries(bySubject)) {
+    const details = element('details')
+    const list = element('div')
+    details.className = 'decisions'
+    for (const note of entries.filter(note => ids.includes(note.id))) {
+      const link = element('a')
+      link.href = '#' + note.id
+      link.append(element('span', String(note.index + 1).padStart(2, '0')), note.title)
+      list.append(link)
+    }
+    details.append(element('summary', 'All ' + list.childElementCount + ' decisions in this topic'), list)
+    $('#' + subject + '-study').append(details)
+  }
+}
+
 function setup(notes, commits) {
   entries = notes
   entries.forEach((note, index) => {
@@ -325,6 +376,7 @@ function setup(notes, commits) {
     note.stamp = clock.format(new Date(note.time))
     if (note.hash) note.sha = commits.find(c => c.sha.startsWith(note.hash))?.sha
   })
+  linkStudies()
   for (const link of document.querySelectorAll('.revision')) {
     const note = entries.find(n => n.id === link.dataset.decision)
     if (!note?.sha) continue
