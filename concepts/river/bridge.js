@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { batch, mesh, tube, surface } from './model.js'
 
+import { lamps, channelLights } from './lamps.js'
 import { girders } from './girders.js'
 import { walkway } from './walkway.js'
 import { origin, skew, span, start } from './alignment.js'
@@ -20,6 +21,8 @@ export function bridge(scene, m) {
   scene.add(root)
   const night = { value: 0 },
     time = { value: 0 }
+  const bulbs = lamps(root)
+  channelLights(bulbs, m)
   walkway(root, m, night)
   girders(root, m, night, time)
   for (const z of [start, start + span]) {
@@ -102,6 +105,7 @@ export function bridge(scene, m) {
       beam(cable, [x, 34.95, a], [x, deck, b], 0.35, true)
   }
   finish()
+  const switchLamps = bulbs.finish()
   return {
     fixtures,
     update(t) {
@@ -109,6 +113,7 @@ export function bridge(scene, m) {
     },
     setNight(n) {
       night.value = Number(n)
+      switchLamps(n)
       jewel.emissive.set(n ? 0x2affaa : 0)
       trim.emissive.set(n ? 0x251608 : 0)
       concrete.emissive.set(n ? 0x35200e : 0)

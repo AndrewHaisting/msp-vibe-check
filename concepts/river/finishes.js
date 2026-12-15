@@ -43,7 +43,13 @@ export function finishMaterial(base, color, options) {
     s.fragmentShader =
       'varying vec3 stationP;\n' +
       Object.keys(uniforms)
-        .map((name) => 'uniform float ' + name + ';\n')
+        .map(
+          (name) =>
+            'uniform ' +
+            (uniforms[name].value.isData3DTexture ? 'highp sampler3D ' : 'float ') +
+            name +
+            ';\n',
+        )
         .join('') +
       s.fragmentShader
         .replace('#include <map_fragment>', coating)
