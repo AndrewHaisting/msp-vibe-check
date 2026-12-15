@@ -14,23 +14,18 @@
         <span>Minneapolis, Minnesota</span>
         <div><a href="../index.html">Live world ↗</a></div>
       </div>
-      <p class="label">Hennepin Avenue &nbsp; / &nbsp; Design journal</p>
-      <h1>One summer evening<br />on the Mississippi</h1>
-      <p class="lead">
-        From the sidewalk, the first thing I noticed was how little the letters changed as I moved.
-        Then I looked past the sign. The bank had a perfectly regular row of rocks.
-      </p>
+      <p class="label">Hennepin Avenue Bridge &nbsp; / &nbsp; December 2026</p>
+      <h1>Design decisions</h1>
       <p class="intro">
-        These are working captures from Chrome. Select a frame to enlarge it and use the arrow keys
-        to compare its neighbors. Some tests change the camera or use a crop. The times are local
-        to Minneapolis. I reconstructed the first entries from the saved renders, study notes and
-        commits through 00:50 on December 15, then kept the record as I worked.
+        Times are local to Minneapolis. Entries through 00:50 on December 15 were reconstructed
+        from saved renders, notes and commits. Select any Chrome capture to enlarge it.
+        Use the arrow keys to compare consecutive images. Some tests use crops or alternate cameras.
       </p>
     </header>
     <nav aria-label="Journal chapters">
       <div class="chapters">
         <a href="#top" aria-label="Back to top">↑</a>
-        <a href="#first-walk">First walk</a>
+        <a href="#first-walk">Baseline</a>
         <a href="#island">Island</a>
         <a href="#bridge">Bridge</a>
         <a href="#water">Water</a>
@@ -40,58 +35,78 @@
     </nav>
     <main>
       <section id="first-walk">
-        <h2><span class="number">01 / First walk</span>The first walk across the bridge</h2>
+        <h2><span class="number">01 / Baseline</span>Baseline, sign and framing</h2>
         <article id="baseline">
           <div class="meta">
+            <a class="sequence" href="#baseline">Decision 01</a>
             <time datetime="2026-12-14T23:01:00-06:00">Dec 14 · 23:01</time>
             <code>d215a50</code>
           </div>
           <div>
-            <h3>What changed as I walked?</h3>
-            <p>The cap stayed as flat as its lettering. A few steps along the rail also turned the island into a hedge with the same little stone repeated along its foot. From below, I could see straight through the bracing to two black rectangles. Each view had a different giveaway.</p>
+            <h3>Separate still comparisons from motion checks</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Flat lettering, repeated stones and a wall behind the bracing were more conspicuous during movement.</dd>
+              <dt>Trials</dt>
+              <dd>Compared the original build with all six supplied captures in Chrome at 1920 × 1080, scale 1, with reduced motion, menus off and controls hidden.</dd>
+              <dt>Result</dt>
+              <dd>All six matched pixel for pixel in RGB. Separate runs with animation enabled measured about 30 FPS at rest and 60 FPS while moving.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/first-walk.webp"><img src="frames/first-walk.webp" alt="The cut bank and repeated green clusters just beyond the hanger." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Walking</b> · The cut bank and repeated green clusters just beyond the hanger.</figcaption>
+                <a href="frames/first-walk.webp"><img src="frames/first-walk.webp" alt="Steep cut and repeated leaf clusters beyond the hanger." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Walking</b> · Steep cut and repeated leaf clusters beyond the hanger.</figcaption>
               </figure>
               <figure>
-                <a href="frames/first-bays.webp"><img src="frames/first-bays.webp" alt="The far end reads as a closed wall." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Moving below</b> · The far end reads as a closed wall.</figcaption>
+                <a href="frames/first-bays.webp"><img src="frames/first-bays.webp" alt="Solid wall at the end of the span." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Underneath</b> · Solid wall at the end of the span.</figcaption>
               </figure>
             </div>
-            <p>I saved the old build and checked it against the six supplied captures. With Chrome at 1920 × 1080, scale 1, reduced motion, menus off and controls hidden, the RGB pixels matched. I kept those conditions for comparisons and used separate moving runs to find problems. The first timing pass showed about 30 rendered frames per second at rest and 60 while moving.</p>
           </div>
         </article>
         <article id="motion">
           <div class="meta">
+            <a class="sequence" href="#motion">Decision 02</a>
             <time datetime="2026-12-14T23:04:00-06:00">Dec 14 · 23:04</time>
           </div>
           <div>
-            <h3>How the light should move</h3>
-            <p>I stepped through <a href="https://www.rockstargames.com/VI/downloads/videos">GTA VI Trailer 1</a>. Near 14 and 19 seconds, successive layers of vegetation separate against the light. Around 31 seconds the waterfront lights keep distinct colors even as their reflections fragment. In the <a href="https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/">Red Dead Redemption 2 PC trailer</a>, the bank around 20 seconds has much more contrast nearby than across the river.</p>
-            <p>I used those observations as tests. Could I follow a gust from one crown to another? Could I distinguish the sign’s lamps from the glow on the trees? The old tree clusters and single amber patch under the sign failed both. I started with the sign because its size and position affect everything below it.</p>
+            <h3>Use motion references to evaluate depth, wind and reflections</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>In <a href="https://www.rockstargames.com/VI/downloads/videos">GTA VI Trailer 1</a>, backlighting separates layers of foliage at 14–19 s. Waterfront lights retain distinct colors in broken reflections at 31 s. The <a href="https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/">Red Dead Redemption 2 PC trailer</a> shows less contrast on the far bank at 20 s.</dd>
+              <dt>Trials</dt>
+              <dd>In the original scene, a single sine wave moved leaf tips and one amber patch represented spill. Neither distinguished the motions and light sources in the reference sequences.</dd>
+              <dt>Result</dt>
+              <dd>The review criteria cover coordinated gusts, distinct reflected colors and lower contrast on distant banks. Sign dimensions took priority because they determine the position of the lamps and spill.</dd>
+            </dl>
           </div>
         </article>
         <article id="sign">
           <div class="meta">
+            <a class="sequence" href="#sign">Decision 03</a>
             <time datetime="2026-12-14T23:12:00-06:00">Dec 14 · 23:12</time>
             <code>b56e0a6</code>
           </div>
           <div>
-            <h3>Give the bottle cap an edge</h3>
-            <p>The original canvas combined the flutes, border, letters and highlights. Their apparent depths never shifted. Section 7 of the <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register nomination</a> records a 63 × 52 ft frame and 11 ft 6 in of support depth. The local laser returns put its top around 33.8 m above the river, with the face turned about 18° from the bridge’s cross axis.</p>
+            <h3>Model the folded cap, frame and letters separately</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d">National Register nomination</a> gives a 63 × 52 ft frame and 11 ft 6 in support depth. LiDAR places the top about 33.8 m above water. The <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">restoration account</a> and <a href="https://lims.minneapolismn.gov/Download/RCA/1308/wcmsp-201149.pdf">city proposal</a> distinguish contour lights from letter bulbs.</dd>
+              <dt>Trials</dt>
+              <dd>The original flat artwork kept the same highlights at oblique angles. A single glow obscured the bulb rows. Tested a shallow corrugated edge, raised diamond and separate lamp runs.</dd>
+              <dt>Result</dt>
+              <dd>Folds catch light as the camera moves. Each editable letter outline controls its sidewalls, face, collars and bulbs. Four braced frames carry the face. Fittings and fold depth are estimates from photographs.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/old-sign.webp"><img src="frames/old-sign.webp" alt="The old, flatter graphic and smaller support in Close." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Before</b> · The old, flatter graphic and smaller support in Close.</figcaption>
+                <a href="frames/old-sign.webp"><img src="frames/old-sign.webp" alt="Flat artwork and the smaller frame in Close." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Flat artwork and the smaller frame in Close.</figcaption>
               </figure>
               <figure>
-                <a href="frames/new-sign.webp"><img src="frames/new-sign.webp" alt="Same camera. The frame now runs out of the top of the image." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Rebuilt</b> · Same camera. The frame now runs out of the top of the image.</figcaption>
+                <a href="frames/new-sign.webp"><img src="frames/new-sign.webp" alt="The original Close camera clips the top of the taller frame." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Rebuilt</b> · The original Close camera clips the top of the taller frame.</figcaption>
               </figure>
             </div>
-            <p>I compared the drawn scallops with a corrugated skirt, a rolled edge and separate painted steps up to the gold and red diamond. I kept the shallow relief because the folds hold their own highlights at an angle while the cap still reads as a painted illustration. Four braced frames carry the face, with gussets, catwalks, cabinets and a ladder. Small fittings and fold depths are interpretations of photos.</p>
-            <p>The <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">restoration account</a> and <a href="https://lims.minneapolismn.gov/Download/RCA/1308/wcmsp-201149.pdf">city proposal</a> helped separate the contour lighting from the lamps in the letters. I drew a block alphabet and used each outline to shape its dark returns, ivory face, rows of collars, bulbs and spill. This keeps the words independently editable. A single glow around the old lettering hid the lamp pattern.</p>
             <div class="frames">
               <figure>
                 <a href="frames/old-light.webp"><img src="frames/old-light.webp" alt="The original border and lit graphic." width="1000" height="563" loading="lazy" /></a>
@@ -106,57 +121,79 @@
         </article>
         <article id="framing">
           <div class="meta">
+            <a class="sequence" href="#framing">Decision 04</a>
             <time datetime="2026-12-14T23:18:00-06:00">Dec 14 · 23:18</time>
             <code>9983144</code>
           </div>
           <div>
-            <h3>Move the eye, keep the survey</h3>
-            <p>The taller sign lost its top rail in Close. From Underneath the girder clipped the green border. I compared the original eyes with a wider, higher aim on the sidewalk and a position farther upriver below the deck. The latter opened a triangular gap between sign and steel. At phone widths the scene also needed a wider vertical field to hold both towers and the sign.</p>
+            <h3>Add alternate cameras and remove the idle frame cap</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The taller sign exceeded the original Close frame. The outer girder obscured the border in Underneath. Water motion also changed cadence when a movement key was pressed.</dd>
+              <dt>Trials</dt>
+              <dd>Compared the original views with a wider, higher Close aim and an upstream position under the bridge. Increased vertical coverage on narrow screens.</dd>
+              <dt>Result</dt>
+              <dd>The wider Close view includes the top rail. The upriver angle separates the sign and girder. <kbd>F</kbd> switches between camera sets. Close and River averaged about 60 FPS at rest and moving in the subsequent lighting check.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/clip.webp"><img src="frames/clip.webp" alt="The outer girder intersects the corner of the frame." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Original eye</b> · The outer girder intersects the corner of the frame.</figcaption>
+                <figcaption><b>Original preset</b> · The outer girder intersects the corner of the frame.</figcaption>
               </figure>
               <figure>
                 <a href="frames/gap.webp"><img src="frames/gap.webp" alt="A wedge of sky separates the two silhouettes." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>First reframe</b> · A wedge of sky separates the two silhouettes.</figcaption>
+                <figcaption><b>Alternate position</b> · A wedge of sky separates the two silhouettes.</figcaption>
               </figure>
             </div>
-            <p>I kept both sets, instantly switchable with <kbd>F</kbd>. The world stays in place. I also removed the idle frame cap. Water and tree motion had been changing cadence as soon as a movement key went down. Close and River both ran near 60 FPS at rest and moving in the next lighting test.</p>
           </div>
         </article>
         <article id="sky">
           <div class="meta">
+            <a class="sequence" href="#sky">Decision 05</a>
             <time datetime="2026-12-14T23:22:00-06:00">Dec 14 · 23:22</time>
             <code>214e790</code>
           </div>
           <div>
-            <h3>Find an evening that reaches the steel</h3>
-            <p>The high blue sky left the whole scene looking like midday. I tried a clear gradient, a pale warm cloud layer and a version with stronger separation between blue gaps and peach cloud edges. The first washed out the face. The second lost most cloud detail after dark.</p>
+            <h3>Use one sky for the background, materials and river</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The midday sky and warm surfaces implied different lighting conditions. The <a href="https://polyhaven.com/a/evening_road_01_puresky">Poly Haven sky</a> includes open sky and a bright cloud bank.</dd>
+              <dt>Trials</dt>
+              <dd>A clear gradient reduced contrast around the sign. A pale cloud layer lost detail at night. Tested stronger separation of open sky and warm cloud edges with a low west-northwest sun.</dd>
+              <dt>Result</dt>
+              <dd>The third version preserved cloud structure in both modes. A filtered environment map lights the materials. Three bloom scales soften bright sources. Compression remained visible in Close.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/pale.webp"><img src="frames/pale.webp" alt="The sign nearly floats in the featureless sky." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Early trial</b> · The sign nearly floats in the featureless sky.</figcaption>
+                <a href="frames/pale.webp"><img src="frames/pale.webp" alt="Low contrast between the frame and the sky." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Early trial</b> · Low contrast between the frame and the sky.</figcaption>
               </figure>
               <figure>
                 <a href="frames/cloud-break.webp"><img src="frames/cloud-break.webp" alt="Scattered clouds and a warmer horizon behind the trees." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Retained here</b> · Scattered clouds and a warmer horizon behind the trees.</figcaption>
+                <figcaption><b>Selected sky</b> · Scattered clouds and a warmer horizon behind the trees.</figcaption>
               </figure>
             </div>
-            <p>I kept the third. A low west-northwest sun and an encoded <a href="https://polyhaven.com/a/evening_road_01_puresky">Poly Haven sky</a> feed the dome, a filtered radiance map for materials and the reflection camera. The night grade leaves a trace of light near the horizon. Three scales of bloom soften the brightest lights before the final display curve. The clouds still showed compression close up.</p>
           </div>
         </article>
       </section>
       <section id="island">
-        <h2><span class="number">02 / Island</span>Reading Nicollet Island from the water</h2>
+        <h2><span class="number">02 / Island</span>Shoreline, trees and buildings</h2>
         <article id="edge">
           <div class="meta">
+            <a class="sequence" href="#edge">Decision 06</a>
             <time datetime="2026-12-14T23:24:00-06:00">Dec 14 · 23:24</time>
             <code>3a9553d</code>
           </div>
           <div>
-            <h3>Where does the island actually end?</h3>
-            <p>The first bank ran in one long, even step. Looking along it exposed an evenly spaced stone border. The outline on the map also ran under overhanging leaves. I compared the local photos with ground, water and high returns in the <a href="https://registry.opendata.aws/usgs-lidar/">USGS 3DEP survey</a>. They describe a steep bank at the sign and a much gentler approach under the span.</p>
+            <h3>Fit the island bank to 28 survey sections</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Local photographs and elevations from the <a href="https://registry.opendata.aws/usgs-lidar/">USGS 3DEP survey</a> show a steep bank near the sign and a gentler slope beneath the bridge. The map alone cannot resolve terrain under overhanging leaves.</dd>
+              <dt>Trials</dt>
+              <dd>The original uniform slope and regular stones formed a continuous bright edge. Tested varying slopes, a submerged shelf and patches of gravel with rocks at different depths.</dd>
+              <dt>Result</dt>
+              <dd>Irregular rocks and branches interrupted the reflection at the shoreline. The first terrain pass left excess bare soil under the trees.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/rim.webp"><img src="frames/rim.webp" alt="A bright, nearly continuous rim of stones." width="1000" height="563" loading="lazy" /></a>
@@ -167,39 +204,52 @@
                 <figcaption><b>First terrain pass</b> · Exposed soil, irregular rubble and a break at the bridge.</figcaption>
               </figure>
             </div>
-            <p>I interpolated 28 sections, shaped a shelf below water, divided the gravel into patches and set the rocks and branches at different depths. That broke up the reflection at the foot of the slope. The first pass also exposed an implausible amount of bare soil beneath the trees.</p>
           </div>
         </article>
         <article id="crowns">
           <div class="meta">
+            <a class="sequence" href="#crowns">Decision 07</a>
             <time datetime="2026-12-14T23:36:00-06:00">Dec 14 · 23:36</time>
             <code>39c072b</code>
           </div>
           <div>
-            <h3>From a clipped hedge to a wooded slope</h3>
-            <p>Breaking up the ground made it easy to see the old intersecting green planes. I tested curved sprays built from <a href="https://polyhaven.com/a/island_tree_01">photographic leaves</a>, growing them along forked limbs. An open stand read well up close, but light showed all the way through at trunk height. That looked like a maintained park from the far bank.</p>
+            <h3>Layer the canopy and coordinate wind across the bank</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The revised slope exposed intersecting leaf planes. Curved branches use <a href="https://polyhaven.com/a/island_tree_01">photographic leaves</a>. <a href="https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis">GPU Gems 3</a> informed the separate rates of branch motion and leaf flutter.</dd>
+              <dt>Trials</dt>
+              <dd>Curved leaf clusters on forked limbs improved close views. A sparse stand left an unbroken strip of sky at trunk height. Tested four vegetation layers with local estimates of sunlight and skylight.</dd>
+              <dt>Result</dt>
+              <dd>Understory shrubs filled the gap. Exposed tips catch sunlight while shaded leaves stay cool. The denser River view averaged 59.7 FPS in motion at 1080p. Individual clusters remain visible at close range.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/park.webp"><img src="frames/park.webp" alt="A line of sky separates the crowns from the bank." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Too open</b> · A line of sky separates the crowns from the bank.</figcaption>
+                <figcaption><b>Sparse stand</b> · A line of sky separates the crowns from the bank.</figcaption>
               </figure>
               <figure>
                 <a href="frames/wooded.webp"><img src="frames/wooded.webp" alt="Scrub fills the lower strip. Openings remain higher up." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Later stand</b> · Scrub fills the lower strip. Openings remain higher up.</figcaption>
+                <figcaption><b>Four layers</b> · Scrub fills the lower strip. Openings remain higher up.</figcaption>
               </figure>
             </div>
-            <p>I kept four layers of growth and a grid that estimates how much light from above and upriver reaches each branch. It lets exposed tips catch the low sun and leaves deeper inside stay cool. At night the apron and perimeter contribute different colors to the crowns. The crowded version still ran at 59.7 FPS moving in River during the early 1080p test.</p>
-            <p>Following the split between branch motion and leaf flutter in <a href="https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis">GPU Gems 3</a>, I sent one gust across the island and bent the outer tips faster. Narrow views near the sign still reveal individual sprays. A denser stand alone could not fix the distant horizon.</p>
           </div>
         </article>
         <article id="reach">
           <div class="meta">
+            <a class="sequence" href="#reach">Decision 08</a>
             <time datetime="2026-12-14T23:39:00-06:00">Dec 14 · 23:39</time>
             <code>a933da9</code>
           </div>
           <div>
-            <h3>The river cannot end at the edge of the picture</h3>
-            <p>From water level looking downstream, the trees simply ended against open water. A view upriver had the same problem. I extended the survey window to follow both bends and used the <a href="https://johnmarvigbridges.org/new/bridge.php?id=46">rail crossing record</a> and <a href="https://www.dot.state.mn.us/historicbridges/2440.html">Third Avenue bridge record</a> for the two different silhouettes.</p>
+            <h3>Extend the banks to the upstream and downstream crossings</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Both ends of the river opened onto empty water. An expanded survey, the <a href="https://johnmarvigbridges.org/new/bridge.php?id=46">rail crossing record</a> and the <a href="https://www.dot.state.mn.us/historicbridges/2440.html">Third Avenue bridge record</a> locate two distinct crossings beyond Nicollet Island.</dd>
+              <dt>Trials</dt>
+              <dd>The first truss placed an end diagonal outside its frame. Reversed that member and extended the tree line behind the bridge.</dd>
+              <dt>Result</dt>
+              <dd>The rail truss and curved road arches now appear in moving reflections. Some distant arch openings still lack detail.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/empty.webp"><img src="frames/empty.webp" alt="Open horizon past the island." width="1000" height="563" loading="lazy" /></a>
@@ -210,28 +260,42 @@
                 <figcaption><b>After</b> · The Third Avenue arches in the same view.</figcaption>
               </figure>
             </div>
-            <p>The first rail truss left the end diagonal pointing out of its frame. I reversed that end, filled the far tree line and kept the truss and the curved run of arches in 3D. Both now appear in the moving reflection. The view through some distant arches still needed work.</p>
           </div>
         </article>
         <article id="stands">
           <div class="meta">
+            <a class="sequence" href="#stands">Decision 09</a>
             <time datetime="2026-12-14T23:49:00-06:00">Dec 14 · 23:49</time>
             <code>a09cfb3</code>
           </div>
           <div>
-            <h3>Keep the twigs, skip the invisible stands</h3>
-            <p>A few light flecks beyond the bank floated free of their branches. The first distant trees omitted small stems, and the first combined drawing batch meant that one visible trunk kept every trunk in play. The move to much longer banks made that compromise expensive.</p>
-            <p>I restored the stems and grouped limbs and leaves in local stands, about 42 m across nearby and 138 m farther away. The main camera and its reflection can each skip whole stands outside their view. I kept the added connections and coarser distant branching. I did not isolate a frame-rate gain for this change.</p>
+            <h3>Group trees by location for visibility checks</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Removing stems from distant trees left detached leaves. A single drawing batch also forced both cameras to process an entire bank whenever one trunk came into view.</dd>
+              <dt>Trials</dt>
+              <dd>Restored connecting stems and divided foliage and branches into stands about 42 m across nearby and 138 m farther away.</dd>
+              <dt>Result</dt>
+              <dd>Each camera can skip stands outside its field of view. Distant branches retain a simpler shape. The individual FPS gain was not measured.</dd>
+            </dl>
           </div>
         </article>
         <article id="roofline">
           <div class="meta">
+            <a class="sequence" href="#roofline">Decision 10</a>
             <time datetime="2026-12-14T23:49:00-06:00">Dec 14 · 23:49</time>
             <code>8b5b3a6</code>
           </div>
           <div>
-            <h3>Put the neighborhood behind the trees</h3>
-            <p>Extruding each footprint to one height left a single long roof behind Close and a pale box in River. The <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">island walk photographs</a> showed DeLaSalle’s entrance crest and the mansard at Grove Street Flats. The laser points on the east bank also separated low common bases, set-back apartments and rooftop enclosures.</p>
+            <h3>Fit building heights and model the prominent roofs</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">island walk photographs</a> show DeLaSalle’s entrance and the mansard at Grove Street Flats. East bank LiDAR separates podiums, apartment towers and rooftop enclosures.</dd>
+              <dt>Trials</dt>
+              <dd>One height per footprint produced a flat roofline and obscured the setbacks. Applied local height estimates to 259 of 292 footprints and modeled the most visible profiles separately.</dd>
+              <dt>Result</dt>
+              <dd>The entrance crest and the upper floors of <a href="https://www.crescentheights.com/portfolio/falls-and-pinnacle">the Pinnacle</a> remain distinct as the camera moves. Balconies, floor divisions, roof equipment and occupied rooms are estimates. The tower façade remains repetitive.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/flat-roof.webp"><img src="frames/flat-roof.webp" alt="A strip of dark wall above the leaves." width="1000" height="563" loading="lazy" /></a>
@@ -242,41 +306,55 @@
                 <figcaption><b>After</b> · DeLaSalle’s entrance and dormers farther upriver.</figcaption>
               </figure>
             </div>
-            <p>I used local roof estimates for 259 of 292 mapped plans and modeled the prominent stepped silhouettes separately. The crown of <a href="https://www.crescentheights.com/portfolio/falls-and-pinnacle">the Pinnacle</a> finally cleared the trestle as I moved. Floor divisions, balconies, rooftop equipment and occupied rooms are estimates. The near view of the tower still looked too regular.</p>
           </div>
         </article>
         <article id="space">
           <div class="meta">
+            <a class="sequence" href="#space">Decision 11</a>
             <time datetime="2026-12-14T23:49:00-06:00">Dec 14 · 23:49</time>
             <code>9ee681f</code>
           </div>
           <div>
-            <h3>Slide along the channel until the roofs separate</h3>
-            <p>The first River reframe put most of the new tower behind the sign. I tested eight angles around the channel. Farther right, the steel took over the frame and the tower started to run into the bridge. Farther left, the roof showed through the lattice.</p>
+            <h3>Move the alternate River camera 16.2 m downstream</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The first alternate view placed the tower directly behind the sign’s supporting frame.</dd>
+              <dt>Trials</dt>
+              <dd>Eight positions and bearings were compared. Moving left exposed the roof through the lattice. Moving too far right overlapped the tower with the bridge.</dd>
+              <dt>Result</dt>
+              <dd>At local x = 13.2 m and 1.85 m above water, a strip of sky separates the tower and sign while the crossing and red reflection remain visible. The original preset is unchanged.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/merge.webp"><img src="frames/merge.webp" alt="The tower reads as part of the back of the sign." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>First framing</b> · The tower reads as part of the back of the sign.</figcaption>
+                <a href="frames/merge.webp"><img src="frames/merge.webp" alt="The tower overlaps the rear of the sign." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>First framing</b> · The tower overlaps the rear of the sign.</figcaption>
               </figure>
               <figure>
                 <a href="frames/separate.webp"><img src="frames/separate.webp" alt="A narrow strip of sky separates the two landmarks." width="1000" height="563" loading="lazy" /></a>
                 <figcaption><b>Moved 16.2 m</b> · A narrow strip of sky separates the two landmarks.</figcaption>
               </figure>
             </div>
-            <p>I kept an eye 1.85 m above the water at local x = 13.2 m. It shows the two rooflines, most of the crossing and a strip of reflected red. The original eye remains available.</p>
           </div>
         </article>
       </section>
       <section id="bridge">
-        <h2><span class="number">03 / Bridge</span>The bridge at arm’s length</h2>
+        <h2><span class="number">03 / Bridge</span>Bridge structure and lighting</h2>
         <article id="handrail">
           <div class="meta">
+            <a class="sequence" href="#handrail">Decision 12</a>
             <time datetime="2026-12-15T00:00:00-06:00">Dec 15 · 00:00</time>
             <code>c81bfec</code>
           </div>
           <div>
-            <h3>What would my hand touch?</h3>
-            <p>The rail sat on a level deck and its blue paint looked fresh even on top. The <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineers’ section</a> gives the two heights of the parapet and rail. In <a href="https://www.bridgemeister.com/pic.php?pid=1631">David Denenberg’s photographs</a> the scrolls turn out of flat strips. The laser returns also give a slight crown to the walk and suggest posts about 8.93 m apart.</p>
+            <h3>Follow the deck grade and model the iron scrollwork</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineers’ section</a> gives the parapet and rail heights. <a href="https://www.bridgemeister.com/pic.php?pid=1631">David Denenberg’s photographs</a> show curled flat strips. LiDAR indicates a crowned deck and posts about 8.93 m apart.</dd>
+              <dt>Trials</dt>
+              <dd>Uniform paint left the handrail smooth at every angle. Added wear to exposed edges and thickness to the scrolls. The revised handrail obscured the island in the original Close view.</dd>
+              <dt>Result</dt>
+              <dd>Walking follows the survey profile. The higher alternate position clears the rail and retains the top of the scrollwork. The original view remains available.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/smooth-rail.webp"><img src="frames/smooth-rail.webp" alt="Soft color variation across a very smooth tube." width="1000" height="563" loading="lazy" /></a>
@@ -287,59 +365,72 @@
                 <figcaption><b>Second pass</b> · Nicks in the paint and a narrow rubbed highlight.</figcaption>
               </figure>
             </div>
-            <p>I kept the wear on exposed surfaces, gave the curled iron actual thickness and made walking follow the grade. That changed the picture more than I expected. At the original eye, the bar crossed the middle of the island. I raised the eye and stepped back until I could see over the rail with some of the scrolls still in view. The original is still selectable.</p>
             <div class="frames">
               <figure>
                 <a href="frames/old-eye.webp"><img src="frames/old-eye.webp" alt="The new railing cuts across the trees." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Original eye</b> · The new railing cuts across the trees.</figcaption>
+                <figcaption><b>Original preset</b> · The new railing cuts across the trees.</figcaption>
               </figure>
               <figure>
                 <a href="frames/high-eye.webp"><img src="frames/high-eye.webp" alt="The rail lies along the lower edge and the cap clears the top." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>First reframe</b> · The rail lies along the lower edge and the cap clears the top.</figcaption>
+                <figcaption><b>Alternate position</b> · The rail lies along the lower edge and the cap clears the top.</figcaption>
               </figure>
             </div>
           </div>
         </article>
         <article id="frames">
           <div class="meta">
+            <a class="sequence" href="#frames">Decision 13</a>
             <time datetime="2026-12-15T00:05:00-06:00">Dec 15 · 00:05</time>
             <code>2222096</code>
           </div>
           <div>
-            <h3>Two roads overhead</h3>
-            <p>Looking up, each diagonal was a slender straight bar making an X against black. The engineering drawings separate the two decks. The <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_(15807862385).jpg">view between the girders</a> shows substantial flanges, seams and crossing plates. The thin bars left most of that depth out.</p>
+            <h3>Separate the decks and add bolted cross frames</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The engineering section shows two decks. The <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_(15807862385).jpg">view between the girders</a> shows thick flanges, seams and plates at the intersections.</dd>
+              <dt>Trials</dt>
+              <dd>The original narrow bars left most of the underside empty. Tested box girders, six stringers per deck, floor beams on 7.62 m centers and bolted crossing plates.</dd>
+              <dt>Result</dt>
+              <dd>An upward view now shows the connection at each brace and the median opening. Uniform lighting still reduced separation between adjacent members.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/bars.webp"><img src="frames/bars.webp" alt="One row of spindly braces disappears into black." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Before</b> · One row of spindly braces disappears into black.</figcaption>
+                <a href="frames/bars.webp"><img src="frames/bars.webp" alt="A single row of narrow cross braces." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Before</b> · A single row of narrow cross braces.</figcaption>
               </figure>
               <figure>
                 <a href="frames/frames.webp"><img src="frames/frames.webp" alt="The gap in the median and paired lower flanges catch light." width="1000" height="563" loading="lazy" /></a>
                 <figcaption><b>Rebuilt bays</b> · The gap in the median and paired lower flanges catch light.</figcaption>
               </figure>
             </div>
-            <p>I used box girders, six longitudinal stringers per deck, floor beams on 7.62 m centers and bolted plates at the crossings. Tilting up finally showed how each brace meets its neighbor. The color was still implausibly even, especially where one member should shade the next.</p>
           </div>
         </article>
         <article id="bounce">
           <div class="meta">
+            <a class="sequence" href="#bounce">Decision 14</a>
             <time datetime="2026-12-15T00:08:00-06:00">Dec 15 · 00:08</time>
             <code>2a9531b</code>
           </div>
           <div>
-            <h3>How much of the river does each beam see?</h3>
-            <p>The first blue fill hardly distinguished an exposed underside from a deep recess. The local Underneath photo shows light bouncing up onto the vertical faces. I sampled the openings in one repeating bay from above and below, including two paths for sunlight reflected by the water.</p>
+            <h3>Calculate reflected light within each structural bay</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The Underneath photograph shows light reaching vertical webs from the river. Uniform blue fill gave exposed and recessed steel similar brightness.</dd>
+              <dt>Trials</dt>
+              <dd>Sampled openings above and below one repeating bay, including two paths for reflected sunlight. Strong moving highlights made dry steel appear wet. At night, colored patches lacked visible sources.</dd>
+              <dt>Result</dt>
+              <dd>Weaker reflected light preserved dark joints and bolt detail. Separate red and green lenses identify the source of each pool of light and its reflection.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/green-fill.webp"><img src="frames/green-fill.webp" alt="Green streaks compete with the fasteners on every crossbeam." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Too strong</b> · Green streaks compete with the fasteners on every crossbeam.</figcaption>
+                <a href="frames/green-fill.webp"><img src="frames/green-fill.webp" alt="Green streaks obscure fasteners along the crossbeams." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Higher intensity</b> · Green streaks obscure fasteners along the crossbeams.</figcaption>
               </figure>
               <figure>
-                <a href="frames/lower-fill.webp"><img src="frames/lower-fill.webp" alt="The joints hold their dark edges and the outer wall gets sky light." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Reduced bounce</b> · The joints hold their dark edges and the outer wall gets sky light.</figcaption>
+                <a href="frames/lower-fill.webp"><img src="frames/lower-fill.webp" alt="Dark edges at the joints separate the plates from the outer wall." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Reduced bounce</b> · Dark edges at the joints separate the plates from the outer wall.</figcaption>
               </figure>
             </div>
-            <p>The stronger moving light made the deck look wet. I lowered it until the effect stayed confined to a faint change in the web of each beam. A second fault appeared at night. The channel markers tinted the paint, but their sources were nearly invisible. Small bright lenses gave the patches a cause and put the two colors into the reflection.</p>
             <div class="frames">
               <figure>
                 <a href="frames/spill.webp"><img src="frames/spill.webp" alt="A green stain appears under the left girder." width="1000" height="563" loading="lazy" /></a>
@@ -354,23 +445,30 @@
         </article>
         <article id="island-arches">
           <div class="meta">
+            <a class="sequence" href="#island-arches">Decision 15</a>
             <time datetime="2026-12-15T00:17:00-06:00">Dec 15 · 00:17</time>
             <code>cb438fc</code>
           </div>
           <div>
-            <h3>Daylight at West Island Avenue</h3>
-            <p>The long run of braces led the eye straight into a blank wall. In the <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island-side photograph</a>, tapered piers open onto another passage. <a href="https://www.openstreetmap.org/way/908585608">West Island Avenue</a> goes through there. Mapped paths and ground returns gave me the street and stair locations.</p>
+            <h3>Open the island approach above West Island Avenue</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The original wall blocked the view beneath the bridge. An <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island-side photograph</a> shows tapered piers over <a href="https://www.openstreetmap.org/way/908585608">West Island Avenue</a>. Mapped paths and ground elevations locate the stairs.</dd>
+              <dt>Trials</dt>
+              <dd>Opening the arches exposed the roadway. Paving the slope to the water introduced a straight, uniform tile edge in close views.</dd>
+              <dt>Result</dt>
+              <dd>A varied wet edge and rubble break up the reflection without obscuring the stairs. Daylight reaches the passage between the piers.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/closed.webp"><img src="frames/closed.webp" alt="A solid band across the end of the span." width="1000" height="563" loading="lazy" /></a>
                 <figcaption><b>Before</b> · A solid band across the end of the span.</figcaption>
               </figure>
               <figure>
-                <a href="frames/opened.webp"><img src="frames/opened.webp" alt="A wedge of warm light under the arch draws the eye across the water to the steps." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>After</b> · A wedge of warm light under the arch draws the eye across the water to the steps.</figcaption>
+                <a href="frames/opened.webp"><img src="frames/opened.webp" alt="Sunlight reaches the steps through the new arch." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>After</b> · Sunlight reaches the steps through the new arch.</figcaption>
               </figure>
             </div>
-            <p>I cut through to the road, built the stairs and tried a sloping paved bank. Closer in, that left an implausibly neat tile edge right down to the river. I kept the added rubble and varied the wet edge because it catches the low light in short, broken pieces.</p>
             <div class="frames">
               <figure>
                 <a href="frames/clean-stone.webp"><img src="frames/clean-stone.webp" alt="Straight rows of blocks run almost uninterrupted into the water." width="1000" height="563" loading="lazy" /></a>
@@ -385,23 +483,30 @@
         </article>
         <article id="crowning">
           <div class="meta">
+            <a class="sequence" href="#crowning">Decision 16</a>
             <time datetime="2026-12-15T00:22:00-06:00">Dec 15 · 00:22</time>
             <code>8665204</code>
           </div>
           <div>
-            <h3>Look up at the three crowns</h3>
-            <p>The green dots just above the cables made the towers look short and blunt. The survey puts their tips about 42 m above the river. In <a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_(35996605063).jpg">the August night view</a> the glass runs down the facets. Lower down, the brightest stone is above the roadway, with separate light on the arches.</p>
+            <h3>Taper the towers and light the faceted crowns</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The survey places the tower tips about 42 m above water. In <a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_(35996605063).jpg">the August night view</a>, turquoise glass follows each facet, and the upper arches are cooler than the stone above the road.</dd>
+              <dt>Trials</dt>
+              <dd>Point lights obscured the crown profiles. A broad wash over the fluted shafts and cable hoods filled the eleven recesses in each upper span.</dd>
+              <dt>Result</dt>
+              <dd>Reduced lighting inside the recesses preserves their edges from River. The separate glass faces retain the shape of each crown at night.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/dull-tower.webp"><img src="frames/dull-tower.webp" alt="The tops and crosspiece disappear into the blue." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Before</b> · The tops and crosspiece disappear into the blue.</figcaption>
+                <a href="frames/dull-tower.webp"><img src="frames/dull-tower.webp" alt="Low contrast at the tower tops and crosspiece." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Low contrast at the tower tops and crosspiece.</figcaption>
               </figure>
               <figure>
-                <a href="frames/lit-tower.webp"><img src="frames/lit-tower.webp" alt="A turquoise line turns down each crown above the double arch." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Retained</b> · A turquoise line turns down each crown above the double arch.</figcaption>
+                <a href="frames/lit-tower.webp"><img src="frames/lit-tower.webp" alt="Turquoise glass on the facets above the arches." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Retained</b> · Turquoise glass on the facets above the arches.</figcaption>
               </figure>
             </div>
-            <p>I tapered the shafts, recessed the flutes, cast the hoods over the cable ends and built eleven pockets into each upper span. My first wash nearly filled those pockets with light. Holding the recesses darker made the rhythm survive the long view, and the pale crosspiece separated from the warmer base.</p>
             <div class="frames">
               <figure>
                 <a href="frames/hood.webp"><img src="frames/hood.webp" alt="The glass facets beside an end hood. Cable fittings are still placeholders." width="1000" height="563" loading="lazy" /></a>
@@ -416,12 +521,20 @@
         </article>
         <article id="suspension">
           <div class="meta">
+            <a class="sequence" href="#suspension">Decision 17</a>
             <time datetime="2026-12-15T00:28:00-06:00">Dec 15 · 00:28</time>
             <code>de84a1a</code>
           </div>
           <div>
-            <h3>Give the lights something to sit on</h3>
-            <p>The single vertical rods ended in plain boxes and the lamps appeared to float on a dark hose. The <a href="https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136">MnDOT notes</a> describe the wrapping. Close photographs show paired suspenders, pins, clamps and a separate wire below the cable. The survey gives a low point about 15.74 m above water and a different slope behind each tower.</p>
+            <h3>Fit four cables with paired hangers, clamps and lamps</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The <a href="https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136">MnDOT notes</a> describe the cable wrapping. Photographs show pins, paired suspenders and wiring below the cable. LiDAR places the low point at 15.74 m above water and shows different slopes beyond each tower.</dd>
+              <dt>Trials</dt>
+              <dd>The original rods left the lamps visibly unsupported. A thicker connection intruded into Close. Compared four small changes to the alternate camera position and bearing.</dd>
+              <dt>Result</dt>
+              <dd>The second position clears the hanger while preserving the railing and sign corners. Lamps sit on the outer clamps and illuminate the adjacent wrap.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/joint.webp"><img src="frames/joint.webp" alt="Wrapped main cable, bolt rows and a fork above each hanger." width="1000" height="563" loading="lazy" /></a>
@@ -432,27 +545,34 @@
                 <figcaption><b>From the river</b> · The small outboard lamps light the clamps and the adjacent wrap.</figcaption>
               </figure>
             </div>
-            <p>I kept the four fitted curves, small cooler lights and close pairs of hangers. The thicker connection introduced a surprise on the sidewalk. A hanger just nicked the right edge of Close. I tried four small changes of position and bearing. The second left the whole right edge open while keeping the handrail and both upper corners of the sign.</p>
             <div class="frames">
               <figure>
-                <a href="frames/sliver.webp"><img src="frames/sliver.webp" alt="A bright sliver enters at the upper right edge." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Before adjustment</b> · A bright sliver enters at the upper right edge.</figcaption>
+                <a href="frames/sliver.webp"><img src="frames/sliver.webp" alt="A section of the hanger intersects the upper right edge." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Before adjustment</b> · A section of the hanger intersects the upper right edge.</figcaption>
               </figure>
               <figure>
-                <a href="frames/sightline.webp"><img src="frames/sightline.webp" alt="A small step along the walk clears the sliver." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Second position</b> · A small step along the walk clears the sliver.</figcaption>
+                <a href="frames/sightline.webp"><img src="frames/sightline.webp" alt="The hanger clears the right edge." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Second position</b> · The hanger clears the right edge.</figcaption>
               </figure>
             </div>
           </div>
         </article>
         <article id="beyond">
           <div class="meta">
+            <a class="sequence" href="#beyond">Decision 18</a>
             <time datetime="2026-12-15T00:36:00-06:00">Dec 15 · 00:36</time>
             <code>69b2e92</code>
           </div>
           <div>
-            <h3>Follow the pavement past the tower</h3>
-            <p>Turning away from the river exposed a break in the approach. The bridge simply ended in the trees. I traced the two directions of <a href="https://www.openstreetmap.org/way/202321052">East Hennepin</a>, the sidewalks and two bus stops, then used local ground heights and high returns beside the road to place the wooded slope.</p>
+            <h3>Continue both carriageways across Nicollet Island</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Turning toward the island exposed an abrupt road ending. The <a href="https://www.openstreetmap.org/way/202321052">East Hennepin</a> map shows both carriageways, sidewalks and two stops. Ground and canopy elevations define the slope alongside the road.</dd>
+              <dt>Trials</dt>
+              <dd>The first extension met the deck at a different height. A dark seam crossed the approach and lane markings ended at the joint.</dd>
+              <dt>Result</dt>
+              <dd>Matching the grade and extending the stripes closed the seam. Curbs, lights and stops locate the next block. Distant streets remain simplified.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/road-break.webp"><img src="frames/road-break.webp" alt="A dark transverse gap and missing road stripes at the join." width="1000" height="563" loading="lazy" /></a>
@@ -463,17 +583,24 @@
                 <figcaption><b>After alignment</b> · The lane lines curve away past the stop on the left.</figcaption>
               </figure>
             </div>
-            <p>The first connecting surface met the wrong height, and the markings stopped short. Once the slope and markings continued together the small stop, bin, curbs and streetlamps were enough to suggest the next block. The distant streets are still simplified.</p>
           </div>
         </article>
         <article id="footlights">
           <div class="meta">
+            <a class="sequence" href="#footlights">Decision 19</a>
             <time datetime="2026-12-15T00:42:00-06:00">Dec 15 · 00:42</time>
             <code>1659c41</code>
           </div>
           <div>
-            <h3>A lamp for the next few steps</h3>
-            <p>Looking down the walkway at night, I could see every cable light and almost none of the pavement. The August photograph shows small, nearly white pools repeating alongside the much warmer road. The survey has pairs of high lamp heads about 3.45 m either side of the median. The low fixtures had to be inferred from the posts.</p>
+            <h3>Separate walkway lighting from the road lamps</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The <a href="#crowning">August night reference</a> shows white pools along the walkway beside a warmer road. LiDAR places the high lamps about 3.45 m on each side of the median. Low fixture positions are inferred.</dd>
+              <dt>Trials</dt>
+              <dd>Cable lamps alone left the pavement dark. Tested warm light from the arched poles and cooler spill from shielded slots in the rail posts.</dd>
+              <dt>Result</dt>
+              <dd>The post hood conceals the source from above. Concrete joints and surface wear remain visible in each pool of light.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/dark-path.webp"><img src="frames/dark-path.webp" alt="All the light is above the horizon." width="1000" height="563" loading="lazy" /></a>
@@ -484,41 +611,55 @@
                 <figcaption><b>Light on the walk</b> · A concrete joint and the worn surface show up as the light crosses them.</figcaption>
               </figure>
             </div>
-            <p>I shaped the road light around the arched poles and the low pools around shielded slots. I also looked straight down at one post. The hood conceals the source from above, the joint still crosses the light, and the brass color on the concrete stops at the cool blue scrollwork. I kept that separation.</p>
           </div>
         </article>
         <article id="fascia">
           <div class="meta">
+            <a class="sequence" href="#fascia">Decision 20</a>
             <time datetime="2026-12-15T00:43:00-06:00">Dec 15 · 00:43</time>
             <code>3b8b2a8</code>
           </div>
           <div>
-            <h3>Keep the concrete warm and the steel blue</h3>
-            <p>In River, warm sun turned the long outer box almost the same gray as the curb. In the reference photo the blue face stays distinct from the tan parapet and the darker bracing below. I isolated the outer paint, added narrow rust stains beside the lap joints and tried a stronger blue.</p>
+            <h3>Distinguish the blue girder from the concrete edge</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Warm sunlight made the outer box and curb nearly the same gray. The River photograph shows blue paint below a tan parapet.</dd>
+              <dt>Trials</dt>
+              <dd>Separated the outer paint from the inner bracing. Saturated cyan dominated the tower in River. Compared a lower saturation and narrow rust stains along the lap joints.</dd>
+              <dt>Result</dt>
+              <dd>The revised blue remains distinct against the bright curb and the green light reflected onto the shaded steel in Underneath.</dd>
+            </dl>
             <div class="frames">
               <figure>
-                <a href="frames/pale-box.webp"><img src="frames/pale-box.webp" alt="The sunlit box reads as a continuation of the curb." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Earlier finish</b> · The sunlit box reads as a continuation of the curb.</figcaption>
+                <a href="frames/pale-box.webp"><img src="frames/pale-box.webp" alt="Similar colors on the curb and outer girder." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Earlier finish</b> · Similar colors on the curb and outer girder.</figcaption>
               </figure>
               <figure>
-                <a href="frames/blue-box.webp"><img src="frames/blue-box.webp" alt="The blue face crosses the scene below a bright concrete edge. The cables have changed too." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Revised finish</b> · The blue face crosses the scene below a bright concrete edge. The cables have changed too.</figcaption>
+                <a href="frames/blue-box.webp"><img src="frames/blue-box.webp" alt="Distinct blue girder below the concrete. Cable details also changed." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Revised finish</b> · Distinct blue girder below the concrete. Cable details also changed.</figcaption>
               </figure>
             </div>
-            <p>The strongest cyan stripe drew the eye away from the tower. I backed off the saturation, checked Underneath again and kept the stronger contrast between the lit face and the green reflected light in shadow.</p>
           </div>
         </article>
       </section>
       <section id="water">
-        <h2><span class="number">04 / Water</span>The surface between the two banks</h2>
+        <h2><span class="number">04 / Water</span>River reflections and waves</h2>
         <article id="mirror">
           <div class="meta">
+            <a class="sequence" href="#mirror">Decision 21</a>
             <time datetime="2026-12-15T00:50:00-06:00">Dec 15 · 00:50</time>
             <code>a13ebc5</code>
           </div>
           <div>
-            <h3>How far does a reflection reach?</h3>
-            <p>At night I could almost read an upside-down sign in the river. Its glow stopped in a clump and the reflection lost off-screen lights as I tilted. The local river photos and the moving trailer study showed long breaks between narrow flashes. A single flat mirror offset each part of the picture by a similar amount, even at the base of the bank.</p>
+            <h3>Extend the reflection camera and use depth at the bank</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The sign reflected almost intact and lights disappeared on tilt. River photographs and the <a href="#motion">motion references</a> show separated highlights that extend across the water.</dd>
+              <dt>Trials</dt>
+              <dd>Uniform distortion moved the bank with the waves. Expanded the reflected field of view, clipped it at water level and reduced distortion near points of contact using reflected depth.</dd>
+              <dt>Result</dt>
+              <dd>Lights remain visible beyond the main frame. The mirror updates on every camera change and less often at rest. River at night averaged 59.94 FPS moving at 1080p. Narrow highlights still flickered.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/short-reflection.webp"><img src="frames/short-reflection.webp" alt="The green perimeter and gold cap form an almost complete second sign." width="1000" height="563" loading="lazy" /></a>
@@ -529,16 +670,23 @@
                 <figcaption><b>Extended view</b> · The green and gold run through gaps in the darker water.</figcaption>
               </figure>
             </div>
-            <p>I gave the reflected camera room outside the visible frame, clipped at water level and used reflected depth to reduce distortion where the bank touches water. Holding the mirror still between updates saved work when the camera rested. Moving the camera refreshes it each frame. The moving night check averaged 59.94 FPS at 1920 × 1080. The bright streaks still looked brittle in motion.</p>
           </div>
         </article>
         <article id="packets">
           <div class="meta">
+            <a class="sequence" href="#packets">Decision 22</a>
             <time datetime="2026-12-15T00:55:00-06:00">Dec 15 · 00:55</time>
           </div>
           <div>
-            <h3>One band of ripples is never enough</h3>
-            <p>The first longer reflection slipped between two extremes. It looked like polished glass at a distance, then broke into tiny sharp pieces close by. I tried four bands of directional wave slopes and moved them at different speeds. Two overlapping phases let streaks bend at the shoreline, following the approach in <a href="https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf">Valve’s water study</a>. A slower wind front also drives the branches.</p>
+            <h3>Test four wave scales before selecting a reflection filter</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The river was smooth in the distance and excessively sharp nearby. The approach in <a href="https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf">Valve’s water study</a> informed the overlapping phases used to bend waves near the shore. <a href="https://diglib.eg.org/items/fb727c69-2be2-4edd-833e-f7a9baea9b63">Bruneton, Neyret and Holzschuch</a> relate unresolved slope variation to reflection width.</dd>
+              <dt>Trials</dt>
+              <dd>Compared wide and narrow filters across four bands of waves moving at different speeds. The wider filter merged colors. The narrower filter produced isolated one-pixel highlights.</dd>
+              <dt>Result</dt>
+              <dd>Retained the four bands for <a href="#shore-flow">motion tests</a>. Neither filter alone preserved both the distant water texture and stable highlights.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/soft-water.webp"><img src="frames/soft-water.webp" alt="The shore and the far ripples smear into wide bands." width="900" height="454" loading="lazy" /></a>
@@ -549,51 +697,67 @@
                 <figcaption><b>Light filtering</b> · Gold, green and red separate again, but many glints are only one pixel deep.</figcaption>
               </figure>
             </div>
-            <p>I tried spreading the reflected light over a wider angle where the shorter ripples fall below a pixel. <a href="https://diglib.eg.org/items/fb727c69-2be2-4edd-833e-f7a9baea9b63">Bruneton, Neyret and Holzschuch</a> describe the connection between unresolved slope variation and reflection width. The wide filter erased the color changes I liked. The sharp version needed a motion test before choosing a middle ground.</p>
           </div>
         </article>
       </section>
       <section id="instability">
-        <h2><span class="number">05 / Motion</span>The frames between the stills</h2>
+        <h2><span class="number">05 / Motion</span>Motion and flicker tests</h2>
         <article id="measure">
           <div class="meta">
+            <a class="sequence" href="#measure">Decision 23</a>
             <time datetime="2026-12-15T01:09:00-06:00">Dec 15 · 01:09</time>
             <code>b4d755e</code>
           </div>
           <div>
-            <h3>Could a perfect frame rate hide a flicker?</h3>
-            <p>A timing log says when a frame was drawn. It could give a window that blinked on every second frame a perfect score. A direct pixel difference would also light up every moving silhouette. I fixed the eye, panned in small diagonal steps and followed the same viewing rays through three successive draws. I measured how far each middle brightness fell outside its two neighbors.</p>
+            <h3>Measure one-frame brightness changes during camera pans</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Frame counts miss blinking windows. Direct pixel differences also flag ordinary movement along silhouettes.</dd>
+              <dt>Trials</dt>
+              <dd>The <a href="../checks/README.md">pan test</a> tracks the same viewing ray through three consecutive frames during rotation. It measures how far the middle brightness falls outside the range of the two neighbors.</dd>
+              <dt>Result</dt>
+              <dd>Frozen repeats scored zero. An injected square was detected at the expected time and position. Across six views, frozen and animated pans both identified missing triangles in the Pinnacle. Moving waves require visual review.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/control.webp"><img src="frames/control.webp" alt="One synthetic white square added to the middle readback. It never appears in the world." width="576" height="116" loading="lazy" /></a>
                 <figcaption><b>Positive control</b> · One synthetic white square added to the middle readback. It never appears in the world.</figcaption>
               </figure>
               <figure>
-                <a href="frames/unstable.webp"><img src="frames/unstable.webp" alt="The Pinnacle’s lit crown breaks into dark triangles and comes back." width="576" height="116" loading="lazy" /></a>
-                <figcaption><b>A real fault</b> · The Pinnacle’s lit crown breaks into dark triangles and comes back.</figcaption>
+                <a href="frames/unstable.webp"><img src="frames/unstable.webp" alt="Dark triangles interrupt the Pinnacle’s illuminated crown in the middle frame." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Window flicker</b> · Dark triangles interrupt the Pinnacle’s illuminated crown in the middle frame.</figcaption>
               </figure>
             </div>
-            <p>Repeated frozen draws returned zero. The detector localized the inserted square at the right time and place. Across all six views I ran the pan with time frozen and again with the wind and water running. The same crown failed in both passes. I kept the <a href="../checks/README.md">test and its controls</a> so each fix could be checked against the same motion.</p>
             <div class="frames">
               <figure>
                 <a href="frames/night-heat.webp"><img src="frames/night-heat.webp" alt="Bright areas mark single-frame brightness reversals in the night pan." width="1280" height="720" loading="lazy" /></a>
                 <figcaption><b>Peak changes</b> · Bright areas mark single-frame brightness reversals in the night pan.</figcaption>
               </figure>
               <figure>
-                <a href="frames/live-water.webp"><img src="frames/live-water.webp" alt="A moving wave can also cause a short flash. These are candidates to inspect." width="576" height="116" loading="lazy" /></a>
-                <figcaption><b>Interpret with care</b> · A moving wave can also cause a short flash. These are candidates to inspect.</figcaption>
+                <a href="frames/live-water.webp"><img src="frames/live-water.webp" alt="A moving wave can produce a similar short flash." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Moving water</b> · A moving wave can produce a similar short flash.</figcaption>
               </figure>
             </div>
           </div>
         </article>
         <article id="window-depth">
           <div class="meta">
+            <a class="sequence" href="#window-depth">Decision 24</a>
             <time datetime="2026-12-15T01:15:00-06:00">Dec 15 · 01:15</time>
             <code>6d4c608</code>
           </div>
           <div>
-            <h3>Give the glass its own opening</h3>
-            <p>The window boxes sat slightly proud of a continuous wall. Nearly six hundred meters away, that small difference could round to the same stored depth. I tested near clipping distances of 8, 23, 34, 55 and 125 cm. Moving the plane away from the camera <a href="https://www.opengl.org/archives/resources/faq/technical/depthbuffer.htm">improves distant precision</a>. The 23 cm test still lost triangles and the largest distances would cut into the bridge on foot.</p>
+            <h3>Recess windows and adjust the near clipping distance</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>At nearly 600 m, the glass and backing wall at the Pinnacle could round to the same depth. Moving the near plane outward <a href="https://www.opengl.org/archives/resources/faq/technical/depthbuffer.htm">improves distant precision</a>.</dd>
+              <dt>Trials</dt>
+              <dd>Compared 8, 23, 34, 55 and 125 cm. At 23 cm, triangles still disappeared. At 64 cm, the sidewalk camera cut into the rail. Compared openings alone, clipping alone and both changes together.</dd>
+              <dt>Result</dt>
+              <dd>Window openings plus near planes of 18 cm on foot and 64 cm over water resolved both conflicts. Peak patch RMS fell from 38.4 to 5.1 at the crown and 26.0 to 6.0 at the flats. Animated pans scored 5.1 and 6.1.</dd>
+              <dt>Scope</dt>
+              <dd>Each value covers a 32 × 32 pixel patch in a 27-frame pan. RMS measures the root mean square brightness reversal on a 0–255 scale. Fine steel, lettering and reflected lights still showed changes.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/depth-before.webp"><img src="frames/depth-before.webp" alt="The lit panels at right disappear in the middle frame." width="576" height="116" loading="lazy" /></a>
@@ -604,7 +768,6 @@
                 <figcaption><b>After</b> · The same three frames with real openings and recessed panes.</figcaption>
               </figure>
             </div>
-            <p>I compared openings alone, changed clipping planes alone and the two together. I kept both. The nearest visible depth is 18 cm on the sidewalk and 64 cm over water. The worst 32 × 32 patch score at the crown fell from 38.4 to 5.1 in a 27-frame pan. At the flats behind the canopy, it fell from 26.0 to 6.0. These are root mean square excursions on a 0–255 brightness scale. They describe those two locations only.</p>
             <div class="frames">
               <figure>
                 <a href="frames/railing-clip.webp"><img src="frames/railing-clip.webp" alt="An inspection camera using the river setting cuts through the post." width="1000" height="563" loading="lazy" /></a>
@@ -615,28 +778,34 @@
                 <figcaption><b>18 cm on foot</b> · At the same eye position the cap, flanks and both rail ends are solid.</figcaption>
               </figure>
             </div>
-            <p>I repeated the tests with time advancing. The two patches stayed at 5.1 and 6.1. Very fine steel, lettering and the reflected lamps still lit up on the heat map.</p>
           </div>
         </article>
         <article id="stair-light">
           <div class="meta">
+            <a class="sequence" href="#stair-light">Decision 25</a>
             <time datetime="2026-12-15T01:22:00-06:00">Dec 15 · 01:22</time>
             <code>5bdb6bf</code>
           </div>
           <div>
-            <h3>The amber flash beside the red marker</h3>
-            <p>Even with the waves frozen, a column of light appeared on the water for a single frame. I initially blamed a navigation lamp on the girder. The triple exposure had a different clue. The flare was amber. I removed the red markers, then put them back and switched off the fittings around the island stairs. Only the second test removed the flash.</p>
+            <h3>Multisample reflected lights before filtering</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>An amber streak appeared for one frame with the waves frozen. Disabling the red channel markers had no effect. Disabling the stair lamps removed it. A partially hidden lamp could fall between samples.</dd>
+              <dt>Trials</dt>
+              <dd>Peak patch RMS was 18.2 initially, 18.6 after blur, 14.1 at higher resolution and 6.0 with four coverage samples at the original resolution. Increasing both size and coverage provided little further improvement.</dd>
+              <dt>Result</dt>
+              <dd>The mirror uses up to four samples, depending on device support. River and Underneath averaged 59.95–60.06 FPS on the M1 Max at 1080p, across both lighting modes and at rest and in motion.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/amber-channel.webp"><img src="frames/amber-channel.webp" alt="The bright streak still appears in the middle frame." width="576" height="116" loading="lazy" /></a>
                 <figcaption><b>Without the markers</b> · The bright streak still appears in the middle frame.</figcaption>
               </figure>
               <figure>
-                <a href="frames/amber-stair.webp"><img src="frames/amber-stair.webp" alt="The red glint remains at the bottom. The amber flash goes away." width="576" height="116" loading="lazy" /></a>
-                <figcaption><b>Without the approach lamps</b> · The red glint remains at the bottom. The amber flash goes away.</figcaption>
+                <a href="frames/amber-stair.webp"><img src="frames/amber-stair.webp" alt="Only the red reflection remains at the bottom." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Without the approach lamps</b> · Only the red reflection remains at the bottom.</figcaption>
               </figure>
             </div>
-            <p>The mirror camera could miss a small, partly hidden light entirely between pixels. Blurring its output gave the same patch a peak score of 18.6, slightly worse than the starting 18.2. Almost doubling the resolution along each axis brought it to 14.1. Four coverage samples at the initial size brought it to 6.0. A larger mirror with four samples barely helped again. I kept the smaller one and checked what the graphics device can support before allocating it.</p>
             <div class="frames">
               <figure>
                 <a href="frames/amber-before.webp"><img src="frames/amber-before.webp" alt="The amber streak catches light for just one frame." width="576" height="116" loading="lazy" /></a>
@@ -647,17 +816,26 @@
                 <figcaption><b>Four samples</b> · Both lights are present. The same patch scored 2.5 on this frame.</figcaption>
               </figure>
             </div>
-            <p>In a separate timed run, River and Underneath stayed between 59.95 and 60.06 frames per second on the M1 Max at 1920 × 1080, across both lighting modes, at rest and while moving. The small waves under the sign still sparkled too much when time advanced.</p>
           </div>
         </article>
         <article id="shore-flow">
           <div class="meta">
+            <a class="sequence" href="#shore-flow">Decision 26</a>
             <time datetime="2026-12-15T01:28:00-06:00">Dec 15 · 01:28</time>
             <code>0c35acb</code>
           </div>
           <div>
-            <h3>Where the wind reaches the water</h3>
-            <p>In the <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island photograph</a>, a patch of fine ripples breaks a dark, smooth reflection. Along the edge the water almost stops. I could follow the same fine grain across our whole river. At night it sparkled in place as I panned.</p>
+            <h3>Vary surface roughness with wind and shoreline distance</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The <a href="https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg">island photograph</a> shows smooth patches beside fine ripples. The first shader produced uniform grain and nighttime shimmer across the entire river.</dd>
+              <dt>Trials</dt>
+              <dd>Higher precision alone had little effect. Strong filtering removed texture. Compared two and three samples along the projected pixel. Two samples with distance filtering preserved color and reduced shimmer.</dd>
+              <dt>Result</dt>
+              <dd>In the lower part of River at night, reversals over 16 brightness levels fell from 0.365% to 0.046% in a frozen pan and from 1.013% to 0.315% with animation. The <a href="#amber-return">largest lamp fluctuation</a> increased.</dd>
+              <dt>Scope</dt>
+              <dd>Bank profiles steer the flow. One gust affects trees and water. The 0.45 m/s mid-channel speed is an artistic estimate informed by <a href="https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html">historic upstream discharge</a>. Local velocity was not measured.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/too-even.webp"><img src="frames/too-even.webp" alt="Speckled highlights reach right up to the distant bank." width="1100" height="267" loading="lazy" /></a>
@@ -668,28 +846,34 @@
                 <figcaption><b>Along the island</b> · Sheltered patches preserve the trees, then the current breaks up their shapes.</figcaption>
               </figure>
             </div>
-            <p>I used the island and wall profiles to steer and slow the current. A common gust crosses the trees and water. Shorter waves fill in as it passes. The speed near mid-channel is an artistic estimate of 0.45 m/s, checked for scale against <a href="https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html">historic upstream discharge</a>. Actual velocity depends on channel shape and flow.</p>
             <div class="frames">
               <figure>
-                <a href="frames/night-slick.webp"><img src="frames/night-slick.webp" alt="Too much of the frame around the sign comes back as a continuous outline." width="1000" height="563" loading="lazy" /></a>
-                <figcaption><b>Quieter trial</b> · Too much of the frame around the sign comes back as a continuous outline.</figcaption>
+                <a href="frames/night-slick.webp"><img src="frames/night-slick.webp" alt="A nearly continuous outline of the sign in the reflection." width="1000" height="563" loading="lazy" /></a>
+                <figcaption><b>Quieter trial</b> · A nearly continuous outline of the sign in the reflection.</figcaption>
               </figure>
               <figure>
                 <a href="frames/night-wave.webp"><img src="frames/night-wave.webp" alt="Small ripples break up the outline while leaving long streaks of gold." width="1000" height="563" loading="lazy" /></a>
                 <figcaption><b>More wind variation</b> · Small ripples break up the outline while leaving long streaks of gold.</figcaption>
               </figure>
             </div>
-            <p>Half-float wave data alone did little. Stronger filtering at a grazing angle helped but took some of the texture with it. I tested two and three samples along the long axis of the projected pixel. The pair, combined with a distance filter, kept color and reduced distracting one-frame changes. In the frozen River pan at night, the portion of the lower image exceeding 16 levels of brightness reversal fell from 0.365% to 0.046%. With time advancing it fell from 1.013% to 0.315%. The worst patch actually got worse. That brought me back to the path lamps.</p>
           </div>
         </article>
         <article id="amber-return">
           <div class="meta">
+            <a class="sequence" href="#amber-return">Decision 27</a>
             <time datetime="2026-12-15T01:29:00-06:00">Dec 15 · 01:29</time>
             <code>33adf2e</code>
           </div>
           <div>
-            <h3>An opening between leaves</h3>
-            <p>A second amber streak emerged in the calmer water, this time from River. Each path globe had the same luminous core as a navigation lens. A tiny change in how much of it showed through the trees became a large flash. Turning off the glow around the globe made no difference. Turning off just the core did. Moving the fitting 90 cm also cleared the test area, but changed which gaps could reveal it.</p>
+            <h3>Diffuse the light from partially obscured path lamps</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>The same concentrated core lit path globes and navigation lenses. Leaves intermittently covered the core of a path lamp and amplified the change in its reflection.</dd>
+              <dt>Trials</dt>
+              <dd>Removing the halo had no effect. Removing the core eliminated the streak. Moving the fixture 90 cm cleared the test patch but left the core visible through other openings.</dd>
+              <dt>Result</dt>
+              <dd>A dimmer core and broader halo preserved the lit landing. Peak patch RMS fell from 16.6 to 4.6 in River and from 8.4 to 1.7 in Underneath. Both patches have <a href="../checks/README.md">repeatable checks</a>.</dd>
+            </dl>
             <div class="frames">
               <figure>
                 <a href="frames/gap-light.webp"><img src="frames/gap-light.webp" alt="A brief amber column appears in the center." width="576" height="116" loading="lazy" /></a>
@@ -700,7 +884,6 @@
                 <figcaption><b>Frosted globe</b> · Less energy is concentrated in the core. A faint reflection remains.</figcaption>
               </figure>
             </div>
-            <p>I reduced the core and widened its apparent glow by increasing the light scattered around the fitting. The worst score in the River patch fell from 16.6 to 4.6. The patch below the bridge had crept back to 8.4 after the ripple changes. It dropped to 1.7. Both checks now have repeatable commands. Looking up the stairs, the light is still visible and the warm pool still leads the eye up to the first landing.</p>
             <div class="frames">
               <figure>
                 <a href="frames/steps-amber.webp"><img src="frames/steps-amber.webp" alt="Inspection from the river, looking past the pier toward the far staircase." width="1000" height="563" loading="lazy" /></a>
@@ -715,8 +898,8 @@
     </main>
     <footer>
       <p>Scene and screenshots include data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
-        Photographs and video used for study stay out of the journal.</p>
-      <a href="#top">Back to the start ↑</a>
+        Screenshots show the local scene and diagnostic tests. Reference media are excluded.</p>
+      <a href="#top">Back to top ↑</a>
     </footer>
     <dialog id="viewer" aria-label="Study frames">
       <div class="bar">
