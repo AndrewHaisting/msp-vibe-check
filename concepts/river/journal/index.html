@@ -1022,6 +1022,46 @@
             </div>
           </div>
         </article>
+        <article id="sun-speckle">
+          <div class="meta">
+            <a class="sequence" href="#sun-speckle">Decision 30</a>
+            <time datetime="2026-12-15T01:59:00-06:00">Dec 15 · 01:59</time>
+            <code>641c55c</code>
+          </div>
+          <div>
+            <h3>Speckles along the sunlit braces</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>The bright stripe under the bridge broke into shifting dots.</dd>
+              <dt>How could you tell?</dt>
+              <dd>The pan heat map traced the stripe across several bays. The shadow filter rotated its samples at every screen pixel.</dd>
+              <dt>What did you try?</dt>
+              <dd>Reducing the radius left stair steps. Two fixed filters gave nearly identical scores, but the wider one softened the edge.</dd>
+              <dt>What worked?</dt>
+              <dd>The smaller filter cut peak flicker on a girder patch from 1.44 to 0.80. All three moving views held about 60 FPS. The bottle cap still flickered.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/sun-speckled.webp"><img src="frames/sun-speckled.webp" alt="Dots along the diagonal mask the metal surface." width="490" height="314" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Dots along the diagonal mask the metal surface.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/sun-filtered.webp"><img src="frames/sun-filtered.webp" alt="Seams and rust remain visible across the stripe." width="490" height="314" loading="lazy" /></a>
+                <figcaption><b>After</b> · Seams and rust remain visible across the stripe.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/sun-hot.webp"><img src="frames/sun-hot.webp" alt="Orange marks one-frame changes on the steel." width="490" height="314" loading="lazy" /></a>
+                <figcaption><b>Before the change</b> · Orange marks one-frame changes on the steel.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/sun-cool.webp"><img src="frames/sun-cool.webp" alt="Residual changes concentrate on the edges." width="490" height="314" loading="lazy" /></a>
+                <figcaption><b>Same pan</b> · Residual changes concentrate on the edges.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
