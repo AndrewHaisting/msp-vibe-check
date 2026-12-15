@@ -6,13 +6,14 @@ import { scrollwork } from './ironwork.js'
 
 // Both arches spring from the same three battered piers. This profile
 // is reused for the shallower arch of the high tower strut.
-export function arch(span, spring, rise, top, depth) {
+export function arch(span, spring, rise, top, depth, recesses = []) {
   const shape = new T.Shape()
   shape.moveTo(-span * 0.5, spring)
   shape.quadraticCurveTo(0, spring + rise * 2, span * 0.5, spring)
   shape.lineTo(span * 0.5, top)
   shape.lineTo(-span * 0.5, top)
   shape.closePath()
+  shape.holes = recesses
   return new T.ExtrudeGeometry(shape, {
     depth,
     curveSegments: 24,
@@ -83,7 +84,9 @@ function limestone(m, night, time) {
    float strip=exp(-.42*abs(x+1.5)-.1*abs(z+15.));
    vec3 amber=vec3(1.45,.60,.214)*(2.3*exp(-.346*stair)+.51*exp(-.228*road));
    amber+=vec3(1.14,.67,.303)*(.7*exp(-.31*edgeLight)+.48*strip);
-   outgoingLight+=isDark*amber*diffuseColor.rgb*(.76+.24*n.z)*(1.-.6*archShade);
+   float median=exp(-.063*side-.28*abs(z+19.)-.132*abs(y-8.));
+   amber+=vec3(.43,.235,.085)*median+vec3(.43,.22,.085)*exp(-.53*length(vec2(side-21.57,z+19.)));
+   outgoingLight+=isDark*amber*diffuseColor.rgb*(.76+.24*n.z)*(1.-.47*archShade);
   `,
   })
 }

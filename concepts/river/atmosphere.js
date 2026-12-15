@@ -63,11 +63,6 @@ export async function atmosphere(scene, renderer, m, fixtures) {
   const accent = new T.PointLight(0xff9743, 80, 23)
   accent.position.set(1.5, 16, 5.6)
   lamps.add(accent)
-  for (const x of [39, 60, 81]) {
-    const flood = new T.PointLight(0xffc176, 340, 34)
-    flood.position.set(x, 15, -16)
-    lamps.add(flood)
-  }
   scene.add(lamps)
   return (t, n) => {
     time.value = t

@@ -40,7 +40,6 @@ export function assembly(parent) {
 // Horizontal octagons. Rings can be inset or expanded for battered piers,
 // chamfered concrete caps, and the overhanging lookout at each tower.
 export function cast(rings) {
-  const vertices = []
   const cuts = rings.map(([y, width, depth, b, x = 0, z = 0]) => {
     const u = width / 2,
       v = depth / 2
@@ -55,17 +54,28 @@ export function cast(rings) {
       [-u, -v + b],
     ].map(([a, c]) => [x + a, y, z + c])
   })
-  for (let i = 0; i < 8; i++) {
-    const j = (i + 1) % 8
+  return loft(cuts)
+}
+
+// A sequence of horizontal cuts with matching corners, including concave
+// profiles like the inset vertical flutes below each cable saddle.
+export function loft(cuts) {
+  const vertices = []
+  const n = cuts[0].length
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
     for (let l = 1; l < cuts.length; l++) {
       const a = cuts[l - 1],
         b = cuts[l]
       vertices.push(...a[i], ...b[i], ...a[j], ...a[j], ...b[i], ...b[j])
     }
-    if (i > 0 && i < 7) {
-      const a = cuts[0],
-        b = cuts.at(-1)
-      vertices.push(...a[0], ...a[i], ...a[j], ...b[0], ...b[j], ...b[i])
+  }
+  for (const level of [0, cuts.length - 1]) {
+    const ring = cuts[level]
+    const outline = ring.map(([x, , z]) => new T.Vector2(x, z))
+    for (const [a, b, c] of T.ShapeUtils.triangulateShape(outline, [])) {
+      if (level) vertices.push(...ring[a], ...ring[c], ...ring[b])
+      else vertices.push(...ring[a], ...ring[b], ...ring[c])
     }
   }
   const g = new T.BufferGeometry()
