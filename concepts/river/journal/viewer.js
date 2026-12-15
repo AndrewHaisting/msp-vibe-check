@@ -4,20 +4,61 @@ const photo = dialog.querySelector('img')
 const count = document.getElementById('count')
 const caption = document.getElementById('caption')
 const frames = [...document.querySelectorAll('figure a')]
+const detail = document.getElementById('detail')
+const sheet = document.getElementById('sheet')
 let index = 0
+
+function zoom(actual, x = 0.5, y = 0.5) {
+  sheet.classList.toggle('native', actual)
+  sheet.tabIndex = actual ? 0 : -1
+  detail.textContent = actual ? 'Fit' : '1:1'
+  detail.setAttribute('aria-label', actual ? 'Fit entire screenshot' : 'Inspect at full resolution')
+  if (actual) {
+    sheet.scrollLeft = x * sheet.scrollWidth - sheet.clientWidth / 2
+    sheet.scrollTop = y * sheet.scrollHeight - sheet.clientHeight / 2
+  }
+}
+function checkSize() {
+  if (!dialog.open) return
+  detail.disabled =
+    !sheet.classList.contains('native') &&
+    photo.naturalWidth <= sheet.clientWidth &&
+    photo.naturalHeight <= sheet.clientHeight
+}
 
 function view(i) {
   index = (i + frames.length) % frames.length
   const link = frames[index]
   const text = link.closest('figure').querySelector('figcaption').textContent.trim()
   const title = link.closest('article').querySelector('h3').textContent
+  const thumb = link.querySelector('img')
+  const width = thumb.getAttribute('width')
+  const height = thumb.getAttribute('height')
+  // A matched pair can share the same inspection point.
+  if (width !== photo.getAttribute('width') || height !== photo.getAttribute('height')) zoom(false)
+  dialog.style.setProperty('--source-width', width + 'px')
+  photo.width = Number(width)
+  photo.height = Number(height)
   photo.src = link.href
-  photo.alt = link.querySelector('img').alt
+  photo.alt = thumb.alt
   caption.textContent = title + ' · ' + text
   count.textContent = index + 1 + ' / ' + frames.length
 }
 
 if (dialog.showModal) {
+  detail.addEventListener('click', () => zoom(!sheet.classList.contains('native')))
+  photo.addEventListener('click', (event) => {
+    if (detail.disabled) return
+    const box = photo.getBoundingClientRect()
+    zoom(
+      !sheet.classList.contains('native'),
+      (event.clientX - box.left) / box.width,
+      (event.clientY - box.top) / box.height,
+    )
+  })
+  new ResizeObserver(checkSize).observe(sheet)
+  photo.addEventListener('load', checkSize)
+  dialog.addEventListener('close', () => zoom(false))
   frames.forEach((link, i) => {
     link.addEventListener('click', (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -27,6 +68,7 @@ if (dialog.showModal) {
     })
   })
   dialog.addEventListener('keydown', (e) => {
+    if (e.target === sheet && sheet.classList.contains('native')) return
     if (e.key === 'ArrowLeft') view(index - 1)
     if (e.key === 'ArrowRight') view(index + 1)
   })

@@ -122,8 +122,29 @@ try {
     assert.ok(await viewer.isVisible())
     await page.keyboard.press('ArrowRight')
     assert.equal(await page.locator('#count').textContent(), '2 / ' + frames)
-    await viewer.locator('img').evaluate((img) => img.decode())
+    const image = viewer.locator('img')
+    await image.evaluate((img) => img.decode())
+    const sheet = page.locator('#sheet')
+    if (width === 390) {
+      const box = await image.boundingBox()
+      assert.equal(Math.round(box.width), width, 'Fitted screenshot below viewport width')
+      await image.tap({ position: { x: box.width * 0.3, y: box.height * 0.35 } })
+      await settle(page)
+      const [w, x] = await sheet.evaluate((el) => [el.scrollWidth, el.scrollLeft])
+      assert.equal(w, 1000)
+      assert.ok(Math.abs(x + width / 2 - w * 0.3) < 3, 'Tapped detail off center')
+    }
     await page.locator('[data-step="-1"]').tap()
+    if (width === 390) {
+      await image.evaluate((img) => img.decode())
+      assert.ok(
+        Math.abs((await sheet.evaluate((el) => el.scrollLeft)) - 105) < 3,
+        'Inspection point moved',
+      )
+      await page.locator('#detail').tap()
+      await settle(page)
+      assert.equal(Math.round((await image.boundingBox()).width), width)
+    }
     assert.equal(await page.locator('#count').textContent(), '1 / ' + frames)
     await page.keyboard.press('Escape')
     assert.ok(await viewer.isHidden())

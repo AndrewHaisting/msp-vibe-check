@@ -2211,11 +2211,12 @@
     <dialog id="viewer" aria-label="Study frames">
       <div class="bar">
         <span id="count"></span>
+        <button type="button" id="detail" aria-label="Inspect at full resolution">1:1</button>
         <button type="button" data-step="-1" aria-label="Previous image">←</button>
         <button type="button" data-step="1" aria-label="Next image">→</button>
-        <button type="button" autofocus id="close">Close ×</button>
+        <button type="button" autofocus id="close" aria-label="Close viewer"><span>Close </span>×</button>
       </div>
-      <img alt="" />
+      <div id="sheet" role="region" aria-label="Screenshot detail"><img alt="" /></div>
       <p aria-live="polite" id="caption"></p>
     </dialog>
   </body>
