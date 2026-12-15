@@ -46,7 +46,11 @@ export function finishMaterial(base, color, options) {
         .map(
           (name) =>
             'uniform ' +
-            (uniforms[name].value.isData3DTexture ? 'highp sampler3D ' : 'float ') +
+            (uniforms[name].value.isData3DTexture
+              ? 'highp sampler3D '
+              : uniforms[name].value.isTexture
+                ? 'sampler2D '
+                : 'float ') +
             name +
             ';\n',
         )

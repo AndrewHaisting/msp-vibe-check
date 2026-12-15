@@ -1,6 +1,8 @@
 import { finishMaterial } from './finishes.js'
 import { bayLighting } from './bay-lighting.js'
 import { toSun } from './sky.js'
+import { origin, skew } from './alignment.js'
+import { waveMap } from './current.js'
 
 export function steelFinish(m, night, time) {
   return finishMaterial(m.girder, 0x7e9eaa, {
@@ -8,7 +10,12 @@ export function steelFinish(m, night, time) {
     roughness: 0.53,
     metalness: 0.17,
     strength: 0.18,
-    uniforms: { isDark: night, seconds: time, visibility: { value: bayLighting() } },
+    uniforms: {
+      isDark: night,
+      seconds: time,
+      riverWaves: { value: waveMap },
+      visibility: { value: bayLighting() },
+    },
     coating: `
    vec3 stain=texture2D(map,vMapUv).rgb;
    vec3 streak=texture2D(map,vMapUv*vec2(6.62,.58)).rgb;
@@ -44,7 +51,7 @@ export function steelFinish(m, night, time) {
    float ray=stationP.x>0.?exposure.b:exposure.a;
    float below=max(.0,-n.y);
    float open=.028+.244*skylight+.139*water+.105*below+(.014+.088*skylight+.119*water+.153*below)*isDark;
-   open=mix(open,1.,outside);
+   open=mix(open*mix(0.600,1.,isDark),1.,outside);
    outgoingLight=reflectedLight.directDiffuse + reflectedLight.directSpecular +
     (reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular)*open;
    // Sample two scales of surface variation at the foot of the reflected
@@ -55,13 +62,33 @@ export function steelFinish(m, night, time) {
    float ripple=texture2D(map,p*.062-drift).b;
    float wave=texture2D(map,p.yx*vec2(.138,.077)+drift.yx*.34).b;
    float band=smoothstep(.22,.68,ripple+wave);
-   float brightWater=1.-smoothstep(-7.,3.,p.x);
-   float skyBounce=.084+.916*brightWater;
-   float bounce=max(0.,dot(n,sun*vec3(1.,-1.,1.)));
-   float sheen=(.74+band*.47)*(.32+.68*below);
-   vec3 reflectedSun=vec3(1.21,.895,.442)*skyBounce*bounce*sheen*(.025+.63*ray);
-   vec3 riverFill=vec3(.021,.039,.042)*(.4+.35*wave+.91*band)*water;
-   vec3 fill=reflectedSun+riverFill+vec3(.23,.36,.41)*skylight;
+   vec3 fill=vec3(0.);
+   if(isDark<.5){
+     // Penumbra of the west deck at the water, in bridge coordinates.
+     float brightWater=1.-smoothstep(-11.8,-5.1,p.x);
+     float skyBounce=.039+.961*brightWater;
+     float bounce=max(0.,dot(n,sun*vec3(1.,-1.,1.)));
+     float sheen=(.74+band*.47)*mix(1.080,0.210,below);
+     vec3 reflectedSun=vec3(1.33,1.045,.605)*skyBounce*bounce*sheen*(.011+0.737*pow(ray,2.80));
+     vec3 riverFill=vec3(.021,.039,.042)*(.4+.35*wave+.91*band)*water*0.610;
+     // Trace the main reflected direction to the river. Use the two
+     // broader wind wave bands from water.js, with the same current.
+     // Fine waves merge over the ten metres to the girders.
+     vec2 foot=p+vec2(${origin},0.)+${skew}*vec2(z,-stationP.x);
+     vec2 q=foot-vec2(.45,-.067)*seconds;
+     vec2 uv=q*mat2(.94,-.34,.34,.94);
+     float footprint=max(0.490,max(length(dFdx(uv)),length(dFdy(uv))));
+     float level=log2(footprint*float(textureSize(riverWaves,0).x));
+     float a=textureLod(riverWaves,(uv-vec2(1.51*seconds,0.))/31.7,level-log2(31.7)).b;
+     float b=textureLod(riverWaves,(vec2(-uv.y,uv.x)-vec2(.82*seconds,0.))/12.3,level-log2(12.3)).b;
+     // A trough gathers light. The footprint covers several fine ripples.
+     float focus=clamp(1.+1.704*(.502-a+0.480*(.502-b)),0.640,1.720);
+     // Approximate the southwest bank between x=31 and x=85.
+     float bankLine=166.55-.193*foot.x;
+     float reach=1.-0.915*smoothstep(bankLine-17.,bankLine+1.,foot.y);
+     reflectedSun*=reach*focus*(0.760+0.240*smoothstep(.23,.96,ray));
+     fill=reflectedSun+riverFill+vec3(.23,.36,.41)*skylight;
+   }
    // Walkway floods, navigation lenses and amber light through the median.
    float marker=min(abs(z-9.48),abs(z-139.02));
    float green=1./(1.+.67*(z-74.25)*(z-74.25));
@@ -78,7 +105,7 @@ export function steelFinish(m, night, time) {
    float island=exp(-.043*abs(z+21.));
    vec3 bank=vec3(.23,.11,.033)*island*(.21+water);
    nightFill+=bank;
-   fill*=.74+.4*smoothstep(61.,128.,z);
+   fill*=.76+.26*smoothstep(61.,128.,z);
    outgoingLight+=diffuseColor.rgb*mix(fill*.697*(1.-fascia),nightFill,isDark);
   `,
   })

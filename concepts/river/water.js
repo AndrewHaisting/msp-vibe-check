@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { reflection } from './reflection.js'
-import { spectrum, banks, flecks } from './current.js'
+import { waveMap, banks, flecks } from './current.js'
 import { gust } from './wind.js'
 import { toSun } from './sky.js'
 
@@ -180,7 +180,7 @@ export function river(scene, renderer, night, time) {
         time,
         night,
         toSun: { value: toSun },
-        ripple: { value: spectrum() },
+        ripple: { value: waveMap },
         crossSection: { value: banks() },
         drift: { value: flecks() },
       },

@@ -7,7 +7,9 @@ import { seedRandom } from './model.js'
 // both the height and its analytic gradient join at the texture boundary.
 // RG is the outward normal's horizontal component, B height (in cycles of
 // the representative wavelength), A a second, independent disturbance.
-export function spectrum() {
+export const waveMap = spectrum()
+
+function spectrum() {
   const random = seedRandom(419631)
   const side = 256
   const modes = 84
