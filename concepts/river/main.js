@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { materials, V } from './model.js'
-import { bridge, edge, deck } from './bridge.js'
+import { bridge } from './bridge.js'
+import { grade, walkEdge } from './alignment.js'
 import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
@@ -9,13 +10,14 @@ import { film } from './film.js'
 const el = (s) => document.querySelector(s),
   canvas = el('canvas'),
   status = el('#status')
+// Freeze the d215a50 eyes independently of the surveyed grade and rail line.
 const original = [
-  { pos: [edge + 2.83, deck + 1.62, 45.6], bearing: -1.004, pitch: 0.026, fov: 33 },
+  { pos: [39.2 + 2.83, 12.4 + 1.62, 45.6], bearing: -1.004, pitch: 0.026, fov: 33 },
   { pos: [4, 2.8, 139], bearing: 0.157, pitch: 0.057, fov: 24 },
   { pos: [51.2, 1.32, 128], bearing: -0.023, pitch: 0.006, fov: 35 },
 ]
 const evening = [
-  { pos: [42.34, 14.15, 46.25], bearing: -0.977, pitch: 0.091, fov: 36.5 },
+  { pos: [42.29, 14.4, 45.65], bearing: -0.996, pitch: 0.091, fov: 36.7 },
   { pos: [13.2, 1.85, 141], bearing: 0.094, pitch: 0.052, fov: 29.2 },
   { pos: [46.9, 1.55, 131], bearing: 0.009, pitch: 0.016, fov: 34 },
 ]
@@ -193,8 +195,12 @@ async function start() {
       -Math.cos(a) * forward + Math.sin(a) * right,
     )
     p.addScaledVector(velocity.normalize(), dt * (index === 0 ? 2.6 : 5.4))
-    if (index === 0) p.clamp(V(edge + 0.66, p.y, 6), V(edge + 3.9, p.y, 75))
-    else p.clamp(V(-16, p.y, 53), V(88, p.y, 144))
+    if (index === 0) {
+      p.z = T.MathUtils.clamp(p.z, 6, 75)
+      p.x = T.MathUtils.clamp(p.x, walkEdge(p.z) + 0.47, walkEdge(p.z) + 4)
+      const [, eye, station] = presets[0].pos
+      p.y = eye + grade(p.z) - grade(station)
+    } else p.clamp(V(-16, p.y, 53), V(88, p.y, 144))
     dirty = true
   }
   resize()

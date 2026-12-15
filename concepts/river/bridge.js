@@ -1,16 +1,9 @@
 import * as T from 'three'
-import plan from './plan.json'
 import { batch, mesh, tube, surface } from './model.js'
 
-// Deck height estimated above the water. Span from BSCES, transverse limits
-// and island-side tower station from OSM way 424129526.
-export const deck = 12.4,
-  span = 190.5,
-  center = 60,
-  start = -21
-export const edge = Math.min(
-  ...plan.bridge.filter(([x, z]) => z > 160 && z < 166 && x > 37).map(([x]) => x),
-)
+import { walkway } from './walkway.js'
+import { origin, skew, span, start } from './alignment.js'
+const deck = 12.4
 export function bridge(scene, m) {
   const { box, beam, sphere, finish } = batch(scene)
   const { girder, rail, stone, mortar, dark, light } = m
@@ -22,22 +15,12 @@ export function bridge(scene, m) {
   const jewel = surface(0x437e71)
   const fixtures = []
   const girderY = deck - 1.85
-  box(mortar, center, deck - 0.28, 104, 41.4, 0.56, 312)
-  for (const side of [-1, 1]) {
-    const x = center + side * 20.55
-    box(rail, x, deck + 1.07, 104, 0.108, 0.108, 312)
-    box(rail, x, deck + 0.945, 104, 0.055, 0.046, 312)
-    box(rail, x, deck + 0.19, 104, 0.06, 0.08, 312)
-    box(mortar, x, deck + 0.05, 104, 0.37, 0.1, 312)
-    for (let j = -52; j < 260; j += 2.4) {
-      box(rail, x, deck + 0.53, j, 0.11, 1.08, 0.11)
-      box(rail, x, deck + 0.13, j, 0.21, 0.065, 0.2)
-      box(rail, x, deck + 0.986, j, 0.14, 0.08, 0.15)
-      for (let i = 1; i < 14; i++) box(rail, x, deck + 0.568, j + (i * 2.4) / 14, 0.029, 0.76, 0.032)
-    }
-    box(mortar, center + side * 16.2, deck + 0.12, 104, 0.38, 0.24, 312)
-    box(trim, center + side * 15, deck + 0.01, 104, 0.1, 0.02, 312)
-  }
+  const root = new T.Group()
+  root.position.x = origin
+  root.rotation.y = skew
+  scene.add(root)
+  const night = { value: 0 }
+  walkway(root, m, night)
   // Plate webs, flange plates, transverse stiffeners and lower X-bracing
   for (const x of [39.65, 58.94, 61.06, 80.35]) {
     box(girder, x, girderY, 104, 0.18, 2.64, 312)
@@ -145,6 +128,7 @@ export function bridge(scene, m) {
   return {
     fixtures,
     setNight(n) {
+      night.value = Number(n)
       soffit.emissive.set(n ? 0x050e14 : 0)
       jewel.emissive.set(n ? 0x2affaa : 0)
       trim.emissive.set(n ? 0x251608 : 0)
