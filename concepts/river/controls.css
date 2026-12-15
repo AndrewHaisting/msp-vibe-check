@@ -273,7 +273,8 @@ nav svg {
 }
 /* Move the lighting controls below the image in a short landscape window.
    The top of the cap occupies the upper right corner in Close. */
-@media (max-height: 540px) and (orientation: landscape) {
+@media (max-height: 540px) and (orientation: landscape),
+  (pointer: coarse) and (max-height: 700px) and (orientation: landscape) {
   #hud {
     --edge: clamp(6px, 2vw, 18px);
     padding-block: var(--safe-top) calc(8px + var(--safe-bottom));
@@ -288,7 +289,8 @@ nav svg {
     min-height: 34px;
   }
 }
-@media (max-height: 540px) and (min-width: 510px) and (orientation: landscape) {
+@media (max-height: 540px) and (min-width: 510px) and (orientation: landscape),
+  (pointer: coarse) and (max-height: 700px) and (min-width: 510px) and (orientation: landscape) {
   #hud {
     display: grid;
     grid-template-rows: auto 1fr auto;

@@ -6,7 +6,7 @@ import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
 import { film } from './film.js'
-import { original, evening } from './views.js'
+import { original, evening, framing } from './views.js'
 import { gestures } from './gestures.js'
 
 const el = (s) => document.querySelector(s),
@@ -48,27 +48,13 @@ async function start() {
   )
   const keys = new Set()
   function frame() {
-    const p = presets[index]
     // Preserve room beside the handrail. Over open water we can move
     // the near plane farther out to resolve detail across the river.
     camera.near = index === 0 ? 0.18 : 0.64
-    const portrait = Math.max(0, 1 - Math.min(1, camera.aspect / 1.6))
-    const classic = presets === original
-    const fov = classic
-      ? p.fov * (1 + portrait * [1.25, 3.45, 1.86][index])
-      : T.MathUtils.radToDeg(
-          2 *
-            Math.atan(
-              Math.tan(T.MathUtils.degToRad(p.fov * 0.5)) *
-                Math.max(1, [0.83, 1.3, 1.18][index] / camera.aspect),
-            ),
-        )
+    const { fov, pitch, bearing } = framing(presets, index, camera.aspect)
     aim.zoom = T.MathUtils.clamp(aim.zoom, 10 / fov, 96 / fov)
     camera.fov = fov * aim.zoom
-    const pan = classic
-      ? portrait * [0.36, 0.046, -0.33][index]
-      : T.MathUtils.smoothstep(portrait, 0, 0.71) * [0.2, -0.008, -0.167][index]
-    camera.rotation.set(p.pitch + aim.pitch, -p.bearing - aim.yaw - pan, 0, 'YXZ')
+    camera.rotation.set(pitch + aim.pitch, -bearing - aim.yaw, 0, 'YXZ')
     camera.updateProjectionMatrix()
     dirty = true
   }
