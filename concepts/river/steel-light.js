@@ -17,6 +17,15 @@ export function steelFinish(m, night, time) {
    diffuseColor.rgb=mix(baseCoat,vec3(.066,.025,.013),oxidation*.94);
    float x=abs(stationP.x), z=stationP.z;
    float depth=12.744-.000131*(z-74.25)*(z-74.25)-stationP.y;
+   float outer=smoothstep(20.695,20.801,x);
+   // The box faces are cooler and less oxidised than the bracing.
+   vec3 paint=mix(vec3(1.),vec3(.383,.772,1.184),outer*(1.-.453*isDark));
+   diffuseColor.rgb*=paint;
+   float joint=abs(mod(z+9.57+7.62,15.24)-7.62);
+   float lap=1.-smoothstep(.005,.087,abs(joint-.307));
+   float deposit=exp(-14.*abs(joint-.449))*(.167+.743*streak.g);
+   float rust=outer*max(deposit,lap*.42);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.28,.086),rust);
    float seam=min(abs(depth-.35),abs(depth-2.516));
    float lip=1.-smoothstep(.006,.081,seam);
    diffuseColor.rgb*=1.-lip*(.11+.76*streak.b);
@@ -33,7 +42,7 @@ export function steelFinish(m, night, time) {
    float water=exposure.g;
    float ray=stationP.x>0.?exposure.b:exposure.a;
    float below=max(.0,-n.y);
-   float open=.073+.29*skylight+.24*water+.192*below;
+   float open=.042+.332*skylight+.173*water+.148*below+(.085*water+.11*below)*isDark;
    open=mix(open,1.,outside);
    outgoingLight=reflectedLight.directDiffuse + reflectedLight.directSpecular +
     (reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular)*open;
@@ -48,8 +57,8 @@ export function steelFinish(m, night, time) {
    float skyBounce=.22+.78*brightWater;
    float bounce=max(0.,dot(n,vec3(-.72,-.32,.62)));
    float sheen=(.74+band*.47)*(.32+.68*below);
-   vec3 reflectedSun=vec3(.64,.49,.34)*skyBounce*bounce*sheen*(.15+.85*ray);
-   vec3 riverFill=vec3(.011,.041,.043)*(.65+.35*wave+.75*band)*water;
+   vec3 reflectedSun=vec3(1.21,.895,.442)*skyBounce*bounce*sheen*(.036+.964*ray);
+   vec3 riverFill=vec3(.017,.063,.049)*(.4+.35*wave+.91*band)*water;
    vec3 fill=reflectedSun+riverFill+vec3(.31,.44,.52)*skylight;
    // Walkway floods, navigation lenses and amber light through the median.
    float marker=min(abs(z-9.48),abs(z-139.02));
@@ -58,9 +67,12 @@ export function steelFinish(m, night, time) {
    vec3 channel=vec3(2.1,.063,.028)*red+vec3(.026,1.31,.79)*green;
    channel*=exp(-1.14*abs(x-21.41)-1.25*abs(depth-2.77));
    float street=abs(mod(z-2.+24.,48.)-24.);
-   vec3 amber=vec3(.82,.312,.052)*exp(-.079*street-.37*x);
+   vec3 amber=vec3(1.54,.604,.139)*exp(-.0094*street*street-.31*x);
+   float lens=mod(z+24.81,7.62)-3.81;
+   vec3 blue=vec3(.081,.118,.163)*exp(-.26*lens*lens-1.52*depth);
+   channel+=outer*(blue+vec3(.011,.021,.023)*(.72*below+.37));
    vec3 deckGlow=vec3(.016,.03,.037)*(.74+band*.68)*water;
-   vec3 nightFill=channel+amber*(.055+skylight)+deckGlow;
+   vec3 nightFill=channel+amber*(.068+skylight)+deckGlow;
    float island=exp(-.043*abs(z+21.));
    vec3 bank=vec3(.23,.11,.033)*island*(.21+water);
    nightFill+=bank;
