@@ -48,8 +48,6 @@ $('#copy-prompt').onclick = async () => {
 const markdown = $('.markdown')
 promptDialog.onclose = () => { copyStatus.textContent = '' }
 
-const promptTopics = $('#prompt-topics')
-
 function showPassage(target) {
   const inset = target.tagName === 'H2' ? 20 : Math.max(16, (markdown.clientHeight - target.offsetHeight) / 2)
   markdown.scrollTop = target.offsetTop - inset
@@ -57,7 +55,6 @@ function showPassage(target) {
 
 function openPrompt(link) {
   for (const block of markdown.querySelectorAll('.highlight')) block.classList.remove('highlight')
-  promptTopics.hidden = true
   promptDialog.showModal()
   markdown.scrollTop = 0
   if (!link) return
@@ -68,19 +65,8 @@ function openPrompt(link) {
     const headings = [...markdown.querySelectorAll('h2')]
     const start = headings.findIndex(heading => heading.textContent === passage)
     if (start < 0) return
-    const topics = headings.slice(start)
-    promptTopics.replaceChildren(new Option('Jump to a highlighted heading (' + topics.length + ')', ''))
-    for (const heading of topics) {
-      heading.classList.add('highlight')
-      promptTopics.add(new Option(heading.textContent))
-    }
-    promptTopics.onchange = () => {
-      const heading = topics[promptTopics.selectedIndex - 1]
-      if (heading) showPassage(heading)
-      promptTopics.selectedIndex = 0
-    }
-    promptTopics.hidden = false
-    showPassage(topics[0])
+    for (const heading of headings.slice(start)) heading.classList.add('highlight')
+    showPassage(headings[start])
     return
   }
 

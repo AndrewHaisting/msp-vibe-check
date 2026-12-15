@@ -191,19 +191,14 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
       const passage = await link.getAttribute('data-passage') || await link.textContent()
       await link.click()
       const target = page.locator('#prompt[open] .highlight')
-      const jump = page.locator('#prompt-topics')
       if (await link.getAttribute('data-headings') !== null) {
         assert.deepEqual(await target.allTextContents(), [
           'The Grain Belt sign', 'Vegetation', 'Lighting and atmosphere', 'The Mississippi River',
           'Bridge architecture', 'Geographic accuracy', 'Supporting environmental detail',
         ])
         assert.equal(await page.locator('#prompt h2.highlight').count(), 7)
-        await jump.selectOption({ label: 'Bridge architecture' })
-        assert.ok(await target.nth(4).evaluate(node =>
-          Math.abs(node.offsetTop - node.parentElement.scrollTop - 20) < 2))
-        await jump.selectOption({ label: 'The Grain Belt sign' })
+        assert.equal(await page.locator('#prompt select').count(), 0)
       } else {
-        assert.ok(await jump.isHidden())
         assert.equal(await target.count(), 1)
         if (passage === 'GTA VI') assert.match(await target.textContent(), /Red Dead Redemption 2/)
       }
