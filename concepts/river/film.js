@@ -13,16 +13,36 @@ const downsample = /* glsl */ `
   uniform sampler2D image;
   uniform vec2 texel;
   uniform float threshold;
-  vec3 readGlow(vec2 at) {
-    vec3 c = min(vec3(12.), texture2D(image,at).rgb);
-    float bright = max(max(c.r,c.g),c.b);
-    return c * smoothstep(threshold*.53, threshold+.001, bright);
-  }
   void main(){
-    vec2 r=texel*.94;
-    vec3 c=readGlow(vUv+r)+readGlow(vUv-r);
-    c+=readGlow(vUv+vec2(r.x,-r.y))+readGlow(vUv+vec2(-r.x,r.y));
-    gl_FragColor=vec4(.25*c,1.);
+    if(threshold>0.) {
+      // The half-resolution pixel center covers a 2x2 block.
+      vec3 c=min(vec3(12.),texture2D(image,vUv).rgb);
+      float bright=max(max(c.r,c.g),c.b);
+      gl_FragColor=vec4(c*smoothstep(threshold*.53,threshold,bright),1.);
+    } else {
+      // Four bilinear reads at ±2/3 give equal weight to each texel
+      // of the next 3x3 block before the next diffusion pass.
+      vec2 a=texel*(2./3.),b=vec2(a.x,-a.y);
+      gl_FragColor=.25*(texture2D(image,vUv+a)+texture2D(image,vUv-a)+
+                         texture2D(image,vUv+b)+texture2D(image,vUv-b));
+    }
+  }`
+
+// A separable five-tap kernel in nine bilinear reads. Blur each level
+// before shrinking it again, so narrow sources leave a continuous halo.
+const diffuse = /* glsl */ `
+  uniform sampler2D image;
+  uniform vec2 texel;
+  varying vec2 vUv;
+  vec3 row(vec2 at,vec2 dx) {
+    return .375*texture2D(image,at).rgb+
+      .3125*(texture2D(image,at+dx).rgb+texture2D(image,at-dx).rgb);
+  }
+  void main() {
+    vec2 dx=vec2(texel.x*1.2,0.);
+    vec2 dy=vec2(0.,texel.y*1.2);
+    vec3 c=.375*row(vUv,dx)+.3125*(row(vUv+dy,dx)+row(vUv-dy,dx));
+    gl_FragColor=vec4(c,1.);
   }`
 const composition = /* glsl */ `
   varying vec2 vUv;
@@ -41,8 +61,17 @@ const composition = /* glsl */ `
   }
   void main() {
     vec3 c = texture2D(image,vUv).rgb;
-    vec3 glow=.38*texture2D(small,vUv).rgb+.38*texture2D(medium,vUv).rgb+.38*texture2D(large,vUv).rgb;
-    c+=mix(.038,.166,night)*glow;
+    // A fractional pixel of diffusion before tone mapping keeps a
+    // hot tube from popping as its coverage shifts between MSAA samples.
+    if(night>.5) {
+      vec2 a=vec2(0.39)/vec2(textureSize(image,0));
+      vec2 b=vec2(a.x,-a.y);
+      vec3 blurred=.25*(texture2D(image,vUv+a).rgb+texture2D(image,vUv-a).rgb+
+                    texture2D(image,vUv+b).rgb+texture2D(image,vUv-b).rgb);
+      c=mix(c,blurred,0.47*smoothstep(.055,0.54,max(max(blurred.r,blurred.g),blurred.b)));
+    }
+    vec3 glow=.52*texture2D(small,vUv).rgb+.27*texture2D(medium,vUv).rgb+.22*texture2D(large,vUv).rgb;
+    c+=mix(.038,.3,night)*glow;
     vec2 screen=2.*vUv-1.;
     c*=max(.74,1.-.125*dot(screen,screen));
     gl_FragColor=vec4(film(max(c,vec3(0.))),1.);
@@ -88,13 +117,14 @@ export function film(renderer) {
     samples: samples(renderer, capable),
     resolveDepthBuffer: false,
   })
-  const levels = [4, 12, 36].map((divisor) => ({
-    divisor,
-    buffer: new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false }),
-  }))
+  const scratch = () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
+  const levels = [2, 6, 18].map((divisor) => ({ divisor, raw: scratch(), buffer: scratch() }))
+  const source = { value: null },
+    texel = { value: new T.Vector2() }
+  const blur = pass(diffuse, { image: source, texel })
   const filter = pass(downsample, {
-    image: { value: null },
-    texel: { value: new T.Vector2() },
+    image: source,
+    texel,
     threshold: { value: 0 },
   })
   const night = { value: 0 }
@@ -113,14 +143,18 @@ export function film(renderer) {
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     let input = target
-    for (const { divisor, buffer } of levels) {
+    for (const { divisor, raw, buffer } of levels) {
       buffer.setSize(Math.ceil(size.x / divisor), Math.ceil(size.y / divisor))
-      const u = filter.material.uniforms
-      u.image.value = input.texture
-      u.texel.value.set(1 / input.width, 1 / input.height)
-      u.threshold.value = input === target ? (isNight ? 0.42 : 1.1) : 0
-      renderer.setRenderTarget(buffer)
+      source.value = input.texture
+      raw.setSize(buffer.width, buffer.height)
+      texel.value.set(1 / input.width, 1 / input.height)
+      filter.material.uniforms.threshold.value = input === target ? (isNight ? 0.42 : 1.1) : 0
+      renderer.setRenderTarget(raw)
       renderer.render(filter, lens)
+      source.value = raw.texture
+      texel.value.set(1 / raw.width, 1 / raw.height)
+      renderer.setRenderTarget(buffer)
+      renderer.render(blur, lens)
       input = buffer
     }
     renderer.setRenderTarget(null)
