@@ -618,6 +618,38 @@
             <p>I repeated the tests with time advancing. The two patches stayed at 5.1 and 6.1. Very fine steel, lettering and the reflected lamps still lit up on the heat map.</p>
           </div>
         </article>
+        <article id="stair-light">
+          <div class="meta">
+            <time datetime="2026-12-15T01:22:00-06:00">Dec 15 · 01:22</time>
+            <code>5bdb6bf</code>
+          </div>
+          <div>
+            <h3>The amber flash beside the red marker</h3>
+            <p>Even with the waves frozen, a column of light appeared on the water for a single frame. I initially blamed a navigation lamp on the girder. The triple exposure had a different clue. The flare was amber. I removed the red markers, then put them back and switched off the fittings around the island stairs. Only the second test removed the flash.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/amber-channel.webp"><img src="frames/amber-channel.webp" alt="The bright streak still appears in the middle frame." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Without the markers</b> · The bright streak still appears in the middle frame.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/amber-stair.webp"><img src="frames/amber-stair.webp" alt="The red glint remains at the bottom. The amber flash goes away." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Without the approach lamps</b> · The red glint remains at the bottom. The amber flash goes away.</figcaption>
+              </figure>
+            </div>
+            <p>The mirror camera could miss a small, partly hidden light entirely between pixels. Blurring its output gave the same patch a peak score of 18.6, slightly worse than the starting 18.2. Almost doubling the resolution along each axis brought it to 14.1. Four coverage samples at the initial size brought it to 6.0. A larger mirror with four samples barely helped again. I kept the smaller one and checked what the graphics device can support before allocating it.</p>
+            <div class="frames">
+              <figure>
+                <a href="frames/amber-before.webp"><img src="frames/amber-before.webp" alt="The amber streak catches light for just one frame." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>One sample</b> · The amber streak catches light for just one frame.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/amber-resolve.webp"><img src="frames/amber-resolve.webp" alt="Both lights are present. The same patch scored 2.5 on this frame." width="576" height="116" loading="lazy" /></a>
+                <figcaption><b>Four samples</b> · Both lights are present. The same patch scored 2.5 on this frame.</figcaption>
+              </figure>
+            </div>
+            <p>In a separate timed run, River and Underneath stayed between 59.95 and 60.06 frames per second on the M1 Max at 1920 × 1080, across both lighting modes, at rest and while moving. The small waves under the sign still sparkled too much when time advanced.</p>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
