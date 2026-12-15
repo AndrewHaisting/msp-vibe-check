@@ -77,6 +77,9 @@ function install() {
     t += 1000 / 60
     for (const fn of jobs) fn(t)
   }
+  addEventListener('pointerdown', (event) => {
+    window.testPointer = event.pointerId
+  })
   addEventListener('river-ready', () => {
     t = performance.now()
     window.sceneReady = true

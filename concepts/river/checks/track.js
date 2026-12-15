@@ -92,7 +92,13 @@ export function measure({ transforms, motion, split, flash, pin, tile = 32 }) {
   function frame(i) {
     const step = transforms[i]
     canvas.dispatchEvent(
-      new PointerEvent('pointermove', { clientX: w / 2 + step.x, clientY: h / 2 + step.y, buttons: 1 }),
+      new PointerEvent('pointermove', {
+        pointerId: window.testPointer,
+        pointerType: 'mouse',
+        clientX: w / 2 + step.x,
+        clientY: h / 2 + step.y,
+        buttons: 1,
+      }),
     )
     window.advance()
     const a = input[i % 3]

@@ -7,6 +7,7 @@ import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
 import { film } from './film.js'
 import { original, evening } from './views.js'
+import { gestures } from './gestures.js'
 
 const el = (s) => document.querySelector(s),
   canvas = el('canvas'),
@@ -34,11 +35,17 @@ async function start() {
   let presets = request.get('camera') === 'original' ? original : evening
   let index = 0,
     night = false,
-    yaw = 0,
-    pitch = 0,
-    zoom = 1,
-    drag = null,
     dirty = true
+  const hud = el('#hud')
+  const aim = gestures(
+    canvas,
+    camera,
+    frame,
+    (forward, right) => translate(forward, right, index === 0 ? 7 : 23),
+    () => {
+      hud.hidden = false
+    },
+  )
   const keys = new Set()
   function frame() {
     const p = presets[index]
@@ -56,11 +63,12 @@ async function start() {
                 Math.max(1, [0.83, 1.3, 1.18][index] / camera.aspect),
             ),
         )
-    camera.fov = Math.min(96, fov * zoom)
+    aim.zoom = T.MathUtils.clamp(aim.zoom, 10 / fov, 96 / fov)
+    camera.fov = fov * aim.zoom
     const pan = classic
       ? portrait * [0.36, 0.046, -0.33][index]
       : T.MathUtils.smoothstep(portrait, 0, 0.71) * [0.2, -0.008, -0.167][index]
-    camera.rotation.set(p.pitch + pitch, -p.bearing - yaw - pan, 0, 'YXZ')
+    camera.rotation.set(p.pitch + aim.pitch, -p.bearing - aim.yaw - pan, 0, 'YXZ')
     camera.updateProjectionMatrix()
     dirty = true
   }
@@ -70,6 +78,7 @@ async function start() {
     const width = canvas.clientWidth,
       height = canvas.clientHeight
     if (!width || !height) return
+    aim.cancel()
     camera.aspect = width / height
     renderer.setDrawingBufferSize(
       width,
@@ -91,8 +100,7 @@ async function start() {
     document.body.dataset.framing = presets === original ? 'original' : 'evening'
     document.body.dataset.view = i
     index = i
-    zoom = 1
-    pitch = yaw = 0
+    aim.reset()
     camera.position.set(...presets[i].pos)
     views.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
     frame()
@@ -111,7 +119,6 @@ async function start() {
     sign(n)
     dirty = true
   }
-  const hud = el('#hud')
   const menuModes = ['Off', 'Type', 'Cloud', 'Marquee']
   let mode = 0
   function cycleMenu() {
@@ -141,29 +148,6 @@ async function start() {
   views.forEach((b, i) => (b.onclick = () => select(i)))
   el('#day').onclick = () => lighting(false)
   el('#night').onclick = () => lighting(true)
-  canvas.onpointerdown = (e) => {
-    canvas.setPointerCapture(e.pointerId)
-    drag = { x: e.clientX, y: e.clientY, yaw, pitch }
-  }
-  canvas.onpointermove = (e) => {
-    if (!drag) return
-    const speed = T.MathUtils.degToRad(camera.fov) / innerHeight
-    yaw = T.MathUtils.clamp(drag.yaw - (e.clientX - drag.x) * speed, -0.68, 0.68)
-    pitch = T.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * speed, -0.62, 0.62)
-    frame()
-  }
-  canvas.onpointerup = (e) => {
-    if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) hud.hidden = false
-    drag = null
-  }
-  canvas.onlostpointercapture = () => {
-    drag = null
-  }
-  canvas.onwheel = (e) => {
-    e.preventDefault()
-    zoom = T.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.0007), 0.64, 1.4)
-    frame()
-  }
   addEventListener('resize', resize)
   addEventListener('keydown', (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey) return
@@ -186,6 +170,9 @@ async function start() {
     const forward = Number(keys.has('w')) - Number(keys.has('s'))
     const right = Number(keys.has('d')) - Number(keys.has('a'))
     if (!forward && !right) return
+    translate(forward, right, (dt * (index === 0 ? 2.6 : 5.4)) / Math.hypot(forward, right))
+  }
+  function translate(forward, right, scale) {
     const p = camera.position,
       a = -camera.rotation.y
     const velocity = V(
@@ -193,7 +180,7 @@ async function start() {
       0,
       -Math.cos(a) * forward + Math.sin(a) * right,
     )
-    p.addScaledVector(velocity.normalize(), dt * (index === 0 ? 2.6 : 5.4))
+    p.addScaledVector(velocity, scale)
     if (index === 0) {
       p.z = T.MathUtils.clamp(p.z, 6, 75)
       p.x = T.MathUtils.clamp(p.x, walkEdge(p.z) + 0.47, walkEdge(p.z) + 4)
@@ -213,6 +200,7 @@ async function start() {
   function draw(now) {
     const dt = Math.min(0.08, (now - last) / 1000)
     last = now
+    aim.update()
     move(dt)
     if (!still.matches) elapsed += dt
     if (still.matches && !dirty) return
