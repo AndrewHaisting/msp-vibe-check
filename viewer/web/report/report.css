@@ -79,16 +79,21 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .toolbar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 0 }
 
 /* Prompt and research */
-.brief, .study, .object { display: grid; gap: 5%; align-items: center; grid-template-columns: minmax(0,1.23fr) minmax(0,1fr) }
-.brief { grid-template-columns: 1fr 1.45fr; grid-template-rows: auto 1fr; align-items: start; gap: 0 8%; margin: 78px 0 }
-.brief p, .research > p, .study p { font-size: 18px; line-height: 1.6; max-width: 60ch }
-.brief p, .research > p { margin: 0 0 18px }
-.prompt-notes { grid-area: 1 / 2 / 3; border-bottom: 1px solid var(--rule) }
-.prompt-notes details { border-top: 1px solid var(--rule) }
+.brief { padding-block: 62px }
+.brief-heading { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px }
+.brief-heading h2 { margin: 0 }
+.brief-heading .action { grid-area: 1 / 2; padding: 13px 20px }
+.brief-heading p, .research > p, .description p { font-size: 18px; line-height: 1.6 }
+.brief-heading p, .research > p { grid-column: 1 / -1; margin: 0; text-wrap: balance }
+.research > p a { white-space: nowrap }
+.prompt-notes { margin-top: 30px }
+.prompt-body, .explanation, .images, .notes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 4% }
+.prompt-body { align-items: start; padding: 4px 0 28px }
+.prompt-notes details { border-top: 1px solid var(--rule); scroll-margin-top: 12px }
 .prompt-notes summary {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   font: 600 clamp(17px,1.55vw,21px)/1.3 var(--display); letter-spacing: -.02em;
-  padding-block: 17px; cursor: pointer; list-style: none;
+  padding-block: 19px; cursor: pointer; list-style: none;
 }
 .prompt-notes summary::-webkit-details-marker { display: none }
 .prompt-notes summary::after {
@@ -101,20 +106,20 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .prompt-notes a { color: var(--accent) }
 .prompt-notes .excerpt, .prompt-notes ol {
   display: block; border: 1px solid #d8dee4; border-radius: 6px;
-  background: #f6f8fa; color: #1f2328; margin: 0 0 18px; padding: 15px 18px;
+  background: #f6f8fa; color: #1f2328; margin: 0; padding: 15px 18px;
   font: 500 14px/1.65 Mono, monospace; text-decoration: none;
 }
 .excerpt code { font: inherit }
 a.excerpt::after { content: '↗'; margin-left: .5em; color: var(--quiet) }
 a.excerpt:hover { border-color: #8c99a5; background: #eef2f6 }
-.prompt-notes p { font-size: 17px; line-height: 1.5 }
+.prompt-notes p { margin: 0; font-size: 17px; line-height: 1.5 }
+.prompt-body > div p + p { margin-top: 16px }
 .prompt-notes ol { padding-left: 3em }
 .prompt-notes li { margin: 5px 0; padding-left: 4px }
-.brief .action { justify-self: start; margin-top: 6px; padding: 13px 20px }
-.lyric { margin: 22px 0; padding-left: 16px; border-left: 2px solid var(--rule) }
+.lyric { margin: 22px 0 0; padding-left: 16px; border-left: 2px solid var(--rule) }
 .lyric blockquote { margin: 0; font: italic clamp(16px, 1.5vw, 20px)/1.5 Georgia, serif }
 .lyric figcaption { margin: 8px 0 0 }
-.specs { padding: 10px 20px; background: var(--wash); border-radius: 6px; margin-bottom: 22px }
+.specs { padding: 10px 20px; background: var(--wash); border-radius: 6px }
 .specs table { width: 100%; border-collapse: collapse }
 .specs tr + tr { border-top: 1px solid var(--rule) }
 .specs th, .specs td { padding: 7px 0 }
@@ -124,33 +129,49 @@ a.excerpt:hover { border-color: #8c99a5; background: #eef2f6 }
 .specs .removed { color: #ab311d }
 figcaption, .source { font-size: 14px; line-height: 1.45; color: var(--quiet); margin: 6px 0 24px }
 dd, figure { margin: 0 }
-.research, #journal { border-top: 1px solid var(--rule); padding: 62px 0 78px; scroll-margin-top: 10px }
+.research, #journal { border-top: 1px solid var(--rule); padding: 62px 0; scroll-margin-top: 10px }
 #journal { min-height: 85vh; padding-bottom: 0 }
-.research > p { max-width: 68ch }
-.topics { display: flex; flex-wrap: wrap; gap: 0 clamp(12px,3vw,38px); margin: 26px 0 36px; border-bottom: 1px solid var(--rule) }
+.topics { display: flex; flex-wrap: wrap; gap: 0 clamp(12px,3vw,38px); margin: 22px 0 28px }
 .topics button { display: flex; align-items: center; gap: 7px; color: var(--quiet); border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; font-size: 16px }
 .topics button[aria-pressed=true] { border-color: currentColor; color: var(--accent); font-weight: 650 }
 .study img { width: 100%; max-height: 405px; object-fit: cover; display: block }
 #trees-study img { aspect-ratio: 3.15; object-fit: contain; background: #071616 }
 .study img + img { margin-top: 4px }
 .research h3 { letter-spacing: -.035em; line-height: 1.1; margin-bottom: 18px }
-.moment { display: inline-block; font: 500 13px Mono, monospace; text-transform: uppercase; letter-spacing: .045em; margin-bottom: 12px; text-decoration: none }
+.study-links { container-type: inline-size; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; font: 600 14px/1.4 var(--ui) }
+.moment { padding-block: 10px; text-decoration: none }
 .moment:hover { text-decoration: underline }
-.research p:last-child { margin-bottom: 0 }
+.study-links button { color: var(--accent); background: var(--wash); border-color: transparent; min-height: 42px }
+.study-links button:hover, .study-links button[aria-expanded=true] { border-color: var(--accent) }
+@container (max-width: 385px) {
+  .study-links button { padding-inline: 9px }
+  .moment time { display: block; color: var(--quiet); font-size: 12px; font-weight: 400 }
+}
+@container (min-width: 386px) {
+  .moment time::after { content: ' · ' }
+}
+.description p:last-of-type { margin-bottom: 0 }
 .research a { color: var(--accent) }
-.study, .object { row-gap: 0 }
+.study, .object { display: grid; column-gap: 5%; align-items: center; grid-template-columns: minmax(0,1.23fr) minmax(0,1fr) }
+.study figcaption { margin-bottom: 0 }
 #camera-study figure { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-items: center }
 #camera-study img { width: auto; max-width: 100%; max-height: 430px; margin: 0; object-fit: contain }
 #camera-study figcaption { grid-column: 1 / -1 }
-.decisions { grid-column: 1 / -1; margin-top: 24px; border-block: 1px solid var(--rule); font: 15px/1.4 var(--ui) }
-.decisions summary { padding: 15px 0; color: var(--accent); font-weight: 600; cursor: pointer }
-.decisions > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 390px),1fr)); gap: 0 30px; padding-bottom: 14px }
-.decisions a { display: flex; align-items: baseline; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); text-decoration: none }
-.decisions a:hover { text-decoration: underline }
-.decisions span { color: var(--quiet); font: 500 12px Mono, monospace }
+.decisions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 0 4%;
+  margin-top: 24px;
+  padding: 14px clamp(12px, 2vw, 30px);
+  background: var(--wash);
+  font: 15px/1.45 var(--ui);
+}
+.research .decisions a { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; color: var(--ink); text-decoration: none }
+.research .decisions a:hover { color: var(--accent); text-decoration: underline }
+.decisions span { color: var(--accent); font: 500 13px Mono, monospace }
 
 /* Model inspector */
-.description p { font-size: 18px }
 .viewport { container-type: inline-size; box-sizing: content-box; padding-bottom: 36px; position: relative; aspect-ratio: 1.33; overflow: hidden; border-radius: var(--radius); background: radial-gradient(ellipse at 47% 42%,#fafcff,#deebf6); border: 1px solid var(--rule) }
 [data-model=bridge] .viewport.lit { background: radial-gradient(#263c53,#0b1320 75%) }
 .viewport.lit { background: radial-gradient(#332634,#161922 70%) }
@@ -180,9 +201,10 @@ dd, figure { margin: 0 }
 }
 @media (max-width: 850px) {
   body { width: 92% }
-  .brief, .study, .object { display: block }
-  .brief { margin: 54px 0 }
-  .brief .action { margin-top: 24px }
+  .prompt-body, .notes, .explanation { grid-template-columns: minmax(0,1fr) }
+  .prompt-body { gap: 16px; padding-block: 0 22px }
+  .prompt-notes { margin-top: 24px }
+  .prompt-notes summary { padding-block: 17px }
   .intro { grid-template-columns: 64% 31%; column-gap: 5%; grid-template-areas: "title title" "copy bridge" "comparison comparison" }
   .elevation { margin-bottom: 38px }
   h1 { font-size: 5.5vw }
@@ -190,14 +212,14 @@ dd, figure { margin: 0 }
   .compare { aspect-ratio: 1.95 }
   .study figure { max-width: 680px; margin-inline: auto }
   .study img { max-height: none }
-  #journal, .research { padding-block: 44px }
+  .brief, #journal, .research { padding-block: 44px }
   .research [id$="-study"] { display: flex; flex-direction: column; align-items: stretch }
-  .research .description, .study > div { display: contents }
-  .moment, .research h3 { order: -1; align-self: start }
+  .description { display: contents }
+  .research h3 { order: -1; align-self: start }
   .study figure { margin-bottom: 0 }
   .stage { margin-bottom: 6px }
   .study figcaption { margin-bottom: 6px }
-  .description p, .study p { margin: 14px 0 0; font-size: 17px }
+  .description p { margin: 14px 0 0; font-size: 17px }
 }
 @media (max-width: 650px) {
   body { width: 90% }
@@ -217,13 +239,15 @@ dd, figure { margin: 0 }
   .compare span { left: 10px; top: 10px; font-size: 11px; padding: 4px 8px }
   .compare span + span { right: 10px }
   .compare b { width: 39px }
-  .brief p, .research > p, .study p { font-size: 17px }
-  .brief { border-top: 1px solid var(--rule); margin: 25px 0 52px; padding-top: 25px }
-  .brief .action { font-size: 14px }
+  .brief-heading p, .research > p { font-size: 17px; text-wrap: pretty }
+  .brief { border-top: 1px solid var(--rule); margin-top: 25px; padding-block: 25px }
+  .brief-heading { display: flex; flex-direction: column; align-items: start }
   .specs { padding: 6px 12px }
   .specs th { font-size: 14px }
   .specs td { font-size: clamp(12px,3.4vw,14px) }
-  .topics { gap: 0 18px; margin: 20px 0 }
+  .topics { gap: 0 18px; margin: 18px 0 24px }
+  .study-links { justify-content: space-between; margin-top: 16px }
+  .decisions { margin-top: 16px }
   .topics button { font-size: 14px; gap: 3px }
   .topics svg { width: 14px }
   footer a:first-of-type { flex-basis: 100%; order: 2 }
@@ -311,58 +335,45 @@ article {
   --gutter: clamp(20px, 2.2vw, 30px);
   display: grid;
   grid-template-columns: minmax(0,1fr);
-  align-items: start;
-  gap: var(--gutter) 5%;
-  padding-top: 20px;
+  gap: var(--gutter);
+  padding-top: var(--gutter);
   overflow-wrap: anywhere;
 }
 article a, .return { color: var(--accent); font-weight: 550 }
 .metadata {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0 18px;
-  border-block: 1px solid var(--rule);
-  border-top-color: var(--ink);
-  min-height: 56px;
-  padding-block: 6px;
+  align-items: baseline;
+  gap: 2px 18px;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   color: var(--quiet);
 }
-.metadata b { font-size: 17px; letter-spacing: -.02em; color: var(--ink) }
-.metadata b span { color: var(--quiet); font-weight: 400 }
-.metadata > span { border-left: 1px solid var(--rule); padding-left: 18px }
-.metadata a { margin-left: auto; padding-block: 7px }
-.metadata { grid-column: 1 / -1 }
-.explanation, .notes { max-width: 46rem }
-article .label { display: block; margin: 0 0 10px; font-size: 12px }
-.decision h3 { margin: 0 0 12px; font-size: clamp(28px, 2.5vw, 36px); line-height: 1.12; letter-spacing: -.035em; text-wrap: pretty }
+.metadata b { font-size: 21px; letter-spacing: -.025em; color: var(--ink) }
+.metadata b span { color: var(--quiet); font-size: 17px; font-weight: 400 }
+
+article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
+.decision .label, .solution-heading { margin-bottom: 9px }
+.decision h3 { margin-bottom: 8px; font-size: clamp(21px, 1.85vw, 25px); line-height: 1.24; letter-spacing: -.025em; text-wrap: pretty }
 .decision p, .solution p { margin: 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; text-wrap: pretty }
 .decision p { color: var(--quiet) }
-.solution { margin-top: var(--gutter); border-top: 1px solid var(--rule); padding-top: var(--gutter) }
+.solution-heading { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between }
+.solution-heading a { font: 550 13px/22px var(--ui) }
 .solution p { font-weight: 450 }
-.pairs { width: fit-content; margin-bottom: 12px }
-.images { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px }
+.pairs { width: fit-content; margin: 0 auto 12px }
 .images button { display: block; width: 100%; padding: 0; border: none; cursor: zoom-in }
 .images img { width: 100%; aspect-ratio: auto 16 / 9; max-height: 360px; object-fit: contain; display: block; background: var(--wash) }
 .phones img { aspect-ratio: auto 390 / 844; max-height: 490px }
 .images figure:only-child { grid-column: 1/-1 }
 .images figcaption { margin: 8px 0 0; text-wrap: pretty }
 .images b { color: var(--ink); margin-right: 6px; font-weight: 650 }
-.notes { border-bottom: 1px solid var(--rule); font: 15px/1.5 var(--ui); color: var(--quiet) }
-.notes details { border-top: 1px solid var(--rule) }
+.notes { font: 15px/1.5 var(--ui); color: var(--quiet) }
 .notes summary { font-weight: 550; cursor: pointer; padding-block: 12px }
 .notes summary:hover { color: var(--accent) }
 .notes details p { margin: 0 0 16px; font: 16px/1.5 var(--display) }
 .related a { display: block; padding-block: 6px }
 .related a:last-child { margin-bottom: 10px }
-@media (min-width: 851px) {
-  article:has(.gallery) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto auto 1fr }
-  .gallery { grid-column: 2; grid-row: 2 / 4 }
-  .images:not(.phones) { grid-template-columns: 1fr }
-}
-.return { display: block; width: fit-content; margin: 16px 0 28px; padding-block: 10px; font-size: 15px }
+.return { display: block; width: fit-content; margin: 12px 0 24px; padding-block: 10px; font-size: 15px }
 .source { border-top: 1px solid var(--rule); padding-top: 16px }
 #finder { width: min(640px, 95vw); padding: 0; max-height: 85dvh; border-radius: 6px }
 #finder[open] { display: flex; flex-direction: column }
@@ -378,6 +389,8 @@ article .label { display: block; margin: 0 0 10px; font-size: 12px }
 .image-controls { padding: 12px }
 .image-controls p { margin: 0 }
 @media (max-width: 850px) {
+  .explanation { gap: var(--gutter) }
+  .images { gap: 18px }
   #bridge .hanger { stroke-width: 1 }
   #bridge .past { stroke-width: 1.5 }
   .timeline { background-size: 6.25% 20px }
@@ -390,11 +403,10 @@ article .label { display: block; margin: 0 0 10px; font-size: 12px }
   #journal { padding-top: 22px; scroll-margin-top: 0 }
   .timeline { margin-top: 12px }
   article { padding-top: 12px }
-  .metadata { font-size: 14px; gap: 2px 10px; padding-block: 9px }
-  .metadata b { font-size: 15px }
-  .metadata > span { order: 1; width: 100%; padding: 0; border: none }
-  .metadata a { padding: 0; font-size: 13px }
-  .decision h3 { margin-bottom: 9px }
+  .metadata { font-size: 14px; column-gap: 12px }
+  .metadata b { font-size: 18px }
+  .metadata b span { font-size: 15px }
+  .decision .label, .solution-heading { margin-bottom: 6px }
   .images:not(.phones) { grid-template-columns: 1fr }
   .phones { gap: 10px }
   .images img { max-height: 55vh }

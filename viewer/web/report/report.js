@@ -26,6 +26,13 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('[data-close]').onclick = () => dialog.close()
   dialog.onclick = e => { if (e.target === dialog) dialog.close() }
 }
+// Closing a tall row can move the newly opened summary above the viewport.
+for (const note of document.querySelectorAll('.prompt-notes details')) {
+  note.ontoggle = () => {
+    if (note.open && note.getBoundingClientRect().top < 0) note.scrollIntoView({ block: 'start' })
+  }
+}
+
 const promptDialog = $('#prompt')
 const copyStatus = $('#copy-status')
 let copyTimeout
@@ -268,13 +275,6 @@ function identity(note) {
   const context = element('span')
   context.append(time, ' · ' + note.chapter)
   meta.append(number, context)
-  if (note.sha) {
-    const live = element('a', 'View ' + note.hash + ' in 3D ↗')
-    live.href = '../?history#' + note.sha
-    live.target = '_blank'
-    live.rel = 'noopener'
-    meta.append(live)
-  }
   return meta
 }
 
@@ -297,8 +297,18 @@ function render(note) {
   solution.className = 'solution'
   const heading = element('h4', findings.has(note.id) ? 'What Astra found' : 'The solution')
   heading.className = 'label'
+  const summary = element('div')
+  summary.className = 'solution-heading'
+  summary.append(heading)
+  if (note.sha) {
+    const live = element('a', 'View ' + note.hash + ' in 3D ↗')
+    live.href = '../?history#' + note.sha
+    live.target = '_blank'
+    live.rel = 'noopener'
+    summary.append(live)
+  }
   const combined = fixInTrial.has(note.id)
-  solution.append(heading, element('p', combined ? experiment + ' ' + outcome : outcome))
+  solution.append(summary, element('p', combined ? experiment + ' ' + outcome : outcome))
   explanation.append(lead, solution)
 
   article.dataset.id = note.id
@@ -407,23 +417,37 @@ const bySubject = {
 }
 
 function linkStudies() {
+  const labels = { trees: 'tree', sun: 'lighting' }
   for (const [subject, ids] of Object.entries(bySubject)) {
-    const details = element('details')
-    const list = element('div')
     const study = $('#' + subject + '-study')
     const moment = study.querySelector('.moment')
-    details.className = 'decisions'
+    const list = element('div')
+    list.id = subject + '-decisions'
+    list.className = 'decisions'
+    list.hidden = true
     for (const note of entries.filter(note => ids.includes(note.id))) {
       const link = element('a')
       link.href = '#' + note.id
       if (link.hash === moment.hash) {
-        moment.textContent = note.stamp + '  ·  Decision ' + (note.index + 1) + ' ↗'
+        const time = element('time', note.stamp)
+        time.dateTime = note.time
+        moment.replaceChildren(time, ' Decision ' + (note.index + 1) + ' ↗')
       }
       link.append(element('span', String(note.index + 1).padStart(2, '0')), note.answers[0])
       list.append(link)
     }
-    details.append(element('summary', 'All ' + list.childElementCount + ' decisions in this topic'), list)
-    study.append(details)
+    const topic = (labels[subject] || subject) + ' decisions'
+    const label = 'All ' + list.childElementCount + ' ' + topic
+    const toggle = element('button', label)
+    toggle.setAttribute('aria-controls', list.id)
+    toggle.setAttribute('aria-expanded', 'false')
+    toggle.onclick = () => {
+      list.hidden = !list.hidden
+      toggle.setAttribute('aria-expanded', !list.hidden)
+      toggle.textContent = list.hidden ? label : 'Hide ' + topic
+    }
+    moment.after(toggle)
+    study.append(list)
   }
 }
 
