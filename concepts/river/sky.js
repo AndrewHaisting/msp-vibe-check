@@ -1,0 +1,116 @@
+import * as T from 'three'
+import { V } from './model.js'
+import skyURL from './assets/sky.webp'
+
+// Sun low in the west-northwest. +Z is down the bridge towards downtown.
+// The environment and the water use the same direction as the shadow camera.
+export const toSun = V(-0.736, 0.225, 0.638).normalize()
+const sunU = Math.atan2(toSun.x, -toSun.z) / (2 * Math.PI)
+const offsets = [0.607 - sunU, 0.566 - sunU]
+
+// A low resolution radiance probe from the same hemisphere as the visible sky.
+// Resample once, before PMREM. Avoid filtering the full 6K sky on every device.
+function skyProbe(texture, index) {
+  const w = 512,
+    h = 256,
+    half = h / 2
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = half
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(texture.image, 0, 0, w, half)
+  const encoded = ctx.getImageData(0, 0, w, half).data
+  const probe = new Uint16Array(w * h * 4)
+  const ground = [0.153, 0.137, 0.109]
+  const tint = index ? [0.44, 0.6, 0.98] : [1, 0.985, 0.96]
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const dst = (y * w + x) * 4
+      const u = (x + Math.floor(w * (0.75 + offsets[index]))) % w
+      const src = ((h - 1 - y) * w + u) * 4
+      for (let k = 0; k < 3; k++) {
+        const v = y < half ? 0 : encoded[src + k] / 255
+        const radiance =
+          y < half ? ground[k] * (0.55 + (0.45 * y) / half) : Math.min(5, (2 * v * v) / (1.001 - v * v))
+        probe[dst + k] = T.DataUtils.toHalfFloat(tint[k] * radiance)
+      }
+      probe[dst + 3] = T.DataUtils.toHalfFloat(1)
+    }
+  const map = new T.DataTexture(probe, w, h, T.RGBAFormat, T.HalfFloatType)
+  map.mapping = T.EquirectangularReflectionMapping
+  map.minFilter = map.magFilter = T.LinearFilter
+  map.needsUpdate = true
+  return map
+}
+
+export async function skyDome(scene, renderer, night, time) {
+  const loader = new T.TextureLoader()
+  const sky = await loader.loadAsync(skyURL)
+  sky.wrapS = T.RepeatWrapping
+  const probes = renderer.extensions.has('EXT_color_buffer_float')
+    ? [skyProbe(sky, 0), skyProbe(sky, 1)]
+    : [null, null]
+  const uniforms = {
+    sky: { value: sky },
+    offset: { value: offsets[0] },
+    night,
+    time,
+    toSun: { value: toSun },
+  }
+  const dome = new T.Mesh(
+    new T.SphereGeometry(1200, 48, 24),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms,
+      vertexShader: `
+      varying vec3 ray;
+      void main() {
+        ray=position;
+        gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+        gl_Position.z=gl_Position.w;
+      }`,
+      fragmentShader: `
+      uniform sampler2D sky;
+      uniform float time, night, offset;
+      uniform vec3 toSun;
+      varying vec3 ray;
+      void main() {
+        vec3 d=normalize(ray);
+        float h=max(0.,d.y);
+        // Translate the upper cloud deck, preserving the horizon at infinity.
+        vec3 dir=normalize(d-vec3(.8,0.,-.56)*(.003*sin(.065*time)+.0045*sin(.021*time))*h);
+        vec2 uv=vec2(atan(dir.x,-dir.z)/6.283185+offset,asin(max(0.,dir.y))*.63662);
+        vec2 dx=dFdx(uv),dy=dFdy(uv);
+        dx.x-=round(dx.x);dy.x-=round(dy.x);
+        vec3 enc=textureGrad(sky,uv,dx,dy).rgb;
+        vec3 light=min(vec3(22.),2.*enc*enc/(1.001-enc*enc));
+        float glare=pow(max(0.,dot(d,toSun)),9.);
+        float horizon=exp(-h*11.);
+        float blue=smoothstep(.1,.58,light.b-light.r);
+        vec3 day=pow(light,vec3(1.31))*mix(vec3(1.18,.88,.69),vec3(.60,.74,1.01),blue)*.63;
+        day=mix(day,vec3(1.8,1.17,.75),.42*horizon);
+        day+=vec3(1.,.54,.19)*glare*.32;
+        float cloud=dot(light,vec3(.24,.66,.10));
+        vec3 dusk=mix(vec3(.064,.095,.155),vec3(.004,.014,.046),1.-exp(-h*6.3));
+        dusk+=vec3(.097,.038,.019)*exp(-h*13.);
+        dusk*=clamp(.32+.69*pow(cloud,1.65),.46,2.);
+        dusk+=vec3(.028,.009,.006)*pow(max(.0,cloud-.98),1.3)*exp(-h*3.5);
+        dusk+=vec3(.09,.042,.018)*glare;
+        gl_FragColor=vec4(mix(day,dusk,night),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    }),
+  )
+  // Draw at the far plane, after opaque geometry has populated the depth buffer.
+  dome.renderOrder = 2
+  dome.frustumCulled = false
+  scene.add(dome)
+  return (isNight) => {
+    const k = Number(isNight)
+    uniforms.offset.value = offsets[k]
+    scene.environment = probes[k]
+    scene.environmentIntensity = isNight ? 0.084 : 0.365
+  }
+}

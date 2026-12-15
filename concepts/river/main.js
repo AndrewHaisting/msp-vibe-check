@@ -4,6 +4,7 @@ import { bridge, edge, deck } from './bridge.js'
 import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
+import { film } from './film.js'
 
 const el = (s) => document.querySelector(s),
   canvas = el('canvas'),
@@ -26,6 +27,7 @@ function progress(message) {
 async function start() {
   progress('Starting WebGL…')
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  const render = film(renderer)
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(32, 1, 0.08, 1700)
   progress('Reading surface textures…')
@@ -211,7 +213,7 @@ async function start() {
     if (still.matches && !dirty) return
     land(elapsed, night)
     sky(elapsed, night)
-    renderer.render(scene, camera)
+    render(scene, camera, night)
     dirty = false
   }
   progress('Rendering first frame…')
