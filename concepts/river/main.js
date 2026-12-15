@@ -17,7 +17,7 @@ const original = [
   { pos: [51.2, 1.32, 128], bearing: -0.023, pitch: 0.006, fov: 35 },
 ]
 const evening = [
-  { pos: [42.29, 14.4, 45.65], bearing: -0.996, pitch: 0.091, fov: 36.7 },
+  { pos: [42.23, 14.4, 46.3], bearing: -0.98, pitch: 0.09, fov: 36.5 },
   { pos: [13.2, 1.85, 141], bearing: 0.094, pitch: 0.052, fov: 29.2 },
   { pos: [46.9, 1.55, 131], bearing: 0.009, pitch: 0.016, fov: 34 },
 ]
@@ -39,7 +39,7 @@ async function start() {
   const sign = landmark(scene, m)
   const land = await landscape(scene, m)
   progress('Preparing sky and water…')
-  const sky = await atmosphere(scene, renderer, m, structure.fixtures)
+  const sky = await atmosphere(scene, renderer)
   const views = [...document.querySelectorAll('[data-view]')]
   let presets = request.get('camera') === 'original' ? original : evening
   let index = 0,

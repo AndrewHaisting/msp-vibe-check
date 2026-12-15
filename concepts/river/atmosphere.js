@@ -4,7 +4,7 @@ import { skyDome, toSun } from './sky.js'
 import { river } from './water.js'
 import { signCenter } from './sign.js'
 
-export async function atmosphere(scene, renderer, m, fixtures) {
+export async function atmosphere(scene, renderer) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
   const ambient = new T.HemisphereLight(0xcfe5ff, 0x9b8e7a, 1.7)
   sun.target.position.set(24, 6, 28)
@@ -48,18 +48,6 @@ export async function atmosphere(scene, renderer, m, fixtures) {
   aura.position.copy(signCenter).add(V(0.42, 0, 1.55))
   aura.scale.set(26, 22, 1)
   lamps.add(aura)
-  const glowMat = new T.SpriteMaterial({
-    map: glow,
-    blending: T.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  })
-  for (const xyz of fixtures) {
-    const s = new T.Sprite(glowMat)
-    s.position.set(...xyz)
-    s.scale.setScalar(1.28)
-    lamps.add(s)
-  }
   const accent = new T.PointLight(0xff9743, 80, 23)
   accent.position.set(1.5, 16, 5.6)
   lamps.add(accent)
@@ -71,7 +59,6 @@ export async function atmosphere(scene, renderer, m, fixtures) {
     night.value = Number(n)
     switchSky(n)
     lamps.visible = n
-    m.light.color.setScalar(n ? 4 : 1)
     sun.intensity = n ? 0.115 : 5.85
     sun.color.set(n ? 0xa1beff : 0xffc489)
     ambient.intensity = n ? 0.28 : 0.74

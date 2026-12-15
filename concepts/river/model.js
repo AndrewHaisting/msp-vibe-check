@@ -35,10 +35,6 @@ export function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
   parent.add(obj)
   return obj
 }
-export function tube(parent, material, points, radius) {
-  const curve = new T.CatmullRomCurve3(points.map((p) => V(...p)))
-  return mesh(parent, new T.TubeGeometry(curve, Math.max(8, points.length * 3), radius, 8), material)
-}
 
 export async function materials() {
   const loader = new T.TextureLoader()
@@ -92,7 +88,6 @@ export async function materials() {
     girder: textured(0x8bbbcc, iron, ironN, 4, 0.62, 0.18),
     dark: surface(0x18252a),
     rust: surface(0x402f28),
-    light: new T.MeshBasicMaterial({ color: 0xffedbc }),
     glass: surface(0x36404a, { roughness: 0.22 }),
   }
 }

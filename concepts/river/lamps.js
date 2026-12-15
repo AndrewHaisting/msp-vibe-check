@@ -16,10 +16,11 @@ export function lamps(parent) {
    varying vec3 tint;
    varying vec2 offset;
    void main(){
-     tint=instanceColor;
+
      offset=position.xy*2.;
      vec4 eye=modelViewMatrix*instanceMatrix[3];
      float w=length(instanceMatrix[0].xyz);
+     tint=instanceColor*mix(.29,1.,smoothstep(1.,17.,-eye.z));
      eye.xy+=position.xy*max(w,-.006*eye.z);
      eye.z+=min(.165,.1*w);
      gl_Position=projectionMatrix*eye;
@@ -30,7 +31,10 @@ export function lamps(parent) {
    void main(){
     float r=length(offset);
     float air=pow(max(.0,1.-r),3.);
-    float glow=.39*air+.97*exp(-15.*r);
+    float glow=.22*air+1.21*exp(-12.*r);
+    // Very small diffraction tails, with the lens itself as their origin.
+    float axis=min(abs(offset.x),abs(offset.y));
+    glow+=.079*exp(-.12*axis*axis/(.00006+fwidth(r)*.004)-4.*r)*air;
     gl_FragColor=vec4(tint*glow,1.);
    }`,
   })
