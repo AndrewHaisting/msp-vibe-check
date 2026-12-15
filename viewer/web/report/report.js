@@ -45,11 +45,31 @@ $('#copy-prompt').onclick = async () => {
   clearTimeout(copyTimeout)
   copyTimeout = setTimeout(() => { copyStatus.textContent = '' }, 3000)
 }
+const markdown = $('.markdown')
 promptDialog.onclose = () => { copyStatus.textContent = '' }
-$('[data-prompt]').onclick = () => {
+
+function openPrompt(passage) {
+  markdown.querySelector('.highlight')?.classList.remove('highlight')
   promptDialog.showModal()
-  $('.markdown').scrollTop = 0
+  markdown.scrollTop = 0
+  if (!passage) return
+  // Match the rendered block so Markdown emphasis and list numbering don't split a quote.
+  const target = [...markdown.children].find(block => block.textContent.includes(passage))
+  if (!target) return
+  target.classList.add('highlight')
+  const inset = Math.max(16, (markdown.clientHeight - target.offsetHeight) / 2)
+  markdown.scrollTop = target.offsetTop - inset
 }
+
+$('[data-prompt]').onclick = () => openPrompt()
+for (const link of document.querySelectorAll('[data-passage]')) {
+  link.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    openPrompt(link.dataset.passage || link.textContent)
+  }
+}
+
 // Warm up the inspector near the studies and share one canvas between models.
 let inspectModel, closeModel
 function showModel() {
@@ -383,7 +403,7 @@ function linkStudies() {
       if (link.hash === moment.hash) {
         moment.textContent = note.stamp + '  ·  Decision ' + (note.index + 1) + ' ↗'
       }
-      link.append(element('span', String(note.index + 1).padStart(2, '0')), note.title)
+      link.append(element('span', String(note.index + 1).padStart(2, '0')), note.answers[0])
       list.append(link)
     }
     details.append(element('summary', 'All ' + list.childElementCount + ' decisions in this topic'), list)

@@ -32,13 +32,15 @@ opening a browser.
 
 Open **Overnight report** from the viewer or append `/report/` to its base URL.
 Compare the river in daylight or at night. The live viewer also offers Bridge
-and Underneath viewpoints. Expand four notes on the prompt to read excerpts and
-the eight steps Astra followed. The section includes the original launch prompt
-(`viewer/web/report/OVERNIGHT-v2.md`) and the final session counters. The Markdown
-preview leaves private reference links inactive.
+and Underneath viewpoints. Expand five notes on the prompt to read excerpts and
+the eight steps Astra followed. Select a quote or inline prompt link to highlight
+the passage in the original launch prompt
+(`viewer/web/report/OVERNIGHT-v2.md`). The Markdown preview leaves private
+reference links inactive. Open **I gave it all night** for the run settings,
+reference materials and final totals.
 
 **Look closer** highlights one story in each of seven topics. Select a timestamp
-to open its journal entry. The expandable lists group all 90 decisions by topic.
+to open its journal entry. Expand a topic to browse decisions by the problem Astra found.
 
 In **Look closer**, select Sign or Bridge. The models load automatically. Drag to
 rotate, pinch or use + and − to zoom, or use the arrow keys and Home with the

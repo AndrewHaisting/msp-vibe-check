@@ -160,15 +160,40 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.locator('.compare input').press('End')
   assert.equal(await page.locator('.compare input').inputValue(), '100')
   const notes = page.locator('.prompt-notes details')
-  assert.equal(await notes.count(), 4)
+  assert.equal(await notes.count(), 5)
+  const session = notes.filter({ hasText: 'I gave it all night.' })
+  assert.deepEqual(await session.locator('h3').allTextContents(), ['Run', 'Input', 'Output'])
+  assert.deepEqual(await session.locator('.run-totals dd').allTextContents(), ['3', '6', '3', '104', '90', '213'])
   for (const note of await notes.all()) {
     const summary = note.locator('summary')
     await summary.click()
     assert.ok(await note.locator('p').first().isVisible())
+    const links = await note.locator('[data-passage]').all()
+    assert.ok(links.length)
+    for (const link of links) {
+      const passage = await link.getAttribute('data-passage') || await link.textContent()
+      await link.click()
+      const target = page.locator('#prompt[open] .highlight')
+      assert.equal(await target.count(), 1)
+      assert.ok((await target.textContent()).includes(passage))
+      assert.ok(await target.evaluate(node => {
+        const rect = node.getBoundingClientRect()
+        const pane = node.parentElement.getBoundingClientRect()
+        return rect.top >= pane.top && rect.top < pane.bottom
+      }))
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('#prompt', { state: 'hidden' })
+      assert.ok(await link.evaluate(node => node === document.activeElement))
+    }
     await summary.press('Enter')
     assert.ok(await note.locator('p').first().isHidden())
   }
   await page.click('.brief [data-prompt]')
+  assert.equal(await page.locator('#prompt .highlight').count(), 0)
+  assert.equal(await page.locator('.markdown').evaluate(node => node.scrollTop), 0)
+  for (const href of await page.locator('.prompt-notes a[href^="https"]').evaluateAll(links => links.map(a => a.href))) {
+    assert.equal(await page.locator('#prompt a[href="' + href + '"]').count(), 1)
+  }
   assert.equal(await page.textContent('#prompt h1'), 'Minneapolis, one summer evening')
   assert.equal(await page.locator('#prompt tbody tr').count(), 3)
   assert.equal(await page.locator('#prompt a[href^="references/"]').count(), 0)
@@ -204,7 +229,8 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.match(await page.textContent('#sign-study .moment'), /4:14 AM.*Decision 50/)
   await page.click('#sign-study .moment')
   await page.waitForSelector('article[data-id="frosted-bulbs"]')
-  const decisions = JSON.parse((await report()).json).map(n => '#' + n.id)
+  const problems = new Map(JSON.parse((await report()).json).map(n => ['#' + n.id, n.answers[0]]))
+  assert.equal(await page.textContent('.research > p a[href="#journal"]'), '90 decisions')
   const indexed = []
   for (const topic of await page.locator('.topics button').all()) {
     await topic.click()
@@ -215,6 +241,8 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     await study.locator('.decisions summary').click()
     const list = study.locator('.decisions a')
     const ids = await list.evaluateAll(links => links.map(a => a.hash))
+    const labels = await list.evaluateAll(links => links.map(a => a.lastChild.textContent))
+    assert.deepEqual(labels, ids.map(id => problems.get(id)))
     const moment = study.locator('.moment')
     assert.match(await moment.textContent(), /[AP]M.*Decision \d+/)
     assert.ok(ids.includes(await moment.getAttribute('href')))
@@ -224,7 +252,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     await list.first().click()
     await page.waitForFunction(id => document.querySelector('article').dataset.id === id, id)
   }
-  assert.deepEqual(indexed.sort(), decisions.sort())
+  assert.deepEqual(indexed.sort(), [...problems.keys()].sort())
   assert.equal(await page.locator('#hours, .timeline button').count(), 0)
   assert.deepEqual(await page.locator('#bridge .axis text').allTextContents(),
     ['11 PM', '12 AM', '1 AM', '2 AM', '3 AM', '4 AM', '5 AM', '6 AM', '7 AM'])
