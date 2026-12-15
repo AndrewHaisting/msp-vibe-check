@@ -61,15 +61,17 @@ const composition = /* glsl */ `
   }
   void main() {
     vec3 c = texture2D(image,vUv).rgb;
-    // A fractional pixel of diffusion before tone mapping keeps a
-    // hot tube from popping as its coverage shifts between MSAA samples.
-    if(night>.5) {
-      vec2 a=vec2(0.39)/vec2(textureSize(image,0));
-      vec2 b=vec2(a.x,-a.y);
-      vec3 blurred=.25*(texture2D(image,vUv+a).rgb+texture2D(image,vUv-a).rgb+
-                    texture2D(image,vUv+b).rgb+texture2D(image,vUv-b).rgb);
-      c=mix(c,blurred,0.47*smoothstep(.055,0.54,max(max(blurred.r,blurred.g),blurred.b)));
-    }
+    // Diffuse subpixel edges before tone mapping. In daylight, favor
+    // fine detail on bright paint and soften the high contrast in foliage.
+    // At night, constrain diffusion to bright tubes and lamps.
+    vec2 a=vec2(mix(.43,.39,night))/vec2(textureSize(image,0));
+    vec2 b=vec2(a.x,-a.y);
+    vec3 blurred=.25*(texture2D(image,vUv+a).rgb+texture2D(image,vUv-a).rgb+
+                      texture2D(image,vUv+b).rgb+texture2D(image,vUv-b).rgb);
+    float luma=dot(blurred,vec3(.24,.67,.09));
+    float day=.34*(1.-.64*smoothstep(.05,.52,luma));
+    float hot=.47*smoothstep(.055,.54,max(max(blurred.r,blurred.g),blurred.b));
+    c=mix(c,blurred,mix(day,hot,night));
     vec3 glow=.52*texture2D(small,vUv).rgb+.27*texture2D(medium,vUv).rgb+.22*texture2D(large,vUv).rgb;
     c+=mix(.038,.3,night)*glow;
     vec2 screen=2.*vUv-1.;
