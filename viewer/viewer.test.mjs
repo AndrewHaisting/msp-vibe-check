@@ -56,7 +56,7 @@ test('Chrome can review history, stay on a commit as new ones arrive, and keep a
     const schedule = window.setTimeout
     window.setTimeout = (fn, delay, ...args) => schedule(fn, delay === 15_000 ? 300 : delay, ...args)
   })
-  const read = () => page.evaluate(() => document.querySelector('iframe').contentWindow.riverViewer.read())
+  const read = () => page.evaluate(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read())
   await page.goto(server.url)
   await ready(first.sha)
   assert.equal(await page.getAttribute('#before', 'aria-pressed'), 'true')
@@ -186,7 +186,7 @@ test('Chrome can review history, stay on a commit as new ones arrive, and keep a
   await page.click('#dock [data-light=night]')
   assert.equal((await read()).light, 'night')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.waitForFunction(() => document.querySelector('iframe').contentWindow.innerWidth === 390)
+  await page.waitForFunction(() => document.querySelector('iframe:not([inert])').contentWindow.innerWidth === 390)
   await key('c')
   assert.ok(await page.locator('#commits').isVisible())
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
@@ -202,13 +202,106 @@ test('Chrome can review history, stay on a commit as new ones arrive, and keep a
   assert.deepEqual(errors, [])
 })
 
+test('comparison preloads only the other endpoint and swaps live scenes in place', async t => {
+  const server = await serve({ getHistory: async () => [first, second, latest] })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const requests = []
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname
+    if (path.startsWith('/scene/')) requests.push(path.slice(7))
+  })
+  // Count pending animation callbacks so a hidden renderer can't keep running.
+  await page.addInitScript(() => {
+    if (window === top) return
+    const request = window.requestAnimationFrame.bind(window)
+    const cancel = window.cancelAnimationFrame.bind(window)
+    const pending = window.pending = new Set()
+    window.requestAnimationFrame = fn => {
+      const id = request(now => {
+        pending.delete(id)
+        fn(now)
+      })
+      pending.add(id)
+      return id
+    }
+    window.cancelAnimationFrame = id => {
+      pending.delete(id)
+      cancel(id)
+    }
+  })
+  // The report links straight to After. Delay Before to exercise an early click and reversal.
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route('**/scene/' + first.sha + '?*', async route => {
+    await gate
+    await route.continue()
+  })
+  await page.goto(server.url + '/#' + latest.sha, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('iframe[inert][data-sha="' + first.sha + '"]', { state: 'attached' })
+  assert.equal(await page.locator('iframe:visible').count(), 1)
+  assert.ok(await page.locator('#notice').isHidden())
+  await page.click('#before')
+  await page.waitForSelector('#notice')
+  await page.click('#after')
+  assert.ok(await page.locator('#notice').isHidden())
+  release()
+  await page.waitForFunction(() => document.querySelector('iframe[inert]')?.contentWindow.riverViewer)
+  await page.keyboard.press('3')
+  await page.keyboard.press('n')
+  await page.mouse.move(160, 310)
+  await page.mouse.down()
+  await page.mouse.move(198, 346)
+  await page.mouse.up()
+  const pose = await page.evaluate(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read())
+  assert.equal(pose.light, 'night')
+  assert.equal(pose.view, 'underneath')
+  assert.notEqual(pose.yaw, 0)
+  for (const sha of [first.sha, latest.sha, first.sha, latest.sha]) {
+    // A prepared scene should be interactive in the click handler itself.
+    const result = await page.evaluate(() => {
+      document.querySelector('#compare [aria-pressed=false]').click()
+      const shown = document.querySelector('iframe:not([inert])')
+      const hidden = document.querySelector('iframe[inert]')
+      return {
+        sha: shown.dataset.sha, pose: shown.contentWindow.riverViewer.read(),
+        waiting: !document.querySelector('#notice').hidden,
+        paused: hidden.contentWindow.pending.size === 0,
+      }
+    })
+    assert.equal(result.sha, sha)
+    assert.equal(result.waiting, false)
+    assert.ok(result.paused)
+    assert.deepEqual(result.pose, pose)
+  }
+  assert.deepEqual(requests, [latest.sha, first.sha])
+  await page.click('#settings')
+  await page.click('#full-history')
+  assert.equal(await page.locator('#stage iframe').count(), 1)
+
+  // A failed background request must leave After usable and allow a fresh click.
+  await page.route('**/scene/' + first.sha + '?*', route => route.abort(), { times: 1 })
+  const failed = page.waitForEvent('requestfailed', req => req.url().includes(first.sha))
+  await page.click('#settings')
+  await page.click('#full-history')
+  await failed
+  await page.waitForFunction(() => document.querySelectorAll('#stage iframe').length === 1)
+  assert.ok(await page.locator('#notice').isHidden())
+  assert.equal(await page.locator('iframe:not([inert])').getAttribute('data-sha'), latest.sha)
+  await page.click('#before')
+  await page.waitForSelector('iframe:not([inert])[data-sha="' + first.sha + '"]')
+  assert.deepEqual(requests, [latest.sha, first.sha, first.sha, first.sha])
+})
+
 test('W follows the camera immediately and presets reset free movement', async t => {
   const server = await serve({ getHistory: async () => [first, latest] })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' })
-  const read = () => page.evaluate(() => document.querySelector('iframe').contentWindow.riverViewer.read())
+  const read = () => page.evaluate(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read())
   await page.goto(server.url)
   for (const commit of [first, latest]) {
     if (commit === latest) await page.keyboard.press('ArrowRight')
@@ -221,16 +314,16 @@ test('W follows the camera immediately and presets reset free movement', async t
     await page.mouse.up()
     assert.ok(Math.abs((await read()).yaw) > 0.68)
     await page.keyboard.down('w')
-    await page.waitForFunction(() => document.querySelector('iframe').contentWindow.riverViewer.read().position[1] > 3)
+    await page.waitForFunction(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read().position[1] > 3)
     await page.mouse.move(680, 430)
     await page.mouse.down()
     await page.mouse.move(680, 50)
     await page.mouse.up()
-    await page.waitForFunction(() => document.querySelector('iframe').contentWindow.riverViewer.read().position[1] === 1)
+    await page.waitForFunction(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read().position[1] === 1)
     await page.keyboard.up('w')
     const low = await read()
     await page.keyboard.down('Space')
-    await page.waitForFunction(() => document.querySelector('iframe').contentWindow.riverViewer.read().position[1] > 4)
+    await page.waitForFunction(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read().position[1] > 4)
     await page.keyboard.up('Space')
     const high = await read()
     assert.equal(high.position[0], low.position[0])

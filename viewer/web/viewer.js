@@ -13,7 +13,7 @@ const times = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 const views = ['close', 'river', 'underneath']
 let decisions = {}
 let commits = [], index = 0, view = 'river', light = 'afternoon'
-let frame, pose, selection, panel, refreshTimer, idleTimer, loadingTimer
+let frame, spare, loading, launchTimer, pose, panel, refreshTimer, idleTimer, loadingTimer
 let hover = false
 const current = () => commits[index]
 const scene = () => frame?.contentWindow?.riverViewer
@@ -70,6 +70,7 @@ function setHistory(enabled) {
   $('#timeline').hidden = !enabled
   $('#compare').hidden = enabled
   if (!enabled) select(comparison === 'before' ? 0 : commits.length - 1)
+  preload()
 }
 
 function displayCommit(commit) {
@@ -215,6 +216,7 @@ async function refresh() {
         present()
       } else {
         updateDock()
+        preload()
         if (panel === $('#commits')) renderList()
       }
     }
@@ -227,7 +229,8 @@ async function refresh() {
 
 function dispose(el) {
   if (!el) return
-  el.contentWindow?.riverViewer?.dispose()
+  // A failed navigation may leave an opaque browser error page in the iframe.
+  el.contentDocument?.defaultView?.riverViewer?.dispose()
   el.remove()
 }
 
@@ -238,53 +241,95 @@ function remember() {
   light = pose.light
 }
 
-function showLive(signal) {
-  const commit = current()
+// At most two scenes exist. The spare is either loading or paused on its first frame.
+function discardSpare() {
+  loading?.abort()
+  loading = null
+  dispose(spare)
+  spare = null
+}
+
+function otherEndpoint() {
+  if (fullHistory.checked || commits.length < 2) return
+  return index === 0 ? commits.at(-1) : commits[0]
+}
+
+function preload() {
+  const other = otherEndpoint()
+  if (spare && spare.dataset.sha !== current().sha && spare.dataset.sha !== other?.sha) discardSpare()
+  if (!other || other.unavailable || spare || navigator.connection?.saveData) return
+  if (frame?.dataset.sha === current().sha) loadScene(other)
+}
+
+function reveal(el, restore) {
+  const win = el.contentWindow
+  if (restore) win.riverViewer.resume(view, light, pose)
+  if (frame !== el) {
+    spare = null
+    if (frame && frame.dataset.sha === otherEndpoint()?.sha) {
+      scene().pause()
+      frame.style.visibility = 'hidden'
+      spare = frame
+    } else dispose(frame)
+    frame = el
+  }
+  el.inert = false
+  el.style.visibility = 'visible'
+  // Pre-gesture scenes use a single pointer handler directly on the canvas.
+  $('#gestures').hidden = Boolean(win.document.querySelector('canvas').onpointerdown)
+  notice()
+  wake()
+  if (!panel) win.focus()
+  // Let the selected scene paint first. Never preload the whole timeline.
+  if (!spare) requestAnimationFrame(preload)
+}
+
+function loadScene(commit) {
   const params = new URLSearchParams({ view, light, camera: 'evening', hud: 'off' })
+  const initialPose = pose
   if (pose) params.set('pose', JSON.stringify(pose))
   const url = commit.asset ? './scenes/' + commit.asset + '/' : './scene/' + commit.sha
-  const el = document.createElement('iframe')
+  const el = spare = document.createElement('iframe')
   el.dataset.sha = commit.sha
   el.title = 'Live 3D scene'
+  el.inert = true
   el.style.visibility = 'hidden'
+  loading = new AbortController()
+  const { signal } = loading
   let observer
   const failed = reason => {
     if (signal.aborted) return
-    selection.abort()
-    dispose(frame)
-    frame = null
-    updateDock()
-    notice(reason, present)
+    discardSpare()
+    // Speculative failures must not interrupt the scene the reader is using.
+    if (commit.sha === current().sha) notice(reason, present)
   }
   const timeout = setTimeout(() => failed('The live scene timed out.'), 45_000)
   signal.addEventListener('abort', () => {
     clearTimeout(timeout)
     observer?.disconnect()
-    if (el !== frame) dispose(el)
+    el.onload = null
   }, { once: true })
   el.onload = () => {
-    if (signal.aborted) return
     const win = el.contentWindow
     const doc = el.contentDocument
-    const status = doc.getElementById('status')
+    const status = doc?.getElementById('status')
     if (!status) return failed('This commit could not be built. Try another or retry.')
     const ready = () => {
       if (signal.aborted) return
-      clearTimeout(timeout)
-      observer.disconnect()
       if (!win.riverViewer) return failed('Camera controls unavailable for this commit.')
-      // Preserve the scene's own interactions, with just one floating toolbar.
+      loading.abort()
+      loading = null
       doc.getElementById('hud').style.display = 'none'
-      // Pre-gesture scenes use a single pointer handler directly on the canvas.
-      $('#gestures').hidden = Boolean(doc.querySelector('canvas').onpointerdown)
       connect(win)
-      dispose(frame)
-      frame = el
-      el.style.visibility = 'visible'
-      notice()
-      wake()
-      updateDock()
-      if (!panel) win.focus()
+      doc.querySelector('canvas').addEventListener('webglcontextlost', () => {
+        if (el === spare) discardSpare()
+      })
+      if (commit.sha !== current().sha) win.riverViewer.pause()
+      else {
+        // The reader can move or change lighting while a preload is in flight.
+        const changed = initialPose !== pose || params.get('view') !== view || params.get('light') !== light
+        reveal(el, changed)
+      }
     }
     observer = new MutationObserver(() => {
       if (/could not|error/i.test(status.textContent)) failed(status.textContent)
@@ -292,17 +337,15 @@ function showLive(signal) {
     observer.observe(status, { childList: true, subtree: true })
     if (status.hidden) ready()
     else if (/could not|error/i.test(status.textContent)) failed(status.textContent)
-    else win.addEventListener('river-ready', ready, { once: true })
+    // Some revisions start their animation loop just after dispatching river-ready.
+    else win.addEventListener('river-ready', () => queueMicrotask(ready), { once: true, signal })
   }
   el.src = url + '?' + params
   stage.append(el)
 }
 
 function present() {
-  selection?.abort()
-  selection = new AbortController()
-  const { signal } = selection
-  // Keep the outgoing scene on screen until the next one renders its first frame.
+  clearTimeout(launchTimer)
   if (frame && !frame.inert) {
     remember()
     frame.inert = true
@@ -310,19 +353,27 @@ function present() {
   }
   history.replaceState(null, '', '#' + current().sha)
   wake()
+  updateDock()
+  notice()
   if (current().unavailable) {
+    discardSpare()
     dispose(frame)
     frame = null
-    updateDock()
     notice('Unable to render this commit. Choose another revision.')
     return
   }
-  updateDock()
-  notice()
+  // A quick reversal can return to the still-visible scene while the other loads.
+  if (frame?.dataset.sha === current().sha) {
+    if (fullHistory.checked) discardSpare()
+    return reveal(frame, true)
+  }
+  if (spare?.dataset.sha === current().sha && !loading) return reveal(spare, true)
   loadingTimer = setTimeout(() => notice('Loading live scene…'), 180)
-  // Debounce rapid stepping, but open the initial scene immediately.
-  const launch = setTimeout(() => showLive(signal), frame ? 90 : 0)
-  signal.addEventListener('abort', () => clearTimeout(launch), { once: true })
+  if (spare?.dataset.sha === current().sha) return
+  discardSpare()
+  // Debounce rapid history stepping only. Comparison switches never wait on a timer.
+  if (frame && fullHistory.checked) launchTimer = setTimeout(() => loadScene(current()), 90)
+  else loadScene(current())
 }
 
 function select(i, keepList = false) {

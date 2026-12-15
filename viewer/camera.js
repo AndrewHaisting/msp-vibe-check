@@ -7,15 +7,15 @@
     if (event.key.toLowerCase() === 'f') event.stopImmediatePropagation()
   }, true)
   const params = new URLSearchParams(location.search)
-  const saved = JSON.parse(params.get('pose') || 'null')
   const viewNames = ['close', 'river', 'underneath']
-  const target = viewNames.indexOf(params.get('view'))
-  select(target < 0 ? 1 : target)
-  lighting(params.get('light') === 'night')
   hud.hidden = true
   // Touch-enabled revisions moved the three input offsets into gestures().
   const controls = typeof aim === 'undefined' ? null : aim
-  if (saved) {
+  function restore(view, light, saved) {
+    const target = viewNames.indexOf(view)
+    select(target < 0 ? 1 : target)
+    lighting(light === 'night')
+    if (!saved) return
     // Keep the original mouse deltas so the next drag or wheel event doesn't
     // jump, even when changing between revisions with different base cameras.
     if (controls) {
@@ -36,6 +36,7 @@
     }
     frame()
   }
+  restore(params.get('view'), params.get('light'), JSON.parse(params.get('pose') || 'null'))
   window.riverViewer = {
     read: () => ({
       view: viewNames[index], light: night ? 'night' : 'afternoon',
@@ -47,6 +48,17 @@
       zoom: controls?.zoom ?? zoom,
     }),
     select, lighting,
+    pause() {
+      keys.clear()
+      renderer.setAnimationLoop(null)
+    },
+    resume(view, light, saved) {
+      restore(view, light, saved)
+      // Paint the current camera before revealing the canvas, even with reduced motion.
+      last = performance.now()
+      draw(last)
+      renderer.setAnimationLoop(draw)
+    },
     dispose() {
       renderer.setAnimationLoop(null)
       renderer.dispose()
