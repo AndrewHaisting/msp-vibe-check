@@ -1180,6 +1180,46 @@
             </div>
           </div>
         </article>
+        <article id="thumb-targets">
+          <div class="meta">
+            <a class="sequence" href="#thumb-targets">Decision 34</a>
+            <time datetime="2026-12-15T02:22:00-06:00">Dec 15 · 02:22</time>
+            <code>8c703fc</code>
+          </div>
+          <div>
+            <h3>Touch targets and rotation</h3>
+            <dl>
+              <dt>What was off?</dt>
+              <dd>Hide was hard to hit. Changing menu styles moved the entire view selector.</dd>
+              <dt>How could you tell?</dt>
+              <dd>Chrome measured a 17 px wide button on a 320 px screen. The longer Marquee label shifted Close by 16 px.</dd>
+              <dt>What did you try?</dt>
+              <dd>Larger buttons helped in portrait. In landscape, the lighting bar then covered the cap. Moving both bars to the bottom cleared the lettering.</dd>
+              <dt>What worked?</dt>
+              <dd>Fixed columns keep each button in place. All scene and menu buttons measured at least 44 × 44 CSS px in 19 emulated layouts, including eight with cutouts. Physical phones remain untested.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/phone-old-menu.webp"><img src="frames/phone-old-menu.webp" alt="Small controls below the four menu rows." width="320" height="568" loading="lazy" /></a>
+                <figcaption><b>Before</b> · Small controls below the four menu rows.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/phone-new-menu.webp"><img src="frames/phone-new-menu.webp" alt="Two rows leave room for larger targets." width="320" height="568" loading="lazy" /></a>
+                <figcaption><b>After</b> · Two rows leave room for larger targets.</figcaption>
+              </figure>
+            </div>
+            <div class="frames">
+              <figure>
+                <a href="frames/phone-blocked.webp"><img src="frames/phone-blocked.webp" alt="The lighting bar masks the top of the green frame." width="568" height="320" loading="lazy" /></a>
+                <figcaption><b>First pass</b> · The lighting bar masks the top of the green frame.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/phone-aligned.webp"><img src="frames/phone-aligned.webp" alt="The full sign fits above both control groups." width="568" height="320" loading="lazy" /></a>
+                <figcaption><b>After</b> · The full sign fits above both control groups.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
         <!-- entries -->
       </section>
       <!-- sections -->
