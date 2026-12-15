@@ -30,6 +30,7 @@
         <a href="#bridge">Bridge</a>
         <a href="#water">Water</a>
         <a href="#instability">Motion</a>
+        <a href="#afternoon">Light</a>
         <!-- chapters -->
       </div>
     </nav>
@@ -888,6 +889,39 @@
               <figure>
                 <a href="frames/steps-amber.webp"><img src="frames/steps-amber.webp" alt="Inspection from the river, looking past the pier toward the far staircase." width="1000" height="563" loading="lazy" /></a>
                 <figcaption><b>West Island Avenue</b> · Inspection from the river, looking past the pier toward the far staircase.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="afternoon">
+        <h2><span class="number">06 / Light</span>Sky and afternoon lighting</h2>
+        <article id="sky-codec">
+          <div class="meta">
+            <a class="sequence" href="#sky-codec">Decision 28</a>
+            <time datetime="2026-12-15T01:46:00-06:00">Dec 15 · 01:46</time>
+            <code>8a8eb3b</code>
+          </div>
+          <div>
+            <h3>Preserve cloud color in a smaller sky texture</h3>
+            <dl>
+              <dt>Evidence</dt>
+              <dd>Square patches were visible in Close. Reconstructing high dynamic range from the compressed texture amplified small color errors along cloud edges.</dd>
+              <dt>Trials</dt>
+              <dd>Increasing WebP quality to 100 left visible blocks. A near-lossless texture added 3.6 MB. Standard AVIF softened the edges. Expanding color differences before 10-bit AVIF encoding retained more detail.</dd>
+              <dt>Result</dt>
+              <dd>In a 1030 × 530 sky crop, the share of RGB samples more than eight levels from the near-lossless render fell from 1.91% to 0.38%. The standalone page shrank by 64 KB including a small JPEG fallback.</dd>
+              <dt>Scope</dt>
+              <dd>Both crops use the same experimental lighting. Chrome produced identical fallback images for a simulated texture limit and an invalid AVIF file.</dd>
+            </dl>
+            <div class="frames">
+              <figure>
+                <a href="frames/sky-blocks.webp"><img src="frames/sky-blocks.webp" alt="Square color changes along the blue gaps between clouds." width="720" height="330" loading="lazy" /></a>
+                <figcaption><b>WebP</b> · Square color changes along the blue gaps between clouds.</figcaption>
+              </figure>
+              <figure>
+                <a href="frames/sky-color.webp"><img src="frames/sky-color.webp" alt="Same region and exposure with expanded color differences during encoding." width="720" height="330" loading="lazy" /></a>
+                <figcaption><b>AVIF</b> · Same region and exposure with expanded color differences during encoding.</figcaption>
               </figure>
             </div>
           </div>
