@@ -3,6 +3,7 @@
   // The scene has its own framing shortcut and HUD. Keep both from
   // switching the viewer back to the original camera.
   window.addEventListener('keydown', event => {
+    if (event.key === ' ' && !event.altKey && !event.metaKey && !event.ctrlKey) event.preventDefault()
     if (event.key.toLowerCase() === 'f') event.stopImmediatePropagation()
   }, true)
   const params = new URLSearchParams(location.search)

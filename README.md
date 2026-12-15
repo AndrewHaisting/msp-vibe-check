@@ -46,12 +46,22 @@ newest first in the list. Commits tagged `docs:` or `docs(scope):` are omitted. 
 | Bridge, River, Underneath | 1 / 2 / 3 |
 | Day or night | N |
 | Look, zoom, move | Drag, wheel, WASD |
+| Rise or descend vertically | E / Q |
+| Slow down for detail work | Hold Shift |
 | Close an open panel | Esc |
 
 The viewer opens directly in the interactive 3D world. Your position, direction,
 zoom and lighting carry across commits. The current scene remains visible
 until the next one has rendered. Choosing a preset resets your position.
 All commits use the updated framing, including the first two scenes.
+
+Drag to aim and hold W to fly where you look. Aim up to climb or down
+to descend. S reverses course, A and D strafe, and releasing the keys
+stops the camera. Hold Shift for a closer look. On touch-enabled scenes,
+slide two fingers together to move in the direction you're facing.
+Fly upriver to the rail bridge or downriver to Third Avenue. The camera
+stops just short of each crossing and stays above the riverbanks. Smaller objects such as trees and cables can still clip.
+Press 1, 2 or 3 to return to a preset.
 
 The local viewer reads Git every 15 seconds. After follows new commits,
 while full history keeps the selected commit. It builds scenes on demand in `.overnight-viewer/` and
