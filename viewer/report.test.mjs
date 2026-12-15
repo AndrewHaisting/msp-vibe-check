@@ -50,6 +50,8 @@ test('bridge previews leave the decision and URL intact until selection', async 
   await page.mouse.click(end, y)
   assert.ok(await tip.isHidden())
   assert.equal(await page.getAttribute('article', 'data-id'), notes.at(-1).id)
+  assert.equal(await bridge.locator('.past').count(), 90)
+  assert.ok(Number(await bridge.locator('#progress stop').first().getAttribute('offset')) > .97)
   assert.ok(page.url().endsWith('#' + notes.at(-1).id))
   assert.equal(await page.textContent('.solution h4'), 'What did you find?')
   assert.equal(await page.textContent('.solution > p'), notes.at(-1).answers[3])
@@ -74,8 +76,11 @@ test('bridge previews leave the decision and URL intact until selection', async 
     await page.waitForFunction(text => document.querySelector('#bridge-tip b').textContent === text, notes[0].answers[0])
     assert.ok(await tip.isVisible())
     assert.equal(await page.getAttribute('article', 'data-id'), notes.at(-1).id)
+  assert.equal(await bridge.locator('.past').count(), 90)
+  assert.ok(Number(await bridge.locator('#progress stop').first().getAttribute('offset')) > .97)
     await touch(finish)
     assert.ok(await tip.isHidden())
+    assert.equal(await bridge.locator('.past').count(), finish === 'touchEnd' ? 1 : 90)
     assert.equal(await page.getAttribute('article', 'data-id'), finish === 'touchEnd' ? notes[0].id : notes.at(-1).id)
   }
 })
@@ -129,7 +134,8 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal((await fetch(url + 'frames/index.html')).status, 404)
   await page.goto(url)
   await page.waitForSelector('article h3')
-  assert.deepEqual(await page.locator('.toolbar button').allTextContents(), ['Day', 'Night'])
+  assert.deepEqual(await page.locator('.toolbar button').evaluateAll(
+    buttons => buttons.map(button => button.getAttribute('aria-label'))), ['Day', 'Night'])
   for (const light of ['night', 'afternoon']) {
     await page.click('[data-light=' + light + ']')
     await page.locator('.compare img').evaluateAll(images => Promise.all(images.map(img => img.decode())))
@@ -146,9 +152,9 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.keyboard.press('Escape')
   for (const topic of await page.locator('.topics button').all()) {
     await topic.click()
-    const study = page.locator('.study:visible')
+    const study = page.locator('.research [id$="-study"]:visible')
     const quote = await study.locator('q').textContent()
-    await study.locator('button').click()
+    await study.locator('[data-prompt]').click()
     const highlight = page.locator('#prompt .highlight')
     assert.ok((await highlight.textContent()).includes(quote))
     assert.ok(await highlight.evaluate(el => el.checkVisibility() && el.getBoundingClientRect().top < innerHeight))
@@ -207,4 +213,56 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await linked.waitForSelector('#status:visible')
   assert.match(await linked.textContent('#status'), /No decision was recorded/)
   assert.deepEqual(errors, [])
+})
+
+test('report loads the design and shares one on-demand canvas between studies', async t => {
+  const server = await serve()
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  const errors = []
+  let requests = 0
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('request', r => { if (r.url().endsWith('/inspect.js')) requests++ })
+  await page.goto(server.url + '/report/')
+  await page.waitForSelector('#sign-study .revision')
+  assert.equal(await page.textContent('#research-title'), 'Look closer')
+  assert.equal(await page.locator('footer a[href="https://www.openstreetmap.org/copyright"]').count(), 1)
+  assert.ok(await page.evaluate(async () => {
+    await document.fonts.ready
+    return [...document.fonts].some(font => font.family === 'Plex' && font.status === 'loaded') &&
+      getComputedStyle(document.querySelector('.intro'), '::before').backgroundImage.includes('gradient')
+  }))
+  assert.equal(requests, 0)
+  for (const [name, hash] of [['sign', 'ba15117'], ['bridge', '2222096']]) {
+    const study = page.locator('#' + name + '-study')
+    await page.click('[aria-controls="' + name + '-study"]')
+    assert.match(await study.locator('.revision').getAttribute('href'), new RegExp('history#' + hash))
+    assert.equal(await page.locator('canvas').count(), 0)
+    await study.locator('.poster').evaluate(img => img.decode())
+    await study.locator('.load').click()
+    const canvas = study.locator('canvas')
+    await canvas.waitFor()
+    await canvas.press('ArrowRight')
+    await study.locator('[data-tool=focus]').click()
+    if (name === 'sign') {
+      await study.locator('[data-tool=light]').click()
+      assert.ok(await study.locator('.viewport.lit').isVisible())
+      await page.setViewportSize({ width: 390, height: 844 })
+    }
+    await study.locator('[data-tool=in]').click()
+    await study.locator('[data-tool=reset]').click()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await page.locator('canvas').press('Escape')
+  assert.ok(await page.locator('#bridge-study .poster').isVisible())
+  assert.equal(requests, 1)
+  assert.deepEqual(errors, [])
+
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+  await page.reload()
+  await page.click('#sign-study .load')
+  await page.waitForSelector('#sign-study details[open] img')
+  assert.ok(await page.locator('#sign-study a[href="#socket-rows"]').isVisible())
 })

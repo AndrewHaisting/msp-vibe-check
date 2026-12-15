@@ -1,4 +1,4 @@
-import { report, reportPage } from './report.mjs'
+import { report, reportPage, reportFiles, buildInspector } from './report.mjs'
 import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -9,18 +9,16 @@ const lights = ['afternoon', 'night']
 
 const staticFiles = new Map([
   ['/theme.css', ['theme.css', 'text/css']],
-  ['/report/OVERNIGHT-v2.md', ['report/OVERNIGHT-v2.md', 'text/markdown']],
-  ['/report/bridge.js', ['report/bridge.js', 'text/javascript']],
-  ['/report/report.js', ['report/report.js', 'text/javascript']],
-  ['/report/report.css', ['report/report.css', 'text/css']],
   ['/', ['index.html', 'text/html']],
   ['/viewer.css', ['viewer.css', 'text/css']],
   ['/viewer.js', ['viewer.js', 'text/javascript']],
 ])
 
+for (const [file, type] of reportFiles) staticFiles.set('/report/' + file, ['report/' + file, type])
+
 export async function serve({ getHistory = history, port = 0 } = {}) {
   let commits = await getHistory()
-  let refreshing, data
+  let refreshing, data, inspector
   const server = createServer(async (request, response) => {
     function send(status, body, type = 'text/plain', cache = false) {
       response.writeHead(status, {
@@ -38,6 +36,13 @@ export async function serve({ getHistory = history, port = 0 } = {}) {
       if (request.method !== 'GET') return send(405, 'GET only')
       const { pathname, searchParams } = new URL(request.url, 'http://127.0.0.1')
       if (pathname === '/report/') return send(200, await reportPage(), 'text/html')
+      if (pathname === '/report/inspect.js') {
+        inspector ??= buildInspector().catch(error => {
+          inspector = null
+          throw error
+        })
+        return send(200, await inspector, 'text/javascript')
+      }
       if (staticFiles.has(pathname)) {
         const [filename, mime] = staticFiles.get(pathname)
         return send(200, await readFile(new URL('./web/' + filename, import.meta.url)), mime)

@@ -50,8 +50,12 @@ function draw(surface, positions, hours) {
   const cable = `M0 ${y - 12} Q${outer / 2} ${y - 12} ${outer} ${tower}
     Q${width / 2} ${2 * (y - 24) - tower} ${width - outer} ${tower}
     Q${width - outer / 2} ${y - 12} ${width} ${y - 12}`
-  path(cable, { 'stroke-width': 2 })
-  path(cable, { transform: 'translate(0 3)', 'stroke-width': .8 })
+  // Both arcs and the selected hanger use the same horizontal coordinate.
+  const gradient = svg(surface, 'linearGradient', { id: 'progress' })
+  const past = svg(gradient, 'stop', { 'stop-color': 'var(--accent)' })
+  const future = svg(gradient, 'stop', { 'stop-color': '#9aafc1' })
+  path(cable, { stroke: 'url(#progress)', 'stroke-width': 2 })
+  path(cable, { stroke: 'url(#progress)', transform: 'translate(0 3)', 'stroke-width': .8 })
   for (const x of [outer, width - outer]) {
     const group = svg(surface, 'g', { transform: `translate(${x} ${tower})` })
     const k = y - tower
@@ -77,6 +81,8 @@ function draw(surface, positions, hours) {
 
   return index => {
     hangers.forEach((line, i) => line.classList.toggle('past', i <= index))
+    past.setAttribute('offset', positions[index])
+    future.setAttribute('offset', positions[index])
     marker.setAttribute('transform', `translate(${positions[index] * width} 0)`)
   }
 }

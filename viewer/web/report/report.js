@@ -33,9 +33,36 @@ for (const button of document.querySelectorAll('[data-prompt]')) {
     content.scrollTop = match ? match.offsetTop - content.clientHeight / 3 : 0
   }
 }
+// The report and stills work without WebGL. Load the scene builders on demand
+// and share one canvas between the two studies.
+let closeModel
+for (const button of document.querySelectorAll('.load')) {
+  button.onclick = async () => {
+    const item = button.closest('.object')
+    const label = button.textContent
+    button.disabled = true
+    button.textContent = 'Loading model…'
+    try {
+      const { inspectModel } = await import('./inspect.js')
+      if (!item.hidden) closeModel = inspectModel(item)
+    } catch (error) {
+      console.error(error)
+      button.hidden = true
+      item.querySelector('[role=status]').textContent = '3D unavailable. View the detail below.'
+      item.querySelector('.still').open = true
+    } finally {
+      button.disabled = false
+      button.textContent = label
+    }
+  }
+}
+
 const topics = document.querySelectorAll('.topics button')
 for (const button of topics) {
   button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return
+    closeModel?.()
+    closeModel = null
     for (const topic of topics) {
       topic.setAttribute('aria-pressed', topic === button)
       document.getElementById(topic.getAttribute('aria-controls')).hidden = topic !== button
@@ -298,6 +325,12 @@ function setup(notes, commits) {
     note.stamp = clock.format(new Date(note.time))
     if (note.hash) note.sha = commits.find(c => c.sha.startsWith(note.hash))?.sha
   })
+  for (const link of document.querySelectorAll('.revision')) {
+    const note = entries.find(n => n.id === link.dataset.decision)
+    if (!note?.sha) continue
+    link.href = '../?history#' + note.sha
+    link.hidden = false
+  }
   $('.live').href = '../#' + commits.at(-1).sha
   $('#reader').hidden = false
   updateBridge = bridge(notes, jump)

@@ -38,8 +38,22 @@ budget was raised during the run. The research examples link the requested
 evidence to the sources and survey notes in the river branch and to individual
 decisions. The Markdown preview leaves private reference links inactive.
 
-Each bridge cable marks a decision. Hover to preview the original problem
-and click to open it. On touchscreens, drag to preview and release to open.
+In **Look closer**, select Sign or Bridge and choose **Rotate in 3D**. Drag to
+rotate, pinch or use + and − to zoom, or use the arrow keys and Home with the
+model focused. Try **Show me the I** and **Lights** on the sign or **Between
+decks** on the bridge. Escape returns to the still. The studies also include
+detail images for browsers without WebGL.
+
+The inspector loads on demand and shares one canvas. It builds from the same
+pinned river revision as the report. The sign has its original lamp circuits.
+The bridge shows one 7.62 m bay with simplified cut slabs and steel finish.
+Both use studio lighting. **View revision in 3D** opens the full historical
+scene with its original lighting. The report serves its typefaces locally
+alongside their licenses.
+
+Each bridge cable marks a decision. The cables turn blue through the selected
+decision and a red marker shows its position. Hover to preview the original
+problem and click to open it. On touchscreens, drag to preview and release to open.
 With the bridge focused, use the arrow keys, Home or End. The scale runs
 from 11 PM to 7 AM Minneapolis time. Within each hour the cables are evenly
 spaced, including entries that share a timestamp. Filter by hour in search.

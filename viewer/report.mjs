@@ -1,7 +1,9 @@
 import { execFile } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { build } from 'esbuild'
 import { marked } from 'marked'
 
 const run = promisify(execFile)
@@ -12,6 +14,49 @@ async function read(path) {
     cwd: new URL('../', import.meta.url), encoding: 'buffer', maxBuffer: 8 * 1024 * 1024,
   })
   return result.stdout
+}
+
+// Shared allowlist for the HTTP server and the static export.
+export const reportFiles = new Map([
+  ['OVERNIGHT-v2.md', 'text/markdown'],
+  ['bridge.js', 'text/javascript'],
+  ['report.js', 'text/javascript'],
+  ['report.css', 'text/css'],
+  ['sign.webp', 'image/webp'],
+  ['bridge.webp', 'image/webp'],
+])
+for (const family of ['dm-sans', 'ibm-plex-sans', 'ibm-plex-mono']) {
+  reportFiles.set(family + '-normal.woff2', 'font/woff2')
+  reportFiles.set(family + '-license.txt', 'text/plain')
+}
+
+// Resolve the inspector's river imports from the same immutable revision as
+// the stills. Only bundle modules reachable from the two isolated objects.
+export async function buildInspector() {
+  const entry = fileURLToPath(new URL('./inspect.js', import.meta.url))
+  const result = await build({
+    entryPoints: [entry], bundle: true, write: false, minify: true, format: 'esm',
+    plugins: [{
+      name: 'report-models',
+      setup(builder) {
+        builder.onResolve({ filter: /^river\// }, args => ({
+          path: args.path.slice('river/'.length), namespace: 'river',
+        }))
+        builder.onResolve({ filter: /^\.\//, namespace: 'river' }, args => ({
+          path: args.path.slice(2), namespace: 'river',
+        }))
+        builder.onLoad({ filter: /.*/, namespace: 'river' }, async ({ path }) => {
+          const source = await read(path)
+          if (path.endsWith('.json')) return { contents: source, loader: 'json' }
+          if (!path.endsWith('.js')) return { contents: source, loader: 'dataurl' }
+          // Use the original beam and brace routines for just one bay.
+          const expose = path === 'girders.js' ? '\nexport { framing, service, stiffeners }' : ''
+          return { contents: source.toString() + expose, resolveDir: dirname(entry) }
+        })
+      },
+    }],
+  })
+  return result.outputFiles[0].contents
 }
 
 // Render the checked-in launch prompt only. The private reference library
@@ -68,6 +113,7 @@ export async function exportReport(output) {
   const dir = join(output, 'report')
   await mkdir(join(dir, 'frames'), { recursive: true })
   await writeFile(join(dir, 'index.html'), await reportPage())
+  await writeFile(join(dir, 'inspect.js'), await buildInspector())
   await writeFile(join(dir, 'notes.json'), data.json)
   for (const name of data.files.keys()) await writeFile(join(dir, 'frames', name), await data.asset(name))
 }

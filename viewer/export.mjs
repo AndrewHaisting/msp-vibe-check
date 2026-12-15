@@ -1,4 +1,4 @@
-import { exportReport } from './report.mjs'
+import { exportReport, reportFiles } from './report.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -44,7 +44,7 @@ function publicMessage(body) {
 try {
   await exportReport(output)
   for (const name of ['index.html', 'viewer.js', 'viewer.css', 'theme.css',
-    'report/OVERNIGHT-v2.md', 'report/bridge.js', 'report/report.js', 'report/report.css']) {
+    ...Array.from(reportFiles.keys(), file => 'report/' + file)]) {
     await copyFile(new URL('./web/' + name, import.meta.url), join(output, name))
   }
   await mkdir(join(output, 'textures'))
