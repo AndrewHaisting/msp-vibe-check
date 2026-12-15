@@ -23,7 +23,7 @@ export async function atmosphere(scene, renderer) {
   const night = { value: 0 },
     time = { value: 0 }
   const switchSky = await skyDome(scene, renderer, night, time)
-  river(scene, night, time)
+  river(scene, renderer, night, time)
   let lighting
   const glow = canvasMap(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)

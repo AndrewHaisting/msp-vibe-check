@@ -1,18 +1,74 @@
 import * as T from 'three'
-import { Water } from 'three/addons/objects/Water.js'
-import { rand } from './model.js'
-export function river(scene, night, time) {
-  // The reflected image comes from the same camera mirrored in the water.
-  // Cache the planar pass while the viewer is stationary. Ripples move every frame.
-  const water = new Water(new T.PlaneGeometry(1950, 1950), {
-    textureWidth: 1024,
-    textureHeight: 576,
-    clipBias: 0.002,
-  })
-  water.rotation.x = -Math.PI / 2
-  const shader = water.material
+import { reflection } from './reflection.js'
+import { seedRandom } from './model.js'
+
+const surface = /* glsl */ `
+  varying vec4 worldPosition;
+  #include <common>
+  #include <shadowmap_pars_vertex>
+
+  void main(){
+    worldPosition=modelMatrix*vec4(position,1.);
+    vec4 mvPosition=viewMatrix*worldPosition;
+    gl_Position=projectionMatrix*mvPosition;
+    #include <beginnormal_vertex>
+    #include <defaultnormal_vertex>
+    #include <shadowmap_vertex>
+  }`
+
+const shading = /* glsl */ `
+  uniform sampler2D image,rangeMap,ripple;
+  uniform mat4 reflectedClip;
+  uniform float maxRise,time,night;
+  uniform vec2 frustumScale;
+  varying vec4 worldPosition;
+  #include <common>
+  #include <packing>
+  #include <bsdfs>
+  #include <lights_pars_begin>
+  #include <shadowmap_pars_fragment>
+  #include <shadowmask_pars_fragment>
+
+  float waves(vec2 p){
+    vec2 q=p*vec2(.72,1.25);
+    return texture2D(ripple,(q*2.3+vec2(-time*.7,time*.24))/256.).r*.47
+      +texture2D(ripple,(q*5.4+vec2(-time*1.64,-time*.34))/256.).r*.27
+      +texture2D(ripple,(q*12.5+vec2(-time*3.8,time*.8))/256.).r*.15
+      +texture2D(ripple,(p*.42-time*.07)/256.).r*.11;
+  }
+  vec2 project(vec4 clip){
+    return vec2(.5)+.5*clip.xy/max(.0001,clip.w);
+  }
+  void main(){
+    vec3 p=worldPosition.xyz;
+    vec3 towardEye=cameraPosition-p;
+    float dist=length(towardEye);
+    vec3 eye=towardEye/dist;
+    vec2 slope=vec2(waves(p.xz+15.),waves(p.xz))-.5;
+    vec3 n=normalize(vec3(slope.x*.19,1.,slope.y*.19));
+    vec3 ray=reflect(-eye,n);
+    ray.y=abs(ray.y);
+    vec4 foot=reflectedClip*worldPosition;
+    vec2 anchor=project(foot);
+    vec2 farUV=project(reflectedClip*vec4(ray,0.));
+    float range=texture2D(rangeMap,anchor).r;
+    float damp=clamp(range*maxRise*foot.w/cameraPosition.y,0.,1.);
+    vec2 at=mix(anchor,farUV,damp);
+    vec3 mirror=textureLod(image,at,.79).rgb;
+    float fresnel=pow(1.-clamp(dot(eye,n),0.,1.),3.);
+    float sun=getShadowMask();
+    vec3 river=mix(vec3(.055,.039,.018),vec3(.0008,.002,.004),night)*(.41+.59*sun);
+    vec3 reflected=mirror*vec3(.74,.84,.85);
+    gl_FragColor=vec4(mix(river,reflected,.27+.47*fresnel)*(1.+slope.y*.38),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`
+
+export function river(scene, renderer, night, time) {
+  const { uniforms, paint } = reflection(renderer, time, night)
+  const random = seedRandom(831)
   const noise = new T.DataTexture(
-    Uint8Array.from({ length: 256 * 256 }, () => rand() * 255),
+    Uint8Array.from({ length: 256 * 256 }, () => random() * 255),
     256,
     256,
     T.RedFormat,
@@ -20,48 +76,23 @@ export function river(scene, night, time) {
   noise.wrapS = noise.wrapT = T.RepeatWrapping
   noise.minFilter = noise.magFilter = T.LinearFilter
   noise.needsUpdate = true
-  Object.assign(shader.uniforms, { time, night, ripple: { value: noise } })
-  shader.fragmentShader = `
-    uniform sampler2D mirrorSampler,ripple;
-    uniform float time,night;
-    varying vec4 mirrorCoord,worldPosition;
-    float waves(vec2 p) {
-      vec2 q=p*vec2(.72,1.25);
-      return texture2D(ripple,(q*2.3+vec2(-time*.7,time*.24))/256.).r*.47
-        +texture2D(ripple,(q*5.4+vec2(-time*1.64,-time*.34))/256.).r*.27
-        +texture2D(ripple,(q*12.5+vec2(-time*3.8,time*.8))/256.).r*.15
-        +texture2D(ripple,(p*.42-time*.07)/256.).r*.11;
-    }
-    void main(){
-      vec3 view=cameraPosition-worldPosition.xyz;
-      float dist=length(view);
-      vec2 p=worldPosition.xz;
-      vec2 uv=mirrorCoord.xy/mirrorCoord.w;
-      float w=waves(p)-.5;
-      vec2 slope=vec2(waves(p+15.)-.5,w);
-      float scale=.066+.128*exp(-dist*.038);
-      uv+=slope*vec2(.46,1.)*scale;
-      float smear=.0015+.0025*abs(w);
-      vec3 mirror=texture2D(mirrorSampler,uv).rgb*.56
-        +texture2D(mirrorSampler,uv+vec2(0.,smear)).rgb*.22
-        +texture2D(mirrorSampler,uv-vec2(0.,smear)).rgb*.22;
-      float fresnel=pow(1.-clamp(normalize(view).y-w*.15,0.,1.),3.);
-      float shade=smoothstep(38.,41.,p.x)*(1.-smoothstep(78.,82.,p.x));
-      vec3 river=mix(vec3(.027,.044,.039),vec3(.0008,.002,.004),night)*(1.-.88*shade);
-      vec3 reflected=mirror*vec3(.74,.84,.85);
-      gl_FragColor=vec4(mix(river,reflected,.27+.47*fresnel)*(1.+w*.38),1.);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`
-  const reflect = water.onBeforeRender
-  let last = '',
-    stamp = -100
-  water.onBeforeRender = function (r, s, c) {
-    const key = c.matrixWorld.elements.join() + c.projectionMatrix.elements.join() + night.value
-    if (key === last && time.value - stamp < 0.5) return
-    last = key
-    stamp = time.value
-    reflect.call(this, r, s, c)
-  }
+  const water = new T.Mesh(
+    new T.PlaneGeometry(3072, 2450).rotateX(-Math.PI / 2),
+    new T.ShaderMaterial({
+      vertexShader: surface,
+      fragmentShader: shading,
+      uniforms: {
+        ...T.UniformsUtils.clone(T.UniformsLib.lights),
+        ...uniforms,
+        time,
+        night,
+        ripple: { value: noise },
+      },
+      lights: true,
+    }),
+  )
+  water.onBeforeRender = paint
+  water.receiveShadow = true
+  water.renderOrder = 1
   scene.add(water)
 }
