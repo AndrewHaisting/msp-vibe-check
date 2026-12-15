@@ -2,6 +2,7 @@ import * as T from 'three'
 import { V, canvasMap } from './model.js'
 import { skyDome, toSun } from './sky.js'
 import { river } from './water.js'
+import { stableShadows } from './shadows.js'
 import { signCenter } from './sign.js'
 
 export async function atmosphere(scene, renderer) {
@@ -14,7 +15,6 @@ export async function atmosphere(scene, renderer) {
   sun.shadow.mapSize.set(4096, 2048)
   sun.shadow.bias = -0.000085
   sun.shadow.normalBias = 0.046
-  sun.shadow.radius = 2.6
   scene.add(sun, sun.target, ambient)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -24,6 +24,7 @@ export async function atmosphere(scene, renderer) {
     time = { value: 0 }
   const switchSky = await skyDome(scene, renderer, night, time)
   river(scene, renderer, night, time)
+  stableShadows(scene)
   let lighting
   const glow = canvasMap(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
