@@ -207,6 +207,27 @@ def foliage(points, weights, nodes, parents, tips):
     return radius, leaves
 
 
+def shape(nodes, parents, trees):
+    """Preserve sightlines and soften abrupt bends between forks."""
+    for i, (x, *_, form) in enumerate(SEEDS):
+        # Shorten a shoot under the green tube. Separate the pale branches
+        # and the lower crown in front of the school in the July photo.
+        adjust = {-2.6: (6, -.105), -24.1: (4, -.05)}
+        if form == 'bare' or x in adjust:
+            base, amount = (5, .026) if form == 'bare' else adjust[x]
+            nodes[trees == i, 1] += np.maximum(nodes[trees == i, 1] - base, 0) * amount
+
+    child = parents >= 0
+    counts = np.bincount(parents[child], minlength=len(nodes))
+    mid = np.flatnonzero(child & (counts == 1))
+    next_node = np.zeros(len(nodes), int)
+    next_node[parents[child]] = np.flatnonzero(child)
+    for _ in range(3):
+        a, b = nodes[parents[mid]], nodes[next_node[mid]]
+        use = np.linalg.norm(a - b, axis=1)**2 > .14
+        nodes[mid[use]] += .58 * (.5 * (a[use] + b[use]) - nodes[mid[use]])
+
+
 def pack(nodes, parents, trees, radius, leaves):
     """One record per tree. Keep the JS build independent of survey tools."""
     positions = np.rint(nodes * 100).astype(int)
@@ -242,6 +263,7 @@ def main():
     nodes, parents, trees = grow(points, weights)
     tips = smooth(nodes, parents)
     radius, leaves = foliage(points, weights, nodes, parents, tips)
+    shape(nodes, parents, trees)
     records = pack(nodes, parents, trees, radius, leaves)
     print(len(canopy), "returns,", len(points), "cells,", len(records), "trees,",
           len(nodes), "nodes,", tips.sum(), "tips")

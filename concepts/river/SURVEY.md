@@ -39,10 +39,20 @@ The four red edges each show two runs. Separating red pixels and fitting paralle
 | Railing | Returns along the sidewalk show a repeated post interval near 8.93 m. The modeled handrail center is 20.21 m from the median. Curled iron, seams, post lights and abrasion follow photographs. |
 | Approach | [West Island Avenue](https://www.openstreetmap.org/way/908585608) crosses at Z ≈ −32 m, about 2.35 m above water. The [west](https://www.openstreetmap.org/way/157652961) and [east](https://www.openstreetmap.org/way/157652959) stair alignments are mapped. Step sizes, lighting and hidden surfaces are inferred. |
 | East channel | The [island road extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.2641,44.9850,-93.2581,44.9886) supplies centerlines and stops. The two road profiles in `east-approach.js` combine these with nearby deck returns. |
-| Bank | `bank.js` uses 28 cross sections. Columns give the waterline, six inland elevations and a canopy envelope. Ground and water classes separate the rock line from overhanging foliage. Individual rocks, trunks and driftwood are placed procedurally. |
+| Bank | `bank.js` uses 28 cross sections. Columns give the waterline, six inland elevations and a canopy envelope. Ground and water classes separate the rock line from overhanging foliage. Individual rocks and driftwood are placed procedurally. The closest trees use a separate fit below. |
 | Island interior | `island.json` stores a 79 × 45 elevation grid at 5 m spacing. Each sample uses the median of nine nearby ground returns, with edge corrections at the channel. The 230 crown positions sample higher, irregular returns on a jittered grid with exclusions for roads and buildings. They are estimates of canopy cover. |
 | Buildings | Of 292 mapped plans, 259 yielded a ground and roof pair in `roofs.json`. Perimeter ground returns set the base. A smoothed 0.5 m height histogram chooses a roof peak with at least 27% support within 1.1 m. Other heights use levels or estimates. Stepped towers, facades and rooftops are simplified individually or by building type. |
 | Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) use approximate span rhythms and elevations for distant views. |
+
+## Riverbank crowns
+
+The July 2024 bridge photo has a dip in the canopy at the school and a taller, narrow crown just left of the sign. To locate them, ten points on the frame, diamond and school were matched to the scene. A least-squares fit estimated an eye at (42.14, 14.31, 40.20) and a 972 px focal length in the 1,000 × 750 photo. Mean absolute error per coordinate was 3.25 px. A projected sightline to the tall crown falls near X = −18 m, Z = 4 m, where the scan reaches 21.6 m above water. Several low crowns reach well past the waterline.
+
+A denser 3DEP selection of 78 tiles retained 1,460,648 returns. The two strips at X = −131 to 38 m and 87 to 111 m exclude the trestle, bridge and nearby roofs with approximate masks. Class 1 means unclassified. Treating 431,156 of these samples higher than 1.22 m over local ground or water as potential vegetation leaves some uncertainty around wires, walls and parked vehicles.
+
+`tools/grove.py` groups returns in 0.78 m cells, dropping cells with fewer than five points. The 25,727 centers guide growth from 57 estimated trunks. Each target pulls on the nearest branch within 4 m until a branch reaches within 1.11 m of it. The branch directions, root positions, leaf density and two pale crowns are interpretations. The scan alone cannot establish individual tree counts, species or branch paths.
+
+The stored tree shapes include three adjustments for the view. Reduce the crown below the sign by 10.5% above 6 m to clear the green tubes. Lift the pale forks by 2.6% above 5 m and lower the adjacent foliage by 5% above 4 m. The browser adds the smallest twigs, leaf sprays and wind. The low scrub and more distant trees still use estimated spacing.
 
 ## Conditions and cameras
 
@@ -54,7 +64,7 @@ Data derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/
 
 ## Rebuild the elevation tables
 
-The browser needs only the committed JSON files. The optional `tools/survey.py` makes a review copy of the canopy, ground grid and roof table. It leaves the scene inputs in place and reports a byte comparison for each output. The fitted bridge and shoreline curves are in source.
+The browser needs only the committed JSON files. The optional `tools/survey.py` rebuilds the interior canopy, ground grid and roof table. `tools/grove.py` rebuilds the near-bank branch records. Both write review copies and compare them with the committed files. The fitted bridge and shoreline curves are in source.
 
 Run from the repository root with Python, curl and the listed scientific packages. The first pass fetches a subset of public Entwine tiles. Add `--offline` to require a populated cache. Use `--cache path/to/cache` to share tiles between output folders.
 
@@ -62,6 +72,7 @@ Run from the repository root with Python, curl and the listed scientific package
 python3 -m venv concepts/river/checks/results/env
 concepts/river/checks/results/env/bin/python -m pip install numpy scipy pyproj 'laspy[lazrs]'
 concepts/river/checks/results/env/bin/python concepts/river/tools/survey.py concepts/river/checks/results/survey
+concepts/river/checks/results/env/bin/python concepts/river/tools/grove.py concepts/river/checks/results/survey
 ```
 
 The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.0 and lazrs 0.8.2. Changes in the upstream tiles, the plan or numerical libraries may affect the comparison.

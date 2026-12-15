@@ -20,14 +20,15 @@ function nursery(scene, bark, stands) {
   const random = seedRandom(5926)
   const between = (min, max) => min + (max - min) * random()
   const taper = new T.CylinderGeometry(0.63, 1, 1, 6, 1, true)
+  const leader = new T.CylinderGeometry(0.86, 1, 1, 6, 1, true)
   const limbs = new Map()
   let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
-  function stem(a, b, radius, tint) {
+  function stem(a, b, radius, tint, fitted) {
     const axis = b.clone().sub(a)
     const size = V(radius, axis.length() + radius * 0.91, radius)
     const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
-    current.place(taper, bark, a.clone().lerp(b, 0.5), size, q, tint)
+    current.place(fitted ? leader : taper, bark, a.clone().lerp(b, 0.5), size, q, tint)
   }
 
   const distant = (x, z) => x < -130 || x > 141 || Math.abs(z) > 92

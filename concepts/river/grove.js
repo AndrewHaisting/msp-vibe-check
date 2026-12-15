@@ -14,8 +14,8 @@ const colors = {
 
 // The first entry in a tree is the root in cm. Each 8-byte branch in
 // tools/grove.py points back to an earlier node. Decode integer offsets
-// before shaping a crown so its siblings always meet at the same joint.
-function branches(origin, encoded, bare) {
+// before converting to meters so siblings meet at the same joint.
+function branches(origin, encoded) {
   const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0))
   const data = new DataView(bytes.buffer)
   const coords = [V(...origin)]
@@ -28,11 +28,6 @@ function branches(origin, encoded, bare) {
       .add(V(data.getInt8(offset + 2), data.getInt8(offset + 3), data.getInt8(offset + 4)))
     coords.push(tip)
     const p = tip.clone().multiplyScalar(0.01)
-    // Keep the tube above the foliage. Let the pale snags break the
-    // tree line in front of the school as in the July bridge photograph.
-    if (origin[0] === -260) p.y -= Math.max(p.y - 6, 0) * 0.105
-    if (bare) p.y += Math.max(0, p.y - 5) * 0.026
-    if (origin[0] === -2410) p.y -= Math.max(0, p.y - 4) * 0.05
     nodes.push(p)
     limbs.push({
       a: nodes[parent],
@@ -46,32 +41,44 @@ function branches(origin, encoded, bare) {
 
 // Small dry forks remain visible above the living trees. Randomness here
 // is independent of the spray sequence so changing these won't move leaves.
-function twigs(stem, barkTint, p, towards, density, twist, n, frost) {
-  function endFork(here, axis, length, width, depth) {
-    const spin = Math.PI * 2 * frost()
-    const dir = axis.clone()
-    dir.y += 0.09
-    dir.x += 0.55 * (frost() - 0.5)
-    dir.z += 0.55 * (frost() - 0.5)
-    dir.normalize()
-    const mid = here.clone().addScaledVector(dir, length)
-    stem(here, mid, width, barkTint)
-    if (!depth) return
-    const s = 0.41 + frost() * 0.48
-    endFork(mid, dir, length * (0.64 + 0.28 * frost()), width * 0.71, depth - 1)
+function twigs(stem, barkTint, p, towards, density, twist, n, random) {
+  // A side shoot can start part way up its parent, or fail to form.
+  function grow(here, axis, length, width, age) {
+    const scale = 0.33 + random() * 0.29
+    const noise = V(random() - 0.5, random() - 0.5, random() - 0.5)
+    const dir = axis.clone().addScaledVector(noise, scale)
+    dir.y += 0.031
+    const end = here.clone().addScaledVector(dir.normalize(), length)
+    const bark = barkTint
+      .clone()
+      .multiplyScalar((0.8 + 0.28 * random()) * (0.71 + 0.29 * Math.min(1, width / 0.018)))
+    stem(here, end, width, bark)
+    if (!age) return
+    grow(end, dir, length * (0.68 + random() * 0.33), width * 0.71, age - 1)
+    if (random() < 0.32) return
+    const spin = random() * PI * 2
+    const diverge = V(cos(spin), random() - 0.28, sin(spin))
     const fork = dir
       .clone()
-      .addScaledVector(V(Math.cos(spin), 0.38, Math.sin(spin)), s)
+      .addScaledVector(diverge, 0.48 + random() * 0.78)
       .normalize()
-    endFork(mid, fork, length * (0.54 + 0.23 * frost()), width * 0.58, depth - 1)
+    grow(
+      here.clone().lerp(end, 0.26 + 0.74 * random()),
+      fork,
+      length * (0.45 + 0.57 * random()),
+      width * 0.56,
+      age - 1,
+    )
   }
   const extent = Math.min(1, Math.max(0, (p.y - 5) * 0.17))
-  for (let j = 0; j < Math.max(2, n * 0.47); j++) {
-    const az = twist + j * 2.4
-    const t = V(cos(az), 0.13 + 0.86 * frost(), sin(az))
-      .addScaledVector(towards, 0.85)
-      .normalize()
-    endFork(p, t, 1.06 * (0.23 + 0.39 * frost()) * (0.7 + 0.3 * extent), 0.022, density > 95 ? 3 : 2)
+  const count = Math.max(1, Math.floor(n * 0.446 + random()))
+  for (let j = 0; j < count; j++) {
+    const angle = twist + j * 2.4 + (random() - 0.5) * 0.7
+    const outward = V(cos(angle), random() * 0.83 + 0.073, sin(angle))
+    const axis = outward.addScaledVector(towards, 0.56 + random() * 0.58).normalize()
+    const length = (0.132 + 0.422 * random()) * (0.69 + 0.31 * extent)
+    const depth = (density > 95 ? 3 : 2) + (random() < 0.4 ? 1 : 0)
+    grow(p, axis, length, 0.021 * (0.66 + 0.64 * random()), depth)
   }
 }
 
@@ -89,11 +96,11 @@ export function fittedForest(stem, newStand) {
     )
     const leaves = newStand(origin[0] / 100, origin[2] / 100)
     // Light exposed wood compensates for the dark bark texture.
-    const barkTint = bare ? new T.Color(17, 23.29, 40.63) : 0xebdfd3
-    const limbs = branches(origin, encoded, bare)
+    const barkTint = bare ? new T.Color(16.3, 24.12, 46.46) : new T.Color(5.9, 7.7, 9.68)
+    const limbs = branches(origin, encoded)
     for (let i = 0; i < limbs.length; i++) {
       const { a, p, radius, density } = limbs[i]
-      stem(a, p, radius, barkTint)
+      stem(a, p, radius, barkTint, true)
       const towards = p.clone().sub(a).normalize()
       const n = Math.floor(random() + density * 0.064)
       const branch = hue.clone().multiplyScalar(between(0.82, 1.18))
