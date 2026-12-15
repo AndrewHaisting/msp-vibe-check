@@ -21,7 +21,7 @@ async function start() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   const render = film(renderer)
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(32, 1, 0.08, 1700)
+    camera = new T.PerspectiveCamera(32, 1, 0.18, 1700)
   progress('Reading surface textures…')
   const m = await materials()
   progress('Building island and bridge…')
@@ -43,6 +43,9 @@ async function start() {
   function frame() {
     const p = presets[index]
     camera.aspect = innerWidth / innerHeight
+    // Preserve room beside the handrail. Over open water we can move
+    // the near plane farther out to resolve detail across the river.
+    camera.near = index === 0 ? 0.18 : 0.64
     const portrait = Math.max(0, 1 - Math.min(1, camera.aspect / 1.6))
     const classic = presets === original
     const fov = classic

@@ -18,8 +18,14 @@ function groveStreet(scene, m, glass, room) {
     const lit = i === 1 || i === 2 || i === 13 || i === 18 || i === 23
     for (const y of [11.94, 15.79, 19.27]) {
       const dormer = y > 18
-      box(slate, -163.23, y, z, 0.78, dormer ? 2.01 : 2.52, 1.14)
-      box(lit && y > 14 ? room : glass, -162.83, y, z, 0.062, dormer ? 1.87 : 2.22, 0.93)
+      const height = dormer ? 1.87 : 2.22
+      const trim = dormer ? 0.07 : 0.15
+      // Split the reveals so glass and slate never occupy the same depth.
+      for (const side of [-1, 1]) {
+        box(slate, -163.23, y, z + side * 0.5175, 0.78, height + 2 * trim, 0.105)
+        box(slate, -163.23, y + side * (height + trim) * 0.5, z, 0.78, trim, 0.93)
+      }
+      box(lit && y > 14 ? room : glass, -162.94, y, z, 0.062, height, 0.93)
       box(m.mortar, -162.77, y - 1.16, z, 0.18, 0.124, 1.21, 0xaaa18c)
     }
     place(round, slate, V(-163.57, 20.19, z), V(1, 1, 1))

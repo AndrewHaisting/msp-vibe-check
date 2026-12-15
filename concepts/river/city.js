@@ -92,6 +92,22 @@ function highRises(scene, m, block, details) {
     arch.quadraticCurveTo(0, h * 1.31, w / 2, h * 0.66)
     arch.lineTo(w / 2, 0)
     arch.closePath()
+    // Leave actual voids in the masonry. From the water, the depth
+    // buffer cannot always distinguish a thin overlay from a solid face.
+    for (let i = -1; i <= 1; i++) {
+      const width = w * 0.147,
+        height = h * (i === 0 ? 0.49 : 0.38)
+      const dx = i * w * 0.204,
+        dy = h * 0.476
+      const cut = new T.Path()
+      cut.moveTo(dx - width / 2, dy - height / 2)
+      cut.lineTo(dx + width / 2, dy - height / 2)
+      cut.lineTo(dx + width / 2, dy + height / 2)
+      cut.lineTo(dx - width / 2, dy + height / 2)
+      cut.closePath()
+      arch.holes.push(cut)
+      box(crownWindow, x + dx, y + dy, z + d / 2 - 0.4, width + 0.04, height + 0.04, 0.25)
+    }
     mesh(
       scene,
       new T.ExtrudeGeometry(arch, { depth: d, bevelEnabled: false }),
@@ -100,16 +116,6 @@ function highRises(scene, m, block, details) {
       y,
       z - d / 2,
     )
-    for (let i = -1; i <= 1; i++)
-      box(
-        crownWindow,
-        x + i * w * 0.204,
-        y + h * 0.476,
-        z + d / 2,
-        w * 0.147,
-        h * (i === 0 ? 0.49 : 0.38),
-        0.25,
-      )
   }
   crown(33.2, 86.4, -447.4, 11.7, 11.27, 11.2)
   crown(6.2, 60.4, -405, 7, 9.9, 9.8)
