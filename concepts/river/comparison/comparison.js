@@ -156,14 +156,24 @@ let actual = false
 let drag
 let offsetX = 0,
   offsetY = 0
-function pan(x, y) {
+// Preserve the inspected point when the screen rotates. Near an edge the
+// larger viewport may clamp the crop, so keep the requested center separately.
+let center
+function position(x, y) {
   offsetX = Math.round(Math.max(0, Math.min(1920 - picture.clientWidth, x)))
   offsetY = Math.round(Math.max(0, Math.min(1080 - picture.clientHeight, y)))
   picture.style.setProperty('--position', -offsetX + 'px ' + -offsetY + 'px')
 }
+function pan(x, y) {
+  position(x, y)
+  center = [offsetX + picture.clientWidth / 2, offsetY + picture.clientHeight / 2]
+}
+function recenter() {
+  position(center[0] - picture.clientWidth / 2, center[1] - picture.clientHeight / 2)
+}
 function centerSign() {
-  const [x, y] = groups[current].focus
-  pan(x - picture.clientWidth / 2, y - picture.clientHeight / 2)
+  center = groups[current].focus
+  recenter()
 }
 function inspection(on) {
   actual = on
@@ -180,7 +190,7 @@ function inspection(on) {
 size.onclick = () => inspection(!actual)
 dialog.addEventListener('close', () => inspection(false))
 new ResizeObserver(() => {
-  if (actual) pan(offsetX, offsetY)
+  if (actual) recenter()
 }).observe(picture)
 picture.onpointerdown = (e) => {
   if (!actual || e.button !== 0 || !e.isPrimary) return

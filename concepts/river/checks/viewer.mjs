@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core'
+import { settle } from './pose.mjs'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -154,6 +155,32 @@ try {
       const moved = await offset()
       assert.ok(moved[0] > start[0] && moved[1] > start[1], tag + ' pan ' + start + ' → ' + moved)
       assert.equal(await range.inputValue(), '50')
+      if (width === 390) {
+        const session = await page.context().newCDPSession(page)
+        const insets = { left: 46, right: 46, bottom: 22 }
+        await page.setViewportSize({ width: height, height: width })
+        await session.send('Emulation.setSafeAreaInsetsOverride', { insets })
+        await settle(page)
+        const landscape = await picture.boundingBox()
+        const rotated = await offset()
+        assert.ok(Math.abs(rotated[0] + landscape.width / 2 - moved[0] - crop.width / 2) <= 1)
+        assert.ok(Math.abs(rotated[1] + landscape.height / 2 - moved[1] - crop.height / 2) <= 1)
+        for (const node of await page.locator('dialog button, #picture, #jump').all()) {
+          const b = await node.boundingBox()
+          assert.ok(
+            b.x >= insets.left &&
+              b.x + b.width <= height - insets.right &&
+              b.y + b.height <= width - insets.bottom,
+            'Obstructed viewer control ' + JSON.stringify(b),
+          )
+        }
+        await shot('rotated')
+        await session.send('Emulation.setSafeAreaInsetsOverride', { insets: {} })
+        await page.setViewportSize({ width, height })
+        await session.detach()
+        await settle(page)
+        assert.deepEqual(await offset(), moved, 'Inspection point moved on rotation')
+      }
       await drag(crop, [0.5, 0.5], [0.31, 0.46])
       assert.deepEqual(await offset(), moved)
       assert.ok(Math.abs(Number(await range.inputValue()) - 31) < 2, tag + ' split after pan')

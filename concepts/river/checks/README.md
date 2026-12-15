@@ -25,7 +25,7 @@ The last argument also accepts a standalone copy of the scene built from `d215a5
 node concepts/river/checks/viewer.mjs
 ```
 
-Chrome checks all 18 images and opens all 12 Explore links in the standalone build. Five layouts exercise the matched and reframed pages, thumbnail links, mouse and touch drags, keyboard comparison, 1:1 panning, independent divider movement and crop bounds. The first argument controls where screenshots go. Pass `quick` as the second argument to skip opening the 12 live views.
+Chrome checks all 18 images and opens all 12 Explore links in the standalone build. Five layouts exercise the matched and reframed pages, thumbnail links, mouse and touch drags, keyboard comparison, 1:1 panning, independent divider movement and crop bounds. At 390 px the test also rotates the zoomed viewer through a landscape phone layout with simulated cutouts, then checks that the inspection point survived the round trip. The first argument controls where screenshots go. Pass `quick` as the second argument to skip opening the 12 live views.
 
 ## Design journal
 
