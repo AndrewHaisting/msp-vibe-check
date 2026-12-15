@@ -1,178 +1,320 @@
 import * as T from 'three'
-import { batch, mesh, surface, canvasMap, rand } from './model.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { batch, canvasMap, mesh, surface, V } from './model.js'
+import { rim, panel, skirt } from './cap.js'
+import { trestle } from './trestle.js'
+import { lettering } from './lettering.js'
 
-// The original sign is painted sheet metal. Keep the lit and unlit artwork
-// registered to the same thin panel, separate from its steel support.
-function artwork(lit) {
-  return canvasMap(1536, 1344, (c) => {
-    c.scale(1.5, 1.5)
-    c.translate(512, 439)
-    const gold = lit ? '#ffbc50' : '#b09056'
-    function path(fill, stroke, width = 1) {
-      if (fill) {
-        c.fillStyle = fill
-        c.fill()
-      }
-      if (stroke) {
-        c.lineWidth = width
-        c.strokeStyle = stroke
-        c.stroke()
-      }
-    }
-    function gradient(y, end, ...colors) {
-      const g = c.createLinearGradient(0, y, 0, end)
-      colors.forEach((col, i) => g.addColorStop(i / (colors.length - 1), col))
-      return g
-    }
-    function glow(color, blur) {
-      c.shadowColor = color
-      c.shadowBlur = lit ? blur : 0
-    }
-    function disc(x, y, r, fill, border, line) {
-      c.beginPath()
-      c.arc(x, y, r, 0, 2 * Math.PI)
-      path(fill, border, line)
-    }
-    c.lineJoin = 'round'
-    c.beginPath()
-    c.roundRect(-492, -411, 984, 830, 112)
-    glow('#06ff7a', 23)
-    path(null, lit ? '#31fd7b' : '#164732', 13)
-    path(null, lit ? '#afffca' : '#65945c', 4)
-    glow('transparent', 0)
-    // Pressed flutes around the bottom lip of the bottle cap.
-    for (let i = 0; i < 13; i++) {
-      const a = (i - 6) * 0.215
-      c.save()
-      c.translate(0, -39)
-      c.rotate(a)
-      c.scale(0.96, 1)
-      c.beginPath()
-      c.moveTo(-42, 330)
-      c.lineTo(-49, 415)
-      c.bezierCurveTo(-33, 466, 31, 466, 49, 415)
-      c.lineTo(42, 330)
-      c.closePath()
-      path(gradient(327, 456, '#1d1510', '#99764d', '#483721', '#d1ba80', '#51432c'), '#473625', 4)
-      c.beginPath()
-      c.moveTo(-30, 445)
-      c.quadraticCurveTo(0, 290, 30, 445)
-      path(gradient(373, 440, '#e2d9ba', '#958566', '#534635', '#f5dfa0'), gold, 4)
-      c.beginPath()
-      c.moveTo(-40, 381)
-      c.lineTo(-43, 411)
-      c.lineTo(-29, 426)
-      path(null, '#faeac2', 4)
-      c.restore()
-    }
-    disc(0, -46, 363, gradient(-411, 318, '#7b633d', '#f4e5ad', '#5e5244', '#e6ce93'), gold, 5)
-    disc(0, -46, 335, gradient(-384, 303, '#252321', '#171619', '#3b3127'), '#655749', 5)
-    disc(0, -46, 325, null, '#080909', 7)
-    c.beginPath()
-    c.moveTo(-485, -46)
-    c.lineTo(0, -335)
-    c.lineTo(485, -46)
-    c.lineTo(0, 254)
-    c.closePath()
-    glow('#ff2801', 28)
-    path(
-      gradient(-333, 251, lit ? '#89130e' : '#9b1c14', lit ? '#af1007' : '#b42118', '#86120e'),
-      gold,
-      13,
-    )
-    path(null, lit ? '#ff5332' : '#481b0e', 6)
-    glow('transparent', 0)
-    c.save()
-    c.clip()
-    for (let x = -390; x < 480; x += 97) {
-      c.fillStyle = '#340b0740'
-      c.fillRect(x, -344, 2, 620)
-      c.fillStyle = '#ffdab029'
-      c.fillRect(x + 2, -344, 1.3, 620)
-    }
-    for (let i = 0; i < 3800; i++) {
-      c.fillStyle = i % 2 ? '#340f0c24' : '#ffeac320'
-      c.fillRect(rand() * 960 - 480, rand() * 600 - 350, rand() * 4, rand() * 3)
-    }
-    c.restore()
-    disc(0, -232, 43, '#30211a', gold, 6)
-    c.textAlign = 'center'
-    c.fillStyle = gold
-    c.font = 'bold 69px Georgia'
-    c.fillText('M', 0, -210)
-    function text(str, y, width) {
-      c.save()
-      c.font = '900 128px "Arial Black", Arial, sans-serif'
-      const dx = width / str.length
-      glow('#ff8500', 26)
-      for (let i = 0; i < str.length; i++) {
-        const x = (i - (str.length - 1) / 2) * dx
-        c.lineWidth = 6
-        c.strokeStyle = '#52160b'
-        c.strokeText(str[i], x, y, dx * 0.81)
-        c.fillStyle = lit ? '#ffa747' : '#e6d3a6'
-        c.fillText(str[i], x, y, dx * 0.81)
-      }
-      c.shadowBlur = 0
-      const w = document.createElement('canvas')
-      w.width = 1024
-      w.height = 160
-      const g = w.getContext('2d')
-      g.textAlign = 'center'
-      g.font = c.font
-      for (let i = 0; i < str.length; i++)
-        g.fillText(str[i], 512 + (i - (str.length - 1) / 2) * dx, 130, dx * 0.81)
-      const pixels = g.getImageData(0, 0, 1024, 160).data
-      for (let x = 60; x < 965; x += 10)
-        for (let row = 25; row <= 130; row += 10)
-          if (pixels[(x + row * 1024) * 4 + 3] > 200)
-            disc(x - 512, y + row - 130, lit ? 3.3 : 2.1, lit ? '#fffff7' : '#957e5b')
-      c.restore()
-    }
-    text('GRAIN BELT', -23, 774)
-    text('BEER', 109, 370)
-    if (lit) {
-      glow('#ff9b17', 15)
-      for (let i = 0; i < 108; i++) {
-        const a = (i * Math.PI) / 54,
-          x = 355 * Math.sin(a),
-          y = -46 + 355 * Math.cos(a)
-        if (Math.abs(y + 46) > 300 - Math.abs(x) * 0.59) disc(x, y, 4.3, '#ffeab3')
-      }
-    }
+// National Register section 7, based on the county's 2015 scan. The sign is
+// *not* square to the bridge. Its plane and top rail are fitted to 3DEP returns.
+export const signCenter = V(0.36, 25.46, 2.78)
+const signAngle = 0.32
+const diamondAngle = 0.107
+
+// Keep bloom close to the hardware instead of putting a radial light over the
+// whole sign. These two low-frequency irradiance maps are built once from the
+// same paths as the tubes and bulbs. No captured photos, no text baked in.
+function halo(parent, z) {
+  let ctx
+  const size = 24,
+    resolution = 1024
+  const map = canvasMap(resolution, resolution, (c) => {
+    ctx = c
+    c.translate(resolution / 2, resolution / 2)
+    c.scale(resolution / size, -resolution / size)
+    c.lineCap = c.lineJoin = 'round'
+    c.globalCompositeOperation = 'lighter'
   })
+  const glow = mesh(
+    parent,
+    new T.PlaneGeometry(size, size),
+    new T.MeshBasicMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      color: 0xfff7ea,
+      opacity: 0.86,
+      fog: false,
+    }),
+    0,
+    0,
+    z,
+  )
+  glow.castShadow = glow.receiveShadow = false
+  glow.renderOrder = 3
+  return {
+    dot(x, y, r, color, brightness) {
+      const falloff = ctx.createRadialGradient(x, y, 0.012, x, y, r)
+      falloff.addColorStop(0, 'rgba(' + color + ',' + brightness + ')')
+      falloff.addColorStop(0.3, 'rgba(' + color + ',' + brightness * 0.43 + ')')
+      falloff.addColorStop(1, 'rgba(' + color + ',0)')
+      ctx.fillStyle = falloff
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
+    },
+    strip(path, color) {
+      ctx.beginPath()
+      path.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+      for (const [w, intensity] of [
+        [1.26, 0.025],
+        [0.69, 0.04],
+        [0.35, 0.085],
+        [0.205, 0.13],
+        [0.13, 0.25],
+        [0.08, 0.46],
+      ]) {
+        ctx.strokeStyle = 'rgba(' + color + ',' + intensity + ')'
+        ctx.lineWidth = w
+        ctx.stroke()
+      }
+    },
+    setNight(n) {
+      glow.visible = n
+    },
+  }
 }
+
+// Faceted cross-sections follow the actual bends. Merge runs by circuit rather
+// than spend a separate draw for each bend, clip and hairpin.
+function contours(parent, rig, bloom, m) {
+  const shapes = new Map()
+  const green = surface(0xc8ead4),
+    cream = surface(0xeee5c2),
+    red = surface(0x94372e)
+  const colors = new Map([
+    [green, '26,255,149'],
+    [cream, '255,208,87'],
+    [red, '255,54,20'],
+  ])
+  const socket = new T.CylinderGeometry(0.039, 0.045, 0.085, 6).rotateX(Math.PI / 2)
+  const one = V(1, 1, 1)
+  function path(pts, mat, radius) {
+    const samples = pts.map(([x, y, z]) => V(x, y, z))
+    const points = [],
+      normals = [],
+      uv = [],
+      index = []
+    const n = 6
+    const ring = pts.length > 3 && samples[0].distanceTo(samples.at(-1)) < 0.0001
+    let length = 0,
+      last = -0.41
+    for (let i = 0; i < samples.length; i++) {
+      const a = samples[i]
+      const prev = samples[i - 1] ?? (ring ? samples.at(-2) : a)
+      const next = samples[i + 1] ?? (ring ? samples[1] : a)
+      const tangent = next.clone().sub(prev).normalize()
+      const normal = V(-tangent.y, tangent.x, 0).normalize()
+      const out = tangent.clone().cross(normal)
+      if (i > 0) length += a.distanceTo(prev)
+      if (length - last > 0.6 && colors.has(mat)) {
+        rig.place(socket, m.dark, V(a.x, a.y, a.z - 0.052), one)
+        last = length
+      }
+      for (let k = 0; k < n; k++) {
+        const theta = (k * Math.PI * 2) / n
+        const v = normal.clone().multiplyScalar(Math.sin(theta)).addScaledVector(out, Math.cos(theta))
+        points.push(...a.clone().addScaledVector(v, radius).toArray())
+        normals.push(...v.toArray())
+        uv.push(length, k / n)
+        if (i > 0) {
+          const b = i * n + k,
+            c = i * n + ((k + 1) % n)
+          index.push(b - n, b, c - n, c - n, b, c)
+        }
+      }
+    }
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+    g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    g.setIndex(index)
+    if (!shapes.has(mat)) shapes.set(mat, [])
+    shapes.get(mat).push(g)
+    if (colors.has(mat)) bloom.strip(pts, colors.get(mat))
+  }
+  function finish() {
+    for (const [mat, parts] of shapes) {
+      const strip = mesh(parent, mergeGeometries(parts), mat)
+      strip.castShadow = false
+      for (const p of parts) p.dispose()
+    }
+    shapes.clear()
+  }
+  return {
+    path,
+    finish,
+    green,
+    cream,
+    red,
+    setNight(n) {
+      green.emissive.set(n ? 0x39ffa8 : 0).multiplyScalar(3.3)
+      cream.emissive.set(n ? 0xffdb86 : 0).multiplyScalar(2.7)
+      red.emissive.set(n ? 0xff2013 : 0).multiplyScalar(3.45)
+      bloom.setNight(n)
+    },
+  }
+}
+
+function frame(group, rig, circuit) {
+  const enamel = surface(0x248451, { roughness: 0.52, metalness: 0.19, side: T.DoubleSide })
+  function rounded(inset, z) {
+    const pts = []
+    const r = 2.42 - inset,
+      w = 9.601 - inset,
+      h = 7.925 - inset
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2,
+        cx = (i === 0 || i === 3 ? 1 : -1) * (w - r),
+        cy = (i < 2 ? 1 : -1) * (h - r)
+      for (let j = 0; j <= 18; j++) {
+        const dir = a + (j * Math.PI) / 36
+        pts.push([cx + r * Math.cos(dir), cy + r * Math.sin(dir), z])
+      }
+    }
+    pts.push(pts[0])
+    // Subdivide straight runs for regularly spaced porcelain stand-offs.
+    return pts.flatMap((p, i) => {
+      const prev = pts[i - 1]
+      if (!prev) return [p]
+      const steps = Math.ceil(Math.hypot(p[0] - prev[0], p[1] - prev[1]) / 0.3)
+      return Array.from({ length: steps }, (_, s) => [
+        T.MathUtils.lerp(prev[0], p[0], (s + 1) / steps),
+        T.MathUtils.lerp(prev[1], p[1], (s + 1) / steps),
+        z,
+      ])
+    })
+  }
+  const outer = rounded(0, 0.014),
+    inner = rounded(0.312, 0.014)
+  const shape = new T.Shape(outer.map(([x, y]) => new T.Vector2(x, y)))
+  shape.holes = [new T.Path(inner.map(([x, y]) => new T.Vector2(x, y)))]
+  mesh(
+    group,
+    new T.ExtrudeGeometry(shape, {
+      depth: 0.092,
+      bevelThickness: 0.019,
+      bevelSize: 0.018,
+      bevelSegments: 1,
+    }),
+    enamel,
+    0,
+    0,
+    -0.116,
+  )
+  for (const inset of [0.08, 0.233]) circuit.path(rounded(inset, 0.062), circuit.green, 0.027)
+  const clip = surface(0x3c4941, { metalness: 0.54, roughness: 0.7 })
+  for (const side of [-1, 1]) {
+    for (let i = -5; i <= 5; i++) {
+      rig.box(clip, side * 9.442, i * 1.08, 0.014, 0.328, 0.071, 0.055)
+      rig.box(clip, i * 1.37, side * 7.775, 0.014, 0.061, 0.325, 0.055)
+    }
+  }
+  return (n) => enamel.emissive.set(n ? 0x057547 : 0)
+}
+
+function rhombus(parent, m) {
+  const group = new T.Group()
+  group.position.set(0, 1.62, 0.2)
+  group.rotation.z = diamondAngle
+  parent.add(group)
+  const rig = batch(group),
+    spill = halo(group, 0.34),
+    circuit = contours(group, rig, spill, m)
+  function polygon(scale) {
+    return [
+      [-9.27 * scale, 0],
+      [0, 4.81 * scale],
+      [9.27 * scale, 0],
+      [0, -4.81 * scale],
+    ]
+  }
+  panel(group, polygon(1), 0, 0.14, 0x39271d)
+  const gold = panel(group, polygon(0.99), 0.045, 0.052, 0xebb039)
+  const red = panel(group, polygon(0.954), 0.088, 0.043, 0xbf1920, true)
+  const points = polygon(0.966)
+  points.push(points[0])
+  for (let i = 1; i < points.length; i++) {
+    const a = V(...points[i - 1], 0.146),
+      b = V(...points[i], 0.146)
+    circuit.path(
+      Array.from({ length: 21 }, (_, j) =>
+        a
+          .clone()
+          .lerp(b, j / 20)
+          .toArray(),
+      ),
+      circuit.red,
+      0.039,
+    )
+  }
+  const letters = lettering(group, rig, spill, 0.11)
+  const seal = Array.from({ length: 49 }, (_, i) => [
+    0.75 * Math.cos((Math.PI * i) / 24),
+    3.33 + 0.75 * Math.sin((Math.PI * i) / 24),
+    0.258,
+  ])
+  circuit.path(seal, circuit.green, 0.031)
+  const monogram = [
+    [-0.45, 2.92],
+    [-0.45, 3.79],
+    [0, 2.98],
+    [0.45, 3.79],
+    [0.45, 2.92],
+  ]
+  circuit.path(
+    monogram.map(([x, y]) => [x, y, 0.26]),
+    circuit.green,
+    0.022,
+  )
+  for (let i = -7; i <= 7; i++) {
+    const half = 4.5 * (1 - Math.abs(i) / 8)
+    for (const y of [-half, half]) rig.sphere(m.rust, i * 1.12, y, 0.105, 0.053)
+  }
+  circuit.finish()
+  rig.finish()
+  return (n) => {
+    red.emissive.set(n ? 0x650708 : 0)
+    gold.emissive.set(n ? 0xaf3014 : 0)
+    letters(n)
+    circuit.setNight(n)
+  }
+}
+
 export function landmark(scene, m) {
   const group = new T.Group()
-  group.position.set(0, 20.6, 0)
-  group.rotation.y = 0.31
+  group.position.copy(signCenter)
+  group.rotation.y = signAngle
   scene.add(group)
-  const { box, beam, finish } = batch(group)
-  const iron = surface(0x46392e)
-  for (const x of [-3.7, 3.7])
-    for (const z of [-2.5, 0]) {
-      box(iron, x, -8, z, 0.18, 23.6, 0.18)
-      for (let y = -17; y < 3; y += 3.5) {
-        box(iron, 0, y, z, 7.55, 0.115, 0.13)
-        beam(iron, [x, y, z], [-x, y + 3.5, z], 0.095)
-        if (!z) beam(iron, [x, y, 0], [x, y + 3.5, -2.5], 0.09)
-      }
-    }
-  for (let x = -7.5; x <= 7.5; x += 1.5) box(iron, x, 0, 0.1, 0.064, 13.48, 0.12)
-  for (let y = -6; y <= 6.6; y += 1.25) box(iron, 0, y, 0.14, 15.17, 0.055, 0.11)
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 4; i++)
-      beam(iron, [side * 7.4, -6 + i * 3, 0], [side * 3.7, -3 + i * 3, -0.01], 0.07)
-    box(iron, 0, 6.78, side * 0.1, 15.95, 0.09, 0.09)
+  trestle(group, m)
+  const rig = batch(group),
+    bloom = halo(group, 0.196),
+    circuit = contours(group, rig, bloom, m)
+  const frameLight = frame(group, rig, circuit)
+  const ink = surface(0x342c21)
+  const skirtLight = skirt(group, circuit, ink)
+  panel(group, rim(), -0.022, 0.135, 0x2f2923)
+  const bevel = panel(group, rim(0.986), 0.019, 0.041, 0xc7c8c3)
+  const black = panel(group, rim(0.917), 0.054, 0.032, 0x211f20, true)
+  for (const k of [0.956, 0.904])
+    circuit.path(
+      rim(k).map(([x, y]) => [x, y, 0.116]),
+      circuit.cream,
+      0.026,
+    )
+  const seam = rim(0.964)
+  for (let i = 0; i < 160; i += 4) {
+    const [x, y] = seam[i]
+    rig.sphere(ink, x, y, 0.044, 0.07)
   }
-  finish()
-  const day = artwork(false),
-    night = artwork(true)
-  const material = new T.MeshBasicMaterial({ map: day, alphaTest: 0.38, side: T.DoubleSide })
-  const face = mesh(group, new T.PlaneGeometry(15.7, 13.74), material, 0, 0, 0.38)
-  face.receiveShadow = false
+  const label = rhombus(group, m)
+  rig.finish()
+  circuit.finish()
   return (n) => {
-    material.map = n ? night : day
-    material.color.setScalar(n ? 1.18 : 0.93)
+    circuit.setNight(n)
+    skirtLight(n)
+    frameLight(n)
+    bevel.emissive.set(n ? 0x785522 : 0)
+    black.emissive.set(n ? 0x140e0a : 0)
+    label(n)
   }
 }
