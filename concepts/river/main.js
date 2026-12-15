@@ -105,7 +105,16 @@ async function start() {
     sign(n)
     dirty = true
   }
+  const help = el('.touch-help')
+  canvas.addEventListener(
+    'pointerdown',
+    () => {
+      help.hidden = true
+    },
+    { once: true },
+  )
   el('#hide').onclick = () => {
+    help.hidden = true
     hud.hidden = true
     canvas.focus()
   }

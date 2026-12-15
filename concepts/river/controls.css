@@ -271,6 +271,29 @@ nav svg {
     font-size: 12px;
   }
 }
+.touch-help {
+  display: none;
+}
+@media (pointer: coarse) {
+  .touch-help:not([hidden]) {
+    position: absolute;
+    bottom: calc(109px + var(--safe-bottom));
+    inset-inline: 0;
+    display: block;
+    text-align: center;
+    color: #fff;
+    text-shadow:
+      0 1px 3px #000,
+      0 1px 9px #00121b;
+    font-size: clamp(11px, 3vw, 13px);
+    font-weight: 500;
+  }
+}
+@media (pointer: coarse) and (max-height: 700px) and (orientation: landscape) {
+  .touch-help:not([hidden]) {
+    bottom: calc(72px + var(--safe-bottom));
+  }
+}
 /* Move the lighting controls below the image in a short landscape window.
    The top of the cap occupies the upper right corner in Close. */
 @media (max-height: 540px) and (orientation: landscape),
