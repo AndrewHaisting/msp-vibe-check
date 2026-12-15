@@ -14,7 +14,9 @@ The coordinates are local meters. X increases roughly downstream. Positive Z fol
 
 The [National Register nomination, section 7](https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d) cites the county's 2015 laser scan. It gives a 63 × 52 ft frame, a 47 ft 5 in × 48 ft bottle cap, a 60 ft 9 in × 31 ft 5 in diamond and an 11 ft 6 in support depth.
 
-The modeled frame center is (0.36, 25.46, 2.78). The 0.32 rad yaw follows the plane of the high returns. Rectifying a front photograph against the rectangular frame gave a second tilt of roughly 6° within the face. The lower pleats extend beyond the light rim in both survey and restoration photos. Fold profiles, offsets, enamel relief, bulbs, fasteners and wiring use visual estimates.
+The modeled frame center is (0.36, 25.46, 2.78). The 0.32 rad yaw follows the plane of the high returns. Rectifying a front photograph against the rectangular frame gave a second tilt of roughly 6° within the face. The lower pleats extend beyond the light rim in both survey and restoration photos. Fold profiles, offsets, enamel relief, fasteners and wiring use visual estimates.
+
+For the letters, the four extended sides of the green frame define a rectangle of known size. A projective transform removes the camera angle. Rotating into the diamond's axes aligns the rows. Dark sockets in the Register photograph and local brightness peaks in [Carol M. Highsmith's night photograph](https://www.loc.gov/pictures/item/2020723473/) give about 12.8 cm between upper rows and 10.2 cm between lower rows. The model uses 17 staggered rows on the large letters and 15 on the small ones. It fits 1,044 sockets to editable outlines. The [2017 relighting report](https://www.startribune.com/article/467331393) counts 1,100 replaced lamps. Dark lamps, obstructions and irregular spacing limit the fit.
 
 ## Bridge and island
 

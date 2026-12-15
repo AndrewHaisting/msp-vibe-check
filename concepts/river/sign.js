@@ -212,6 +212,57 @@ function frame(group, rig, circuit) {
   return (n) => enamel.emissive.set(n ? 0x057547 : 0)
 }
 
+// The roundel belongs to the diamond. The pale legs of the monogram
+// meet the rim at the top and spread back out towards its lower corners.
+function roundel(group, circuit) {
+  const y = 3.44
+  const cream = signFinish(0xf4efe1, { metalness: 0.1, roughness: 0.42 })
+  const ink = signFinish(0x17181a, { roughness: 0.52 })
+  const badge = new T.Group()
+  badge.position.set(0, y, 0.101)
+  group.add(badge)
+  function disk(r, z, d, mat) {
+    mesh(badge, new T.CylinderGeometry(r, r + 0.005, d, 72).rotateX(Math.PI / 2), mat, 0, 0, z)
+  }
+  disk(0.799, 0.019, 0.042, cream)
+  disk(0.607, 0.042, 0.008, ink)
+  const mark = new T.Shape(
+    [
+      [-0.53, -0.335],
+      [-0.324, 0.53],
+      [-0.21, 0.592],
+      [0, 0.012],
+      [0.21, 0.592],
+      [0.324, 0.53],
+      [0.53, -0.335],
+      [0.355, -0.51],
+      [0.22, 0.094],
+      [0, -0.582],
+      [-0.22, 0.094],
+      [-0.355, -0.51],
+    ].map(([u, v]) => new T.Vector2(u, v)),
+  )
+  mesh(badge, new T.ExtrudeGeometry(mark, { depth: 0.012, bevelEnabled: false }), cream, 0, 0, 0.045)
+  const circle = Array.from({ length: 65 }, (_, i) => [
+    0.726 * Math.cos((Math.PI * i) / 32),
+    y + 0.726 * Math.sin((Math.PI * i) / 32),
+    0.236,
+  ])
+  circuit.path(circle, circuit.green, 0.027)
+  const bars = [
+    [-0.473, -0.389],
+    [-0.265, 0.493],
+    [0, -0.266],
+    [0.265, 0.493],
+    [0.473, -0.389],
+  ]
+  circuit.path(
+    bars.map(([x, h]) => [x, y + h, 0.24]),
+    circuit.green,
+    0.027,
+  )
+}
+
 function rhombus(parent, m) {
   const group = new T.Group()
   group.position.set(0, centerY, 0.2)
@@ -248,24 +299,7 @@ function rhombus(parent, m) {
     )
   }
   const letters = lettering(group, rig, spill, 0.11)
-  const seal = Array.from({ length: 49 }, (_, i) => [
-    0.75 * Math.cos((Math.PI * i) / 24),
-    3.33 + 0.75 * Math.sin((Math.PI * i) / 24),
-    0.258,
-  ])
-  circuit.path(seal, circuit.green, 0.031)
-  const monogram = [
-    [-0.45, 2.92],
-    [-0.45, 3.79],
-    [0, 2.98],
-    [0.45, 3.79],
-    [0.45, 2.92],
-  ]
-  circuit.path(
-    monogram.map(([x, y]) => [x, y, 0.26]),
-    circuit.green,
-    0.022,
-  )
+  roundel(group, circuit)
   for (let i = -7; i <= 7; i++) {
     const half = 4.5 * (1 - Math.abs(i) / 8)
     for (const y of [-half, half]) rig.sphere(m.rust, i * 1.12, y, 0.105, 0.053)
