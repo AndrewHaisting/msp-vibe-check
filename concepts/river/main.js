@@ -42,7 +42,6 @@ async function start() {
   const keys = new Set()
   function frame() {
     const p = presets[index]
-    camera.aspect = innerWidth / innerHeight
     // Preserve room beside the handrail. Over open water we can move
     // the near plane farther out to resolve detail across the river.
     camera.near = index === 0 ? 0.18 : 0.64
@@ -66,10 +65,17 @@ async function start() {
     dirty = true
   }
   function resize() {
-    renderer.setPixelRatio(
-      Math.min(devicePixelRatio, 1.65, Math.sqrt(3000000 / (innerWidth * innerHeight))),
+    // On a phone the intrinsic width of the drawing buffer can grow the
+    // layout viewport. Let CSS own the display size, including on rotation.
+    const width = canvas.clientWidth,
+      height = canvas.clientHeight
+    if (!width || !height) return
+    camera.aspect = width / height
+    renderer.setDrawingBufferSize(
+      width,
+      height,
+      Math.min(devicePixelRatio, 1.65, Math.sqrt(3000000 / (width * height))),
     )
-    renderer.setSize(innerWidth, innerHeight)
     frame()
   }
   function select(i) {
