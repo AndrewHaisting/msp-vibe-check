@@ -80,6 +80,7 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 
 /* Prompt and research */
 .brief { display: grid; grid-template-columns: 1fr 1.45fr; align-items: start; gap: 8%; margin: 78px 0 }
+.brief-heading h2 { font-family: Mono, monospace; font-weight: 500 }
 .brief-heading a { text-decoration: underline 2px var(--accent); text-underline-offset: .14em }
 .brief-heading a:hover { color: var(--accent) }
 .brief-heading p, .research > p, .description p { font-size: 18px; line-height: 1.6 }
