@@ -64,7 +64,7 @@ function openPrompt(link) {
   for (const block of markdown.querySelectorAll('.highlight')) block.classList.remove('highlight')
   promptDialog.showModal()
   markdown.scrollTop = 0
-  if (!link) return
+  if (!link.hasAttribute('data-passage')) return
 
   const passage = link.dataset.passage || link.textContent
   if (link.hasAttribute('data-headings')) {
@@ -84,8 +84,7 @@ function openPrompt(link) {
   showPassage(target)
 }
 
-$('[data-prompt]').onclick = () => openPrompt()
-for (const link of document.querySelectorAll('[data-passage]')) {
+for (const link of document.querySelectorAll('[data-prompt], [data-passage]')) {
   link.onclick = event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
