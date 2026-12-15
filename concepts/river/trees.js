@@ -1,0 +1,157 @@
+import * as T from 'three'
+import { batch, seedRandom, V } from './model.js'
+import plan from './plan.json'
+import { shore, canopy, bed } from './bank.js'
+import { foliage, barkMaterial } from './leaves.js'
+import spraysURL from './assets/sprays.webp'
+import barkURL from './assets/bark.webp'
+
+const { sin, cos, PI } = Math
+const up = V(0, 1, 0)
+const colorRange = [0x596938, 0x536b35, 0x546140, 0x697f42, 0x5c7046, 0x506746, 0x758142, 0x536f42]
+
+// Grow a rising leader, an irregular tier of scaffold limbs, then shorter
+// woody forks. The sprays start at the forks. This keeps the airy edges
+// connected when looking upwards or across the crown from the bridge.
+function nursery(scene, bark, stands) {
+  const random = seedRandom(5926)
+  const between = (min, max) => min + (max - min) * random()
+  const taper = new T.CylinderGeometry(0.63, 1, 1, 6, 1, true)
+  const { place, finish } = batch(scene)
+  const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
+  function stem(a, b, radius) {
+    const axis = b.clone().sub(a)
+    const size = V(radius, axis.length() + radius * 0.91, radius)
+    const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
+    place(taper, bark, a.clone().lerp(b, 0.5), size, q)
+  }
+
+  function tree(root, height, tier) {
+    const { x, z } = root
+    const far = x < -130 || x > 141 || z > 92
+    const stand = Math.floor(x / 42) + (z > 92 ? 100 : 0)
+    if (!stands.has(stand)) stands.set(stand, [])
+    const leaves = stands.get(stand)
+    const willow = random() < 0.23
+    const color = new T.Color(colorRange[Math.floor(random() * colorRange.length)]).multiplyScalar(
+      between(0.65, 1.19),
+    )
+    const twist = between(0, 2 * PI)
+    const spread = height * between(0.29, 0.43) * (tier === 0 ? 1 : 1.22)
+    const drift = V(between(-0.14, 0.14), 0, between(-0.047, 0.21)).multiplyScalar(height)
+    // Remote trees get a few large forks. The reach by the sign is seen at
+    // an oblique angle and needs shorter, more numerous sprays and stems.
+    const length = Math.min(height * 0.43, (far ? 3.46 : 1.23) + height * 0.029)
+    const leaderHeight = height - length * 0.81
+    const radius = height * between(0.012, 0.025)
+    const count = far ? 5 : tier === 0 ? 16 : tier === 1 ? 11 : 6
+    const trunk = [root]
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 4
+      const end = root
+        .clone()
+        .addScaledVector(drift, t)
+        .add(along(twist + i * 1.69, height * 0.033, leaderHeight * t))
+      if (i < 4) stem(trunk[i - 1], end, radius * (1.31 - t))
+      trunk.push(end)
+    }
+    for (let i = 0; i < count; i++) {
+      const t = (i + random()) / count
+      const angle = twist + i * 2.4 + between(-0.49, 0.49)
+      const lift = 0.1 + 0.81 * t
+      const hub = trunk[Math.floor(lift * 4)].clone().lerp(trunk[Math.ceil(lift * 4)], (lift * 4) % 1)
+      if (i === count - 1 && lift > 0.75) stem(trunk[3], hub, radius * 0.32)
+      const reach = spread * between(0.58, 1.22) * Math.sqrt(1 - t * t)
+      const rise = leaderHeight * (0.29 * (1 - t) + between(-0.04, 0.126))
+      const joint = hub.clone().add(along(angle + 0.22, reach * 0.43, rise * 0.62))
+      const end = hub.clone().add(along(angle, reach * 0.83, rise))
+      if (tier < 2) {
+        stem(hub, joint, radius * (0.58 - 0.26 * t))
+        stem(joint, end, radius * (0.41 - 0.21 * t))
+      } else if (!far) stem(hub, end, radius * 0.41)
+      const forks = far ? 3 : tier === 0 ? 8 : tier === 1 ? 5 : 3
+      const tint = color.clone().multiplyScalar(between(0.75, 1.23))
+      for (let j = 0; j < forks; j++) {
+        const side = angle + (j % 2 === 0 ? -1 : 1) * between(0.21, 1.45)
+        const from = j === 0 ? end : joint.clone().lerp(end, random())
+        const bud = from
+          .clone()
+          .add(along(side, reach * between(0.08, 0.62), length * between(-0.53, 0.62)))
+        if (tier < 2 && !far) stem(from, bud, radius * 0.14)
+        const sprays = far ? 4 : tier === 0 ? 7 : tier === 1 ? 6 : 4
+        for (let k = 0; k < sprays; k++) {
+          const azimuth = side + k * 2.4 + between(-0.37, 0.37)
+          const dy = between(-0.79, 0.63) + t * 0.77 - (willow ? 0.28 : 0)
+          const dir = along(azimuth, between(0.39, 1), dy).normalize()
+          const axis = new T.Quaternion().setFromUnitVectors(up, dir)
+          axis.multiply(new T.Quaternion().setFromAxisAngle(up, random() * PI * 2))
+          const l = length * between(0.68, 1.24)
+          const w = l * between(0.68, 1.05) * (willow ? 0.91 : 1.19)
+          const tile =
+            (willow ? 3 : Math.floor(random() * 3)) +
+            (random() < 0.15 ? 0 : 4 + 4 * Math.floor(random() * 3))
+          const matrix = new T.Matrix4().compose(bud, axis, V(w, l, l * 0.75))
+          const pigment = tint.clone().multiplyScalar(between(0.77, 1.19))
+          leaves.push({ matrix, pigment, tile })
+        }
+      }
+    }
+  }
+  return { tree, finish }
+}
+
+// The bank is steep. Sample the ground again at each stem, including the
+// scrub that leans over the riprap. Keep the bridge landing clear.
+function plant(tree) {
+  const random = seedRandom(4429)
+  const between = (min, max) => min + (max - min) * random()
+  for (const [tier, gap, low, high] of [
+    [0, 6.5, 3.9, 9],
+    [1, 3.62, 1.14, 4.16],
+    [2, 1.48, 0.43, 1.73],
+    [2, 2.12, 1.93, 3.42],
+  ]) {
+    for (let x = -345; x < 236; x += gap * between(0.66, 1.4) * (Math.abs(x) > 148 ? 1.37 : 1)) {
+      if (x > 34 && x < 84) continue
+      const d = between(low, high)
+      const base = bed(x, d) - 0.26
+      const ceiling = canopy(x) - base
+      const height =
+        tier === 0
+          ? Math.max(5, ceiling + between(-1.7, 1.2))
+          : tier === 1
+            ? Math.max(3.5, ceiling * between(0.48, 0.86))
+            : between(1.28, 4.96)
+      tree(V(x, base, shore(x) - d), height, tier)
+    }
+  }
+  // Background canopy past gaps in the closer stand.
+  for (let x = -324; x < 225; x += between(5.7, 11.5)) {
+    if ((x > 29 && x < 85) || (x > -101 && x < -29)) continue
+    const d = between(13, 21)
+    const y = bed(x, d)
+    tree(V(x, y - 0.25, shore(x) - d), Math.max(4, canopy(x) - y + between(-6.3, -0.6)), 1)
+  }
+  for (let j = 1; j < plan.west.length; j++) {
+    const [a, b] = plan.west[j - 1],
+      [u, v] = plan.west[j]
+    const span = Math.hypot(u - a, v - b)
+    for (let d = 0; d < span; d += between(5.1, 8.7)) {
+      const x = a + ((u - a) * d) / span
+      if (x > 32 && x < 87) continue
+      tree(V(x, 2.9, b + ((v - b) * d) / span + 5), between(7.9, 16.7), 0)
+    }
+  }
+}
+
+export async function riparianForest(scene) {
+  const loader = new T.TextureLoader()
+  const [atlas, bark] = await Promise.all([spraysURL, barkURL].map((url) => loader.loadAsync(url)))
+  atlas.anisotropy = 2
+  const time = { value: 0 }
+  const stands = new Map()
+  const { tree, finish } = nursery(scene, barkMaterial(bark, time), stands)
+  plant(tree)
+  finish()
+  return foliage(scene, stands, atlas, time)
+}
