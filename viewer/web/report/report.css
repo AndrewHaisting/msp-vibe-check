@@ -95,7 +95,7 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .brief-heading p, .research > p, .description p { font-size: 18px; line-height: 1.6 }
 .brief-heading p { max-width: 60ch; margin: 0 0 18px }
 .research > p { margin: 0; text-wrap: balance }
-.research > p a { white-space: nowrap }
+.research > p + p { max-width: 74ch; margin-top: 14px }
 .prompt-notes { border-bottom: 1px solid var(--rule) }
 .prompt-notes details { border-top: 1px solid var(--rule); scroll-margin-top: 12px }
 .prompt-notes summary {
@@ -544,10 +544,12 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   .brief-heading a:hover { color:var(--accent) }
   .timeline { width:100%; margin-inline:0 }
   .viewport { border:0 }
-  @media(min-width:851px) {
-    .research>h2,.research>p { display:inline-block; vertical-align:baseline }
-    .research>p { margin-left:20px }
+  @media(min-width:1024px) {
+    .research>h2,.research>h2+p { display:inline-block; vertical-align:baseline }
+    .research>h2+p { margin-left:20px }
     .research>h2 { margin-bottom:0 }
+  }
+  @media(min-width:851px) {
     .topics { column-gap:clamp(20px,3.25vw,46px) }
   }
   @media(max-width:850px) { .intro { grid-template-columns:64% 32% } .intro .elevation {align-self:center; margin:0 0 var(--bottom,38px)} }

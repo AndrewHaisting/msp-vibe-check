@@ -316,7 +316,13 @@ function render(note) {
     ? 'What Astra checked' : 'The problem Astra found')
   label.className = 'label'
   headline.prepend(label, ' ')
-  lead.append(headline, element('p', evidence))
+  const evidenceText = element('p', evidence)
+  if (note.id === 'branch-competition') {
+    const guide = element('a', 'Minnesota DNR’s guide to floodplain forests')
+    guide.href = 'https://www.dnr.state.mn.us/rys/pg/floodplainforest.html'
+    evidenceText.append(' The ', guide, ' helped Astra choose a mix of tall, spreading and trailing trees.')
+  }
+  lead.append(headline, evidenceText)
 
   const solution = element('div')
   solution.className = 'solution'

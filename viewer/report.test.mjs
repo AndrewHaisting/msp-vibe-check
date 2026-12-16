@@ -296,7 +296,12 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.click('#sign-study .moment')
   await page.waitForSelector('article[data-id="frosted-bulbs"]')
   const problems = new Map(JSON.parse((await report()).json).map(n => ['#' + n.id, n.answers[0]]))
-  assert.equal(await page.textContent('.research > p a[href="#journal"]'), '90 decisions')
+  assert.equal(await page.textContent('.research > p a[href="#journal"] strong'), '90 autonomous decisions')
+  for (const id of ['frames', 'cap-alignment', 'branch-competition']) {
+    await page.click(`.research > p a[href="#${id}"]`)
+    await page.waitForSelector(`article[data-id="${id}"]`)
+  }
+  assert.match(await page.getAttribute('.decision p a', 'href'), /dnr\.state\.mn\.us/)
   const indexed = []
   for (const topic of await page.locator('.topics button').all()) {
     await topic.click()
