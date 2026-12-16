@@ -220,12 +220,12 @@ test('Chrome can review history, stay on a commit as new ones arrive, and keep a
   assert.deepEqual(errors, [])
 })
 
-test('comparison preloads only the other endpoint and swaps live scenes in place', async t => {
+test('desktop comparison preloads only the other endpoint and swaps live scenes in place', async t => {
   const server = await serve({ getHistory: async () => [first, second, latest] })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' })
   const requests = []
   page.on('request', req => {
     const path = new URL(req.url()).pathname
@@ -351,4 +351,68 @@ test('W follows the camera immediately and presets reset free movement', async t
     await page.keyboard.press('2')
     assert.deepEqual((await read()).position, home.position)
   }
+})
+
+test('mobile loads on demand and restores detail after a pan even with reduced motion', async t => {
+  const server = await serve({ getHistory: async () => [first, latest] })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 3,
+    isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  })
+  const requests = [], errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname
+    if (path.startsWith('/scene/')) requests.push(path.slice(7))
+  })
+  // Measure the geometry submitted by the live scene. At rest the
+  // animation loop continues but reduced motion suppresses unnecessary draws.
+  await page.addInitScript(() => {
+    if (window === top) return
+    const gl = WebGL2RenderingContext.prototype
+    const draw = gl.drawElementsInstanced
+    let triangles = 0
+    const samples = window.samples = []
+    gl.drawElementsInstanced = function (mode, count, type, offset, instances) {
+      if (mode === this.TRIANGLES) triangles += instances * count / 3
+      return draw.apply(this, arguments)
+    }
+    requestAnimationFrame(function sample() {
+      if (triangles) samples.push(triangles)
+      triangles = 0
+      requestAnimationFrame(sample)
+    })
+  })
+  const ready = sha => page.waitForSelector('iframe:not([inert])[data-sha="' + sha + '"]')
+  await page.goto(server.url + '/#' + latest.sha)
+  await ready(latest.sha)
+  const live = page.mainFrame().childFrames()[0]
+  await live.waitForFunction(() => samples.length)
+  // Repeat the preset once to exclude the first frame's shadow-map build.
+  await live.evaluate(() => { samples.length = 0; riverViewer.select(1) })
+  await live.waitForFunction(() => samples.length)
+  const full = await live.evaluate(() => samples.pop())
+  assert.deepEqual(requests, [latest.sha])
+  assert.equal(await page.locator('iframe').count(), 1)
+  await page.mouse.move(180, 400)
+  await page.mouse.down()
+  await page.mouse.move(192, 400, { steps: 6 })
+  await page.mouse.up()
+  await live.waitForFunction(n => samples.some(v => v < n * 0.8) && samples.at(-1) > n * 0.9, full)
+  const pose = await live.evaluate(() => riverViewer.read())
+  assert.notEqual(pose.yaw, 0)
+  assert.deepEqual(requests, [latest.sha])
+  await page.click('#before')
+  await ready(first.sha)
+  await page.click('#after')
+  await ready(latest.sha)
+  const restored = await live.evaluate(() => riverViewer.read())
+  assert.equal(restored.yaw, pose.yaw)
+  assert.deepEqual(restored.position, pose.position)
+  assert.ok(Math.abs(restored.fov - pose.fov) < 1e-8)
+  assert.deepEqual(requests, [latest.sha, first.sha])
+  assert.deepEqual(errors, [])
 })

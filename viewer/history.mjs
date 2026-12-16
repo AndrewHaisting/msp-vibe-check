@@ -12,6 +12,7 @@ const git = async (...args) => (await run('git', args, { cwd: root, maxBuffer: 3
 export const branch = 'river/astra-evening'
 export const baseline = 'd215a50'
 const flight = await readFile(new URL('./flight.js', import.meta.url), 'utf8')
+const motion = await readFile(new URL('./motion.js', import.meta.url), 'utf8')
 const adapter = await readFile(new URL('./camera.js', import.meta.url), 'utf8')
 // A docs-only tip can be newer than the last visible commit.
 const historyTips = new WeakMap()
@@ -68,7 +69,8 @@ const revisedPresets = viewsSource.split('export const evening = ')[1].split('\n
 const revisedFrame = frameSource.slice(frameSource.indexOf('function frame()'), frameSource.indexOf('function resize()'))
   .replace('const classic = presets === original', 'const classic = false')
 
-const version = createHash('sha256').update(flight).update(adapter).update(revisedPresets).update(revisedFrame).update('scene-v5').digest('hex').slice(0, 12)
+const version = createHash('sha256').update(flight).update(motion).update(adapter)
+  .update(revisedPresets).update(revisedFrame).update('scene-v6').digest('hex').slice(0, 12)
 const cache = join(root, '.overnight-viewer', version)
 
 // Early revisions handle dragging inline. Later ones share gestures.js.
@@ -93,8 +95,9 @@ export function instrument(source) {
   // once at startup so recovery preserves the current camera.
   const startup = source.includes('function resume() {') ? 'function resume() {' : 'draw(last)'
   const hooks = [
-    ['function frame() {', 'let poseCorrection = null\n  function frame() {'],
-    ['function select(i) {', 'function select(i) {\n    poseCorrection = null'],
+    ['function resize() {', 'function resize() {\n    motion.reset()'],
+    ['function frame() {', 'const motion = cameraMotion(scene, camera, canvas)\n  let poseCorrection = null\n  function frame() {'],
+    ['function select(i) {', 'function select(i) {\n    motion.reset()\n    poseCorrection = null'],
     [/function move\(dt\) \{[\s\S]*?(?=\n  resize\(\))/, [
       'const flightVelocity = new T.Vector3()',
       'function move(dt) {',
@@ -114,13 +117,34 @@ export function instrument(source) {
       'camera.rotation.x = T.MathUtils.clamp(camera.rotation.x, -1.52, 1.52)',
       'camera.updateProjectionMatrix()',
     ].join('\n')],
+    ['if (still.matches && !dirty) return', 'if (!motion.update(now, night, dirty || !still.matches)) return'],
     [startup, adapter + '\n  ' + startup],
   ]
   for (const [hook, replacement] of hooks) {
     if (source.split(hook).length !== 2) throw Error('Camera adapter needs an update for ' + hook)
     source = source.replace(hook, () => replacement)
   }
-  return "import { fly, travel } from './viewer-flight.js'\n" + source
+  return "import { cameraMotion } from './viewer-motion.js'\nimport { fly, travel } from './viewer-flight.js'\n" + source
+}
+
+// Adapt the source before bundling, leaving historical commits untouched.
+// The original Water callback moved from atmosphere to water, then a
+// separate reflection module gained its own projection and depth cache.
+function mobileScene(source) {
+  if (source.includes('if (key === last && time.value - stamp')) {
+    source = source.replace('if (key === last && time.value - stamp',
+      'if (c.userData.reuseReflection) return\n    if (!c.userData.refreshReflection && key === last && time.value - stamp')
+  }
+  source = source
+    .replace('if (c === mirror) return', 'if (c === mirror || c.userData.reuseReflection) return')
+    .replace('view.equals(c.matrixWorld) &&', '!c.userData.refreshReflection && view.equals(c.matrixWorld) &&')
+    .replace('const distant = scrollwork(2)', 'const distant = scrollwork(2)\n  detail.userData.moving = { geometry: distant }')
+  if (source.includes('const detailed = new T.ShaderMaterial(')) {
+    source = "import { movingLeaves } from './viewer-motion.js'\n" + source.replace(
+      'const mesh = new T.InstancedMesh(shape, surface, items.length)',
+      'if (surface === detailed) shape.userData.moving = movingLeaves(spray(), material, items)\n    $&')
+  }
+  return source
 }
 
 async function compile({ tree, files, html }) {
@@ -133,6 +157,14 @@ async function compile({ tree, files, html }) {
     unpack.child.stdin.end(stdout)
     await unpack
     await writeFile(join(dir, 'viewer-flight.js'), flight)
+    await writeFile(join(dir, 'viewer-motion.js'), motion)
+    for (const file of ['atmosphere.js', 'water.js', 'reflection.js', 'walkway.js', 'leaves.js']) {
+      if (!files.includes(file)) continue
+      const path = join(dir, file)
+      const source = await readFile(path, 'utf8')
+      const adapted = mobileScene(source)
+      if (source !== adapted) await writeFile(path, adapted)
+    }
     const gestures = join(dir, 'gestures.js')
     if (existsSync(gestures)) await writeFile(gestures, flightLook(await readFile(gestures, 'utf8')))
     const main = join(dir, 'main.js')

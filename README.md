@@ -150,9 +150,19 @@ marked unavailable. The terminal shows their diagnostics.
 
 At widths up to 900 CSS pixels, the report uses smaller day and night images.
 The static export also generates smaller WebP textures with Sharp. The viewer
-shows a comparison still while the first endpoint loads, then preloads the other
-model as usual. The local development server keeps the original inline textures,
-so use the static export to measure network performance.
+shows a still while the first scene loads. At these widths or with a coarse
+primary pointer, the other scene loads on the first switch to avoid blocking
+a drag during startup. Both scenes stay available for subsequent switches.
+On larger screens with a fine pointer, the viewer still preloads the other scene
+unless data saving is enabled.
+
+During mobile camera movement, the viewer uses simpler rail curves and leaf
+clusters where available. Small turns can reuse the previous frame's reflection
+while the water continues to move. Full detail returns after 120 ms at rest,
+including when reduced motion is enabled. The drawing resolution stays the same.
+
+The local development server keeps the original inline textures, so use the
+static export to measure network performance.
 
 For hosting, copy only that generated directory into Vibe Check as a sibling of
 `public/psychosis-report/`. Keep the other public sites intact. The following

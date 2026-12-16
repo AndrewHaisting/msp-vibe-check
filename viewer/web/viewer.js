@@ -7,6 +7,7 @@ const list = $('#list')
 const query = $('#query')
 const dock = $('#controls')
 const fullHistory = $('#full-history')
+const mobile = matchMedia('(pointer: coarse), (max-width: 900px)')
 let lastEndpoint = 'before'
 const dates = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 const times = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
@@ -256,7 +257,9 @@ function otherEndpoint() {
 function preload() {
   const other = otherEndpoint()
   if (spare && spare.dataset.sha !== current().sha && spare.dataset.sha !== other?.sha) discardSpare()
-  if (!other || other.unavailable || spare || navigator.connection?.saveData) return
+  // Building the hidden WebGL scene blocks touch input for hundreds of ms.
+  // On phones keep the previous scene for quick swaps only after a visit.
+  if (!other || other.unavailable || spare || mobile.matches || navigator.connection?.saveData) return
   if (frame?.dataset.sha === current().sha) loadScene(other)
 }
 
@@ -371,7 +374,7 @@ function present() {
   }
   // A quick reversal can return to the still-visible scene while the other loads.
   if (frame?.dataset.sha === current().sha) {
-    if (fullHistory.checked) discardSpare()
+    if (fullHistory.checked || (mobile.matches && loading)) discardSpare()
     return reveal(frame, true)
   }
   if (spare?.dataset.sha === current().sha && !loading) return reveal(spare, true)
