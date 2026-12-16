@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>One night on the Mississippi · Astra Overnighter</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="archivo-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="report.css">
+  <script type="module" src="report.js"></script>
+</head>
+<body>
+  <header>
+    <strong><svg width="38" height="28" viewBox="0 0 38 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M0 16h38M7 16V2h2v14M29 16V2h2v14M0 13Q5 10 7 4M9 4q10 16 20 0M31 4q2 6 7 9M14 10v6m5-4v4m5-6v6"/>
+      <path d="M1 21q3-2 6 0t6 0t6 0t6 0t6 0t6 0M7 25q3 2 6 0t6 0t6 0t6 0"/>
+    </svg>astra-overnighter</strong>
+    <a class="action live arrow-link" href="../" target="_blank" rel="noopener">Try in browser <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>What can GPT&nbsp;6.3&nbsp;Astra build while I sleep?</h1>
+      <p>I handed it a rough 3D scene and one ambitious prompt. Then I let it run for <strong>8 hours</strong> and use <span><strong>6 million</strong> tokens</span>.</p>
+      <div class="elevation">
+        <svg class="drawing" viewBox="0 0 360 134" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
+          <defs>
+            <g id="tower">
+              <path d="M-9 112v-7h2l2-86 2-6h6l2 6 2 86h2v7ZM-6 99H6M-5 21H5M-3 21l-1 74h8L3 21M0 13v85M-7 105H7"/>
+              <path d="M-10 112h20m-18 3H8M-3 16h6"/>
+            </g>
+            <g id="span">
+              <path d="M0 18Q45 79 91 79M0 21Q45 82 91 82M-84 89Q-38 84 0 18M-83 91Q-38 87 0 21"/>
+              <path d="M10 31v59m10-48v48m10-38v38m10-30v30m10-23v23m10-18v18m10-14v14m10-12v12m10-11v11M-10 34v56m-10-42v42m-10-31v31m-10-22v22m-10-15v15m-10-10v10m-10-5v5"/>
+            </g>
+          </defs>
+          <g opacity=".45" stroke-width=".6">
+            <path stroke-dasharray="5 3" d="M90 0v130M270 0v130M0 18h360M180 44v88"/>
+            <path d="M78 6h204M88 9l4-6m176 6 4-6M12 113h336"/>
+          </g>
+          <use href="#span" x="90"/><use href="#span" transform="translate(270) scale(-1 1)"/>
+          <use href="#tower" x="90"/><use href="#tower" x="270"/>
+          <path d="M2 90h356M7 92h346M10 97h340M28 94h304M30 98v14m6-14v14m288-14v14m6-14v14"/>
+          <g class="water">
+            <path d="M10 118h103m8 0h42m54 0h94m8 0h34"/>
+            <path d="M66 121h35m66 0h104m-27 4h45m-184 0h36m-61 3h22m135 2h28"/>
+          </g>
+        </svg>
+        <div class="label">Hennepin Ave. Bridge <span>Fig. 01</span></div>
+      </div>
+      <div class="compare" style="--split:42%">
+        <picture>
+          <source media="(max-width: 900px)" srcset="frames/mobile-matched-river-afternoon.webp">
+          <img id="after" src="frames/matched-river-afternoon.webp" alt="The finished river scene">
+        </picture>
+        <picture>
+          <source media="(max-width: 900px)" srcset="frames/mobile-before-river-afternoon.webp">
+          <img id="before" src="frames/before-river-afternoon.webp" alt="The original river scene">
+        </picture>
+        <span>Before</span><span>After</span><b aria-hidden="true"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 3-6 6 6 6m8-12 6 6-6 6"/></svg></b>
+        <input type="range" min="0" max="100" value="42" aria-label="Before and after. Slide right to reveal the original">
+        <div class="toolbar switch" aria-label="Lighting" role="group">
+          <button data-light="afternoon" aria-pressed="true" title="Day" aria-label="Day"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="3.6"/><path d="M9 1V3M9 15v2M1 9h2M15 9h2M3 3l1.5 1.5M13.5 13.5L15 15M3 15l1.5-1.5M13.5 4.5L15 3"/></svg></button>
+          <button data-light="night" aria-pressed="false" title="Night" aria-label="Night"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15.8 10.8A7 7 0 0 1 7 2.1a7 7 0 1 0 8.8 8.7Z"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="brief" aria-labelledby="brief-title">
+      <div class="brief-heading">
+        <h2 id="brief-title">
+          <a class="arrow-link" href="OVERNIGHT_PROMPT.md" data-prompt aria-haspopup="dialog" aria-label="Open PROMPT.md">
+            <svg class="plate" aria-hidden="true" viewBox="0 0 80 48"><path d="M6 39h64M13 38V9h47v29M18 14h37v19H18zM23 19l5 4-5 4m9 0h7M5 39l5 4h53l7-4"/></svg>
+            PROMPT.md
+            <span aria-hidden="true">↗</span>
+          </a>
+        </h2>
+        <p>Getting an agent to stay on track without supervision is a fickle mistress. Here’s what I tried this round.</p>
+      </div>
+      <div class="prompt-notes">
+        <details name="prompt-note">
+          <summary><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 .1 0M23 9l-5 9-9 5 5-9Z"/></svg>I let Astra set its own priorities.</summary>
+          <a class="excerpt" href="OVERNIGHT_PROMPT.md" data-passage aria-haspopup="dialog"><code>What gives away the illusion first? Fix that. Look again.</code></a>
+          <p>I gave Astra <a href="OVERNIGHT_PROMPT.md" data-passage="The Grain Belt sign" data-headings aria-haspopup="dialog">a list of things</a> to investigate, from vegetation to bridge architecture. I suggested studying <a href="OVERNIGHT_PROMPT.md" data-passage="GTA VI" aria-haspopup="dialog">GTA VI and Red Dead Redemption 2</a> to get a sense for the style and quality I was going for.</p>
+          <p>The Grain Belt sign was the centerpiece. Astra decided <a href="OVERNIGHT_PROMPT.md" data-passage="Beyond the sign, you decide" aria-haspopup="dialog">how to spend the rest of the night</a>.</p>
+        </details>
+        <details name="prompt-note">
+          <summary>
+            <svg class="plate" aria-hidden="true" viewBox="0 0 32 32">
+              <circle cx="16" cy="16" r="13"/>
+              <ellipse cx="16" cy="16" rx="5.6" ry="13"/>
+              <path d="M3 16h26"/>
+            </svg>
+            I made the real world the source of truth.
+          </summary>
+          <a class="excerpt" href="OVERNIGHT_PROMPT.md" data-passage aria-haspopup="dialog"><code>Someone who knows this stretch of the Mississippi should recognize it even if they cover the sign with their hand.</code></a>
+          <p>I used three photos just to set the <a href="OVERNIGHT_PROMPT.md" data-passage="Original afternoon" aria-haspopup="dialog">starting camera angles</a>. I also gave Astra a <a href="https://streets.mn/2024/11/06/framing-the-familiar-exploring-perspectives-on-the-grain-belt-sign/">photo essay</a>, <a href="https://www.dot.state.mn.us/historicbridges/27636.html">MnDOT’s bridge record</a> and an <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineering paper</a>.</p>
+          <p>I asked Astra to <a href="OVERNIGHT_PROMPT.md" data-passage="Minnesota LiDAR datasets" aria-haspopup="dialog">check the geography</a> against Minnesota LiDAR, local GIS data and OpenStreetMap, and to flag any dimensions it had to estimate.</p>
+          <p>Astra dug up more than two dozen other sources on its own. It used a <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg">photo from under the bridge</a> to see how the braces fit together and a <a href="https://www.dnr.state.mn.us/rys/pg/floodplainforest.html">Minnesota DNR guide</a> to learn what grows along the river.</p>
+        </details>
+        <details name="prompt-note">
+          <summary>
+            <svg class="plate" aria-hidden="true" viewBox="0 0 32 32">
+              <path d="m2 17 4-11 4 1.5-4 11zm28 0-4-11-4 1.5 4 11z"/>
+              <path d="m10 9 3-1 3 1m6 0-3-1q-2-.6-4 1l-4 4q2 3 5 1l1.5-1 7 6 1.5-1.5"/>
+              <path d="M24.5 19q.6 2.6-2.9 3-1 3-4 3-1 2.5-4 1L6 18m15.6 4-3.2-3m-.8 6-3-3"/>
+            </svg>
+            I gave it a process.
+          </summary>
+          <p>I suspect <a href="OVERNIGHT_PROMPT.md" data-passage="Capture the current visual baseline." aria-haspopup="dialog">these eight instructions</a> were the most important part of the entire prompt.</p>
+          <ol>
+            <li>Capture the current visual baseline.</li>
+            <li>Identify specific visual shortcomings.</li>
+            <li>Research promising solutions.</li>
+            <li>Implement an improvement.</li>
+            <li>Render the affected viewpoints in a browser.</li>
+            <li>Visually inspect the resulting screenshots.</li>
+            <li>Evaluate performance.</li>
+            <li>Retain improvements and revise or discard regressions.</li>
+          </ol>
+        </details>
+        <details name="prompt-note">
+          <summary><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M7 3h19v26H7zM4 8h6M4 16h6M4 24h6M14 9h8m-8 6h8m-8 6h5"/></svg>I asked it to keep a record of every decision.</summary>
+          <p>I wanted to know what Astra noticed, what it tried, and how it decided <a href="OVERNIGHT_PROMPT.md" data-passage="Retain improvements and revise or discard regressions." aria-haspopup="dialog">what to keep</a>.</p>
+          <p>By morning, <a href="#journal">the journal</a> had 90 decisions and 213 images. I could even see the lighting experiment that left <a href="#directed-steel">a green stripe across the Mississippi</a>.</p>
+        </details>
+        <details name="prompt-note">
+          <summary><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M18 3a13 13 0 1 0 11 16Q15 21 18 3ZM24 4v8m-4-4h8"/></svg>I gave it all night.</summary>
+          <p>I gave Astra a rough 3D scene in three.js and told it <a href="OVERNIGHT_PROMPT.md" data-passage="The live world. Open on your strongest composition." aria-haspopup="dialog">what I wanted to open in the morning</a>. It finished with 530 tokens to spare.</p>
+          <div class="specs">
+            <table aria-label="Overnight run">
+              <tbody>
+                <tr><th scope="row">Model</th><td>GPT-6.3 Astra</td></tr>
+                <tr><th scope="row">Reasoning effort</th><td>Persistent</td></tr>
+                <tr><th scope="row">Start</th><td><time datetime="2026-12-14T23:09:16-06:00">Dec 14, 11:09:16 PM</time></td></tr>
+                <tr><th scope="row">End</th><td><time datetime="2026-12-15T07:00:53-06:00">Dec 15, 7:00:53 AM</time></td></tr>
+                <tr><th scope="row">Duration</th><td>7h 51m 37s</td></tr>
+                <tr><th scope="row">Token budget</th><td>6,000,000</td></tr>
+                <tr><th scope="row">Tokens used</th><td>5,999,470</td></tr>
+                <tr><th scope="row">Commits</th><td>104</td></tr>
+                <tr><th scope="row">Source files changed</th><td>71</td></tr>
+                <tr><th scope="row">Lines of code added</th><td class="added">+11,070</td></tr>
+                <tr><th scope="row">Lines of code removed</th><td class="removed">−1,247</td></tr>
+                <tr><th scope="row"><a href="#journal">Decisions</a></th><td>90</td></tr>
+                <tr><th scope="row">Journal images</th><td>213</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="lyric">
+            <blockquote>
+              “Get in the groove and let the good times roll<br>
+              We’re gonna stay here till we soothe our soul<br>
+              <strong>If it takes all night long</strong>”
+            </blockquote>
+            <figcaption>Grateful Dead, <cite>Good Times</cite></figcaption>
+          </figure>
+        </details>
+      </div>
+    </section>
+    <section class="research" aria-labelledby="research-title" id="research">
+      <h2 id="research-title">
+        <svg class="plate eye" aria-hidden="true" viewBox="0 0 80 48">
+          <path d="M40 1v4m-14-2 2 4M13 9l4 3M54 3l-2 4m15 2-4 3M40 43v4m-14-2 2-4m-15-2 4-3m37 9-2-4m15-2-4-3"/>
+          <path class="lid" d="M7 24C27 4 53 4 73 24C53 44 27 44 7 24Z"/>
+          <clipPath id="aperture">
+            <path class="lid" d="M7 24C27 4 53 4 73 24C53 44 27 44 7 24Z"/>
+          </clipPath>
+          <g clip-path="url(#aperture)">
+            <circle cx="40" cy="24" r="14.5"/>
+            <circle cx="40" cy="24" r="10" fill="currentColor" stroke="none"/>
+            <path fill="var(--paper)" stroke="none" d="M40 16Q41 23 48 24Q41 25 40 32Q39 25 32 24Q39 23 40 16"/>
+          </g>
+        </svg>Look closer
+      </h2>
+      <p>Some wild highlights from the <a href="#journal"><strong>90 autonomous decisions</strong></a> Astra made overnight.</p>
+      <p>This genuinely fucked my mind. All on its own, Astra checked <a href="#cap-alignment">restoration photos</a> to match the Grain Belt sign’s eleven arcs of light, read <a href="#branch-competition">a Minnesota DNR guide</a> to figure out which trees grow along the river, and used <a href="#edge">USGS elevation data</a> to reconstruct the riverbank underwater just to get the reflections right.</p>
+      <div class="topics" role="group" aria-label="Explore changes by topic">
+        <button aria-pressed="true" aria-controls="bridge-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M1 23h30M7 27V5h2v22m14 0V5h2v22M1 18l6-11m2 0q7 18 14 0m2 0 6 11"/></svg>Bridge</button>
+        <button aria-pressed="false" aria-controls="sign-study">
+          <svg class="plate grain-belt" aria-hidden="true" viewBox="0 0 44 36">
+            <rect x="2" y="2" width="40" height="32" rx="5"/>
+            <g transform="rotate(-7 22 17)">
+              <path d="M6 18Q6 4 22 4T38 18l-1 4-2 1-1 3-3 1-2 2-3 .3-2 1.5-3-.5-3 .4-2-1.7-3-.5-1.5-2.5-3-1-1-3Z"/>
+              <path d="M3 16 22 5l19 11-19 11Z" fill="currentColor"/>
+              <g stroke="var(--paper)" stroke-width="1.05" stroke-linecap="square" transform="translate(.45 -.15) scale(.96 1)">
+                <path d="M9.6 14h-2v4h2v-1.5H9M11.5 18v-4h2v2h-2m1 0 1 2M15.4 18l1-4 1 4m-1.5-1h1M19 14v4m2 0v-4l2 4v-4M26 14v4h2v-4Zm0 2h2M31.8 14h-2v4h2m-2-2h1.4M33.5 14v4h1.8M36 14h2.4m-1.2 0v4"/>
+                <path stroke-width=".8" d="M18 20v2h1.4v-2Zm0 1h1.4m2.8-1h-1.4v2h1.4m-1.4-1h1m3.2-1h-1.4v2H25m-1.4-1h1m1.8 1v-2h1.4v1h-1.4m.8 0 .7 1"/>
+              </g>
+            </g>
+          </svg>
+          Sign
+        </button>
+        <button aria-pressed="false" aria-controls="river-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 8q6-4 14 0t14 0M2 16q6-4 14 0t14 0M2 24q6-4 14 0t14 0"/></svg>River</button>
+        <button aria-pressed="false" aria-controls="trees-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M10 29V16M6 22Q0 20 4 13Q5 5 10 4q5 1 6 9 4 7-2 9M23 29v-9m-5 4h12l-5-8h3L23 7l-5 9h3"/></svg>Trees</button>
+        <button aria-pressed="false" aria-controls="skyline-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 27h28M4 27V15h7v12m1 0V8h3V5h4v3h2v19m1 0V12h6v15"/></svg>Skyline</button>
+        <button aria-pressed="false" aria-controls="sun-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 21h28M8 21a8 8 0 0 1 16 0M16 3v5M4 8l4 4M28 8l-4 4M9 26h14"/></svg>Light</button>
+        <button aria-pressed="false" aria-controls="camera-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 10h7l3-5h8l3 5h7v17H2ZM16 12a6 6 0 1 0 .1 0"/></svg>Camera &amp; controls</button>
+      </div>
+      <template id="zoom-controls">
+        <div class="zoom switch" role="group" aria-label="Model view">
+          <button data-tool="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+          <button data-tool="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+          <button data-tool="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 .6 5"/></svg></button>
+        </div>
+      </template>
+      <div class="object" data-model="bridge" id="bridge-study">
+        <div class="stage">
+          <div class="viewport">
+            <img class="poster" loading="lazy" src="bridge.webp" alt="The Hennepin Avenue Bridge with two decks running side by side between the towers.">
+            <div class="tools" hidden></div>
+          </div>
+          <div class="bridge-views" role="group" aria-label="Inspect the bridge">
+            <button aria-pressed="true" data-view="home" aria-controls="bridge-span"><img loading="lazy" fetchpriority="low" src="bridge.webp" alt="">Full bridge</button>
+            <button aria-pressed="false" data-view="decks" aria-controls="bridge-decks"><img loading="lazy" fetchpriority="low" src="bridge-decks.webp" alt="">Underneath</button>
+            <button aria-pressed="false" data-view="clamp" aria-controls="bridge-clamp"><img loading="lazy" fetchpriority="low" src="bridge-clamp.webp" alt="">Cable clamp</button>
+            <button aria-pressed="false" data-view="rail" aria-controls="bridge-rail"><img loading="lazy" fetchpriority="low" src="bridge-rail.webp" alt="">Railing</button>
+          </div>
+        </div>
+        <div class="description">
+          <div aria-live="polite" class="bridge-notes">
+            <div id="bridge-span" data-decision="frames">
+              <h3>Astra split the bridge in two.</h3>
+              <p>Crews built the Hennepin Avenue Bridge one half at a time to keep traffic moving. In a paper I gave Astra, an <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=44" target="_blank" rel="noopener">engineering cross section</a> shows two decks, each with its own pair of cables.</p>
+              <p>Astra found <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin7.jpg" target="_blank" rel="noopener">David Denenberg’s photo looking up between the decks</a>. That thin line down the middle is open sky.</p>
+              <p>Astra rebuilt both halves, right down to the gap. Look underneath and you can see a tower through it.</p>
+            </div>
+            <div id="bridge-decks" data-decision="frames" hidden>
+              <h3>You can see a tower through the road.</h3>
+              <p>Astra found a <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg" target="_blank" rel="noopener">photo taken below the bridge</a>. Where the steel braces cross, you can make out the plates that bolt them together.</p>
+              <p>Astra put six beams under each deck and bolted the cross frames in place every 25 feet. Right down the middle, it left a sliver of sky.</p>
+              <p>Compare the view with <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin9.jpg" target="_blank" rel="noopener">David Denenberg’s shot through the gap</a>.</p>
+            </div>
+            <div id="bridge-clamp" data-decision="suspension" hidden>
+              <h3>Astra figured out what holds up the lights.</h3>
+              <p>In my original scene, the lights floated in midair. Astra dug up <a href="https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136" target="_blank" rel="noopener">MnDOT’s inspection manual</a>. Page B-135 shows the wrapping that hides 19 strands of steel inside each main cable.</p>
+              <p>In <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin33.jpg" target="_blank" rel="noopener">David Denenberg’s close-up</a>, two hangers meet at a clamp around that wrapping. Astra modeled the clamp down to the bolts and mounted a lamp on the river side.</p>
+              <p>Switch to night to see the light catch the wrap.</p>
+            </div>
+            <div id="bridge-rail" data-decision="handrail" hidden>
+              <h3>There are hearts in the ironwork.</h3>
+              <p>Astra found <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin31.jpg" target="_blank" rel="noopener">David Denenberg’s photo of the railing</a>. Each heart is a pair of flat metal strips curled back on themselves.</p>
+              <p>Astra modeled the thickness of the iron and the worn paint along its edges. Turn the railing sideways and you can see the space between the curls.</p>
+              <p>At the height in the <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=44" target="_blank" rel="noopener">engineering drawing</a>, the railing blocked my original shot. Astra had to move the camera.</p>
+            </div>
+          </div>
+          <div class="study-links"><a class="moment" href="#frames" target="_blank" rel="noopener">View decision ↗</a></div>
+        </div>
+      </div>
+      <div class="object" data-model="sign" id="sign-study" hidden>
+        <div class="stage">
+          <div class="viewport">
+            <img class="poster" loading="lazy" src="sign.webp" alt="Grain Belt sign, isolated model">
+            <div class="tools" hidden>
+              <button class="toggle" data-tool="focus">Show me the bulbs</button>
+            </div>
+          </div>
+        </div>
+        <div class="description">
+          <h3>Astra tracked down the specs for a light bulb.</h3>
+          <p>The unlit bulbs on the Grain Belt sign looked like bolt heads. So Astra looked up the <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">lighting supplier</a> and found a <a href="https://tmb.com/docs/ims/cad/IMS-Mk2-bulb-2D-drawing.pdf">technical drawing</a>.</p>
+          <p>The drawing gave Astra the shape of a <a href="#frosted-bulbs">45&nbsp;mm globe with a 26&nbsp;mm neck</a>. The exact model on the sign is still a guess.</p>
+          <p>Astra fitted <a href="#socket-rows">1,044 bulbs</a> into staggered rows. Then it gave each one <a href="#socket-sun">its own shadow</a>.</p>
+          <div class="study-links"><a class="moment" href="#frosted-bulbs">View decision</a></div>
+        </div>
+      </div>
+      <div class="study" id="river-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-long-reflection.webp" alt="The sign’s green and gold lights stretched into broken bands on the Mississippi.">
+          <figcaption>The sign’s reflection at night. Lights stay in the water even when the camera tilts away from their source.</figcaption>
+        </figure>
+        <div class="description">
+          <h3>Astra studied the water in GTA VI.</h3>
+          <p>At <a href="#motion">31 seconds into the trailer</a>, Astra spotted individual colors breaking up on the water. In my original scene, the whole sign cast one amber glow.</p>
+          <p>Astra broke the reflection into <a href="#packets">four sizes of ripples</a>, each moving at a different speed. It <a href="#mirror">extended the reflected view</a> so the lights stay on the river even when you tilt the camera away from the sign.</p>
+          <div class="study-links"><a class="moment" href="#motion">View decision</a></div>
+        </div>
+      </div>
+      <div class="study" id="trees-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-grove-profile.webp" alt="A side view of laser returns along the riverbank, with the sign outlined in orange.">
+          <img loading="lazy" src="frames/journal-grove-sightline.webp" alt="The same point cloud seen from the bridge, with a gap in the trees beside the sign.">
+          <figcaption>USGS LiDAR, seen from across the river and from the bridge. The orange grid marks the Grain Belt sign.</figcaption>
+        </figure>
+        <div class="description">
+          <h3>Astra made 57 trees compete for space.</h3>
+          <p>A laser survey showed where the treetops were. How do you grow branches to fill them?</p>
+          <p>Astra found a <a href="https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf#page=3">paper on how trees grow</a>. Starting with 57 estimated trunk positions, it let <a href="#branch-competition">branches compete for room</a> inside the measured canopy.</p>
+          <p>There’s a <a href="#crown-sightlines">dip in the trees</a> where you can just see the school. Up close, each leaf <a href="#leaf-pivots">pivots at its stem</a> in the wind.</p>
+          <div class="study-links"><a class="moment" href="#branch-competition">View decision</a></div>
+        </div>
+      </div>
+      <div class="study" id="skyline-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-new-roof.webp" alt="The DeLaSalle school roof rising through the trees to the left of the Grain Belt sign.">
+          <figcaption>DeLaSalle High School and the rooflines of Nicollet Island, viewed from the bridge.</figcaption>
+        </figure>
+        <div class="description">
+          <h3>Astra measured the skyline, roof by roof.</h3>
+          <p>Astra lined up 292 building outlines from <a href="https://www.openstreetmap.org/#map=16/44.9861/-93.2634">OpenStreetMap</a> with millions of points from a laser survey. It could <a href="#roofline">estimate heights for 259 buildings</a>.</p>
+          <p>It set the <a href="#window-depth">windows back into the walls</a> and shaped the roof of DeLaSalle High School from <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">street photos</a>.</p>
+          <p>One tower still looked like it grew out of the sign. Astra tried eight camera positions. <a href="#space">16.2 meters downstream</a>, a sliver of sky opened between them.</p>
+          <div class="study-links"><a class="moment" href="#roofline">View decision</a></div>
+        </div>
+      </div>
+      <div class="study" id="sun-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-august-under.webp" alt="Light from the west catching the steel and water below the bridge.">
+          <figcaption>The afternoon scene uses the sun’s position over Minneapolis at 6 p.m. on August 7.</figcaption>
+        </figure>
+        <div class="description">
+          <h3>Why August 7 at 6 p.m.?</h3>
+          <p>I asked for a summer evening. Astra used <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA’s solar equations</a> to try <a href="#sun-angle">eight sun angles</a> over Minneapolis. At this one, sunlight catches the braces and cuts diagonally across the Mississippi.</p>
+          <p>Astra <a href="#directed-steel">traced the light back to the river</a>. The near deck catches more reflected sunlight because the far deck sits over shaded water.</p>
+          <p>Watch the light slide across the steel. The <a href="#wind-on-steel">same waves</a> moving downriver are moving it, too.</p>
+          <div class="study-links"><a class="moment" href="#sun-angle">View decision</a></div>
+        </div>
+      </div>
+      <div class="study" id="camera-study" hidden>
+        <figure>
+          <img loading="lazy" src="frames/journal-hand-before.webp" alt="Earlier phone view with the sign small in the distance.">
+          <img loading="lazy" src="frames/journal-hand-now.webp" alt="Reframed phone view with larger lettering and two bridge towers.">
+          <figcaption>The river view on a 390-pixel phone, before and after the camera adjustment.</figcaption>
+        </figure>
+        <div class="description">
+          <h3>Astra found 16 more pixels for the sign.</h3>
+          <p>On a 390-pixel phone, the Grain Belt sign was just 79 pixels wide. Zoom in too far and one of the bridge towers disappears.</p>
+          <p>Astra tested <a href="#portrait">four lens settings</a> by day and by night. The camera now turns toward the sign as the screen narrows. Both towers stay in view and the sign reaches 95 pixels across.</p>
+          <p>You can <a href="#pinch">pinch to zoom</a> around the point between your fingers. The before and after views still use <a href="#equality">the same camera</a>.</p>
+          <div class="study-links"><a class="moment" href="#portrait">View decision</a></div>
+        </div>
+      </div>
+    </section>
+    <section id="journal">
+      <div class="journal-title">
+        <h2><svg class="plate" aria-hidden="true" viewBox="0 0 80 48"><path d="M5 39h69M11 39V27h10v12m2 0V17h5v-5h4v5h5v22m4 0V24h12v15m4 0v-9h10v9M58 4a10 10 0 1 0 11 14Q56 19 58 4Z"/></svg>90 decisions in one night</h2>
+        <button id="find" aria-label="Find a decision" aria-haspopup="dialog" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Find a decision</span>
+        </button>
+      </div>
+      <p id="status" role="status">Loading decisions…</p>
+      <div id="reader" hidden>
+        <p id="guide"><strong>Inspect every decision Astra made.</strong> <span class="mouse-guide">Hover to preview, click to select.</span><span class="touch-guide">Drag to preview, release to open.</span></p>
+        <div class="timeline">
+          <svg id="bridge" role="slider" tabindex="0" aria-label="Decision" aria-valuemin="1" aria-describedby="guide" aria-valuenow="1"></svg>
+          <div id="preview-line" hidden></div>
+          <div id="bridge-tip" role="tooltip" hidden><b></b><span></span></div>
+        </div>
+        <article aria-labelledby="problem" aria-live="polite" aria-atomic="true"></article>
+        <a class="return" href="#journal">↑ Back to the bridge</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Astra Overnighter</span>
+    <a href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap contributors</a>
+    <a href="#">Back to top ↑</a>
+  </footer>
+  <dialog id="prompt" aria-labelledby="prompt-title">
+    <div class="filebar">
+      <span id="prompt-title">OVERNIGHT_PROMPT.md</span>
+      <button id="copy-prompt" aria-label="Copy prompt" title="Copy prompt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+      </button>
+      <a href="OVERNIGHT_PROMPT.md" download="OVERNIGHT_PROMPT.md" aria-label="Download prompt" title="Download prompt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+      </a>
+      <button data-close aria-label="Close prompt" title="Close prompt" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div id="copy-status" role="status"></div>
+    <div class="markdown" tabindex="0">
+      <!-- original-prompt -->
+    </div>
+  </dialog>
+  <dialog id="finder" aria-label="Find a decision">
+    <div class="filebar">
+      <input type="search" id="search" aria-label="Search decisions" placeholder="Search decisions or SHA" autofocus>
+      <button data-close aria-label="Close search">×</button>
+    </div>
+    <div id="scope">
+      <select id="hour" aria-label="Filter by hour"><option value>All hours</option></select>
+      <select id="chapter" aria-label="Filter by chapter"><option value>All chapters</option></select>
+    </div>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="zoom" aria-label="Enlarged screenshot">
+    <div class="filebar">
+      <span id="image-title"></span>
+      <button data-close aria-label="Close image">×</button>
+    </div>
+    <img alt>
+    <div class="image-controls">
+      <button id="back" aria-label="Previous image">←</button>
+      <p></p>
+      <button id="forward" aria-label="Next image">→</button>
+    </div>
+  </dialog>
+</body>
+</html>

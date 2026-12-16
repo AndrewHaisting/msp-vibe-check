@@ -1,0 +1,77 @@
+:root {
+  color-scheme: light;
+  --paper: #fbfdff;
+  --ink: #143250;
+  --quiet: #48627b;
+  --rule: #c8d7e3;
+  --accent: #185e9e;
+  --wash: #e9f1f8;
+  --radius: 2px;
+  --display: 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Keep the labels still. The selected surface shares the first grid cell
+   and slides under the active label, even when a click reverses mid-slide. */
+:root {
+  --control-track: #e5ede9;
+  --control-edge: #b4c6c1;
+  --control-text: #183a36;
+  --control-muted: #48605c;
+  --control-face: #fffef9;
+  --control-shadow: 0 1px 3px #173f3526, 0 0 0 1px #173f3509;
+  --control-slide: 205ms cubic-bezier(.24,.78,.24,1);
+}
+.switch, button.toggle {
+  background: var(--control-track);
+  border: 1px solid var(--control-edge);
+  border-radius: 99px;
+  color: var(--control-muted);
+}
+.switch {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  isolation: isolate;
+  gap: 2px;
+  padding: 3px;
+}
+.switch > button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  border-radius: inherit;
+  padding: 6px 15px;
+  min-height: 34px;
+  color: inherit;
+  font: 600 14px/1.35 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.switch > button:first-child { grid-area: 1 / 1 }
+.switch:has(> [aria-pressed=true])::before {
+  content: "";
+  grid-area: 1 / 1;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--control-face);
+  box-shadow: var(--control-shadow);
+}
+.switch:has(> :nth-child(2)[aria-pressed=true])::before { transform: translateX(calc(100% + 2px)) }
+.switch:has(> :nth-child(3)[aria-pressed=true])::before { transform: translateX(calc(200% + 4px)) }
+.switch > button:is(:hover:enabled,[aria-pressed=true]) { color: var(--control-text); background: transparent }
+.switch > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0 }
+button.toggle:is(:hover:enabled,[aria-pressed=true],[aria-expanded=true]) {
+  background: var(--control-face);
+  color: var(--control-text);
+  box-shadow: var(--control-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch::before { transition: transform var(--control-slide) }
+  .switch > button { transition: color .15s ease }
+}
+@media (forced-colors: active) {
+  .switch > button[aria-pressed=true], button.toggle:is([aria-pressed=true],[aria-expanded=true]) {
+    outline: 2px solid Highlight;
+  }
+}
