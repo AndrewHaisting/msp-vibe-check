@@ -282,8 +282,6 @@ function reveal(el, restore) {
   stage.style.background = ''
   el.inert = false
   el.style.visibility = 'visible'
-  // Pre-gesture scenes use a single pointer handler directly on the canvas.
-  $('#gestures').hidden = Boolean(win.document.querySelector('canvas').onpointerdown)
   notice()
   wake()
   if (!panel) win.focus()

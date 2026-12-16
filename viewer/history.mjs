@@ -14,6 +14,7 @@ export const branch = 'river/astra-evening'
 export const baseline = 'd215a50'
 const flight = await readFile(new URL('./flight.js', import.meta.url), 'utf8')
 const motion = await readFile(new URL('./motion.js', import.meta.url), 'utf8')
+const gestures = await readFile(new URL('./gestures.js', import.meta.url), 'utf8')
 const adapter = await readFile(new URL('./camera.js', import.meta.url), 'utf8')
 let cachedHistory
 export const isDocsCommit = subject => /^docs(?:\([^)]*\))?!?:/i.test(subject)
@@ -67,24 +68,33 @@ const revisedPresets = viewsSource.split('export const evening = ')[1].split('\n
 const revisedFrame = frameSource.slice(frameSource.indexOf('function frame()'), frameSource.indexOf('function resize()'))
   .replace('const classic = presets === original', 'const classic = false')
 
-const version = createHash('sha256').update(flight).update(motion).update(adapter)
-  .update(revisedPresets).update(revisedFrame).update('scene-v7').digest('hex').slice(0, 12)
+const version = createHash('sha256').update(flight).update(motion).update(adapter).update(gestures)
+  .update(revisedPresets).update(revisedFrame).update('scene-v8').digest('hex').slice(0, 12)
 const cache = join(root, '.overnight-viewer', version)
 
-// Early revisions handle dragging inline. Later ones share gestures.js.
-function flightLook(source) {
-  return source
-    .replace(/(?:T\.MathUtils\.)?clamp\((.+), -0\.68, 0\.68\)/, '$1')
-    .replace(', -0.62, 0.62)', ', -1.6, 1.5)')
-    // Keep fine control when zoomed in and allow a broad turn at normal FOV.
-    .replace(/const speed = (?:T\.MathUtils\.)?degToRad\(camera\.fov\) .*/,
-      'const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight')
+// Before the scene acquired gestures.js, the canvas tracked a single drag.
+// Route those builds through the same controller and camera state as After.
+function backportGestures(source) {
+  if (!source.includes('canvas.onpointerdown')) return source
+  return "import { gestures } from './gestures.js'\n" + source
+    .replace(/    yaw = 0,\n    pitch = 0,\n    zoom = 1,\n    drag = null,\n/, '')
+    .replace(/  canvas.onpointerdown =[\s\S]*?(?=  addEventListener\('resize')/, '')
+    .replace('const keys = new Set()', `const aim = gestures(canvas, camera, frame,
+      (forward, right) => translate(forward, right, index === 0 ? 7 : 23),
+      () => { hud.hidden = false })
+    const keys = new Set()`)
+    .replace('camera.fov = Math.min(96, fov * zoom)', `aim.zoom = T.MathUtils.clamp(aim.zoom, 10 / fov, 96 / fov)
+    camera.fov = fov * aim.zoom`)
+    .replace('p.pitch + pitch, -p.bearing - yaw', 'p.pitch + aim.pitch, -p.bearing - aim.yaw')
+    .replace('zoom = 1\n    pitch = yaw = 0', 'aim.reset()')
+    .replace('function resize() {', 'function resize() {\n    aim.cancel()')
+    .replace('function draw(now) {', 'function draw(now) {\n    aim.update()')
 }
 
 export function instrument(source) {
   // Only speculative mobile frames receive a scheduler. The visible scene
   // and desktop take the original synchronous path through each checkpoint.
-  source = flightLook(source)
+  source = source
     .replace('async function start() {', `async function start() {
       const wait = window.frameElement?.waitForQuiet
       if (wait) await wait()`)
@@ -94,12 +104,19 @@ export function instrument(source) {
     source = source.replace(/const presets = \[[\s\S]*?\n\]/, 'const presets = ' + revisedPresets)
       .replace(/function frame\(\) \{[\s\S]*?(?=function resize\(\))/, revisedFrame)
   }
+  source = backportGestures(source)
   // Insert inside start() before minification, preserving each revision's own
   // rendering, controls, camera presets and lighting adjustments.
   // Newer scenes draw again on context restoration. Install the adapter
   // once at startup so recovery preserves the current camera.
   const startup = source.includes('function resume() {') ? 'function resume() {' : 'draw(last)'
   const hooks = [
+    ["import { gestures } from './gestures.js'", "import { gestures, minFov } from './gestures.js'"],
+    // Clamp the actual lens range after matching a different revision's framing.
+    ['aim.zoom = T.MathUtils.clamp(aim.zoom, 10 / fov, 96 / fov)\n    camera.fov = fov * aim.zoom',
+      `const baseFov = fov * (poseCorrection?.scale ?? 1)
+      aim.zoom = T.MathUtils.clamp(aim.zoom, minFov / baseFov, 96 / baseFov)
+      camera.fov = baseFov * aim.zoom`],
     ['function resize() {', 'function resize() {\n    motion.reset()'],
     ['function frame() {', 'const motion = cameraMotion(scene, camera, canvas)\n  let poseCorrection = null\n  function frame() {'],
     ['function select(i) {', 'function select(i) {\n    motion.reset()\n    poseCorrection = null'],
@@ -117,7 +134,6 @@ export function instrument(source) {
       'if (poseCorrection) {',
       '  camera.rotation.x += poseCorrection.x',
       '  camera.rotation.y += poseCorrection.y',
-      '  camera.fov *= poseCorrection.scale',
       '}',
       'camera.rotation.x = T.MathUtils.clamp(camera.rotation.x, -1.52, 1.52)',
       'camera.updateProjectionMatrix()',
@@ -187,8 +203,7 @@ async function compile({ tree, files, html }) {
       const adapted = mobileScene(source)
       if (source !== adapted) await writeFile(path, adapted)
     }
-    const gestures = join(dir, 'gestures.js')
-    if (existsSync(gestures)) await writeFile(gestures, flightLook(await readFile(gestures, 'utf8')))
+    await writeFile(join(dir, 'gestures.js'), gestures)
     const main = join(dir, 'main.js')
     await writeFile(main, instrument(await readFile(main, 'utf8')))
     await run(process.execPath, ['build.mjs'], { cwd: dir, timeout: 60_000 })

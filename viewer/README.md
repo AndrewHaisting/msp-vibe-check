@@ -136,8 +136,10 @@ All commits use the updated framing, including the first two scenes.
 
 Drag to aim and hold W to fly where you look. Aim up to climb or down
 to descend. S reverses course, A and D strafe, and releasing the keys
-stops the camera. Hold Shift for a closer look. On touch-enabled scenes,
-slide two fingers together to move in the direction you're facing.
+stops the camera. Hold Shift for a closer look. Every revision uses the same
+touch controls. Drag with one finger to look around, pinch to zoom around
+the midpoint of your fingers, or slide two fingers together to travel.
+Touch panning slows as you zoom in, down to a 5° vertical field of view.
 Fly upriver to the rail bridge or downriver to Third Avenue. The camera
 stops just short of each crossing and stays above the riverbanks. Smaller objects such as trees and cables can still clip.
 Press 1, 2 or 3 to return to a preset.

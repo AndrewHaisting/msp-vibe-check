@@ -9,8 +9,6 @@
   const params = new URLSearchParams(location.search)
   const viewNames = ['close', 'river', 'underneath']
   hud.hidden = true
-  // Touch-enabled revisions moved the three input offsets into gestures().
-  const controls = typeof aim === 'undefined' ? null : aim
   function restore(view, light, saved) {
     const target = viewNames.indexOf(view)
     select(target < 0 ? 1 : target)
@@ -18,15 +16,9 @@
     if (!saved) return
     // Keep the original mouse deltas so the next drag or wheel event doesn't
     // jump, even when changing between revisions with different base cameras.
-    if (controls) {
-      controls.yaw = saved.yaw
-      controls.pitch = saved.pitch
-      controls.zoom = saved.zoom
-    } else {
-      yaw = saved.yaw
-      pitch = saved.pitch
-      zoom = saved.zoom
-    }
+    aim.yaw = saved.yaw
+    aim.pitch = saved.pitch
+    aim.zoom = saved.zoom
     camera.position.fromArray(saved.position)
     frame()
     poseCorrection = {
@@ -43,13 +35,14 @@
       framing: document.body.dataset.framing || 'evening',
       position: camera.position.toArray(), rotation: camera.rotation.toArray(),
       fov: camera.fov,
-      yaw: controls?.yaw ?? yaw,
-      pitch: controls?.pitch ?? pitch,
-      zoom: controls?.zoom ?? zoom,
+      yaw: aim.yaw,
+      pitch: aim.pitch,
+      zoom: aim.zoom,
     }),
     select, lighting,
     pause() {
       keys.clear()
+      aim.cancel()
       renderer.setAnimationLoop(null)
     },
     resume(view, light, saved) {
