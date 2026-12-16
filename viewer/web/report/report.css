@@ -1,6 +1,9 @@
 @font-face { font-family: Archivo; src:url(archivo-normal.woff2); font-display:swap; font-weight:100 900; font-stretch:62% 125% }
 @font-face { font-family: Public; src:url(public-sans-normal.woff2); font-display:swap; font-weight:100 900 }
 @font-face { font-family: Mono; src: url(ibm-plex-mono-normal.woff2); font-weight: 500; font-display: swap }
+@font-face { font-family: Archivo; src:url(archivo-italic.woff2); font-display:swap; font-style:italic; font-weight:100 900 }
+@font-face { font-family: Public; src:url(public-sans-italic.woff2); font-display:swap; font-style:italic; font-weight:100 900 }
+@font-face { font-family: Mono; src: url(ibm-plex-mono-italic.woff2); font-style:italic; font-weight: 500; font-display: swap }
 
 :root {
   color-scheme: light;
@@ -14,8 +17,8 @@
          linear-gradient(90deg,var(--fine-line) 1px,transparent 1px),
          linear-gradient(var(--fine-line) 1px,transparent 1px);
   --squares:var(--major) var(--major),var(--major) var(--major),var(--unit) var(--unit),var(--unit) var(--unit);
-  --head:Archivo; --weight:680; --tracking:-.037em;
-  --size:clamp(34px,4.12vw,56px); --phone:7.52vw;
+  --head:Archivo; --weight:650; --tracking:-.027em;
+  --size:clamp(35px,4.32vw,58px); --phone:clamp(26px,8.1vw,48px);
   --reading:Public; --body:16.5px; --line:1.6;
   --ui:var(--reading),Arial,sans-serif;
   --display:var(--ui);
@@ -27,7 +30,7 @@
 [hidden] { display: none !important }
 body { width: min(90%, 1240px); margin: auto; background: var(--paper); color: var(--ink); font: 16px/1.58 var(--display); overflow-wrap: break-word }
 figcaption, footer, .metadata, #guide, .specs, .return { font-family: var(--ui) }
-header, footer, header strong, .group { display: flex; align-items: center; gap: 12px }
+header, footer, header strong { display: flex; align-items: center; gap: 12px }
 header, footer { justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--rule); font-size: 14px }
 footer { border-block: 1px solid var(--rule) 0; margin-top: 52px; flex-wrap: wrap }
 footer a:first-of-type { color: var(--quiet); margin-right: auto }
@@ -41,9 +44,23 @@ button:disabled { opacity: .4; cursor: default }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .action { display: inline-block; text-decoration: none; color: var(--paper); background: var(--accent); border-color: transparent }
 .action:hover:enabled, a.action:hover { background: var(--ink) }
-.live { display: flex; align-items: center; gap: 12px; padding: 11px 17px }
-.live span { font: 18px/1 Arial; transition: transform .2s }
-.live:hover span { transform: translate(2px, -2px) }
+.live { position: relative; white-space: nowrap; display: flex; align-items: center; gap: 12px; padding: 11px 17px }
+.arrow-link span { font: 18px/1 Arial; transition: transform .2s }
+.arrow-link:is(:hover,:focus-visible) span { transform: translate(2px, -2px) }
+@media (prefers-reduced-motion: no-preference) {
+  .live.hint span { animation: nudge .64s ease-in-out }
+  .live.hint::after {
+    content: ""; position: absolute; inset: auto 0 6px 8px; height: 1.5px;
+    background: currentColor; animation: sweep .64s ease-in-out;
+  }
+  @keyframes sweep {
+    0% { transform-origin: left; scale: 0 1 }
+    45% { transform-origin: left; scale: 1 }
+    55% { transform-origin: right; scale: 1 }
+    100% { transform-origin: right; scale: 0 1 }
+  }
+  @keyframes nudge { 42% { transform: translate(3px,-3px) } }
+}
 h1, h2, h3 { font-family: var(--display); font-weight: 590; letter-spacing: -.045em; line-height: 1.05; margin: 0 0 16px; text-wrap: balance }
 h1 { font-size: clamp(36px,4.04vw,58px); font-weight: 620; letter-spacing: -.036em; line-height: 1.075 }
 h2 { font-size: clamp(38px,4vw,56px) }
@@ -61,8 +78,6 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .intro::before { grid-area: 1 / 1 / 3 / -1; content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background-image: var(--grid); background-size: 25px 25px; mask-image: linear-gradient(#0009,black 58%,transparent) }
 .intro h1 { grid-area: title; align-self: end; margin-top: 44px }
 .intro p { grid-area: copy; max-width: 65ch; margin: 0 0 38px; font: clamp(17px,1.34vw,20px)/1.45 var(--display); color: var(--quiet); text-wrap: pretty }
-.intro p strong { white-space: nowrap; color: var(--ink); font: 500 .93em Mono, monospace }
-.intro p strong b { color: var(--marker); font: 760 1.38em/1 var(--head), sans-serif }
 .elevation { grid-area: bridge; align-self: center }
 .drawing { display: block; width: 100% }
 .elevation .label { display: flex; justify-content: space-between; margin: 12px 0 0; border-top: 1px solid; padding-top: 6px; font-size: 10px }
@@ -77,21 +92,19 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .compare b { border-radius: 50%; display: grid; place-items: center; width: 48px; aspect-ratio: 1; z-index: 1 }
 .compare input { cursor: ew-resize; opacity: 0; margin: 0; padding: 0; touch-action: pan-y }
 .compare:has(input:focus-visible) b { outline: 3px solid white; outline-offset: 2px }
-.group { background: var(--wash); padding: 3px; gap: 2px; border-radius: var(--radius); border: 1px solid var(--rule); color: var(--quiet) }
-.group button { padding: 6px 12px; border: none; background: transparent }
-.group button[aria-pressed=true] { background: white; color: var(--ink); box-shadow: 0 1px 3px #0002 }
 .compare .toolbar { position: absolute; right: clamp(10px,1.5vw,20px); bottom: clamp(10px,1.5vw,20px); z-index: 2 }
-.toolbar, .zoom, .tools [data-tool=focus] { border: 0; gap: 0; padding: 2px; background: var(--paper); box-shadow: 0 1px 6px #08162744 }
-.toolbar button, .zoom button { display: grid; place-items: center; width: 41px; height: 38px; padding: 0 }
+.toolbar, .zoom, .tools [data-tool=focus] { box-shadow: 0 1px 6px #08162724 }
+.toolbar button, .zoom button { width: 41px; padding: 0 }
 .toolbar svg, .zoom svg { width: 19px; height: 19px }
-.toolbar button[aria-pressed=true] { background: var(--accent); color: white }
-.toolbar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 0 }
 
 /* Prompt and research */
 .brief { display: grid; grid-template-columns: 1fr 1.45fr; align-items: start; gap: 8%; margin: 78px 0 }
 .brief-heading h2 { font-family: Mono, monospace; font-weight: 500 }
-.brief-heading a { text-decoration: underline 2px var(--accent); text-underline-offset: .14em }
-.brief-heading a:hover { color: var(--accent) }
+.brief-heading a {
+  display: inline-flex; align-items: center; color: var(--accent); text-decoration: none;
+}
+.brief-heading a span { margin-left: 7px }
+.brief-heading a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em }
 .brief-heading p, .research > p, .description p { font-size: 18px; line-height: 1.6 }
 .brief-heading p { max-width: 60ch; margin: 0 0 18px }
 .research > p { margin: 0; text-wrap: balance }
@@ -148,8 +161,8 @@ dd, figure { margin: 0 }
 .study-links { container-type: inline-size; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; font: 600 14px/1.4 var(--ui) }
 .moment { padding-block: 10px; text-decoration: none }
 .moment:hover { text-decoration: underline }
-.study-links button { color: var(--accent); background: var(--wash); border-color: transparent; min-height: 42px }
-.study-links button:hover, .study-links button[aria-expanded=true] { border-color: var(--accent) }
+.study-links button { min-height: 42px }
+
 @container (max-width: 385px) {
   .study-links button { padding-inline: 9px }
   .moment time { display: block; color: var(--quiet); font-size: 12px; font-weight: 400 }
@@ -190,12 +203,12 @@ dd, figure { margin: 0 }
 .tools > * { pointer-events: auto }
 .tools .toolbar { margin-left: auto }
 .zoom svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-.zoom button:hover:enabled, .tools [data-tool=focus]:hover { color: var(--accent); background: var(--wash) }
+.zoom button:hover:enabled { background: var(--control-face) }
 .tools [data-tool=focus] { min-height: 42px; padding: 6px 12px; line-height: 1.15 }
-.tools [data-tool=focus][aria-pressed=true] { color: white; background: var(--accent) }
+
 @container (max-width: 385px) {
   .tools { gap: 5px; inset-inline: 2% }
-  .tools .group button { width: 35px }
+  .tools .switch button { width: clamp(30px, 10.5cqw, 36px) }
   .tools [data-tool=focus] { font-size: 12px; padding-inline: 5px; text-wrap: balance }
 }
 @media (min-width: 851px) and (max-width: 1200px) {
@@ -231,14 +244,13 @@ dd, figure { margin: 0 }
   header strong { gap: 6px; font-size: clamp(14px,3.8vw,17px); white-space: nowrap }
   header strong svg { width: 22px }
   .live { gap: 5px; padding: 9px; font-size: 12px }
-  .live span { font-size: 14px }
+  .arrow-link span { font-size: 14px }
   .label { font-size: 10px; letter-spacing: .05em; margin-bottom: 13px }
   h2 { font-size: 34px }
-  .intro { grid-template-columns: 100%; grid-template-areas: "title" "comparison" "copy" }
-  .intro::before { grid-row: 1 / 2; mask-image: none }
-  .intro h1 { font-size: 8.55vw; line-height: 1.1; letter-spacing: -.041em; margin: 22px 0 21px }
+  .intro { grid-template-columns: 100%; grid-template-areas: "title" "copy" "comparison" }
+
   .elevation { display: none }
-  .intro p { font-size: 16px; line-height: 1.48; margin: 19px 0 0 }
+
   .compare { width: 100vw; margin-left: -5vw; aspect-ratio: 1.31 }
   .compare span { left: 10px; top: 10px; font-size: 11px; padding: 4px 8px }
   .compare span + span { right: 10px }
@@ -333,7 +345,7 @@ body:has(dialog[open]) { overflow: hidden }
 #bridge .hanger { stroke: #94aabd; opacity: .75; stroke-width: 1.6 }
 #bridge .past { stroke: var(--accent); stroke-width: 2; opacity: 1 }
 #bridge .marker { color: var(--marker); stroke: currentColor }
-#bridge:focus-visible { outline-offset: 4px }
+#bridge:focus:not(:focus-visible) { outline: none }
 .image-controls button { min-height: 44px; min-width: 44px; font-size: 18px; padding: 4px }
 article {
   --gutter: clamp(20px, 2.2vw, 30px);
@@ -363,9 +375,10 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
 .solution-heading a { font: 550 13px/22px var(--ui) }
 .solution p { font-weight: 450 }
 .pairs { width: fit-content; margin: 0 auto 12px }
-.images button { display: block; width: 100%; padding: 0; border: none; cursor: zoom-in }
+.images button { position: relative; display: block; width: 100%; padding: 0; border: none; cursor: zoom-in }
 .images img { width: 100%; aspect-ratio: auto 16 / 9; max-height: 360px; object-fit: contain; display: block; background: var(--wash) }
 .phones img { aspect-ratio: auto 390 / 844; max-height: 490px }
+.images img.outgoing { position:absolute; inset:0; height:100%; pointer-events:none }
 .images figure:only-child { grid-column: 1/-1 }
 .images figcaption { margin: 8px 0 0; text-wrap: pretty }
 .images b { color: var(--ink); margin-right: 6px; font-weight: 650 }
@@ -420,7 +433,7 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   #bridge .hanger { transition: stroke .18s ease, stroke-width .18s ease }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live span { transition: none }
+  .arrow-link span { transition: none }
 }
 
 /* Report surfaces and controls */
@@ -432,9 +445,8 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   #bridge path[stroke="#4e88bb"] { stroke:var(--accent) }
   #bridge-tip { color:var(--paper) }
   #bridge-tip span { color:var(--paper) }
-  .toolbar button[aria-pressed=true],.tools [data-tool=focus][aria-pressed=true],.action,.compare b { color:var(--selected) }
+  .action,.compare b { color:var(--selected) }
   .compare b,.compare::after { box-shadow:0 0 0 1px color-mix(in srgb,var(--paper) 78%,transparent) }
-  .group:not(.toolbar) button[aria-pressed=true] { background:var(--paper) }
   .excerpt, .prompt-notes ol, .filebar { background:var(--wash); color:var(--ink); border-color:var(--rule) }
   .excerpt:hover { border-color:var(--accent) }
   #prompt { background:var(--paper); color:var(--ink) }
@@ -492,8 +504,6 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   @media(max-width:850px) { .brief { margin-block:calc(var(--section) * .8) } }
   @media(max-width:650px) {
     header { padding-block:calc(var(--bar) * .72) }
-    .intro h1 { margin:calc(var(--top) * .65) 0 calc(var(--bottom) * .65) }
-    .intro p { margin:calc(var(--gap) + 4px) 0 0 }
     .brief { padding-top:calc(var(--section) * .54); margin:calc(var(--section) * .54) 0 calc(var(--section) * .72) }
     .research,#journal { padding-top:calc(var(--section) * .62) }
     .research { padding-bottom:calc(var(--section) * .72) }
@@ -510,7 +520,6 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   .live:hover { text-decoration:underline; background:none }
   .elevation .label { border-color:var(--rule); color:var(--quiet) }
   .compare span { padding:5px 10px }
-  .brief-heading a { text-decoration-thickness:1px; text-underline-offset:.17em }
   .prompt-notes .excerpt,.prompt-notes ol,.specs,.decisions { border-radius:0; border:0 }
   .prompt-notes :is(.excerpt,ol) { border-left:2px solid var(--accent) }
   .topics { border-bottom:1px solid var(--rule) }
@@ -539,9 +548,7 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   .drawing { color:var(--accent) }
   .brief { grid-template-columns:1fr 1.63fr }
   .brief-heading p { max-width:35ch }
-  .brief-heading a { text-decoration-color:var(--accent) }
 
-  .brief-heading a:hover { color:var(--accent) }
   .timeline { width:100%; margin-inline:0 }
   .viewport { border:0 }
   @media(min-width:1024px) {
@@ -568,7 +575,7 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   .timeline { background-image:var(--grid); background-size:12.5% var(--major),12.5% var(--major),3.125% var(--unit),3.125% var(--unit); background-position:0 36px }
   @media(max-width:650px) {
     --unit:20px;
-    .intro::before { mask-image:linear-gradient(#000,#000 74%,#0008) }
+    .intro::before { mask-image:linear-gradient(#0009,transparent 95%) }
     .timeline { background-size:12.5% var(--major),12.5% var(--major),6.25% var(--unit),6.25% var(--unit) }
   }
 }
@@ -577,8 +584,13 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
 :root {
   main :is(h1,h2,h3) { font-stretch:108% }
   main :is(h1,h2,h3) { font-family:var(--head),sans-serif; font-weight:var(--weight); letter-spacing:var(--tracking); text-wrap:balance; line-height:1.07 }
-  .intro h1 { font-size:var(--size); line-height:1.055 }
-  .intro p { font-size:clamp(var(--body),1.39vw,20px); line-height:1.46; max-width:61ch; text-wrap:pretty }
+  .intro h1 { font-size:var(--size); line-height:1.06; font-stretch:103%; letter-spacing:-.025em; word-spacing:.018em; font-weight:660 }
+  .intro p {
+    font-size:clamp(17px,1.52vw,21px); line-height:1.46; max-width:60ch;
+    text-wrap:balance; color:var(--quiet); font-weight:325;
+  }
+  .intro p :is(strong, span) { white-space:nowrap }
+  .intro p strong { font-weight:700 }
   main h2 { font-size:clamp(32px,3.03vw,42px) }
   #brief-title { font:500 clamp(27px,2.3vw,33px)/1.16 Mono,monospace; letter-spacing:-.04em }
   .research h3 { font-size:clamp(28px,2.42vw,34px); line-height:1.13 }
@@ -586,10 +598,10 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   .prompt-notes summary { font-weight:560 }
   .label { color:var(--quiet) }
   .specs th { font-size:15px }
-  @media(max-width:850px) { .intro h1 { font-size:calc(var(--phone) * .75) } }
+  @media(max-width:850px) { .intro h1 { font-size:5.45vw } }
   @media(max-width:650px) {
-    .intro h1 { font-size:var(--phone); line-height:1.095 }
-    .intro p { font-size:calc(var(--body) - .75px) }
+    .intro h1 { font-size:var(--phone); font-stretch:96%; line-height:1.10 }
+    .intro p { font-size:clamp(16px,4.3vw,19px); line-height:1.47; max-width:45ch; text-wrap:balance }
     .research h3 { text-wrap:pretty }
     .specs th { font-size:14px }
   }
@@ -611,8 +623,8 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
     @media(max-width:650px) {
       --unit:5.625vw;
       --major:calc(4 * var(--unit));
-      .intro h1 { margin-block:var(--unit) }
-      .intro p { margin-top:var(--unit) }
+      .intro h1 { margin:clamp(24px,7.2vw,38px) 0 clamp(12px,3.6vw,18px) }
+      .intro p { margin:0 0 clamp(22px,6.2vw,32px) }
       .brief { margin-block:var(--unit) var(--top); padding-top:var(--unit) }
       .research { padding-top:var(--top) }
       #journal { padding-top:var(--unit) }
@@ -622,26 +634,26 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
 
 }
 
-/* Report illustrations. The smaller marks use the same outlines without construction lines. */
+/* Report illustrations */
 .plate {
   width:28px; height:28px; flex:none; color:var(--accent);
-  fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round;
+  fill:none; stroke:currentColor; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round;
 }
-.etch { stroke-width:1 }
-.marks .etch { display:none }
-.marks .plate { stroke-width:2.2 }
 main h2 { position:relative; isolation:isolate }
 main h2::before {
   content:""; position:absolute; inset:-22px -3vw -22px -5vw; z-index:-1; pointer-events:none;
   background-image:var(--grid); background-size:var(--squares);
   mask-image:radial-gradient(ellipse at 22% 50%,black,transparent 72%);
 }
-h2 .plate { width:clamp(64px,7vw,96px); height:auto; vertical-align:middle; margin-right:12px; stroke-width:1.35 }
+h2 .plate { width:clamp(64px,7vw,96px); height:auto; vertical-align:middle; margin-right:12px }
 .prompt-notes summary { justify-content:start; gap:12px }
 .prompt-notes summary::after { margin-left:auto }
 :root .topics { column-gap:clamp(12px,2vw,32px) }
-:root .topics button { flex-direction:column; gap:6px; border-bottom-width:2px; font-weight:560; flex:auto }
+:root .topics button { position:relative; flex-direction:column; gap:6px; border-bottom-width:2px; font-weight:560; flex:auto }
+.topics button:has(.underline) { border-color:transparent }
+.topics .underline { pointer-events:none; position:absolute; inset:auto 0 -2px; height:2px; background:currentColor; transform-origin:left }
 .topics .plate { display:block; width:34px; height:34px; color:inherit }
+.topics .grain-belt { width:auto; stroke-width:2 }
 #guide strong { color:var(--accent); font-weight:620 }
 #guide::before { content:"↓"; color:var(--marker); margin-right:8px; display:inline-block }
 #bridge:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
@@ -652,47 +664,50 @@ h2 .plate { width:clamp(64px,7vw,96px); height:auto; vertical-align:middle; marg
   h2 .plate { width:56px; margin-right:8px }
 }
 @media(max-width:650px) {
-  :root .intro { grid-template-areas:"title" "bridge" "comparison" "copy" }
-  :root .intro .elevation { display:block; width:48%; margin:0 auto 16px }
-  :root .intro::before { grid-row:1/3 }
   .journal-title h2 { display:flex; align-items:center }
   :root main .journal-title h2 { font-size:clamp(22px,6vw,32px) }
   .prompt-notes summary { gap:9px }
   .prompt-notes .plate { width:23px }
 }
 @media(prefers-reduced-motion:no-preference) {
-  @keyframes draft { from { stroke-dashoffset:1 } }
+  @keyframes blink {
+    34%, 45% { d:path("M7 24C27 33 53 33 73 24C53 33 27 33 7 24Z") }
+  }
+  @media (hover:hover) {
+    .eye:hover .lid { animation:blink .31s ease-in-out }
+  }
   @keyframes settle { from { opacity:0; translate:0 6px } }
   @keyframes hint { 50% { translate:0 4px } }
   dialog[open],.decisions:not([hidden]) { animation:settle .32s ease-out }
-  .in-view .plate path:first-child,details[open] summary .plate path:first-child,
-  .topics [aria-pressed=true] .plate path:first-child { stroke-dasharray:1; animation:draft .48s ease-out }
-  .in-view::before,.in-view .etch { animation:settle .65s ease-out }
+  main h2.in-view::before { animation:settle .65s ease-out }
   #guide.in-view::before { animation:hint .65s ease-in-out 3 }
-  button,summary,a,.plate { transition:color .18s,background-color .2s,border-color .2s,translate .22s,scale .16s,box-shadow .18s }
-  button:active,summary:active .plate { scale:.97 }
-  button:hover .plate,summary:hover .plate { translate:0 -2px }
-  .prompt-notes summary::after { transition:rotate .3s,background-size .25s }
+  button,summary,a { transition:color .18s,background-color .2s,border-color .2s,scale .16s,box-shadow .18s }
+  button:active:where(:not(.switch > *, .topics > *, .toggle)) { scale:.97 }
+  .prompt-notes summary::after { transition:rotate .26s,background-size .22s }
   .prompt-notes details[open] summary::after { rotate:180deg }
   @supports (interpolate-size:allow-keywords) {
     details::details-content {
-      interpolate-size:allow-keywords; overflow:clip; height:0; opacity:0;
-      transition:height .34s cubic-bezier(.22,.78,.24,1),opacity .22s,content-visibility .34s allow-discrete;
+      display:flow-root; interpolate-size:allow-keywords; overflow:clip; height:0; opacity:0;
+      transition:height .255s cubic-bezier(.28,.1,.29,1),opacity .18s,content-visibility .255s allow-discrete;
     }
     details[open]::details-content { height:auto; opacity:1 }
   }
-}
-
-.bridge-mark,.marks .elevation .drawing:first-child { display:none }
-.marks .bridge-mark { display:block }
-@media(prefers-reduced-motion:no-preference) {
-  @keyframes extend { from { scale:0 1 } }
-  :root .topics button[aria-pressed=true] { position:relative; border-color:transparent }
-  .topics button[aria-pressed=true]::after {
-    content:""; position:absolute; inset:auto 0 -2px; height:2px; background:currentColor;
-    animation:extend .32s cubic-bezier(.2,.8,.24,1);
-  }
-  .pairs button[aria-pressed=true] { animation:settle .2s ease-out }
   @keyframes plot { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0) } }
   .drawing { animation:plot .8s cubic-bezier(.22,.78,.24,1) }
+  .water path { animation:ripple .5s .8s ease-out backwards }
+  .water path + path { animation-delay:.92s }
+  @keyframes ripple { from { opacity:0; transform:translateX(-7px) } }
+}
+
+/* Snapshot only the changing panel. Keep its top edge fixed even when
+   the next article or study has a different height. */
+:root:active-view-transition { view-transition-name: none }
+:root:active-view-transition-type(study) .research [id$="-study"]:not([hidden]),
+:root:active-view-transition-type(decision) article { view-transition-name: panel }
+::view-transition { pointer-events: none }
+::view-transition-group(panel) { animation: none }
+::view-transition-old(panel), ::view-transition-new(panel) {
+  height: auto;
+  animation-duration: 160ms;
+  animation-timing-function: ease-in-out;
 }

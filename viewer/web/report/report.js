@@ -1,7 +1,6 @@
 import { bridge } from './bridge.js'
 
 const $ = selector => document.querySelector(selector)
-document.documentElement.classList.toggle('marks', new URLSearchParams(location.search).get('art') === 'marks')
 const reveal = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue
@@ -12,14 +11,33 @@ const reveal = new IntersectionObserver(entries => {
 document.querySelectorAll('main h2, #guide').forEach(node => reveal.observe(node))
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-function enter(node, direction = 0) {
-  if (reducedMotion.matches) return
-  node.getAnimations().find(a => a.id === 'enter')?.cancel()
-  node.animate([
-    { opacity: .28, transform: 'translate(' + direction * 12 + 'px, ' + (direction ? 0 : 6) + 'px)' },
-    { opacity: 1, transform: 'none' }
-  ], { id: 'enter', duration: 280, easing: 'cubic-bezier(.2,.72,.24,1)' })
+
+// Only the newest request can update a panel, even if an earlier download
+// finishes late. A slow or missing image should never hold up the text.
+function panelSwitch(type) {
+  let revision = 0
+  return async (images, update, animate = true) => {
+    const request = ++revision
+    if (!animate || reducedMotion.matches || !document.startViewTransition ||
+        !CSS.supports('selector(:active-view-transition-type(panel))')) return update()
+    if (images.length) {
+      const ready = images.map(img => {
+        img.loading = 'eager'
+        return img.decode()
+      })
+      await Promise.race([Promise.allSettled(ready), new Promise(resolve => setTimeout(resolve, 250))])
+    }
+    if (request !== revision) return
+    document.startViewTransition({
+      types: [type],
+      update: () => {
+        if (request === revision) update()
+      },
+    })
+  }
 }
+const switchStudy = panelSwitch('study')
+const switchDecision = panelSwitch('decision')
 
 const range = $('.compare input')
 function split() {
@@ -27,7 +45,13 @@ function split() {
   $('.compare span').hidden = range.valueAsNumber < 20
   $('.compare span + span').hidden = range.valueAsNumber > 80
 }
+const live = $('.live')
+function hintViewer() {
+  if (!reducedMotion.matches) live.classList.add('hint')
+}
+live.onanimationend = () => live.classList.remove('hint')
 range.oninput = split
+range.onchange = hintViewer
 split()
 const lighting = $('.compare .toolbar')
 for (const tools of document.querySelectorAll('.viewport .tools')) {
@@ -36,6 +60,8 @@ for (const tools of document.querySelectorAll('.viewport .tools')) {
 }
 for (const button of lighting.querySelectorAll('button')) {
   button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return
+    hintViewer()
     const light = button.dataset.light
     for (const item of button.parentElement.children) item.setAttribute('aria-pressed', item === button)
     $('#before').src = 'frames/before-river-' + light + '.webp'
@@ -46,6 +72,20 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('[data-close]').onclick = () => dialog.close()
   dialog.onclick = e => { if (e.target === dialog) dialog.close() }
 }
+// Handle only the two return links. Direct decision links keep their instant placement.
+for (const link of document.querySelectorAll('.return, footer a[href="#"]')) {
+  link.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    const journal = link.hash === '#journal'
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash || location.pathname + location.search)
+    const destination = journal ? $('#journal') : document.documentElement
+    const control = journal ? $('#bridge') : live
+    control.focus({ preventScroll: true })
+    destination.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' })
+  }
+}
+
 // Closing a tall row can move the newly opened summary above the viewport.
 for (const note of document.querySelectorAll('.prompt-notes details')) {
   note.ontoggle = () => {
@@ -126,11 +166,25 @@ function showModel() {
     console.warn(error)
   }
 }
+// The first WebGL render can take a few hundred milliseconds. A disclosure
+// can bring the model into range, or start moving while its module loads.
+async function waitForPrompt() {
+  const notes = $('.prompt-notes')
+  for (;;) {
+    const moving = notes.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect.getTiming().iterations !== Infinity)
+    if (!moving.length) return
+    await Promise.allSettled(moving.map(a => a.finished))
+    await new Promise(requestAnimationFrame)
+  }
+}
+
 const studies = new IntersectionObserver(async entries => {
   if (!entries.some(entry => entry.isIntersecting)) return
   studies.disconnect()
   try {
+    await waitForPrompt()
     const inspector = await import('./inspect.js')
+    await waitForPrompt()
     inspectModel = inspector.inspectModel
     showModel()
   } catch (error) {
@@ -139,18 +193,36 @@ const studies = new IntersectionObserver(async entries => {
 }, { rootMargin: '300px 0px' })
 studies.observe($('#research'))
 
-const topics = document.querySelectorAll('.topics button')
+const topics = [...document.querySelectorAll('.topics button')]
+const underline = document.createElement('span')
+underline.className = 'underline'
+$('.topics [aria-pressed=true]').append(underline)
 for (const button of topics) {
   button.onclick = () => {
     if (button.getAttribute('aria-pressed') === 'true') return
-    const previous = $('.topics [aria-pressed=true]')
+    const next = document.getElementById(button.getAttribute('aria-controls'))
+    const from = underline.getBoundingClientRect()
+    for (const animation of underline.getAnimations()) animation.cancel()
     for (const topic of topics) {
       topic.setAttribute('aria-pressed', topic === button)
-      document.getElementById(topic.getAttribute('aria-controls')).hidden = topic !== button
     }
-    showModel()
-    enter(document.getElementById(button.getAttribute('aria-controls')),
-      Math.sign([...topics].indexOf(button) - [...topics].indexOf(previous)))
+    button.append(underline)
+    if (!reducedMotion.matches) {
+      const to = underline.getBoundingClientRect()
+      // On phones the tabs wrap. Don't drag a line across the other labels.
+      const start = Math.abs(to.top - from.top) < 1
+        ? { transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` }
+        : { opacity: 0 }
+      underline.animate([start, { transform: 'none', opacity: 1 }], {
+        duration: 230, easing: 'cubic-bezier(.24,.78,.24,1)',
+      })
+    }
+    switchStudy([...next.querySelectorAll('img')], () => {
+      if (!next.hidden) return
+      $('.research [id$="-study"]:not([hidden])').hidden = true
+      next.hidden = false
+      showModel()
+    })
   }
 }
 
@@ -209,7 +281,11 @@ const pairNames = {
   'sprig-depth': ['Diagnostic', 'Walk'],
 }
 
-function gallery(note) {
+function initialPair(note) {
+  return ['suspension', 'sprig-depth'].includes(note.id) ? 1 : 0
+}
+
+function gallery(note, captures) {
   const frames = note.frames.map((frame, i) => {
     const [label, text] = frame.caption.split(' · ')
     const first = note.frames[i - i % 2].file.slice('journal-'.length, -'.webp'.length)
@@ -234,7 +310,7 @@ function gallery(note) {
     $('#back').disabled = index === 0
     $('#forward').disabled = index === frames.length - 1
     if (!zoom.open) zoom.showModal()
-    else enter($('#zoom img'))
+    else if (!reducedMotion.matches) $('#zoom img').animate({ opacity: [.35, 1] }, 160)
   }
   $('#back').onclick = () => enlarge(current - 1)
   $('#forward').onclick = () => enlarge(current + 1)
@@ -245,7 +321,7 @@ function gallery(note) {
   let visiblePair
   function show(pair) {
     if (visiblePair === pair) return
-    if (visiblePair != null) enter(images, Math.sign(pair - visiblePair))
+    const previous = [...images.querySelectorAll('button > img:first-child')]
     visiblePair = pair
     Array.from(pairs.children).forEach((button, i) => button.setAttribute('aria-pressed', pair === i))
     // Keep tall phone captures together even when wide comparisons stack.
@@ -255,7 +331,21 @@ function gallery(note) {
       const figure = element('figure')
       const button = element('button')
       button.setAttribute('aria-label', 'Enlarge ' + frame.stage + ' · ' + frame.detail)
-      button.append(image(frame))
+      const next = previous.length ? image(frame) : captures[i]
+      button.append(next)
+      // Hold the last capture until its replacement has pixels to display.
+      const old = previous[i]
+      if (old?.naturalWidth) {
+        old.alt = ''
+        old.className = 'outgoing'
+        button.append(old)
+        next.loading = 'eager'
+        next.decode().then(() => {
+          if (reducedMotion.matches || !button.isConnected) return old.remove()
+          const fade = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 })
+          fade.onfinish = () => old.remove()
+        }, () => old.remove())
+      }
       button.onclick = () => enlarge(pair * 2 + i)
       const caption = element('figcaption')
       caption.append(element('b', frame.stage), ' ', frame.detail)
@@ -264,7 +354,7 @@ function gallery(note) {
     })
   }
   if (frames.length > 2) {
-    pairs.classList.add('group')
+    pairs.classList.add('switch')
     pairs.setAttribute('role', 'group')
     pairs.setAttribute('aria-label', 'Screenshot comparison')
     pairNames[note.id].forEach((name, i) => {
@@ -275,7 +365,7 @@ function gallery(note) {
     box.append(pairs)
   }
   box.append(images)
-  show(['suspension', 'sprig-depth'].includes(note.id) ? 1 : 0)
+  show(initialPair(note))
   return box
 }
 
@@ -303,7 +393,7 @@ function identity(note) {
   return meta
 }
 
-function render(note) {
+function render(note, captures) {
   const article = $('article')
   const [problem, evidence, experiment, outcome] = note.answers
   const explanation = element('div')
@@ -344,7 +434,7 @@ function render(note) {
 
   article.dataset.id = note.id
   article.replaceChildren(identity(note), explanation)
-  if (note.frames.length) article.append(gallery(note))
+  if (note.frames.length) article.append(gallery(note, captures))
 
   const notes = element('div')
   notes.className = 'notes'
@@ -371,17 +461,20 @@ function render(note) {
 function select(note, preserveURL = false) {
   if (!preserveURL && location.hash !== '#' + note.id) history.replaceState(null, '', '#' + note.id)
   $('#status').hidden = true
-  if (note === selected) return
-  const previous = selected
+  if (note === selected && !preserveURL) return
+  const animate = !preserveURL && Boolean(selected)
   selected = note
   updateBridge(note)
-  render(note)
-  if (previous) enter($('article'), Math.sign(note.index - previous.index))
+  const start = initialPair(note) * 2
+  const captures = note.frames.slice(start, start + 2).map(image)
+  switchDecision(captures, () => {
+    if ($('article').dataset.id !== note.id) render(note, captures)
+  }, animate)
 }
 
 function jump(note) {
   select(note)
-  if ($('article h3').getBoundingClientRect().bottom > innerHeight) {
+  if ($('article').getBoundingClientRect().top > innerHeight - 100) {
     $('.timeline').scrollIntoView({ block: 'start' })
   }
 }
@@ -472,6 +565,7 @@ function linkStudies() {
     const topic = (labels[subject] || subject) + ' decisions'
     const label = 'All ' + list.childElementCount + ' ' + topic
     const toggle = element('button', label)
+    toggle.className = 'toggle'
     toggle.setAttribute('aria-controls', list.id)
     toggle.setAttribute('aria-expanded', 'false')
     toggle.onclick = () => {
@@ -492,7 +586,7 @@ function setup(notes, commits) {
     if (note.hash) note.sha = commits.find(c => c.sha.startsWith(note.hash))?.sha
   })
   linkStudies()
-  $('.live').href = '../#' + commits.at(-1).sha
+  live.href = '../#' + commits[0].sha
   $('#reader').hidden = false
   updateBridge = bridge(notes, jump)
   for (const name of new Set(entries.map(n => n.chapter))) chapter.add(new Option(name, name))

@@ -52,8 +52,9 @@ test('bridge previews leave the decision and URL intact until selection', async 
   await page.mouse.move(end, box.y - 2)
   assert.ok(await tip.isHidden())
   await page.mouse.click(end, y)
+  assert.equal(await bridge.evaluate(el => getComputedStyle(el).outlineStyle), 'none')
   assert.ok(await tip.isHidden())
-  assert.equal(await page.getAttribute('article', 'data-id'), notes.at(-1).id)
+  await page.waitForSelector(`article[data-id="${notes.at(-1).id}"]`)
   assert.equal(await bridge.locator('.past').count(), 90)
   assert.ok(Number(await bridge.locator('#progress stop').first().getAttribute('offset')) > .97)
   assert.ok(page.url().endsWith('#' + notes.at(-1).id))
@@ -85,7 +86,7 @@ test('bridge previews leave the decision and URL intact until selection', async 
     await touch(finish)
     assert.ok(await tip.isHidden())
     assert.equal(await bridge.locator('.past').count(), finish === 'touchEnd' ? 1 : 90)
-    assert.equal(await page.getAttribute('article', 'data-id'), finish === 'touchEnd' ? notes[0].id : notes.at(-1).id)
+    await page.waitForSelector(`article[data-id="${finish === 'touchEnd' ? notes[0].id : notes.at(-1).id}"]`)
   }
 })
 
@@ -126,7 +127,11 @@ test('decision links open a case study and return to its selected cable', async 
   await page.click('.return')
   await page.waitForURL(url + '#journal')
   assert.equal(await page.getAttribute('#bridge', 'aria-valuenow'), '13')
+  await page.waitForFunction(() => Math.abs(document.querySelector('#journal').getBoundingClientRect().top) < 12)
   assert.ok((await page.locator('#bridge').boundingBox()).y < 200)
+  await page.click('footer a[href="#"]')
+  await page.waitForFunction(() => scrollY === 0)
+  assert.equal(page.url(), url)
 
   await page.goto(url + '#portrait')
   await page.waitForSelector('article[data-id="portrait"]')
@@ -161,10 +166,15 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.goto(url)
   await page.waitForSelector('article h3')
   assert.equal(await page.locator('header a').count(), 1)
-  assert.ok(await page.locator('header').getByRole('link', { name: 'Explore in 3D' }).isVisible())
+  const live = page.locator('header').getByRole('link', { name: 'Try in browser' })
+  assert.ok(await live.isVisible())
+  assert.equal(await live.getAttribute('href'), '../#' + (await history())[0].sha)
   assert.doesNotMatch(await page.innerText('.intro'), /Minneapolis, MN/i)
   assert.ok(await page.locator('.elevation').isVisible())
   const intro = page.locator('.intro p')
+  assert.equal(await intro.textContent(), 'I handed it a rough 3D scene and one ambitious prompt. Then I let it run for 8 hours and use 6 million tokens.')
+  assert.ok(await intro.evaluate(p => [p, ...p.querySelectorAll('*')].every(el => getComputedStyle(el).fontStyle === 'normal')))
+  assert.equal(await page.textContent('#brief-title a span'), '↗')
   const comparison = page.locator('.compare')
   assert.ok((await intro.boundingBox()).y < (await comparison.boundingBox()).y)
   assert.deepEqual(await page.locator('.compare .toolbar button').evaluateAll(
@@ -297,7 +307,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.waitForSelector('article[data-id="frosted-bulbs"]')
   const problems = new Map(JSON.parse((await report()).json).map(n => ['#' + n.id, n.answers[0]]))
   assert.equal(await page.textContent('.research > p a[href="#journal"] strong'), '90 autonomous decisions')
-  for (const id of ['frames', 'cap-alignment', 'branch-competition']) {
+  for (const id of ['cap-alignment', 'edge', 'branch-competition']) {
     await page.click(`.research > p a[href="#${id}"]`)
     await page.waitForSelector(`article[data-id="${id}"]`)
   }
@@ -305,7 +315,8 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   const indexed = []
   for (const topic of await page.locator('.topics button').all()) {
     await topic.click()
-    const study = page.locator('.research [id$="-study"]:visible')
+    const study = page.locator('#' + await topic.getAttribute('aria-controls'))
+    await study.waitFor({ state: 'visible' })
     await study.locator('img:visible').evaluateAll(images => Promise.all(images.map(img => img.decode())))
     const links = await study.locator('p a[href^="#"]').evaluateAll(links => links.map(a => a.hash))
     assert.ok(links.length >= 3)
@@ -345,15 +356,17 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal(await page.locator('#results button').count(), 20)
   await page.keyboard.press('Escape')
   await page.locator('#bridge').press('Home')
-  assert.equal(await page.getAttribute('article', 'data-id'), 'baseline')
+  assert.equal(await page.locator('#bridge').evaluate(el => getComputedStyle(el).outlineStyle), 'solid')
+  await page.waitForSelector('article[data-id="baseline"]')
   await page.keyboard.press('ArrowRight')
-  assert.equal(await page.getAttribute('article', 'data-id'), 'motion')
+  await page.waitForSelector('article[data-id="motion"]')
   assert.equal(await page.locator('article img, article a, article .gallery').count(), 0)
   assert.ok(await page.locator('.solution p').isVisible())
   await page.click('#find')
   await page.fill('#search', 'b56e0a6')
   assert.equal(await page.locator('#results button').count(), 1)
   await page.keyboard.press('Enter')
+  await page.waitForSelector('article[data-id="sign"]')
   assert.deepEqual(await page.locator('.images b').allTextContents(), ['Before', 'After'])
   await page.locator('.pairs button').last().click()
   await page.locator('.images button').last().click()
@@ -365,9 +378,11 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.reload()
   await page.waitForSelector('article h3')
   assert.equal(await page.getAttribute('article', 'data-id'), 'sign')
-  assert.ok(await page.locator('.elevation .drawing:visible').isVisible())
+  assert.ok(await page.locator('.elevation').isHidden())
   const mobileComparison = await comparison.boundingBox()
-  assert.ok(mobileComparison.y + mobileComparison.height <= (await intro.boundingBox()).y)
+  const mobileIntro = await intro.boundingBox()
+  assert.ok(mobileIntro.y + mobileIntro.height <= mobileComparison.y)
+  assert.deepEqual(await intro.locator('strong').allTextContents(), ['8 hours', '6 million'])
   const mobileHeading = await page.locator('.brief-heading').boundingBox()
   assert.ok((await notes.first().boundingBox()).y >= mobileHeading.y + mobileHeading.height)
   await promptLink.press('Enter')
@@ -409,7 +424,7 @@ test('Look closer automatically shows one interactive model with a still fallbac
   await page.goto(server.url + '/report/')
   await page.waitForSelector('#sign-study .study-links button')
   assert.equal(await page.locator('#research a[href*="history"], #research .revision').count(), 0)
-  assert.equal(await page.textContent('#research-title'), 'Look closer')
+  assert.ok(await page.getByRole('heading', { name: 'Look closer', exact: true }).isVisible())
   assert.equal(await page.locator('footer a[href="https://www.openstreetmap.org/copyright"]').count(), 1)
   assert.ok(await page.evaluate(async () => {
     await document.fonts.ready
@@ -472,9 +487,12 @@ test('compact drawings and reduced motion survive rapid topic changes on a phone
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' })
-  await page.goto(server.url + '/report/?art=marks')
+  await page.goto(server.url + '/report/')
   await page.waitForSelector('article[data-id]')
-  assert.ok(await page.locator('.bridge-mark').isVisible())
+  assert.ok(await page.locator('.elevation').isHidden())
+  assert.equal(await page.locator('.drawing use[href="#tower"]').count(), 2)
+  await page.locator('.eye').hover()
+  assert.equal(await page.locator('.eye').evaluate(node => node.getAnimations({ subtree: true }).length), 0)
   assert.equal(await page.locator('main h2 .plate:visible').count(), 3)
   assert.equal(await page.locator('summary .plate:visible').count(), 5)
   assert.equal(await page.locator('.topics .plate:visible').count(), 7)
@@ -485,4 +503,89 @@ test('compact drawings and reduced motion survive rapid topic changes on a phone
   assert.ok(await page.locator('#river-study').isVisible())
   assert.equal(await page.evaluate(() => document.querySelector('#river-study').getAnimations().length), 0)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+})
+
+test('the screenshot switch keeps its labels stationary and the latest choice wins', async t => {
+  const server = await serve()
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'no-preference' })
+  await page.goto(server.url + '/report/#cap-alignment')
+  const pairs = page.locator('.pairs')
+  await pairs.waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await pairs.scrollIntoViewIfNeeded()
+  const chosen = pairs.locator('[aria-pressed=true]')
+  assert.equal(await chosen.textContent(), 'Shape')
+  const frames = page.locator('.images button > img:first-child')
+  await frames.evaluateAll(images => Promise.all(images.map(img => img.decode())))
+  const before = await frames.evaluateAll(images => images.map(img => img.src))
+  const labels = await pairs.evaluate(group => {
+    const positions = () => [...group.children].map(button => {
+      const box = button.getBoundingClientRect()
+      return [box.x, box.y, box.width, box.height]
+    })
+    const initial = positions()
+    group.lastElementChild.click()
+    for (const effect of group.getAnimations({ subtree: true })) {
+      effect.pause()
+      effect.currentTime = 75
+    }
+    const during = positions()
+    for (const effect of group.getAnimations({ subtree: true })) effect.finish()
+    return { initial, during }
+  })
+  assert.deepEqual(labels.during, labels.initial)
+  await pairs.locator('button').evaluateAll(buttons => {
+    for (const index of [0, 1, 0, 1]) buttons[index].click()
+  })
+  await frames.evaluateAll(images => Promise.all(images.map(img => img.decode())))
+  await page.locator('img.outgoing').first().waitFor({ state: 'detached' })
+  assert.equal(await chosen.textContent(), 'Detail')
+  assert.equal(await page.locator('.images img').count(), 2)
+  assert.notDeepEqual(await frames.evaluateAll(images => images.map(img => img.src)), before)
+  const switchStyle = group => group.evaluate(el => {
+    const { borderRadius, backgroundColor } = getComputedStyle(el)
+    return [borderRadius, backgroundColor, getComputedStyle(el, '::before').backgroundColor]
+  })
+  assert.deepEqual(await switchStyle(pairs), await switchStyle(page.locator('.compare .toolbar')))
+})
+
+test('late images never restore an earlier topic or decision', async t => {
+  const server = await serve()
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'no-preference' })
+  await page.goto(server.url + '/report/')
+  await page.waitForSelector('article[data-id="frames"]')
+  // Hold the River image and the next decision's images until newer picks are displayed.
+  await page.evaluate(() => {
+    const decode = HTMLImageElement.prototype.decode
+    const delayed = new Promise(resolve => { window.releaseImages = resolve })
+    HTMLImageElement.prototype.decode = function () {
+      if (this.closest('#river-study') || !this.isConnected) return delayed
+      return decode.call(this)
+    }
+    document.querySelector('[aria-controls="river-study"]').click()
+  })
+  assert.ok(await page.locator('#sign-study').isVisible())
+  await page.click('[aria-controls="trees-study"]')
+  await page.waitForSelector('#trees-study:visible')
+  await page.locator('#bridge').scrollIntoViewIfNeeded()
+  const bridge = page.locator('#bridge')
+  await bridge.press('End')
+  await bridge.press('Home')
+  await bridge.press('ArrowRight')
+  await page.waitForSelector('article[data-id="motion"]')
+  await page.evaluate(async () => {
+    window.releaseImages()
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+  })
+  assert.equal(await page.getAttribute('#bridge', 'aria-valuenow'), '2')
+  assert.equal(await page.getAttribute('article', 'data-id'), 'motion')
+  assert.ok(await page.locator('#trees-study').isVisible())
+  assert.equal(await page.locator('.research [id$="-study"]:visible').count(), 1)
 })
