@@ -272,6 +272,7 @@ function reveal(el, restore) {
     } else dispose(frame)
     frame = el
   }
+  stage.style.background = ''
   el.inert = false
   el.style.visibility = 'visible'
   // Pre-gesture scenes use a single pointer handler directly on the canvas.
@@ -354,6 +355,13 @@ function present() {
   wake()
   updateDock()
   notice()
+  // Reuse the report's small still while the first endpoint builds.
+  if (!frame) {
+    const version = index === 0 ? 'before' : index === commits.length - 1 ? 'matched' : null
+    stage.style.background = version && !current().unavailable
+      ? `center / cover url("./report/frames/mobile-${version}-river-${light}.webp")`
+      : ''
+  }
   if (current().unavailable) {
     discardSpare()
     dispose(frame)

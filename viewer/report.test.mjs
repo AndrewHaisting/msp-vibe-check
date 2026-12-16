@@ -20,7 +20,7 @@ test('public notes and stills cover the journal and reference real viewer commit
     for (const { file } of note.frames) assert.ok(data.files.has(file))
   }
   assert.doesNotMatch(data.json, /<\/?(?:article|a |script|img)|\/Users\//)
-  assert.equal(data.files.size, 217)
+  assert.equal(data.files.size, 221)
 })
 
 test('bridge previews leave the decision and URL intact until selection', async t => {
@@ -179,12 +179,17 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.ok((await intro.boundingBox()).y < (await comparison.boundingBox()).y)
   assert.deepEqual(await page.locator('.compare .toolbar button').evaluateAll(
     buttons => buttons.map(button => button.getAttribute('aria-label'))), ['Day', 'Night'])
+  await page.setViewportSize({ width: 390, height: 844 })
   for (const light of ['night', 'afternoon']) {
     await page.click('.compare [data-light=' + light + ']')
     await page.locator('.compare img').evaluateAll(images => Promise.all(images.map(img => img.decode())))
     assert.equal(await page.getAttribute('#before', 'src'), 'frames/before-river-' + light + '.webp')
     assert.equal(await page.getAttribute('#after', 'src'), 'frames/matched-river-' + light + '.webp')
+    assert.deepEqual(await page.locator('.compare img').evaluateAll(imgs => imgs.map(i => i.currentSrc.split('/').pop())),
+      ['matched', 'before'].map(v => 'mobile-' + v + '-river-' + light + '.webp'))
   }
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.waitForFunction(() => document.querySelector('#after').currentSrc.endsWith('/matched-river-afternoon.webp'))
   await page.locator('.compare input').press('End')
   assert.equal(await page.locator('.compare input').inputValue(), '100')
   const notes = page.locator('.prompt-notes details')

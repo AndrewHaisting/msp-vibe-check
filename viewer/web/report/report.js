@@ -64,8 +64,11 @@ for (const button of lighting.querySelectorAll('button')) {
     hintViewer()
     const light = button.dataset.light
     for (const item of button.parentElement.children) item.setAttribute('aria-pressed', item === button)
-    $('#before').src = 'frames/before-river-' + light + '.webp'
-    $('#after').src = 'frames/matched-river-' + light + '.webp'
+    for (const img of document.querySelectorAll('.compare img')) {
+      const name = (img.id === 'before' ? 'before' : 'matched') + '-river-' + light + '.webp'
+      img.previousElementSibling.srcset = 'frames/mobile-' + name
+      img.src = 'frames/' + name
+    }
   }
 }
 for (const dialog of document.querySelectorAll('dialog')) {

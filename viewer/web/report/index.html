@@ -50,8 +50,14 @@
         <div class="label">Hennepin Ave. Bridge <span>Fig. 01</span></div>
       </div>
       <div class="compare" style="--split:42%">
-        <img id="after" src="frames/matched-river-afternoon.webp" alt="The finished river scene">
-        <img id="before" src="frames/before-river-afternoon.webp" alt="The original river scene">
+        <picture>
+          <source media="(max-width: 900px)" srcset="frames/mobile-matched-river-afternoon.webp">
+          <img id="after" src="frames/matched-river-afternoon.webp" alt="The finished river scene">
+        </picture>
+        <picture>
+          <source media="(max-width: 900px)" srcset="frames/mobile-before-river-afternoon.webp">
+          <img id="before" src="frames/before-river-afternoon.webp" alt="The original river scene">
+        </picture>
         <span>Before</span><span>After</span><b aria-hidden="true"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 3-6 6 6 6m8-12 6 6-6 6"/></svg></b>
         <input type="range" min="0" max="100" value="42" aria-label="Before and after. Slide right to reveal the original">
         <div class="toolbar switch" aria-label="Lighting" role="group">

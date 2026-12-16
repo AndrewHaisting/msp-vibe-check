@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { exportReport, reportFiles } from './report.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -13,26 +14,45 @@ const target = join(root, 'public', 'astra-overnighter')
 await mkdir(join(root, 'public'), { recursive: true })
 const output = await mkdtemp(join(root, 'render-'))
 const commits = await history()
-const textures = new Set()
+const textures = new Map()
+const digest = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 24)
+
+// Every revision shares the same material URLs. Keep panoramas wider than
+// the repeating surface maps and leave already-small sprites alone.
+async function texture(bytes, type) {
+  const name = digest(bytes) + '.' + type
+  if (textures.has(name)) return textures.get(name)
+  const original = '../../textures/' + name
+  await writeFile(join(output, 'textures', name), bytes)
+  let expression = JSON.stringify(original)
+  if (bytes.length > 100_000) {
+    const image = sharp(bytes)
+    const { width, height } = await image.metadata()
+    const size = width >= 2 * height ? 2048 : 512
+    const small = await image.resize({ width: size, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
+    if (small.length < bytes.length) {
+      const mobile = digest(small) + '.webp'
+      await writeFile(join(output, 'textures', mobile), small)
+      expression = `(matchMedia('(max-width: 900px)').matches?"../../textures/${mobile}":${expression})`
+    }
+  }
+  textures.set(name, expression)
+  return expression
+}
 const scenes = new Set()
 
 async function exportScene(htmlFile, asset) {
   const dir = join(output, 'scenes', asset)
   await mkdir(dir, { recursive: true })
   const source = await readFile(htmlFile, 'utf8')
-  const files = []
-  // The standalone pages inline several megabytes of identical textures.
-  // Give them shared, immutable URLs so revisiting a scene only loads its code.
-  const html = source.replace(/data:image\/(jpeg|webp|png|avif);base64,([A-Za-z0-9+/=]+)/g, (_, type, data) => {
-    const bytes = Buffer.from(data, 'base64')
-    const name = createHash('sha256').update(bytes).digest('hex').slice(0, 24) + '.' + type
-    if (!textures.has(name)) {
-      textures.add(name)
-      files.push(writeFile(join(output, 'textures', name), bytes))
-    }
-    return '../../textures/' + name
-  })
-  await Promise.all(files)
+  // esbuild emits each imported texture as a quoted JS string.
+  const pattern = /"data:image\/(jpeg|webp|png|avif);base64,([A-Za-z0-9+/=]+)"/g
+  const urls = []
+  for (const [, type, data] of source.matchAll(pattern)) {
+    urls.push(await texture(Buffer.from(data, 'base64'), type))
+  }
+  const html = source.replace(pattern, () => urls.shift())
+  if (/data:image\/(jpeg|webp|png|avif);base64,/.test(html)) throw Error('Unexpected inline texture')
   await writeFile(join(dir, 'index.html'), html.replace('<title>', '<meta name="robots" content="noindex"><title>'))
 }
 

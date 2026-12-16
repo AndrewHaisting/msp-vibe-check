@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { build } from 'esbuild'
+import sharp from 'sharp'
 import { marked } from 'marked'
 
 const run = promisify(execFile)
@@ -81,6 +82,7 @@ export async function report() {
     for (const version of ['before', 'matched']) {
       const name = version + '-river-' + light + '.webp'
       files.set(name, 'comparison/frames/' + name)
+      files.set('mobile-' + name, files.get(name))
     }
   }
   const notes = []
@@ -108,7 +110,12 @@ export async function report() {
   if (notes.length !== 90 || notes.flatMap(n => n.frames).length !== 213) throw Error('Incomplete report')
   return {
     files, decisions,
-    asset: name => read(files.get(name)),
+    async asset(name) {
+      const bytes = await read(files.get(name))
+      return name.startsWith('mobile-')
+        ? sharp(bytes).resize(1280).webp({ quality: 82 }).toBuffer()
+        : bytes
+    },
     json: JSON.stringify(notes),
   }
 }

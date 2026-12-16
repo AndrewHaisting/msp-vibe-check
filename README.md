@@ -3,7 +3,7 @@ This is my landing site.
 ## Astra Overnighter
 
 The viewer builds live scenes from Git history. Generated snapshots and build caches
-stay local. Use Node 20+, Git, tar and a browser with WebGL 2.
+stay local. Use Node 20.9+, Git, tar and a browser with WebGL 2.
 
 ### First run
 
@@ -147,6 +147,12 @@ report at `/astra-overnighter/report/`. It excludes the private reference librar
 raw journal, author fields, and co-author and model trailers. Review the
 commit messages before publishing. Broken revisions stay in the list and are
 marked unavailable. The terminal shows their diagnostics.
+
+At widths up to 900 CSS pixels, the report uses smaller day and night images.
+The static export also generates smaller WebP textures with Sharp. The viewer
+shows a comparison still while the first endpoint loads, then preloads the other
+model as usual. The local development server keeps the original inline textures,
+so use the static export to measure network performance.
 
 For hosting, copy only that generated directory into Vibe Check as a sibling of
 `public/psychosis-report/`. Keep the other public sites intact. The following
