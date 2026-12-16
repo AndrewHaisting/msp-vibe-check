@@ -16,7 +16,8 @@ test('public notes and stills cover the journal and reference real viewer commit
     assert.equal(data.decisions[commit.sha.slice(0, 7)], first?.id)
   }
   for (const note of notes) {
-    if (note.hash) assert.equal(commits.filter(c => c.sha.startsWith(note.hash)).length, 1)
+    const revision = note.hash || note.relatedHash
+    assert.equal(commits.filter(c => c.sha.startsWith(revision)).length, 1, note.id)
     for (const { file } of note.frames) assert.ok(data.files.has(file))
   }
   assert.doesNotMatch(data.json, /<\/?(?:article|a |script|img)|\/Users\//)
@@ -103,7 +104,8 @@ test('decision links open a case study and return to its selected cable', async 
   assert.ok(Math.abs((await article.boundingBox()).y) < 2)
   assert.equal(await article.locator('.metadata b').textContent(), 'Decision 13 of 90')
   assert.equal(await article.locator('.metadata').innerText(), 'Decision 13 of 90\n12:05 AM')
-  assert.match(await article.locator('.solution-heading a').getAttribute('href'), /history#2222096/)
+  assert.match(await article.locator('.commit-row a').getAttribute('href'), /history#2222096/)
+  assert.equal(await article.locator('.commit-row span').last().textContent(), 'build suspended box girders and bolted cross frames')
   assert.equal(await article.locator('h3 .label').textContent(), 'The problem Astra found')
   assert.equal(await article.locator('.solution h4').textContent(), 'The solution')
   assert.deepEqual(await article.locator('.label').evaluateAll(labels =>
@@ -365,7 +367,9 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.waitForSelector('article[data-id="baseline"]')
   await page.keyboard.press('ArrowRight')
   await page.waitForSelector('article[data-id="motion"]')
-  assert.equal(await page.locator('article img, article a, article .gallery').count(), 0)
+  assert.equal(await page.locator('article img, article .gallery').count(), 0)
+  assert.equal(await page.textContent('.commit-row span'), 'Related commit 39c072b')
+  assert.match(await page.getAttribute('.commit-row a', 'href'), /history#39c072b/)
   assert.ok(await page.locator('.solution p').isVisible())
   await page.click('#find')
   await page.fill('#search', 'b56e0a6')
@@ -395,7 +399,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await page.keyboard.press('Escape')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const popup = page.waitForEvent('popup')
-  await page.click('article .solution-heading a')
+  await page.click('article .commit-row a')
   const viewer = await popup
   await viewer.click('#chooser')
   assert.match(viewer.url(), /\?history#b56e0a6/)

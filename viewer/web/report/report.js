@@ -421,23 +421,28 @@ function render(note, captures) {
   solution.className = 'solution'
   const heading = element('h4', findings.has(note.id) ? 'What Astra found' : 'The solution')
   heading.className = 'label'
-  const summary = element('div')
-  summary.className = 'solution-heading'
-  summary.append(heading)
-  if (note.sha) {
-    const live = element('a', 'View ' + note.hash + ' in 3D ↗')
-    live.href = '../?history#' + note.sha
-    live.target = '_blank'
-    live.rel = 'noopener'
-    summary.append(live)
-  }
   const combined = fixInTrial.has(note.id)
-  solution.append(summary, element('p', combined ? experiment + ' ' + outcome : outcome))
+  solution.append(heading, element('p', combined ? experiment + ' ' + outcome : outcome))
   explanation.append(lead, solution)
 
   article.dataset.id = note.id
   article.replaceChildren(identity(note), explanation)
   if (note.frames.length) article.append(gallery(note, captures))
+
+  if (note.commit) {
+    const row = element('div')
+    row.className = 'commit-row'
+    const hash = element('code', note.hash || note.relatedHash)
+    const label = element('span', note.hash ? 'Commit ' : 'Related commit ')
+    label.append(hash)
+    const subject = note.commit.subject.replace(/^\w+(?:\([^)]+\))?!?:\s+/, '')
+    const link = element('a', 'View in 3D ↗')
+    link.href = '../?history#' + note.commit.sha
+    link.target = '_blank'
+    link.rel = 'noopener'
+    row.append(label, element('span', subject), link)
+    article.append(row)
+  }
 
   const notes = element('div')
   notes.className = 'notes'
@@ -489,7 +494,7 @@ function filter() {
   for (const note of entries) {
     if (hour.value && note.hour !== Number(hour.value)) continue
     if (chapter.value && chapter.value !== note.chapter) continue
-    if (![note.sha, note.stamp, note.title, note.chapter, ...note.answers].join(' ').toLowerCase().includes(query)) continue
+    if (![note.commit?.sha, note.commit?.subject, note.stamp, note.title, note.chapter, ...note.answers].join(' ').toLowerCase().includes(query)) continue
     const button = element('button')
     button.append(element('time', note.stamp), element('span', note.answers[0]))
     button.setAttribute('aria-current', note === selected)
@@ -586,7 +591,8 @@ function setup(notes, commits) {
   entries.forEach((note, index) => {
     note.index = index
     note.stamp = clock.format(new Date(note.time))
-    if (note.hash) note.sha = commits.find(c => c.sha.startsWith(note.hash))?.sha
+    note.commit = commits.find(c => c.sha.startsWith(note.hash || note.relatedHash))
+    if (note.hash) note.sha = note.commit?.sha
   })
   linkStudies()
   live.href = '../#' + commits[0].sha

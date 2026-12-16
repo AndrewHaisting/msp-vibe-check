@@ -10,6 +10,22 @@
   color: var(--fg);
   background: #080b0f;
 }
+/* Follow the scene lighting, including keyboard changes and restored views. */
+:root:has(#lighting [data-light="night"][aria-pressed="true"]) {
+  color-scheme: dark;
+  --paper: #101b29;
+  --ink: #edf5ff;
+  --quiet: #b2c5d9;
+  --rule: #35495e;
+  --accent: #91ccff;
+  --wash: #20364d;
+  --control-track: #0a1420;
+  --control-edge: #40556b;
+  --control-text: #f4faff;
+  --control-muted: #abc0d5;
+  --control-face: #355474;
+  --control-shadow: inset 0 0 0 1px #7097bf80, 0 1px 3px #0005;
+}
 body { margin: 0; overflow: hidden }
 [hidden], .symbols { display: none !important }
 svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
@@ -39,7 +55,7 @@ body.idle #controls { opacity: 0 }
 #timeline .history { flex: none; padding: 5px }
 #timeline #chooser[aria-expanded=false] .caret { transform: rotate(180deg) }
 #timeline #chooser[aria-expanded=true] .caret { transform: none }
-.final { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--accent); color: white; font-size: 11px; line-height: 15px; font-weight: 600 }
+.final { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--accent); color: var(--paper); font-size: 11px; line-height: 15px; font-weight: 600 }
 .metadata:has(.final:not([hidden])) svg { display: none }
 #camera { bottom: 64px; width: min(100%, 368px); overflow: auto; font-size: 13px; font-weight: 500 }
 #camera > * { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px }

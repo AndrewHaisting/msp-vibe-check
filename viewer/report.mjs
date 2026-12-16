@@ -72,6 +72,32 @@ export async function reportPage() {
   return template.replace('<!-- original-prompt -->', () => html)
 }
 
+// These experiments have no individual hash in the journal. Link the relevant
+// scene without changing the viewer’s canonical decision for that revision.
+const relatedRevision = {
+  motion: '39c072b',
+  packets: '0c35acb',
+  'leaf-edges': '95e6cff',
+  'folded-sprays': 'e1b80da',
+  'separate-leaves': 'e1b80da',
+  'sightline-detail': 'e1b80da',
+  'leaf-pivots': 'e1b80da',
+  'river-dark-strip': '57b0772',
+  'sun-angle-river': '57b0772',
+  'river-small-flecks': '57b0772',
+  'drifting-groups': '57b0772',
+  'frozen-flow': '57b0772',
+  'day-lobe': '57b0772',
+  'flow-fit': '57b0772',
+  'interrupted-view': 'fbb171a',
+  'recovery-layers': 'fbb171a',
+  'recovery-sign': 'fbb171a',
+  'bay-contrast': 'f28f1de',
+  'directed-steel': 'f28f1de',
+  'wind-on-steel': 'f28f1de',
+  'steel-night-control': 'f28f1de',
+}
+
 // The journal is a fixed, versioned document. Extract only plain text and
 // named captures. Nothing from the source is interpreted as markup by the app.
 const plain = s => s.replace(/<[^>]+>/g, '').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim()
@@ -101,7 +127,7 @@ export async function report() {
       notes.push({
         id, chapter, title: plain(article.match(/<h3>(.*?)<\/h3>/s)[1]),
         time: article.match(/<time datetime="(.*?)"/)[1],
-        hash, answers, frames,
+        hash, relatedHash: hash ? undefined : relatedRevision[id], answers, frames,
       })
       // The first entry links to any other decisions from the same commit.
       if (hash) decisions[hash] ??= id

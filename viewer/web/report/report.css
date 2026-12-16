@@ -367,12 +367,26 @@ article a, .return { color: var(--accent); font-weight: 550 }
 .metadata b span { color: var(--quiet); font-size: .7em; font-weight: 500; letter-spacing: -.02em }
 .explanation, .images, .notes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 4% }
 article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
-.decision .label, .solution-heading { margin-bottom: 9px }
+.decision .label, .solution .label { margin-bottom: 9px }
 .decision h3 { margin-bottom: 8px; font-size: clamp(21px, 1.85vw, 25px); line-height: 1.24; letter-spacing: -.025em; text-wrap: pretty }
 .decision p, .solution p { margin: 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; text-wrap: pretty }
 .decision p { color: var(--quiet) }
-.solution-heading { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between }
-.solution-heading a { font: 550 13px/22px var(--ui) }
+.commit-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 6px 18px;
+  padding-block: 13px;
+  border-block: 1px solid var(--rule);
+  font: 400 15px/1.5 var(--ui);
+}
+.commit-row span:first-child { color: var(--quiet); font-size: 13px }
+.commit-row code { font: 500 13px Mono, monospace; user-select: all }
+.commit-row a { font-size: 14px; white-space: nowrap }
+@media (max-width: 680px) {
+  .commit-row { grid-template-columns: 1fr auto; column-gap: 8px }
+  .commit-row span:nth-child(2) { grid-area: 2 / 1 / auto / -1 }
+}
 .solution p { font-weight: 450 }
 .pairs { width: fit-content; margin: 0 auto 12px }
 .images button { position: relative; display: block; width: 100%; padding: 0; border: none; cursor: zoom-in }
@@ -419,7 +433,7 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   .timeline { margin-top: 12px }
   article { padding-top: 12px }
   .metadata { font-size: 14px }
-  .decision .label, .solution-heading { margin-bottom: 6px }
+  .decision .label, .solution .label { margin-bottom: 6px }
   .images:not(.phones) { grid-template-columns: 1fr }
   .phones { gap: 10px }
   .images img { max-height: 55vh }
@@ -533,7 +547,6 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
     .research h3 { text-wrap:pretty }
     .compare span { padding:4px 8px }
     .brief-heading p { margin-bottom:22px }
-    .solution-heading a { line-height:1.65 }
   }
   @media(max-width:360px) { .topics button { font-size:13px } }
 }
