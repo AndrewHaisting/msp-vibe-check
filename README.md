@@ -62,11 +62,14 @@ to open its journal entry. Expand a topic to browse decisions by the problem Ast
 In **Look closer**, select Sign or Bridge. The models load automatically. Drag to
 rotate, pinch or use + and − to zoom, or use the arrow keys and Home with the
 model focused. Use the sun and moon controls inside each model. Try **Show me
-the bulbs** on the sign or **Between decks** on the bridge. Browsers without WebGL show a still image of each model.
+the bulbs** on the sign. Bridge opens on the full span. Select **Underneath**,
+**Cable clamp** or **Railing** to inspect a detail alongside its sources and
+journal decision. Bridge links open in new tabs. All four views also work as
+stills without WebGL.
 
 The inspector loads as you approach the section and shares one canvas. It builds from the same
 pinned river revision as the report. The sign has its original lamp circuits.
-The bridge shows one 7.62 m bay with simplified cut slabs and steel finish.
+The bridge keeps its two decks, towers, suspension and lighting, omitting the island street and paving.
 Both use studio lighting. Open a decision in the journal to visit the full
 historical scene in 3D with its original lighting. The report serves its typefaces locally
 alongside their licenses.

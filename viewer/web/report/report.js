@@ -156,14 +156,15 @@ for (const link of document.querySelectorAll('[data-prompt], [data-passage]')) {
 }
 
 // Warm up the inspector near the studies and share one canvas between models.
-let inspectModel, closeModel
-function showModel() {
+let inspectModel, closeModel, nearModels
+async function showModel() {
   closeModel?.()
   closeModel = null
   const item = $('.object:not([hidden])')
-  if (!item || !inspectModel) return
+  if (!item || !inspectModel || !nearModels) return
   try {
-    closeModel = inspectModel(item)
+    const stop = await inspectModel(item, () => nearModels && !item.hidden)
+    if (stop) closeModel = stop
   } catch (error) {
     // The poster remains visible when WebGL is unavailable.
     console.warn(error)
@@ -181,20 +182,45 @@ async function waitForPrompt() {
   }
 }
 
-const studies = new IntersectionObserver(async entries => {
-  if (!entries.some(entry => entry.isIntersecting)) return
-  studies.disconnect()
+// Start the module near the model, not at the top of the report. Leave
+// the stills usable if the reader scrolls past while it downloads.
+const studies = new IntersectionObserver(async ([entry]) => {
+  nearModels = entry.isIntersecting
+  if (!nearModels || closeModel) return
   try {
     await waitForPrompt()
     const inspector = await import('./inspect.js')
     await waitForPrompt()
     inspectModel = inspector.inspectModel
-    showModel()
+    if (!closeModel) showModel()
   } catch (error) {
     console.warn(error)
   }
 }, { rootMargin: '300px 0px' })
 studies.observe($('#research'))
+
+// The same views and references work with the stills while WebGL loads.
+const bridgeStudy = $('#bridge-study')
+const bridgeViews = bridgeStudy.querySelectorAll('[data-view]')
+const bridgePoster = bridgeStudy.querySelector('.poster')
+const bridgeAlt = {
+  home: bridgePoster.alt,
+  decks: 'A tower visible through the slot between two sets of bolted cross braces.',
+  clamp: 'A lamp mounted on the clamp above two hangers on a wrapped cable.',
+  rail: 'Heart-shaped curls of flat iron along the pedestrian railing.',
+}
+for (const button of bridgeViews) {
+  button.onclick = () => {
+    const selected = document.getElementById(button.getAttribute('aria-controls'))
+    for (const view of bridgeViews) view.setAttribute('aria-pressed', view === button)
+    for (const note of bridgeStudy.querySelectorAll('[data-decision]')) note.hidden = note !== selected
+    if (bridgePoster.src !== button.querySelector('img').src) bridgePoster.src = button.querySelector('img').src
+    bridgePoster.alt = bridgeAlt[button.dataset.view]
+    const moment = bridgeStudy.querySelector('.moment')
+    moment.href = '#' + selected.dataset.decision
+    if (entries) labelMoment(moment, entries.find(note => note.id === selected.dataset.decision))
+  }
+}
 
 const topics = [...document.querySelectorAll('.topics button')]
 const underline = document.createElement('span')
@@ -220,9 +246,10 @@ for (const button of topics) {
         duration: 230, easing: 'cubic-bezier(.24,.78,.24,1)',
       })
     }
-    switchStudy([...next.querySelectorAll('img')], () => {
+    switchStudy([...next.querySelectorAll('img:not(.bridge-views img)')], () => {
       if (!next.hidden) return
       $('.research [id$="-study"]:not([hidden])').hidden = true
+      if (next === bridgeStudy) bridgeViews[0].click()
       next.hidden = false
       showModel()
     })
@@ -550,6 +577,12 @@ const bySubject = {
     'recovery-samples', 'hidden-focus'],
 }
 
+function labelMoment(moment, note) {
+  const time = element('time', note.stamp)
+  time.dateTime = note.time
+  moment.replaceChildren(time, ' Decision ' + (note.index + 1) + ' ↗')
+}
+
 function linkStudies() {
   const labels = { trees: 'tree', sun: 'lighting' }
   for (const [subject, ids] of Object.entries(bySubject)) {
@@ -562,10 +595,10 @@ function linkStudies() {
     for (const note of entries.filter(note => ids.includes(note.id))) {
       const link = element('a')
       link.href = '#' + note.id
-      if (link.hash === moment.hash) {
-        const time = element('time', note.stamp)
-        time.dateTime = note.time
-        moment.replaceChildren(time, ' Decision ' + (note.index + 1) + ' ↗')
+      if (link.hash === moment.hash) labelMoment(moment, note)
+      if (study === bridgeStudy) {
+        link.target = '_blank'
+        link.rel = 'noopener'
       }
       link.append(element('span', String(note.index + 1).padStart(2, '0')), note.answers[0])
       list.append(link)

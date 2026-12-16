@@ -25,6 +25,13 @@ export const reportFiles = new Map([
   ['report.css', 'text/css'],
   ['sign.webp', 'image/webp'],
   ['bridge.webp', 'image/webp'],
+  ['concrete_wall_007_diff.webp', 'image/webp'],
+  ['concrete_wall_007_nor_gl.webp', 'image/webp'],
+  ['rusty_metal_02_diff.webp', 'image/webp'],
+  ['rusty_metal_02_nor_gl.webp', 'image/webp'],
+  ['bridge-decks.webp', 'image/webp'],
+  ['bridge-clamp.webp', 'image/webp'],
+  ['bridge-rail.webp', 'image/webp'],
 ])
 for (const family of ['archivo', 'public-sans', 'ibm-plex-mono']) {
   reportFiles.set(family + '-normal.woff2', 'font/woff2')
@@ -48,12 +55,19 @@ export async function buildInspector() {
           path: args.path.slice(2), namespace: 'river',
         }))
         builder.onLoad({ filter: /.*/, namespace: 'river' }, async ({ path }) => {
+          // The isolated span has no brick buildings. Reuse the concrete
+          // URLs for those unused slots in the scene's shared material loader.
+          if (/^assets\/(concrete_wall_007|red_brick_03|rusty_metal_02)_/.test(path)) {
+            const texture = path.slice(7).replace('red_brick_03', 'concrete_wall_007').replace('.jpg', '.webp')
+            return { contents: texture, loader: 'text' }
+          }
           const source = await read(path)
+          if (path === 'ironwork.js') {
+            return { contents: source.toString().replace('return shape', "shape.name = 'scrollwork'; return shape"), resolveDir: dirname(entry) }
+          }
           if (path.endsWith('.json')) return { contents: source, loader: 'json' }
           if (!path.endsWith('.js')) return { contents: source, loader: 'dataurl' }
-          // Use the original beam and brace routines for just one bay.
-          const expose = path === 'girders.js' ? '\nexport { framing, service, stiffeners }' : ''
-          return { contents: source.toString() + expose, resolveDir: dirname(entry) }
+          return { contents: source, resolveDir: dirname(entry) }
         })
       },
     }],

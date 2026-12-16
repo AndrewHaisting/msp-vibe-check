@@ -311,6 +311,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   const originalSteps = await page.locator('#prompt ol').first().locator('li').allTextContents()
   assert.deepEqual(steps, originalSteps.map(step => step.trim()))
   assert.match(await page.textContent('#sign-study .moment'), /4:14 AM.*Decision 50/)
+  await page.click('[aria-controls=sign-study]')
   await page.click('#sign-study .moment')
   await page.waitForSelector('article[data-id="frosted-bulbs"]')
   const problems = new Map(JSON.parse((await report()).json).map(n => ['#' + n.id, n.answers[0]]))
@@ -327,7 +328,12 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     await study.waitFor({ state: 'visible' })
     await study.locator('img:visible').evaluateAll(images => Promise.all(images.map(img => img.decode())))
     const links = await study.locator('p a[href^="#"]').evaluateAll(links => links.map(a => a.hash))
-    assert.ok(links.length >= 3)
+    const isBridge = await study.getAttribute('id') === 'bridge-study'
+    if (isBridge) {
+      assert.ok(await study.locator('a').evaluateAll(links =>
+        links.every(a => a.target === '_blank' && a.relList.contains('noopener'))))
+      assert.equal(await study.locator('.bridge-notes a[href^="https:"]').count(), 8)
+    } else assert.ok(links.length >= 3)
     const toggle = study.locator('.study-links button')
     const decisions = study.locator('.decisions')
     assert.equal(await toggle.getAttribute('aria-controls'), await decisions.getAttribute('id'))
@@ -350,8 +356,17 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     indexed.push(...ids)
     for (const link of links) assert.ok(ids.includes(link), link)
     const id = ids[0].slice(1)
-    await list.first().click()
-    await page.waitForFunction(id => document.querySelector('article').dataset.id === id, id)
+    if (isBridge) {
+      const popup = page.waitForEvent('popup')
+      await list.first().click()
+      const tab = await popup
+      await tab.waitForSelector('article[data-id="' + id + '"]')
+      await tab.close()
+      assert.ok(await study.isVisible())
+    } else {
+      await list.first().click()
+      await page.waitForFunction(id => document.querySelector('article').dataset.id === id, id)
+    }
   }
   assert.deepEqual(indexed.sort(), [...problems.keys()].sort())
   assert.equal(await page.locator('#hours, .timeline button').count(), 0)
@@ -432,7 +447,9 @@ test('Look closer automatically shows one interactive model with a still fallbac
   page.on('pageerror', e => errors.push(e.message))
   page.on('request', r => { if (r.url().endsWith('/inspect.js')) requests++ })
   await page.goto(server.url + '/report/')
-  await page.waitForSelector('#sign-study .study-links button')
+  await page.waitForSelector('#bridge-study .study-links button')
+  assert.deepEqual(await page.locator('.topics button').evaluateAll(buttons =>
+    buttons.slice(0, 2).map(b => b.getAttribute('aria-controls'))), ['bridge-study', 'sign-study'])
   assert.equal(await page.locator('#research a[href*="history"], #research .revision').count(), 0)
   assert.ok(await page.getByRole('heading', { name: 'Look closer', exact: true }).isVisible())
   assert.equal(await page.locator('footer a[href="https://www.openstreetmap.org/copyright"]').count(), 1)
@@ -443,18 +460,35 @@ test('Look closer automatically shows one interactive model with a still fallbac
   }))
   assert.equal(requests, 0)
   await page.locator('#research').scrollIntoViewIfNeeded()
-  await page.waitForSelector('#sign-study canvas')
+  await page.waitForSelector('#bridge-study canvas')
   assert.equal(await page.locator('.stage .load, .stage details, .stage p').count(), 0)
-  for (const name of ['sign', 'bridge']) {
+  for (const name of ['bridge', 'sign']) {
     const study = page.locator('#' + name + '-study')
-    if (name === 'bridge') await page.click('[aria-controls="bridge-study"]')
+    if (name === 'sign') await page.click('[aria-controls=sign-study]')
     const canvas = study.locator('canvas')
     await canvas.waitFor()
     assert.equal(await page.locator('canvas').count(), 1)
     assert.ok(!await canvas.evaluate(el => el === document.activeElement))
     assert.ok(await study.locator('.poster').isHidden())
     await canvas.press('ArrowRight')
-    await study.locator('[data-tool=focus]').click()
+    if (name === 'sign') await study.locator('[data-tool=focus]').click()
+    else {
+      const views = study.locator('.bridge-views')
+      assert.equal(await views.locator('[aria-pressed=true]').getAttribute('data-view'), 'home')
+      for (const [view, id] of [['decks', 'frames'], ['rail', 'handrail'], ['clamp', 'suspension']]) {
+        await views.locator('[data-view=' + view + ']').click()
+        assert.equal(await study.locator('[data-decision]:visible').getAttribute('data-decision'), id)
+        assert.equal(await study.locator('.moment').getAttribute('href'), '#' + id)
+        assert.ok((await study.locator('.poster').getAttribute('src')).endsWith('bridge-' + view + '.webp'))
+      }
+      const popup = page.waitForEvent('popup')
+      await study.locator('.moment').click()
+      const tab = await popup
+      await tab.waitForSelector('article[data-id=suspension]')
+      await tab.close()
+      assert.ok(await study.locator('[data-view=clamp][aria-pressed=true]').isVisible())
+      await views.locator('[data-view=decks]').click()
+    }
     const tools = study.locator('.viewport .tools')
     await tools.getByRole('button', { name: 'Night' }).click()
     assert.ok(await study.locator('.viewport.lit').isVisible())
@@ -464,7 +498,8 @@ test('Look closer automatically shows one interactive model with a still fallbac
     await tools.getByRole('button', { name: 'Zoom in' }).click()
     await tools.getByRole('button', { name: 'Zoom out' }).click()
     await tools.getByRole('button', { name: 'Reset view' }).click()
-    assert.equal(await tools.locator('[data-tool=focus]').getAttribute('aria-pressed'), 'false')
+    if (name === 'sign') assert.equal(await tools.locator('[data-tool=focus]').getAttribute('aria-pressed'), 'false')
+    else assert.ok(await study.locator('[data-view=home][aria-pressed=true]').isVisible())
     await tools.getByRole('button', { name: 'Day' }).click()
     assert.ok(await study.locator('.viewport.lit').isHidden())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -485,10 +520,19 @@ test('Look closer automatically shows one interactive model with a still fallbac
   await page.reload()
   await page.locator('#research').scrollIntoViewIfNeeded()
   await page.waitForFunction(() => window.triedWebGL)
+  await page.click('[aria-controls=sign-study]')
   await page.locator('#sign-study .poster').evaluate(img => img.decode())
   assert.ok(await page.locator('#sign-study .poster').isVisible())
   assert.ok(await page.locator('#sign-study .tools').isHidden())
   assert.ok(await page.locator('#sign-study .description a[href="#socket-rows"]').isVisible())
+  await page.click('[aria-controls="bridge-study"]')
+  for (const view of ['home', 'decks', 'clamp', 'rail']) {
+    await page.click('#bridge-study [data-view=' + view + ']')
+    const poster = page.locator('#bridge-study .poster')
+    await poster.evaluate(img => img.decode())
+    assert.ok(await poster.isVisible())
+    assert.ok(await page.locator('#bridge-study .tools').isHidden())
+  }
 })
 
 test('compact drawings and reduced motion survive rapid topic changes on a phone', async t => {
@@ -580,7 +624,7 @@ test('late images never restore an earlier topic or decision', async t => {
     }
     document.querySelector('[aria-controls="river-study"]').click()
   })
-  assert.ok(await page.locator('#sign-study').isVisible())
+  assert.ok(await page.locator('#bridge-study').isVisible())
   await page.click('[aria-controls="trees-study"]')
   await page.waitForSelector('#trees-study:visible')
   await page.locator('#bridge').scrollIntoViewIfNeeded()
@@ -598,4 +642,41 @@ test('late images never restore an earlier topic or decision', async t => {
   assert.equal(await page.getAttribute('article', 'data-id'), 'motion')
   assert.ok(await page.locator('#trees-study').isVisible())
   assert.equal(await page.locator('.research [id$="-study"]:visible').count(), 1)
+})
+
+test('phone readers can change views and topics while the bridge loads', async t => {
+  const server = await serve()
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 3,
+    hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  })
+  const errors = []
+  page.on('pageerror', err => errors.push(err.message))
+  let release
+  const delay = new Promise(resolve => { release = resolve })
+  await page.route('**/rusty_metal_02_diff.webp', async route => {
+    await delay
+    await route.continue()
+  })
+  await page.goto(server.url + '/report/')
+  const pending = page.waitForRequest('**/rusty_metal_02_diff.webp')
+  await page.locator('.topics').scrollIntoViewIfNeeded()
+  await pending
+  await page.tap('[data-view=rail]')
+  const poster = page.locator('#bridge-study .poster')
+  await poster.evaluate(img => img.decode())
+  assert.ok(await poster.isVisible())
+  assert.ok(await page.locator('#bridge-rail').isVisible())
+  await page.tap('[aria-controls=sign-study]')
+  await page.waitForSelector('#sign-study canvas')
+  release()
+  await page.tap('[aria-controls=bridge-study]')
+  await page.waitForSelector('#bridge-study canvas')
+  assert.equal(await page.locator('canvas').count(), 1)
+  assert.ok(await page.locator('#bridge-span').isVisible())
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.deepEqual(errors, [])
 })

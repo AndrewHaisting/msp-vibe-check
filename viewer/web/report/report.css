@@ -199,6 +199,20 @@ dd, figure { margin: 0 }
 .viewport img, .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
 .viewport canvas { cursor: grab; outline-offset: -3px }
 .viewport canvas:active { cursor: grabbing }
+
+.bridge-views { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(4px, 1vw, 14px); margin-top: 12px }
+.bridge-views button { padding: 0 0 7px; border: 0; border-bottom: 2px solid transparent; color: var(--quiet); font-size: clamp(11px, 3vw, 14px) }
+.bridge-views img { display: block; width: 100%; aspect-ratio: 2.3; object-fit: cover; background: var(--wash); margin-bottom: 6px }
+.bridge-views [aria-pressed=true] { color: var(--accent); border-color: currentColor }
+.bridge-views [data-view=home] img { object-fit: contain }
+.bridge-notes a::after { content: "↗" / ""; font-size: .8em; margin-left: .14em }
+@media (max-width: 850px) {
+  .bridge-notes, .bridge-notes > div { display: contents }
+}
+@media (max-width: 500px) {
+  .bridge-views img { aspect-ratio: 1.45 }
+}
+
 .tools { position: absolute; inset: auto 3% 3%; display: flex; align-items: center; gap: 8px; pointer-events: none }
 .tools > * { pointer-events: auto }
 .tools .toolbar { margin-left: auto }

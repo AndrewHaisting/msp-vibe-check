@@ -175,7 +175,8 @@
       <p>Some wild highlights from the <a href="#journal"><strong>90 autonomous decisions</strong></a> Astra made overnight.</p>
       <p>This genuinely fucked my mind. All on its own, Astra checked <a href="#cap-alignment">restoration photos</a> to match the Grain Belt sign’s eleven arcs of light, read <a href="#branch-competition">a Minnesota DNR guide</a> to figure out which trees grow along the river, and used <a href="#edge">USGS elevation data</a> to reconstruct the riverbank underwater just to get the reflections right.</p>
       <div class="topics" role="group" aria-label="Explore changes by topic">
-        <button aria-pressed="true" aria-controls="sign-study">
+        <button aria-pressed="true" aria-controls="bridge-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M1 23h30M7 27V5h2v22m14 0V5h2v22M1 18l6-11m2 0q7 18 14 0m2 0 6 11"/></svg>Bridge</button>
+        <button aria-pressed="false" aria-controls="sign-study">
           <svg class="plate grain-belt" aria-hidden="true" viewBox="0 0 44 36">
             <rect x="2" y="2" width="40" height="32" rx="5"/>
             <g transform="rotate(-7 22 17)">
@@ -189,7 +190,6 @@
           </svg>
           Sign
         </button>
-        <button aria-pressed="false" aria-controls="bridge-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M1 23h30M7 27V5h2v22m14 0V5h2v22M1 18l6-11m2 0q7 18 14 0m2 0 6 11"/></svg>Bridge</button>
         <button aria-pressed="false" aria-controls="river-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 8q6-4 14 0t14 0M2 16q6-4 14 0t14 0M2 24q6-4 14 0t14 0"/></svg>River</button>
         <button aria-pressed="false" aria-controls="trees-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M10 29V16M6 22Q0 20 4 13Q5 5 10 4q5 1 6 9 4 7-2 9M23 29v-9m-5 4h12l-5-8h3L23 7l-5 9h3"/></svg>Trees</button>
         <button aria-pressed="false" aria-controls="skyline-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 27h28M4 27V15h7v12m1 0V8h3V5h4v3h2v19m1 0V12h6v15"/></svg>Skyline</button>
@@ -203,7 +203,50 @@
           <button data-tool="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 .6 5"/></svg></button>
         </div>
       </template>
-      <div class="object" data-model="sign" id="sign-study">
+      <div class="object" data-model="bridge" id="bridge-study">
+        <div class="stage">
+          <div class="viewport">
+            <img class="poster" loading="lazy" src="bridge.webp" alt="The Hennepin Avenue Bridge with two decks running side by side between the towers.">
+            <div class="tools" hidden></div>
+          </div>
+          <div class="bridge-views" role="group" aria-label="Inspect the bridge">
+            <button aria-pressed="true" data-view="home" aria-controls="bridge-span"><img loading="lazy" fetchpriority="low" src="bridge.webp" alt="">Full bridge</button>
+            <button aria-pressed="false" data-view="decks" aria-controls="bridge-decks"><img loading="lazy" fetchpriority="low" src="bridge-decks.webp" alt="">Underneath</button>
+            <button aria-pressed="false" data-view="clamp" aria-controls="bridge-clamp"><img loading="lazy" fetchpriority="low" src="bridge-clamp.webp" alt="">Cable clamp</button>
+            <button aria-pressed="false" data-view="rail" aria-controls="bridge-rail"><img loading="lazy" fetchpriority="low" src="bridge-rail.webp" alt="">Railing</button>
+          </div>
+        </div>
+        <div class="description">
+          <div aria-live="polite" class="bridge-notes">
+            <div id="bridge-span" data-decision="frames">
+              <h3>Astra split the bridge in two.</h3>
+              <p>Crews built the Hennepin Avenue Bridge one half at a time to keep traffic moving. In a paper I gave Astra, an <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=44" target="_blank" rel="noopener">engineering cross section</a> shows two decks, each with its own pair of cables.</p>
+              <p>Astra found <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin7.jpg" target="_blank" rel="noopener">David Denenberg’s photo looking up between the decks</a>. That thin line down the middle is open sky.</p>
+              <p>Astra rebuilt both halves, right down to the gap. Look underneath and you can see a tower through it.</p>
+            </div>
+            <div id="bridge-decks" data-decision="frames" hidden>
+              <h3>You can see a tower through the road.</h3>
+              <p>Astra found a <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg" target="_blank" rel="noopener">photo taken below the bridge</a>. Where the steel braces cross, you can make out the plates that bolt them together.</p>
+              <p>Astra put six beams under each deck and bolted the cross frames in place every 25 feet. Right down the middle, it left a sliver of sky.</p>
+              <p>Compare the view with <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin9.jpg" target="_blank" rel="noopener">David Denenberg’s shot through the gap</a>.</p>
+            </div>
+            <div id="bridge-clamp" data-decision="suspension" hidden>
+              <h3>Astra figured out what holds up the lights.</h3>
+              <p>In my original scene, the lights floated in midair. Astra dug up <a href="https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136" target="_blank" rel="noopener">MnDOT’s inspection manual</a>. Page B-135 shows the wrapping that hides 19 strands of steel inside each main cable.</p>
+              <p>In <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin33.jpg" target="_blank" rel="noopener">David Denenberg’s close-up</a>, two hangers meet at a clamp around that wrapping. Astra modeled the clamp down to the bolts and mounted a lamp on the river side.</p>
+              <p>Switch to night to see the light catch the wrap.</p>
+            </div>
+            <div id="bridge-rail" data-decision="handrail" hidden>
+              <h3>There are hearts in the ironwork.</h3>
+              <p>Astra found <a href="https://www.bridgemeister.com/imgddm/ddmnhennepin31.jpg" target="_blank" rel="noopener">David Denenberg’s photo of the railing</a>. Each heart is a pair of flat metal strips curled back on themselves.</p>
+              <p>Astra modeled the thickness of the iron and the worn paint along its edges. Turn the railing sideways and you can see the space between the curls.</p>
+              <p>At the height in the <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=44" target="_blank" rel="noopener">engineering drawing</a>, the railing blocked my original shot. Astra had to move the camera.</p>
+            </div>
+          </div>
+          <div class="study-links"><a class="moment" href="#frames" target="_blank" rel="noopener">View decision ↗</a></div>
+        </div>
+      </div>
+      <div class="object" data-model="sign" id="sign-study" hidden>
         <div class="stage">
           <div class="viewport">
             <img class="poster" loading="lazy" src="sign.webp" alt="Grain Belt sign, isolated model">
@@ -218,23 +261,6 @@
           <p>The drawing gave Astra the shape of a <a href="#frosted-bulbs">45&nbsp;mm globe with a 26&nbsp;mm neck</a>. The exact model on the sign is still a guess.</p>
           <p>Astra fitted <a href="#socket-rows">1,044 bulbs</a> into staggered rows. Then it gave each one <a href="#socket-sun">its own shadow</a>.</p>
           <div class="study-links"><a class="moment" href="#frosted-bulbs">View decision</a></div>
-        </div>
-      </div>
-      <div class="object" data-model="bridge" id="bridge-study" hidden>
-        <div class="stage">
-          <div class="viewport">
-            <img class="poster" loading="lazy" src="bridge.webp" alt="Hennepin Avenue Bridge, isolated model">
-            <div class="tools" hidden>
-              <button class="toggle" data-tool="focus">Between decks</button>
-            </div>
-          </div>
-        </div>
-        <div class="description">
-          <h3>There’s daylight between the decks.</h3>
-          <p>I’d given Astra a paper about the Hennepin Avenue Bridge. Buried on pages 41 and 42 was a detail the original scene missed.</p>
-          <p>An <a href="https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43">engineering cross section</a> showed <a href="#frames">two separate decks</a>. A <a href="https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_%2815807862385%29.jpg">photo from below</a> showed how the braces fit together.</p>
-          <p>Astra split the deck, added six beams on each side and spaced the cross frames 7.62 meters apart. From below, you can see <a href="#bounce">river light on the steel</a> and <a href="#deck-light">a lamp through the gap</a>.</p>
-          <div class="study-links"><a class="moment" href="#frames">View decision</a></div>
         </div>
       </div>
       <div class="study" id="river-study" hidden>

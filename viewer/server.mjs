@@ -1,6 +1,7 @@
 import { report, reportPage, reportFiles, buildInspector } from './report.mjs'
 import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { branch, buildScene, history } from './history.mjs'
@@ -37,11 +38,14 @@ export async function serve({ getHistory = history, port = 0 } = {}) {
       const { pathname, searchParams } = new URL(request.url, 'http://127.0.0.1')
       if (pathname === '/report/') return send(200, await reportPage(), 'text/html')
       if (pathname === '/report/inspect.js') {
-        inspector ??= buildInspector().catch(error => {
+        inspector ??= buildInspector().then(bytes => ({ bytes, gzip: gzipSync(bytes) })).catch(error => {
           inspector = null
           throw error
         })
-        return send(200, await inspector, 'text/javascript')
+        const bundle = await inspector
+        const compress = request.headers['accept-encoding']?.split(',').some(type => type.trim() === 'gzip')
+        if (compress) response.setHeader('Content-Encoding', 'gzip')
+        return send(200, compress ? bundle.gzip : bundle.bytes, 'text/javascript')
       }
       if (staticFiles.has(pathname)) {
         const [filename, mime] = staticFiles.get(pathname)
