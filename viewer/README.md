@@ -157,11 +157,18 @@ marked unavailable. The terminal shows their diagnostics.
 
 At widths up to 900 CSS pixels, the report uses smaller day and night images.
 The static export also generates smaller WebP textures with Sharp. The viewer
-shows a still while the first scene loads. At these widths or with a coarse
-primary pointer, the other scene loads on the first switch to avoid blocking
-a drag during startup. Both scenes stay available for subsequent switches.
-On larger screens with a fine pointer, the viewer still preloads the other scene
-unless data saving is enabled.
+shows a still while the first scene loads. The static page includes the history
+manifest so it can request the selected scene without a separate lookup.
+Mobile scenes request their WebP textures while the scene code downloads.
+
+After the first scene paints, the viewer preloads the opposite endpoint unless
+data saving or full history is enabled. At widths up to 900 CSS pixels or with
+a coarse primary pointer, the hidden scene waits for a quiet interval and
+yields between build stages. A drag delays the next stage. An early switch
+prioritizes the requested scene and keeps the previous one pannable until the
+new frame is ready. Individual WebGL operations can still stall input.
+Both scenes stay available for subsequent switches. Larger screens with
+a fine pointer continue to build the second scene immediately.
 
 During mobile camera movement, the viewer uses simpler rail curves and leaf
 clusters where available. Small turns can reuse the previous frame's reflection
@@ -184,7 +191,7 @@ cp -R dist/public/astra-overnighter/. ../vibe-check/public/astra-overnighter/
 Preview and publish from Vibe Check using its README. The public route is
 `/astra-overnighter/`. The hosted site needs no Node process or Git access.
 New commits reach it when you regenerate, stage and publish the export.
-The viewer checks for a new manifest without resetting the current selection.
+Reload the hosted page to pick up a new snapshot.
 
 ## Verification
 

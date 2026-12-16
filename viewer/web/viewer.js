@@ -189,12 +189,17 @@ function updateDock() {
   document.title = commit.headline + ' · Astra Overnighter'
 }
 
+async function fetchHistory() {
+  const response = await fetch('./history.json', { cache: 'no-store' })
+  if (!response.ok) throw Error(await response.text())
+  return response.json()
+}
+
 async function refresh() {
+  const snapshot = $('#snapshot')
   clearTimeout(refreshTimer)
   try {
-    const response = await fetch('./history.json', { cache: 'no-store' })
-    if (!response.ok) throw Error(await response.text())
-    const data = await response.json()
+    const data = snapshot ? JSON.parse(snapshot.textContent) : await fetchHistory()
     if (!data.commits.length) throw Error('No commits to show.')
     $('.branch code').textContent = data.branch
     $('#progress').textContent = ''
@@ -224,7 +229,7 @@ async function refresh() {
     if (!commits.length) notice('Cannot read history. ' + error.message, refresh)
     else $('#progress').textContent = 'Refresh failed'
   }
-  refreshTimer = setTimeout(refresh, 15_000)
+  if (!snapshot) refreshTimer = setTimeout(refresh, 15_000)
 }
 
 function dispose(el) {
@@ -257,10 +262,8 @@ function otherEndpoint() {
 function preload() {
   const other = otherEndpoint()
   if (spare && spare.dataset.sha !== current().sha && spare.dataset.sha !== other?.sha) discardSpare()
-  // Building the hidden WebGL scene blocks touch input for hundreds of ms.
-  // On phones keep the previous scene for quick swaps only after a visit.
-  if (!other || other.unavailable || spare || mobile.matches || navigator.connection?.saveData) return
-  if (frame?.dataset.sha === current().sha) loadScene(other)
+  if (!other || other.unavailable || spare || navigator.connection?.saveData) return
+  if (frame?.dataset.sha === current().sha) loadScene(other, mobile.matches)
 }
 
 function reveal(el, restore) {
@@ -269,6 +272,7 @@ function reveal(el, restore) {
   if (frame !== el) {
     spare = null
     if (frame && frame.dataset.sha === otherEndpoint()?.sha) {
+      frame.inert = true
       scene().pause()
       frame.style.visibility = 'hidden'
       spare = frame
@@ -287,7 +291,22 @@ function reveal(el, restore) {
   if (!spare) requestAnimationFrame(preload)
 }
 
-function loadScene(commit) {
+// Yield between expensive build stages. Use the parent's frame clock because
+// browsers may throttle animation callbacks in an invisible iframe.
+const pointers = new Set()
+let quietAt = 0
+function prepareMobile(el, signal) {
+  quietAt = performance.now() + 250
+  el.waitForQuiet = async () => {
+    while (!signal.aborted && el.dataset.sha !== current().sha) {
+      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
+      if (!pointers.size && performance.now() >= quietAt) return
+    }
+  }
+  signal.addEventListener('abort', () => { delete el.waitForQuiet }, { once: true })
+}
+
+function loadScene(commit, background = false) {
   const params = new URLSearchParams({ view, light, camera: 'evening', hud: 'off' })
   const initialPose = pose
   if (pose) params.set('pose', JSON.stringify(pose))
@@ -299,6 +318,7 @@ function loadScene(commit) {
   el.style.visibility = 'hidden'
   loading = new AbortController()
   const { signal } = loading
+  if (background) prepareMobile(el, signal)
   let observer
   const failed = reason => {
     if (signal.aborted) return
@@ -330,6 +350,7 @@ function loadScene(commit) {
       if (commit.sha !== current().sha) win.riverViewer.pause()
       else {
         // The reader can move or change lighting while a preload is in flight.
+        if (frame && !frame.inert) remember()
         const changed = initialPose !== pose || params.get('view') !== view || params.get('light') !== light
         reveal(el, changed)
       }
@@ -351,8 +372,12 @@ function present() {
   clearTimeout(launchTimer)
   if (frame && !frame.inert) {
     remember()
-    frame.inert = true
-    frame.blur()
+    // An early tap may beat preparation. Keep panning the visible endpoint
+    // until the replacement has drawn, then transfer the latest pose.
+    if (!mobile.matches || fullHistory.checked || frame.dataset.sha !== otherEndpoint()?.sha) {
+      frame.inert = true
+      frame.blur()
+    }
   }
   history.replaceState(null, '', '#' + current().sha)
   wake()
@@ -374,7 +399,7 @@ function present() {
   }
   // A quick reversal can return to the still-visible scene while the other loads.
   if (frame?.dataset.sha === current().sha) {
-    if (fullHistory.checked || (mobile.matches && loading)) discardSpare()
+    if (fullHistory.checked || (mobile.matches && loading && !spare.waitForQuiet)) discardSpare()
     return reveal(frame, true)
   }
   if (spare?.dataset.sha === current().sha && !loading) return reveal(spare, true)
@@ -463,6 +488,15 @@ function keyboard(event) {
 
 function connect(win) {
   win.addEventListener('keydown', keyboard, true)
+  if (win !== window && mobile.matches) {
+    const settle = () => { quietAt = performance.now() + 180 }
+    const release = event => { pointers.delete(event.pointerId); settle() }
+    win.addEventListener('pointerdown', event => pointers.add(event.pointerId), true)
+    win.addEventListener('pointerup', release, true)
+    win.addEventListener('pointercancel', release, true)
+    win.addEventListener('wheel', settle, { passive: true })
+    win.addEventListener('blur', () => pointers.clear())
+  }
   win.addEventListener('pointermove', wake, { passive: true })
   win.addEventListener('pointerdown', event => {
     if (win === window && dock.contains(event.target)) return

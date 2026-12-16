@@ -68,7 +68,7 @@ const revisedFrame = frameSource.slice(frameSource.indexOf('function frame()'), 
   .replace('const classic = presets === original', 'const classic = false')
 
 const version = createHash('sha256').update(flight).update(motion).update(adapter)
-  .update(revisedPresets).update(revisedFrame).update('scene-v6').digest('hex').slice(0, 12)
+  .update(revisedPresets).update(revisedFrame).update('scene-v7').digest('hex').slice(0, 12)
 const cache = join(root, '.overnight-viewer', version)
 
 // Early revisions handle dragging inline. Later ones share gestures.js.
@@ -82,7 +82,14 @@ function flightLook(source) {
 }
 
 export function instrument(source) {
+  // Only speculative mobile frames receive a scheduler. The visible scene
+  // and desktop take the original synchronous path through each checkpoint.
   source = flightLook(source)
+    .replace('async function start() {', `async function start() {
+      const wait = window.frameElement?.waitForQuiet
+      if (wait) await wait()`)
+    .replace(/^  (const (?:structure|sign|land|sky|views) = )/gm, '  if (wait) await wait()\n  $1')
+    .replace('const structure = bridge(scene, m)', 'const structure = await bridge(scene, m)')
   if (source.includes('const presets = [')) {
     source = source.replace(/const presets = \[[\s\S]*?\n\]/, 'const presets = ' + revisedPresets)
       .replace(/function frame\(\) \{[\s\S]*?(?=function resize\(\))/, revisedFrame)
@@ -116,7 +123,13 @@ export function instrument(source) {
       'camera.updateProjectionMatrix()',
     ].join('\n')],
     ['if (still.matches && !dirty) return', 'if (!motion.update(now, night, dirty || !still.matches)) return'],
-    [startup, adapter + '\n  ' + startup],
+    [startup, adapter + `
+      if (wait) {
+        await wait()
+        await renderer.compileAsync(scene, camera)
+        await wait()
+      }
+      ` + startup],
   ]
   for (const [hook, replacement] of hooks) {
     if (source.split(hook).length !== 2) throw Error('Camera adapter needs an update for ' + hook)
@@ -129,6 +142,17 @@ export function instrument(source) {
 // The original Water callback moved from atmosphere to water, then a
 // separate reflection module gained its own projection and depth cache.
 function mobileScene(source) {
+  // The final bridge and riverbanks contain several independent builds.
+  // Keep their order (seeded randomness) but service input between batches.
+  if (source.includes('export function bridge(scene, m)') && source.includes('const switchLamps = bulbs.finish()')) {
+    source = source.replace('export function bridge(', 'export async function bridge(')
+      .replace(/^  (walkway\(|girders\(|const rock = supports\(|approach\(|const lightCaps = towers\(|suspension\()/gm,
+        '  if (window.frameElement?.waitForQuiet) await window.frameElement.waitForQuiet()\n  $1')
+  }
+  if (source.includes('export async function landscape(scene, m)')) {
+    source = source.replace(/^  (const lanterns = crossings|const inland = eastApproach|const \[animate\] = await)/gm,
+      '  if (window.frameElement?.waitForQuiet) await window.frameElement.waitForQuiet()\n  $1')
+  }
   if (source.includes('if (key === last && time.value - stamp')) {
     source = source.replace('if (key === last && time.value - stamp',
       'if (c.userData.reuseReflection) return\n    if (!c.userData.refreshReflection && key === last && time.value - stamp')
@@ -156,7 +180,7 @@ async function compile({ tree, files, html }) {
     await unpack
     await writeFile(join(dir, 'viewer-flight.js'), flight)
     await writeFile(join(dir, 'viewer-motion.js'), motion)
-    for (const file of ['atmosphere.js', 'water.js', 'reflection.js', 'walkway.js', 'leaves.js']) {
+    for (const file of ['bridge.js', 'landscape.js', 'atmosphere.js', 'water.js', 'reflection.js', 'walkway.js', 'leaves.js']) {
       if (!files.includes(file)) continue
       const path = join(dir, file)
       const source = await readFile(path, 'utf8')

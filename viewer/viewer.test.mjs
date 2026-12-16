@@ -354,7 +354,7 @@ test('W follows the camera immediately and presets reset free movement', async t
   }
 })
 
-test('mobile loads on demand and restores detail after a pan even with reduced motion', async t => {
+test('mobile with data saver loads on demand and restores detail after a pan even with reduced motion', async t => {
   const server = await serve({ getHistory: async () => [first, latest] })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
@@ -372,7 +372,7 @@ test('mobile loads on demand and restores detail after a pan even with reduced m
   // Measure the geometry submitted by the live scene. At rest the
   // animation loop continues but reduced motion suppresses unnecessary draws.
   await page.addInitScript(() => {
-    if (window === top) return
+    if (window === top) return Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
     const gl = WebGL2RenderingContext.prototype
     const draw = gl.drawElementsInstanced
     let triangles = 0
@@ -416,4 +416,75 @@ test('mobile loads on demand and restores detail after a pan even with reduced m
   assert.ok(Math.abs(restored.fov - pose.fov) < 1e-8)
   assert.deepEqual(requests, [latest.sha, first.sha])
   assert.deepEqual(errors, [])
+})
+
+test('mobile downloads After during a drag, then warms it for a synchronous first switch', async t => {
+  const server = await serve({ getHistory: async () => [first, latest] })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  })
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route('**/scene/' + latest.sha + '?*', async route => {
+    await gate
+    await route.continue()
+  })
+  await page.goto(server.url, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('iframe:not([inert])')
+  await page.mouse.move(160, 400)
+  await page.mouse.down()
+  release()
+  await page.waitForFunction(() => document.querySelector('iframe[inert]')?.contentDocument?.querySelector('#status'))
+  await page.mouse.move(215, 400, { steps: 10 })
+  const pose = await page.evaluate(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read())
+  assert.notEqual(pose.yaw, 0)
+  assert.equal(await page.evaluate(() => !!document.querySelector('iframe[inert]').contentWindow.riverViewer), false)
+  await page.mouse.up()
+  await page.waitForFunction(() => document.querySelector('iframe[inert]')?.contentDocument?.querySelector('#status')?.hidden)
+  const result = await page.evaluate(() => {
+    document.querySelector('#after').click()
+    const shown = document.querySelector('iframe:not([inert])')
+    return [shown.dataset.sha, shown.contentWindow.riverViewer.read().yaw, document.querySelector('#notice').hidden]
+  })
+  assert.deepEqual(result, [latest.sha, pose.yaw, true])
+  assert.deepEqual(errors, [])
+})
+
+test('an early mobile switch keeps Before pannable and transfers the final pose', async t => {
+  const server = await serve({ getHistory: async () => [first, latest] })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  })
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  let requests = 0
+  await page.route('**/scene/' + latest.sha + '?*', async route => {
+    requests++
+    await gate
+    await route.continue()
+  })
+  await page.goto(server.url, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('iframe:not([inert])')
+  await page.tap('#after')
+  await page.waitForSelector('#notice')
+  await page.mouse.move(160, 400)
+  await page.mouse.down()
+  await page.mouse.move(215, 400, { steps: 5 })
+  await page.mouse.up()
+  const read = () => page.evaluate(() => document.querySelector('iframe:not([inert])').contentWindow.riverViewer.read())
+  const pose = await read()
+  assert.notEqual(pose.yaw, 0)
+  release()
+  await page.waitForSelector('iframe:not([inert])[data-sha="' + latest.sha + '"]')
+  assert.equal((await read()).yaw, pose.yaw)
+  assert.equal(requests, 1)
+  assert.ok(await page.locator('#notice').isHidden())
 })

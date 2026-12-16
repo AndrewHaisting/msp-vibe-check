@@ -25,6 +25,7 @@ async function texture(bytes, type) {
   const original = '../../textures/' + name
   await writeFile(join(output, 'textures', name), bytes)
   let expression = JSON.stringify(original)
+  let mobileURL = original
   if (bytes.length > 100_000) {
     const image = sharp(bytes)
     const { width, height } = await image.metadata()
@@ -33,11 +34,13 @@ async function texture(bytes, type) {
     if (small.length < bytes.length) {
       const mobile = digest(small) + '.webp'
       await writeFile(join(output, 'textures', mobile), small)
+      mobileURL = '../../textures/' + mobile
       expression = `(matchMedia('(max-width: 900px)').matches?"../../textures/${mobile}":${expression})`
     }
   }
-  textures.set(name, expression)
-  return expression
+  const result = { expression, mobileURL }
+  textures.set(name, result)
+  return result
 }
 const scenes = new Set()
 
@@ -48,12 +51,19 @@ async function exportScene(htmlFile, asset) {
   // esbuild emits each imported texture as a quoted JS string.
   const pattern = /"data:image\/(jpeg|webp|png|avif);base64,([A-Za-z0-9+/=]+)"/g
   const urls = []
+  const mobileImages = new Set()
   for (const [, type, data] of source.matchAll(pattern)) {
-    urls.push(await texture(Buffer.from(data, 'base64'), type))
+    const { expression, mobileURL } = await texture(Buffer.from(data, 'base64'), type)
+    urls.push(expression)
+    // The original JPEG sky is a fallback for devices without the main map.
+    if (mobileURL.endsWith('.webp')) mobileImages.add(mobileURL)
   }
   const html = source.replace(pattern, () => urls.shift())
   if (/data:image\/(jpeg|webp|png|avif);base64,/.test(html)) throw Error('Unexpected inline texture')
-  await writeFile(join(dir, 'index.html'), html.replace('<title>', '<meta name="robots" content="noindex"><title>'))
+  // Start mobile texture requests as the iframe streams, before WebGL setup.
+  const hints = [...mobileImages].map(url =>
+    `<link rel="preload" as="image" crossorigin media="(max-width: 900px)" href="${url}">`).join('')
+  await writeFile(join(dir, 'index.html'), html.replace('<title>', hints + '<meta name="robots" content="noindex"><title>'))
 }
 
 function publicMessage(body) {
@@ -90,7 +100,14 @@ try {
     entry.asset = asset
   }
   if (!scenes.size) throw Error('No scenes could be built. Keeping the last export.')
-  await writeFile(join(output, 'history.json'), JSON.stringify({ branch, commits: entries, decisions }))
+  const snapshot = JSON.stringify({ branch, commits: entries, decisions })
+  await writeFile(join(output, 'history.json'), snapshot)
+  // Static exports never change during a visit. Avoid a blocking round trip
+  // and escape commit text so it cannot close the JSON script element.
+  const index = join(output, 'index.html')
+  const page = await readFile(index, 'utf8')
+  await writeFile(index, page.replace('</head>', () =>
+    '<script type="application/json" id="snapshot">' + snapshot.replaceAll('<', '\\u003c') + '</script></head>'))
   const old = output + '-old'
   if (existsSync(target)) await rename(target, old)
   try {
