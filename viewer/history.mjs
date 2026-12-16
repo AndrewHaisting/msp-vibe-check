@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promise
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { revision as tip } from './snapshot.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const run = promisify(execFile)
@@ -14,14 +15,11 @@ export const baseline = 'd215a50'
 const flight = await readFile(new URL('./flight.js', import.meta.url), 'utf8')
 const motion = await readFile(new URL('./motion.js', import.meta.url), 'utf8')
 const adapter = await readFile(new URL('./camera.js', import.meta.url), 'utf8')
-// A docs-only tip can be newer than the last visible commit.
-const historyTips = new WeakMap()
+let cachedHistory
 export const isDocsCommit = subject => /^docs(?:\([^)]*\))?!?:/i.test(subject)
 
-// Freeze the tip for the whole read. The agent can keep committing during preparation.
-export async function history(previous) {
-  const tip = (await git('rev-parse', '--verify', 'refs/heads/' + branch)).trim()
-  if (historyTips.get(previous) === tip) return previous
+export async function history() {
+  if (cachedHistory) return cachedHistory
   await git('merge-base', '--is-ancestor', baseline, tip)
   const log = await git('log', '--reverse', '--topo-order', '-z', '--format=%H%x00%an%x00%cI%x00%s%x00%b',
     baseline + '^..' + tip)
@@ -32,7 +30,7 @@ export async function history(previous) {
     if (isDocsCommit(subject)) continue
     commits.push({ sha, author, time, subject, body: body.trim() })
   }
-  historyTips.set(commits, tip)
+  cachedHistory = commits
   return commits
 }
 

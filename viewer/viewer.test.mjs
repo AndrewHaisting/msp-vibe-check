@@ -10,6 +10,7 @@ const [first, second] = commits
 const latest = commits.at(-1)
 
 test('history excludes docs and keeps the other commits in branch order', async () => {
+  assert.equal(latest.sha, '5bc9c073dcd49e8a5df677b2382a4e7b9350cc07')
   assert.ok(first.sha.startsWith(baseline))
   const range = execFileSync('git', ['log', '--format=%H %s', '--reverse', '--topo-order',
     baseline + '^..' + latest.sha], { encoding: 'utf8' })

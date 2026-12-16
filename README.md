@@ -7,13 +7,15 @@ stay local. Use Node 20.9+, Git, tar and a browser with WebGL 2.
 
 ### First run
 
-Use a full clone of this repository. The viewer reads the local `river/astra-evening`
-branch and runs its historical scene build scripts, so use a trusted copy. If that
-branch is missing locally, create it without switching away from the viewer.
+The report and viewer live in `viewer/` on main. The original experiment is
+archived under the `astra-overnighter` tag. Editing `concepts/river/` on main
+leaves the report and historical scenes unchanged.
+
+Use a trusted full clone because the viewer runs historical build scripts.
+If your clone lacks the snapshot, fetch the tag and its history.
 
 ```sh
-git fetch origin river/astra-evening
-git branch river/astra-evening FETCH_HEAD
+git fetch origin tag astra-overnighter
 ```
 
 Install dependencies and start the viewer.
@@ -94,9 +96,9 @@ a recorded decision offer **Browse the journal** instead.
 Uncommitted experiments remain in the decision index. A decision's 3D link
 opens the matching viewer revision in history mode, including at the endpoints.
 
-The parsed report and stills are pinned to `5bc9c07`. If updating the source,
+The report, stills and viewer history are pinned to `5bc9c07` in `viewer/snapshot.mjs`. If updating the source,
 review the extracted fields and image inventory in `viewer/report.mjs` before
-changing the revision. The viewer history itself follows the local branch.
+changing the revision.
 
 ### Reviewing the run
 
@@ -136,15 +138,13 @@ Fly upriver to the rail bridge or downriver to Third Avenue. The camera
 stops just short of each crossing and stays above the riverbanks. Smaller objects such as trees and cables can still clip.
 Press 1, 2 or 3 to return to a preset.
 
-The local viewer reads Git every 15 seconds. After follows new commits,
-while full history keeps the selected commit. It builds scenes on demand in `.overnight-viewer/` and
+The local viewer builds scenes on demand in `.overnight-viewer/` and
 reuses identical builds across commits.
 
 ### Vibe Check
 
 Run `npm run viewer:export` to regenerate the snapshot. The final overnight run spans
-`d215a50` through `5bc9c07` on `river/astra-evening`. The exporter reads the local branch tip
-and builds a self-contained static site in `dist/public/astra-overnighter/`.
+`d215a50` through `5bc9c07` on `river/astra-evening`. The exporter builds a self-contained static site in `dist/public/astra-overnighter/`.
 The export contains live scenes, shared textures, a commit manifest and the
 report at `/astra-overnighter/report/`. It excludes the private reference library,
 raw journal, author fields, and co-author and model trailers. Review the

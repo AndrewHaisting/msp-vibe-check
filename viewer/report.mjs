@@ -6,10 +6,10 @@ import { promisify } from 'node:util'
 import { build } from 'esbuild'
 import sharp from 'sharp'
 import { marked } from 'marked'
+import { revision } from './snapshot.mjs'
 
 const run = promisify(execFile)
-// Keep the published notes and comparison captures together at the end of the run.
-const revision = '5bc9c073dcd49e8a5df677b2382a4e7b9350cc07'
+
 async function read(path) {
   const result = await run('git', ['show', revision + ':concepts/river/' + path], {
     cwd: new URL('../', import.meta.url), encoding: 'buffer', maxBuffer: 8 * 1024 * 1024,
