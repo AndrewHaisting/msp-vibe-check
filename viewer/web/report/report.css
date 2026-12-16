@@ -154,9 +154,102 @@ dd, figure { margin: 0 }
 .topics { display: flex; flex-wrap: wrap; gap: 0 clamp(12px,3vw,38px); margin: 22px 0 28px }
 .topics button { display: flex; align-items: center; gap: 7px; color: var(--quiet); border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; font-size: 16px }
 .topics button[aria-pressed=true] { border-color: currentColor; color: var(--accent); font-weight: 650 }
-.study img { width: 100%; max-height: 405px; object-fit: cover; display: block }
-#trees-study img { aspect-ratio: 3.15; object-fit: contain; background: #071616 }
-.study img + img { margin-top: 4px }
+.study figure { min-width: 0; width: 100%; container-type: inline-size }
+.study-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b1823;
+  aspect-ratio: var(--ratio, 16/9);
+}
+.study-frame img, .study-frame .earlier, .study-frame input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+.study-frame .earlier { clip-path: inset(0 calc(100% - var(--split)) 0 0) }
+.study-frame span {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #061217ca;
+  color: white;
+  font: 600 12px var(--ui);
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+.study-frame span + span { left: auto; right: 8px }
+.study-frame b, .study-frame::after {
+  position: absolute;
+  top: 50%;
+  left: var(--split);
+  transform: translate(-50%, -50%);
+  background: white;
+  box-shadow: 0 1px 5px #0006;
+  pointer-events: none;
+}
+.study-frame b { border-radius: 50%; display: grid; place-items: center; width: 38px; aspect-ratio: 1; color: #163c39; z-index: 1 }
+.study-frame::after { content: ''; width: 2px; height: 100% }
+.study-frame:has(input[hidden]) :is(b, span, .earlier), .study-frame:has(input[hidden])::after { display: none }
+.study-frame input { margin: 0; padding: 0; border: 0; appearance: none; cursor: ew-resize; opacity: 0; touch-action: pan-y pinch-zoom }
+.study-frame input::-webkit-slider-thumb { appearance: none; width: 1px }
+.study-frame input::-moz-range-thumb { width: 1px; border: none }
+.study-frame:has(:focus-visible) b { outline: 3px solid var(--accent); outline-offset: 2px }
+
+/* Both layers share the same crop, even at the ends of the slider. */
+.study-frame[data-frame=photo] img, .study-frame[data-frame=leaf-layer-map] img { object-fit: contain }
+.study-frame[data-frame^=grove-] img { object-position: 54% center }
+.study-frame[data-frame=grove-sightline] { --ratio: 1400/462 }
+.study-frame[data-frame=grove-profile] { --ratio: 1400/431 }
+.study-frame[data-frame=walk-branch-finish] { --ratio: 815/635 }
+.study-frame[data-frame=long-reflection] img { object-position: 32% center }
+.study-frame[data-crop=water] img { transform: scale(2.6); transform-origin: 24% 100% }
+.study-frame[data-crop=roof] img { transform: scale(3); transform-origin: 35% 57% }
+.study-frame[data-frame=depth-after] { --ratio: 576/116 }
+.study-frame[data-crop=window] { --ratio: 192/116 }
+.study-frame:is([data-crop=window], [data-crop=roof]) b { top: 76% }
+.study-frame[data-frame^=water-], .study-frame[data-frame=pool-bands] { --ratio: 2.2 }
+#study-zoom { padding: 0; background: #0b1823; width: min(96vw, 150dvh, 1500px) }
+#study-zoom button { display: block; margin-left: auto; color: white; background: transparent; border: none }
+#study-zoom:has([data-frame=walk-branch-finish]) { width: min(96vw, 106dvh, 1100px) }
+#study-zoom [data-frame=grove-compete] { --ratio: 1250/440 }
+#study-zoom [data-frame=grove-channel-fit] { --ratio: 1000/446 }
+#study-zoom [data-frame=pool-bands] { --ratio: 1100/267 }
+#study-zoom [data-frame=canopy-clear-tube] { --ratio: 620/300 }
+
+.frame-tools, .frame-tools [role=group] { display: flex; align-items: center; gap: 3px; flex-wrap: wrap }
+.frame-tools { margin-block: 12px 8px; justify-content: space-between }
+.frame-tools [role=group] { border: 1px solid var(--rule); background: var(--wash); border-radius: 28px; padding: 3px }
+.frame-tools button { border: none; background: transparent; border-radius: 24px; padding: 9px 12px; color: var(--quiet) }
+.frame-tools [aria-pressed=true] { color: var(--ink); background: var(--paper); box-shadow: 0 1px 4px #11282026 }
+.frame-tools .enlarge { color: var(--accent); padding-inline: 2px; text-decoration: underline; text-underline-offset: 3px }
+.photo-credit { font-size: 12px; margin-top: 6px }
+.study-views { display: grid; grid-template-columns: repeat(var(--count), 1fr); gap: 10px; margin-top: 14px }
+.study-views button { padding: 0 0 7px; border: 0; border-bottom: 2px solid transparent; color: var(--quiet) }
+.study-views button::before {
+  content: '';
+  display: block;
+  aspect-ratio: 2;
+  margin-bottom: 6px;
+  background: var(--strip) var(--offset, 0%) center / calc(100% * var(--count)) auto no-repeat;
+}
+.study-views button:nth-child(2) { --offset: calc(100% / (var(--count) - 1)) }
+.study-views button:nth-child(3) { --offset: calc(200% / (var(--count) - 1)) }
+.study-views button:last-child { --offset: 100% }
+.study-views button[aria-pressed=true] { color: var(--accent); border-color: currentColor }
+@container (max-width: 500px) {
+  .frame-tools button, .study-views button { font-size: 12px }
+  .frame-tools button:not(.enlarge) { padding-inline: 6px }
+  .study-views { gap: 6px }
+  .study-views button::before { aspect-ratio: 16/9 }
+  .study-frame b { width: 32px }
+  .study-frame span { font-size: 11px; padding: 4px 6px }
+  .study-frame:is([data-frame=grove-compete], [data-frame=grove-channel-fit], [data-frame=canopy-clear-tube], [data-frame=long-reflection]) { --ratio: 1.5 }
+  .study-frame[data-frame^=water-], .study-frame[data-frame=pool-bands] { --ratio: 1.72 }
+}
 .research h3 { letter-spacing: -.035em; line-height: 1.1; margin-bottom: 18px }
 .study-links { container-type: inline-size; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; font: 600 14px/1.4 var(--ui) }
 .moment { padding-block: 10px; text-decoration: none }
@@ -174,9 +267,6 @@ dd, figure { margin: 0 }
 .research a { color: var(--accent) }
 .study, .object { display: grid; column-gap: 5%; align-items: center; grid-template-columns: minmax(0,1.23fr) minmax(0,1fr) }
 .study figcaption { margin-bottom: 0 }
-#camera-study figure { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-items: center }
-#camera-study img { width: auto; max-width: 100%; max-height: 430px; margin: 0; object-fit: contain }
-#camera-study figcaption { grid-column: 1 / -1 }
 .decisions {
   grid-column: 1 / -1;
   display: grid;
@@ -242,7 +332,7 @@ dd, figure { margin: 0 }
   .elevation .label { display: none }
   .compare { aspect-ratio: 1.95 }
   .study figure { max-width: 680px; margin-inline: auto }
-  .study img { max-height: none }
+  .study .description > [data-decision] { display: contents }
   #journal, .research { padding-block: 44px }
   .research [id$="-study"] { display: flex; flex-direction: column; align-items: stretch }
   .description { display: contents }
@@ -685,8 +775,7 @@ h2 .plate { width:clamp(64px,7vw,96px); height:auto; vertical-align:middle; marg
 #guide::before { content:"↓"; color:var(--marker); margin-right:8px; display:inline-block }
 #bridge:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
 @media(max-width:850px) {
-  :root .topics { display:grid; grid-template-columns:repeat(4,1fr); gap:0 6px }
-  .topics button:last-child { grid-column:span 2 }
+  :root .topics { display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px }
   .topics .plate { width:28px; height:28px }
   h2 .plate { width:56px; margin-right:8px }
 }

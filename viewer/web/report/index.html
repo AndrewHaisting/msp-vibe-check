@@ -190,11 +190,10 @@
           </svg>
           Sign
         </button>
-        <button aria-pressed="false" aria-controls="river-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 8q6-4 14 0t14 0M2 16q6-4 14 0t14 0M2 24q6-4 14 0t14 0"/></svg>River</button>
-        <button aria-pressed="false" aria-controls="trees-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M10 29V16M6 22Q0 20 4 13Q5 5 10 4q5 1 6 9 4 7-2 9M23 29v-9m-5 4h12l-5-8h3L23 7l-5 9h3"/></svg>Trees</button>
-        <button aria-pressed="false" aria-controls="skyline-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 27h28M4 27V15h7v12m1 0V8h3V5h4v3h2v19m1 0V12h6v15"/></svg>Skyline</button>
         <button aria-pressed="false" aria-controls="sun-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 21h28M8 21a8 8 0 0 1 16 0M16 3v5M4 8l4 4M28 8l-4 4M9 26h14"/></svg>Light</button>
-        <button aria-pressed="false" aria-controls="camera-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 10h7l3-5h8l3 5h7v17H2ZM16 12a6 6 0 1 0 .1 0"/></svg>Camera &amp; controls</button>
+        <button aria-pressed="false" aria-controls="trees-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M10 29V16M6 22Q0 20 4 13Q5 5 10 4q5 1 6 9 4 7-2 9M23 29v-9m-5 4h12l-5-8h3L23 7l-5 9h3"/></svg>Trees</button>
+        <button aria-pressed="false" aria-controls="river-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 8q6-4 14 0t14 0M2 16q6-4 14 0t14 0M2 24q6-4 14 0t14 0"/></svg>River</button>
+        <button aria-pressed="false" aria-controls="skyline-study"><svg class="plate" aria-hidden="true" viewBox="0 0 32 32"><path d="M2 27h28M4 27V15h7v12m1 0V8h3V5h4v3h2v19m1 0V12h6v15"/></svg>Skyline</button>
       </div>
       <template id="zoom-controls">
         <div class="zoom switch" role="group" aria-label="Model view">
@@ -263,70 +262,240 @@
           <div class="study-links"><a class="moment" href="#frosted-bulbs">View decision</a></div>
         </div>
       </div>
-      <div class="study" id="river-study" hidden>
+      <template id="study-frame">
+        <div class="study-frame">
+          <img alt="">
+          <div class="earlier"><img alt=""></div>
+          <span>Before</span><span>After</span>
+          <b aria-hidden="true"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 3-6 6 6 6m8-12 6 6-6 6"/></svg></b>
+          <input type="range" min="0" max="100">
+        </div>
+      </template>
+      <dialog id="study-zoom" aria-label="Enlarged study"><button data-close>Close ×</button></dialog>
+      <div class="study" id="sun-study" hidden>
         <figure>
-          <img loading="lazy" src="frames/journal-long-reflection.webp" alt="The sign’s green and gold lights stretched into broken bands on the Mississippi.">
-          <figcaption>The sign’s reflection at night. Lights stay in the water even when the camera tilts away from their source.</figcaption>
+          <div class="frame-tools">
+            <div role="group" aria-label="Sidewalk views">
+              <button aria-pressed="true" data-frame="light-path" data-before="dark-path" data-split="31"
+                data-caption="Drag across the left railing to see where each pool of light begins.">Compare</button>
+              <button aria-pressed="false" data-frame="photo"
+                data-caption="Look along the right curb. Three white pools of light mark the sidewalk.">Photo</button>
+            </div>
+            <div role="group" aria-label="Towers views" hidden>
+              <button aria-pressed="true" data-frame="lit-tower" data-before="dull-tower" data-split="63"
+                data-caption="Drag across the tower tops to see the turquoise edges come into focus.">Compare</button>
+              <button aria-pressed="false" data-frame="photo"
+                data-caption="Follow the turquoise edges at the top of the center tower.">Photo</button>
+              <button aria-pressed="false" data-frame="archlight"
+                data-caption="Count the narrow shadows across the top of each arch.">Detail</button>
+            </div>
+            <div role="group" aria-label="Sun angle views" hidden>
+              <button aria-pressed="true" data-frame="august-under" data-before="august-prior" data-split="46"
+                data-caption="Drag across the river to trace the shadow from the pier to the lower right.">River</button>
+              <button aria-pressed="false" data-frame="august-close" data-before="august-before" data-split="68"
+                data-caption="Drag across the raised letters to see their shadows shift on the enamel.">Sign</button>
+            </div>
+            <button class="enlarge" aria-haspopup="dialog">Enlarge ⤢</button>
+          </div>
+          <figcaption aria-live="polite"></figcaption>
+          <div class="photo-credit" hidden><a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_%2835996605063%29.jpg" target="_blank" rel="noopener">Minneapolis August Night ↗</a> · Greg Gjerdingen · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0 ↗</a> · Resized</div>
+          <div class="study-views" role="group" aria-label="Light details" style="--strip: url(sun-views.webp); --count: 3">
+            <button aria-pressed="true" aria-controls="sun-story-0">Sidewalk</button>
+            <button aria-pressed="false" aria-controls="sun-story-1">Towers</button>
+            <button aria-pressed="false" aria-controls="sun-story-2">Sun angle</button>
+          </div>
         </figure>
-        <div class="description">
-          <h3>Astra studied the water in GTA VI.</h3>
-          <p>At <a href="#motion">31 seconds into the trailer</a>, Astra spotted individual colors breaking up on the water. In my original scene, the whole sign cast one amber glow.</p>
-          <p>Astra broke the reflection into <a href="#packets">four sizes of ripples</a>, each moving at a different speed. It <a href="#mirror">extended the reflected view</a> so the lights stay on the river even when you tilt the camera away from the sign.</p>
-          <div class="study-links"><a class="moment" href="#motion">View decision</a></div>
+        <div class="description" aria-live="polite">
+          <div id="sun-story-0" data-decision="footlights">
+            <h3>Astra found the lights by looking at the pavement.</h3>
+            <p>The bridge lights were on, but the sidewalk was almost black.</p>
+            <p>In <a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_%2835996605063%29.jpg" target="_blank" rel="noopener">Greg Gjerdingen’s night photo ↗</a>, Astra spotted a row of white ovals along the sidewalk. The road beside them glowed orange.</p>
+            <p>Astra tucked lamps into the railing posts and gave each one three little shields. The placement was a guess. The clue was the shape of the light.</p>
+          </div>
+          <div id="sun-story-1" data-decision="crowning" hidden>
+            <h3>Astra turned down the lights to bring out the stone.</h3>
+            <p>From the river, the tops of the towers looked like bright dots.</p>
+            <p>In <a href="https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_%2835996605063%29.jpg" target="_blank" rel="noopener">the same night photo ↗</a>, turquoise strips follow the sloping edges of the towers. Astra built separate panes of glass to match.</p>
+            <p>Then it dimmed the eleven recesses above each arch. Zoom in and you can count them.</p>
+          </div>
+          <div id="sun-story-2" data-decision="sun-angle" hidden>
+            <h3>I asked for a summer evening. Astra picked August 7 at 6 p.m.</h3>
+            <p>In my reference photo, the bridge cast a diagonal shadow across the Mississippi. In the model, the water was one long brown reflection.</p>
+            <p>Astra used <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF" target="_blank" rel="noopener">NOAA’s solar equations ↗</a> to try eight sun angles over Minneapolis. Too low and the light missed the braces. Too late and the foreground went dark.</p>
+            <p>At 6 p.m. the sun sat about 25.5° above the horizon. That one angle put the shadow back on the river and made the letters on the sign cast shadows of their own.</p>
+          </div>
+          <div class="study-links"><a class="moment" href="#footlights" target="_blank" rel="noopener">View decision ↗</a></div>
         </div>
       </div>
       <div class="study" id="trees-study" hidden>
         <figure>
-          <img loading="lazy" src="frames/journal-grove-profile.webp" alt="A side view of laser returns along the riverbank, with the sign outlined in orange.">
-          <img loading="lazy" src="frames/journal-grove-sightline.webp" alt="The same point cloud seen from the bridge, with a gap in the trees beside the sign.">
-          <figcaption>USGS LiDAR, seen from across the river and from the bridge. The orange grid marks the Grain Belt sign.</figcaption>
+          <div class="frame-tools">
+            <div role="group" aria-label="Canopy views">
+              <button aria-pressed="true" data-frame="grove-compete" data-before="grove-regular" data-split="36"
+                data-caption="Drag across the brick school. Watch the windows appear just left of the tallest tree.">Compare</button>
+              <button aria-pressed="false" data-frame="grove-sightline"
+                data-caption="USGS laser returns from the bridge viewpoint. Follow the roof down to the gap just left of the tall blue crown.">Laser scan</button>
+            </div>
+            <div role="group" aria-label="Riverbank views" hidden>
+              <button aria-pressed="true" data-frame="grove-channel-fit" data-before="grove-channel-old" data-split="38"
+                data-caption="Drag below the sign to see gaps open between the trees along the water.">Compare</button>
+              <button aria-pressed="false" data-frame="grove-profile"
+                data-caption="The bank seen in profile. Blue points trace the high crowns. The orange grid marks the sign.">Laser scan</button>
+            </div>
+            <div role="group" aria-label="Neon views" hidden>
+              <button aria-pressed="true" data-frame="canopy-clear-tube" data-before="canopy-over-tube" data-split="55"
+                data-caption="Drag across the bottom of the sign to reconnect the green tube.">Compare</button>
+              <button aria-pressed="false" data-frame="lit-tower"
+                data-caption="The model from across the river. Follow the green outline beneath the red sign on the left.">Wide view</button>
+            </div>
+            <div role="group" aria-label="Leaves views" hidden>
+              <button aria-pressed="true" data-frame="walk-branch-finish" data-before="walk-branch-before" data-split="40"
+                data-caption="Drag across the fork to see the folded strip break into individual leaves.">Compare</button>
+              <button aria-pressed="false" data-frame="leaf-layer-map"
+                data-caption="Purple and blue mark the sheets of leaves still visible behind the front branches.">Layer map</button>
+            </div>
+            <button class="enlarge" aria-haspopup="dialog">Enlarge ⤢</button>
+          </div>
+          <figcaption aria-live="polite"></figcaption>
+          <div class="study-views" role="group" aria-label="trees details" style="--strip: url(trees-views.webp); --count: 4">
+            <button aria-pressed="true" aria-controls="trees-story-0">Canopy</button>
+            <button aria-pressed="false" aria-controls="trees-story-1">Riverbank</button>
+            <button aria-pressed="false" aria-controls="trees-story-2">Neon</button>
+            <button aria-pressed="false" aria-controls="trees-story-3">Leaves</button>
+          </div>
         </figure>
-        <div class="description">
-          <h3>Astra made 57 trees compete for space.</h3>
-          <p>A laser survey showed where the treetops were. How do you grow branches to fill them?</p>
-          <p>Astra found a <a href="https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf#page=3">paper on how trees grow</a>. Starting with 57 estimated trunk positions, it let <a href="#branch-competition">branches compete for room</a> inside the measured canopy.</p>
-          <p>There’s a <a href="#crown-sightlines">dip in the trees</a> where you can just see the school. Up close, each leaf <a href="#leaf-pivots">pivots at its stem</a> in the wind.</p>
-          <div class="study-links"><a class="moment" href="#branch-competition">View decision</a></div>
+        <div class="description" aria-live="polite">
+          <div id="trees-story-0" data-decision="branch-competition">
+            <h3>How do you grow 57 trees and still see the school?</h3>
+            <p>In a July photo from the bridge, you can see DeLaSalle High School through a dip in the trees. In the model, a wall of leaves covered the windows.</p>
+            <p>Astra matched ten corners on the school and sign to <a href="#crown-sightlines" target="_blank" rel="noopener">find the photographer’s viewpoint ↗</a>. From there, a USGS laser scan showed exactly where the treetops dipped.</p>
+            <p>Using <a href="https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf#page=3" target="_blank" rel="noopener">a paper on how branches grow ↗</a>, Astra let 57 trees compete for space inside the scanned canopy. It estimated where the trunks stood. The scan guided where the branches could reach.</p>
+          </div>
+          <div id="trees-story-1" data-decision="branch-competition" hidden>
+            <h3>The same 57 trees had to look right from the water.</h3>
+            <p>From the river, the first trees looked like a hedge. Their tops lined up and their lower branches stopped in a row.</p>
+            <p>The <a href="https://www.dnr.state.mn.us/rys/pg/floodplainforest.html" target="_blank" rel="noopener">Minnesota DNR’s floodplain guide ↗</a> helped Astra choose a mix of tall, spreading and trailing trees. The <a href="#crown-sightlines" target="_blank" rel="noopener">laser survey ↗</a> showed where the crowns reached over the channel.</p>
+            <p>Astra divided the canopy into 25,727 occupied cells, each 78 cm across. Larger cells filled in the gaps. Finer ones opened holes around the sign.</p>
+          </div>
+          <div id="trees-story-2" data-decision="lower-tube-clearance" hidden>
+            <h3>One tree grew a meter too tall.</h3>
+            <p>Astra <a href="#lower-tube-clearance" target="_blank" rel="noopener">checked a night photo ↗</a> and saw a continuous green line along the bottom of the Grain Belt sign. In the model, a treetop broke the line.</p>
+            <p>Astra tried <a href="#branch-competition" target="_blank" rel="noopener">three levels of branch detail ↗</a>. The same tree got in the way every time.</p>
+            <p>So Astra shortened just the part of that tree above six meters by 10.5%. That small departure from the scan let the green line shine through.</p>
+          </div>
+          <div id="trees-story-3" data-decision="sprig-depth" hidden>
+            <h3>The giveaway was a crease in the leaves.</h3>
+            <p>Look just above the fork. A whole row of leaves folds along the same diagonal, like a piece of paper.</p>
+            <p>Astra tried <a href="#folded-sprays" target="_blank" rel="noopener">subdividing the folded surfaces ↗</a>. The scene jumped from 5.92 to 9.79 million triangles. The crease stayed.</p>
+            <p>Coloring the layers revealed a second sheet hiding behind the first. Astra gave those twigs <a href="#separate-leaves" target="_blank" rel="noopener">individually angled leaves ↗</a> too, then added a little reflected daylight to the wood.</p>
+          </div>
+          <div class="study-links"><a class="moment" href="#branch-competition" target="_blank" rel="noopener">View decision ↗</a></div>
+        </div>
+      </div>
+      <div class="study" id="river-study" hidden>
+        <figure>
+          <div class="frame-tools">
+            <div role="group" aria-label="Reflections views">
+              <button aria-pressed="true" data-frame="long-reflection" data-before="short-reflection" data-split="29"
+                data-caption="Drag across the green and gold below the sign. Watch the mirrored letters dissolve.">Full view</button>
+              <button aria-pressed="false" data-frame="long-reflection" data-before="short-reflection" data-split="40" data-crop="water"
+                data-caption="Drag through the gold. The reflection breaks into ribbons of color.">Detail</button>
+            </div>
+            <div role="group" aria-label="Current views" hidden>
+              <button aria-pressed="true" data-frame="pool-bands" data-before="too-even" data-split="43"
+                data-caption="Drag along the far bank. Look for the trees reflected in the smooth patches.">Day</button>
+              <button aria-pressed="false" data-frame="night-wave" data-before="night-slick" data-split="43"
+                data-caption="Drag across the green reflection below the sign. The outline breaks into streaks.">Night</button>
+            </div>
+            <div role="group" aria-label="Sediment views" hidden>
+              <button aria-pressed="true" data-frame="water-after-last" data-before="water-before-last" data-split="45"
+                data-caption="Drag through the brown strip under the bridge. Look for tiny flecks in the shadow.">Compare</button>
+              <button aria-pressed="false" data-frame="water-split-rays"
+                data-caption="Reflection alone. See how much texture is already in the water.">Reflection</button>
+              <button aria-pressed="false" data-frame="water-split-tint"
+                data-caption="Scattered light alone. The even brown layer masks the ripples.">Scattering</button>
+            </div>
+            <button class="enlarge" aria-haspopup="dialog">Enlarge ⤢</button>
+          </div>
+          <figcaption aria-live="polite"></figcaption>
+          <div class="study-views" role="group" aria-label="river details" style="--strip: url(river-views.webp); --count: 3">
+            <button aria-pressed="true" aria-controls="river-story-0">Reflections</button>
+            <button aria-pressed="false" aria-controls="river-story-1">Current</button>
+            <button aria-pressed="false" aria-controls="river-story-2">Sediment</button>
+          </div>
+        </figure>
+        <div class="description" aria-live="polite">
+          <div id="river-story-0" data-decision="mirror">
+            <h3>Astra paused the GTA VI trailer at 31 seconds.</h3>
+            <p>The clue was in <a href="https://www.youtube.com/watch?v=QdBZY2fkU-0&amp;t=31s" target="_blank" rel="noopener">the water at 0:31 ↗</a>. Even as the reflections broke apart, each color stayed distinct. In the original Minneapolis scene, the whole sign cast <a href="#motion" target="_blank" rel="noopener">one amber glow ↗</a>.</p>
+            <p>By the time Astra captured the first frame here, it had gone too far the other way. You could almost read a second sign in the Mississippi.</p>
+            <p>Astra widened the view the river reflects and let the waves pull the green and gold into streaks. It eased off near shore so the bank would stay still.</p>
+          </div>
+          <div id="river-story-1" data-decision="shore-flow" hidden>
+            <h3>Why are there gaps in the ripples?</h3>
+            <p>In a photo of Nicollet Island, smooth patches of water sat right beside rough ones. In the model, the same fine grain covered the river from bank to bank.</p>
+            <p>Astra studied how waves bend along a bank in <a href="https://cdn.akamai.steamstatic.com/apps/valve/2010/siggraph2010_vlachos_waterflow.pdf" target="_blank" rel="noopener">Valve’s water study for Portal 2 ↗</a>. It set <a href="#packets" target="_blank" rel="noopener">four sizes of ripples ↗</a> moving at different speeds.</p>
+            <p>In the sheltered patches, you can still make out the trees. Switch to night and watch what a little more wind does to the green outline.</p>
+          </div>
+          <div id="river-story-2" data-decision="river-composite" hidden>
+            <h3>The waves were there. The mud hid them.</h3>
+            <p>Under the bridge, a strip of river looked like brown glass. Astra <a href="#river-dark-strip" target="_blank" rel="noopener">pulled the image apart ↗</a> to find out why. Try the two layers above.</p>
+            <p>The reflection was full of ripples. Light scattering through sediment filled them in with nearly the same shade of brown.</p>
+            <p>Astra made the sunlight respond to <a href="#sun-angle-river" target="_blank" rel="noopener">the slope of each wave ↗</a> and added tiny flecks. Then it <a href="#flow-fit" target="_blank" rel="noopener">tracked them across 57 frames ↗</a>. They moved downstream in all 56 steps.</p>
+          </div>
+          <div class="study-links"><a class="moment" href="#mirror" target="_blank" rel="noopener">View decision ↗</a></div>
         </div>
       </div>
       <div class="study" id="skyline-study" hidden>
         <figure>
-          <img loading="lazy" src="frames/journal-new-roof.webp" alt="The DeLaSalle school roof rising through the trees to the left of the Grain Belt sign.">
-          <figcaption>DeLaSalle High School and the rooflines of Nicollet Island, viewed from the bridge.</figcaption>
+          <div class="frame-tools">
+            <div role="group" aria-label="Roofline views">
+              <button aria-pressed="true" data-frame="new-roof" data-before="flat-roof" data-split="35" data-crop="roof"
+                data-caption="Drag across the brick entrance. Switch to the full view to find it from the bridge.">Detail</button>
+              <button aria-pressed="false" data-frame="new-roof" data-before="flat-roof" data-split="35"
+                data-caption="Look just left of the sign, above the treetops.">Full view</button>
+            </div>
+            <div role="group" aria-label="Sightline views" hidden>
+              <button aria-pressed="true" data-frame="merge"
+                data-caption="Look through the steel beside the sign. The roof of the Pinnacle overlaps it.">Original</button>
+              <button aria-pressed="false" data-frame="separate"
+                data-caption="A thin slice of sky separates the tower from the sign. Look below for the red reflection.">16.2 m downstream</button>
+            </div>
+            <div role="group" aria-label="Windows views" hidden>
+              <button aria-pressed="true" data-frame="depth-after" data-before="depth-before" data-split="48" data-crop="window"
+                data-caption="Drag across the lit crown to fill in the missing triangles. This is the middle frame of a pan.">Middle frame</button>
+              <button aria-pressed="false" data-frame="depth-after" data-before="depth-before" data-split="48"
+                data-caption="Watch the lit panels in the middle frame of the pan.">Three frames</button>
+            </div>
+            <button class="enlarge" aria-haspopup="dialog">Enlarge ⤢</button>
+          </div>
+          <figcaption aria-live="polite"></figcaption>
+          <div class="study-views" role="group" aria-label="skyline details" style="--strip: url(skyline-views.webp); --count: 3">
+            <button aria-pressed="true" aria-controls="skyline-story-0">Roofline</button>
+            <button aria-pressed="false" aria-controls="skyline-story-1">Sightline</button>
+            <button aria-pressed="false" aria-controls="skyline-story-2">Windows</button>
+          </div>
         </figure>
-        <div class="description">
-          <h3>Astra measured the skyline, roof by roof.</h3>
-          <p>Astra lined up 292 building outlines from <a href="https://www.openstreetmap.org/#map=16/44.9861/-93.2634">OpenStreetMap</a> with millions of points from a laser survey. It could <a href="#roofline">estimate heights for 259 buildings</a>.</p>
-          <p>It set the <a href="#window-depth">windows back into the walls</a> and shaped the roof of DeLaSalle High School from <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/">street photos</a>.</p>
-          <p>One tower still looked like it grew out of the sign. Astra tried eight camera positions. <a href="#space">16.2 meters downstream</a>, a sliver of sky opened between them.</p>
-          <div class="study-links"><a class="moment" href="#roofline">View decision</a></div>
-        </div>
-      </div>
-      <div class="study" id="sun-study" hidden>
-        <figure>
-          <img loading="lazy" src="frames/journal-august-under.webp" alt="Light from the west catching the steel and water below the bridge.">
-          <figcaption>The afternoon scene uses the sun’s position over Minneapolis at 6 p.m. on August 7.</figcaption>
-        </figure>
-        <div class="description">
-          <h3>Why August 7 at 6 p.m.?</h3>
-          <p>I asked for a summer evening. Astra used <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA’s solar equations</a> to try <a href="#sun-angle">eight sun angles</a> over Minneapolis. At this one, sunlight catches the braces and cuts diagonally across the Mississippi.</p>
-          <p>Astra <a href="#directed-steel">traced the light back to the river</a>. The near deck catches more reflected sunlight because the far deck sits over shaded water.</p>
-          <p>Watch the light slide across the steel. The <a href="#wind-on-steel">same waves</a> moving downriver are moving it, too.</p>
-          <div class="study-links"><a class="moment" href="#sun-angle">View decision</a></div>
-        </div>
-      </div>
-      <div class="study" id="camera-study" hidden>
-        <figure>
-          <img loading="lazy" src="frames/journal-hand-before.webp" alt="Earlier phone view with the sign small in the distance.">
-          <img loading="lazy" src="frames/journal-hand-now.webp" alt="Reframed phone view with larger lettering and two bridge towers.">
-          <figcaption>The river view on a 390-pixel phone, before and after the camera adjustment.</figcaption>
-        </figure>
-        <div class="description">
-          <h3>Astra found 16 more pixels for the sign.</h3>
-          <p>On a 390-pixel phone, the Grain Belt sign was just 79 pixels wide. Zoom in too far and one of the bridge towers disappears.</p>
-          <p>Astra tested <a href="#portrait">four lens settings</a> by day and by night. The camera now turns toward the sign as the screen narrows. Both towers stay in view and the sign reaches 95 pixels across.</p>
-          <p>You can <a href="#pinch">pinch to zoom</a> around the point between your fingers. The before and after views still use <a href="#equality">the same camera</a>.</p>
-          <div class="study-links"><a class="moment" href="#portrait">View decision</a></div>
+        <div class="description" aria-live="polite">
+          <div id="skyline-story-0" data-decision="roofline">
+            <h3>Astra estimated the heights of 259 buildings. One school still looked wrong.</h3>
+            <p>Astra lined up 292 building outlines from <a href="https://www.openstreetmap.org/#map=16/44.9861/-93.2634" target="_blank" rel="noopener">OpenStreetMap ↗</a> with a laser survey. It could estimate heights for 259 of them.</p>
+            <p>But one height per building left DeLaSalle High School with a flat roof. In <a href="https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/" target="_blank" rel="noopener">street photos of Nicollet Island ↗</a>, the brickwork rises above the entrance.</p>
+            <p>Astra shaped that crest separately. From the bridge, it’s just tall enough to peek over the trees.</p>
+          </div>
+          <div id="skyline-story-1" data-decision="space" hidden>
+            <h3>Astra moved 16.2 meters for a sliver of sky.</h3>
+            <p>From the river, the Pinnacle apartment tower seemed to grow straight out of the Grain Belt sign. Look through the steel frame on the right.</p>
+            <p>The tower had to stay where <a href="#roofline" target="_blank" rel="noopener">the survey put it ↗</a>. So Astra tried eight viewpoints. Left exposed more roof. Too far right hid the tower behind the bridge.</p>
+            <p>At eye level, 1.85 meters above the water and 16.2 meters downstream, a gap opened up. The red reflection still fit in the frame.</p>
+          </div>
+          <div id="skyline-story-2" data-decision="window-depth" hidden>
+            <h3>Astra rebuilt windows almost 600 meters away.</h3>
+            <p>During a slow pan, dark triangles flashed across the top of the Pinnacle. Open the three frames and look at the middle one.</p>
+            <p>At that distance, the renderer sometimes rounded the glass and wall to the same depth. They took turns showing up in front.</p>
+            <p>Astra cut openings in the walls and set the glass back. It also tuned the <a href="#window-depth" target="_blank" rel="noopener">camera’s depth settings ↗</a> separately for the river and the walk. Peak flicker at the crown fell by 87%.</p>
+          </div>
+          <div class="study-links"><a class="moment" href="#roofline" target="_blank" rel="noopener">View decision ↗</a></div>
         </div>
       </div>
     </section>

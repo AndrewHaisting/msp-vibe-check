@@ -328,11 +328,13 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     await study.waitFor({ state: 'visible' })
     await study.locator('img:visible').evaluateAll(images => Promise.all(images.map(img => img.decode())))
     const links = await study.locator('p a[href^="#"]').evaluateAll(links => links.map(a => a.hash))
-    const isBridge = await study.getAttribute('id') === 'bridge-study'
-    if (isBridge) {
+    const separateTab = await study.getAttribute('id') !== 'sign-study'
+    if (separateTab) {
       assert.ok(await study.locator('a').evaluateAll(links =>
         links.every(a => a.target === '_blank' && a.relList.contains('noopener'))))
-      assert.equal(await study.locator('.bridge-notes a[href^="https:"]').count(), 8)
+      if (await study.getAttribute('id') === 'bridge-study') {
+        assert.equal(await study.locator('.bridge-notes a[href^="https:"]').count(), 8)
+      }
     } else assert.ok(links.length >= 3)
     const toggle = study.locator('.study-links button')
     const decisions = study.locator('.decisions')
@@ -356,7 +358,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     indexed.push(...ids)
     for (const link of links) assert.ok(ids.includes(link), link)
     const id = ids[0].slice(1)
-    if (isBridge) {
+    if (separateTab) {
       const popup = page.waitForEvent('popup')
       await list.first().click()
       const tab = await popup
@@ -368,7 +370,9 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
       await page.waitForFunction(id => document.querySelector('article').dataset.id === id, id)
     }
   }
-  assert.deepEqual(indexed.sort(), [...problems.keys()].sort())
+  // The retired camera topic remains available through the journal search.
+  assert.equal(new Set(indexed).size, 71)
+  assert.ok(indexed.every(id => problems.has(id)))
   assert.equal(await page.locator('#hours, .timeline button').count(), 0)
   assert.deepEqual(await page.locator('#bridge .axis text').allTextContents(),
     ['11 PM', '12 AM', '1 AM', '2 AM', '3 AM', '4 AM', '5 AM', '6 AM', '7 AM'])
@@ -449,7 +453,8 @@ test('Look closer automatically shows one interactive model with a still fallbac
   await page.goto(server.url + '/report/')
   await page.waitForSelector('#bridge-study .study-links button')
   assert.deepEqual(await page.locator('.topics button').evaluateAll(buttons =>
-    buttons.slice(0, 2).map(b => b.getAttribute('aria-controls'))), ['bridge-study', 'sign-study'])
+    buttons.map(b => b.getAttribute('aria-controls'))),
+  ['bridge-study', 'sign-study', 'sun-study', 'trees-study', 'river-study', 'skyline-study'])
   assert.equal(await page.locator('#research a[href*="history"], #research .revision').count(), 0)
   assert.ok(await page.getByRole('heading', { name: 'Look closer', exact: true }).isVisible())
   assert.equal(await page.locator('footer a[href="https://www.openstreetmap.org/copyright"]').count(), 1)
@@ -535,6 +540,66 @@ test('Look closer automatically shows one interactive model with a still fallbac
   }
 })
 
+test('phone studies fetch the selected frames and preserve comparisons across views', async t => {
+  const server = await serve()
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 700 }, hasTouch: true, reducedMotion: 'reduce' })
+  const requests = new Set()
+  page.on('request', req => requests.add(req.url().split('/').at(-1)))
+  await page.goto(server.url + '/report/')
+  await page.waitForSelector('article[data-id]')
+  assert.ok(!requests.has('journal-dark-path.webp'))
+  await page.tap('[aria-controls=sun-study]')
+  const light = page.locator('#sun-study')
+  const slider = light.locator('input')
+  const touch = await page.context().newCDPSession(page)
+  await slider.scrollIntoViewIfNeeded()
+  const box = await slider.boundingBox()
+  for (const [type, fraction] of [['touchStart', .31], ['touchMove', .55], ['touchMove', .8], ['touchEnd', 0]]) {
+    const point = { x: box.x + fraction * box.width, y: box.y + box.height / 2 }
+    await touch.send('Input.dispatchTouchEvent', { type, touchPoints: fraction ? [point] : [] })
+  }
+  await page.waitForFunction(() => document.querySelector('#sun-study input').valueAsNumber >= 78)
+  await slider.press('Home')
+  await slider.press('ArrowRight')
+  assert.equal(await slider.inputValue(), '1')
+  assert.ok(requests.has('journal-dark-path.webp'))
+  assert.ok(!requests.has('journal-lit-tower.webp'))
+  assert.ok(!requests.has('night-reference.webp'))
+  await light.getByRole('button', { name: 'Photo', exact: true }).tap()
+  assert.ok(await slider.isHidden())
+  assert.ok(await light.locator('.photo-credit').isVisible())
+  await light.getByRole('button', { name: 'Compare', exact: true }).tap()
+  await light.locator('.enlarge').tap()
+  const enlarged = page.locator('#study-zoom input')
+  assert.equal(await enlarged.inputValue(), '1')
+  await enlarged.press('End')
+  await page.keyboard.press('Escape')
+  await slider.waitFor()
+  assert.equal(await slider.inputValue(), '100')
+
+  for (const subject of ['sun', 'trees', 'river', 'skyline']) {
+    await page.tap('[aria-controls=' + subject + '-study]')
+    const study = page.locator('#' + subject + '-study')
+    for (const view of await study.locator('.study-views button').all()) {
+      await view.tap()
+      const note = await study.locator('[data-decision]:not([hidden])').getAttribute('data-decision')
+      assert.equal(await study.locator('.moment').getAttribute('href'), '#' + note)
+      for (const mode of await study.locator('button[data-frame]:visible').all()) {
+        await mode.tap()
+        const paired = !!await mode.getAttribute('data-before')
+        assert.equal(await study.locator('input').isVisible(), paired)
+        const images = study.locator('.study-frame img[src]')
+        assert.equal(await images.count(), paired ? 2 : 1)
+        await images.evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      }
+    }
+  }
+})
+
 test('compact drawings and reduced motion survive rapid topic changes on a phone', async t => {
   const server = await serve()
   t.after(() => server.close())
@@ -549,9 +614,9 @@ test('compact drawings and reduced motion survive rapid topic changes on a phone
   assert.equal(await page.locator('.eye').evaluate(node => node.getAnimations({ subtree: true }).length), 0)
   assert.equal(await page.locator('main h2 .plate:visible').count(), 3)
   assert.equal(await page.locator('summary .plate:visible').count(), 5)
-  assert.equal(await page.locator('.topics .plate:visible').count(), 7)
+  assert.equal(await page.locator('.topics .plate:visible').count(), 6)
   await page.locator('.topics button').evaluateAll(buttons => {
-    for (const i of [2, 4, 3, 6, 2]) buttons[i].click()
+    for (const i of [2, 4, 3, 5, 4]) buttons[i].click()
   })
   assert.equal(await page.getAttribute('.topics [aria-pressed=true]', 'aria-controls'), 'river-study')
   assert.ok(await page.locator('#river-study').isVisible())

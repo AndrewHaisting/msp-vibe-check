@@ -222,6 +222,93 @@ for (const button of bridgeViews) {
   }
 }
 
+// Create only the selected pair. The small thumbnail strip is independent
+// of the full journal frames, including when a reader skips between topics.
+function prepareStudy(study) {
+  if (study.querySelector('.study-frame')) return
+  const figure = study.querySelector('figure')
+  const frame = $('#study-frame').content.firstElementChild.cloneNode(true)
+  figure.prepend(frame)
+  const [after, before] = frame.querySelectorAll('img')
+  const [left, right] = frame.querySelectorAll('span')
+  const slider = frame.querySelector('input')
+  const modes = study.querySelectorAll('.frame-tools [role=group]')
+  const views = study.querySelectorAll('.study-views button')
+  const credit = study.querySelector('.photo-credit')
+  let active
+
+  function placeSlider() {
+    const value = slider.valueAsNumber
+    active.dataset.split = value
+    frame.style.setProperty('--split', value + '%')
+    slider.setAttribute('aria-valuetext', value + '% ' + left.textContent + ', ' + (100 - value) + '% ' + right.textContent)
+    left.hidden = value < 24
+    right.hidden = value > 76
+  }
+  slider.oninput = placeSlider
+
+  function load(img, name) {
+    const file = 'journal-' + name + '.webp'
+    const source = name === 'photo' ? 'night-reference.webp' : 'frames/' + file
+    if (img.getAttribute('src') !== source) img.src = source
+    const capture = entries?.flatMap(note => note.frames).find(item => item.file === file)
+    img.alt = capture?.caption || active.dataset.caption
+  }
+
+  function show(button) {
+    active = button
+    const mode = button.parentElement
+    for (const option of mode.children) option.setAttribute('aria-pressed', option === button)
+    const data = button.dataset
+    frame.dataset.frame = data.frame
+    frame.dataset.crop = data.crop || ''
+    load(after, data.frame)
+    if (credit) credit.hidden = data.frame !== 'photo'
+    study.querySelector('figcaption').textContent = data.caption
+    slider.hidden = !data.before
+    if (!data.before) {
+      before.removeAttribute('src')
+      return
+    }
+    load(before, data.before)
+    const wind = data.frame === 'night-wave'
+    left.textContent = wind ? 'Calmer' : 'Before'
+    right.textContent = wind ? 'Windier' : 'After'
+    slider.setAttribute('aria-label', mode.getAttribute('aria-label') + ' · ' + button.textContent + ' comparison')
+    slider.value = data.split
+    placeSlider()
+  }
+
+  for (const mode of modes) {
+    for (const button of mode.children) button.onclick = () => show(button)
+  }
+  views.forEach((button, index) => {
+    button.onclick = () => {
+      for (const view of views) view.setAttribute('aria-pressed', view === button)
+      const story = document.getElementById(button.getAttribute('aria-controls'))
+      for (const item of study.querySelectorAll('[data-decision]')) item.hidden = item !== story
+      const moment = study.querySelector('.moment')
+      moment.href = '#' + story.dataset.decision
+      if (entries) labelMoment(moment, entries.find(note => note.id === story.dataset.decision))
+      for (const mode of modes) mode.hidden = mode !== modes[index]
+      show(modes[index].querySelector('[aria-pressed=true]'))
+    }
+  })
+  views[0].click()
+
+  const zoom = $('#study-zoom')
+  study.querySelector('.enlarge').onclick = () => {
+    // Move the actual slider into the dialog so position and focus survive.
+    figure.style.paddingTop = frame.offsetHeight + 'px'
+    zoom.append(frame)
+    zoom.onclose = () => {
+      figure.prepend(frame)
+      figure.style.paddingTop = ''
+    }
+    zoom.showModal()
+  }
+}
+
 const topics = [...document.querySelectorAll('.topics button')]
 const underline = document.createElement('span')
 underline.className = 'underline'
@@ -246,7 +333,8 @@ for (const button of topics) {
         duration: 230, easing: 'cubic-bezier(.24,.78,.24,1)',
       })
     }
-    switchStudy([...next.querySelectorAll('img:not(.bridge-views img)')], () => {
+    if (next.classList.contains('study')) prepareStudy(next)
+    switchStudy([...next.querySelectorAll('img[src]:not(.bridge-views img)')], () => {
       if (!next.hidden) return
       $('.research [id$="-study"]:not([hidden])').hidden = true
       if (next === bridgeStudy) bridgeViews[0].click()
@@ -569,12 +657,8 @@ const bySubject = {
     'lower-tube-clearance', 'leaf-edges', 'branch-storage', 'canopy-elbows', 'dry-shoots',
     'folded-sprays', 'separate-leaves', 'sightline-detail', 'leaf-pivots', 'sprig-depth'],
   skyline: ['roofline', 'space', 'window-depth'],
-  sun: ['sky', 'sky-codec', 'sun-angle', 'sun-speckle', 'bay-contrast', 'directed-steel',
+  sun: ['footlights', 'crowning', 'sky', 'sky-codec', 'sun-angle', 'sun-speckle', 'bay-contrast', 'directed-steel',
     'wind-on-steel', 'wave-footprint', 'steel-night-control'],
-  camera: ['baseline', 'framing', 'measure', 'canvas-width', 'thumb-targets', 'pinch',
-    'portrait', 'turn-zoom', 'first-touch', 'equality', 'inspect', 'chapter-visibility',
-    'comparison-rotate', 'frame-detail', 'interrupted-view', 'recovery-layers', 'recovery-sign',
-    'recovery-samples', 'hidden-focus'],
 }
 
 function labelMoment(moment, note) {
@@ -596,7 +680,7 @@ function linkStudies() {
       const link = element('a')
       link.href = '#' + note.id
       if (link.hash === moment.hash) labelMoment(moment, note)
-      if (study === bridgeStudy) {
+      if (subject !== 'sign') {
         link.target = '_blank'
         link.rel = 'noopener'
       }

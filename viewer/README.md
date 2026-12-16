@@ -58,8 +58,12 @@ prompt. `SURVEY.md` adds two bulb specifications, three bridge references,
 NOAA solar equations and USGS flow records. This excludes map and LiDAR
 datasets, assets, licenses and duplicate citations.
 
-**Look closer** highlights one story in each of seven topics. Select a timestamp
-to open its journal entry. Expand a topic to browse decisions by the problem Astra found.
+**Look closer** has six topics. In Light, Trees, River and Skyline, pick a thumbnail,
+then drag the divider or use the arrow keys to compare frames. Enlarge keeps
+the same controls. Sightline switches viewpoints because the camera moved.
+Sources and journal links in these studies open in new tabs. Expand a topic
+for related decisions. All 90 decisions, including camera and controls, are
+still searchable in the journal.
 
 In **Look closer**, select Sign or Bridge. The models load automatically. Drag to
 rotate, pinch or use + and − to zoom, or use the arrow keys and Home with the
