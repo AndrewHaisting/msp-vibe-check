@@ -299,9 +299,7 @@ function identity(note) {
   number.append(element('span', ' of ' + entries.length))
   const time = element('time', note.stamp)
   time.dateTime = note.time
-  const context = element('span')
-  context.append(time, ' · ' + note.chapter)
-  meta.append(number, context)
+  meta.append(number, time)
   return meta
 }
 

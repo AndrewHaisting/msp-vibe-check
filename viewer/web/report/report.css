@@ -61,6 +61,8 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .intro::before { grid-area: 1 / 1 / 3 / -1; content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background-image: var(--grid); background-size: 25px 25px; mask-image: linear-gradient(#0009,black 58%,transparent) }
 .intro h1 { grid-area: title; align-self: end; margin-top: 44px }
 .intro p { grid-area: copy; max-width: 65ch; margin: 0 0 38px; font: clamp(17px,1.34vw,20px)/1.45 var(--display); color: var(--quiet); text-wrap: pretty }
+.intro p strong { white-space: nowrap; color: var(--ink); font: 500 .93em Mono, monospace }
+.intro p strong b { color: var(--marker); font: 760 1.38em/1 var(--head), sans-serif }
 .elevation { grid-area: bridge; align-self: center }
 .drawing { display: block; width: 100% }
 .elevation .label { display: flex; justify-content: space-between; margin: 12px 0 0; border-top: 1px solid; padding-top: 6px; font-size: 10px }
@@ -342,17 +344,15 @@ article {
   overflow-wrap: anywhere;
 }
 article a, .return { color: var(--accent); font-weight: 550 }
-.metadata {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 18px;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  color: var(--quiet);
+.metadata { font-size: 15px; color: var(--quiet) }
+.metadata b {
+  display: block;
+  font: 720 clamp(26px, 2.7vw, 36px)/1.15 var(--head), sans-serif;
+  letter-spacing: var(--tracking);
+  color: var(--ink);
+  margin-bottom: 4px;
 }
-.metadata b { font-size: 21px; letter-spacing: -.025em; color: var(--ink) }
-.metadata b span { color: var(--quiet); font-size: 17px; font-weight: 400 }
+.metadata b span { color: var(--quiet); font-size: .7em; font-weight: 500; letter-spacing: -.02em }
 .explanation, .images, .notes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 4% }
 article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
 .decision .label, .solution-heading { margin-bottom: 9px }
@@ -405,9 +405,7 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   #journal { padding-top: 22px; scroll-margin-top: 0 }
   .timeline { margin-top: 12px }
   article { padding-top: 12px }
-  .metadata { font-size: 14px; column-gap: 12px }
-  .metadata b { font-size: 18px }
-  .metadata b span { font-size: 15px }
+  .metadata { font-size: 14px }
   .decision .label, .solution-heading { margin-bottom: 6px }
   .images:not(.phones) { grid-template-columns: 1fr }
   .phones { gap: 10px }

@@ -101,7 +101,7 @@ test('decision links open a case study and return to its selected cable', async 
   await page.waitForSelector('article[data-id="frames"]')
   assert.ok(Math.abs((await article.boundingBox()).y) < 2)
   assert.equal(await article.locator('.metadata b').textContent(), 'Decision 13 of 90')
-  assert.equal(await article.locator('time').textContent(), '12:05 AM')
+  assert.equal(await article.locator('.metadata').innerText(), 'Decision 13 of 90\n12:05 AM')
   assert.match(await article.locator('.solution-heading a').getAttribute('href'), /history#2222096/)
   assert.equal(await article.locator('h3 .label').textContent(), 'The problem Astra found')
   assert.equal(await article.locator('.solution h4').textContent(), 'The solution')
