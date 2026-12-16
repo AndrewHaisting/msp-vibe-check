@@ -172,8 +172,9 @@ new frame is ready. Individual WebGL operations can still stall input.
 Both scenes stay available for subsequent switches. Larger screens with
 a fine pointer continue to build the second scene immediately.
 
-During mobile camera movement, the viewer uses simpler rail curves and leaf
-clusters where available. Small turns can reuse the previous frame's reflection
+During mobile camera movement, the viewer simplifies rail curves but keeps
+the same leaves so the tree beside the bridge stays consistent.
+Small turns can reuse the previous frame's reflection
 while the water continues to move. Full detail returns after 120 ms at rest,
 including when reduced motion is enabled. The drawing resolution stays the same.
 

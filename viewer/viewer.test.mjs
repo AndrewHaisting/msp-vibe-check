@@ -375,14 +375,26 @@ test('mobile with data saver loads on demand and restores detail after a pan eve
     if (window === top) return Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
     const gl = WebGL2RenderingContext.prototype
     const draw = gl.drawElementsInstanced
-    let triangles = 0
+    // The individual leaves beside the bridge use the bud attribute. A
+    // swap to textured sprays makes this single crown flash during a pan.
+    const use = gl.useProgram
+    const leaves = new WeakMap()
+    let detailed = false
+    gl.useProgram = function (program) {
+      use.apply(this, arguments)
+      if (program && !leaves.has(program)) leaves.set(program, this.getAttribLocation(program, 'bud') >= 0)
+      detailed = leaves.get(program)
+    }
+    let triangles = 0, drewLeaves = false
     const samples = window.samples = []
     gl.drawElementsInstanced = function (mode, count, type, offset, instances) {
       if (mode === this.TRIANGLES) triangles += instances * count / 3
+      if (detailed) drewLeaves = true
       return draw.apply(this, arguments)
     }
     requestAnimationFrame(function sample() {
-      if (triangles) samples.push(triangles)
+      if (triangles) samples.push({ triangles, drewLeaves })
+      drewLeaves = false
       triangles = 0
       requestAnimationFrame(sample)
     })
@@ -395,14 +407,16 @@ test('mobile with data saver loads on demand and restores detail after a pan eve
   // Repeat the preset once to exclude the first frame's shadow-map build.
   await live.evaluate(() => { samples.length = 0; riverViewer.select(1) })
   await live.waitForFunction(() => samples.length)
-  const full = await live.evaluate(() => samples.pop())
+  const full = await live.evaluate(() => samples.pop().triangles)
   assert.deepEqual(requests, [latest.sha])
   assert.equal(await page.locator('iframe').count(), 1)
   await page.mouse.move(180, 400)
   await page.mouse.down()
   await page.mouse.move(192, 400, { steps: 6 })
   await page.mouse.up()
-  await live.waitForFunction(n => samples.some(v => v < n * 0.8) && samples.at(-1) > n * 0.9, full)
+  // Rail simplification still saves about 15% even on a fresh reflection.
+  await live.waitForFunction(n => samples.some(v => v.triangles < n * 0.9) && samples.at(-1).triangles > n * 0.9, full)
+  assert.ok(await live.evaluate(() => samples.every(v => v.drewLeaves)), 'individual leaves stayed visible throughout the drag')
   const pose = await live.evaluate(() => riverViewer.read())
   assert.notEqual(pose.yaw, 0)
   assert.deepEqual(requests, [latest.sha])

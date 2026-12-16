@@ -177,11 +177,6 @@ function mobileScene(source) {
     .replace('if (c === mirror) return', 'if (c === mirror || c.userData.reuseReflection) return')
     .replace('view.equals(c.matrixWorld) &&', '!c.userData.refreshReflection && view.equals(c.matrixWorld) &&')
     .replace('const distant = scrollwork(2)', 'const distant = scrollwork(2)\n  detail.userData.moving = { geometry: distant }')
-  if (source.includes('const detailed = new T.ShaderMaterial(')) {
-    source = "import { movingLeaves } from './viewer-motion.js'\n" + source.replace(
-      'const mesh = new T.InstancedMesh(shape, surface, items.length)',
-      'if (surface === detailed) shape.userData.moving = movingLeaves(spray(), material, items)\n    $&')
-  }
   return source
 }
 
@@ -196,7 +191,7 @@ async function compile({ tree, files, html }) {
     await unpack
     await writeFile(join(dir, 'viewer-flight.js'), flight)
     await writeFile(join(dir, 'viewer-motion.js'), motion)
-    for (const file of ['bridge.js', 'landscape.js', 'atmosphere.js', 'water.js', 'reflection.js', 'walkway.js', 'leaves.js']) {
+    for (const file of ['bridge.js', 'landscape.js', 'atmosphere.js', 'water.js', 'reflection.js', 'walkway.js']) {
       if (!files.includes(file)) continue
       const path = join(dir, file)
       const source = await readFile(path, 'utf8')
