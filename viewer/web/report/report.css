@@ -85,6 +85,7 @@ h3 { font-size: clamp(28px,2.5vw,38px); margin-bottom: 8px }
 .compare { grid-area: comparison; width: 100%; position: relative; isolation: isolate; aspect-ratio: 2.29; overflow: hidden; background: var(--wash) }
 .compare img, .compare input { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24% }
 #before { clip-path: inset(0 calc(100% - var(--split)) 0 0) }
+#after { clip-path: inset(0 0 0 var(--split)) }
 .compare span { position: absolute; left: 20px; top: 20px; background: var(--paper); padding: 5px 12px; border-radius: var(--radius); font: 500 12px Mono, monospace; text-transform: uppercase; letter-spacing: .08em }
 .compare span + span { left: auto; right: 20px }
 .compare b, .compare::after { position: absolute; left: var(--split); top: 50%; transform: translate(-50%,-50%); background: var(--accent); color: white; box-shadow: 0 0 0 1px #ffffff95; pointer-events: none }
@@ -818,17 +819,4 @@ h2 .plate { width:clamp(64px,7vw,96px); height:auto; vertical-align:middle; marg
   .water path { animation:ripple .5s .8s ease-out backwards }
   .water path + path { animation-delay:.92s }
   @keyframes ripple { from { opacity:0; transform:translateX(-7px) } }
-}
-
-/* Snapshot only the changing panel. Keep its top edge fixed even when
-   the next article or study has a different height. */
-:root:active-view-transition { view-transition-name: none }
-:root:active-view-transition-type(study) .research [id$="-study"]:not([hidden]),
-:root:active-view-transition-type(decision) article { view-transition-name: panel }
-::view-transition { pointer-events: none }
-::view-transition-group(panel) { animation: none }
-::view-transition-old(panel), ::view-transition-new(panel) {
-  height: auto;
-  animation-duration: 160ms;
-  animation-timing-function: ease-in-out;
 }

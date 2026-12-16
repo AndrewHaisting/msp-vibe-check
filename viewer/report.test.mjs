@@ -179,6 +179,12 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal(await page.textContent('#brief-title a span'), '↗')
   const comparison = page.locator('.compare')
   assert.ok((await intro.boundingBox()).y < (await comparison.boundingBox()).y)
+  // Neither image can show through on the other side while its partner loads.
+  assert.deepEqual(await comparison.evaluate(node => {
+    const { left, top, width } = node.getBoundingClientRect()
+    return [.25, .75].map(x => document.elementsFromPoint(left + width * x, top + 50)
+      .filter(el => el.matches('.compare img')).map(img => img.id))
+  }), [['before'], ['after']])
   assert.deepEqual(await page.locator('.compare .toolbar button').evaluateAll(
     buttons => buttons.map(button => button.getAttribute('aria-label'))), ['Day', 'Night'])
   await page.setViewportSize({ width: 390, height: 844 })
@@ -321,10 +327,16 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await bulbDecision.close()
   const problems = new Map(JSON.parse((await report()).json).map(n => ['#' + n.id, n.answers[0]]))
   assert.equal(await page.textContent('.research > p a[href="#journal"] strong'), '90 autonomous decisions')
-  for (const id of ['cap-alignment', 'edge', 'branch-competition']) {
-    await page.click(`.research > p a[href="#${id}"]`)
-    await page.waitForSelector(`article[data-id="${id}"]`)
-  }
+  const introSources = page.locator('.research > p a[href^="https:"]')
+  assert.deepEqual(await introSources.evaluateAll(links => links.map(link => link.href)), [
+    'https://www.startribune.com/after-21-years-of-darkness-landmark-grain-belt-sign-relit-above-hennepin-avenue-bridge/467331393',
+    'https://www.dnr.state.mn.us/rys/pg/floodplainforest.html',
+    'https://registry.opendata.aws/usgs-lidar/',
+  ])
+  assert.ok(await introSources.evaluateAll(links => links.every(link =>
+    link.target === '_blank' && link.relList.contains('noopener'))))
+  await page.goto(url + '#branch-competition')
+  await page.waitForSelector('article[data-id="branch-competition"]')
   assert.match(await page.getAttribute('.decision p a', 'href'), /dnr\.state\.mn\.us/)
   const indexed = []
   for (const topic of await page.locator('.topics button').all()) {
@@ -633,7 +645,7 @@ test('compact drawings and reduced motion survive rapid topic changes on a phone
   })
   assert.equal(await page.getAttribute('.topics [aria-pressed=true]', 'aria-controls'), 'river-study')
   assert.ok(await page.locator('#river-study').isVisible())
-  assert.equal(await page.evaluate(() => document.querySelector('#river-study').getAnimations().length), 0)
+  assert.equal(await page.evaluate(() => document.querySelector('#river-study').getAnimations({ subtree: true }).length), 0)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 })
 
@@ -682,6 +694,51 @@ test('the screenshot switch keeps its labels stationary and the latest choice wi
     return [borderRadius, backgroundColor, getComputedStyle(el, '::before').backgroundColor]
   })
   assert.deepEqual(await switchStyle(pairs), await switchStyle(page.locator('.compare .toolbar')))
+})
+
+test('topic and decision content enter in order without moving the navigation', async t => {
+  const server = await serve()
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' })
+  await page.goto(server.url + '/report/')
+  await page.waitForSelector('article[data-id]')
+  // Pause at creation so even a slow test runner can inspect the first frame.
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (frames, options) {
+      const effect = animate.call(this, frames, options)
+      if (effect.id === 'panel-enter') effect.pause()
+      return effect
+    }
+  })
+  for (const [nav, panel] of [['.topics', '#sun-study'], ['#bridge', 'article[data-id="baseline"]']]) {
+    await page.locator(nav).evaluate(el => el.scrollIntoView())
+    if (nav === '.topics') await page.click('[aria-controls=sun-study]')
+    else await page.locator(nav).press('Home')
+    await page.waitForSelector(panel)
+    if (nav === '.topics') {
+      const caption = page.locator('#sun-study figcaption')
+      assert.match(await caption.textContent(), /Drag across the left railing/)
+      const frames = await caption.evaluate(el =>
+        el.getAnimations().find(animation => animation.id === 'panel-enter').effect.getKeyframes())
+      assert.deepEqual(frames.map(frame => Number(frame.opacity)), [0, 1])
+      assert.ok(frames.every(frame => !frame.transform && !frame.filter))
+    }
+    const delays = await page.locator(panel).evaluate(el => el.getAnimations({ subtree: true })
+      .filter(animation => animation.id === 'panel-enter')
+      .map(animation => {
+        const delay = animation.effect.getTiming().delay
+        animation.finish()
+        return delay
+      }))
+    assert.ok(delays.length >= 2)
+    assert.equal(Math.min(...delays), 0)
+    assert.ok(Math.max(...delays) > 0)
+    assert.ok(await page.locator(nav).evaluate(el => el.getAnimations({ subtree: true })
+      .every(animation => animation.id !== 'panel-enter')))
+  }
 })
 
 test('late images never restore an earlier topic or decision', async t => {

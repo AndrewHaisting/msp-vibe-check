@@ -12,32 +12,53 @@ document.querySelectorAll('main h2, #guide').forEach(node => reveal.observe(node
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
-// Only the newest request can update a panel, even if an earlier download
-// finishes late. A slow or missing image should never hold up the text.
-function panelSwitch(type) {
+// Animate the live content in reading order. Leave the tab strip, timeline
+// and surrounding page in place, even when the new panel has a different height.
+function enterContent(panel, selector) {
+  if (reducedMotion.matches) return
+  const pieces = [...panel.querySelectorAll(selector)].map(node => {
+    for (const animation of node.getAnimations()) {
+      if (animation.id === 'panel-enter') animation.cancel()
+    }
+    return { node, rect: node.getBoundingClientRect() }
+  }).filter(({ rect }) => rect.height && rect.bottom > 0 && rect.top < innerHeight)
+    .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left)
+
+  pieces.forEach(({ node }, index) => {
+    if (node.matches('.study figcaption')) {
+      node.animate({ opacity: [0, 1] }, { id: 'panel-enter', duration: 180, easing: 'ease-out' })
+      return
+    }
+    // Keep large images visible while the text rises into focus.
+    const media = node.matches('.viewport, .study-frame, .images')
+    node.animate([
+      { transform: 'translateY(18px)', opacity: media ? .65 : .18, filter: media ? 'none' : 'blur(3px)' },
+      { transform: 'none', opacity: 1, filter: 'none' },
+    ], {
+      id: 'panel-enter', duration: 320, delay: Math.min(index * 22, 154),
+      easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards',
+    })
+  })
+}
+
+// Keep the current panel painted while the next images decode. A slow
+// download cannot stall the text or undo a more recent selection.
+function panelSwitch() {
   let revision = 0
   return async (images, update, animate = true) => {
     const request = ++revision
-    if (!animate || reducedMotion.matches || !document.startViewTransition ||
-        !CSS.supports('selector(:active-view-transition-type(panel))')) return update()
-    if (images.length) {
+    if (animate && !reducedMotion.matches && images.length) {
       const ready = images.map(img => {
         img.loading = 'eager'
         return img.decode()
       })
       await Promise.race([Promise.allSettled(ready), new Promise(resolve => setTimeout(resolve, 250))])
     }
-    if (request !== revision) return
-    document.startViewTransition({
-      types: [type],
-      update: () => {
-        if (request === revision) update()
-      },
-    })
+    if (request === revision) update()
   }
 }
-const switchStudy = panelSwitch('study')
-const switchDecision = panelSwitch('decision')
+const switchStudy = panelSwitch()
+const switchDecision = panelSwitch()
 
 const range = $('.compare input')
 function split() {
@@ -214,8 +235,10 @@ const bridgeAlt = {
 for (const button of bridgeViews) {
   button.onclick = () => {
     const selected = document.getElementById(button.getAttribute('aria-controls'))
+    const changed = selected.hidden
     for (const view of bridgeViews) view.setAttribute('aria-pressed', view === button)
     for (const note of bridgeStudy.querySelectorAll('[data-decision]')) note.hidden = note !== selected
+    if (changed && !bridgeStudy.hidden) enterContent(selected, 'h3, p')
     if (bridgePoster.src !== button.querySelector('img').src) bridgePoster.src = button.querySelector('img').src
     bridgePoster.alt = bridgeAlt[button.dataset.view]
     const moment = bridgeStudy.querySelector('.moment')
@@ -269,6 +292,7 @@ function prepareStudy(study) {
   }
 
   function show(button) {
+    const changed = active && active !== button
     active = button
     const mode = button.parentElement
     for (const option of mode.children) option.setAttribute('aria-pressed', option === button)
@@ -278,6 +302,7 @@ function prepareStudy(study) {
     load(after, data.frame)
     if (credit) credit.hidden = data.frame !== 'photo'
     caption.textContent = data.caption
+    if (changed) enterContent(figure, 'figcaption')
     setDecision(data.note || story.dataset.decision)
     slider.hidden = !data.before
     if (!data.before) {
@@ -299,8 +324,10 @@ function prepareStudy(study) {
   views.forEach((button, index) => {
     button.onclick = () => {
       for (const view of views) view.setAttribute('aria-pressed', view === button)
+      const previous = story
       story = document.getElementById(button.getAttribute('aria-controls'))
       for (const item of study.querySelectorAll('[data-decision]')) item.hidden = item !== story
+      if (previous && previous !== story) enterContent(story, 'h3, p')
       if (viewport) {
         const model = button.hasAttribute('data-model-view')
         frame.hidden = tools.hidden = caption.hidden = model
@@ -362,6 +389,7 @@ for (const button of topics) {
       $('.research [id$="-study"]:not([hidden])').hidden = true
       if (next === bridgeStudy) bridgeViews[0].click()
       next.hidden = false
+      enterContent(next, '.viewport, .study-frame, figcaption, [data-decision]:not([hidden]) > :is(h3, p), .study-links')
       showModel()
     })
   }
@@ -462,7 +490,9 @@ function gallery(note, captures) {
   let visiblePair
   function show(pair) {
     if (visiblePair === pair) return
-    const previous = [...images.querySelectorAll('button > img:first-child')]
+    // A second click can arrive before the first replacement has decoded.
+    const previous = [...images.querySelectorAll('button')].map(button =>
+      button.querySelector('.outgoing') || button.firstElementChild)
     visiblePair = pair
     Array.from(pairs.children).forEach((button, i) => button.setAttribute('aria-pressed', pair === i))
     // Keep tall phone captures together even when wide comparisons stack.
@@ -477,15 +507,21 @@ function gallery(note, captures) {
       // Hold the last capture until its replacement has pixels to display.
       const old = previous[i]
       if (old?.naturalWidth) {
+        for (const fade of old.getAnimations()) fade.cancel()
         old.alt = ''
         old.className = 'outgoing'
         button.append(old)
         next.loading = 'eager'
         next.decode().then(() => {
+          if (old.parentElement !== button) return
           if (reducedMotion.matches || !button.isConnected) return old.remove()
-          const fade = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 })
-          fade.onfinish = () => old.remove()
-        }, () => old.remove())
+          const fade = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })
+          fade.onfinish = () => {
+            if (old.parentElement === button) old.remove()
+          }
+        }, () => {
+          if (old.parentElement === button) old.remove()
+        })
       }
       button.onclick = () => enlarge(pair * 2 + i)
       const caption = element('figcaption')
@@ -493,6 +529,7 @@ function gallery(note, captures) {
       figure.append(button, caption)
       images.append(figure)
     })
+    if (previous.length) enterContent(images, 'figcaption')
   }
   if (frames.length > 2) {
     pairs.classList.add('switch')
@@ -614,7 +651,10 @@ function select(note, preserveURL = false) {
   const start = initialPair(note) * 2
   const captures = note.frames.slice(start, start + 2).map(image)
   switchDecision(captures, () => {
-    if ($('article').dataset.id !== note.id) render(note, captures)
+    const article = $('article')
+    if (article.dataset.id === note.id) return
+    render(note, captures)
+    if (animate) enterContent(article, '.metadata, .decision, .solution, .images, .commit-row, .notes')
   }, animate)
 }
 
