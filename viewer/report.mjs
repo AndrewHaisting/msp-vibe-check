@@ -24,6 +24,7 @@ export const reportFiles = new Map([
   ['report.js', 'text/javascript'],
   ['report.css', 'text/css'],
   ['night-reference.webp', 'image/webp'],
+  ['sign-views.webp', 'image/webp'],
   ['sun-views.webp', 'image/webp'],
   ['trees-views.webp', 'image/webp'],
   ['river-views.webp', 'image/webp'],

@@ -245,21 +245,69 @@
           <div class="study-links"><a class="moment" href="#frames" target="_blank" rel="noopener">View decision ↗</a></div>
         </div>
       </div>
-      <div class="object" data-model="sign" id="sign-study" hidden>
-        <div class="stage">
+      <div class="object study" data-model="sign" id="sign-study" hidden>
+        <figure>
           <div class="viewport">
             <img class="poster" loading="lazy" src="sign.webp" alt="Grain Belt sign, isolated model">
             <div class="tools" hidden>
               <button class="toggle" data-tool="focus">Show me the bulbs</button>
             </div>
           </div>
-        </div>
-        <div class="description">
-          <h3>Astra tracked down the specs for a light bulb.</h3>
-          <p>The unlit bulbs on the Grain Belt sign looked like bolt heads. So Astra looked up the <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark">lighting supplier</a> and found a <a href="https://tmb.com/docs/ims/cad/IMS-Mk2-bulb-2D-drawing.pdf">technical drawing</a>.</p>
-          <p>The drawing gave Astra the shape of a <a href="#frosted-bulbs">45&nbsp;mm globe with a 26&nbsp;mm neck</a>. The exact model on the sign is still a guess.</p>
-          <p>Astra fitted <a href="#socket-rows">1,044 bulbs</a> into staggered rows. Then it gave each one <a href="#socket-sun">its own shadow</a>.</p>
-          <div class="study-links"><a class="moment" href="#frosted-bulbs">View decision</a></div>
+          <div class="frame-tools" hidden>
+            <div role="group" aria-label="Bulb views" hidden>
+              <button aria-pressed="true" data-frame="short-globes" data-before="faceted-bulbs" data-split="46"
+                data-caption="Drag across the white letter. Watch the brass collars shrink and the frosted globes emerge.">Shape</button>
+              <button aria-pressed="false" data-frame="row-fitted" data-before="row-start" data-split="45" data-note="socket-rows"
+                data-caption="Follow the narrow I. The rows alternate between three bulbs and two.">Rows</button>
+            </div>
+            <div role="group" aria-label="Bottle cap views" hidden>
+              <button aria-pressed="true" data-frame="rim-corrected" data-before="rim-first" data-split="53"
+                data-caption="Drag across the lower right edge of the cap. The folds flare out past the rim.">Shape</button>
+              <button aria-pressed="false" data-frame="rim-lit" data-before="rim-unlit" data-split="41" data-labels="Unlit,Lit"
+                data-caption="Slide the lights on over the folds. Each arc follows a bend in the metal.">Lights</button>
+            </div>
+            <div role="group" aria-label="Tube views" hidden>
+              <button aria-pressed="true" data-frame="double-diamond" data-before="single-diamond" data-split="48"
+                data-caption="Drag across the G and T. Two red lines now pass in front of the letters.">Tubes</button>
+              <button aria-pressed="false" data-frame="socket-room" data-before="socket-clash" data-split="61" data-note="clear-posts"
+                data-caption="Look beside the lower left bulb. The metal support moves clear of the socket.">Supports</button>
+            </div>
+            <button class="enlarge" aria-haspopup="dialog">Enlarge ⤢</button>
+          </div>
+          <figcaption aria-live="polite" hidden></figcaption>
+          <div class="study-views" role="group" aria-label="Sign details" style="--strip: url(sign-views.webp); --count: 4">
+            <button aria-pressed="true" aria-controls="sign-model" data-model-view>Full sign</button>
+            <button aria-pressed="false" aria-controls="sign-bulbs">Bulbs</button>
+            <button aria-pressed="false" aria-controls="sign-cap">Bottle cap</button>
+            <button aria-pressed="false" aria-controls="sign-tubes">Neon</button>
+          </div>
+        </figure>
+        <div class="description" aria-live="polite">
+          <div id="sign-model" data-decision="sign">
+            <h3>What holds up a 48-foot bottle cap?</h3>
+            <p>From across the river, the Grain Belt sign looks almost flat. Turn it sideways and you can see the steelwork behind the red diamond.</p>
+            <p>Astra found the dimensions in the <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d" target="_blank" rel="noopener">National Register nomination ↗</a>. The frame measures 63 feet across and 52 feet high. Its supports reach back another 11 feet 6 inches.</p>
+            <p>Up close, the letters stand proud of the enamel. Astra fitted <a href="#socket-rows" target="_blank" rel="noopener">1,044 individual bulbs ↗</a> into their faces.</p>
+          </div>
+          <div id="sign-bulbs" data-decision="frosted-bulbs" hidden>
+            <h3>Astra tracked down the specs for a light bulb.</h3>
+            <p>The unlit bulbs looked like bolt heads. Astra traced the <a href="https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark" target="_blank" rel="noopener">lighting supplier ↗</a> to a <a href="https://tmb.com/docs/ims/cad/IMS-Mk2-bulb-2D-drawing.pdf" target="_blank" rel="noopener">technical drawing ↗</a> showing a 45 mm globe and a 26 mm neck. The exact model on the sign is still a guess.</p>
+            <p>Astra matched dark sockets in daylight to bright dots in <a href="https://www.loc.gov/pictures/item/2020723473/" target="_blank" rel="noopener">Carol Highsmith’s night photo ↗</a>. It staggered 17 rows on GRAIN BELT and 15 on BEER.</p>
+            <p>That fit <a href="#socket-rows" target="_blank" rel="noopener">1,044 bulbs ↗</a>, 56 shy of the <a href="https://www.startribune.com/article/467331393" target="_blank" rel="noopener">reported count ↗</a>.</p>
+          </div>
+          <div id="sign-cap" data-decision="cap-alignment" hidden>
+            <h3>The whole bottle cap leans 6.4°.</h3>
+            <p>Astra straightened a <a href="https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d" target="_blank" rel="noopener">survey photo ↗</a> using the four corners of the steel frame. The red diamond tilted inside it. So did the folds of the cap.</p>
+            <p>Then a <a href="https://www.startribune.com/after-21-years-of-darkness-landmark-grain-belt-sign-relit-above-hennepin-avenue-bridge/467331393" target="_blank" rel="noopener">restoration photo ↗</a> revealed eleven arcs of light along the bottom edge.</p>
+            <p>Astra tilted the cap and diamond together and flared the metal out beneath the rim. The depth of each fold is an estimate.</p>
+          </div>
+          <div id="sign-tubes" data-decision="twin-contours" hidden>
+            <h3>One red stripe turned out to be two tubes.</h3>
+            <p>Astra separated the colors in <a href="https://www.loc.gov/pictures/item/2020723473/" target="_blank" rel="noopener">a Library of Congress photo ↗</a>. Two red lines ran right across the white letters. The glass had to sit above the bulbs.</p>
+            <p>That left a problem. Five of the new supports went straight through sockets.</p>
+            <p>Astra checked every mount against all 1,044 sockets, skipping positions until the centers were at least 74 mm apart. <a href="#clear-posts" target="_blank" rel="noopener">All 128 supports fit ↗</a>.</p>
+          </div>
+          <div class="study-links"><a class="moment" href="#sign" target="_blank" rel="noopener">View decision ↗</a></div>
         </div>
       </div>
       <template id="study-frame">
@@ -404,7 +452,7 @@
             <div role="group" aria-label="Current views" hidden>
               <button aria-pressed="true" data-frame="pool-bands" data-before="too-even" data-split="43"
                 data-caption="Drag along the far bank. Look for the trees reflected in the smooth patches.">Day</button>
-              <button aria-pressed="false" data-frame="night-wave" data-before="night-slick" data-split="43"
+              <button aria-pressed="false" data-frame="night-wave" data-labels="Calmer,Windier" data-before="night-slick" data-split="43"
                 data-caption="Drag across the green reflection below the sign. The outline breaks into streaks.">Night</button>
             </div>
             <div role="group" aria-label="Sediment views" hidden>

@@ -204,6 +204,11 @@ dd, figure { margin: 0 }
 .study-frame[data-frame^=grove-] img { object-position: 54% center }
 .study-frame[data-frame=grove-sightline] { --ratio: 1400/462 }
 .study-frame[data-frame=grove-profile] { --ratio: 1400/431 }
+.study-frame[data-frame=short-globes] { --ratio: 966/730 }
+.study-frame[data-frame=rim-corrected] { --ratio: 540/528 }
+.study-frame[data-frame=double-diamond] { --ratio: 1000/423 }
+#study-zoom:has([data-frame=rim-corrected]) { width: min(96vw, 86dvh, 900px) }
+#study-zoom:has([data-frame=short-globes]) { width: min(96vw, 112dvh, 1100px) }
 .study-frame[data-frame=walk-branch-finish] { --ratio: 815/635 }
 .study-frame[data-frame=long-reflection] img { object-position: 32% center }
 .study-frame[data-crop=water] img { transform: scale(2.6); transform-origin: 24% 100% }

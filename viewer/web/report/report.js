@@ -162,8 +162,10 @@ async function showModel() {
   closeModel = null
   const item = $('.object:not([hidden])')
   if (!item || !inspectModel || !nearModels) return
+  const wanted = () => nearModels && !item.hidden && !item.querySelector('.viewport').hidden
+  if (!wanted()) return
   try {
-    const stop = await inspectModel(item, () => nearModels && !item.hidden)
+    const stop = await inspectModel(item, wanted)
     if (stop) closeModel = stop
   } catch (error) {
     // The poster remains visible when WebGL is unavailable.
@@ -232,7 +234,18 @@ function prepareStudy(study) {
   const [after, before] = frame.querySelectorAll('img')
   const [left, right] = frame.querySelectorAll('span')
   const slider = frame.querySelector('input')
-  const modes = study.querySelectorAll('.frame-tools [role=group]')
+  const tools = study.querySelector('.frame-tools')
+  const modes = tools.querySelectorAll('[role=group]')
+  const viewport = study.querySelector('.viewport')
+  const caption = study.querySelector('figcaption')
+  const moment = study.querySelector('.moment')
+  let story
+
+  function setDecision(id) {
+    moment.href = '#' + id
+    if (entries) labelMoment(moment, entries.find(note => note.id === id))
+  }
+
   const views = study.querySelectorAll('.study-views button')
   const credit = study.querySelector('.photo-credit')
   let active
@@ -264,16 +277,17 @@ function prepareStudy(study) {
     frame.dataset.crop = data.crop || ''
     load(after, data.frame)
     if (credit) credit.hidden = data.frame !== 'photo'
-    study.querySelector('figcaption').textContent = data.caption
+    caption.textContent = data.caption
+    setDecision(data.note || story.dataset.decision)
     slider.hidden = !data.before
     if (!data.before) {
       before.removeAttribute('src')
       return
     }
     load(before, data.before)
-    const wind = data.frame === 'night-wave'
-    left.textContent = wind ? 'Calmer' : 'Before'
-    right.textContent = wind ? 'Windier' : 'After'
+    const [first, second] = (data.labels || 'Before,After').split(',')
+    left.textContent = first
+    right.textContent = second
     slider.setAttribute('aria-label', mode.getAttribute('aria-label') + ' · ' + button.textContent + ' comparison')
     slider.value = data.split
     placeSlider()
@@ -285,13 +299,21 @@ function prepareStudy(study) {
   views.forEach((button, index) => {
     button.onclick = () => {
       for (const view of views) view.setAttribute('aria-pressed', view === button)
-      const story = document.getElementById(button.getAttribute('aria-controls'))
+      story = document.getElementById(button.getAttribute('aria-controls'))
       for (const item of study.querySelectorAll('[data-decision]')) item.hidden = item !== story
-      const moment = study.querySelector('.moment')
-      moment.href = '#' + story.dataset.decision
-      if (entries) labelMoment(moment, entries.find(note => note.id === story.dataset.decision))
-      for (const mode of modes) mode.hidden = mode !== modes[index]
-      show(modes[index].querySelector('[aria-pressed=true]'))
+      if (viewport) {
+        const model = button.hasAttribute('data-model-view')
+        frame.hidden = tools.hidden = caption.hidden = model
+        if (viewport.hidden === model) {
+          viewport.hidden = !model
+          showModel()
+        }
+        if (model) return setDecision(story.dataset.decision)
+      }
+      // The full model has no comparison controls.
+      const group = modes[viewport ? index - 1 : index]
+      for (const mode of modes) mode.hidden = mode !== group
+      show(group.querySelector('[aria-pressed=true]'))
     }
   })
   views[0].click()
@@ -334,7 +356,8 @@ for (const button of topics) {
       })
     }
     if (next.classList.contains('study')) prepareStudy(next)
-    switchStudy([...next.querySelectorAll('img[src]:not(.bridge-views img)')], () => {
+    const images = next.querySelectorAll('img[src]:not(.bridge-views img, .study-frame[hidden] img, .viewport[hidden] img)')
+    switchStudy([...images], () => {
       if (!next.hidden) return
       $('.research [id$="-study"]:not([hidden])').hidden = true
       if (next === bridgeStudy) bridgeViews[0].click()
@@ -680,10 +703,8 @@ function linkStudies() {
       const link = element('a')
       link.href = '#' + note.id
       if (link.hash === moment.hash) labelMoment(moment, note)
-      if (subject !== 'sign') {
-        link.target = '_blank'
-        link.rel = 'noopener'
-      }
+      link.target = '_blank'
+      link.rel = 'noopener'
       link.append(element('span', String(note.index + 1).padStart(2, '0')), note.answers[0])
       list.append(link)
     }

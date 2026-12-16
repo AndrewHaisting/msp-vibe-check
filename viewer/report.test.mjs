@@ -310,10 +310,15 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   assert.equal(steps.length, 8)
   const originalSteps = await page.locator('#prompt ol').first().locator('li').allTextContents()
   assert.deepEqual(steps, originalSteps.map(step => step.trim()))
-  assert.match(await page.textContent('#sign-study .moment'), /4:14 AM.*Decision 50/)
   await page.click('[aria-controls=sign-study]')
+  assert.equal(await page.getAttribute('#sign-study .moment', 'href'), '#sign')
+  await page.click('[aria-controls=sign-bulbs]')
+  assert.match(await page.textContent('#sign-study .moment'), /4:14 AM.*Decision 50/)
+  const bulbTab = page.waitForEvent('popup')
   await page.click('#sign-study .moment')
-  await page.waitForSelector('article[data-id="frosted-bulbs"]')
+  const bulbDecision = await bulbTab
+  await bulbDecision.waitForSelector('article[data-id="frosted-bulbs"]')
+  await bulbDecision.close()
   const problems = new Map(JSON.parse((await report()).json).map(n => ['#' + n.id, n.answers[0]]))
   assert.equal(await page.textContent('.research > p a[href="#journal"] strong'), '90 autonomous decisions')
   for (const id of ['cap-alignment', 'edge', 'branch-competition']) {
@@ -328,14 +333,11 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     await study.waitFor({ state: 'visible' })
     await study.locator('img:visible').evaluateAll(images => Promise.all(images.map(img => img.decode())))
     const links = await study.locator('p a[href^="#"]').evaluateAll(links => links.map(a => a.hash))
-    const separateTab = await study.getAttribute('id') !== 'sign-study'
-    if (separateTab) {
-      assert.ok(await study.locator('a').evaluateAll(links =>
-        links.every(a => a.target === '_blank' && a.relList.contains('noopener'))))
-      if (await study.getAttribute('id') === 'bridge-study') {
-        assert.equal(await study.locator('.bridge-notes a[href^="https:"]').count(), 8)
-      }
-    } else assert.ok(links.length >= 3)
+    assert.ok(await study.locator('a').evaluateAll(links =>
+      links.every(a => a.target === '_blank' && a.relList.contains('noopener'))))
+    if (await study.getAttribute('id') === 'bridge-study') {
+      assert.equal(await study.locator('.bridge-notes a[href^="https:"]').count(), 8)
+    }
     const toggle = study.locator('.study-links button')
     const decisions = study.locator('.decisions')
     assert.equal(await toggle.getAttribute('aria-controls'), await decisions.getAttribute('id'))
@@ -358,17 +360,12 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
     indexed.push(...ids)
     for (const link of links) assert.ok(ids.includes(link), link)
     const id = ids[0].slice(1)
-    if (separateTab) {
-      const popup = page.waitForEvent('popup')
-      await list.first().click()
-      const tab = await popup
-      await tab.waitForSelector('article[data-id="' + id + '"]')
-      await tab.close()
-      assert.ok(await study.isVisible())
-    } else {
-      await list.first().click()
-      await page.waitForFunction(id => document.querySelector('article').dataset.id === id, id)
-    }
+    const popup = page.waitForEvent('popup')
+    await list.first().click()
+    const tab = await popup
+    await tab.waitForSelector('article[data-id="' + id + '"]')
+    await tab.close()
+    assert.ok(await study.isVisible())
   }
   // The retired camera topic remains available through the journal search.
   assert.equal(new Set(indexed).size, 71)
@@ -476,8 +473,16 @@ test('Look closer automatically shows one interactive model with a still fallbac
     assert.ok(!await canvas.evaluate(el => el === document.activeElement))
     assert.ok(await study.locator('.poster').isHidden())
     await canvas.press('ArrowRight')
-    if (name === 'sign') await study.locator('[data-tool=focus]').click()
-    else {
+    if (name === 'sign') {
+      await study.locator('[data-tool=focus]').click()
+      await study.locator('[aria-controls=sign-cap]').click()
+      assert.equal(await page.locator('canvas').count(), 0)
+      await study.getByRole('button', { name: 'Lights', exact: true }).click()
+      assert.deepEqual(await study.locator('.study-frame span').allTextContents(), ['Unlit', 'Lit'])
+      await study.locator('[data-model-view]').click()
+      await canvas.waitFor()
+      assert.equal(await page.locator('canvas').count(), 1)
+    } else {
       const views = study.locator('.bridge-views')
       assert.equal(await views.locator('[aria-pressed=true]').getAttribute('data-view'), 'home')
       for (const [view, id] of [['decks', 'frames'], ['rail', 'handrail'], ['clamp', 'suspension']]) {
@@ -529,7 +534,7 @@ test('Look closer automatically shows one interactive model with a still fallbac
   await page.locator('#sign-study .poster').evaluate(img => img.decode())
   assert.ok(await page.locator('#sign-study .poster').isVisible())
   assert.ok(await page.locator('#sign-study .tools').isHidden())
-  assert.ok(await page.locator('#sign-study .description a[href="#socket-rows"]').isVisible())
+  assert.ok(await page.locator('#sign-model a[href="#socket-rows"]').isVisible())
   await page.click('[aria-controls="bridge-study"]')
   for (const view of ['home', 'decks', 'clamp', 'rail']) {
     await page.click('#bridge-study [data-view=' + view + ']')
@@ -580,15 +585,23 @@ test('phone studies fetch the selected frames and preserve comparisons across vi
   await slider.waitFor()
   assert.equal(await slider.inputValue(), '100')
 
-  for (const subject of ['sun', 'trees', 'river', 'skyline']) {
+  assert.ok(!requests.has('journal-short-globes.webp'))
+  for (const subject of ['sign', 'sun', 'trees', 'river', 'skyline']) {
     await page.tap('[aria-controls=' + subject + '-study]')
     const study = page.locator('#' + subject + '-study')
     for (const view of await study.locator('.study-views button').all()) {
       await view.tap()
       const note = await study.locator('[data-decision]:not([hidden])').getAttribute('data-decision')
       assert.equal(await study.locator('.moment').getAttribute('href'), '#' + note)
+      if (await view.getAttribute('data-model-view') !== null) {
+        assert.ok(await study.locator('.viewport').isVisible())
+        assert.ok(await study.locator('.study-frame').isHidden())
+        continue
+      }
       for (const mode of await study.locator('button[data-frame]:visible').all()) {
         await mode.tap()
+        const decision = await mode.getAttribute('data-note') || note
+        assert.equal(await study.locator('.moment').getAttribute('href'), '#' + decision)
         const paired = !!await mode.getAttribute('data-before')
         assert.equal(await study.locator('input').isVisible(), paired)
         const images = study.locator('.study-frame img[src]')

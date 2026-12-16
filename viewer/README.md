@@ -58,7 +58,7 @@ prompt. `SURVEY.md` adds two bulb specifications, three bridge references,
 NOAA solar equations and USGS flow records. This excludes map and LiDAR
 datasets, assets, licenses and duplicate citations.
 
-**Look closer** has six topics. In Light, Trees, River and Skyline, pick a thumbnail,
+**Look closer** has six topics. In Sign, Light, Trees, River and Skyline, pick a thumbnail,
 then drag the divider or use the arrow keys to compare frames. Enlarge keeps
 the same controls. Sightline switches viewpoints because the camera moved.
 Sources and journal links in these studies open in new tabs. Expand a topic
@@ -68,7 +68,8 @@ still searchable in the journal.
 In **Look closer**, select Sign or Bridge. The models load automatically. Drag to
 rotate, pinch or use + and − to zoom, or use the arrow keys and Home with the
 model focused. Use the sun and moon controls inside each model. Try **Show me
-the bulbs** on the sign. Bridge opens on the full span. Select **Underneath**,
+the bulbs** on the sign. Select **Bulbs**, **Bottle cap** or **Neon** for
+comparisons, then **Full sign** to return to the model. Bridge opens on the full span. Select **Underneath**,
 **Cable clamp** or **Railing** to inspect a detail alongside its sources and
 journal decision. Bridge links open in new tabs. All four views also work as
 stills without WebGL.
