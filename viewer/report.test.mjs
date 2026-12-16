@@ -209,6 +209,7 @@ test('report prompt, research, filtering, comparison, gallery and viewer round t
   await notes.nth(1).locator('summary').press('Enter')
   assert.equal(await page.locator('.prompt-notes details[open]').count(), 0)
   assert.deepEqual(await notes.first().locator('a').allTextContents(), [
+    'What gives away the illusion first? Fix that. Look again.',
     'a list of things', 'GTA VI and Red Dead Redemption 2', 'how to spend the rest of the night',
   ])
   const geography = notes.nth(1)
