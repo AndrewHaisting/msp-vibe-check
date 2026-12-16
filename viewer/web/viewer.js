@@ -7,7 +7,7 @@ const list = $('#list')
 const query = $('#query')
 const dock = $('#controls')
 const fullHistory = $('#full-history')
-let comparison = 'before'
+let lastEndpoint = 'before'
 const dates = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 const times = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 const views = ['close', 'river', 'underneath']
@@ -68,8 +68,7 @@ function showPanel(target) {
 function setHistory(enabled) {
   fullHistory.checked = enabled
   $('#timeline').hidden = !enabled
-  $('#compare').hidden = enabled
-  if (!enabled) select(comparison === 'before' ? 0 : commits.length - 1)
+  if (!enabled) select(lastEndpoint === 'before' ? 0 : commits.length - 1)
   preload()
 }
 
@@ -177,9 +176,9 @@ function updateDock() {
   const commit = current()
   const first = index === 0
   const last = index === commits.length - 1
-  if (first || last) comparison = last ? 'after' : 'before'
-  pressed($('#before'), comparison === 'before')
-  pressed($('#after'), comparison === 'after')
+  if (first || last) lastEndpoint = last ? 'after' : 'before'
+  pressed($('#before'), first && !last)
+  pressed($('#after'), last)
   updateChooser()
   if (panel === $('#commits')) {
     for (const row of $$('.entry')) row.setAttribute('aria-current', String(row.dataset.sha === commit.sha))
@@ -207,10 +206,10 @@ async function refresh() {
       const keep = commits.findIndex(c => c.sha === selected)
       index = keep >= 0 ? keep : (initial ? 0 : commits.length - 1)
       if (initial) {
-        comparison = index === 0 && commits.length > 1 ? 'before' : 'after'
+        lastEndpoint = index === 0 && commits.length > 1 ? 'before' : 'after'
         setHistory(params.has('history') || (index > 0 && index < commits.length - 1))
       }
-      if (!fullHistory.checked) index = comparison === 'before' ? 0 : commits.length - 1
+      if (!fullHistory.checked) index = lastEndpoint === 'before' ? 0 : commits.length - 1
       if (initial || current().sha !== selected) {
         dock.hidden = false
         present()

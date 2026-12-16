@@ -98,8 +98,9 @@ changing the revision. The viewer history itself follows the local branch.
 ### Reviewing the run
 
 **Before** shows the first commit and **After** shows the latest. Open **Settings**
-and enable **Show full commit history** to replace the comparison with a
-floating commit picker on the left. Click its message to expand the list or
+and enable **Show full commit history** to add a floating commit picker on the left.
+Both comparison buttons stay visible. Neither is selected for an intermediate
+commit. Click the picker’s message to expand the list or
 press **C** to open it directly. Turning history off returns to the last
 endpoint you selected. Search by message or hash. Open the
 ellipsis for the full body or click the short hash to copy it. Commits appear
