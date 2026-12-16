@@ -456,6 +456,7 @@ article .label { display: block; margin: 0; font-size: 12px; line-height: 22px }
   .live { font-size:15px; font-weight:550 }
   .label,.compare span { font:500 12px/1.35 Mono,monospace; text-transform:none; letter-spacing:0 }
   .elevation .label { font-size:11px }
+  article .label { text-transform:uppercase }
   .brief-heading p,.research>p,.description p,.intro p,.prompt-notes p,.decision p,.solution p,.notes details p { font:var(--body)/var(--line) var(--display); text-wrap:pretty }
   .prompt-notes summary { font:530 clamp(17px,1.48vw,20px)/1.35 var(--ui); letter-spacing:-.014em }
   .specs td,.metadata { font-variant-numeric:tabular-nums }

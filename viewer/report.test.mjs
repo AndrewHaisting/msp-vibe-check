@@ -105,6 +105,8 @@ test('decision links open a case study and return to its selected cable', async 
   assert.match(await article.locator('.solution-heading a').getAttribute('href'), /history#2222096/)
   assert.equal(await article.locator('h3 .label').textContent(), 'The problem Astra found')
   assert.equal(await article.locator('.solution h4').textContent(), 'The solution')
+  assert.deepEqual(await article.locator('.label').evaluateAll(labels =>
+    labels.map(label => getComputedStyle(label).textTransform)), ['uppercase', 'uppercase'])
   const layout = () => article.evaluate(el => {
     const bounds = selector => el.querySelector(selector).getBoundingClientRect()
     const problem = bounds('.decision'), solution = bounds('.solution')
