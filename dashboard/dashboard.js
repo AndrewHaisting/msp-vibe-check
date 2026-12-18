@@ -29,7 +29,7 @@ by('theme').onclick = () => {
 
 
 let layout = get('riverLayout', 'cards') === 'list' ? 'list' : 'cards'
-let sortKey = 'id', direction = 1
+let sortKey = 'id', direction = -1
 const byId = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })
 
 function sortValue(r) {
@@ -62,7 +62,7 @@ const sortButtons = by('columns').querySelectorAll('[data-sort]')
 for (const button of sortButtons) {
   button.onclick = () => {
     const key = button.dataset.sort
-    direction = key === sortKey ? -direction : key === 'id' ? 1 : -1
+    direction = key === sortKey ? -direction : -1
     sortKey = key
     render()
   }
@@ -124,7 +124,7 @@ function promote(previous, task) {
 
 function overview() {
   const list = layout === 'list'
-  const runs = list ? [...data.runs].sort(compareRuns) : data.runs
+  const runs = list ? [...data.runs].sort(compareRuns) : [...data.runs].sort((a, b) => byId(b, a))
   by('overview').classList.toggle('list', list)
   by('columns').hidden = !list || !runs.length
   for (const button of by('layout').children) button.ariaPressed = String(layout === button.dataset.layout)
@@ -157,6 +157,7 @@ function overview() {
       el.querySelector('.task > .next')?.parentElement
     el.pendingStart = r.now?.startedAt
     el.latest = latest
+    el.classList.toggle('ended', !!r.endedAt)
     put(el, card(r, el.latest, list))
     if (r.error) return
     const usage = el.querySelector('.token-usage')
@@ -684,7 +685,7 @@ function render() {
   by('live').dataset.finished = String(!!run?.endedAt)
   document.title = run ? runName(run) + ' · journal-gui' : 'journal-gui'
   const message = id && !run ? 'This run is unavailable.' : run?.error
-    || (!data.runs.length ? 'No unfinished runs found.' : '')
+    || (!data.runs.length ? 'No runs found.' : '')
   by('message').hidden = !message
   put(by('message'), (id ? '<a href="#/">All runs</a> · ' : '') + esc(message))
   if (!id) {
@@ -730,7 +731,7 @@ function tick() {
   updateClocks($run.hidden ? $cards : $run)
   if (lastSync && Date.now() - lastSync > 20000) by('sync').textContent = 'Reconnecting'
   const live = by('live')
-  const state = live.dataset.finished === 'true' ? 'Finished' : by('sync').textContent || 'Live'
+  const state = live.dataset.finished === 'true' ? 'Ended' : by('sync').textContent || 'Live'
   if (live.textContent !== state) {
     live.dataset.state = state
     live.textContent = state

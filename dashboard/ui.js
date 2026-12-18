@@ -18,6 +18,7 @@ const paths = {
   left: '<path d="M20 12H4m7-7-7 7 7 7"/>',
   journal: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m3-13h6m-6 4h4"/>',
   frame: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/>',
+  check: '<path d="m5 13 4 4L19 7"/>',
 }
 export const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${paths[name]}</svg>`
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -67,8 +68,14 @@ function counter(r, [label, prop, kind]) {
 }
 
 function activity(r) {
-  if (r.endedAt || !r.now) {
-    const status = r.endedAt ? 'Run finished' : r.startedAt ? 'Between experiments' : 'Waiting to start'
+  if (r.endedAt) {
+    const time = `<time class="elapsed" data-ago="${Date.parse(r.endedAt)}" title="${esc(new Date(r.endedAt).toLocaleString())}"></time>`
+    return `<div class="ended-note">
+      <div class="task-label">${icon('check')}<span>Run ended</span>${time}</div>
+    </div>`
+  }
+  if (!r.now) {
+    const status = r.startedAt ? 'Between experiments' : 'Waiting to start'
     return `<div class="task-label">${status}</div>`
   }
   const kind = r.now.research ? 'study' : 'decision'
@@ -150,7 +157,7 @@ function finished(entry, list) {
   const preview = list ? '' : kind === 'decision' ? decisionFrame(entry) : kind === 'study' ? studySources(entry) : ''
   return `<div class="result ${kind}">
     <a class="finished" aria-haspopup="dialog" aria-controls="preview" href="${route(run.id, kind, id)}">
-      <div class="task-label">${icon(kind)}<span class="sr-only">${label}</span><span>Just finished</span>${commit}</div>
+      <div class="task-label">${icon(kind)}<span class="sr-only">${label}</span><span>${run.endedAt ? 'Last finished' : 'Just finished'}</span>${commit}</div>
       <div class="result-title">${esc(title)}</div>
     </a>${preview}
     <footer class="result-footer">${recordCost(d.usage)}${time}</footer>
@@ -162,8 +169,13 @@ export function card(r, latest, list) {
   const metrics = list ? counters : counters.filter(([, prop]) => prop !== 'frames')
   const counts = `<div class="counters">${metrics.map(metric => counter(r, metric)).join('')}</div>`
   const tasks = `<div class="task">${finished(latest, list)}${activity(r)}</div>`
+  const status = r.endedAt
+    ? `<span class="run-state ended" title="${esc('Ended ' + new Date(r.endedAt).toLocaleString())}">Ended</span>` : ''
   return `<div class="identity">
-    <h2><a href="${route(r.id)}">${esc(runName(r))}</a></h2>
+    <div class="identity-head">
+      <h2><a href="${route(r.id)}">${esc(runName(r))}</a></h2>
+      ${status}
+    </div>
     <a class="token-usage" href="${route(r.id, 'tokens')}"></a>
   </div>
   ${list ? tasks + counts : counts + tasks}`

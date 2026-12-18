@@ -54,7 +54,16 @@ h1 { font-size:28px; line-height:1.25; letter-spacing:-.025em; font-weight:600 }
 .identity a:is(:hover,:focus-visible),a.counter:is(:hover,:focus-visible) { color:var(--accent); text-decoration:underline; text-underline-offset:3px }
 a.counter:hover { background:var(--hover) }
 .identity { display:grid; justify-items:start; gap:4px }
-.identity h2 { margin-bottom:4px }
+.identity-head { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin-bottom:4px }
+.identity h2 { margin-bottom:0 }
+.run-state {
+  flex:none; display:inline-flex; align-items:center; gap:5px;
+  padding:2px 8px; border-radius:999px; border:1px solid var(--line);
+  background:var(--bg); color:var(--muted); font-size:11px; font-weight:600;
+  letter-spacing:.05em; text-transform:uppercase;
+}
+.run-state::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor }
+.card.ended { border-style:dashed; background:color-mix(in srgb, var(--surface) 78%, var(--bg)) }
 .task-label,.token-usage { line-height:20px; color:var(--muted); font-size:14px }
 .token-usage { display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:12px }
 .token-usage .icon { width:16px; height:16px }
@@ -126,6 +135,9 @@ a.counter:hover { background:var(--hover) }
 }
 .finished { display:block }
 .next { background:light-dark(var(--bg), color-mix(in srgb, var(--bg) 60%, var(--surface))); color:var(--muted) }
+.ended-note { border-radius:12px; padding:12px 16px; background:light-dark(var(--bg), color-mix(in srgb, var(--bg) 60%, var(--surface))); color:var(--muted) }
+.ended-note .task-label { margin-bottom:0; font-size:11px; letter-spacing:.09em; font-weight:600; text-transform:uppercase }
+.ended-note .elapsed { margin-left:auto; color:var(--muted); font-size:13px; font-weight:400; text-transform:none; letter-spacing:0 }
 .next-title { font-size:17px; line-height:1.4; font-weight:500; letter-spacing:-.01em }
 .task-label { display:flex; gap:6px; align-items:center; margin-bottom:4px; font-weight:500 }
 .task-label .icon { width:16px; height:16px; stroke-width:2 }
@@ -143,10 +155,10 @@ a.counter:hover { background:var(--hover) }
 .result-footer time { margin-left:auto; white-space:nowrap }
 .list .result-footer { margin-top:6px }
 @container (max-width:290px) {
-  .result,.next { padding:12px }
-  .finished .task-label,.next .task-label { font-size:10px; gap:4px; letter-spacing:.04em }
+  .result,.next,.ended-note { padding:12px }
+  .finished .task-label,.next .task-label,.ended-note .task-label { font-size:10px; gap:4px; letter-spacing:.04em }
   .finished code { font-size:11px }
-  .result-footer,.next .elapsed { font-size:12px }
+  .result-footer,.next .elapsed,.ended-note .elapsed { font-size:12px }
 }
 .result-title { font-size:20px; font-weight:550; line-height:1.32; letter-spacing:-.02em }
 .result-frame { position:relative; margin-top:14px; overflow:hidden; border-radius:5px }
@@ -179,6 +191,7 @@ a.counter:hover .icon { color:currentColor }
 .list .counter strong { line-height:26px }
 .list .task { gap:8px; margin:0; padding-right:12px }
 .list :is(.result,.next) { padding:10px 12px; border-radius:9px }
+.list .ended-note { padding:8px 12px; border-radius:9px }
 .list .task .task-label { margin-bottom:3px }
 .list .next-title { font-size:15px }
 .list .result-title { font-size:16px; letter-spacing:0 }

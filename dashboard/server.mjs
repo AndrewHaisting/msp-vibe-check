@@ -1,5 +1,5 @@
 // Read-only live view of journaled runs. Usage: npm run dashboard -- [run-id ...]
-// With no ids it shows every unfinished run found in a worktree.
+// With no ids it shows every run found in a worktree.
 import { execFile } from 'node:child_process'
 import { createReadStream, existsSync, realpathSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -32,11 +32,10 @@ async function worktrees() {
     const path = block.match(/^worktree (.+)$/m)?.[1]
     const branch = block.match(/^branch refs\/heads\/runs\/(.+)$/m)?.[1]
     if (!path || !branch || !existsSync(join(path, 'runs', branch, 'inputs/prompt.md'))) continue
-    if (only.length ? !only.includes(branch) : json(join(path, 'runs', branch, 'run.json'), {}).endedAt &&
-        !lastGood.has(branch)) continue
+    if (only.length && !only.includes(branch)) continue
     found.push({ id: branch, path, dir: join(path, 'runs', branch) })
   }
-  return found.sort((a, b) => a.id.localeCompare(b.id))
+  return found.sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }))
 }
 
 function sessionLog(thread) {
@@ -135,7 +134,7 @@ async function describe({ id, path, dir }, links) {
       .map(file => ({ file, at: mtime(join(dir, 'frames', file)), role: captioned.get(file)?.role,
         caption: captioned.get(file)?.caption })).sort((a, b) => b.at - a.at)
   } catch { /* no frames yet */ }
-  const c = usage.counts
+  const c = info?.usage?.inputTokens != null ? info.usage : usage.counts
   return {
     documents: inputs.filter(file => inputPath({ id, path, dir }, file)),
     id, title: id, model: info?.model, startedAt: info?.startedAt,
