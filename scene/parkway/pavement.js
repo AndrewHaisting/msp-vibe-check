@@ -43,6 +43,12 @@ export function paving(map, paint, color = 0xffffff, maps = {}) {
       float relief=clamp(.42+1.39*grit+.67*tone,.45,1.58);
       ${paint}
     `)
+    if (maps.impressions) shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>', `
+        #include <lights_fragment_end>
+        reflectedLight.directDiffuse*=1.-printOnSeat.r;
+        reflectedLight.directSpecular*=1.-printOnSeat.r;
+      `)
     // Work in screen derivatives of the actual sloped surface. A
     // fraction of a millimetre catches the light on the combed finish.
     if (maps.aggregate) shader.fragmentShader = shader.fragmentShader.replace(
@@ -134,6 +140,12 @@ export const seatFinish = `
   rock*=1.-.56*cut-.184*stain*(.67+chip)-.57*base;
   rock*=1.+.18*rim-.36*rim*erosion+.73*side*(wash-.207);
   brushHeight-=.00094*cut+.00044*rim*erosion;
+  float slice=(vLocal.x-89.)/16.5;
+  vec2 cell=vec2(fract(slice),(.064+vStreet.w)/.64);
+  vec3 printOnSeat=texture2D(impressions,vec2(cell.x,(floor(slice)+cell.y)*.25)).rgb;
+  printOnSeat*=1.-side;
+  brushHeight-=printOnSeat.b*.0024;
+  rock*=1.-printOnSeat.g*.78-printOnSeat.b*.44;
   diffuseColor.rgb*=rock*relief*(1.+.81*speckle);
 `
 

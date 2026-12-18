@@ -1,5 +1,6 @@
 import { DataTexture, LinearFilter, MathUtils, RedFormat } from 'three'
 import { toSun } from '../sky.js'
+import { creatures } from './creatures.js'
 import { ironwork } from './iron.js'
 import { dig, footings } from './footings.js'
 import { paths, cutPaths } from './links.js'
@@ -18,8 +19,8 @@ const { lerp } = MathUtils
 
 // Add the two sloping corners independently, for a crisp line of light
 // on the top and a shadow in the reveal under it.
-function seat(parent, map, lit, aggregate) {
-  const seat = strips(parent, lit(paving(map, seatFinish, 0xffffff, { aggregate })), true)
+function seat(parent, map, lit, aggregate, impressions) {
+  const seat = strips(parent, lit(paving(map, seatFinish, 0xffffff, { aggregate, impressions })), true)
   const line = stations(wallStart, wallEnd, 0.18, inlandZ)
   const shape = [
     [-.011, -.046], [-.011, .037], [-.014, .046], [-.014, .442],
@@ -168,7 +169,7 @@ export function parkway(parent, m) {
   })
   const tick = verge(parent, lit, park)
   for (const strip of [river, coping, walk, grass, bike, street]) strip.finish()
-  seat(parent, map, lit, m.aggregate)
+  seat(parent, map, lit, m.aggregate, creatures(parent, lit, m.rail.map))
   const guards = footings(parent, m, floor)
   ironwork(parent, m, floor)
   const lamps = railing(parent, lit, m.rail.map, guards)
