@@ -58,7 +58,7 @@ export function lamps(parent) {
     )
   }
   function finish() {
-    details.finish()
+    details.finish(mat => mat === glow || mat.emissive === lens.emissive)
     const auras = parent.children.filter((o) => o.material === glow)
     for (const obj of auras) obj.castShadow = obj.receiveShadow = false
     return (dark) => {

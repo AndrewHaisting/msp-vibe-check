@@ -228,7 +228,7 @@ export function towers(parent, m, bulbs, night) {
   }
   strut(parts, stone, m)
   brackets(parts, stone, m)
-  parts.finish()
+  parts.finish(mat => mat === stone || mat === glass)
   return (dark) => {
     glass.emissiveIntensity = dark ? 5.85 : 0.069
   }

@@ -203,5 +203,5 @@ export function suspension(parent, m, bulbs, night) {
     anchorage(parts, bulbs, finish, x, start, -63.48, 53.01, 0.68148)
     anchorage(parts, bulbs, finish, x, end, 217.62, 152.86, -0.67375)
   }
-  parts.finish()
+  parts.finish(mat => mat === finish.casing)
 }

@@ -95,7 +95,7 @@ export function trestle(parent, materials) {
       V((a + b) / 2, 6.07, -0.53),
       V(b, 6.53, -0.19),
     )
-    mesh(parent, new T.TubeGeometry(cable, 10, 0.017, 5), materials.dark)
+    mesh(parent, nearDetail(new T.TubeGeometry(cable, 10, 0.017, 5), 81), materials.dark)
   }
-  finish()
+  finish(() => false)
 }

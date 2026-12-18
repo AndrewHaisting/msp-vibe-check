@@ -184,6 +184,6 @@ export function supports(parent, m, night, time) {
       }
     }
   }
-  finish()
+  finish(mat => mat === stone)
   return stone
 }

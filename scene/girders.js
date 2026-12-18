@@ -148,6 +148,6 @@ export function girders(parent, m, night, time) {
       }
     }
     parts.finish()
-    underside.finish()
+    underside.finish(() => false)
   }
 }

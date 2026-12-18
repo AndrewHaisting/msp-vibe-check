@@ -48,7 +48,7 @@ function pavement(parent, m, castStone, night) {
       }
     }
   }
-  finish()
+  finish(mat => mat === castStone)
 }
 
 export function walkway(parent, m, night) {
@@ -78,6 +78,7 @@ export function walkway(parent, m, night) {
     [0.655, 0.345, 1, 0.006],
     [0.686, 0.286, 1, 0.006],
   ])
+  const parapet = assembly(parent)
   function section({ run, member }, side, a, b, near) {
     const x = side * rail
     const spacing = b - a
@@ -86,8 +87,8 @@ export function walkway(parent, m, night) {
     const count = 16
     const step = (interval - 0.064) / count
     const tint = new T.Color(0xfffefa).multiplyScalar(0.85 + 0.15 * random())
-    member(pier, castStone, x, 0, a, 1, 1, 1, tint)
-    member(barrier, castStone, x, 0, z, 1, 1, spacing - 0.47, tint)
+    parapet.member(pier, castStone, x, 0, a, 1, 1, 1, tint)
+    parapet.member(barrier, castStone, x, 0, z, 1, 1, spacing - 0.47, tint)
     member(rubRail, enamel, x, 1.424, z, 0.104, 0.104, interval + 0.02)
     run(enamel, x, 1.366, z, 0.075, 0.029, interval + 0.015, 0xb2bec1)
     run(enamel, x, 0.762, z, 0.075, 0.04, interval + 0.02, 0xc8d1cd)
@@ -139,7 +140,7 @@ export function walkway(parent, m, night) {
         const a = firstPost + postSpacing * n
         section(panel, side, a, a + postSpacing, side < 0 && a < 88)
       }
-      panel.finish()
+      panel.finish(() => false)
     }
     const { member, run, finish } = assembly(parent)
     member(pier, castStone, rail * side, 0, firstPost + postSpacing * 20, 1, 1, 1)
@@ -158,6 +159,7 @@ export function walkway(parent, m, night) {
           run(enamel, rail * side, 1.042, p + (t * j) / 16, 0.058, 0.72, 0.048)
       }
     }
-    finish()
+    finish(mat => mat === castStone)
   }
+  parapet.finish()
 }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { batch, mesh, V } from './model.js'
+import { nearDetail } from './detail.js'
 import { spillMap } from './sign-light.js'
 import { signFinish } from './enamel.js'
 import { centerY, tilt, rim, panel, skirt } from './cap.js'
@@ -23,6 +24,7 @@ function contours(parent, rig, spill, m) {
     [red, [0.64, 0.009, 0.003]],
   ])
   const socket = new T.CylinderGeometry(0.039, 0.045, 0.085, 6).rotateX(Math.PI / 2)
+  nearDetail(socket, 72)
   function path(pts, mat, radius, canMount) {
     const samples = pts.map(([x, y, z]) => V(x, y, z))
     const points = [],
@@ -256,7 +258,7 @@ function rhombus(parent, m, stock) {
     for (const y of [-half, half]) rig.sphere(m.rust, i * 1.12, y, 0.105, 0.053)
   }
   circuit.finish()
-  rig.finish()
+  rig.finish(() => false)
   return (n) => {
     letters.setNight(n)
     circuit.setNight(n)
@@ -293,7 +295,7 @@ export function landmark(scene, m, renderer) {
   circuit.coat(bevel, 0xffdf99, 0.73)
   circuit.coat(black, 0x9e9587, 0.083)
   const label = rhombus(group, m, stock)
-  rig.finish()
+  rig.finish(() => false)
   circuit.finish()
   signShadows(renderer, group)
   return (n) => {

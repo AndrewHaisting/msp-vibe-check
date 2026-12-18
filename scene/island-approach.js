@@ -134,5 +134,5 @@ export function approach(parent, m, stone, bulbs) {
   paving(parts, stone)
   avenue(parts, m, stone, rail)
   lighting(bulbs, m)
-  parts.finish()
+  parts.finish(mat => mat === stone)
 }

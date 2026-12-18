@@ -121,13 +121,15 @@ export function batch(parent) {
   function sphere(mat, x, y, z, size) {
     place(bulb, mat, V(x, y, z), V(size, size, size))
   }
-  function finish() {
+  // The blurred water only needs broad silhouettes and emitters.
+  function finish(reflect = () => true) {
     for (const { shape, mat, items } of batches.values()) {
       const obj = new T.InstancedMesh(shape, mat, items.length)
       items.forEach(([matrix, color], i) => {
         obj.setMatrixAt(i, matrix)
         obj.setColorAt(i, color)
       })
+      obj.userData.skipReflection = !reflect(mat, shape)
       obj.castShadow = !mat.isMeshBasicMaterial
       obj.receiveShadow = true
       parent.add(obj)
