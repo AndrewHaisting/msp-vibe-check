@@ -51,10 +51,10 @@ const wrapRadius = 0.201
 
 // Fine hardware is below a pixel long before the hangers are.
 for (const shape of [fork, capRing, strap, bolt]) nearDetail(shape, 35)
-for (const shape of [taper, rounded, housing, edge]) nearDetail(shape, 79)
-nearDetail(web, 101)
-nearDetail(swivel, 40, new T.CylinderGeometry(0.5, 0.5, 1, 5).rotateZ(Math.PI / 2))
-nearDetail(ring, 69, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2))
+for (const shape of [taper, rounded, housing, edge]) nearDetail(shape, 62, null, 55)
+nearDetail(web, 101, null, 62)
+nearDetail(swivel, 27, nearDetail(new T.CylinderGeometry(0.5, 0.5, 1, 5).rotateZ(Math.PI / 2), 82), 55)
+nearDetail(ring, 49, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2), 60)
 nearDetail(bulb, 78, new T.CylinderGeometry(0.046, 0.063, 0.114, 5))
 
 function saddleBand(parts, bulbs, m, x, at, angle, near) {

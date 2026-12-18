@@ -133,7 +133,7 @@ function slope(parent, map) {
     }
   }
   coarse.setIndex(faces)
-  nearDetail(geo, 115, coarse)
+  nearDetail(geo, 94, coarse)
   const bank = mesh(parent, geo, surface(0xa6c4d5, { map, vertexColors: true, roughness: 0.97 }))
   bank.userData.skipReflection = true
 }
@@ -155,8 +155,8 @@ function outcrop(roughness) {
 function riprap(parent, m, map) {
   const random = seedRandom(9211)
   const { place, beam, finish } = batch(parent)
-  const small = nearDetail(outcrop(0), 115),
-    large = nearDetail(outcrop(1), 57, small)
+  const small = nearDetail(outcrop(0), 115, null, 80, 'x'),
+    large = nearDetail(outcrop(1), 57, small, 80, 'x')
   const stone = surface(0xfff5e9, { roughness: 0.93, map })
   const palette = [0x847e74, 0x846956, 0x535551, 0x817b74, 0x41433e, 0x545850, 0x898581]
   stone.onBeforeCompile = (s) => {

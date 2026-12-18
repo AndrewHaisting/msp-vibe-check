@@ -167,7 +167,6 @@ export function supports(parent, m, night, time) {
     [8.95, 5.02, 4.96, 0.42],
   ])
   const trim = surface(0x3c7c86, { roughness: 0.43, metalness: 0.26 })
-  const ornament = scrollwork(2)
   const unit = V(1, 1, 1)
   for (const z of [start, end]) {
     const h = grade(z)
@@ -175,7 +174,7 @@ export function supports(parent, m, night, time) {
     for (const side of directions) {
       place(column, stone, V(side * (outer + 0.42), 0, z), unit)
       place(archway, stone, V(side * 10.84, 0, z), unit)
-      lookout(parts, stone, side, z, h, trim, ornament)
+      lookout(parts, stone, side, z, h, trim, scrollwork(2))
       box(stone, side * 10.77, 8.769, z, 21.63, 0.173, 3.84, 0x98856c)
       for (let n = 0; n < 7; n++) {
         const x = side * (1.1 + n * 3.36)

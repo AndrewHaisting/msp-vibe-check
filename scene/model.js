@@ -102,7 +102,7 @@ export function batch(parent) {
   const bulb = new T.SphereGeometry(0.5, 8, 6)
   const up = V(0, 1, 0)
   function place(shape, mat, pos, size, rotation = new T.Quaternion(), tint = 0xffffff) {
-    const key = shape.uuid + mat.uuid + batchSection(shape, pos.z)
+    const key = shape.uuid + mat.uuid + batchSection(shape, pos)
     if (!batches.has(key)) batches.set(key, { shape, mat, items: [] })
     batches.get(key).items.push([new T.Matrix4().compose(pos, rotation, size), new T.Color(tint)])
   }

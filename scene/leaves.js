@@ -283,12 +283,12 @@ function spray(steps = 2) {
 function reflectedCrowns(scene, stands, night) {
   const centers = [], colors = []
   for (const items of stands.values()) {
-    for (let i = 0; i < items.length; i += 7) {
+    for (let i = 0; i < items.length; i += 19) {
       const { matrix, pigment } = items[i]
       const m = matrix.elements
       centers.push(
         m[12] + m[4] * 0.5, m[13] + m[5] * 0.5, m[14] + m[6] * 0.5,
-        Math.hypot(m[4], m[5], m[6]) * 1.9,
+        Math.hypot(m[4], m[5], m[6]) * 2.85,
       )
       colors.push(pigment.r, pigment.g, pigment.b)
     }

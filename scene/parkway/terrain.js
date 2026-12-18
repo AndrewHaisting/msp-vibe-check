@@ -80,7 +80,7 @@ export function parkway(parent, m) {
   const walk = strips(parent, lit(paving(map, sidewalk)))
   const grass = strips(parent, lit(lawn(map, m.grass, m.chips)))
   const river = strips(parent, paving(map, revetment), true)
-  const coping = strips(parent, paving(map, stone, 0xb6ae9e), true)
+  const coping = strips(parent, paving(map, stone, 0xb6ae9e))
   const bike = strips(parent, paving(map, trail))
   const street = strips(parent, paving(map, asphalt))
   const bank = stations(first, last, 0.51, bankZ, corners)
