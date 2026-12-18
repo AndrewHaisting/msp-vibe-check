@@ -1,0 +1,191 @@
+# River journal v1
+
+Opt in for a persistent run by saying “Journal this run as `river-night-02`.”
+Ordinary edits require no journal. Record one decision per meaningful experiment.
+Group minor variations under `attempts`. Spend the rest of the time building.
+
+## Start from either scene
+
+Install dependencies once with `npm ci` in the tooling checkout (Node 22+).
+Run `npm run journal:dry-run` there for a disposable Git rehearsal with synthetic
+counters and a synthetic scene. `npm run journal:test` includes that rehearsal.
+
+Use one dedicated Git worktree per live session. Keep the scene in
+`concepts/river` clean at the start. From the **scene worktree root**, invoke
+the CLI by absolute path if that revision predates journaling. Put this file's
+path and the journal requirement in the agent's launch instructions in that
+case. Older checkouts won't have the new AGENTS.md.
+
+```sh
+J=/absolute/path/to/landing-site-journal/journal/cli.mjs
+node "$J" init  # only in a checkout without a journal directory
+node "$J" start river-night-02 MODEL /path/to/public-brief.md \
+  --base d215a50ac18e2409fac8334ab8a372977703c2ad --budget 5000000 --codex
+```
+
+The example pins the original river snapshot. For another prototype, supply
+its expected revision. `--base` checks HEAD without switching branches.
+`init` copies the component catalog and creates an empty source list. It
+refuses to overwrite an existing journal. In this checkout skip `init` and
+use `npm run journal --` in place of `node "$J"`.
+
+Supply the actual model name. Optional flags include `--effort LEVEL`,
+`--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
+metadata. Configure the actual limit in the agent harness. Start from inside
+the working agent's session for useful counters. The CLI never launches agents.
+
+**Only use publishable material.** The CLI copies the launch brief verbatim.
+Review prompts, source URLs and images for secrets and private references.
+Keep credentials, private notes and raw transcripts outside the journal.
+
+## Build and record
+
+```sh
+node "$J" begin river-night-02 'Reduce stalls under the bridge'
+# Build, test and commit the scene change, or revert the trial.
+# Optionally attach an existing image with a unique filename.
+node "$J" capture river-night-02 /path/to/span.png after 'Under the deck at speed'
+node "$J" end river-night-02 - <<'JSON'
+{
+  "components": ["girders", "renderer"],
+  "scope": ["bridge"],
+  "disciplines": ["performance", "rendering"],
+  "type": "optimization",
+  "outcome": "kept",
+  "problem": "Fast turns under the deck could feel smoother.",
+  "evidence": "The trace showed repeated submissions for identical bolts.",
+  "experiment": "Instance matching bolts and fly the same path twice.",
+  "result": "Fewer submissions. The close view still shows every bolt.",
+  "measurements": [
+    {"metric":"p99 frame time","value":15.8,"unit":"ms","context":"after, warm flight, illustrative"}
+  ],
+  "promptRefs": ["launch"]
+}
+JSON
+node "$J" status river-night-02
+node "$J" check
+```
+
+The example is illustrative. Use real measurements with comparable before
+and after conditions. For fast flight, document hardware, viewport, pixel ratio,
+route and cache state. Record load time, slow frames and visual checks separately.
+A high average frame rate can hide a stall.
+
+All commands taking JSON accept a file or `-` for stdin. They print the saved
+entry. IDs default to slugs with collision suffixes. Use explicit stable IDs
+when other work will refer to an entry. Serialize writes within one worktree.
+
+- **Begin and end** bracket one decision. The CLI supplies title, times, available
+  counter deltas and intervening scene commits. Both boundaries require a clean
+  scene. An invalid end leaves the interval open for correction. Use
+  `begin ID 'Question?' --research` and `end ID study.json` for a timed study.
+- **Resume** with `status ID` in the same worktree. One interval can be open.
+  Pending state and counter checkpoints live under Git's per-worktree
+  `river-journal` path. They don't travel with a clone. For missed intervals use
+  `decision ID file.json` with a title and explicit commit hashes. Mark retrospective
+  entries `reconstructed: true` and supply known timestamps. Avoid guessing.
+- **Record a follow-up** with `prompt ID file.json`. Supply `kind` (instruction,
+  feedback, question or budget) and `text`. Include `tokenBudget` for a revised
+  total and `redacted: true` where appropriate. The timestamp defaults to now.
+  Only reference prompts that actually motivated a decision or study. Use
+  `launch` for the brief. `plan ID` prints the baseline, brief path, initial
+  budget and follow-ups with elapsed seconds. It doesn't replay them.
+- **Add research** with `research ID file.json` during a decision for a study
+  sharing its measurement window. Leave study usage null to avoid double counting.
+  Use `sources`, `source add file.json`, `components` and `component add file.json`
+  to consult and extend the catalogs.
+
+## What belongs in the JSON
+
+[The schema](schema.json) defines required fields and enums. Each top-level
+property maps to a JSON file. See [three decisions](examples/decisions.json),
+[two studies](examples/research.json) and [four sources](examples/sources.json)
+adapted from the river work at `5bc9c07`. Examples are excluded from run history.
+
+| Run file | Contents |
+| --- | --- |
+| `run.json` | Version, model, baseline, time, usage, optional effort and budget, final revision when closed |
+| `prompt.md` | Launch brief |
+| `prompts.json` | Chronological follow-ups, initially empty |
+| `decisions.json` | Chronological decisions including rejected trials |
+| `research.json` | Studies with questions, cited findings, application and outcome |
+| `frames/` | Optional images referenced by filename, role and caption |
+| `components.json`, `sources.json`, `imports.json` | Frozen definitions and imported studies, written at finish |
+
+Answer **What could be improved?** in `problem`. Then explain how you could tell
+(`evidence`), what you tried (`experiment`) and what survived (`result`).
+Use `disciplines[]` for aspects such as geometry and lighting, `type` for the
+work performed and `outcome` for its disposition. Optional arrays include
+`attempts`, `measurements`, `nextIdeas`, `viewpoints` and `conditions`.
+
+[Components](components.json) have flat IDs. List directly affected subjects
+or systems in `components[]`, primary first. Add broader context in `scope[]`
+where useful. A bridge query matches either array. A shared girder carries no
+implicit parent. Register a new subject with, for example,
+`{"id":"piers","name":"Piers","kind":"subject"}`. Keep IDs stable, deprecate
+retired IDs and never recycle their meanings. A renderer may map these IDs to
+current objects. Historical validation never imports the renderer.
+
+### Links and research
+
+A study can combine `scene`, `implementation` and `art_direction`. Distinguish
+surveyed facts, estimates and artistic choices. Record how each source was
+found in `via`. Cite specific pages, datasets, timestamps or map features.
+Use `researchRefs` for local study IDs or `finished-run/study-id` in the same
+journal. A study is optional for a direct citation.
+
+Each narrative answer accepts plain text or an ordered array of text and links.
+
+```json
+{
+  "evidence": [
+    "The ",
+    { "text": "engineering cross section", "cite": "hennepin-engineering#cross-section" },
+    " shows two decks."
+  ]
+}
+```
+
+The suffix selects a named locator in [the source library](sources.json).
+Omit it for the canonical URL. [decisionView](citations.mjs) returns text and
+link objects plus a deduplicated bibliography including study citations.
+Render text as text nodes. Remote content and availability aren't archived.
+
+### Time and tokens
+
+Wall time runs from `startedAt` to `timestamp` (run level uses `endedAt`).
+It includes waits and pauses. Entry start times require a measured or estimated
+`timeBasis`. Usage is independently nullable. Input includes cached input and
+output includes reasoning. The overnight counter is input minus cached input
+plus output. Run totals include time between decisions.
+
+With `--codex`, the CLI reads the last 4 MiB of the local rollout matching
+`CODEX_THREAD_ID` under `CODEX_HOME/sessions` (default `~/.codex/sessions`).
+It samples cumulative `token_usage_record` counters at boundaries. Only IDs
+and numeric readings enter private counter checkpoints. These deltas reflect
+reported responses and can lag tool calls. Missing readings, unchanged response
+IDs, thread switches and resets yield null. Other harnesses can supply a
+schema-valid usage object explicitly. Label estimates and preserve unknowns.
+
+## Finish and verify
+
+```sh
+node "$J" finish river-night-02
+node "$J" check journal/runs/river-night-02
+```
+
+Check after each batch. Validation covers shape, IDs, chronology, references,
+counters and frame presence. Finish requires a clean scene, no pending interval,
+at least one decision, and coverage of every commit in
+`git rev-list BASE..HEAD -- concepts/river`, including documentation there.
+Linked commits must be in range. Retained edits require a commit. Investigations,
+verification and discarded trials can have empty commit arrays. Multiple
+decisions can share a commit. Explicitly link relevant changes outside the scene
+directory. Resolve reported gaps and retry before declaring completion.
+
+Finish freezes used definitions, imported studies and their referenced prompts.
+The CLI closes the run to further edits. The directory check works outside Git
+with the v1 validator, even without the shared catalogs or other runs. Preserve
+the entire folder including frames. Commit journal data according to the run's
+instructions. No hooks enforce opt-in or prove that the account is truthful.
+The existing Astra viewer still consumes its original snapshot.
