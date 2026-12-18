@@ -5,9 +5,9 @@ import { pointAt, length } from '../river/course.js'
 import { gzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-// Guided flights can start anywhere within 460 m of the channel and
-// try lateral escapes extending another 81 m. Keep a margin around that
-// area. Individual window setbacks kilometres inland cannot obstruct it.
+// The detailed field covers the original 460 m river corridor plus
+// lateral escapes extending another 81 m. This is the extent of the
+// clearance data. Free flight and high approaches can range beyond it.
 const vicinity = new Set()
 for (let d = 0; d <= length + 12; d += 12) {
   const { x, z } = pointAt(d)

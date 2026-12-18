@@ -116,8 +116,18 @@ For an optional rebuild, put the Minnesota .osm.pbf in
 `.overnight-viewer/mn.osm.pbf`. Install the survey packages above plus
 osmium, shapely and triangle in a Python environment. From the root run
 `python scene/tools/river-map.py` and `python scene/tools/river-scan.py`.
+For the upland samples, run the [flight survey](tools/flight/README.md#rebuild)
+through `features.py` using the same map extract. Create
+`.overnight-viewer/flight/` and copy its `city.npy` there.
 Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
 Review the diff before using newer data. Relation IDs and banks can change.
+
+`tools/upland.py` inserts selected ground samples into the river triangulation
+and fits the heights to a nine-neighbour median beyond the shoreline.
+The weight rises from 44 to 106 m inland and falls off near the edge of the
+city survey. The distant plateau blends into the spherical ground. Low
+pools keep their own levels all the way to Ford. The parkway and Hennepin
+approaches grade the terrain locally when the scene is assembled.
 
 ### Cliffs and sand flats
 

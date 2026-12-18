@@ -22,12 +22,15 @@ curl -fsSL https://download.geofabrik.de/north-america/us/minnesota-latest.osm.p
 "$py" -B scene/tools/flight/fetch.py "$work"
 "$py" -B scene/tools/flight/metro.py "$work"
 "$py" -B scene/tools/flight/atlas.py "$work" "$work/flight"
-"$py" -B scene/tools/flight/terrain.py "$work" "$work/flight/terrain.bin"
 "$py" -B scene/tools/flight/buildings.py "$work" "$work/flight/city.bin"
 "$py" -B scene/tools/flight/streets.py "$work" "$work/flight/streets.bin"
 ```
 
 Compare the output with `scene/assets/flight/`. Pillow needs AVIF support.
+Retain `$work/city.npy` from `features.py` for the
+[combined terrain](../../SURVEY.md#camden-to-ford). The standalone flight
+terrain generator in this directory describes the earlier 004 mesh. The
+integrated scene reads the river mesh with the city survey folded into it.
 The local build used NumPy 2.5.5, SciPy 1.18.1, PROJ via pyproj 3.8.0,
 rasterio 1.5.2, osmium 4.4.0 and Pillow 13.0.0. The raster script
 can reuse the uncompressed working arrays with `--encode-only`.
