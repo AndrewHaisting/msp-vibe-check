@@ -4908,5 +4908,452 @@
       }
     ],
     "id": "step-through-the-horseshoe-upper-roll-and-main-spillway"
+  },
+  {
+    "components": [
+      "viewer",
+      "camera",
+      "renderer",
+      "water",
+      "bridge"
+    ],
+    "disciplines": [
+      "performance",
+      "interaction",
+      "tooling"
+    ],
+    "magnitude": "small",
+    "outcome": "unchanged",
+    "promptRefs": [
+      "launch",
+      "prompt-3"
+    ],
+    "opportunity": "Verify the final afternoon opening and a complete run of the river before combining the work with the other scenes.",
+    "evidence": "The opening initially took 10.40 s on desktop and 15.39 s on the phone. The last change altered the upper water and its reflection passes. No complete timed trace covered that version yet.",
+    "approach": "Repeat the empty-cache gzip load through first W motion and the warm 5.9 s D strafe. From Camden, start Fast in the live viewer and log every moving frame through the automatic stop. Read the camera from view matrices and count WebGL submissions across all passes. Capture the landmarks separately. Repeat the 14.7 s night departure from home.",
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "result": "All 37 tests passed and 33,489 course samples cleared terrain. Opening movement took 5.414 s on desktop and 9.003 s on Pixel. Both reached Ford in 102.53 s. Desktop had zero intervals over 18 ms. Pixel had three, worst 41.7 ms at 28.412 s before Plymouth Avenue, frame 1704, 290 calls and 812,289 triangles. See README.md for bookmarks and both continuous logs. Neither final night departure exceeded 16.8 ms.",
+    "nextIdeas": [
+      "Check phone pacing on the upstream side of Plymouth before adding geometry. Retest rejoining the guide from tight steelwork after combining the scenes."
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "unit": "bytes",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, empty cache, preview gzip 5 Mbps 100 ms, opening W",
+        "value": 4451921
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "unit": "bytes",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, empty cache, preview gzip 5 Mbps 100 ms, opening W",
+        "value": 2579325
+      },
+      {
+        "metric": "coldLoadMs",
+        "unit": "ms",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, empty cache, preview gzip 5 Mbps 100 ms, opening W",
+        "value": 5414
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 355 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 355 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 355 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 355 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 355 frames",
+        "value": 439
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Final, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 355 frames",
+        "value": 3285561
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "unit": "bytes",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, empty cache, preview gzip 5 Mbps 100 ms, opening W",
+        "value": 4451921
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "unit": "bytes",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, empty cache, preview gzip 5 Mbps 100 ms, opening W",
+        "value": 2579325
+      },
+      {
+        "metric": "coldLoadMs",
+        "unit": "ms",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, empty cache, preview gzip 5 Mbps 100 ms, opening W",
+        "value": 9002.5
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 354 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 354 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 354 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 354 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 354 frames",
+        "value": 388
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Final, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25 afternoon, warm live viewer, strafe right from opening under Hennepin 5.9 s, 354 frames",
+        "value": 1469235
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 43
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 479903
+      },
+      {
+        "metric": "routePeakTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 3401785
+      },
+      {
+        "metric": "routePeakDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 559
+      },
+      {
+        "metric": "routeIntervalsOver18ms",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 0
+      },
+      {
+        "metric": "routeTimeMs",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, desktop.csv, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 6153 frames",
+        "value": 102529.2
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 41.7
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 290
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 812289
+      },
+      {
+        "metric": "routePeakTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 1887717
+      },
+      {
+        "metric": "routePeakDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 505
+      },
+      {
+        "metric": "routeIntervalsOver18ms",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 3
+      },
+      {
+        "metric": "routeTimeMs",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s afternoon Camden to Ford, pixel.csv, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 6150 frames",
+        "value": 102529.6
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 86
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 1038753
+      },
+      {
+        "metric": "routePeakTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 3775613
+      },
+      {
+        "metric": "routePeakDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 530
+      },
+      {
+        "metric": "routeIntervalsOver18ms",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 0
+      },
+      {
+        "metric": "routeTimeMs",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Apple M1 Max headless Chrome 159.0.8154.108 1280×720 DPR 1, warm live viewer, 883 frames",
+        "value": 14699.4
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 40
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 354603
+      },
+      {
+        "metric": "routePeakTriangles",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 1881657
+      },
+      {
+        "metric": "routePeakDrawCalls",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 454
+      },
+      {
+        "metric": "routeIntervalsOver18ms",
+        "unit": "count",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 0
+      },
+      {
+        "metric": "routeTimeMs",
+        "unit": "ms",
+        "context": "Final, Fast 170 m/s downstream from Grain Belt at night for 14.7 s, Pixel 8 Pro Chrome 159.0.8154.81 448×891 DPR 2.25, warm live viewer, 882 frames",
+        "value": 14685.3
+      }
+    ],
+    "startedAt": "2026-12-18T20:30:20.315Z",
+    "timestamp": "2026-12-18T20:42:01.960Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 11875214,
+      "cachedInputTokens": 11837630,
+      "outputTokens": 12472,
+      "reasoningTokens": 3892
+    },
+    "title": "Verify the final build and log the flight from Camden to Ford",
+    "commits": [],
+    "frames": [
+      {
+        "file": "finale-home.jpg",
+        "role": "after",
+        "caption": "The afternoon opening on Grain Belt"
+      },
+      {
+        "file": "finale-camden.jpg",
+        "role": "after",
+        "caption": "Downstream from the northern endpoint at Camden"
+      },
+      {
+        "file": "finale-hennepin.jpg",
+        "role": "after",
+        "caption": "From the guide under Hennepin"
+      },
+      {
+        "file": "finale-falls.jpg",
+        "role": "after",
+        "caption": "Looking upstream from the pool below the upper falls"
+      },
+      {
+        "file": "finale-gorge.jpg",
+        "role": "after",
+        "caption": "The wooded gorge between Short Line and Lake Street"
+      },
+      {
+        "file": "finale-ford.jpg",
+        "role": "after",
+        "caption": "Ford Dam from the downstream side"
+      },
+      {
+        "file": "finale-stone.jpg",
+        "role": "after",
+        "caption": "Stone Arch and the upper lock at night"
+      },
+      {
+        "file": "finale-rail.jpg",
+        "role": "after",
+        "caption": "Nicollet railway in the dark"
+      },
+      {
+        "file": "finale-lowry.jpg",
+        "role": "after",
+        "caption": "Looking toward Lowry at night"
+      }
+    ],
+    "id": "verify-the-final-build-and-log-the-flight-from-camden-to-ford",
+    "researchRefs": []
   }
 ]

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "water",
+    "name": "Water",
+    "kind": "subject"
+  },
+  {
+    "id": "locks",
+    "name": "Falls, locks and dams",
+    "kind": "subject"
+  },
+  {
+    "id": "shoreline",
+    "name": "Shoreline",
+    "kind": "subject"
+  },
+  {
+    "id": "camera",
+    "name": "Camera",
+    "kind": "system"
+  },
+  {
+    "id": "bridge",
+    "name": "Bridge",
+    "kind": "subject"
+  },
+  {
+    "id": "bridge-lighting",
+    "name": "Bridge Lighting",
+    "kind": "subject"
+  },
+  {
+    "id": "water-surface",
+    "name": "Water Surface",
+    "kind": "subject"
+  },
+  {
+    "id": "buildings",
+    "name": "Buildings",
+    "kind": "subject"
+  },
+  {
+    "id": "deck",
+    "name": "Deck",
+    "kind": "subject"
+  },
+  {
+    "id": "girders",
+    "name": "Girders",
+    "kind": "subject"
+  },
+  {
+    "id": "railing",
+    "name": "Railing",
+    "kind": "subject"
+  },
+  {
+    "id": "renderer",
+    "name": "Renderer",
+    "kind": "system"
+  },
+  {
+    "id": "reflections",
+    "name": "Reflections",
+    "kind": "subject"
+  },
+  {
+    "id": "vegetation",
+    "name": "Vegetation",
+    "kind": "subject"
+  },
+  {
+    "id": "canopy",
+    "name": "Canopy",
+    "kind": "subject"
+  },
+  {
+    "id": "branches",
+    "name": "Branches",
+    "kind": "subject"
+  },
+  {
+    "id": "island",
+    "name": "Island",
+    "kind": "subject"
+  },
+  {
+    "id": "environment",
+    "name": "Environment",
+    "kind": "subject"
+  },
+  {
+    "id": "viewer",
+    "name": "Viewer",
+    "kind": "system"
+  },
+  {
+    "id": "controls",
+    "name": "Controls",
+    "kind": "system"
+  },
+  {
+    "id": "leaves",
+    "name": "Leaves",
+    "kind": "subject"
+  },
+  {
+    "id": "bulbs",
+    "name": "Bulbs",
+    "kind": "subject"
+  },
+  {
+    "id": "suspension",
+    "name": "Suspension",
+    "kind": "subject"
+  },
+  {
+    "id": "towers",
+    "name": "Towers",
+    "kind": "subject"
+  }
+]

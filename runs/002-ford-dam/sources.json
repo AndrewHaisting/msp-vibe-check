@@ -1,0 +1,494 @@
+[
+  {
+    "id": "usaf",
+    "title": "USACE Upper St Anthony Falls draft study, 2021 · Fig. 1-2",
+    "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Civil%20Works/Projects/MplsLocksDisposition/2020_DraftTSP_PublicNotice/UpperStAnthonyFalls_Draft_DispositionStudyReport_January2021.pdf?ver=eH7muk90mPaRGHHm1hmSRQ%3D%3D#page=17",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lsaf",
+    "title": "USACE St Paul District · Lower St Anthony Falls",
+    "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Lower-St-Anthony-Falls/",
+    "type": "government_record"
+  },
+  {
+    "id": "ld1",
+    "title": "USACE Lock and Dam 1 water control manual · project pools",
+    "url": "https://water.usace.army.mil/cda/documents/wc/2303/LD1_WC_Manual_PIIRemoved.pdf#page=11",
+    "type": "engineering_document"
+  },
+  {
+    "id": "river-ept",
+    "title": "USGS 3DEP · MN_CentralMissRiver_4_B22 Entwine point tiles",
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "mn-osm",
+    "title": "OpenStreetMap contributors · Minnesota extract, Geofabrik 2026-12-17",
+    "url": "https://download.geofabrik.de/north-america/us/minnesota.html",
+    "type": "map"
+  },
+  {
+    "id": "camden",
+    "title": "Camden Bridge dimensions and type",
+    "url": "https://en.wikipedia.org/wiki/Camden_Bridge",
+    "type": "other"
+  },
+  {
+    "id": "camden-rail",
+    "title": "John Marvig · Camden Place Railroad Bridge, span description and overview photograph 97013",
+    "url": "https://www.johnmarvigbridges.org/new/bridge.php?id=282",
+    "type": "historical_record"
+  },
+  {
+    "id": "lowry",
+    "title": "Tutor Perini · Lowry Avenue Bridge main span",
+    "url": "https://www.tutorperini.com/projects/bridges-roads/lowry-avenue-bridge/",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lowry-photo",
+    "title": "Matt Munn · Lowry Bridge at Sunset",
+    "url": "https://fstoppers.com/media/495296",
+    "type": "photograph"
+  },
+  {
+    "id": "lowry-light",
+    "title": "HLB · Lowry Avenue Bridge lighting design",
+    "url": "https://hlblighting.com/project/lowry-avenue-bridge/",
+    "type": "technical_article"
+  },
+  {
+    "id": "bnsf",
+    "title": "John Marvig · BNSF Mississippi River Bridge (North)",
+    "url": "https://www.johnmarvigbridges.org/new/bridge.php?id=220",
+    "type": "historical_record"
+  },
+  {
+    "id": "broadway",
+    "title": "MPRB · Mississippi River Recreational Bridge Feasibility Report, nearby crossings",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2024/01/FINAL-Mississippi-River-Recreational-Bridge-Feasibility-Report.pdf#page=6",
+    "type": "engineering_document"
+  },
+  {
+    "id": "plymouth",
+    "title": "MnDOT bridge 27611 · Plymouth Avenue",
+    "url": "https://www.dot.state.mn.us/historicbridges/27611.html",
+    "type": "government_record"
+  },
+  {
+    "id": "plymouth-spans",
+    "title": "MnDOT · Minnesota Post-Tensioned Bridges Built Prior to 2003, Plymouth spans",
+    "url": "https://cts-d10resmod-prd.oit.umn.edu/pdf/mndot-2012-09.pdf#page=66",
+    "type": "engineering_document"
+  },
+  {
+    "id": "upper-photo",
+    "title": "KARE 11 · St. Anthony spillway from the lock",
+    "url": "https://media.kare11.com/assets/KARE/images/306698959/306698959_750x422.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "chamber",
+    "title": "WCCO · Looking up the upper chamber",
+    "url": "https://www.cbsnews.com/minnesota/video/learn-the-history-of-st-anthony-lock-and-dam/",
+    "type": "photograph"
+  },
+  {
+    "id": "lower-photo",
+    "title": "USACE aerial view via MarineLink · Lower St. Anthony Falls gates",
+    "url": "https://www.marinelink.com/news/electrical-issues-close-lower-st-anthony-514533",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-photo",
+    "title": "MPR News · Ford powerhouse and lock walls, October 2022",
+    "url": "https://www.mprnews.org/story/2022/10/06/future-of-mississippi-river-dams-in-twin-cities-up-for-discussion-again",
+    "type": "photograph"
+  },
+  {
+    "id": "ford",
+    "title": "USACE St Paul District · Lock and Dam 1",
+    "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Lock-Dam-1/",
+    "type": "government_record"
+  },
+  {
+    "id": "stone-mndot",
+    "title": "MnDOT · Stone Arch Bridge background and span changes",
+    "url": "https://www.dot.state.mn.us/metro/projects/stonearchbridge/background.html",
+    "type": "government_record"
+  },
+  {
+    "id": "stone-sections",
+    "title": "John Marvig · Stone Arch Bridge, spans and piers; images 47626 and 47632",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=133",
+    "type": "photograph"
+  },
+  {
+    "id": "stone-night",
+    "title": "MPR News · Stone Arch after dark, July 2014",
+    "url": "https://www.mprnews.org/story/2023/06/29/minneapolis-park-board-plans-overnight-closures-of-stone-arch-bridge",
+    "type": "photograph"
+  },
+  {
+    "id": "i35w",
+    "title": "MnDOT · I-35W bridge inspection and maintenance manual, section 1",
+    "url": "https://projects.srfconsulting.com/bip/mndot-bridge-office/35WBridge_Manual1.pdf",
+    "type": "engineering_document"
+  },
+  {
+    "id": "i35w-blue",
+    "title": "MnDOT · I-35W Saint Anthony Falls Bridge lighting",
+    "url": "https://www.dot.state.mn.us/i35wbridge/bridgelighting.html",
+    "type": "government_record"
+  },
+  {
+    "id": "tenth-span",
+    "title": "Minneapolis capital budget requests · 10th Avenue SE Bridge, p. 588",
+    "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/2026-2031-Capital-Budget-Requests.pdf#page=588",
+    "type": "government_record"
+  },
+  {
+    "id": "tenth-photo",
+    "title": "SEH · 10th Avenue Bridge rehabilitation",
+    "url": "https://www.sehinc.com/portfolio/10th-avenue-bridge-rehabilitation",
+    "type": "photograph"
+  },
+  {
+    "id": "tenth-office",
+    "title": "MnDOT · Cedar Avenue Bridge 2796",
+    "url": "https://www.mndot.net/historicbridges/2796.html",
+    "type": "government_record"
+  },
+  {
+    "id": "bridge9",
+    "title": "MnDOT · Bridge 94246, Northern Pacific Railway No. 9",
+    "url": "https://www.dot.state.mn.us/historicbridges/94246.html",
+    "type": "government_record"
+  },
+  {
+    "id": "nine-length",
+    "title": "John Marvig · Northern Pacific Railway Bridge No. 9",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=240",
+    "type": "engineering_document"
+  },
+  {
+    "id": "bridge9-plan",
+    "title": "City of Minneapolis · Bridge No. 9 general view",
+    "url": "https://lims.minneapolismn.gov/Download/RCA/12707/Bridge%209%20General%20View.pdf",
+    "type": "engineering_document"
+  },
+  {
+    "id": "washington",
+    "title": "MnDOT · Washington Avenue Bridge 9360",
+    "url": "https://olmwebservices.dot.state.mn.us/historicbridges/9360.html",
+    "type": "government_record"
+  },
+  {
+    "id": "wash-retrofit",
+    "title": "Metropolitan Council · Green Line construction update, Washington Avenue retrofit photograph, p. 5",
+    "url": "https://metrocouncil.org/getattachment/9cf5841c-1115-417f-b5af-026ab83832c6/File.aspx",
+    "type": "engineering_document"
+  },
+  {
+    "id": "wash-under",
+    "title": "Explore Minnesota film locations · Washington Avenue Bridge, images 3160057 and 3160060",
+    "url": "https://rs.locationshub.com/Home/LocationDetail?rsLocationId=049-10104353",
+    "type": "photograph"
+  },
+  {
+    "id": "green-train",
+    "title": "Metropolitan Council · Type 2 light rail vehicle, p. 4",
+    "url": "https://metc1new.metctest.state.mn.us/Council-Meetings/Committees/Metropolitan-Council/2019/3-27-19/0327_2019_49.aspx#page=4",
+    "type": "government_record"
+  },
+  {
+    "id": "dart-length",
+    "title": "Dartmouth Bridge dimensions and plate girders",
+    "url": "https://en.wikipedia.org/wiki/Dartmouth_Bridge",
+    "type": "other"
+  },
+  {
+    "id": "dart-photo",
+    "title": "Dartmouth Bridge from Franklin Avenue",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Dartmouth_Bridge.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "short-spans",
+    "title": "Commercial West, construction account of the Short Line bridge, 11 October 1902, p. 26",
+    "url": "https://fraser.stlouisfed.org/files/docs/publications/nfr/commercialwest/commercialwest_19021011.pdf#page=26",
+    "type": "engineering_document"
+  },
+  {
+    "id": "short-panel",
+    "title": "John Marvig, Short Line Bridge, earlier site detail",
+    "url": "https://johnmarvigbridges.org/Short%20Line%20Bridge.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "short-photo",
+    "title": "Baltimore truss and masonry from the water, Short Line Bridge",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Short_Line_Bridge%2C_Minneapolis.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "frank-span",
+    "title": "MnDOT Bridge 2441, Franklin Avenue",
+    "url": "https://www.dot.state.mn.us/historicbridges/2441.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "frank-arch",
+    "title": "Minneapolis historic preservation, Franklin Avenue landmark",
+    "url": "https://www.minneapolismn.gov/resident-services/property-housing/preservation/landmarks-districts/landmarks/franklin-avenue-bridge/",
+    "type": "engineering_document"
+  },
+  {
+    "id": "frank-pier",
+    "title": "HistoricBridges.org 2013, Franklin Avenue pier and side arch",
+    "url": "https://historicbridges.org/minnesota/franklinave/franklinave0924.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "lake-info",
+    "title": "MnDOT Bridge 62082 and site photographs",
+    "url": "https://www.dot.state.mn.us/historicbridges/62082.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lake-new",
+    "title": "Lake Street-Marshall Bridge, dimensions after replacement",
+    "url": "https://en.wikipedia.org/wiki/Lake_Street-Marshall_Bridge",
+    "type": "other"
+  },
+  {
+    "id": "ford-span",
+    "title": "National Register nomination, Intercity Bridge, section 7",
+    "url": "https://npgallery.nps.gov/GetAsset/3bc0207f-b9ee-4748-a92b-0fb4ec9573f7#page=6",
+    "type": "engineering_document"
+  },
+  {
+    "id": "ford-pier",
+    "title": "ASPIRE, summer 2007, Intercity rehabilitation",
+    "url": "https://aspirebridge.com/magazine/2007Summer/ASPIRE_Summer_2007.pdf#page=15",
+    "type": "engineering_document"
+  },
+  {
+    "id": "ford-arches",
+    "title": "Open Rivers, USACE view through Ford arch",
+    "url": "https://i0.wp.com/openrivers.lib.umn.edu/wp-content/uploads/2018/07/USAC_Ford_Bridge.jpg?fit=1050%2C788&ssl=1",
+    "type": "photograph"
+  },
+  {
+    "id": "frank-under",
+    "title": "Minnesota Daily, Franklin Avenue looking along underside in winter",
+    "url": "https://mndaily.com/wp-content/uploads/2014/01/012314FRANKLINBRIDGE-p1.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-under",
+    "title": "HistoricBridges, Intercity from the bank",
+    "url": "https://historicbridges.org/minnesota/fordparkway/little_fordparkway1026.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "three-layers",
+    "title": "Three.js, camera and object layers",
+    "url": "https://threejs.org/docs/pages/Layers.html",
+    "type": "documentation"
+  },
+  {
+    "id": "three-instanced",
+    "title": "Three.js, InstancedMesh counts and bounding volumes",
+    "url": "https://threejs.org/docs/pages/InstancedMesh.html",
+    "type": "documentation"
+  },
+  {
+    "id": "camden-woods",
+    "title": "MPRB, North Mississippi community presentation, March 2025",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2025/03/NorthMississppi_CAC-Meeting-01-Accessible.pdf#page=10",
+    "type": "documentation"
+  },
+  {
+    "id": "banks-grade",
+    "title": "MPRB, Central Mississippi Riverfront Regional Park master plan, seeps and springs",
+    "url": "https://www.minneapolisparks.org/_asset/d6kv9t/central_riverfront_masterplan_approved.pdf#page=68",
+    "type": "documentation"
+  },
+  {
+    "id": "gorge-parks",
+    "title": "MPRB, Mississippi Gorge Regional Park conditions, introduction and inventory",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2019/06/mgrp_2_park_conditions_analysis_and_opportunities.pdf#page=1",
+    "type": "documentation"
+  },
+  {
+    "id": "gorge-oaks",
+    "title": "MPRB, Oak Savanna site near East 36th Street",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2019/01/MSRG-2_Conditions-Analysis-Opps.pdf#page=19",
+    "type": "documentation"
+  },
+  {
+    "id": "gorge-nps",
+    "title": "National Park Service, Mississippi Gorge Regional Park",
+    "url": "https://www.nps.gov/miss/planyourvisit/missgorg.htm",
+    "type": "documentation"
+  },
+  {
+    "id": "webgl-best",
+    "title": "MDN WebGL best practices, batch draw calls and avoid changing VAOs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices#batch_draw_calls",
+    "type": "documentation"
+  },
+  {
+    "id": "lengyel",
+    "title": "Eric Lengyel, Oblique View Frustum Depth Projection and Clipping",
+    "url": "https://terathon.com/lengyel/Lengyel-Oblique.pdf#page=1",
+    "type": "documentation"
+  },
+  {
+    "id": "nps-gorge",
+    "title": "NPS River of History, ch. 1, Geology of the Mississippi River Corridor",
+    "url": "https://www.nps.gov/miss/learn/historyculture/river-of-history-chapter-1.htm",
+    "type": "documentation"
+  },
+  {
+    "id": "fmr-gorge",
+    "title": "Friends of the Mississippi River, Geology and natural history of the Mississippi River Gorge and sand flats photo",
+    "url": "https://fmr.org/geology-and-natural-history-mississippi-river-gorge",
+    "type": "documentation"
+  },
+  {
+    "id": "gorge-ledge",
+    "title": "Mississippi River Paddle Share, Gorge route, cliff edge",
+    "url": "https://www.paddleshare.org/descriptions/gorge",
+    "type": "photograph"
+  },
+  {
+    "id": "upper-bank",
+    "title": "Mpls.St.Paul Magazine, from the lock toward St. Anthony Falls",
+    "url": "https://mspmag.com/arts-and-culture/7-waterfalls-to-chase-along-the-banks/",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-island",
+    "title": "Forum News Service, aerial of the bar below Ford Dam",
+    "url": "https://www.inforum.com/business/if-mississippi-dams-are-removed-what-happens-to-the-hydroelectric-plants-corps-plan-has-ripple-effects",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-bank",
+    "title": "MPR News, July 2018, looking over Ford Dam",
+    "url": "https://www.mprnews.org/story/2018/07/16/future-of-mississippi-dams-in-the-twin-cities-under-review",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-flood",
+    "title": "David C. Smith, Ford Dam high water, June 21 2014, island trees",
+    "url": "https://minneapolisparkhistory.com/category/minnehaha-falls/",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-crib",
+    "title": "USACE Crosscurrents, October 1992, Bulge in cribwall gets creative attention",
+    "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Public%20Affairs/Crosscurrents/1992/1992%20Oct.pdf#page=4",
+    "type": "engineering_document"
+  },
+  {
+    "id": "cliff-side",
+    "title": "Dario Barresi, James Ray Cock and Jenelle van Heerden, Poly Haven Cliff Side material",
+    "url": "https://polyhaven.com/a/cliff_side",
+    "type": "photograph"
+  },
+  {
+    "id": "cliff-terms",
+    "title": "Poly Haven asset license",
+    "url": "https://polyhaven.com/license",
+    "type": "documentation"
+  },
+  {
+    "id": "html-stream",
+    "title": "MDN, the HTML script element, classic script execution",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script",
+    "type": "documentation"
+  },
+  {
+    "id": "esload",
+    "title": "esbuild plugins, onLoad",
+    "url": "https://esbuild.github.io/plugins/#on-load",
+    "type": "documentation"
+  },
+  {
+    "id": "three-tex",
+    "title": "Three.js Texture, image and needsUpdate",
+    "url": "https://threejs.org/docs/pages/Texture.html",
+    "type": "documentation"
+  },
+  {
+    "id": "jm46",
+    "title": "John Marvig · BNSF Mississippi River Bridge (Nicollet Island), spans and photographs 12906, 12929, 12930, 46490, 46495, 47537",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=46",
+    "type": "engineering_document"
+  },
+  {
+    "id": "rr-side",
+    "title": "John Marvig · Main truss and guide wall from the bank",
+    "url": "https://johnmarvigbridges.org/Bridges/MN/Hennepin/Minneapolis/Downtown/Nicollet%20Island%20Railroad%20Bridge/12929.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "rr-portal",
+    "title": "John Marvig · Portal bracing seen from track level, April 2015",
+    "url": "https://johnmarvigbridges.org/Bridges/MN/Hennepin/Minneapolis/Downtown/Nicollet%20Island%20Railroad%20Bridge/46495.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "jm24",
+    "title": "John Marvig · BNSF East Channel Bridge, descriptions and photographs 33147, 33153, 37301",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=24",
+    "type": "engineering_document"
+  },
+  {
+    "id": "isle-walk",
+    "title": "Walking all the streets of Nicollet Island · Max Hailperin, Streets.mn",
+    "url": "https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/",
+    "type": "photograph"
+  },
+  {
+    "id": "third-register",
+    "title": "MnSHPO · National Register nomination, Bridge 2440, pp. 5–7, 21",
+    "url": "https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination_tcm36-619721.pdf#page=5",
+    "type": "engineering_document"
+  },
+  {
+    "id": "third-ames",
+    "title": "Ames Construction · rehabilitated barrel arches and piers",
+    "url": "https://www.amesconstruction.com/news/third-avenue-bridge-rehabilitation-honored-with-national-public-works-award",
+    "type": "photograph"
+  },
+  {
+    "id": "third-hntb",
+    "title": "HNTB · oblique view of the 3rd Avenue rehabilitation at twilight",
+    "url": "https://www.hntb.com/projects/3rd-avenue-bridge/",
+    "type": "photograph"
+  },
+  {
+    "id": "third-mpr",
+    "title": "MPR News · Third Avenue reopening, traffic barrier and pendants",
+    "url": "https://www.mprnews.org/story/2023/10/27/third-avenue-bridge-reopens-after-two-years",
+    "type": "photograph"
+  },
+  {
+    "id": "third-enr",
+    "title": "ENR · under Third Avenue and across the Horseshoe Dam before rehabilitation",
+    "url": "https://www.enr.com/articles/59737-aom-highway-bridge-and-award-of-merit-safety-third-avenue-bridge",
+    "type": "photograph"
+  },
+  {
+    "id": "usaf-roll",
+    "title": "USACE · Upper and Lower St. Anthony Falls Water Control Manual, December 2021, pp. 2-16–2-19 and xiii",
+    "url": "https://water.usace.army.mil/cda/documents/wc/3013/ULSAF%20Manual%202021_PII%20Removed.pdf#page=35",
+    "type": "engineering_document"
+  }
+]
