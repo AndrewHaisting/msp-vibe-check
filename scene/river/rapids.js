@@ -1,12 +1,78 @@
+import { rolls } from './upper-pools.js'
 import * as T from 'three'
 import { waveMap } from '../current.js'
 import { seedRandom } from '../model.js'
 import { compact } from '../quality.js'
 
+// Feed the shader the same six edges as the geometry. Choose a spill
+// line locally so streaks run perpendicular to it around every corner.
+const jets = rolls
+  .map(([a, b, high, low, run]) => {
+    const dx = b[0] - a[0],
+      dz = b[2] - a[2],
+      length = Math.hypot(dx, dz)
+    const vec = (...args) => 'vec' + args.length + '(' + args.map((x) => x.toFixed(5)).join(',') + ')'
+    return (
+      'closestSpill(p - ' +
+      vec(a[0], a[2]) +
+      ', ' +
+      vec(dx / length, dz / length, length) +
+      ', ' +
+      vec(high, low, run) +
+      ', y, line);'
+    )
+  })
+  .join('\n')
+const horseshoe = `
+  void closestSpill(vec2 p,vec3 crest,vec3 drop,float y,inout vec4 line){
+    float t=dot(p,crest.xy);
+    float d=dot(p,vec2(crest.y,-crest.x));
+    float end=max(0.,max(-t,t-crest.z));
+    float distance=abs(d)+end*2.;
+    float travel=(drop.x-y)/(drop.x-drop.y);
+    if(distance<line.x && travel>-.001 && travel<1.005 && d>-.28)
+       line=vec4(distance,d,clamp(travel,0.,1.),drop.z);
+  }
+  vec3 flashboards(vec3 water,vec2 p,float y,float footprint,float sun) {
+    vec4 line=vec4(76.,0.,0.,0.);
+    ${jets}
+    if(line.w==0. || line.x>=71. || line.z<.002) return water;
+    float scale=clamp(log2(footprint*10.),.5,4.);
+    float d=line.y,fall=line.z;
+    float over=line.x-d;
+    float tail=d-line.w;
+    // Two independent scales move down the sheet, not diagonally
+    // across it. Blend to disordered horizontal patches in the jump.
+    vec2 sheet=vec2(d*1.36-time*4.68,p.x*.801+p.y*.532);
+    vec2 current=textureLod(ripple,sheet/vec2(31.,9.3),scale).ba*8.-4.;
+    float thread=textureLod(ripple,sheet/vec2(17.,3.6),scale).r*8.-4.;
+    vec2 cell=textureLod(ripple,(p-vec2(time*1.62,-time*.51))/58.,scale).ba*8.-4.;
+    vec2 white=textureLod(ripple,(p+cell*.63-vec2(time*2.21,-time*.64))/12.,scale).ba*8.-4.;
+    float churn=.35*cell.x+.39*white.x+.29*white.y;
+    float rope=smoothstep(.55,1.27,churn+.12*current.y);
+    float jump=1.-smoothstep(.1,2.76,abs(tail-.73+churn*.8));
+    float crest=smoothstep(.035,.89,fall+current.x*.098+thread*.071);
+    float head=smoothstep(.0,.075,fall);
+    float spread=1.-smoothstep(1.,12.,over);
+    float fringe=(1.-smoothstep(.62,26.,tail))*(.35+.28*churn);
+    float field=max(max(fringe,jump),rope*(1.-smoothstep(6.,64.,line.x)));
+    float billow=mix(crest,field,smoothstep(-.96,.9,tail+churn*.49));
+    vec3 milk=mix(vec3(.891,.893,.805)*(.48+.52*sun),vec3(.084,.12,.191),night);
+    vec3 face=mix(vec3(.082,.108,.104),vec3(.006,.009,.022),night);
+    vec3 base=mix(face,water,smoothstep(-1.,.34,tail));
+    vec3 foam=milk*(.92+.13*churn+.13*jump+.08*current.y);
+    return mix(water,mix(base,foam,clamp(billow,0.,1.)),head*spread);
+  }
+`
+
 // The sheets, hydraulic jumps and downstream foam travel at different
 // velocities. Work in metres from the lip so the texture follows each weir.
-export const whitewater = `
-  vec3 rapids(vec3 water, vec2 p, float footprint, float sun) {
+export const whitewater =
+  horseshoe +
+  `
+  vec3 rapids(vec3 water, vec2 p, float footprint, float sun, float level) {
+    if(p.x>323. && p.x<579. && p.y< -3. && p.y> -227.)
+      water=flashboards(water,p,level,footprint,sun);
     if (p.x<540. || (p.x>1510. && p.x<9170.) || p.x>9460.) return water;
     bool ford=p.x>9000.;
     bool lower=p.x>1100. && !ford;

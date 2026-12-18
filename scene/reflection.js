@@ -10,11 +10,18 @@ export function planes(x, y, z, out) {
   const { smoothstep } = T.MathUtils
   const u = falls(x, z)
   let d, up, down, reach
-  if (u < -63) {
-    d = u + 150
+  if (z < -239 && x < 902) {
+    // The East Channel stays at headwater past Third Avenue. Its
+    // intake runs beside the island all the way to the laboratory.
+    d = x - 738
+    up = 0
+    down = -15.93
+    reach = 139
+  } else if (u < -63) {
+    d = u + 206
     up = 0
     down = -3.9
-    reach = d < 0 ? 155 : 87
+    reach = d < 0 ? 225 : 143
   } else if (u < 210) {
     d = u - 17
     up = -3.9
@@ -38,6 +45,41 @@ export function planes(x, y, z, out) {
   return out.set(down, up, weight * above)
 }
 
+// Some triangles are oblique slivers across most of the river. Their
+// boxes extend behind both ends of the apron, even beyond the horizon.
+// Clip only candidates that pass the box test. Reuse the two buffers.
+// Each plane can add at most one vertex to a convex polygon.
+const polygon = () => Array.from({ length: 11 }, () => new T.Vector3())
+const input = polygon(),
+  output = polygon()
+function visibleTriangle(vertices, frustum, head, edge) {
+  let a = input,
+    b = output,
+    count = 3
+  for (let i = 0; i < 3; i++) a[i].copy(vertices[i])
+  for (let j = -1; j < frustum.planes.length; j++) {
+    const plane = frustum.planes[j]
+    const distance = (v) => (plane ? plane.distanceToPoint(v) : head ? v.y - edge : edge - v.y)
+    let previous = a[count - 1],
+      d = distance(previous),
+      size = 0
+    for (let i = 0; i < count; i++) {
+      const v = a[i],
+        e = distance(v)
+      if (d < 0 !== e < 0) b[size++].lerpVectors(previous, v, d / (d - e))
+      if (e >= 0) b[size++].copy(v)
+      d = e
+      previous = v
+    }
+    if (!size) return false
+    const tmp = a
+    a = b
+    b = tmp
+    count = size
+  }
+  return true
+}
+
 // The other pool costs a whole second scene render. Skip it only
 // when every patch that could sample it lies outside the eye. This
 // includes elevated lock chambers crossing the main river's contours.
@@ -46,7 +88,8 @@ export function seesPool(patches, pools, frustum) {
   const edge = T.MathUtils.lerp(pools.x, pools.y, 0.33)
   for (const box of patches) {
     if (head ? box.max.y < edge : box.min.y > edge) continue
-    if (frustum.intersectsBox(box)) return true
+    if (!frustum.intersectsBox(box)) continue
+    if (!box.vertices || visibleTriangle(box.vertices, frustum, head, edge)) return true
   }
   return false
 }

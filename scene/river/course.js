@@ -1,4 +1,5 @@
 // Local metres. Survey datum and pool fits are described in SURVEY.md.
+import { upperLevel } from './upper-pools.js'
 import { CatmullRomCurve3, Vector3, MathUtils } from 'three'
 
 const { clamp, smoothstep } = MathUtils
@@ -17,11 +18,9 @@ export function ford(x, z) {
 export function level(x, z) {
   const approach = Math.max(0, -x - 210) * 0.000294
   if (x < 210) return approach
-  const upper = falls(x, z)
-  // Horseshoe impoundment, roll dam, apron and tailrace.
+  if (x < 900) return upperLevel(x, z)
   return (
-    -3.9 * smoothstep(upper, -182, -119) -
-    12.03 * smoothstep(upper, -2, 36) -
+    -15.93 -
     5.1 * smoothstep(lower(x, z), -2, 15) -
     1.0 * clamp((x - 1460) / 7550, 0, 1) -
     8.5 * smoothstep(ford(x, z), 0, 13)

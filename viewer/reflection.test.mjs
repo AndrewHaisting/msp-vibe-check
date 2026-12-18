@@ -11,7 +11,7 @@ function reflectionAt(x, y, z) {
 
 test('the pilot sees both surfaces on either side of each spillway', () => {
   for (const [x, z, head, tail] of [
-    [478, -112, 0, -3.9],
+    [411, -83, 0, -3.9],
     [611, -154, -3.9, -15.93],
     [1300, -667, -15.93, -21.03],
     [9263, -126, -22.03, -30.53],
@@ -62,7 +62,7 @@ test('looking away from the drop saves a pass and turning back restores it', () 
     return seesPool(patches, levels, frustum)
   }
   for (const [x, y, z, yaw] of [
-    [383, 3.65, -68, Math.PI - 2.1],
+    [289, 3.65, -10, Math.PI - 2.1],
     [600, 5, -154, 0.9],
     [9190, -16, -154, 1.84],
   ]) {

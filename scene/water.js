@@ -188,7 +188,7 @@ const shading =
     vec3 right=reflectionAt(p+delta,footprint,sun);
     gl_FragColor=vec4(.5*(left+right),1.);
     #endif
-    gl_FragColor.rgb=rapids(gl_FragColor.rgb,p.xz,footprint,sun);
+    gl_FragColor.rgb=rapids(gl_FragColor.rgb,p.xz,footprint,sun,p.y);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`

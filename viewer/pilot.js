@@ -27,10 +27,16 @@ export function pilot(s, dir, p) {
   const glide = (d, h, drop, profile) =>
     h * smoothstep(d, -126, -9) * (1 - smoothstep(d, 11, 139)) + drop * (profile - smoothstep(d, 0, 121))
   p.y += 3.65
-  if (Math.abs(s - upper) < 165) p.y += glide(s - upper, 3.9, 12.03, smoothstep(falls(p.x, p.z), -2, 36))
+  // Straddle the upper pools in one descent. Cancel the pitch step
+  // too, as the point we are aiming at passes over the flashboards.
+  const overRolls = (d) => -3.9 * smoothstep(d, -314, -146)
+  if (s > upper - 342 && s < upper + 165) p.y = 3.65 + overRolls(s - upper) + glide(s - upper, 3.9, 12.03, 0)
   if (Math.abs(s - lower) < 165) p.y += glide(s - lower, 10.8, 5.1, smoothstep(gate(p.x, p.z), -2, 15))
   if (Math.abs(s - dam) < 165) p.y += glide(s - dam, 4.8, 8.5, smoothstep(ford(p.x, p.z), 0, 13))
-  pointAt(s + dir * 110, target)
+  const ahead = s + dir * 110
+  pointAt(ahead, target)
+  if (ahead > upper - 341 && ahead < upper + 100)
+    target.y = overRolls(ahead - upper) - 12.03 * smoothstep(falls(target.x, target.z), -2, 36)
   pointAt(s - dir * 46, previous)
   const yaw = Math.atan2(target.x - previous.x, previous.z - target.z)
   const pitch = 0.016 + Math.atan2(target.y + 3 - p.y, 115) * 0.82
