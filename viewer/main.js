@@ -1,8 +1,8 @@
-import { MathUtils, PerspectiveCamera, Vector3, WebGLRenderer } from 'three'
+import { MathUtils, PerspectiveCamera, WebGLRenderer } from 'three'
 import { createWorld } from '../scene/main.js'
 import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
-import { fly, travel } from './flight.js'
+import { createFlight } from './flight.js'
 
 const notice = document.querySelector('#notice')
 async function start() {
@@ -11,13 +11,13 @@ async function start() {
   const world = await createWorld(renderer)
   const camera = new PerspectiveCamera(24, 1, 0.08, 1700)
   camera.position.set(4, 2.8, 139)
-  const velocity = new Vector3()
+  const { fly, travel } = createFlight(camera, world.constrain)
   const keys = new Set()
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let dirty = true, night = false, elapsed = 0, bearing, fov
   const pitch = 0.057
   const aim = gestures(canvas, camera, frame, (forward, right) => {
-    travel(camera, velocity, forward * 24, right * 24)
+    travel(forward * 24, right * 24)
     dirty = true
   })
   controls({ canvas, camera, aim, keys })
@@ -64,7 +64,7 @@ async function start() {
     aim.update()
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
-    const moved = fly(camera, keys, dt, velocity)
+    const moved = fly(keys, dt)
     if (!dirty && !moved && (still.matches || now - lastDraw < 1000 / 36)) return
     if (!still.matches) elapsed += MathUtils.clamp((now - lastDraw) / 1000, 0, 0.08)
     lastDraw = now

@@ -1,11 +1,10 @@
 import * as T from 'three'
 import { batch, mesh, tube, surface } from './model.js'
+import { center, deck, width } from './deck.js'
 
 // Deck height estimated above the water. Span from BSCES, transverse limits
 // and island-side tower station from OSM way 424129526.
-const deck = 12.4,
-  span = 190.5,
-  center = 60,
+const span = 190.5,
   start = -21
 export function bridge(scene, m) {
   const { box, beam, sphere, finish } = batch(scene)
@@ -18,7 +17,7 @@ export function bridge(scene, m) {
   const jewel = surface(0x437e71)
   const fixtures = []
   const girderY = deck - 1.85
-  box(mortar, center, deck - 0.28, 104, 41.4, 0.56, 312)
+  box(mortar, center, deck - 0.28, 104, width, 0.56, 312)
   for (const side of [-1, 1]) {
     const x = center + side * 20.55
     box(rail, x, deck + 1.07, 104, 0.108, 0.108, 312)

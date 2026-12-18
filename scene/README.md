@@ -7,6 +7,19 @@ See the [viewer guide](../viewer/README.md) for controls.
 `main.js` builds the Three.js world and updates it for elapsed time and lighting.
 The viewer owns the camera, input, page and render loop.
 
+## Navigation
+
+Keep the [shared coordinates and opening view](../runs/PROJECT.md) across runs.
+Return `{ scene, update, constrain }` from `createWorld(renderer)`. The viewer
+calls `constrain(position, previous)` after each movement step of at most
+0.96 m. Adjust the proposed position in place. Treat the previous position
+as read-only. Both vectors are reused.
+
+Edit `navigation.js` for flight limits and collision rules. The current deck
+spans the entire flight area along Z. Its collision envelope uses the same
+center, width and elevation as the mesh, defined in `deck.js`, with room for rails
+and girders.
+
 ## Geography and assumptions
 
 Units are meters. The sign is at the horizontal origin, with positive Y up from the water and positive Z following the bridge toward downtown. The plan is projected from OpenStreetMap using a local linear approximation at 44.9861386° N, 93.2634441° W. The 190.5 m span, paired cable layout and approach proportions come from the [1993 engineering paper, pp. 41–42](https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43). See also [MnDOT's bridge record](https://www.dot.state.mn.us/historicbridges/27636.html).

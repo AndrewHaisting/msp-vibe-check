@@ -4,6 +4,11 @@ You’re building a full-screen view of the Mississippi in Minneapolis.
 Visitors start over the river in afternoon light. They can fly around the
 bridge and switch between day and night from the same position.
 
+Use meters. The Grain Belt sign marks the horizontal origin (44.9861386° N,
+93.2634441° W). Y rises from water level, +Z follows the bridge toward
+downtown and +X points southeast. Keep the viewer’s opening view at
+(4, 2.8, 139) clear. Define flight limits and collisions in the scene.
+
 - **Desktop** — Click to capture the mouse or drag to look. Use WASD to fly,
   Space to rise, Shift to descend and the wheel to zoom.
 - **Touch** — Drag to look, pinch to zoom, use the stick or slide two fingers

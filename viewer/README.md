@@ -22,8 +22,9 @@ The viewer starts over the river in afternoon light. Reload to reset.
 | Zoom | Wheel | Pinch |
 | Lighting | Sun or moon | Sun or moon |
 
-Flight stays within the river study and avoids the bridge deck. You can
-pass through smaller objects. Reduced motion freezes the environment.
+The viewer sets the opening camera and flight speeds. The [scene](../scene/README.md#navigation)
+limits travel to the river study and keeps the camera clear of the bridge
+deck. You can pass through smaller objects. Reduced motion freezes the environment.
 
 ## Standalone build and tests
 
