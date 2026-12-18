@@ -19,6 +19,7 @@
     "viewer:test": "node --test viewer/*.test.mjs",
     "viewer:export": "node viewer/export.mjs",
     "journal": "node journal/cli.mjs",
+    "journal:docs": "node journal/readme.mjs --write",
     "journal:test": "node --test journal/*.test.mjs",
     "journal:dry-run": "node --test journal/dry-run.test.mjs"
   }

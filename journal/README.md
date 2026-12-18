@@ -113,6 +113,12 @@ when other work will refer to an entry. Serialize writes within one worktree.
 
 ## What belongs in the JSON
 
+The decision and study tables cover fields you supply at `begin` and `end`, plus selected optional
+details. The CLI fills in metadata, commit links and an empty `researchRefs`
+list unless you provide study links.
+
+<!-- Edit field descriptions in schema.json and run npm run journal:docs to refresh both tables. -->
+
 [The schema](schema.json) defines required fields and enums. The schema property `prompts` maps to
 `inputs/follow-ups.json`. Other properties use their own names. See [three decisions](examples/decisions.json),
 [two studies](examples/research.json) and [four sources](examples/sources.json)
@@ -139,12 +145,24 @@ Give the decision a title someone could recognize in a timeline. Name the
 change or question and where it matters. “Reduce stalls under the bridge”
 tells a reader more than “Performance pass”.
 
-| Required answer | What to write |
-| --- | --- |
-| `opportunity` | Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice. |
-| `evidence` | What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess. |
-| `approach` | What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked. |
-| `result` | What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open. |
+<!-- schema:decision -->
+
+| Field | In entry | Guidance |
+| --- | --- | --- |
+| `title` | Required | Name the change or question and where it matters. |
+| `components` | Required | Primary subject or system first, followed by other affected components and useful broader context. |
+| `promptRefs` | Optional | Link only prompts that motivated this work. Use launch for the brief or a follow-up ID. |
+| `disciplines` | Required | Which areas of work did the change or trial involve? `geometry`, `lighting`, `materials`, `animation`, `rendering`, `composition`, `interaction`, `performance`, `geography`, `tooling` |
+| `magnitude` | Required | How broadly the change or trial affects the scene or its behavior, independent of effort, token use or lines changed. `tiny`, `small`, `medium`, `large`, `massive` |
+| `outcome` | Required | What survived the trial? Kept and partially kept edits require a commit. `kept`, `rejected`, `partially_kept`, `inconclusive`, `unchanged` |
+| `origin` | Optional | Choose the main trigger if clear. Explain why it mattered in opportunity. `prompt`, `agent_observation`, `regression`, `user_feedback` |
+| `nextIdeas` | Optional | Suggest a specific untried check and what it could resolve. |
+| `opportunity` | Required | Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice. |
+| `evidence` | Required | What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess. |
+| `approach` | Required | What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked. |
+| `result` | Required | What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open. |
+
+<!-- /schema:decision -->
 
 Keep each answer as short as the work allows. A small viewer fix can take
 four short sentences. If the brief set the priority, say so. If you chose it,
@@ -183,7 +201,7 @@ List one or more areas of work in `disciplines[]`. For example, a camera
 gesture fix might involve `interaction`, while reducing draw calls could
 involve both `performance` and `rendering`. Choose the areas you worked on.
 
-Every decision requires an agent-assessed `magnitude`. Rate how broadly the
+For `magnitude`, rate how broadly the
 change affects the scene or its behavior. Effort, token usage, lines changed
 and the number of components touched do not determine magnitude. For rejected
 trials, rate the change tested. Use `outcome` to see whether it survived.
@@ -207,16 +225,25 @@ change or `["camera", "viewer", "bridge"]` for a viewer camera adjustment
 specific to the bridge. No Three.js object is required. The CLI folds older
 saved `scope` IDs into `components` when reading a run.
 
-Register a new subject with, for example,
-`{"id":"piers","name":"Piers","kind":"subject"}`. Keep IDs stable, deprecate
-retired IDs and never recycle their meanings. A renderer may map these IDs to
+For example, register a new subject with `component add`.
+
+```json
+{"id":"piers","name":"Piers","kind":"subject"}
+```
+
+Keep IDs stable, deprecate retired IDs and never recycle their meanings. A renderer may map these IDs to
 current objects. Historical validation never imports the renderer.
 
 ### Links and research
 
 The CLI does not track browsing. Registering a source adds it to the shared
 catalog. To preserve additional reading, add an optional array of unique source
-IDs to a study, for example `"sourcesConsulted": ["city-archive", "bridge-blog"]`.
+IDs to a study. This example uses the [example source catalog](examples/sources.json).
+
+```json
+{"sourcesConsulted": ["usgs-3dep"]}
+```
+
 Use registered IDs without locator suffixes. No need to repeat cited sources.
 Only cite a source as evidence when it supports the claim. Consulted sources
 stay separate from the decision bibliography.
@@ -229,21 +256,31 @@ Write a study around a question that could change the work. For example,
 “How many decks should be visible from the river?” gives a reader a way
 to judge whether the evidence answers the question.
 
-| Field | What to write |
-| --- | --- |
-| `question` | What uncertainty prompted the study? Name the object, behavior or constraint. |
-| `findings[].text` | State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim. |
-| `application` | How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned. |
-| `limitations` | When relevant, explain what remains uncertain and how that limits the conclusion. |
+<!-- schema:study -->
+
+| Field | In entry | Guidance |
+| --- | --- | --- |
+| `question` | Required | What uncertainty prompted the study? Name the object, behavior or constraint. |
+| `directions` | Required | What aspect of the work did you study? `scene`, `implementation`, `art_direction` |
+| `components` | Required | Primary subject or system first, followed by other affected components and useful broader context. |
+| `promptRefs` | Optional | Link only prompts that motivated this work. Use launch for the brief or a follow-up ID. |
+| `sourcesConsulted` | Optional | Registered sources reviewed during this study, including those that did not support a finding. |
+| `findings` | Required | Record each conclusion separately. |
+| `findings[].text` | Required | State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim. |
+| `findings[].basis` | Required | How did you arrive at the claim? Separate direct observations from interpretations. `documented`, `measured`, `derived`, `observed`, `inferred`, `estimated`, `artistic` |
+| `findings[].citations` | Required | Identify the supporting source and how you found it. |
+| `application` | Required | How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned. |
+| `limitations` | Optional | When relevant, explain what remains uncertain and how that limits the conclusion. |
+| `outcome` | Required | How much of the research did you use? `applied`, `partially_applied`, `rejected`, `deferred`, `inconclusive`, `informational` |
+
+<!-- /schema:study -->
 
 For example, a scan might show gaps between tree crowns. That observation
 can guide where to leave open sky, but it cannot establish the path of each
 branch. Record the gaps as the finding, the design choice in `application`
 and the uncertainty about branches in `limitations`.
 
-A study can combine `scene`, `implementation` and `art_direction`. Distinguish
-surveyed facts, estimates and artistic choices. Record how each source was
-found in `via`. Cite specific pages, datasets, timestamps or map features.
+Record how each source was found in `via`. Cite specific pages, datasets, timestamps or map features.
 Use `researchRefs` for local study IDs or `finished-run/study-id` in the same
 journal. A study is optional for a direct citation.
 
@@ -263,7 +300,7 @@ When saving a decision, the CLI warns on stderr if any of the four answers
 exceeds 500 characters of visible text. Link labels count, citation IDs do
 not. The full answer is saved and stdout remains JSON.
 
-The suffix selects a named locator in [the source library](sources.json).
+The suffix selects a named locator in [the example source library](examples/sources.json).
 Omit it for the canonical URL. [decisionView](citations.mjs) returns text and
 link objects plus a deduplicated bibliography including study citations.
 Render text as text nodes. Remote content and availability aren't archived.

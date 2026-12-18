@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { delta } from './telemetry.mjs'
+import { renderReadme } from './readme.mjs'
+import { delta, sample } from './telemetry.mjs'
 import { decisionView } from './citations.mjs'
 import { validateJournal } from './validate.mjs'
 
@@ -24,6 +25,32 @@ function example(id = 'example') {
     research: read('examples/research'),
   }
 }
+
+const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8')
+
+test('README field tables match the schema', () => {
+  assert.equal(readme, renderReadme(readme), 'Refresh the field tables with npm run journal:docs')
+  const magnitude = read('schema').$defs.decision.properties.magnitude
+  const table = readme.split('| Magnitude | Typical reach | Example |')[1].split('\n\n')[0]
+  assert.deepEqual([...table.matchAll(/^\| `([^`]+)`/gm)].map(m => m[1]), magnitude.enum)
+})
+
+test('README JSON snippets validate against the example journal and source catalog', t => {
+  const snippets = [...readme.matchAll(/^```json\n([\s\S]*?)\n```$/gm)].map(m => JSON.parse(m[1]))
+  assert.equal(snippets.length, 4, 'Check every JSON block in its intended context')
+  const [component, studyFields, decisionFields, counters] = snippets
+  const dir = mkdtempSync(join(tmpdir(), 'river-counters-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const countersFile = join(dir, 'sample.json')
+  writeFileSync(countersFile, JSON.stringify(counters))
+  assert.deepEqual(sample({ countersFile }), counters)
+  assert.deepEqual(Object.keys(studyFields), ['sourcesConsulted'])
+  assert.deepEqual(Object.keys(decisionFields), ['evidence'])
+  const entry = example()
+  Object.assign(entry.research[0], studyFields)
+  Object.assign(entry.decisions[0], decisionFields)
+  validateJournal([...components, component], sources, new Map([['example', entry]]))
+})
 
 test('original decisions preserve phrase links and a deduplicated bibliography', () => {
   const entry = example()
@@ -100,10 +127,10 @@ test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fie
     [(d, entry) => { entry.research[0].findings[0].citations = [] }, /citations/],
     [(d, entry, library) => { library[0].url = 'javascript:alert(1)' }, /pattern/],
     [d => { d.usage = { basis: 'measured', inputTokens: 2, cachedInputTokens: 3, outputTokens: 1 } }, /token counts/],
-    [d => { d.scope = ['bridge'] }, /additional properties/],
-    [(_, entry) => { entry.research[0].scope = ['bridge'] }, /additional properties/],
+    [d => { d.scope = ['bridge'] }, /unexpected property scope/],
+    [(_, entry) => { entry.research[0].scope = ['bridge'] }, /unexpected property scope/],
     [d => { d.components = ['viewer', 'viewer'] }, /duplicate/],
-    [d => { d.type = 'fix' }, /additional properties/],
+    [d => { d.type = 'fix' }, /unexpected property type/],
     [d => { delete d.disciplines }, /disciplines/],
     [d => { d.commits = [] }, /needs a commit/],
     [d => { d.outcome = 'partially_kept'; d.commits = [] }, /needs a commit/],
@@ -185,7 +212,16 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   fails(/at least one decision/, 'finish', 'trial')
   write('concepts/river/model.json', 2)
   fails(/Uncommitted/, 'finish', 'trial')
+  write('concepts/river/model.json', 1)
+
+  // Exercise the documented payload with real CLI defaults and a retained edit.
+  const examples = [...readme.matchAll(/ end [^ ]+ - <<'JSON'\n([\s\S]*?)\nJSON$/gm)]
+  assert.equal(examples.length, 1)
+  ok('begin', 'trial', 'Reduce stalls under the bridge')
+  write('concepts/river/model.json', 2)
   const hash = commit()
+  write('end.json', JSON.parse(examples[0][1]))
+  ok('end', 'trial', 'end.json')
   mkdirSync(join(cwd, 'viewer'))
   write('viewer/config.json', {})
   fails(/Uncommitted/, 'finish', 'trial')

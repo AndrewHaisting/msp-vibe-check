@@ -47,7 +47,7 @@
         "id": { "$ref": "#/$defs/id", "not": { "const": "launch" } },
         "timestamp": { "$ref": "#/$defs/date" },
         "kind": { "enum": ["instruction", "feedback", "question", "budget"] },
-        "text": { "description": "Record the user\u2019s follow-up faithfully. Mark any redactions.", "$ref": "#/$defs/text" },
+        "text": { "description": "Preserve the wording of the follow-up. Mark any redactions.", "$ref": "#/$defs/text" },
         "tokenBudget": { "$ref": "#/$defs/count" },
         "redacted": { "type": "boolean" }
       }
@@ -157,9 +157,10 @@
       "type": "object", "additionalProperties": false,
       "required": ["text", "basis", "citations"],
       "properties": {
-        "text": { "description": "State one specific claim supported by the cited material.", "$ref": "#/$defs/text" },
+        "text": { "description": "State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim.", "$ref": "#/$defs/text" },
         "basis": { "description": "How did you arrive at the claim? Separate direct observations from interpretations.", "enum": ["documented", "measured", "derived", "observed", "inferred", "estimated", "artistic"] },
         "citations": {
+          "description": "Identify the supporting source and how you found it.",
           "type": "array", "minItems": 1, "uniqueItems": true,
           "items": {
             "type": "object", "additionalProperties": false, "required": ["cite", "via"],
@@ -184,8 +185,9 @@
         "id": { "$ref": "#/$defs/id" },
         "timestamp": { "$ref": "#/$defs/date" },
         "reconstructed": { "type": "boolean" },
-        "question": { "description": "What uncertainty about the scene, implementation or design prompted this study?", "$ref": "#/$defs/text" },
+        "question": { "description": "What uncertainty prompted the study? Name the object, behavior or constraint.", "$ref": "#/$defs/text" },
         "directions": {
+          "description": "What aspect of the work did you study?",
           "type": "array", "minItems": 1, "uniqueItems": true,
           "items": { "enum": ["scene", "implementation", "art_direction"] }
         },
@@ -197,9 +199,12 @@
           "description": "Registered sources reviewed during this study, including those that did not support a finding.",
           "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
         },
-        "findings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/finding" } },
-        "application": { "description": "How did the findings affect the work? Explain any decision to defer or reject them.", "$ref": "#/$defs/text" },
-        "limitations": { "description": "What remains uncertain and how does that limit the conclusion?", "$ref": "#/$defs/text" },
+        "findings": {
+          "description": "Record each conclusion separately.",
+          "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/finding" }
+        },
+        "application": { "description": "How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned.", "$ref": "#/$defs/text" },
+        "limitations": { "description": "When relevant, explain what remains uncertain and how that limits the conclusion.", "$ref": "#/$defs/text" },
         "outcome": { "description": "How much of the research did you use?", "enum": ["applied", "partially_applied", "rejected", "deferred", "inconclusive", "informational"] },
         "usage": { "$ref": "#/$defs/usage" }
       }
@@ -245,10 +250,10 @@
         },
         "viewpoints": { "type": "array", "uniqueItems": true, "items": { "enum": ["close", "river", "underneath", "custom"] } },
         "conditions": { "type": "array", "uniqueItems": true, "items": { "enum": ["afternoon", "night", "motion", "still"] } },
-        "opportunity": { "$ref": "#/$defs/prose", "title": "Why prioritize this work now? Connect it to a goal, request or visible problem." },
-        "evidence": { "$ref": "#/$defs/prose", "title": "What did you observe, measure or read? Distinguish evidence from guesses." },
-        "approach": { "$ref": "#/$defs/prose", "title": "What did you try and how did you check it?" },
-        "result": { "$ref": "#/$defs/prose", "title": "What changed, what did you keep or undo, and why? Mention important tradeoffs or unknowns." },
+        "opportunity": { "$ref": "#/$defs/prose", "description": "Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice." },
+        "evidence": { "$ref": "#/$defs/prose", "description": "What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess." },
+        "approach": { "$ref": "#/$defs/prose", "description": "What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked." },
+        "result": { "$ref": "#/$defs/prose", "description": "What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open." },
         "researchRefs": { "description": "Link studies that informed this choice by study ID or run/study.", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
         "commits": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sha" } },
         "reconstructed": { "type": "boolean" },
