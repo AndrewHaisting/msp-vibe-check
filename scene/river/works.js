@@ -163,7 +163,7 @@ export function workshop(scene) {
       d2 = new T.Vector3()
     function loft(tint, sections, light = 1, glow = 0, stone = 0) {
       color.set(tint)
-      function face(a, b, c, d, center, brightness) {
+      function face(a, b, c, d, center, brightness, far = brightness) {
         normal.crossVectors(d1.subVectors(b, a), d2.subVectors(c, a)).normalize()
         const reverse = normal.dot(d1.subVectors(a, center)) < 0
         if (reverse) normal.negate()
@@ -171,7 +171,7 @@ export function workshop(scene) {
           verts.push(v.x, v.y, v.z)
           faces.push(normal.x, normal.y, normal.z)
           coats.push(color.r, color.g, color.b)
-          paint.push(brightness, light, stone, water)
+          paint.push(v === a || v === b ? brightness : far, light, stone, water)
         }
       }
       const rows = sections.map((row) => row.map((v) => new T.Vector3(...v)))
@@ -182,12 +182,14 @@ export function workshop(scene) {
         center.set(0, 0, 0)
         for (let j = 0; j < 4; j++) center.add(a[j]).add(b[j])
         center.multiplyScalar(0.125)
-        const intensity = typeof glow === 'function' ? glow((i - 0.5) / (rows.length - 1)) : glow
+        // Interpolate downlight pools along each face, including the last seam.
+        const intensity = typeof glow === 'function' ? glow((i - 1) / (rows.length - 1)) : glow
+        const next = typeof glow === 'function' ? glow(i / (rows.length - 1)) : glow
         if (i === 1) face(...a, center, intensity)
-        if (i === rows.length - 1) face(...b, center, intensity)
+        if (i === rows.length - 1) face(...b, center, next)
         for (let j = 0; j < 4; j++) {
           const k = (j + 1) % 4
-          face(a[j], a[k], b[k], b[j], center, intensity)
+          face(a[j], a[k], b[k], b[j], center, intensity, next)
         }
       }
     }

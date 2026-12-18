@@ -42,7 +42,7 @@ The four red edges each show two runs. Separating red pixels and fitting paralle
 | Bank | `bank.js` uses 28 cross sections. Columns give the waterline, six inland elevations and a canopy envelope. Ground and water classes separate the rock line from overhanging foliage. Individual rocks and driftwood are placed procedurally. The closest trees use a separate fit below. |
 | Island interior | `island.json` stores a 79 × 45 elevation grid at 5 m spacing. Each sample uses the median of nine nearby ground returns, with edge corrections at the channel. The 230 crown positions sample higher, irregular returns on a jittered grid with exclusions for roads and buildings. They are estimates of canopy cover. |
 | Buildings | Of 292 mapped plans, 259 yielded a ground and roof pair in `roofs.json`. Perimeter ground returns set the base. A smoothed 0.5 m height histogram chooses a roof peak with at least 27% support within 1.1 m. Other heights use levels or estimates. Stepped towers, facades and rooftops are simplified individually or by building type. |
-| Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) use approximate span rhythms and elevations for distant views. |
+| Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) initially used approximate span rhythms. The flight build replaces both models. |
 
 ## Riverbank crowns
 
@@ -150,3 +150,17 @@ wind response and layer of low shrubs are interpretations informed by
 and the [North Mississippi plan](https://www.minneapolisparks.org/wp-content/uploads/2025/03/NorthMississppi_CAC-Meeting-01-Accessible.pdf#page=10).
 It projects broad crowns onto a horizontal plane for ground darkening
 and river shadows. Steep slopes can move those shadows out of register.
+
+### Third Avenue above the falls
+
+[Bridge 2440, pp. 5–7 and 21](https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination_tcm36-619721.pdf#page=5)
+gives the arrangement of the five ribbed arches, two barrel arches and
+three wider piers with projecting overlooks. The centreline follows
+the two mapped road segments and the flares on OSM way 424132920.
+Intermediate pier positions and the 13–16 m road grade are estimates
+from the span lengths and the 3DEP profile during rehabilitation.
+Pier cavities, suspended utilities, column reinforcement, the east
+stairs and small openings under the approaches are omitted. Railing
+panels and the paired lanterns are simplified from
+[the reopened deck](https://www.mprnews.org/story/2023/10/27/third-avenue-bridge-reopens-after-two-years)
+and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge/).
