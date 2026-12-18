@@ -44,6 +44,7 @@ export function works() {
   const vertices = [],
     paint = [],
     emission = [],
+    streets = [],
     index = []
   const tint = new T.Color()
   function face(color, a, b, c, d, light = 0) {
@@ -53,6 +54,12 @@ export function works() {
     for (let k = 0; k < 4; k++) paint.push(tint.r, tint.g, tint.b)
     emission.push(light, light, light, light)
     index.push(j, j + 1, j + 2, j, j + 2, j + 3)
+  }
+  // Negative emission selects lane paint. Only the road needs coordinates,
+  // so collect its vertices sparsely until the final buffer size is known.
+  function road({ at, length }, color, left, right, start, lanes = 2) {
+    streets.push([vertices.length / 3, start, start + length, left, right])
+    face(color, at(0, 0, left), at(0, 0, right), at(length, 0, right), at(length, 0, left), -lanes)
   }
   function profile({ at }, color, near, far, points, light = 0) {
     const l = points.map(([s, h]) => at(s, h, near)),
@@ -95,11 +102,14 @@ export function works() {
     geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
     geo.setAttribute('paint', new T.Float32BufferAttribute(paint, 3))
     geo.setAttribute('emission', new T.Float32BufferAttribute(emission, 1))
+    const coords = new Float32Array((vertices.length / 3) * 2)
+    for (const [i, a, b, l, r] of streets) coords.set([a, l, a, r, b, r, b, l], 2 * i)
+    geo.setAttribute('street', new T.BufferAttribute(coords, 2))
     geo.setIndex(index)
     geo.computeVertexNormals()
     return geo
   }
-  return { box, beam, face, profile, build }
+  return { box, beam, face, profile, road, build }
 }
 
 export function publicWorks(scene, shadows) {
@@ -109,28 +119,60 @@ export function publicWorks(scene, shadows) {
     vertexShader: `
       attribute vec3 paint;
       attribute float emission;
+      attribute vec2 street;
+      varying vec2 lane;
       varying vec3 p, n;
       varying vec4 albedo;
       void main() {
         p=position;
         n=normal;
+        lane=street;
         albedo=vec4(paint,emission);
         gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
       }`,
     fragmentShader: `
+      varying vec2 lane;
       uniform float night;
       uniform vec3 toSun;
       varying vec3 p, n;
       varying vec4 albedo;
       ${mapShader}
       ${cityDepth}
+      // Box-filter thin stripes over their projected pixel width.
+      float line(float d,float width,float pixel) {
+        return max(0.,min(.5*(width+pixel)-abs(d),min(width,pixel)))/pixel;
+      }
+      vec3 streetLight(vec3 base,vec2 coverage,out vec3 light) {
+        float w=abs(lane.y);
+        float pixel=max(.01,coverage.y);
+        float along=max(.01,coverage.x);
+        float lanes=-albedo.a;
+        float halfWidth=3.68*lanes;
+        float edge=line(w-halfWidth+.31,.15,pixel);
+        float stripe=line(w-3.68,.14,pixel)*step(1.5,lanes);
+        float dashes=line(mod(lane.x,12.)-6.,3.5,along);
+        float center=line(w-.127,.135,pixel)+line(w+.127,.135,pixel);
+        float road=1.-smoothstep(halfWidth-.1,halfWidth+.1,w);
+        float wear=cos((w-.24)*3.415)*(1.-smoothstep(.15,1.,pixel));
+        vec3 paint=base*(.95+.045*wear)*road;
+        paint+=vec3(.40,.379,.34)*(1.-road);
+        paint=mix(paint,vec3(.78,.74,.63),min(1.,edge+stripe*dashes));
+        paint=mix(paint,vec3(.87,.45,.035),min(1.,center));
+        vec2 delta=vec2(mod(lane.x,24.)-12.,w-halfWidth+1.1);
+        float pool=exp(-dot(delta,delta)*.016);
+        light=paint*vec3(1.,.65,.36)*(.05+.86*pool);
+        return paint;
+      }
       void main() {
         float sun=max(0.,dot(n,toSun))*cityLight(p+toSun*.3);
         float occlusion=.86+.14*smoothstep(-14.,2.,p.y);
         vec3 ambient=vec3(.37,.396,.43)*(.91+.5*n.y)*occlusion;
-        vec3 color=albedo.rgb*(ambient+sun*vec3(1.8,1.51,1.18));
-        vec3 moon=albedo.rgb*vec3(.054,.073,.138)*(.83+.27*n.y);
+        vec3 base=albedo.rgb;
         vec3 bulbs=albedo.a*vec3(1.,.61,.27);
+        vec2 coverage=fwidth(lane);
+        if(albedo.a<0.) base=streetLight(base,coverage,bulbs);
+        vec3 color=base*(ambient+sun*vec3(1.8,1.51,1.18));
+        vec3 moon=base*vec3(.054,.073,.138)*(.83+.27*n.y);
         color=mix(color,moon+bulbs,night);
         gl_FragColor=vec4(aerialPerspective(color,p-cameraPosition),1.);
         #include <tonemapping_fragment>

@@ -3,11 +3,13 @@ import { banks } from './bank.js'
 import { crossings } from './reach.js'
 import { riparianForest } from './trees.js'
 import { city } from './city.js'
+import { thirdAvenue } from './third-avenue.js'
 import { publicWorks } from './works.js'
 import { stoneArch, upperLock } from './stone-arch.js'
 
 export async function landscape(scene, m, maps, shadows) {
   const structures = publicWorks(scene, shadows)
+  structures.add('Third Avenue Bridge', thirdAvenue)
   structures.add('Stone Arch Bridge', stoneArch)
   structures.add('Upper lock', upperLock)
   const lights = city(scene, m, maps, shadows)

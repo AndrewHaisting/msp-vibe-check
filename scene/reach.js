@@ -189,73 +189,6 @@ function railroad(scene, m) {
   finish()
 }
 
-function arches(scene, m, lamps) {
-  const piers = [
-    [414, -405, 14.2],
-    [441, -349, 15.1],
-    [457, -292, 15.7],
-    [458, -236, 15.9],
-    [454, -177, 15.9],
-    [445, -119, 15.6],
-    [437, -61, 15.2],
-    [431, 0, 14.9],
-    [425, 59, 14.4],
-    [426, 112, 13.9],
-    [448, 171, 13.3],
-  ]
-  const rock = surface(0x675b50)
-  const { beam, box, finish } = batch(scene)
-  for (let i = 1; i < piers.length; i++) {
-    const [x, z, h] = piers[i - 1],
-      [u, v, top] = piers[i]
-    const length = Math.hypot(u - x, v - z)
-    const a = Math.atan2(u - x, v - z)
-    const cx = (u + x) * 0.5,
-      cz = (z + v) * 0.5
-    const road = (h + top) * 0.5
-    box(m.mortar, cx, road - 0.54, cz, 25.65, 1.34, length + 1.5, 0xc8b59f, a)
-    box(rock, x, 2.68, z, 27.1, 7.9, 3.48, 0xffffff, a)
-    box(m.stone, x, 5.84, z, 27.7, 0.65, 3.97, 0xae9b85, a)
-    box(rock, x, 1, z, 28.1, 2.26, 4.32, 0x978777, a)
-    for (const side of [-1, 1])
-      box(
-        m.stone,
-        x + 12.04 * side * Math.cos(a),
-        road * 0.5 + 4,
-        z - 12.04 * side * Math.sin(a),
-        2.12,
-        road - 5,
-        2.37,
-        0x978573,
-        a,
-      )
-    for (const offset of [-10.2, 0, 10.2]) {
-      const x0 = x + Math.cos(a) * offset,
-        z0 = z - Math.sin(a) * offset
-      const at = (t) => [x0 + (u - x) * t, 4.8 + (road - 7.21) * 4 * t * (1 - t), z0 + (v - z) * t]
-      for (let j = 0; j < 20; j++) {
-        const p = at(j / 20),
-          q = at((j + 1) / 20)
-        beam(rock, p, q, 1.54)
-        if (j % 2 === 0 && p[1] < road - 1.6) beam(rock, p, [p[0], road - 0.6, p[2]], 1.18)
-      }
-    }
-    for (const side of [-1, 1]) {
-      const dx = 12.2 * Math.cos(a) * side,
-        dz = -12.2 * Math.sin(a) * side
-      box(rock, cx + dx, road + 0.61, cz + dz, 0.29, 0.94, length + 0.2, 0x908474, a)
-      for (let j = 0; j < 2; j++) {
-        const f = (j + 0.25) / 2
-        const px = x + dx + (u - x) * f,
-          pz = z + dz + (v - z) * f
-        box(m.dark, px, road + 2.33, pz, 0.135, 4.72, 0.135)
-        box(lamps, px, road + 4.84, pz, 0.39, 0.59, 0.39)
-      }
-    }
-  }
-  finish()
-}
-
 function riverwalk(scene, m, lamps) {
   const { box, finish } = batch(scene)
   const random = seedRandom(802)
@@ -306,6 +239,5 @@ export function crossings(scene, m) {
   const lamps = surface(0xbaad87)
   riverwalk(scene, m, lamps)
   railroad(scene, m)
-  arches(scene, m, lamps)
   return (night) => lamps.emissive.set(night ? 0xffdc98 : 0).multiplyScalar(3.6)
 }

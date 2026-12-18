@@ -278,5 +278,19 @@
     "url": "https://water.usace.army.mil/cda/documents/wc/3013/ULSAF%20Manual%202021_PII%20Removed.pdf#page=140",
     "publisher": "US Army Corps of Engineers, St. Paul District",
     "type": "engineering_document"
+  },
+  {
+    "id": "third-ave",
+    "title": "Bridge 2440 · Third Avenue Bridge nomination, Section 7 pp. 4–7",
+    "url": "https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination_tcm36-619721.pdf",
+    "publisher": "Minnesota State Historic Preservation Office",
+    "type": "government_record"
+  },
+  {
+    "id": "third-photos",
+    "title": "Third Avenue Bridge · nomination photographs, especially 3, 8, 10 and 12",
+    "url": "https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination%20photos_tcm36-619722.pdf",
+    "publisher": "Minnesota State Historic Preservation Office",
+    "type": "photograph"
   }
 ]
