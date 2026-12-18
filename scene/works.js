@@ -115,11 +115,19 @@ export function works() {
 export function publicWorks(scene, shadows) {
   const night = { value: 0 }
   const material = new T.ShaderMaterial({
-    uniforms: { ...shadows.uniforms, night, toSun: { value: toSun } },
+    lights: true,
+    uniforms: {
+      ...T.UniformsUtils.clone(T.UniformsLib.lights),
+      ...shadows.uniforms,
+      night,
+      toSun: { value: toSun },
+    },
     vertexShader: `
       attribute vec3 paint;
       attribute float emission;
       attribute vec2 street;
+      #include <common>
+      #include <shadowmap_pars_vertex>
       varying vec2 lane;
       varying vec3 p, n;
       varying vec4 albedo;
@@ -128,7 +136,11 @@ export function publicWorks(scene, shadows) {
         n=normal;
         lane=street;
         albedo=vec4(paint,emission);
-        gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+        vec4 worldPosition=vec4(position,1.);
+        gl_Position=projectionMatrix*viewMatrix*worldPosition;
+        #include <beginnormal_vertex>
+        #include <defaultnormal_vertex>
+        #include <shadowmap_vertex>
       }`,
     fragmentShader: `
       varying vec2 lane;
@@ -136,6 +148,12 @@ export function publicWorks(scene, shadows) {
       uniform vec3 toSun;
       varying vec3 p, n;
       varying vec4 albedo;
+      #include <common>
+      #include <packing>
+      #include <bsdfs>
+      #include <lights_pars_begin>
+      #include <shadowmap_pars_fragment>
+      #include <shadowmask_pars_fragment>
       ${mapShader}
       ${cityDepth}
       // Box-filter thin stripes over their projected pixel width.
@@ -164,7 +182,7 @@ export function publicWorks(scene, shadows) {
         return paint;
       }
       void main() {
-        float sun=max(0.,dot(n,toSun))*cityLight(p+toSun*.3);
+        float sun=max(0.,dot(n,toSun))*min(cityLight(p+toSun*.3),getShadowMask());
         float occlusion=.86+.14*smoothstep(-14.,2.,p.y);
         vec3 ambient=vec3(.37,.396,.43)*(.91+.5*n.y)*occlusion;
         vec3 base=albedo.rgb;
@@ -179,12 +197,13 @@ export function publicWorks(scene, shadows) {
         #include <colorspace_fragment>
       }`,
   })
-  function add(name, draw) {
+  function add(name, draw, near = false) {
     const g = works()
     draw(g)
     const geometry = g.build()
     shadows.cast(geometry)
     const mesh = new T.Mesh(geometry, material)
+    mesh.receiveShadow = mesh.castShadow = near
     mesh.name = name
     scene.add(mesh)
   }

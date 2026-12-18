@@ -6,6 +6,7 @@ import { waveMap } from './current.js'
 
 export function steelFinish(m, night, time) {
   return finishMaterial(m.girder, 0x7e9eaa, {
+    deck: true,
     scale: 4.42,
     roughness: 0.53,
     metalness: 0.17,

@@ -1,8 +1,18 @@
 import * as T from 'three'
-import { directions, grade, outer, start, end, rail, firstPost, postSpacing } from './alignment.js'
+import {
+  directions,
+  bend,
+  grade,
+  outer,
+  start,
+  end,
+  rail,
+  firstPost,
+  postSpacing,
+} from './alignment.js'
 import { surface, V } from './model.js'
 
-const stations = [-43.79, 2.08, 50.87, 97.64, 146.36, 192.42]
+const stations = [-43.79, 2.08, 50.87, 97.64, 146.36, 192.42, 236.4]
 const pivot = V(0, 1, 0)
 const up = V(1, 1, 1)
 
@@ -35,7 +45,7 @@ function streets({ details, plate, flare }, bronze) {
     const q = new T.Quaternion().setFromAxisAngle(pivot, side === 1 ? 0 : Math.PI)
     for (const z of stations) {
       const base = grade(z) + 0.509
-      const x = side * center
+      const x = side * center + bend(z)
       const at = V(x, base, z)
       place(pole, bronze, at, up)
       place(bracket, bronze, at, up, q)

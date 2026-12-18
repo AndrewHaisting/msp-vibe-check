@@ -57,6 +57,8 @@ def samples(shapes):
     for sign in (1,-1):
         points.append(np.stack([s, 0*s+BOUND*sign], axis=1))
         points.append(points[-1][:,::-1])
+    for z in (257, 261, 272):
+        points.append(np.array([[x, z] for x in range(46, 94, 4)]))
     xz = np.vstack(points)
     return np.unique(np.clip(np.round(xz*4), -BOUND*4, BOUND*4), axis=0)/4
 
@@ -74,6 +76,11 @@ def levels(folder, xz):
     setback = z - np.interp(x, u, v)
     walk = (x > u[0]) & (x < u[-1]) & (setback > -1) & (setback < 10)
     y[walk] = 3.05 + setback[walk] * .017
+    # The two sides of the Hennepin abutment are only metres apart.
+    # A bare-earth interpolation across them carries through the deck.
+    approach = (x >= 46) & (x <= 93)
+    y[approach & (z > 237) & (z <= 257)] = 4.3
+    y[approach & (z >= 261) & (z <= 275)] = 10.2
     # Join the tangent-plane survey to the sphere at the outer edge.
     r = np.linalg.norm(xz - [13.2,141], axis=1)
     t = np.clip((np.max(abs(xz), axis=1)-2780)/(BOUND-2780), 0., 1.)

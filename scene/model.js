@@ -98,12 +98,22 @@ export function batch(parent) {
   const bulb = new T.SphereGeometry(0.5, 8, 6)
   const up = V(0, 1, 0)
   function place(shape, mat, pos, size, rotation = new T.Quaternion(), tint = 0xffffff) {
+    placeMatrix(shape, mat, new T.Matrix4().compose(pos, rotation, size), tint)
+  }
+  function placeMatrix(shape, mat, matrix, tint = 0xffffff) {
     const key = shape.uuid + mat.uuid
     if (!batches.has(key)) batches.set(key, { shape, mat, items: [] })
-    batches.get(key).items.push([new T.Matrix4().compose(pos, rotation, size), new T.Color(tint)])
+    batches.get(key).items.push([matrix, new T.Color(tint)])
   }
   function box(mat, x, y, z, w, h, d, tint, angle = 0) {
-    place(boxShape, mat, V(x, y, z), V(w, h, d), new T.Quaternion().setFromAxisAngle(up, angle), tint)
+    place(
+      boxShape,
+      mat,
+      V(x, y, z),
+      V(w, h, d),
+      new T.Quaternion().setFromAxisAngle(up, angle),
+      tint,
+    )
   }
   function beam(mat, a, b, width, round = false) {
     const from = V(...a),
@@ -133,5 +143,5 @@ export function batch(parent) {
     }
     batches.clear()
   }
-  return { place, box, beam, sphere, finish }
+  return { place, placeMatrix, box, beam, sphere, finish }
 }

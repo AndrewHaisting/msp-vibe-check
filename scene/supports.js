@@ -115,6 +115,7 @@ function lookout(parts, stone, side, z, y, trim, ornament) {
     [20.21, 5.92],
   ]
   for (let j = 1; j < outline.length; j++) {
+    if (z === end && j === 4) continue // stair from the bevel down to First Bridge Park
     const [a, b] = outline[j - 1],
       [u, v] = outline[j]
     const x0 = side * a,
@@ -124,7 +125,17 @@ function lookout(parts, stone, side, z, y, trim, ornament) {
     const len = Math.hypot(x1 - x0, z1 - z0)
     const theta = Math.atan2(x1 - x0, z1 - z0)
     const q = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), theta)
-    box(stone, (x0 + x1) * 0.5, y + 0.328, (z0 + z1) * 0.5, 0.297, 0.681, len + 0.112, 0xd8d1c3, theta)
+    box(
+      stone,
+      (x0 + x1) * 0.5,
+      y + 0.328,
+      (z0 + z1) * 0.5,
+      0.297,
+      0.681,
+      len + 0.112,
+      0xd8d1c3,
+      theta,
+    )
     beam(trim, [x0, y + 1.427, z0], [x1, y + 1.427, z1], 0.104, true)
     beam(trim, [x0, y + 0.728, z0], [x1, y + 0.728, z1], 0.058)
     const count = Math.round(len / 0.55)

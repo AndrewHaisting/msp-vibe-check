@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { deckCoordinates } from './alignment.js'
 import { surface } from './model.js'
 
 export function finishMaterial(base, color, options) {
@@ -11,6 +12,7 @@ export function finishMaterial(base, color, options) {
     shading = '',
     uniforms = {},
     pipe = false,
+    deck = false,
   } = options
   const mat = surface(color, {
     map: base.map,
@@ -28,8 +30,11 @@ export function finishMaterial(base, color, options) {
         `
   #include <uv_vertex>
   stationP=(instanceMatrix*vec4(position,1.)).xyz;
-  vec3 faceN=normalize(mat3(instanceMatrix)*(normal/vec3(
-    dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))));
+  ${deck ? deckCoordinates : ''}
+  // Cofactors preserve the face normal under the horizontal and vertical
+  // shear of a curved girder. Instance scales here are always positive.
+  vec3 u=instanceMatrix[0].xyz,v=instanceMatrix[1].xyz,w=instanceMatrix[2].xyz;
+  vec3 faceN=normalize(mat3(cross(v,w),cross(w,u),cross(u,v))*normal);
   vec3 face=abs(faceN);
   vec2 sheet=face.x>max(face.y,face.z)?stationP.zy:(face.y>face.z?stationP.xz:stationP.xy);
   ${pipe ? 'sheet=vec2(stationP.z,stationP.x*.72-stationP.y);' : ''}
@@ -37,6 +42,10 @@ export function finishMaterial(base, color, options) {
   vNormalMapUv=vMapUv;
   `,
       )
+    s.vertexShader = s.vertexShader.replace(
+      '#include <defaultnormal_vertex>',
+      'vec3 transformedNormal=normalMatrix*faceN;',
+    )
     s.fragmentShader =
       'varying vec3 stationP;\n' +
       Object.keys(uniforms)
@@ -56,7 +65,7 @@ export function finishMaterial(base, color, options) {
         .replace('#include <map_fragment>', coating)
         .replace('#include <opaque_fragment>', shading + '\n#include <opaque_fragment>')
   }
-  mat.customProgramCacheKey = () => [scale, pipe, coating, shading].join('|')
+  mat.customProgramCacheKey = () => [scale, pipe, deck, coating, shading].join('|')
   return mat
 }
 
@@ -95,6 +104,7 @@ const pavingLight = `
 
 export function roadPaint(m, night) {
   return finishMaterial(m.stone, 0xddcda9, {
+    deck: true,
     scale: 1.19,
     roughness: 0.71,
     strength: 0.41,
@@ -110,6 +120,7 @@ export function roadPaint(m, night) {
 
 export function concrete(m, night) {
   return finishMaterial(m.stone, 0xffedcc, {
+    deck: true,
     scale: 3.8,
     roughness: 0.9,
     strength: 0.56,
@@ -140,6 +151,7 @@ export function concrete(m, night) {
 
 export function railPaint(m, night) {
   return finishMaterial(m.rail, 0x57929a, {
+    deck: true,
     scale: 0.54,
     roughness: 0.375,
     metalness: 0.28,

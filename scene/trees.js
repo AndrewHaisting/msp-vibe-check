@@ -72,7 +72,9 @@ function nursery(scene, bark, stands) {
       const t = (i + random()) / count
       const angle = twist + i * 2.4 + between(-0.49, 0.49)
       const lift = 0.1 + 0.81 * t
-      const hub = trunk[Math.floor(lift * 4)].clone().lerp(trunk[Math.ceil(lift * 4)], (lift * 4) % 1)
+      const hub = trunk[Math.floor(lift * 4)]
+        .clone()
+        .lerp(trunk[Math.ceil(lift * 4)], (lift * 4) % 1)
       if (i === count - 1 && lift > 0.75) stem(trunk[3], hub, radius * 0.32)
       const reach = spread * between(0.58, 1.22) * Math.sqrt(1 - t * t)
       const rise = leaderHeight * (0.29 * (1 - t) + between(-0.04, 0.126))
@@ -157,16 +159,18 @@ function plant(tree) {
     for (let d = 0; d < span; d += between(5.1, 8.7)) {
       const x = a + ((u - a) * d) / span
       if (x > 32 && x < 87) continue
-      tree(V(x, 2.9, b + ((v - b) * d) / span + 5), between(7.9, 16.7), 0)
+      const height = between(7.9, 16.7)
+      if ((x > 7 && x < 21) || (x > 25 && x < 32) || (x > 99 && x < 107)) continue
+      const park = x >= -34 && x <= 161.7
+      const setback = park ? 9.4 : 5
+      tree(V(x, 2.9, b + ((v - b) * d) / span + setback), park ? height * 0.82 : height, 0)
     }
   }
 }
 
 export async function riparianForest(scene, atlas) {
   const loader = new T.TextureLoader()
-  const [bark, blades] = await Promise.all(
-    [barkURL, bladesURL].map((url) => loader.loadAsync(url)),
-  )
+  const [bark, blades] = await Promise.all([barkURL, bladesURL].map((url) => loader.loadAsync(url)))
   const time = { value: 0 },
     night = { value: 0 }
   const stands = new Map()
