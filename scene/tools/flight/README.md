@@ -20,6 +20,7 @@ py="$work/env/bin/python"
 curl -fsSL https://download.geofabrik.de/north-america/us/minnesota-latest.osm.pbf -o "$work/minnesota.osm.pbf"
 "$py" -B scene/tools/flight/features.py "$work"
 "$py" -B scene/tools/flight/fetch.py "$work"
+"$py" -B scene/tools/flight/metro.py "$work"
 "$py" -B scene/tools/flight/atlas.py "$work" "$work/flight"
 ```
 
@@ -59,8 +60,8 @@ the global maps. The azimuth seam repeats. The radial coordinate clamps.
   finer coverage from the northern A1 and B1 tiles. A separate grayscale
   cloud texture provides the large-scale weather pattern.
 - Local night light positions are estimates along mapped roads. Outside
-  downtown, ground brightness indicates neighborhoods and VIIRS supplies
-  the regional distribution. No single lamp, weather system or property
+  downtown, mapped roads on a 14 m grid provide finer spacing within
+  satellite footprints. VIIRS supplies the regional distribution. No single lamp, weather system or property
   color represents a particular date.
 
 See the [credits](../../SOURCES.md) for provenance and licenses.

@@ -110,5 +110,33 @@
     "url": "https://www.manntech.com/wp-content/uploads/2021/09/Manntech-Case-Study-IDS-Tower.pdf#page=1",
     "publisher": "Manntech",
     "type": "engineering_document"
+  },
+  {
+    "id": "landsat-c2",
+    "title": "Landsat Collection 2 Level 2 catalog and imagery",
+    "url": "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2",
+    "publisher": "USGS via Microsoft Planetary Computer",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "iss-limb",
+    "title": "Sunset from the International Space Station",
+    "url": "https://science.nasa.gov/earth/earth-observatory/sunset-from-the-international-space-station-44267/",
+    "publisher": "NASA Earth Observatory",
+    "type": "photograph"
+  },
+  {
+    "id": "iss-twilight",
+    "title": "Planet Earth at Twilight",
+    "url": "https://science.nasa.gov/image-article/apod-2024-december-27-planet-earth-at-twilight/",
+    "publisher": "NASA Astronomy Picture of the Day",
+    "type": "photograph"
+  },
+  {
+    "id": "bruneton-air",
+    "title": "Precomputed Atmospheric Scattering, reference Earth parameters",
+    "url": "https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/demo/demo.cc.html",
+    "publisher": "Eric Bruneton",
+    "type": "source_code"
   }
 ]

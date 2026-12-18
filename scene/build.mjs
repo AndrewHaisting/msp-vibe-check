@@ -15,7 +15,7 @@ export async function buildScene() {
       bundle: true,
       minify: true,
       write: false,
-      loader: { '.jpg': 'dataurl', '.webp': 'dataurl', '.avif': 'dataurl' },
+      loader: { '.glsl': 'text', '.jpg': 'dataurl', '.webp': 'dataurl', '.avif': 'dataurl' },
     }),
   ])
   return template

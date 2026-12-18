@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { earthShader } from './earth.js'
 import { V } from './model.js'
 import skyURL from './assets/sky.avif'
 import smallSkyURL from './assets/sky.jpg'
@@ -54,7 +55,7 @@ function skyProbe(texture, index) {
   return map
 }
 
-export async function skyDome(scene, renderer, night, time) {
+export async function skyDome(scene, renderer, night, time, maps) {
   const loader = new T.TextureLoader()
   const fallback = () => loader.loadAsync(smallSkyURL)
   const sky =
@@ -66,6 +67,7 @@ export async function skyDome(scene, renderer, night, time) {
     ? [skyProbe(sky, 0), skyProbe(sky, 1)]
     : [null, null]
   const uniforms = {
+    ...maps,
     sky: { value: sky },
     offset: { value: offsets[0] },
     night,
@@ -90,8 +92,8 @@ export async function skyDome(scene, renderer, night, time) {
       uniform float time, night, offset;
       uniform vec3 toSun;
       varying vec3 ray;
-      void main() {
-        vec3 d=normalize(ray);
+      ${earthShader}
+      vec3 lowSky(vec3 d) {
         float h=max(0.,d.y);
         vec3 dir=normalize(d-vec3(.8,0.,-.56)*(.003*sin(.065*time)+.0045*sin(.021*time))*h);
         vec2 uv=vec2(atan(dir.x,-dir.z)/6.283185+offset,asin(max(0.,dir.y))*.63662);
@@ -115,7 +117,12 @@ export async function skyDome(scene, renderer, night, time) {
         dusk*=clamp(.32+.69*pow(cloud,1.65),.46,2.);
         dusk+=vec3(.028,.009,.006)*pow(max(.0,cloud-.98),1.3)*exp(-h*3.5);
         dusk+=vec3(.09,.042,.018)*glare;
-        gl_FragColor=vec4(mix(day,dusk,night),1.);
+        return mix(day,dusk,night);
+      }
+      void main() {
+        vec3 d=normalize(ray);
+        vec3 skyColor=cameraPosition.y<12300. ? lowSky(d) : vec3(0.);
+        gl_FragColor=vec4(earthView(d, skyColor),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

@@ -192,6 +192,8 @@ def streets(folder):
 
 
 def twin_cities(folder, rgb, lights, end):
+    from metro import DX, DY, SIZE
+    outer = np.load(folder/"metro.npy", mmap_mode="r")
     heat = streets(folder)
     for first in range(0, end, 256):
         stop = min(end, first+256)
@@ -208,8 +210,7 @@ def twin_cities(folder, rgb, lights, end):
         if r.max()>9000:
             medium = landsat(folder, area, e, n)
             area[:] = mix(medium, area, smooth(r, 29000, 60000)[..., None])
-        if r.min()>23800:
-            continue
+
         for span in (32768,8192,2048):
             if r.min()>span*.49:
                 continue
@@ -231,8 +232,18 @@ def twin_cities(folder, rgb, lights, end):
         z = -.8543*east - .5197*north + Z
         lamps = sample(heat[None], 2048+x*.5, 2048+z*.5)[...,0]
         city = block*.08+lamps*238
-        local = mix(city, block*.74, smooth(r, 2400, 3800))
-        glow[:] = mix(local, glow, smooth(r, 6000, 15500))
+        # Resolve the VIIRS footprints into the roads passing through
+        # them. Guard the inner radius of the satellite layer (9 km).
+        u = (mix(LON+east/78865, lon, true)-LON)/DX + SIZE/2
+        v = (LAT-mix(LAT+north/111130, lat, true))/DY + SIZE/2
+        network = sample(outer[None], u, v)[..., 0]
+        footprint = np.clip(glow / 136, 0, 1)
+        lit = mix(1, .23+.77*np.sqrt(footprint), smooth(r, 11000, 24000))
+        suburban = (network*1.22 + block*.15)*lit
+        local = mix(city, suburban, smooth(r, 2450, 3850))
+        # The per-pixel energy in the coarse orbital lights is much
+        # lower than in the thin street network at the center.
+        glow[:] = mix(local, glow, smooth(r, 18500, 46000))
 
 
 def atlas(folder):
@@ -242,6 +253,7 @@ def atlas(folder):
     region(folder, color, lights, int(np.searchsorted(ranges, 9000)))
     mosaic(folder, color, ranges)
     twin_cities(folder, color, lights, int(np.searchsorted(ranges, 68000)))
+    lights *= mix(1., .5, smooth(ranges[:, None], 15000, 42500))
     # Keep an uncompressed working set for checking new compression settings.
     np.save(folder/'color.npy', np.clip(color,0,255).astype('u1'))
     np.save(folder/'glow.npy', np.clip(lights,0,255).astype('u1'))
