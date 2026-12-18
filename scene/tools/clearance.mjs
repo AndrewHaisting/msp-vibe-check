@@ -1,6 +1,6 @@
 // Exercise the same geometry as the viewer in Node, ignoring image bytes.
 import { build } from 'esbuild'
-import { Scene, Vector3, Matrix4 } from 'three'
+import { Scene, Vector3, Matrix4, Triangle, Box3 } from 'three'
 import { pilot } from '../../viewer/voyage.js'
 import { length } from '../river/course.js'
 import assert from 'node:assert/strict'
@@ -42,7 +42,37 @@ console.log('Terrain samples', route.length, 'blocked', blocked.length, blocked.
 // Transform each sample to the local unit box. Subtract its half extents
 // before measuring the distance in world metres, including diagonal beams.
 for (const obj of scene.children) {
-  if (!obj.isInstancedMesh || !obj.geometry.attributes.finish) continue
+  if (!obj.geometry?.attributes.finish) continue
+  if (!obj.isInstancedMesh) {
+    const geo = obj.geometry
+    if (!geo.boundingSphere) geo.computeBoundingSphere()
+    const sphere = geo.boundingSphere.clone().applyMatrix4(obj.matrixWorld)
+    const candidates = route.filter((v) => sphere.distanceToPoint(v) < 20)
+    let min = Infinity,
+      nearest
+    const tri = new Triangle(),
+      bounds = new Box3()
+    const indexed = geo.index.array,
+      vertices = geo.attributes.position
+    for (let i = 0; i < indexed.length; i += 3) {
+      tri.a.fromBufferAttribute(vertices, indexed[i]).applyMatrix4(obj.matrixWorld)
+      tri.b.fromBufferAttribute(vertices, indexed[i + 1]).applyMatrix4(obj.matrixWorld)
+      tri.c.fromBufferAttribute(vertices, indexed[i + 2]).applyMatrix4(obj.matrixWorld)
+      bounds.setFromPoints([tri.a, tri.b, tri.c]).expandByScalar(Math.min(min, 20))
+      for (const v of candidates) {
+        if (!bounds.containsPoint(v)) continue
+        tri.closestPointToPoint(v, q)
+        const gap = v.distanceTo(q)
+        if (gap < min) {
+          min = gap
+          nearest = v
+        }
+      }
+    }
+    console.log(obj.name, min.toFixed(2), nearest?.toArray().map(Math.round))
+    if (min < 1.2) blocked.push({ name: obj.name, gap: min })
+    continue
+  }
   const sphere = obj.boundingSphere.clone().applyMatrix4(obj.matrixWorld)
   const points = route.filter((v) => sphere.distanceToPoint(v) < 10)
   let min = Infinity,

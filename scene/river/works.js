@@ -123,6 +123,7 @@ export function workshop(scene) {
   return {
     site,
     shadows,
+    night,
     setNight: (n) => {
       night.value = Number(n)
     },

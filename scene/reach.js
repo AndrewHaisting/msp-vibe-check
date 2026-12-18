@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { ground } from './river/ground.js'
+import { level } from './river/course.js'
 import plan from './plan.json'
 import { V, batch, surface, seedRandom } from './model.js'
 
@@ -76,7 +78,13 @@ export function distantTrees(tree) {
         const pz = z + ((v - z) * rem) / len
         if (Math.abs(px + 237 + 0.205 * pz) < 7.5 || Math.abs(px - 434 + 0.12 * pz) < 16) continue
         const h = minHeight + random() * (maxHeight - minHeight)
-        tree(V(px, 1.21, pz + offset * (0.34 + random())), h, 2)
+        const root = pz + offset * (0.34 + random())
+        // The backdrop below the falls is now an accessible lower terrace.
+        if (px > 523) {
+          const base = ground(px, root)
+          if (base < level(px, root) + 0.37) continue
+          tree(V(px, base - 0.25, root), h, 2)
+        } else tree(V(px, 1.21, root), h, 2)
       }
       rem -= len
     }

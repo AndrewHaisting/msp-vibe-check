@@ -112,5 +112,23 @@
     "title": "WCCO · Looking up the upper chamber",
     "url": "https://www.cbsnews.com/minnesota/video/learn-the-history-of-st-anthony-lock-and-dam/",
     "type": "photograph"
+  },
+  {
+    "id": "stone-mndot",
+    "title": "MnDOT · Stone Arch Bridge background and span changes",
+    "url": "https://www.dot.state.mn.us/metro/projects/stonearchbridge/background.html",
+    "type": "government_record"
+  },
+  {
+    "id": "stone-sections",
+    "title": "John Marvig · Stone Arch Bridge, spans and piers; images 47626 and 47632",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=133",
+    "type": "photograph"
+  },
+  {
+    "id": "stone-night",
+    "title": "MPR News · Stone Arch after dark, July 2014",
+    "url": "https://www.mprnews.org/story/2023/06/29/minneapolis-park-board-plans-overnight-closures-of-stone-arch-bridge",
+    "type": "photograph"
   }
 ]
