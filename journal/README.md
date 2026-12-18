@@ -147,7 +147,7 @@ scene code in `concepts/river/` and no viewer.
 
 | Run file | Contents |
 | --- | --- |
-| `run.json` | Version, model, baseline, time, usage, optional compactions, effort and budget, final revision when closed |
+| `run.json` | Version, model, baseline, time, usage, purpose (v2), optional compactions, effort and budget, final revision when closed |
 | `inputs/project.md` | Shared project instructions copied at start |
 | `inputs/agent-instructions.md`, `inputs/journal-instructions.md` | Repository and workflow instructions from the tooling checkout |
 | `inputs/prompt.md` | Original assignment committed before handoff |
@@ -156,6 +156,11 @@ scene code in `concepts/river/` and no viewer.
 | `research.json` | Studies with questions, cited findings, application and outcome |
 | `frames/` | Optional images referenced by filename, role and caption |
 | `components.json`, `sources.json`, `imports.json` | Frozen definitions and imported studies, written at finish |
+
+### Run purpose
+
+Use `--purpose` to summarize the prompt’s goal in one sentence for the run’s
+subtitle. Use the prompt’s wording if it already provides one.
 
 ### Writing a decision
 
@@ -428,7 +433,7 @@ directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
 Finished runs accept only the compaction backfill described above. The
-directory check works outside Git with the v1 validator, even without the
+directory check works outside Git with the journal validator, even without the
 shared catalogs or other runs. Preserve the entire folder including frames.
 Commit journal data according to the run's instructions. No hooks enforce
 opt-in or prove that the account is truthful.
@@ -455,14 +460,15 @@ For a snapshot without the tooling, give the agent the tooling checkout path.
 ```sh
 J=/absolute/path/to/landing-site-journal/journal/cli.mjs
 node "$J" init  # only in a checkout without a journal directory
-node "$J" start river-night-02 MODEL --budget 5000000
+node "$J" start river-night-02 MODEL --purpose "$PURPOSE" --budget 5000000
 ```
 
 `init` copies the component catalog and creates an empty source list.
 In this checkout skip `init` and use `npm run journal --` in place of
 `node "$J"`. Use the same tooling revision for comparable runs.
 
-Supply the actual model name. Optional flags include `--effort LEVEL`,
+Supply the actual model name and set `PURPOSE` to the [run purpose](#run-purpose).
+Optional flags include `--effort LEVEL`,
 `--repeat-of RUN-ID` and [`--counters FILE`](#optional-telemetry) for measured
 usage or compactions. The budget is metadata. Configure the actual limit in
 the agent harness. The CLI never launches agents.

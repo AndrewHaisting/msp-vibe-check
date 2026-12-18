@@ -66,8 +66,11 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   record('compacted', '2000-01-01T00:00:00Z')
   const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
-  const run = json([...start, base])
-  assert.equal(run.schemaVersion, 1)
+  invoke([...start, base, '--purpose', '   '], undefined, /purpose/)
+  const purpose = 'Keep fast flights  smooth under the bridge.'
+  const run = json([...start, base, '--purpose', purpose])
+  assert.equal(run.schemaVersion, 2)
+  assert.equal(run.purpose, purpose)
   assert.equal(json(['status', 'flight']).compactionCount, 0)
   invoke(['backfill-compactions', 'flight'], undefined, /finished run/)
   record('compacted', run.startedAt)
@@ -213,6 +216,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const second = new Date().toISOString()
   record('compacted', second)
   const finished = json(['finish', 'flight'])
+  assert.equal(finished.purpose, purpose)
   assert.equal(finished.usage.inputTokens, 400)
   assert.deepEqual(finished.compactions, [run.startedAt, second])
   const runFile = join(cwd, 'runs/flight/run.json')

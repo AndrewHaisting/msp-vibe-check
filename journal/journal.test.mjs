@@ -96,11 +96,17 @@ test('inline links work independently of a research entry', () => {
   assert.equal(decisionView(decision, byId(sources), new Map()).sources.length, 2)
 })
 
-test('only schema version 1 is accepted', () => {
+test('version 2 requires a purpose while version 1 remains valid without one', () => {
   const entry = example()
   const check = () => validateJournal(components, sources, new Map([['example', entry]]))
   check()
   entry.run.schemaVersion = 2
+  assert.throws(check, /purpose/)
+  entry.run.purpose = '   '
+  assert.throws(check, /purpose/)
+  entry.run.purpose = 'Test the bridge.'
+  check()
+  entry.run.schemaVersion = 3
   assert.throws(check, /schemaVersion/)
   delete entry.run.schemaVersion
   assert.throws(check, /schemaVersion/)
@@ -352,9 +358,11 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
     counts: { inputTokens: n * 10, cachedInputTokens: n, outputTokens: n * 2, reasoningTokens: n === 1 ? null : n },
   })
   counters(1, [])
-  fails(/file path/, 'start', 'trial', 'test', '--counters', '   ')
-  fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
-  ok('start', 'trial', 'test', '--counters', 'usage.json')
+  fails(/--purpose/, 'start', 'trial', 'test')
+  const start = ['start', 'trial', 'test', '--purpose', 'Test the bridge.']
+  fails(/file path/, ...start, '--counters', '   ')
+  fails(/either/, ...start, '--codex', '--counters', 'usage.json')
+  ok(...start, '--counters', 'usage.json')
   assert.doesNotMatch(readFileSync(join(cwd, '.git/journal/trial.json'), 'utf8'), /never persist/)
   const status = () => JSON.parse(invoke('status', 'trial').stdout)
   const { startedAt, compactionCount } = status()
@@ -469,7 +477,7 @@ test('a session can report and backfill compactions without token counters', t =
   const status = () => JSON.parse(invoke('status', 'trial').stdout)
   const archive = () => JSON.parse(readFileSync(join(cwd, dir, 'run.json')))
   events([])
-  ok('start', 'trial', 'test', '--counters', 'events.json')
+  ok('start', 'trial', 'test', '--purpose', 'Test the bridge.', '--counters', 'events.json')
   const { startedAt } = archive()
   events([startedAt])
   assert.equal(status().compactionCount, 1)

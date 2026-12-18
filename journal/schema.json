@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Overnight Journal v1",
+  "title": "Overnight Journal",
   "description": "Each property maps to a matching JSON file except prompts, stored in inputs/follow-ups.json.",
   "type": "object",
   "additionalProperties": false,
@@ -88,10 +88,13 @@
     "run": {
       "type": "object", "additionalProperties": false,
       "required": ["schemaVersion", "id", "model", "startedAt", "baseCommit", "promptCommit", "usage"],
+      "if": { "properties": { "schemaVersion": { "const": 2 } } },
+      "then": { "required": ["purpose"] },
       "dependentRequired": { "endedAt": ["endCommit"], "endCommit": ["endedAt"] },
       "properties": {
-        "schemaVersion": { "const": 1 },
+        "schemaVersion": { "enum": [1, 2] },
         "id": { "$ref": "#/$defs/id" },
+        "purpose": { "description": "Run subtitle in one sentence. Use the purpose in the prompt or summarize its goal if omitted.", "$ref": "#/$defs/text" },
         "repeatOf": { "$ref": "#/$defs/id" },
         "model": { "$ref": "#/$defs/text" },
         "effort": { "$ref": "#/$defs/text" },
