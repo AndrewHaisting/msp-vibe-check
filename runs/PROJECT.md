@@ -41,7 +41,10 @@ Follow these steps for each substantial improvement.
 
 1. Capture the current visual baseline.
 2. Identify specific visual shortcomings.
-3. Research promising solutions. Use primary sources.
+3. Research promising solutions. Look up the real places you model.
+   Seek out primary sources such as survey data, engineering drawings
+   and photographs. Use them to check dimensions, elevations and what
+   visitors can see. Record sources and approximations in the journal.
 4. Implement an improvement.
 5. Render the affected viewpoints in a browser.
 6. Visually inspect the resulting screenshots.
@@ -49,6 +52,11 @@ Follow these steps for each substantial improvement.
 8. Retain improvements and revise or discard regressions.
 
 ## Target requirements
+
+**Prioritize performance first, scenery detail second and water surface
+detail third.** When frame time is tight, simplify ripples and reflections
+before sacrificing detail in the trees, trails, buildings or bridges.
+The river's course, banks and changes in water level are part of the scenery.
 
 Assume visitors stay at ground level. Optimize visual accuracy and performance for the opening view just above the
 water and for the angles a person would see at eye level walking around the scene.
