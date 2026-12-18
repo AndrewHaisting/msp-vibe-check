@@ -44,7 +44,7 @@ function path(list, points, radius) {
     const start = cuts[i], end = p => -cuts[i + 1](p)
     function pave(point) {
       const [x, y, z] = point, from = start(point), to = end(point)
-      return [x, y, z, s + length * from / (from + to), left(point), left(point), right(point)]
+      return [x, y, z, s + length * from / (from + to), left(point), left(point), right(point), ...point.slice(7)]
     }
     const pad = radius * 1.6
     list.push({
@@ -59,12 +59,14 @@ function path(list, points, radius) {
 
 export function paths() {
   const park = [], street = []
-  path(park, [[13.3, 177.3], [16.1, 180.2], [19.4, 182.9], [24.5, 184.9], [32.8, 186.5],
+  path(park, [[8.21, 171.2], [9.75, 173.08], [13.3, 177.3], [16.1, 180.2], [19.4, 182.9], [24.5, 184.9], [32.8, 186.5],
     [42.5, 185.2], [46.2, 184.3], [81.9, 160.95], [83.2, 160.3], [84.96, 159.89],
     [89.8, 159.6], [92.43, 159.83], [94.9, 160.3], [99.9, 162.7], [104.55, 165.95],
     [106.5, 168.4], [108.1, 171.7], [108.8, 174.8]], 1.43)
   path(park, [[82.7, 154.16], [83.23, 160.28]], 1.41)
   path(park, [[104.55, 165.95], [106.8, 165.7], [111.4, 166.2], [122.2, 164.1]], 1.03)
+  path(park, [[16.45, 181.08], [19.69, 177.8]], 1.39)
+  path(park, [[103.33, 169], [105.78, 166.53]], 1.39)
   // The small paved turnout at the tilted interpretive panel.
   path(park, [[116.02, 162], [118.84, 165.4]], 1.51)
   for (const x of [158.2, 220.9, 283.6]) {

@@ -171,7 +171,23 @@ export function landY(x, z) {
   const rise = smoothstep(x, wallStart - 1, wallStart + 0.4) * (1 - smoothstep(x, wallEnd - 0.4, wallEnd + 1))
   const lip = walk + 0.39 * rise
   const shoulder = lerp(walk, lip, smoothstep(d, 0, 0.45))
-  const level = lerp(shoulder, join, smoothstep(d / (right - left), 0.16, 1))
+  let level = lerp(shoulder, join, smoothstep(d / (right - left), 0.16, 1))
+  // The upstream flight turns inland onto a higher shelf.
+  if (x > 1 && x < 31) {
+    const shift = Math.max(0, x - 17)
+    const start = Math.max(left, 171.75 + .59 * shift)
+    const top = 176.15 + .9 * shift
+    let shelf = lerp(walk, 3.71, smoothstep(z, start, top))
+    // Cut the short bank stair into this shelf, keeping both edges of
+    // each tread clear of turf on the steeper shoulder.
+    const dx = x - 9.75, dz = z - 173.08
+    const along = dx * .643 + dz * .766
+    const across = Math.abs(dx * .766 - dz * .643)
+    const bed = lerp(walk, 3.71, clamp((along - .62) / 3.65, 0, 1))
+    shelf = lerp(shelf, bed, 1 - smoothstep(across, 1.7, 3.6))
+    const weight = smoothstep(x, 1, 9) * (1 - smoothstep(x, 22, 31))
+    level = lerp(level, lerp(shelf, join, smoothstep(z, top, right)), weight)
+  }
   const weight = smoothstep(x, 22, 34) * (1 - smoothstep(x, 144, 153))
   if (!weight) return level
   const bed = d < 0.52 ? shoulder : underBridge(x, d, lip)

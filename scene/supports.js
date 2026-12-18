@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { batch, V, surface } from './model.js'
 import { start, end, directions, grade, outer } from './alignment.js'
+import { westStairs } from './parkway/stairs.js'
 import { cast } from './deck.js'
 import { finishMaterial } from './finishes.js'
 import { scrollwork } from './ironwork.js'
@@ -117,10 +118,11 @@ function lookout(parts, stone, side, z, y, trim, ornament) {
   for (let j = 1; j < outline.length; j++) {
     const [a, b] = outline[j - 1],
       [u, v] = outline[j]
+    const fraction = z === end && j === 4 ? .39 : 1
     const x0 = side * a,
-      x1 = side * u,
+      x1 = side * T.MathUtils.lerp(a, u, fraction),
       z0 = z + b,
-      z1 = z + v
+      z1 = z + T.MathUtils.lerp(b, v, fraction)
     const len = Math.hypot(x1 - x0, z1 - z0)
     const theta = Math.atan2(x1 - x0, z1 - z0)
     const q = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), theta)
@@ -184,5 +186,6 @@ export function supports(parent, m, night, time) {
     }
   }
   finish(mat => mat === stone)
+  westStairs(parent, stone, trim)
   return stone
 }

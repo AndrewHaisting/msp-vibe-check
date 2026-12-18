@@ -63,7 +63,7 @@ test('cutting the paths partitions each cell and retains its grade', () => {
   }
   const cut = cutPaths([...park, ...street], { patch(p) { turf++; check(p) } },
     { patch(p) { paved++; check(p) } })
-  for (const [cx, cz] of [[83, 159], [105, 166], [116, 163], [158, 143], [222, 130], [286, 127]]) {
+  for (const [cx, cz] of [[10, 173], [19, 178], [83, 159], [105, 166], [116, 163], [158, 143], [222, 130], [286, 127]]) {
     turf = paved = 0
     for (let x = cx - 3; x < cx + 3; x += 0.5) {
       for (let z = cz - 3; z < cz + 3; z += 0.75) {

@@ -65,7 +65,7 @@ export function parkway(parent, m) {
   top(grass, (x, z, s) => {
     const start = inlandZ(x), end = trailWest(x), w = end - start
     const at = (distance, fraction) => Math.min(distance, w * fraction)
-    return [0, at(0.21, 0.06), at(0.46, 0.13), at(0.86, 0.18), at(2, 0.25), at(4, 0.34),
+    return [0, at(0.21, 0.06), at(0.46, 0.13), at(0.86, 0.18), at(2, 0.25), at(4, 0.34), at(6, 0.4),
       at(8, 0.47), at(12, 0.58), at(16, 0.68), at(21, 0.78), at(26, 0.86), w * 0.94, w]
       .map(d => [x, landY(x, start + d), start + d, s, d, d, w - d])
   }, cutPaths(park, grass, walk))
