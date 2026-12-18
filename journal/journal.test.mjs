@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { renderReadme } from './readme.mjs'
-import { delta, sample } from './telemetry.mjs'
+import { delta, sample, subtractUsage } from './telemetry.mjs'
 import { decisionView } from './citations.mjs'
 import { validateJournal } from './validate.mjs'
 
@@ -352,4 +352,18 @@ test('telemetry never guesses across resets, missing readings or different threa
   assert.equal(delta(after, before), null)
   assert.equal(delta(before, { ...after, thread: 'b' }), null)
   assert.deepEqual(delta(before, after), { basis: 'measured', inputTokens: 2, cachedInputTokens: 1, outputTokens: 1 })
+})
+
+test('study deductions preserve estimates and unknowns without producing impossible counts', () => {
+  const total = { basis: 'measured', inputTokens: 100, cachedInputTokens: 80, outputTokens: 10, reasoningTokens: 4 }
+  const part = { basis: 'estimated', inputTokens: 25, cachedInputTokens: 20, outputTokens: 3 }
+  assert.deepEqual(subtractUsage(total, part),
+    { basis: 'estimated', inputTokens: 75, cachedInputTokens: 60, outputTokens: 7 })
+  assert.deepEqual(subtractUsage(total, total),
+    { basis: 'measured', inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, reasoningTokens: 0 })
+  assert.equal(subtractUsage(total, null), null)
+  assert.equal(subtractUsage(null, part), null)
+  assert.equal(subtractUsage(total, { ...part, inputTokens: 101 }), null)
+  assert.equal(subtractUsage(total, { ...part, cachedInputTokens: 0 }), null)
+  assert.equal(subtractUsage(total, { ...part, outputTokens: 9, reasoningTokens: 1 }), null)
 })

@@ -19,8 +19,8 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
     appendFileSync(join(sessions, 'rollout-test-' + thread + '.jsonl'), JSON.stringify({
       type: 'token_usage_record', payload: {
         thread_id: thread, response_id: 'response-' + n,
-        thread_token_usage: { input_tokens: 100 * n, cached_input_tokens: 70 * n,
-          output_tokens: 10 * n, reasoning_output_tokens: 4 * n },
+        thread_token_usage: { input_tokens: 50 * n, cached_input_tokens: 35 * n,
+          output_tokens: 5 * n, reasoning_output_tokens: 2 * n },
       },
     }) + '\n')
   }
@@ -101,12 +101,35 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['begin', 'flight', 'Batch girders during fast flight'])
   invoke(['finish', 'flight'], undefined, /open interval/)
   const prompt = json(['prompt', 'flight', '-'], { kind: 'feedback', text: 'Keep every bolt.' })
-  const study = json(['research', 'flight', '-'], {
-    question: 'Can repeated parts share a draw?', directions: ['implementation'],
+  const findings = {
+    directions: ['implementation'],
     components: ['girders'], outcome: 'applied', application: 'Batch matching materials.',
     findings: [{ text: 'Instances share a mesh.', basis: 'documented',
       citations: [{ cite: source.id, via: 'agent' }] }],
-  })
+  }
+  const question = 'Can repeated parts share a draw?'
+  writeFileSync(join(cwd, 'scene/scene.json'), '{"batches":2}')
+  sample(3)
+  invoke(['begin', 'flight', question, '--research'])
+  const status = json(['status', 'flight'])
+  assert.equal(status.pending, question)
+  assert.equal(status.parentDecision, 'Batch girders during fast flight')
+  invoke(['begin', 'flight', 'Another study', '--research'], undefined, /Already recording/)
+  invoke(['begin', 'flight', 'Another decision'], undefined, /Already recording/)
+  invoke(['end', 'flight', '-'], {}, /components/)
+  sample(4)
+  const stateFile = join(cwd, '.git/journal/flight.json')
+  const pending = readFileSync(stateFile)
+  const study = json(['end', 'flight', '-'], findings)
+  assert.equal(study.question, question)
+  assert.deepEqual(study.usage, { basis: 'measured', inputTokens: 50, cachedInputTokens: 35,
+    outputTokens: 5, reasoningTokens: 2 })
+  // Simulate interruption after saving the study but before resuming the decision.
+  writeFileSync(stateFile, pending)
+  invoke(['cancel', 'flight'], undefined, /already saved/)
+  assert.deepEqual(json(['end', 'flight', '-'], {}), study)
+  assert.equal(json(['status', 'flight']).pending, status.parentDecision)
+  invoke(['end', 'flight', '-'], {}, /Uncommitted/)
   const hash = commit({ batches: 1 })
   mkdirSync(join(cwd, 'viewer'))
   writeFileSync(join(cwd, 'viewer/controls.js'), 'export const speed = 12')
@@ -115,6 +138,14 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const viewerHash = git('rev-parse', 'HEAD')
   writeFileSync(join(cwd, 'trial.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'))
   invoke(['capture', 'flight', 'trial.png', 'after', 'Synthetic fixture'])
+  invoke(['begin', 'flight', 'What about the bolts?', '--research'])
+  sample(5)
+  const boltStudy = json(['end', 'flight', '-'], findings)
+  invoke(['begin', 'flight', 'Accidental study', '--research'])
+  sample(6)
+  invoke(['cancel', 'flight'])
+  assert.equal(json(['status', 'flight']).pending, status.parentDecision)
+  invoke(['research', 'flight', '-'], { ...findings, question, usage: study.usage }, /begin --research/)
   const item = {
     components: ['girders', part.id, 'bridge', 'viewer'], disciplines: ['performance'],
     magnitude: 'small', outcome: 'kept', promptRefs: ['launch', prompt.id],
@@ -123,7 +154,8 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
     result: 'One batch with every bolt retained.',
     measurements: [{ metric: 'batches', value: 1, unit: 'count', context: 'synthetic' }],
   }
-  sample(3)
+  sample(7)
+  invoke(['end', 'flight', '-'], { ...item, usage: {} }, /Invalid interval usage/)
   invoke(['end', 'flight', '-'], { ...item, title: 42 }, /title must be string/)
   invoke(['end', 'flight', '-'], { ...item, frames: {} }, /frames must be array/)
   invoke(['end', 'flight', '-'], { ...item, magnitude: undefined }, /magnitude/)
@@ -133,8 +165,11 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.deepEqual(decision.commits, [hash, viewerHash])
   assert.equal(decision.frames[0].file, 'trial.png')
   assert.equal(decision.timeBasis, 'measured')
-  assert.equal(decision.usage.reasoningTokens, 4)
-  assert.equal(json(['status', 'flight']).uncachedPlusOutput, 80)
+  // Five responses in the outer window, less two completed studies (one uncited).
+  assert.deepEqual(decision.usage, { basis: 'measured', inputTokens: 150, cachedInputTokens: 105,
+    outputTokens: 15, reasoningTokens: 6 })
+  assert.equal(decision.usage.inputTokens + study.usage.inputTokens + boltStudy.usage.inputTokens, 250)
+  assert.equal(json(['status', 'flight']).uncachedPlusOutput, 120)
   const plan = json(['plan', 'flight'])
   assert.equal(plan.atBaseline, false)
   assert.equal(plan.prompts[0].text, 'Keep every bolt.')
@@ -142,20 +177,22 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(readFileSync(join(cwd, plan.project), 'utf8'),
     readFileSync(new URL('../runs/PROJECT.md', import.meta.url), 'utf8'))
   invoke(['begin', 'flight', 'Simplify the mesh'])
+  invoke(['begin', 'flight', 'Missing counter update', '--research'])
+  assert.equal(json(['end', 'flight', '-'], findings).usage, null)
+  sample(8)
   const rejected = JSON.parse(invoke(['end', 'flight', '-'], {
     ...item, outcome: 'rejected', approach: 'Remove bolts.', result: 'Lost detail. Reverted.',
     evidence: ['x'.repeat(499), { text: 'more', cite: source.id }],
   }, undefined, cwd, /Warning: evidence is 503 characters/))
   assert.equal(rejected.usage, null)
   assert.deepEqual(rejected.commits, [])
-  sample(4)
   invoke(['begin', 'flight', 'Will batching help other views?', '--research'])
-  sample(5)
+  sample(9)
   const followup = json(['end', 'flight', '-'], {
     components: study.components, directions: study.directions, findings: study.findings,
     outcome: 'inconclusive', application: 'Measure more views before expanding.',
   })
-  assert.equal(followup.usage.inputTokens, 100)
+  assert.equal(followup.usage.inputTokens, 50)
   assert.equal(followup.question, 'Will batching help other views?')
   assert.equal(json(['finish', 'flight']).usage.inputTokens, 400)
   invoke(['begin', 'flight', 'late'], undefined, /already finished/)
@@ -176,5 +213,5 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   cpSync(join(cwd, plan.project), join(temp, 'archive/inputs/project.md'))
   writeFileSync(join(temp, 'archive/sources.json'), '[]')
   invoke(['check', 'archive'], undefined, /Unknown source/, temp)
-  t.diagnostic('Synthetic 5M budget, 2 decisions, 2 studies, 1 follow-up, 1 frame. Verified detached archive.')
+  t.diagnostic('Synthetic 5M budget, 2 decisions, 4 studies, 1 follow-up, 1 frame. Verified detached archive.')
 })

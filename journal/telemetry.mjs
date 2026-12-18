@@ -65,10 +65,16 @@ export function sample({ codex, countersFile }) {
 
 export function delta(before, after) {
   if (!before || !after || before.thread !== after.thread || before.response === after.response) return null
-  const usage = { basis: 'measured' }
+  return subtractUsage(after.counts, before.counts)
+}
+
+// Subtract all counters together. Input includes cache hits and output includes reasoning.
+export function subtractUsage(total, part) {
+  if (!total || !part) return null
+  const usage = { basis: total.basis === 'estimated' || part.basis === 'estimated' ? 'estimated' : 'measured' }
   for (const key of ['inputTokens', 'cachedInputTokens', 'outputTokens', 'reasoningTokens']) {
-    const a = before.counts[key]
-    const b = after.counts[key]
+    const a = part[key]
+    const b = total[key]
     if (key === 'reasoningTokens' && (a == null || b == null)) continue
     if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || a < 0 || b < a) return null
     usage[key] = b - a

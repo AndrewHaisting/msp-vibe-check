@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { closeInterval, intervalUsage, savedInterval } from './intervals.mjs'
 import { validateJournal } from './validate.mjs'
 import { sample, delta } from './telemetry.mjs'
 
@@ -249,6 +250,7 @@ function report(entry, state, plan) {
     uncachedPlusOutput: usage ? usage.inputTokens - usage.cachedInputTokens + usage.outputTokens : null,
     decisions: decisions.length, studies: research.length, prompts: prompts.length,
     pending: state.pending?.title ?? null,
+    parentDecision: state.pending?.parent?.title,
   })
 }
 
@@ -313,13 +315,16 @@ function main() {
   const pending = state.pending
   if (command === 'begin') {
     if (!arg.trim()) throw Error('Expected a nonblank title or research question')
-    if (pending) throw Error('Already recording ' + pending.title)
-    cleanRunPaths()
+    if (pending && (pending.research || !values.research)) throw Error('Already recording ' + pending.title)
+    // A nested study can investigate work in progress. Only the outer
+    // interval owns the scene and viewer commit boundaries.
+    if (!pending) cleanRunPaths()
     state.pending = { title: arg, research: !!values.research, startedAt: now(),
-      base: head(), counters: sample(state), frames: [] }
+      base: head(), counters: sample(state), frames: [], parent: pending }
   } else if (command === 'cancel') {
     if (!pending) throw Error('No open interval')
-    delete state.pending
+    if (savedInterval(entry, pending)) throw Error('Interval already saved. Retry end to recover it.')
+    closeInterval(state)
   } else if (command === 'capture') {
     if (!pending || pending.research) throw Error('Begin a decision before capturing')
     const file = basename(arg)
@@ -330,12 +335,11 @@ function main() {
     pending.frames.push({ file, role: extra, caption })
   } else if (command === 'end') {
     if (!pending) throw Error('No open interval')
-    cleanRunPaths()
+    if (!pending.parent) cleanRunPaths()
     // A crash after saving the entry can leave the private interval open.
-    const list = pending.research ? entry.research : entry.decisions
-    const saved = list.find(item => item.startedAt === pending.startedAt && item.timeBasis === 'measured')
+    const saved = savedInterval(entry, pending)
     if (saved) {
-      delete state.pending
+      closeInterval(state, saved)
       save(stateDir, id, state)
       console.error('Recovered previously saved interval ' + saved.id + '. New payload ignored.')
       return print(saved)
@@ -344,7 +348,7 @@ function main() {
     item.startedAt = pending.startedAt
     item.timestamp = now()
     item.timeBasis = 'measured'
-    item.usage ??= delta(pending.counters, sample(state))
+    item.usage = intervalUsage(state, entry.research, item.usage)
     if (pending.research) item.question ??= pending.title
     else {
       item.title ??= pending.title
@@ -353,10 +357,16 @@ function main() {
         item.frames = [...pending.frames, ...(item.frames ?? [])]
     }
     append(data, entry, pending.research ? 'research' : 'decisions', item)
-    delete state.pending
+    closeInterval(state, item)
   } else {
     if (command === 'decision' && pending) throw Error('Use end for the open interval')
-    return append(data, entry, command === 'research' ? command : command + 's', payload(arg))
+    const item = payload(arg)
+    if (command === 'research' && pending) {
+      if (pending.research) throw Error('Use end for the open study')
+      if (item.usage != null) throw Error('Use begin --research and end to measure a study inside a decision')
+      console.error('Untimed study. Use begin --research and end for separate usage next time.')
+    }
+    return append(data, entry, command === 'research' ? command : command + 's', item)
   }
   mkdirSync(stateDir, { recursive: true })
   state.startedAt = entry.run.startedAt

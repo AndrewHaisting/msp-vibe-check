@@ -43,6 +43,14 @@ function checkUsage({ id, usage }) {
     throw Error(id + ' has inconsistent token counts')
 }
 
+// An explicit interval total must be valid before nested study deductions
+// replace it with the decision's share.
+export function validateUsage(usage) {
+  const validate = ajv.getSchema('journal#/$defs/usage')
+  if (!validate(usage)) throw Error('Invalid interval usage ' + describeErrors(validate.errors))
+  checkUsage({ id: 'Interval', usage })
+}
+
 function catalog(components, sources) {
   validateFile('components', components)
   validateFile('sources', sources)
