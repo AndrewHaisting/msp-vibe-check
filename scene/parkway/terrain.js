@@ -2,6 +2,7 @@ import { MathUtils } from 'three'
 import { paths, cutPaths } from './links.js'
 import { verge } from './verge.js'
 import { railing } from './railing.js'
+import { underpass } from './underpass.js'
 import { spillLight } from './lighting.js'
 import {
   first, last, edgeZ, bankZ, corners, inlandZ, walkY, wallStart, wallEnd, landY, trailWest,
@@ -37,13 +38,15 @@ function seat(parent, map, lit) {
 
 export function parkway(parent, m) {
   const map = m.stone.map
-  const { lit, set } = spillLight()
+  const { lit, set, night: afterDark } = spillLight()
+  const floor = underpass(afterDark)
   const walk = strips(parent, lit(paving(map, sidewalk)))
   const grass = strips(parent, lit(lawn(map, m.grass, m.chips)))
   const river = strips(parent, paving(map, revetment), true)
   const coping = strips(parent, paving(map, stone, 0xb6ae9e))
   const bike = strips(parent, paving(map, trail))
   const street = strips(parent, paving(map, asphalt))
+  for (const strip of [walk, grass, bike, street, coping]) floor(strip.material)
   const bank = stations(first, last, 0.51, bankZ, corners)
 
   const { park, street: crossings } = paths()

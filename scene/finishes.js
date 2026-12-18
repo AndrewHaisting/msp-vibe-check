@@ -8,11 +8,13 @@ export function finishMaterial(base, color, options) {
     roughness,
     metalness = 0,
     strength = 0.35,
+    vertex = '',
     coating = '',
     shading = '',
     uniforms = {},
     pipe = false,
   } = options
+  const extra = vertex ? 'varying float finishMask;\n' : ''
   const mat = surface(color, {
     map: base.map,
     normalMap: base.normalMap,
@@ -22,7 +24,7 @@ export function finishMaterial(base, color, options) {
   })
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms)
-    s.vertexShader =
+    s.vertexShader = extra +
       'varying vec3 stationP;\n' +
       s.vertexShader.replace(
         '#include <uv_vertex>',
@@ -36,9 +38,10 @@ export function finishMaterial(base, color, options) {
   ${pipe ? 'sheet=vec2(stationP.z,stationP.x*.72-stationP.y);' : ''}
   vMapUv=sheet/${scale.toFixed(4)}+instanceMatrix[3].zx*.143;
   vNormalMapUv=vMapUv;
+  ${vertex}
   `,
       )
-    s.fragmentShader = deckGLSL +
+    s.fragmentShader = deckGLSL + extra +
       'varying vec3 stationP;\n' +
       Object.keys(uniforms)
         .map(
@@ -57,7 +60,7 @@ export function finishMaterial(base, color, options) {
         .replace('#include <map_fragment>', coating)
         .replace('#include <opaque_fragment>', shading + '\n#include <opaque_fragment>')
   }
-  mat.customProgramCacheKey = () => [scale, pipe, coating, shading].join('|')
+  mat.customProgramCacheKey = () => [scale, pipe, vertex, coating, shading].join('|')
   return mat
 }
 

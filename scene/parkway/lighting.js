@@ -53,5 +53,5 @@ export function spillLight() {
     material.customProgramCacheKey = () => key + '|spill'
     return material
   }
-  return { lit, set: n => { night.value = Number(n) } }
+  return { lit, night, set: n => { night.value = Number(n) } }
 }

@@ -62,7 +62,7 @@ export function strips(parent, material, reflect = false) {
     part.userData.skipReflection = !reflect
     return part
   }
-  return { add, patch: polygon => patches.push(polygon), finish }
+  return { material, add, patch: polygon => patches.push(polygon), finish }
 }
 
 export function stations(a, b, step, line, breaks = []) {

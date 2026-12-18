@@ -29,6 +29,21 @@ function limestone(m, night, time) {
     strength: 0.78,
     roughness: 0.84,
     uniforms: { isDark: night, seconds: time },
+    // Apply the stone courses to the individual shafts, leaving the
+    // adjoining arches, slab edges and cantilevers as smooth concrete.
+    vertex: `
+      vec3 center=instanceMatrix[3].xyz;
+      float x=abs(center.x);
+      float pier=step(abs(center.z-169.5),.01)*step(min(x,abs(x-21.73)),.01)*step(abs(center.y),.01);
+      float landing=step(abs(center.y-1.68),.01)*step(30.,x);
+      float support=0.;
+      if(center.z>210. && abs(center.y-8.)<.42){
+        float d=max(0.,center.z-208.);
+        float reach=abs(center.x-.00272*d*d);
+        support=step(abs(mod(reach+.74,8.1)-4.05),.1);
+      }
+      finishMask=max(max(pier,landing),support);
+    `,
     coating: `
    vec3 base=texture2D(map,vMapUv).rgb;
    vec3 aggregate=texture2D(map,vMapUv.yx*3.17).rgb;
@@ -40,12 +55,14 @@ function limestone(m, night, time) {
    float course=(y+(wash.r-.25)*.095)*4.52;
    float row=floor(course);
    float offset=fract(row*row*.29681);
-   float unit=(x+z+aggregate.r*.043)*(1.16+offset*.63)+offset;
+   float sheet=x+z;
+   if(finishMask>.5 && abs(x)>29.) sheet=1.4142*(abs(x)*.43+z);
+   float unit=(sheet+aggregate.r*.043)*(1.16+offset*.63)+offset;
    float joint=abs(fract(unit+.5)-.5);
    float grout=abs(fract(course+.5)-.5);
    float footprint=fwidth(course);
    float width=clamp(footprint,.03,.2);
-   float gap=smoothstep(.0,width*.41+.026,min(grout,.8*joint));
+   float gap=smoothstep(.0,width*.41+.026,min(grout,mix(.8,1.25,finishMask)*joint));
    float variation=fract(.51814*floor(unit)+.2146*row+.117*row*row);
    float bricks=(1.-smoothstep(4.,6.,abs(z+21.)))*(1.-smoothstep(7.,7.68,y));
    float mason=mix(.54+.32*gap+.21*variation,.956,smoothstep(.31,1.03,footprint));
@@ -56,6 +73,13 @@ function limestone(m, night, time) {
    float shadow=.46+.54*smoothstep(.0,.56,abs(y-2.31));
    block*=mix(vec3(1.),vec3(.18,.30,.14),moss);
    diffuseColor.rgb*=block*mix(base,vec3(base.r),.47)*(.17+2.63*aggregate.r+1.02*wash.g)*wet*shadow;
+   if(z>150.){
+     float granite=step(246.9,z)*step(y,7.68);
+     float splitFace=.603+.408*gap+.34*(variation-.55);
+     float rock=mix(splitFace,1.,smoothstep(.32,.94,footprint));
+     vec3 buff=vec3(1.35,1.249,1.106)*(.81+.84*aggregate.r)*rock;
+     diffuseColor.rgb*=mix(vec3(1.08),buff,max(finishMask,.72*granite));
+   }
   `,
     shading: `
    vec3 n=inverseTransformDirection(normal,viewMatrix);
@@ -84,6 +108,34 @@ function limestone(m, night, time) {
    float median=exp(-.063*side-.28*abs(z+19.)-.132*abs(y-8.));
    amber+=vec3(.43,.235,.085)*median+vec3(.43,.22,.085)*exp(-.53*length(vec2(side-21.57,z+19.)));
    outgoingLight+=isDark*amber*diffuseColor.rgb*(.76+.24*n.z)*(1.-.47*archShade);
+   if(z>150.){
+     float reach=abs(deckX(stationP));
+     float grounds=2.49+1.54*smoothstep(184.,206.,z);
+     float edge=mix(1.,.46,smoothstep(5.,8.4,y)*under);
+     float dirt=.49+.51*smoothstep(-.026,.602,y-grounds);
+     float capShade=1.-.33*finishMask*smoothstep(6.21,7.12,y);
+     float openFace=.27+.54*max(0.,-n.z)+.29*abs(n.x);
+     float sideLight=smoothstep(12.,28.,reach);
+     float skylight=mix(1.,.32,smoothstep(171.,205.,z));
+     float washDay=(.33+.67*skylight)*(.42+.58*openFace)*edge;
+     vec3 spill=vec3(.24,.251,.262)*washDay+vec3(.049,.046,.032)*sideLight;
+     vec3 tunnel=vec3(0.);
+     if(isDark>.5){
+       float fixtureX=reach<11.115?6.46:15.77;
+       float fixtureZ=z<171.6?162.4:(z<188.35?180.8:(z<201.6?195.9:(z<219.?207.3:230.7)));
+       vec3 incident=vec3(sign(x)*fixtureX-deckX(stationP),deckHeight(fixtureZ)-2.73-y,fixtureZ-z);
+       float d2=dot(incident,incident);
+       float lamp=clamp(dot(n,incident)*inversesqrt(.16+d2),0.,1.);
+       float cone=.34+.66*smoothstep(-.6,2.2,incident.y);
+       tunnel+=vec3(.854,.96,1.)*(.093+.907*lamp)*cone*51./(10.+d2);
+       float handrail=length(vec2(reach-36.,z-174.));
+       float bounce=exp(-.135*handrail)*(.276+.724*max(0.,n.y));
+       tunnel+=vec3(.54,1.,.95)*bounce;
+       tunnel+=vec3(.39,.27,.128)*exp(-.157*abs(z-169.5)-.14*abs(reach-21.73))*
+         (.2+.8*max(0.,n.y));
+     }
+     outgoingLight=(outgoingLight+diffuseColor.rgb*mix(spill,tunnel,isDark))*dirt*capShade;
+   }
   `,
   })
 }
@@ -155,7 +207,7 @@ function lookout(parts, stone, side, z, y, trim, ornament) {
   }
 }
 
-export function supports(parent, m, night, time) {
+export function supports(parent, m, night, time, bulbs) {
   const stone = limestone(m, night, time)
   const parts = batch(parent)
   const { place, box, finish } = parts
@@ -186,6 +238,6 @@ export function supports(parent, m, night, time) {
     }
   }
   finish(mat => mat === stone)
-  westStairs(parent, stone, trim)
+  westStairs(parent, stone, trim, bulbs)
   return stone
 }

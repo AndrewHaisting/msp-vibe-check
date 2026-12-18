@@ -15,7 +15,7 @@ function along(a, axis, length, y = a.y) {
 
 // The stops, slab, nosings and side rails all follow the same pitch.
 // Each turning platform has a full-width opening along two of its flats.
-export function westStairs(parent, stone, trim) {
+export function westStairs(parent, stone, trim, bulbs) {
   const { place, box, beam, finish } = batch(parent)
   const slab = new T.BoxGeometry()
   const spindle = nearDetail(new T.BoxGeometry(), 69, null, 100, 'x')
@@ -43,6 +43,11 @@ export function westStairs(parent, stone, trim) {
     for (const [y, size] of [[1.1, .069], [.91, .046], [.23, .041]]) {
       beam(trim, [a.x, a.y + y, a.z], [b.x, b.y + y, b.z], size, y > 1)
     }
+    const start = a.clone().lerp(b, .03).addScaledVector(up, .884)
+    const stop = a.clone().lerp(b, .97).addScaledVector(up, .884)
+    const direction = stop.clone().sub(start)
+    bulbs.details.place(slab, bulbs.plate, start.clone().lerp(stop, .5),
+      V(.028, direction.length(), .027), new T.Quaternion().setFromUnitVectors(up, direction.normalize()), 0x80bdb0)
     for (let i = 0; i <= count; ++i) {
       const p = a.clone().lerp(b, i / count)
       if (i % (count / bays) === 0) {
