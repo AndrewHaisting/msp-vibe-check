@@ -26,7 +26,7 @@ export const stops = [
   ['highland', 'Ford Parkway', station(8843, -338), 1, [8843, -16, -338, 2.135, 0.09, 1]],
   ['ford', 'Ford Dam', length, -1],
 ]
-export function voyage({ camera, aim, frame, opening, canvas, release }) {
+export function voyage({ camera, aim, frame, opening, canvas, release, leave, reverse }) {
   const panel = document.querySelector('#voyage')
   const toggle = document.querySelector('#routes')
   const picker = document.querySelector('#places')
@@ -55,6 +55,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     halt.hidden = true
   }
   function go(direction) {
+    leave?.()
     release()
     aim.cancel()
     s = station(camera.position.x, camera.position.z)
@@ -66,7 +67,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     lastYaw = aim.yaw
     turn = turnFrom(lastYaw)
     startPitch = lastPitch = aim.pitch
-    aim.tour = true
+    aim.lens = flightLens
     aim.home = false
     lastZoom = startZoom = aim.zoom = camera.fov / flightLens(camera.aspect)
     show(false)
@@ -77,12 +78,13 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     const stop = stops.find((row) => row[0] === id)
     if (!stop) return
     pause()
+    leave?.()
     release()
     aim.cancel()
     show(false)
     const [, , distance, side = 1, view] = stop
     aim.home = distance === null
-    aim.tour = !aim.home
+    aim.lens = aim.home ? null : flightLens
     if (aim.home) {
       camera.position.set(13.2, 1.85, 141)
       const { yaw, pitch } = opening()
@@ -129,7 +131,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     if (e.key === ']') go(1)
     if (e.key === 'Home') visit('home')
     if (e.key.toLowerCase() === 'p') pause()
-    if (e.key.toLowerCase() === 'r') {
+    if (e.key.toLowerCase() === 'r' && !reverse?.()) {
       aim.home = false
       aim.yaw += Math.PI
       frame()
@@ -162,5 +164,5 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     if (cruise === 1 && (s <= 0 || s >= length)) pause()
     return true
   }
-  return { move, pause }
+  return { move, pause, close: () => show(false) }
 }

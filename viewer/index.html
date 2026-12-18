@@ -19,8 +19,12 @@
       <button aria-label="Descend" data-rise="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div id="tips">
-      <span>WASD to fly · F fast · Z slow · Space up · Shift down · R turn</span>
-      <span>Drag to look · Stick to fly · Pinch to zoom</span>
+      <span class="desktop flying">WASD to fly · F fast · Z slow · Space up · Shift down · R turn</span>
+      <span class="desktop walking">WASD to walk · Shift run · R turn · Space to fly</span>
+      <span class="touch flying">Drag to look · Stick to fly · Pinch to zoom</span>
+      <span class="touch walking">Stick to walk · Drag to look · Pinch to zoom</span>
+      <span class="landing">Landing on West River Parkway</span>
+      <span id="place" role="status"></span>
     </div>
     <div id="voyage" hidden>
       <select aria-label="Visit a landmark" id="places"><option value="" disabled selected>Visit a landmark…</option></select>
@@ -32,6 +36,10 @@
     <nav aria-label="River controls">
       <button id="routes" aria-expanded="false" aria-controls="voyage">Route</button>
       <button id="stop" hidden>Pause</button>
+      <button id="walk" title="Walk or fly (G)">Walk</button>
+      <button id="turn" hidden title="Turn around (R)" aria-label="Turn around">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M4 9h11a6 6 0 010 12h-2"/></svg>
+      </button>
       <button data-light="afternoon" aria-label="Day" aria-pressed="true" title="Day">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1m0 12v1M1 8h1m12 0h1M3 3l.8.8m8.4 8.4.8.8M3 13l.8-.8m8.4-8.4L13 3"/></svg>
       </button>

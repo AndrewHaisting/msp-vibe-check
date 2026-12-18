@@ -90,7 +90,7 @@ export function approach(origin, anchor, speed) {
 
 // Leave the shadow of the deck before climbing. Cast shorter paths
 // first, starting toward the water and trying the two sides in turn.
-function exit(origin, anchor) {
+export function exit(origin, anchor) {
   const direct = escapeAt(origin, anchor)
   if (direct) return { out: direct, lower: origin }
   // Under an arch, seek more headroom before moving sideways.
@@ -190,7 +190,7 @@ function clear(origin, anchor, s, dir, speed, join) {
 // as the steel will allow. Invert smoothstep at each point of the
 // chord to find the earliest clear departure and descent.
 const easeTime = (t) => 0.5 + Math.sin(Math.asin(clamp(2 * t - 1, -1, 1)) / 3)
-function arc(out, anchor, speed) {
+export function arc(out, anchor, speed) {
   const dx = anchor.x - out.x,
     dz = anchor.z - out.z
   const distance = Math.hypot(dx, dz)

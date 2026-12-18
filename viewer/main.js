@@ -1,11 +1,11 @@
 import { compact } from '../scene/quality.js'
 import { MathUtils, WebGLRenderer } from 'three'
 import { createWorld } from '../scene/main.js'
-import { flightLens, voyage } from './voyage.js'
+import { voyage } from './voyage.js'
 import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
 import { createCamera } from './camera.js'
-import { createFlight } from './flight.js'
+import { promenade } from './walk.js'
 
 const notice = document.querySelector('#notice')
 async function start() {
@@ -14,7 +14,6 @@ async function start() {
   const world = await createWorld(renderer)
   const view = createCamera(world)
   const { camera } = view
-  const { fly, travel } = createFlight(camera, world.constrain, world.metersPerUnit)
   const keys = new Set()
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let dirty = true,
@@ -24,13 +23,13 @@ async function start() {
   const aim = gestures(canvas, camera, frame, (forward, right) => {
     route.pause()
     aim.home = false
-    travel(forward * 24, right * 24)
+    walk.slide(forward, right)
     dirty = true
   })
   const release = controls({ canvas, camera, aim, keys })
 
   function frame() {
-    const fov = aim.tour ? flightLens(camera.aspect) : homeFov
+    const fov = aim.lens ? aim.lens(camera.aspect) : homeFov
     aim.zoom = MathUtils.clamp(aim.zoom, minFov / fov, 96 / fov)
     view.look(aim.yaw, aim.pitch, fov * aim.zoom)
     dirty = true
@@ -49,7 +48,25 @@ async function start() {
   addEventListener('resize', resize)
   resize()
 
-  const route = voyage({ camera, aim, frame, canvas, release, opening: () => view.resize(camera.aspect) })
+  const walk = promenade({ canvas, camera, world, aim, frame, release, leave() {
+    route.pause()
+    route.close()
+  } })
+  const route = voyage({
+    camera, aim, frame, canvas, release,
+    opening: () => view.resize(camera.aspect),
+    leave: walk.takeOff, reverse: walk.reverse,
+  })
+  function link() {
+    if (location.hash === '#walk') walk.land(true)
+  }
+  link()
+  addEventListener('hashchange', link)
+  addEventListener('keydown', (e) => {
+    if (e.altKey || e.metaKey || e.ctrlKey || e.repeat || e.target instanceof HTMLSelectElement) return
+    if (e.key.toLowerCase() === 'g') document.querySelector('#walk').click()
+    if (e.key === 'Escape' || e.key.toLowerCase() === 'p') walk.cancel()
+  })
   const lights = document.querySelectorAll('[data-light]')
   for (const button of lights)
     button.onclick = () => {
@@ -71,7 +88,7 @@ async function start() {
     aim.update()
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
-    const moved = fly(keys, dt)
+    const moved = walk.move(keys, dt)
     if (moved) {
       aim.home = false
       route.pause()
@@ -82,6 +99,8 @@ async function start() {
     dirty = false
   }
   function pause() {
+    route.pause()
+    walk.cancel()
     release()
     aim.cancel()
     notice.textContent = 'Graphics paused. Reload if the scene does not return.'
