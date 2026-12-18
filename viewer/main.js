@@ -4,6 +4,7 @@ import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
 import { createCamera } from './camera.js'
 import { createFlight } from './flight.js'
+import { mobileProbe } from './mobile-probe.js'
 
 const notice = document.querySelector('#notice')
 async function start() {
@@ -54,6 +55,7 @@ async function start() {
   render(false)
   notice.hidden = true
   document.querySelector('#controls').hidden = false
+  const sample = RIVER_BENCHMARK && mobileProbe(canvas, camera)
   let last = performance.now(), lastDraw = last
   renderer.setAnimationLoop(now => {
     aim.update()
@@ -64,6 +66,7 @@ async function start() {
     if (!still.matches) elapsed += MathUtils.clamp((now - lastDraw) / 1000, 0, 0.08)
     lastDraw = now
     render(night)
+    if (RIVER_BENCHMARK) sample(now)
     dirty = false
   })
 }

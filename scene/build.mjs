@@ -4,13 +4,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const viewer = new URL('../viewer/', import.meta.url)
 
-export async function buildScene() {
+export async function buildScene({ benchmark = false } = {}) {
   const [template, css, bundle] = await Promise.all([
     readFile(new URL('index.html', viewer), 'utf8'),
     readFile(new URL('viewer.css', viewer), 'utf8'),
     build({
       absWorkingDir: fileURLToPath(viewer),
       entryPoints: ['main.js'],
+      define: { RIVER_BENCHMARK: String(benchmark) },
       bundle: true,
       minify: true,
       write: false,

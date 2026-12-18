@@ -15,6 +15,7 @@
     "scene": "node scene/build.mjs",
     "viewer": "node viewer/server.mjs",
     "viewer:test": "node --test viewer/*.test.mjs",
+    "benchmark:mobile": "node viewer/mobile.mjs",
     "viewer:export": "node scene/build.mjs --export",
     "journal": "node journal/cli.mjs",
     "journal:docs": "node journal/readme.mjs --write",
