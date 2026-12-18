@@ -91,6 +91,15 @@ const nextFrame = page => page.evaluate(() => new Promise(resolve =>
 test('day/night changes the scene, keyboard flight and captured look move the camera', async t => {
   const page = await open(t, { viewport: { width: 1280, height: 720 } })
   assert.equal(await page.locator('button:visible').count(), 2)
+  await page.evaluate(() => {
+    const gl = document.querySelector('canvas').getContext('webgl2')
+    const link = gl.linkProgram
+    window.lateLinks = 0
+    gl.linkProgram = (...args) => {
+      window.lateLinks++
+      return link.apply(gl, args)
+    }
+  })
   const day = await scene(page)
   await page.getByRole('button', { name: 'Night' }).click()
   await nextFrame(page)
@@ -110,6 +119,15 @@ test('day/night changes the scene, keyboard flight and captured look move the ca
   await page.mouse.move(700, 300)
   await nextFrame(page)
   assert.ok(!raised.equals(await scene(page)))
+  // A first look upstream used to link a new shader on the return flight.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 13; i++) {
+      document.dispatchEvent(new MouseEvent('mousemove', { movementX: -175 }))
+      await new Promise(resolve => requestAnimationFrame(resolve))
+    }
+  })
+  await nextFrame(page)
+  assert.equal(await page.evaluate(() => window.lateLinks), 0)
 })
 
 test('touch stick moves the camera and releases on cancellation', async t => {

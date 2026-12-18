@@ -80,10 +80,21 @@ export function samples(renderer, hdr) {
 }
 
 export function film(renderer) {
+  // Prepare materials even if their first appearance is behind the eye.
+  // Use the same target and light count as the flight itself.
+  let primed = false
+  renderer.domElement.addEventListener('webglcontextrestored', () => { primed = false })
+  function expose(scene, camera) {
+    if (!primed) {
+      renderer.compile(scene, camera)
+      primed = true
+    }
+    renderer.render(scene, camera)
+  }
   const capable = renderer.extensions.has('EXT_color_buffer_float')
   if (!capable) {
     renderer.toneMapping = T.ACESFilmicToneMapping
-    return (scene, camera) => renderer.render(scene, camera)
+    return expose
   }
   const quad = new T.BufferGeometry()
   quad.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
@@ -129,7 +140,7 @@ export function film(renderer) {
     target.setSize(size.x, size.y)
     night.value = Number(isNight)
     renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
+    expose(scene, camera)
     let input = target
     for (const { divisor, raw, buffer } of levels) {
       buffer.setSize(Math.ceil(size.x / divisor), Math.ceil(size.y / divisor))
