@@ -46,22 +46,27 @@ Keep credentials, private notes and raw transcripts outside the journal.
 
 ## Build and record
 
+Write for someone who can see the result but missed the session. Explain
+why you picked this work and what convinced you to keep or undo it.
+See [Writing a decision](#writing-a-decision) for a rejected example.
+
 ```sh
 node "$J" begin river-night-02 'Reduce stalls under the bridge'
 # Build, test and commit the scene change, or revert the trial.
 # Optionally attach an existing image with a unique filename.
-node "$J" capture river-night-02 /path/to/span.png after 'Under the deck at speed'
+node "$J" capture river-night-02 /path/to/span.png after 'Look for the row of bolts along the lower edge of the girder'
 node "$J" end river-night-02 - <<'JSON'
 {
   "components": ["girders", "renderer", "bridge"],
   "disciplines": ["performance", "rendering"],
   "magnitude": "small",
   "outcome": "kept",
-  "opportunity": "Fast turns under the deck could feel smoother.",
-  "evidence": "The trace showed repeated submissions for identical bolts.",
-  "approach": "Instance matching bolts and fly the same path twice.",
-  "result": "Fewer submissions. The close view still shows every bolt.",
+  "opportunity": "The brief asks for smooth flight. Turns under the deck were the only place I could reproduce a stall.",
+  "evidence": "During each stall the trace showed separate draw calls for identical bolts.",
+  "approach": "I grouped identical bolts into instances and repeated the same warm flight before and after the change.",
+  "result": "I kept the change. Slow frames got shorter and every bolt was still visible up close.",
   "measurements": [
+    {"metric":"p99 frame time","value":24.2,"unit":"ms","context":"before, warm flight, illustrative"},
     {"metric":"p99 frame time","value":15.8,"unit":"ms","context":"after, warm flight, illustrative"}
   ],
   "promptRefs": ["launch"]
@@ -95,7 +100,7 @@ when other work will refer to an entry. Serialize writes within one worktree.
   `decision ID file.json` with a title and explicit commit hashes. Mark retrospective
   entries `reconstructed: true` and supply known timestamps. Avoid guessing.
 - **Record a follow-up** with `prompt ID file.json`. Supply `kind` (instruction,
-  feedback, question or budget) and `text`. Include `tokenBudget` for a revised
+  feedback, question or budget) and `text`. Preserve the user’s wording where safe. Include `tokenBudget` for a revised
   total and `redacted: true` where appropriate. The timestamp defaults to now.
   Only reference prompts that actually motivated a decision or study. Use
   `launch` for the brief. `plan ID` prints the baseline, prompt commit and input paths, initial
@@ -128,17 +133,55 @@ scene code in `concepts/river/` and no viewer.
 | `frames/` | Optional images referenced by filename, role and caption |
 | `components.json`, `sources.json`, `imports.json` | Frozen definitions and imported studies, written at finish |
 
-| Required field | Question |
-| --- | --- |
-| `opportunity` | What could be improved? |
-| `evidence` | What informed this decision? |
-| `approach` | What did you try? |
-| `result` | What happened? |
+### Writing a decision
 
-List one or more areas of work in `disciplines[]`, such as geometry and
-lighting. Describe the work in `approach` and record its disposition in
-`outcome`. Optional arrays include
-`attempts`, `measurements`, `nextIdeas`, `viewpoints` and `conditions`.
+Give the decision a title someone could recognize in a timeline. Name the
+change or question and where it matters. “Reduce stalls under the bridge”
+tells a reader more than “Performance pass”.
+
+| Required answer | What to write |
+| --- | --- |
+| `opportunity` | Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice. |
+| `evidence` | What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess. |
+| `approach` | What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked. |
+| `result` | What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open. |
+
+Keep each answer as short as the work allows. A small viewer fix can take
+four short sentences. If the brief set the priority, say so. If you chose it,
+give the reason you had at the time. Leave out imagined alternatives and
+claims you couldn't check.
+
+**Example of a rejected trial**
+
+- `opportunity` — Leaf shimmer draws the eye away from the bridge during the opening pan.
+- `evidence` — The edges still flashed with wind disabled, so I suspected the leaf texture.
+- `approach` — I lowered texture detail and replayed the same pan with wind off.
+- `result` — The edges still flashed and the canopy blurred. I restored the original texture.
+
+Use optional fields when they help a reader understand or repeat the check.
+
+- **Motivation.** `origin` labels the main trigger. Use `prompt` for an assignment,
+  `user_feedback` for a reaction to earlier work, `agent_observation` for something
+  you noticed or `regression` when previously working behavior broke. Omit it
+  if the distinction is unclear. `promptRefs` links the actual instructions.
+  For example, if feedback `pan-2` flagged shimmer, use `["pan-2"]`. If you
+  spotted it independently, you can omit the link. A general brief needn't
+  appear on every entry.
+- **Variations.** In `attempts`, name the setting or change in `trial`, describe
+  its effect in `outcome` and use `reason` for why you kept or dropped it.
+  Put measurements specific to one variation on that attempt. Put the overall
+  comparison on the decision. Label each reading with its conditions in
+  `context` so a reader can tell which version it describes.
+- **Visual checks.** Tag the `viewpoints` and `conditions` you checked. A frame
+  caption should tell the reader where to look and what to notice.
+- **Follow-up.** Use `nextIdeas` for a concrete untried test and the question
+  it could settle.
+
+### Classifying the work
+
+List one or more areas of work in `disciplines[]`. For example, a camera
+gesture fix might involve `interaction`, while reducing draw calls could
+involve both `performance` and `rendering`. Choose the areas you worked on.
 
 Every decision requires an agent-assessed `magnitude`. Rate how broadly the
 change affects the scene or its behavior. Effort, token usage, lines changed
@@ -181,6 +224,22 @@ stay separate from the decision bibliography.
 Finish saves metadata and locators for both cited and consulted sources, even
 for studies with no linked decision. Later runs that import a study inherit
 those records. External links can still break, so write down what you learned.
+
+Write a study around a question that could change the work. For example,
+“How many decks should be visible from the river?” gives a reader a way
+to judge whether the evidence answers the question.
+
+| Field | What to write |
+| --- | --- |
+| `question` | What uncertainty prompted the study? Name the object, behavior or constraint. |
+| `findings[].text` | State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim. |
+| `application` | How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned. |
+| `limitations` | When relevant, explain what remains uncertain and how that limits the conclusion. |
+
+For example, a scan might show gaps between tree crowns. That observation
+can guide where to leave open sky, but it cannot establish the path of each
+branch. Record the gaps as the finding, the design choice in `application`
+and the uncertainty about branches in `limitations`.
 
 A study can combine `scene`, `implementation` and `art_direction`. Distinguish
 surveyed facts, estimates and artistic choices. Record how each source was

@@ -37,7 +37,7 @@
         "id": { "$ref": "#/$defs/id" },
         "name": { "$ref": "#/$defs/text" },
         "kind": { "enum": ["subject", "system"] },
-        "description": { "$ref": "#/$defs/text" },
+        "description": { "description": "Explain which work belongs here if the name could be ambiguous.", "$ref": "#/$defs/text" },
         "deprecated": { "type": "boolean" }
       }
     },
@@ -47,12 +47,13 @@
         "id": { "$ref": "#/$defs/id", "not": { "const": "launch" } },
         "timestamp": { "$ref": "#/$defs/date" },
         "kind": { "enum": ["instruction", "feedback", "question", "budget"] },
-        "text": { "$ref": "#/$defs/text" },
+        "text": { "description": "Record the user\u2019s follow-up faithfully. Mark any redactions.", "$ref": "#/$defs/text" },
         "tokenBudget": { "$ref": "#/$defs/count" },
         "redacted": { "type": "boolean" }
       }
     },
     "promptRefs": {
+      "description": "Link only prompts that motivated this work. Use launch for the brief or a follow-up ID.",
       "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
     },
     "measurements": {
@@ -62,7 +63,7 @@
           "metric": { "$ref": "#/$defs/text" },
           "value": { "type": "number" },
           "unit": { "$ref": "#/$defs/text" },
-          "context": { "$ref": "#/$defs/text" }
+          "context": { "description": "Identify the version, trial and test conditions for this reading.", "$ref": "#/$defs/text" }
         }
       }
     },
@@ -107,7 +108,7 @@
       "required": ["id", "title", "type", "url"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "title": { "$ref": "#/$defs/text" },
+        "title": { "description": "Use the published title or a recognizable name for the source.", "$ref": "#/$defs/text" },
         "type": { "enum": [
           "geospatial_dataset", "map", "historical_record", "government_record",
           "engineering_document", "photograph", "video", "academic_paper",
@@ -122,7 +123,7 @@
           "additionalProperties": {
             "type": "object", "additionalProperties": false, "required": ["label"],
             "properties": {
-              "label": { "$ref": "#/$defs/text" },
+              "label": { "description": "Name the page, timestamp, feature or passage that supports the claim.", "$ref": "#/$defs/text" },
               "url": { "$ref": "#/$defs/url" }
             }
           }
@@ -156,15 +157,15 @@
       "type": "object", "additionalProperties": false,
       "required": ["text", "basis", "citations"],
       "properties": {
-        "text": { "$ref": "#/$defs/text" },
-        "basis": { "enum": ["documented", "measured", "derived", "observed", "inferred", "estimated", "artistic"] },
+        "text": { "description": "State one specific claim supported by the cited material.", "$ref": "#/$defs/text" },
+        "basis": { "description": "How did you arrive at the claim? Separate direct observations from interpretations.", "enum": ["documented", "measured", "derived", "observed", "inferred", "estimated", "artistic"] },
         "citations": {
           "type": "array", "minItems": 1, "uniqueItems": true,
           "items": {
             "type": "object", "additionalProperties": false, "required": ["cite", "via"],
             "properties": {
               "cite": { "$ref": "#/$defs/cite" },
-              "via": { "enum": ["prompt", "agent", "reference", "previous_run", "unknown"] },
+              "via": { "description": "How did you find this source? Use unknown if you cannot tell.", "enum": ["prompt", "agent", "reference", "previous_run", "unknown"] },
               "accessedAt": { "type": "string", "format": "date" }
             }
           }
@@ -183,7 +184,7 @@
         "id": { "$ref": "#/$defs/id" },
         "timestamp": { "$ref": "#/$defs/date" },
         "reconstructed": { "type": "boolean" },
-        "question": { "$ref": "#/$defs/text" },
+        "question": { "description": "What uncertainty about the scene, implementation or design prompted this study?", "$ref": "#/$defs/text" },
         "directions": {
           "type": "array", "minItems": 1, "uniqueItems": true,
           "items": { "enum": ["scene", "implementation", "art_direction"] }
@@ -197,9 +198,9 @@
           "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
         },
         "findings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/finding" } },
-        "application": { "$ref": "#/$defs/text" },
-        "limitations": { "$ref": "#/$defs/text" },
-        "outcome": { "enum": ["applied", "partially_applied", "rejected", "deferred", "inconclusive", "informational"] },
+        "application": { "description": "How did the findings affect the work? Explain any decision to defer or reject them.", "$ref": "#/$defs/text" },
+        "limitations": { "description": "What remains uncertain and how does that limit the conclusion?", "$ref": "#/$defs/text" },
+        "outcome": { "description": "How much of the research did you use?", "enum": ["applied", "partially_applied", "rejected", "deferred", "inconclusive", "informational"] },
         "usage": { "$ref": "#/$defs/usage" }
       }
     },
@@ -213,12 +214,13 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "timestamp": { "$ref": "#/$defs/date" },
-        "title": { "$ref": "#/$defs/text" },
+        "title": { "description": "Name the change or question and where it matters.", "$ref": "#/$defs/text" },
         "components": { "$ref": "#/$defs/components" },
         "startedAt": { "$ref": "#/$defs/date" },
         "timeBasis": { "enum": ["measured", "estimated"] },
         "promptRefs": { "$ref": "#/$defs/promptRefs" },
         "disciplines": {
+          "description": "Which areas of work did the change or trial involve?",
           "type": "array", "minItems": 1, "uniqueItems": true,
           "items": { "enum": ["geometry", "lighting", "materials", "animation", "rendering", "composition", "interaction", "performance", "geography", "tooling"] }
         },
@@ -226,28 +228,28 @@
           "description": "How broadly the change or trial affects the scene or its behavior, independent of effort, token use or lines changed.",
           "enum": ["tiny", "small", "medium", "large", "massive"]
         },
-        "outcome": { "enum": ["kept", "rejected", "partially_kept", "inconclusive", "unchanged"] },
-        "origin": { "enum": ["prompt", "agent_observation", "regression", "user_feedback"] },
+        "outcome": { "description": "What survived the trial? Kept and partially kept edits require a commit.", "enum": ["kept", "rejected", "partially_kept", "inconclusive", "unchanged"] },
+        "origin": { "description": "Choose the main trigger if clear. Explain why it mattered in opportunity.", "enum": ["prompt", "agent_observation", "regression", "user_feedback"] },
         "measurements": { "$ref": "#/$defs/measurements" },
-        "nextIdeas": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "nextIdeas": { "description": "Suggest a specific untried check and what it could resolve.", "type": "array", "items": { "$ref": "#/$defs/text" } },
         "attempts": {
           "type": "array", "items": {
             "type": "object", "additionalProperties": false, "required": ["trial", "outcome"],
             "properties": {
-              "trial": { "$ref": "#/$defs/text" },
-              "outcome": { "$ref": "#/$defs/text" },
-              "reason": { "$ref": "#/$defs/text" },
+              "trial": { "description": "What changed in this variation?", "$ref": "#/$defs/text" },
+              "outcome": { "$ref": "#/$defs/text", "description": "What happened in this variation?" },
+              "reason": { "description": "Why keep or discard this variation?", "$ref": "#/$defs/text" },
               "measurements": { "$ref": "#/$defs/measurements" }
             }
           }
         },
         "viewpoints": { "type": "array", "uniqueItems": true, "items": { "enum": ["close", "river", "underneath", "custom"] } },
         "conditions": { "type": "array", "uniqueItems": true, "items": { "enum": ["afternoon", "night", "motion", "still"] } },
-        "opportunity": { "$ref": "#/$defs/prose", "title": "What could be improved?" },
-        "evidence": { "$ref": "#/$defs/prose", "title": "What informed this decision?" },
-        "approach": { "$ref": "#/$defs/prose", "title": "What did you try?" },
-        "result": { "$ref": "#/$defs/prose", "title": "What happened?" },
-        "researchRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
+        "opportunity": { "$ref": "#/$defs/prose", "title": "Why prioritize this work now? Connect it to a goal, request or visible problem." },
+        "evidence": { "$ref": "#/$defs/prose", "title": "What did you observe, measure or read? Distinguish evidence from guesses." },
+        "approach": { "$ref": "#/$defs/prose", "title": "What did you try and how did you check it?" },
+        "result": { "$ref": "#/$defs/prose", "title": "What changed, what did you keep or undo, and why? Mention important tradeoffs or unknowns." },
+        "researchRefs": { "description": "Link studies that informed this choice by study ID or run/study.", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
         "commits": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sha" } },
         "reconstructed": { "type": "boolean" },
         "frames": {
@@ -257,7 +259,7 @@
             "properties": {
               "file": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+\\.(webp|png|jpg)$" },
               "role": { "enum": ["before", "after", "trial", "reference", "diagnostic"] },
-              "caption": { "$ref": "#/$defs/text" }
+              "caption": { "description": "Where should the reader look and what should they notice?", "$ref": "#/$defs/text" }
             }
           }
         },
