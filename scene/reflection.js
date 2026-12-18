@@ -57,7 +57,7 @@ export function reflection(renderer, time, night) {
   const projection = new T.Matrix4()
   const position = new T.Vector3(), rotation = new T.Quaternion()
   const size = new T.Vector2()
-  let light,
+  let light, previousTime,
     stamp = -1
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     stamp = -1
@@ -70,7 +70,11 @@ export function reflection(renderer, time, night) {
     // Small motions can still sample the old reflection using its
     // depth. Keep within the guard band and refresh at disocclusions.
     const margin = Math.min(0.82, 0.17 * c.position.y)
+    // In reduced motion the new pose may be the last frame indefinitely.
+    const advancing = time.value > previousTime
+    previousTime = time.value
     if (
+      advancing &&
       width === target.width &&
       height === target.height &&
       light === night.value &&
