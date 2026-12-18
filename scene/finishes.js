@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { deckGLSL } from './alignment.js'
 import { surface } from './model.js'
 
 export function finishMaterial(base, color, options) {
@@ -37,7 +38,7 @@ export function finishMaterial(base, color, options) {
   vNormalMapUv=vMapUv;
   `,
       )
-    s.fragmentShader =
+    s.fragmentShader = deckGLSL +
       'varying vec3 stationP;\n' +
       Object.keys(uniforms)
         .map(
@@ -61,7 +62,7 @@ export function finishMaterial(base, color, options) {
 }
 
 const street = `
-   float roadX=abs(stationP.x);
+   float roadX=abs(deckX(stationP));
    float across=sign(stationP.x);
    float z=stationP.z;
    float offset=mod(z-2.32+24.,48.)-24.;
@@ -119,15 +120,15 @@ export function concrete(m, night) {
    vec3 stone=texture2D(map,vMapUv).rgb;
    vec3 grain=texture2D(map,vMapUv.yx*5.83).rgb;
    vec3 wash=texture2D(map,vMapUv*vec2(5.6,.67)+.31).rgb;
-   float above=stationP.y-(12.744-.000131*(stationP.z-74.25)*(stationP.z-74.25));
-   float edge=abs(abs(stationP.x)-20.05);
+   float above=stationP.y-deckHeight(stationP.z);
+   float edge=abs(abs(deckX(stationP))-20.05);
    float under=1.-smoothstep(-.44,-.28,above);
    diffuseColor.rgb*=1.-under*.81;
    float zone=1.-smoothstep(.015,.26,edge);
    float contact=1.-zone*.58*(1.-smoothstep(.001,.155,abs(above)));
    float panel=mod(stationP.z+15.08,8.933)-4.4665;
    float foot=abs(panel-2.09875*round(panel/2.09875));
-   float footDist=length(vec2(foot,abs(stationP.x)-20.21));
+   float footDist=length(vec2(foot,abs(deckX(stationP))-20.21));
    float runoff=(1.-smoothstep(.017,.105,abs(foot+wash.r*.27-.07)))*smoothstep(.14,.71,above+grain.r*.46)*step(above,.691);
    float rust=runoff*smoothstep(.32,.90,fract(floor((stationP.z+10.)*.48)*.618));
    float damp=1.-.63*(1.-smoothstep(.047,.19,footDist))*smoothstep(.65,.686,above);
@@ -150,7 +151,7 @@ export function railPaint(m, night) {
    vec3 stain=texture2D(map,vMapUv).rgb;
    vec3 grain=texture2D(map,vMapUv.yx*vec2(3.85,2.27)+.23).rgb;
    vec3 scuff=texture2D(map,vMapUv*vec2(.59,10.)).rgb;
-   float h=stationP.y-12.744+.000131*(stationP.z-74.25)*(stationP.z-74.25);
+   float h=stationP.y-deckHeight(stationP.z);
    float joint=min(abs(h-.766),abs(h-1.367));
    float worn=1.-smoothstep(.003,.036,joint);
    float pits=smoothstep(.319,.355,(stain.r-stain.b)*.52+(grain.r-grain.b)*.32+.021*worn);

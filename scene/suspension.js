@@ -157,7 +157,12 @@ function anchorage(parts, bulbs, m, x, a, b, c, k) {
   const y = c + k * z
   parts.beam(zinc, [x, y, z], [x, bottom, b], 0.509, true)
   parts.place(ring, paint, V(x, y, z), V(0.729, 0.729, 0.093), q)
-  parts.box(paint, x, bottom - 0.65, b, 0.86, 2.286, 1.78)
+  if (dir < 0) parts.box(paint, x, bottom - 0.65, b, 0.86, 2.286, 1.78)
+  else {
+    const socket = b - .207
+    parts.place(ring, zinc, V(x, c + k * socket, socket), V(.908, .908, .148), q)
+    parts.beam(zinc, [x, bottom, b], [x, bottom + k * .64, b + .64], .506, true)
+  }
 }
 
 export function suspension(parent, m, bulbs, night) {

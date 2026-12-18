@@ -10,6 +10,8 @@ function pavement(parent, m, castStone, night) {
   const { run, finish } = assembly(parent)
   const paint = roadPaint(m, night)
   const random = seedRandom(1444)
+  for (let j = 32; j < 37; j++)
+    run(castStone, 0, -.365, start + (j + .5) * pitch, 4.19, .256, pitch + .008, 0xb3b4ad)
   for (const side of directions) {
     for (let j = -4; j < 37; j++) {
       const a = start + j * pitch,

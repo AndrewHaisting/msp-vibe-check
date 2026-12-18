@@ -1,11 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { bend, drift, grade, end, tilt } from '../scene/alignment.js'
 import { paths, cutPaths } from '../scene/parkway/links.js'
 import { constrain, camera, nearPlane } from '../scene/navigation.js'
 import {
   start, junction, walkY, walkZ, edgeZ, inlandZ, trailWest, trailEast,
   roadHalf, roadZ, landY, eyeHeight,
 } from '../scene/parkway/profile.js'
+
+test('the west approach changes grade continuously and clears the parkway', () => {
+  const epsilon = .001
+  const derivative = (f, z) => (f(z + epsilon) - f(z - epsilon)) / (2 * epsilon)
+  for (let z = end; z < 261; z += .5) {
+    assert.ok(Math.abs(derivative(bend, z) - drift(z)) < .00001)
+    assert.ok(Math.abs(derivative(grade, z) + Math.tan(2 * Math.asin(tilt(z).x))) < .00001)
+  }
+  assert.equal(bend(end), 0)
+  assert.ok(Math.abs(grade(214) - 10.61) < .05)
+  assert.ok(Math.abs(grade(242) - 10.43) < .06)
+  assert.ok(grade(211) - 2.51 - landY(61, 211) > 4.3)
+})
 
 test('the entire river walk is under the lens and within flight limits', () => {
   const p = camera.position.clone()

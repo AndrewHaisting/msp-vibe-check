@@ -106,7 +106,11 @@ export function parkway(parent, m) {
   })
   top(grass, (x, z, s) => {
     const back = roadZ(x) + roadHalf(x) + 5.14
-    return [[x, roadY(x) + 0.22, back, s, 0, 9], [x, 3.1, back + 46, s, 46, 9],
+    const west = MathUtils.smoothstep(x, 8, 39) * (1 - MathUtils.smoothstep(x, 85, 119))
+    return [[x, roadY(x) + 0.22, back, s, 0, 9],
+      [x, lerp(roadY(x) + .18, 4.4, west), back + 4, s, 4, 9],
+      [x, lerp(roadY(x) + .12, 4.15, west), back + 20, s, 20, 9],
+      [x, 3.1, back + 46, s, 46, 9],
       [x, 3.1, 327, s, 100, 9]]
   })
   const tick = verge(parent, lit, park)

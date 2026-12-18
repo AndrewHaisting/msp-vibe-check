@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from 'three'
-import { grade, origin, outer, skew } from './alignment.js'
+import { bend, grade, origin, outer, skew } from './alignment.js'
 import { edgeZ, eyeHeight, inlandZ, start, walkY, walkZ, last } from './parkway/profile.js'
 
 const { clamp, degToRad, lerp, smoothstep } = MathUtils
@@ -7,8 +7,9 @@ const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
 const islandLimit = x => clamp(6 + (origin - sideLimit - x), 6, 53)
-const offset = ({ x, z }) => (x - origin) * cos - z * sin
-const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
+const station = ({ x, z }) => (x - origin) * sin + z * cos
+const offset = p => (p.x - origin) * cos - p.z * sin - bend(station(p))
+const deck = p => grade(station(p))
 
 export function constrain(position, previous) {
   position.x = clamp(position.x, -16, last - 3)

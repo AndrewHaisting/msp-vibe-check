@@ -99,10 +99,15 @@ export function batch(parent) {
     pole = new T.CylinderGeometry(0.5, 0.5, 1, 8)
   const bulb = new T.SphereGeometry(0.5, 8, 6)
   const up = V(0, 1, 0)
-  function place(shape, mat, pos, size, rotation = new T.Quaternion(), tint = 0xffffff) {
+  function place(shape, mat, pos, size, rotation = new T.Quaternion(), tint = 0xffffff, shear = 0) {
     const key = shape.uuid + mat.uuid + batchSection(shape, pos)
     if (!batches.has(key)) batches.set(key, { shape, mat, items: [] })
-    batches.get(key).items.push([new T.Matrix4().compose(pos, rotation, size), new T.Color(tint)])
+    const matrix = new T.Matrix4().compose(pos, rotation, size)
+    if (shear) {
+      const m = matrix.elements
+      for (let i = 0; i < 12; i += 4) m[i] += shear * m[i + 2]
+    }
+    batches.get(key).items.push([matrix, new T.Color(tint)])
   }
   function box(mat, x, y, z, w, h, d, tint, angle = 0) {
     place(boxShape, mat, V(x, y, z), V(w, h, d), new T.Quaternion().setFromAxisAngle(up, angle), tint)

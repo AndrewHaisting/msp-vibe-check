@@ -5,6 +5,7 @@ import { streetLighting } from './streetlights.js'
 import { lamps, channelLights } from './lamps.js'
 import { supports } from './supports.js'
 import { towers } from './towers.js'
+import { backSpans } from './parkway/back-spans.js'
 import { approach } from './island-approach.js'
 import { girders } from './girders.js'
 import { walkway } from './walkway.js'
@@ -24,6 +25,7 @@ export function bridge(scene, m) {
   girders(root, m, night, time)
   const rock = supports(root, m, night, time)
   approach(root, m, rock, bulbs)
+  backSpans(root, m, rock)
   const lightCaps = towers(root, m, bulbs, night)
   suspension(root, m, bulbs, night)
   const switchLamps = bulbs.finish()
