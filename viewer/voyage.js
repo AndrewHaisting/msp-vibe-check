@@ -2,7 +2,8 @@ import { Vector3, MathUtils } from 'three'
 import { length, pointAt, station } from '../scene/river/course.js'
 import { pilot, turnFrom, upper, lower, passage, rateAt } from './pilot.js'
 import { transfer } from './transfer.js'
-import { cityEdge, range } from '../scene/globe.js'
+import { cityEdge, launch, range } from '../scene/globe.js'
+import { views } from '../scene/ascent.js'
 export { pilot, turnFrom, approach, passage } from './pilot.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
@@ -92,7 +93,9 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     canvas.focus()
   }
   function visit(id) {
-    const stop = stops.find((row) => row[0] === id)
+    // A shareable start for free flight at the top of the guided climb.
+    const earth = id === 'earth'
+    const stop = stops.find((row) => row[0] === (earth ? 'home' : id))
     if (!stop) return
     pause()
     leave?.()
@@ -103,7 +106,8 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     aim.home = distance === null
     aim.lens = aim.home ? null : flightLens
     if (aim.home) {
-      camera.position.set(13.2, 1.85, 141)
+      camera.position.copy(launch)
+      if (earth) camera.position.y = views.at(-1)[0]
       const { yaw, pitch } = opening()
       Object.assign(aim, { yaw, pitch, zoom: 1 })
     } else {
@@ -181,5 +185,5 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     if (cruise === 1 && (s <= 0 || s >= length)) pause()
     return true
   }
-  return { move, pause, close: () => show(false) }
+  return { move, pause, close: () => show(false), get active() { return dir !== 0 } }
 }

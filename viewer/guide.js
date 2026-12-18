@@ -51,6 +51,7 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   const query = (s) => document.querySelector(s)
   const controls = query('#controls')
   const play = query('#play')
+  const playLabel = play.querySelector('span')
   const back = query('#river')
   const readout = query('#altitude span')
   const follow = query('#follow')
@@ -61,16 +62,17 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   const subject = () => compose(trip, start, opening(), camera.aspect)
 
   function update(now = performance.now(), moved = false) {
-    const mode = trip.active ? 'Pause' : trip.paused ? 'Resume' : 'Fly up'
-    if (play.textContent !== mode) {
-      play.textContent = mode
+    const mode = trip.active ? 'Pause' : trip.paused ? 'Resume' : 'Lift off'
+    if (play.dataset.mode !== mode) {
+      playLabel.textContent = mode
       play.dataset.mode = mode
     }
     const off = !camera.position.equals(position) || !aim.home
     const atSign = camera.position.x === position.x && camera.position.z === position.z
-    const canFollow = !aim.home && (engaged || atSign || trip.height() > 80)
+    const canFollow = !aim.home && ((engaged && !manual) || (atSign && !route.active && !walk.active))
     if (follow.hidden === canFollow) follow.hidden = !canFollow
-    if (back.hidden === (off || engaged)) back.hidden = !(off || engaged)
+    const showBack = !route.active && (off || engaged)
+    if (back.hidden === showBack) back.hidden = !showBack
     if (!moved || now - last > 100) {
       const h = trip.height()
       if (h !== displayed) {
@@ -162,7 +164,7 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   }
   function visit(height) {
     returning = height === trip.river
-    depart(!returning && (height > trip.height() || range(camera.position) > cityEdge))
+    depart(!returning)
     trip.go(height)
     center()
     update()
@@ -206,19 +208,23 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   }
   function fillStops() {
     stops.replaceChildren()
-    const origin = engaged ? trip.path.start : camera.position
+    // Free flight can leave the previous launch on another continent.
+    // Only the first stop goes back there. Name the other stops for the
+    // column we're about to fly, even before the visitor chooses a height.
+    const guiding = engaged && !manual
+    const origin = guiding ? trip.path.start : camera.position
     const remote = Math.hypot(origin.x - position.x, origin.z - position.z) > 3
     const abroad = range(origin) > cityEdge
     const local = ['Launch point', 'Bridges', 'River bend', 'Riverbanks', 'Valley', 'Street grid']
     const global = ['Grain Belt sign', 'Low flight', 'Landscape', 'From above', 'Overhead', 'Region', 'Clouds', 'Stratosphere', 'High atmosphere']
     let selected
     for (const [i, [height, name]] of views.entries()) {
-      if (i && !abroad && height <= origin.y && (engaged || origin.y < 120)) continue
+      if (i && !abroad && height <= origin.y && (guiding || origin.y < 120)) continue
       const item = document.createElement('button')
       const value = document.createElement('span')
       item.textContent = !i && engaged && start ? local[0]
         : abroad && global[i] ? global[i] : remote && i && local[i] ? local[i] : name
-      value.textContent = elevation(!i && engaged ? origin.y : height)
+      value.textContent = elevation(!i && engaged ? trip.path.start.y : height)
       item.append(value)
       item.onclick = () => visit(height)
       stops.append(item)
@@ -297,7 +303,7 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause()
   })
-  return { pause, update, move, cancel, resize() {
+  return { pause, update, move, cancel, get active() { return engaged && !manual }, resize() {
     if (aim.lens === lens) draw(0)
     else aim.reframe(opening())
   } }

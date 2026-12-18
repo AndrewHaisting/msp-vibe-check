@@ -51,7 +51,7 @@ const nextFrame = page => page.evaluate(() => new Promise(resolve =>
 
 test('day/night changes the scene, keyboard flight and captured look move the camera', async t => {
   const page = await open(t, { viewport: { width: 1280, height: 720 } })
-  for (const name of ['Route', 'Walk', 'Day', 'Night'])
+  for (const name of ['Free flight', 'River', 'Lift off', 'Walk', 'Day', 'Night'])
     assert.ok(await page.getByRole('button', { name, exact: true }).isVisible(), name)
   const day = await scene(page)
   await page.getByRole('button', { name: 'Night' }).click()
@@ -264,7 +264,7 @@ test('a paused ascent, free look, day change and descent return to the same ripp
   await nextFrame(page)
   assert.ok(paused.equals(await scene(page)))
   await page.tap('#play')
-  await page.getByRole('button', { name: 'Fly up', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Lift off', exact: true }).waitFor()
   assert.equal(await page.textContent('#altitude span'), '45 m')
   await page.mouse.move(160, 250)
   await page.mouse.down()
@@ -309,7 +309,7 @@ test('the guides fit a narrow touch viewport and the stops scroll in landscape',
   const page = await open(t, { viewport: { width: 320, height: 578 }, hasTouch: true, isMobile: true })
   async function inBounds() {
     return page.evaluate(() => {
-      const buttons = [...document.querySelectorAll('nav button,#help,#instruments button')].filter(b => b.offsetWidth)
+      const buttons = [...document.querySelectorAll('nav button,#help,#lights button,#actions button,#instruments button')].filter(b => b.offsetWidth)
       return buttons.every(b => {
         const { top, right, left, bottom } = b.getBoundingClientRect()
         return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight &&
@@ -331,3 +331,57 @@ test('the guides fit a narrow touch viewport and the stops scroll in landscape',
   await page.getByRole('button', { name: 'Pause' }).waitFor()
   assert.ok(await inBounds())
 })
+
+for (const touch of [false, true]) {
+  test(`free flight and both guides work far from the river by ${touch ? 'touch' : 'keyboard'}`, async t => {
+    const page = await open(t, touch ? {
+      viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    } : { viewport: { width: 1280, height: 720 } })
+    const mode = async name => {
+      const id = { lift: 'play', river: 'routes', walk: 'walk', free: 'free' }[name]
+      await page.locator(`#controls[data-mode="${name}"] nav #${id}[aria-pressed=true]`).waitFor({ timeout: 5000 })
+      assert.equal(await page.locator('nav [aria-pressed=true]').count(), 1)
+    }
+    async function choose(selector, key) {
+      if (touch) await page.tap(selector)
+      else await page.keyboard.press(key)
+    }
+    async function leave() {
+      await choose('#free', 'x')
+      await mode('free')
+      await nextFrame(page)
+      const stationary = await scene(page)
+      await nextFrame(page)
+      assert.ok(stationary.equals(await scene(page)))
+    }
+    await page.evaluate(() => { location.hash = 'earth' })
+    await page.locator('#locator').waitFor()
+    assert.equal(await page.textContent('#altitude span'), '18,000 km')
+    const coordinates = page.locator('#locator span')
+    const start = await coordinates.textContent()
+    const stick = await page.locator('.fly-pad').boundingBox()
+    const client = await page.context().newCDPSession(page)
+    if (touch) await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: stick.x + stick.width - 5, y: stick.y + stick.height / 2 }],
+    })
+    else await page.keyboard.down('d')
+    await page.waitForFunction(start => document.querySelector('#locator span').textContent !== start, start)
+    if (touch) await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    else await page.keyboard.up('d')
+    assert.equal(await page.textContent('#altitude span'), '18,000 km')
+    await choose('#play', 'u')
+    await mode('lift')
+    await page.waitForFunction(() => document.querySelector('#altitude span').textContent !== '18,000 km')
+    await leave()
+    if (touch) await page.tap('#routes')
+    await choose('#upstream', '[')
+    await mode('river')
+    await leave()
+    await choose('#walk', 'g')
+    await mode('walk')
+    await leave()
+    await page.evaluate(() => { location.hash = 'home' })
+    await page.locator('#river').waitFor({ state: 'hidden' })
+    assert.equal(await page.textContent('#altitude span'), '1.85 m')
+  })
+}

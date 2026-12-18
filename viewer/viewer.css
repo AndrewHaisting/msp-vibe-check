@@ -28,103 +28,134 @@ body.fly-locked .fly-cross { display: block }
 body.fly-locked canvas { cursor: none }
 canvas { cursor: crosshair }
 @media (max-height: 420px) { .fly-pad, .fly-lift { bottom: calc(70px + env(safe-area-inset-bottom)) } }
-body { margin: 0; overflow: hidden; font: 14px system-ui, sans-serif; color: white; background: #080b0f }
-canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none }
-#notice, #tips, nav { position: fixed; left: 50%; transform: translateX(-50%) }
-#notice { top: 45%; text-align: center }
-#tips, a { text-shadow: 0 1px 3px #000, 0 0 6px #000 }
-#tips { bottom: calc(84px + env(safe-area-inset-bottom)); width: 95%; text-align: center; pointer-events: none; font-size: 13px }
+
+:root {
+  --glass:#0a1c2be6;
+  --paper:#f5faff;
+  --ink:#102439;
+  --halo:0 2px 14px #02111e35, inset 0 0 0 1px #fff2;
+  --top:calc(16px + env(safe-area-inset-top));
+  --left:calc(18px + env(safe-area-inset-left));
+  --right:calc(18px + env(safe-area-inset-right));
+  --bottom:calc(20px + env(safe-area-inset-bottom));
+}
+body { margin:0; overflow:hidden; font:14px system-ui,sans-serif; color:white; background:#080b0f }
+canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; outline:none }
+canvas[aria-busy=true] { visibility:hidden }
+[hidden] { display:none!important }
+#notice, #tips, nav { position:fixed; left:50%; transform:translateX(-50%) }
+#notice { top:45%; text-align:center }
+#tips, a, #locator { text-shadow:0 1px 3px #000, 0 0 6px #000 }
+a { position:fixed; right:6px; bottom:3px; color:white; font-size:10px; text-decoration:none }
+
+#tips {
+  bottom:calc(72px + var(--bottom)); width:95%; text-align:center;
+  pointer-events:none; font-size:13px; font-weight:500;
+}
 #tips .touch, #tips .walking, #tips .landing, .fly-locked #tips,
-#controls:is([data-walk=on],[data-walk=landing]) #tips .flying {display:none}
-#controls[data-walk=on] #tips .walking.desktop,
-#controls[data-walk=landing] #tips .landing {display:inline}
-#place:not(:empty) {display:block;margin-top:4px;font-weight:650}
-@media (pointer: coarse) {
-  #tips { top: calc(16px + env(safe-area-inset-top)); bottom: auto }
-  #tips .desktop, #controls[data-walk=on] #tips .walking.desktop { display:none }
-  #tips .touch.flying, #controls[data-walk=on] #tips .walking.touch { display:inline }
-}
-nav { bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; padding: 4px; border-radius: 40px; background: #142638de; box-shadow: 0 2px 12px #0004 }
-nav button { width: 46px; height: 42px; cursor: pointer; border: none; border-radius: inherit; color: white; background: transparent }
-nav button[aria-pressed=true] { background: white; color: #142638 }
-nav button:focus-visible { outline: 3px solid #73cfff }
-nav svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; vertical-align: middle }
-a { position: fixed; right: 6px; bottom: 3px; color: white; font-size: 10px; text-decoration: none }
-#routes, #stop, #walk { width:auto; padding:0 15px; font:600 14px system-ui; }
-#walk { margin-right:4px }
-@media (max-width:360px) { #walk,#routes,#stop {padding:0 9px} }
-#stop, #routes[aria-expanded=true] { background:#ffffff24 }
-#voyage { position:fixed; bottom:calc(80px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
-  display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(300px,86vw); padding:12px;
-  border:1px solid #ffffff2b; border-radius:22px; background:#102337f5; box-shadow:0 5px 24px #0005; z-index:6 }
-#voyage[hidden] { display:none }
-#voyage button, #voyage select { min-height:44px; font:500 15px system-ui; padding:0 10px; cursor:pointer; color:white; background:#ffffff14; border:0; border-radius:12px }
-#voyage select { grid-column:1/-1; color-scheme:dark }
-#voyage option { background:#142638 }
-#voyage button { background:#d5edff; color:#142638 }
-#controls:has(#voyage:not([hidden])) #tips { visibility:hidden }
+#controls:is([data-walk=on],[data-walk=landing]) #tips .flying, .phone-guide { display:none }
+#controls[data-walk=on] #tips .walking.desktop, #controls[data-walk=landing] #tips .landing { display:inline }
+#place:not(:empty) { display:block; margin-top:4px; font-weight:650 }
+#controls:has(.sheet:not([hidden]),#voyage:not([hidden])) #tips,
+#controls:is([data-aloft],[data-mode=river],[data-mode=lift]) #tips { visibility:hidden }
 
-canvas[aria-busy=true] { visibility: hidden }
+nav, #heading, #lights, #help { position:fixed; z-index:6 }
+nav, #instruments, #lights, #actions, #help {
+  display:flex; padding:3px; border-radius:32px;
+  background:var(--glass); box-shadow:var(--halo);
+}
+#controls button:not([data-rise]) {
+  border:0; color:var(--paper); background-color:transparent; border-radius:24px; font:600 14px system-ui;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; cursor:pointer;
+}
+#controls button:focus-visible, #controls select:focus-visible { outline:3px solid #73cfff; outline-offset:1px }
+#controls button:not([data-rise]):active { transform:scale(.96) }
+#controls button[aria-expanded=true] { background-color:#ffffff26 }
+#controls button[aria-pressed=true] { background-color:var(--paper); color:var(--ink) }
+#controls button svg {
+  fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+  vertical-align:middle; width:20px; height:20px;
+}
+nav { bottom:var(--bottom); padding:5px }
+nav button { display:flex; align-items:center; justify-content:center; gap:7px; height:45px; padding:0 17px; white-space:nowrap }
+#play { min-width:109px }
+#controls #play[data-mode=Pause] svg { display:none }
+#play[data-mode=Pause]::before { content:""; width:5px; height:14px; border-inline:3px solid currentColor }
+#controls:is([data-mode=river],[data-mode=lift]) :is(.fly-pad,.fly-lift button) { opacity:.37 }
 
-/* Keep the guide within thumb reach and the view clear at eye level. */
-#instruments, #help, .sheet {
-  position:fixed; top:calc(16px + env(safe-area-inset-top)); z-index:6;
-  background:#142638de; border-radius:24px; box-shadow:0 2px 12px #0004;
+#heading, #lights, #help { top:var(--top) }
+#heading { display:flex; align-items:flex-start; gap:8px; left:var(--left) }
+#instruments button, #actions button { padding:0 13px; min-height:40px }
+#instruments button { min-width:96px; font-variant-numeric:tabular-nums; white-space:nowrap }
+#controls #altitude svg { width:15px; height:15px }
+#actions:not(:has(button:not([hidden]))) { display:none }
+#actions #stop { background-color:#d5edff; color:var(--ink) }
+#actions #turn svg { margin-right:6px }
+#lights { right:calc(var(--right) + 54px) }
+#lights button { width:42px; height:40px }
+#controls #lights svg { width:18px; height:18px; stroke-width:1.4 }
+#controls #help { display:grid; place-items:center; right:var(--right); width:46px; height:46px; font-size:18px; background:var(--glass) }
+#locator {
+  position:fixed; display:flex; align-items:center; gap:6px; left:var(--left); top:calc(var(--top) + 54px);
+  font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; pointer-events:none;
 }
-#instruments { left:calc(18px + env(safe-area-inset-left)); display:flex; padding:2px }
-#instruments button, .sheet button, #help, #play {
-  font:600 14px system-ui; color:white; cursor:pointer; border:none;
+#locator svg { width:18px; height:18px; fill:var(--paper); filter:drop-shadow(0 1px 2px #000b) }
+
+#voyage, .sheet {
+  position:fixed; width:min(332px, 100vw - 36px); border:1px solid #ffffff2b; border-radius:22px;
+  box-sizing:border-box; padding:12px; background:#102337fa; box-shadow:0 5px 24px #0005; z-index:8;
+  overflow:auto; scrollbar-width:thin;
 }
-#instruments button, .sheet button { background:transparent; padding:0 12px; min-height:40px; border-radius:inherit }
-#instruments svg { width:15px; stroke:currentColor; stroke-width:1.8; fill:none; vertical-align:middle }
-#altitude { font-variant-numeric:tabular-nums }
-#help { right:calc(18px + env(safe-area-inset-right)); height:44px; width:44px; font-size:18px }
-#play { width:auto; min-width:71px; padding:0 11px; margin-right:5px; white-space:nowrap }
-#play:is([data-mode=Resume],[data-mode=Pause]), #instruments [aria-expanded=true], #stops [aria-current=location] { background:#ffffff24 }
-#instruments #river, #instruments #follow { color:#c8e8ff }
-.sheet {
-  top:calc(68px + env(safe-area-inset-top)); width:min(330px, 100vw - 36px);
-  max-height:calc(100dvh - 155px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  box-sizing:border-box; overflow:auto; background:#102337fa; scrollbar-width:thin;
-  border:1px solid #ffffff2b; z-index:8; padding:10px; border-radius:20px;
-}
-.sheet button { border-radius:12px; min-height:44px; width:100% }
-#stops { left:calc(18px + env(safe-area-inset-left)) }
+#voyage { bottom:calc(var(--bottom) + 65px); left:50%; transform:translateX(-50%);
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:calc(100dvh - var(--bottom) - var(--top) - 70px) }
+#voyage button, #voyage select { min-height:44px; font:500 15px system-ui; padding:0 10px; cursor:pointer;
+  color:white; background:#ffffff14; border:0; border-radius:12px }
+#voyage select { grid-column:1/-1; color-scheme:dark; max-width:100%; min-width:0 }
+#voyage option { background:var(--ink) }
+#controls #voyage button { background-color:#d5edff; color:var(--ink); border-radius:12px }
+.sheet { top:calc(var(--top) + 54px); max-height:calc(100dvh - 122px - var(--top) - var(--bottom)) }
+#controls .sheet button { border-radius:12px; min-height:44px; width:100%; padding:0 12px }
+#stops { left:var(--left) }
 #stops button { display:flex; align-items:center; justify-content:space-between; text-align:left }
+#controls #stops [aria-current=location] { background-color:#ffffff26 }
 #stops span { color:#c8e8ff; font-size:13px }
-#instructions { right:calc(18px + env(safe-area-inset-right)); padding:20px; line-height:1.45 }
+#instructions { right:var(--right); padding:20px; line-height:1.45; width:min(385px, 100vw - 36px) }
 #instructions h1 { font-size:19px; margin:0 }
 #instructions p { margin:.8em 0 }
-#instructions .shortcuts { color:#c8e8ff }
+#instructions .shortcuts, #instructions .phone-guide { color:#c8e8ff }
 #instructions div:last-child { display:flex; gap:8px }
-#instructions button { background:#ffffff1a }
-#instructions #dismiss { background:#d5edff; color:#142638; width:35% }
-#controls:has(.sheet:not([hidden])) #tips { visibility:hidden }
-#controls:has(#play[data-mode=Pause]) #tips, #controls[data-aloft] #tips { visibility:hidden }
-#controls button:not([data-rise]) { touch-action:manipulation; -webkit-tap-highlight-color:transparent }
-#controls button:not([data-rise]):active { transform:scale(.95) }
-#controls:has(#play[data-mode=Pause]) :is(.fly-pad,.fly-lift button) { opacity:.37 }
+#controls #instructions button { background-color:#ffffff1a }
+#controls #instructions #dismiss { background-color:#d5edff; color:var(--ink); width:35% }
 @media (hover:hover) {
-  #controls button:not([aria-pressed=true]):hover { background-color:#ffffff28 }
+  #controls button:not([aria-pressed=true],[data-rise]):hover { background-color:#ffffff28 }
 }
 @media (pointer:coarse) {
-  #tips { top:calc(74px + env(safe-area-inset-top)) }
-  #instructions .shortcuts { display:none }
+  #tips { top:calc(var(--top) + 60px); bottom:auto }
+  #controls:has(#locator:not([hidden])) #tips { visibility:hidden }
+  #tips .desktop, #controls[data-walk=on] #tips .walking.desktop, .shortcuts { display:none }
+  #tips .touch.flying, #controls[data-walk=on] #tips .walking.touch, .phone-guide { display:inline }
 }
-@media (max-width:410px) {
-  #routes,#walk,#play,#stop { padding:0 10px }
-  #play { min-width:66px }
+@media (max-width:540px) {
+  nav { padding:4px; border-radius:22px }
+  nav button { flex-direction:column; gap:3px; padding:0 5px; height:54px; width:21vw }
+  #controls nav button { border-radius:18px; font-size:12px }
+  #play { min-width:0; width:21vw }
+  #free { width:24vw; min-width:76px }
+  #play[data-mode=Pause]::before { margin-block:3px }
+  #heading { flex-direction:column; gap:6px }
+  #locator { left:auto; right:var(--right); top:calc(var(--top) + 65px); font-size:11px }
+  #controls:has(#actions button:not([hidden])) #tips { top:calc(var(--top) + 108px) }
+  #voyage { bottom:calc(var(--bottom) + 72px) }
+  .fly-pad, .fly-lift { bottom:calc(var(--bottom) + 86px) }
 }
-@media (max-width:365px) {
-  #routes,#walk,#play,#stop { padding:0 7px; font-size:13px; margin-right:0 }
-  nav button { width:41px }
-  #play { min-width:57px; padding:0 5px }
-  #instruments { left:8px }
-  #instruments button { padding:0 9px; font-size:13px }
-  #help { right:8px }
+@media (max-width:380px) {
+  :root { --left:calc(9px + env(safe-area-inset-left)); --right:calc(9px + env(safe-area-inset-right)) }
+  #instruments button, #actions button { padding:0 10px }
+  #locator { font-size:10px; gap:3px }
 }
 @media (max-height:500px) {
+  :root { --top:calc(8px + env(safe-area-inset-top)); --bottom:calc(15px + env(safe-area-inset-bottom)) }
   #tips { display:none }
-  #instruments, #help { top:calc(9px + env(safe-area-inset-top)) }
-  .sheet { top:calc(58px + env(safe-area-inset-top)); max-height:calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) }
+  #actions button { padding:0 9px }
+  .sheet { max-height:calc(100dvh - 115px - var(--top) - var(--bottom)) }
 }

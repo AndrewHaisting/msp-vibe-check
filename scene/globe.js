@@ -99,6 +99,12 @@ const latitude = 44.985378 * Math.PI / 180
 const longitude = -93.264884
 const sin = Math.sin(latitude), cos = Math.cos(latitude)
 const { radToDeg, degToRad, euclideanModulo } = MathUtils
+const polarAxis = new Vector3(-south * cos, sin, -east * cos)
+
+export function north(camera) {
+  const pole = normal.copy(polarAxis).applyQuaternion(basis(camera, rotation).invert())
+  return Math.atan2(pole.x, -pole.z)
+}
 
 export function coordinates(p) {
   const n = normal.copy(Y).applyQuaternion(basisAt(p, rotation))

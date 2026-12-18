@@ -7,6 +7,7 @@ import { gestures, minFov } from './gestures.js'
 import { createCamera } from './camera.js'
 import { promenade } from './walk.js'
 import { guide } from './guide.js'
+import { instruments } from './instruments.js'
 
 const notice = document.querySelector('#notice')
 async function start() {
@@ -70,6 +71,7 @@ async function start() {
     reverse: walk.reverse,
   })
   trip = guide({ camera, world, canvas, aim, frame, release, walk, route, opening })
+  const display = instruments({ canvas, camera, aim, trip, walk, route, release })
   function link() {
     if (location.hash === '#walk') walk.land(true)
   }
@@ -113,6 +115,7 @@ async function start() {
       route.pause()
     } else moved = trip.move(dt) || route.move(dt)
     trip.update(now, moved)
+    display(now)
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
     render(night)

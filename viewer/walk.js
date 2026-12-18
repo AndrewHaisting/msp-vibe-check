@@ -17,8 +17,6 @@ export function promenade({ canvas, camera, world, aim, frame, release, leave })
   let approach
 
   function feedback(on, place = '') {
-    const active = on || !!approach
-    button.textContent = active ? 'Fly' : 'Walk'
     turn.hidden = !on
     note.textContent = place
     controls.dataset.walk = on ? 'on' : approach ? 'landing' : 'off'
@@ -102,6 +100,7 @@ export function promenade({ canvas, camera, world, aim, frame, release, leave })
   }
   return {
     cancel, takeOff, land, reverse,
+    get active() { return motion.walking || !!approach },
     get location() { return motion.location },
     restore({ distance, side }) { motion.setWalk(true, distance, side) },
     move(keys, dt) {
