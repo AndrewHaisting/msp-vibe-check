@@ -146,22 +146,8 @@ scene code in `concepts/river/` and no viewer.
 
 ### Run purpose
 
-Every new run requires a `purpose`, a one-sentence summary of the prompt’s
-goal. It serves as the run’s subtitle. Name the change or question so readers
-scanning the list can decide whether to open the run.
-
-Include the purpose in `inputs/prompt.md` when writing the assignment.
-
-> **Purpose**
->
-> Find out why fast flights stutter under the bridge and smooth out the crossing.
-
-At startup, use the purpose supplied in the prompt. If the prompt omits it,
-the agent summarizes the goal in one sentence. In either case, pass the
-sentence to `start` with `--purpose '…'` and leave the committed prompt intact.
-
-New runs use schema version 2. Existing version 1 runs remain valid without
-a purpose.
+Use `--purpose` to summarize the prompt’s goal in one sentence for the run’s
+subtitle. Use the prompt’s wording if it already provides one.
 
 ### Writing a decision
 
