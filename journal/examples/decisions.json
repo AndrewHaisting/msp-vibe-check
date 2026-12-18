@@ -11,7 +11,6 @@
     "disciplines": [
       "geometry"
     ],
-    "type": "addition",
     "magnitude": "medium",
     "outcome": "kept",
     "viewpoints": [
@@ -54,7 +53,6 @@
     "disciplines": [
       "geometry"
     ],
-    "type": "refinement",
     "magnitude": "medium",
     "outcome": "kept",
     "opportunity": "More varied treetops could open a glimpse of the school roof from the bridge.",
@@ -89,7 +87,6 @@
       "materials",
       "rendering"
     ],
-    "type": "investigation",
     "magnitude": "small",
     "outcome": "rejected",
     "opportunity": "Fine leaves could shimmer less as the camera turns.",

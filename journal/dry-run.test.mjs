@@ -99,7 +99,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['capture', 'flight', 'trial.png', 'after', 'Synthetic fixture'])
   const item = {
     components: ['girders', part.id, 'bridge', 'viewer'], disciplines: ['performance'],
-    type: 'optimization', magnitude: 'small', outcome: 'kept', promptRefs: ['launch', prompt.id],
+    magnitude: 'small', outcome: 'kept', promptRefs: ['launch', prompt.id],
     researchRefs: [study.id], opportunity: 'Flying past the bridge could be smoother.',
     evidence: 'Ten batches for identical parts.', approach: ['Try ', { text: 'batching', cite: source.id }],
     result: 'One batch with every bolt retained.',
@@ -147,6 +147,9 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['check', 'archive'], undefined, undefined, temp)
   const file = join(temp, 'archive/decisions.json')
   const saved = JSON.parse(readFileSync(file, 'utf8'))
+  saved[0].type = 'optimization'
+  saved[1].type = 'verification'
+  saved[1].outcome = 'kept'
   saved[0].components = ['girders', part.id]
   saved[0].scope = ['girders', 'bridge', 'viewer']
   writeFileSync(file, JSON.stringify(saved))

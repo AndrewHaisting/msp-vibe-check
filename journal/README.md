@@ -55,7 +55,6 @@ node "$J" end river-night-02 - <<'JSON'
 {
   "components": ["girders", "renderer", "bridge"],
   "disciplines": ["performance", "rendering"],
-  "type": "optimization",
   "magnitude": "small",
   "outcome": "kept",
   "opportunity": "Fast turns under the deck could feel smoother.",
@@ -136,8 +135,9 @@ scene code in `concepts/river/` and no viewer.
 | `approach` | What did you try? |
 | `result` | What happened? |
 
-Use `disciplines[]` for aspects such as geometry and lighting, `type` for the
-work performed and `outcome` for its disposition. Optional arrays include
+List one or more areas of work in `disciplines[]`, such as geometry and
+lighting. Describe the work in `approach` and record its disposition in
+`outcome`. Optional arrays include
 `attempts`, `measurements`, `nextIdeas`, `viewpoints` and `conditions`.
 
 Every decision requires an agent-assessed `magnitude`. Rate how broadly the
@@ -251,8 +251,10 @@ Check after each batch. Validation covers shape, IDs, chronology, references,
 counters and frame presence. Finish requires a clean scene and viewer, no pending interval,
 at least one decision, and coverage of every commit in
 `git rev-list PROMPT_COMMIT..HEAD -- scene viewer concepts/river`, including documentation there.
-Linked commits must be in range. Retained edits require a commit. Investigations,
-verification and discarded trials can have empty commit arrays. Multiple
+Linked commits must be in range. Use `kept` or `partially_kept` for retained
+edits. Both require a commit. Without a retained edit, use `unchanged` for
+a completed check, `inconclusive` for an unresolved question or `rejected`
+for a discarded trial. These outcomes allow an empty commit array. Multiple
 decisions can share a commit. Explicitly link relevant changes outside those
 directories. Resolve reported gaps and retry before declaring completion.
 

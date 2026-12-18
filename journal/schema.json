@@ -207,7 +207,7 @@
       "dependentRequired": { "startedAt": ["timeBasis"], "timeBasis": ["startedAt"] },
       "type": "object", "additionalProperties": false,
       "required": [
-        "id", "timestamp", "title", "components", "disciplines", "type", "magnitude", "outcome",
+        "id", "timestamp", "title", "components", "disciplines", "magnitude", "outcome",
         "opportunity", "evidence", "approach", "result", "researchRefs", "commits", "usage"
       ],
       "properties": {
@@ -222,7 +222,6 @@
           "type": "array", "minItems": 1, "uniqueItems": true,
           "items": { "enum": ["geometry", "lighting", "materials", "animation", "rendering", "composition", "interaction", "performance", "geography", "tooling"] }
         },
-        "type": { "enum": ["addition", "refinement", "fix", "optimization", "investigation", "verification"] },
         "magnitude": {
           "description": "How broadly the change or trial affects the scene or its behavior, independent of effort, token use or lines changed.",
           "enum": ["tiny", "small", "medium", "large", "massive"]

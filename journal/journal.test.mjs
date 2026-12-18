@@ -103,7 +103,10 @@ test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fie
     [d => { d.scope = ['bridge'] }, /additional properties/],
     [(_, entry) => { entry.research[0].scope = ['bridge'] }, /additional properties/],
     [d => { d.components = ['viewer', 'viewer'] }, /duplicate/],
+    [d => { d.type = 'fix' }, /additional properties/],
+    [d => { delete d.disciplines }, /disciplines/],
     [d => { d.commits = [] }, /needs a commit/],
+    [d => { d.outcome = 'partially_kept'; d.commits = [] }, /needs a commit/],
     [d => { d.startedAt = '2026-12-16T00:00:00Z'; d.timeBasis = 'measured' }, /order/],
     [d => { delete d.result }, /result/],
   ]) {

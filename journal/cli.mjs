@@ -68,7 +68,14 @@ function loadRun(dir) {
   const names = ['decisions', 'research']
   if (entry.run.endedAt) names.push('components', 'sources', 'imports')
   for (const name of names) entry[name] = read(dir, name)
-  for (const item of entry.decisions) mergeLegacyScope(item)
+  for (const item of entry.decisions) {
+    mergeLegacyScope(item)
+    // Early checks could be marked kept without retaining an edit.
+    if (['verification', 'investigation'].includes(item.type) &&
+        ['kept', 'partially_kept'].includes(item.outcome) && item.commits?.length === 0)
+      item.outcome = 'unchanged'
+    delete item.type
+  }
   for (const item of entry.research) mergeLegacyScope(item)
   for (const copy of Object.values(entry.imports ?? {})) mergeLegacyScope(copy.study)
   return entry

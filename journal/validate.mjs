@@ -124,8 +124,7 @@ function snapshot(entry, runs, shared) {
   }
   if (run.endedAt) validateFile('imports', entry.imports)
   for (const decision of decisions) {
-    if (['kept', 'partially_kept'].includes(decision.outcome) &&
-        !['verification', 'investigation'].includes(decision.type) && !decision.commits.length)
+    if (['kept', 'partially_kept'].includes(decision.outcome) && !decision.commits.length)
       throw Error(decision.id + ' needs a commit for a retained change')
     promptLinks(decision, messages, true)
     subjects(decision, local)
