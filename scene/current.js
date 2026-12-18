@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { shore } from './bank.js'
-import { west } from './reach.js'
+import { wall } from './reach.js'
 import { seedRandom } from './model.js'
 
 export const waveMap = spectrum()
@@ -71,14 +71,6 @@ export function flecks() {
     }
   }
   return periodic(data, side, T.RedFormat, 'Floating flecks')
-}
-
-function wall(x) {
-  let i = 1
-  while (i < west.length - 1 && west[i][0] < x) i++
-  const [a, z] = west[i - 1],
-    [b, v] = west[i]
-  return T.MathUtils.lerp(z, v, (x - a) / (b - a))
 }
 
 export function banks() {

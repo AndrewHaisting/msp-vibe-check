@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from 'three'
-import { ground } from './river/ground.js'
+import { floorHeight } from './river/ground.js'
 import { surfaceLevel, pointAt, station } from './river/course.js'
 import { grade, origin, outer, skew } from './alignment.js'
 
@@ -12,7 +12,7 @@ const offset = ({ x, z }) => (x - origin) * cos - z * sin
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function flightFloor(x, z) {
-  return Math.max(surfaceLevel(x, z) + 1, ground(x, z) + 1.65)
+  return Math.max(surfaceLevel(x, z) + 1, floorHeight(x, z) + 1.65)
 }
 
 export function constrain(position, previous) {

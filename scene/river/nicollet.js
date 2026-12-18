@@ -1,4 +1,5 @@
-import { islandRail, railHeight as grade, streetGrade as yRoad } from './rail-bed.js'
+import { overlays } from './ground.js'
+import { railGround, islandRail, railHeight as grade, streetGrade as yRoad } from './rail-bed.js'
 import { sides } from './spans.js'
 import { shaft, web } from './profiles.js'
 
@@ -551,6 +552,7 @@ function alignment(site, a, b) {
   finish()
 }
 export function nicollet(works) {
+  overlays.push(railGround)
   const make = (name) => works.site(name, ...islandRail)
   mainChannel(make('Nicollet Island · Baltimore truss'))
   streets(works)

@@ -1,3 +1,4 @@
+import { gridHeight, overlays } from './river/ground.js'
 import { trackBed } from './river/rail-bed.js'
 import { compact } from './quality.js'
 import * as T from 'three'
@@ -82,7 +83,7 @@ function foundation(parent, outline, material, depth) {
   mesh(parent, geo, material, 0, -2.1, 0).rotation.x = -Math.PI / 2
 }
 
-function slope(parent, map) {
+export function slope(parent, map) {
   const geo = new T.BufferGeometry()
   const positions = [],
     colors = [],
@@ -119,6 +120,7 @@ function slope(parent, map) {
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(index)
+  overlays.push(gridHeight(geo.attributes.position, 584 / step + 1, rows))
   geo.computeVertexNormals()
   mesh(parent, geo, surface(0xa6c4d5, { map, vertexColors: true, roughness: 0.97 }))
 }

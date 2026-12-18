@@ -9,8 +9,11 @@ const bundle = await build({
     contents: `
     export { structures } from './river/structures.js'
     export { terrain } from './river/terrain.js'
-    export { ground } from './river/ground.js'
-    export { flightFloor } from './navigation.js'
+    export { floorHeight as ground } from './river/ground.js'
+    export { slope } from './bank.js'
+    export { hillside } from './east-approach.js'
+    export { crossings } from './reach.js'
+    export { flightFloor,constrain } from './navigation.js'
     export { approach } from '../viewer/voyage.js'
   `,
     resolveDir: import.meta.dirname + '/..',
@@ -21,34 +24,67 @@ const bundle = await build({
   write: false,
   minify: true,
 })
-const { structures, terrain, ground, approach, flightFloor } = await import(
-  'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
-)
+const { structures, terrain, ground, approach, flightFloor, constrain, slope, hillside, crossings } =
+  await import(
+    'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
+  )
 const scene = new Scene()
 terrain(scene)
 structures(scene)
+const basic = { uuid: 'test' }
+crossings(scene, { stone: basic, mortar: basic, dark: basic })
 scene.updateMatrixWorld()
 const p = new Vector3(),
   q = new Vector3(),
   size = new Vector3(),
   matrix = new Matrix4()
+// Vertical descent at the centre of every above-water face. The
+// corridor mesh alone lies several metres below some of these.
+const grids = new Scene()
+slope(grids, null)
+hillside(grids, { stone: { map: null } })
+for (const { geometry } of grids.children) {
+  const index = geometry.index.array,
+    points = geometry.attributes.position
+  let samples = 0,
+    min = Infinity
+  for (let j = 0; j < index.length; j += 3) {
+    p.fromBufferAttribute(points, index[j])
+    for (let k = 1; k < 3; k++) p.add(q.fromBufferAttribute(points, index[j + k]))
+    p.multiplyScalar(1 / 3)
+    if (p.y < 0) continue
+    const h = p.y
+    p.y = 0
+    constrain(p, q.copy(p))
+    min = Math.min(min, p.y - h)
+    samples++
+  }
+  console.log('Near bank faces', samples, 'minimum clearance', min.toFixed(3))
+  assert.ok(samples > 0 && min >= 1.649)
+}
+assert.ok(flightFloor(-241, 21) > 9.5) // West Island Avenue
+assert.ok(flightFloor(-220, -100) < 10) // open cut under Nicollet Street
+assert.ok(flightFloor(126, 142) > 4.8) // west wall
 // Regression cases for a bluff crossing at the U, the gorge rim and
 // the foot of Ford's spillway. These use the actual triangulated bank.
 for (const [x, z] of [
   [1838, -1476],
   [5915, -2422],
   [9242, -66],
+  [-241, 21],
+  [126, 142],
 ]) {
   const origin = new Vector3(x, flightFloor(x, z) + 0.03, z)
   const s = station(x, z)
   pilot(s, 1, q)
   const join = approach(origin, q, 170)
-  assert.ok(join.duration > 0)
+  if (x > 1000) assert.ok(join.duration > 0)
   p.copy(origin)
   const prev = p.clone()
-  for (let i = 1; i <= Math.ceil(join.duration * 60); i++) {
+  const steps = Math.ceil((join.duration || 1.55) * 60)
+  for (let i = 1; i <= steps; i++) {
     const view = pilot(s, 1, p)
-    join.adjust(p, i / 60, 1, view)
+    join.adjust(p, i / 60, i / steps, view)
     assert.ok(p.y >= flightFloor(p.x, p.z))
     assert.ok(p.distanceTo(prev) < 3.1)
     prev.copy(p)

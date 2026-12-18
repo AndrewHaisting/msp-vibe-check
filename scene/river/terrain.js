@@ -1,7 +1,7 @@
 import { trackBed } from './rail-bed.js'
 import { rockGLSL } from './strata.js'
 import { shadeGLSL } from './shade.js'
-import { bins, cell, xyz } from './ground.js'
+import { bins, cell, xyz, overlays } from './ground.js'
 import * as T from 'three'
 import data from './terrain.json' with { type: 'json' }
 import { level } from './course.js'
@@ -18,6 +18,7 @@ export function terrain(scene) {
     index = []
   xyz.length = 0
   bins.clear()
+  overlays.length = 0
   for (let i = 0; i < xs.length; i++) {
     const x = xs[i] / 4,
       z = zs[i] / 4,

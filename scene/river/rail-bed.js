@@ -39,3 +39,23 @@ export function streetGrade(t) {
   if (t > 21) return 14.006 - (t - 21) * 0.093
   return 14.93 - 0.044 * t
 }
+
+// Keep the floor at the railhead only on land. Both river openings and
+// the cut under Nicollet Street must remain flyable at low altitude.
+export function railGround(x, z) {
+  if (x < -364 || x > -118 || z < -409 || z > 299) return -Infinity
+  const u = Math.abs(railOffset(x, z))
+  const t = -(x + 246.02) * 0.204 + (z - 42.2) * 0.979
+  let height = -Infinity
+  if (u < 6.8 && ((t >= -440 && t <= -365.7) || (t >= -297.12 && t <= -10.67) || (t >= 156.66 && t <= 251))) {
+    height = railHeight(t) + 0.093 - Math.max(0, u - 4.59) * 1.27
+  }
+  for (const v of [-20.22, -268.95]) {
+    if (u < 26 && Math.abs(t - v) < 7) height = Math.max(height, railHeight(v) + 0.072)
+  }
+  const dx = x + 216
+  const d = Math.abs(z + 102.56 - 0.006 * dx)
+  if (d < 12 && dx >= -88 && dx <= 74 && (dx < -9.07 || dx > 11.55))
+    height = Math.max(height, streetGrade(dx) + 0.16 - Math.max(0, d - 6.7) * 0.97)
+  return height
+}

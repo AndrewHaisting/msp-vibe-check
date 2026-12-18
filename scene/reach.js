@@ -1,8 +1,9 @@
+import { overlays } from './river/ground.js'
 import * as T from 'three'
 import plan from './plan.json'
 import { batch, surface, seedRandom } from './model.js'
 
-export const west = [
+const west = [
   [-1420, 319],
   [-1240, 361],
   [-1040, 349],
@@ -96,7 +97,21 @@ function arches(scene, m, lamps) {
   finish()
 }
 
+export function wall(x) {
+  let i = 1
+  while (i < west.length - 1 && west[i][0] < x) i++
+  const [a, z] = west[i - 1],
+    [b, v] = west[i]
+  return T.MathUtils.lerp(z, v, (x - a) / (b - a))
+}
+
 function riverwalk(scene, m, lamps) {
+  // Lift over the coping in the last few metres of the approach.
+  overlays.push((x, z) => {
+    if (x < -392 || x > 466 || z < 50 || z > 238) return -Infinity
+    const d = z - wall(x)
+    return 3.245 - Math.max(0, -d - 0.96, d - 18) * 1.07
+  })
   const { box, finish } = batch(scene)
   const random = seedRandom(802)
   const rail = surface(0x364540)
