@@ -34,5 +34,59 @@
     "title": "USACE St Paul District · Lock and Dam 1",
     "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Lock-Dam-1/",
     "type": "government_record"
+  },
+  {
+    "id": "camden",
+    "title": "Camden Bridge dimensions and type",
+    "url": "https://en.wikipedia.org/wiki/Camden_Bridge",
+    "type": "other"
+  },
+  {
+    "id": "camden-rail",
+    "title": "John Marvig · Camden Place Railroad Bridge, span description and overview photograph 97013",
+    "url": "https://www.johnmarvigbridges.org/new/bridge.php?id=282",
+    "type": "historical_record"
+  },
+  {
+    "id": "lowry",
+    "title": "Tutor Perini · Lowry Avenue Bridge main span",
+    "url": "https://www.tutorperini.com/projects/bridges-roads/lowry-avenue-bridge/",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lowry-light",
+    "title": "HLB · Lowry Avenue Bridge lighting design",
+    "url": "https://hlblighting.com/project/lowry-avenue-bridge/",
+    "type": "technical_article"
+  },
+  {
+    "id": "lowry-photo",
+    "title": "Matt Munn · Lowry Bridge at Sunset",
+    "url": "https://fstoppers.com/media/495296",
+    "type": "photograph"
+  },
+  {
+    "id": "bnsf",
+    "title": "John Marvig · BNSF Mississippi River Bridge (North)",
+    "url": "https://www.johnmarvigbridges.org/new/bridge.php?id=220",
+    "type": "historical_record"
+  },
+  {
+    "id": "broadway",
+    "title": "MPRB · Mississippi River Recreational Bridge Feasibility Report, nearby crossings",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2024/01/FINAL-Mississippi-River-Recreational-Bridge-Feasibility-Report.pdf#page=6",
+    "type": "engineering_document"
+  },
+  {
+    "id": "plymouth",
+    "title": "MnDOT bridge 27611 · Plymouth Avenue",
+    "url": "https://www.dot.state.mn.us/historicbridges/27611.html",
+    "type": "government_record"
+  },
+  {
+    "id": "plymouth-spans",
+    "title": "MnDOT · Minnesota Post-Tensioned Bridges Built Prior to 2003, Plymouth spans",
+    "url": "https://cts-d10resmod-prd.oit.umn.edu/pdf/mndot-2012-09.pdf#page=66",
+    "type": "engineering_document"
   }
 ]

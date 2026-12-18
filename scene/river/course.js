@@ -16,7 +16,7 @@ export function ford(x, z) {
 }
 export function level(x, z) {
   const approach = Math.max(0, -x - 210) * 0.000294
-  if (x < 300) return approach
+  if (x < 210) return approach
   const upper = falls(x, z)
   // Horseshoe impoundment, roll dam, apron and tailrace.
   return (

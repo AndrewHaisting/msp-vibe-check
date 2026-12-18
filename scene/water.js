@@ -27,6 +27,8 @@ const shading =
   uniform mat4 reflectedClip;
   uniform vec3 toSun;
   uniform sampler2D drift;
+  uniform vec4 spans[4];
+  uniform vec2 sizes[4];
   uniform float maxRise,time,night;
   uniform vec2 frustumScale;
   varying vec4 worldPosition;
@@ -143,6 +145,13 @@ const shading =
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
     float sun=getShadowMask();
+    for(int i=0; i<4; i++) {
+      vec2 q=p.xz-spans[i].xy+toSun.xz*(sizes[i].y-p.y)/toSun.y;
+      float side=abs(dot(q,spans[i].zw));
+      float occlusion=(1.-smoothstep(sizes[i].x-1.,sizes[i].x+1.,side))
+        *(1.-smoothstep(160.,235.,length(q)));
+      sun*=1.-.88*occlusion;
+    }
     #ifdef LIGHT_RIPPLES
     gl_FragColor=vec4(reflectionAt(p,footprint,sun),1.);
     #else
@@ -157,6 +166,9 @@ const shading =
 
 export function river(scene, renderer, night, time) {
   const { uniforms, paint } = reflection(renderer, time, night)
+  const spans = Array.from({ length: 4 }, () => new T.Vector4())
+  const sizes = spans.map(() => new T.Vector2())
+  const crossings = scene.userData.spans
   const water = new T.Mesh(
     pools(),
     new T.ShaderMaterial({
@@ -166,6 +178,8 @@ export function river(scene, renderer, night, time) {
       uniforms: {
         ...T.UniformsUtils.clone(T.UniformsLib.lights),
         ...uniforms,
+        spans: { value: spans },
+        sizes: { value: sizes },
         time,
         night,
         toSun: { value: toSun },
@@ -176,7 +190,16 @@ export function river(scene, renderer, night, time) {
       lights: true,
     }),
   )
-  water.onBeforeRender = paint
+  water.onBeforeRender = function (r, s, c) {
+    for (const b of crossings) b.distance = (b.x - c.position.x) ** 2 + (b.z - c.position.z) ** 2
+    crossings.sort((a, b) => a.distance - b.distance)
+    for (let i = 0; i < spans.length; i++) {
+      const b = crossings[i]
+      spans[i].set(b.x, b.z, b.dz, -b.dx)
+      sizes[i].set(b.width * 0.5, b.height)
+    }
+    paint.call(this, r, s, c)
+  }
   water.receiveShadow = true
   water.renderOrder = 1
   scene.add(water)
