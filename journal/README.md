@@ -149,10 +149,15 @@ current objects. Historical validation never imports the renderer.
 ### Links and research
 
 The CLI does not track browsing. Registering a source adds it to the shared
-catalog. To preserve it with a run, cite it inline or in a study finding.
-Document useful dead ends in rejected or inconclusive studies, even when no
-decision links to them. Finish saves the cited metadata and locators alongside
-the findings. External links can still break, so write down what you learned.
+catalog. To preserve additional reading, add an optional array of unique source
+IDs to a study, for example `"sourcesConsulted": ["city-archive", "bridge-blog"]`.
+Use registered IDs without locator suffixes. No need to repeat cited sources.
+Only cite a source as evidence when it supports the claim. Consulted sources
+stay separate from the decision bibliography.
+
+Finish saves metadata and locators for both cited and consulted sources, even
+for studies with no linked decision. Later runs that import a study inherit
+those records. External links can still break, so write down what you learned.
 
 A study can combine `scene`, `implementation` and `art_direction`. Distinguish
 surveyed facts, estimates and artistic choices. Record how each source was

@@ -83,7 +83,7 @@ function snapshot(entry, runs, shared) {
   const imports = {}
   function include(kind, id, library) {
     const value = library[kind].get(id)
-    if (!value) throw Error('unknown component ' + id)
+    if (!value) throw Error((kind === 'sources' ? 'Unknown source ' : 'unknown component ') + id)
     const prior = used[kind].get(id)
     if (prior && !isDeepStrictEqual(prior, value))
       throw Error('Conflicting definitions for ' + id)
@@ -95,6 +95,7 @@ function snapshot(entry, runs, shared) {
   }
   function findings(study, library) {
     subjects(study, library)
+    for (const id of study.sourcesConsulted ?? []) include('sources', id, library)
     for (const finding of study.findings) {
       for (const { cite } of finding.citations) {
         const { source } = resolveCitation(library.sources, cite)

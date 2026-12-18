@@ -192,6 +192,10 @@
         "startedAt": { "$ref": "#/$defs/date" },
         "timeBasis": { "enum": ["measured", "estimated"] },
         "promptRefs": { "$ref": "#/$defs/promptRefs" },
+        "sourcesConsulted": {
+          "description": "Registered sources reviewed during this study, including those that did not support a finding.",
+          "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+        },
         "findings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/finding" } },
         "application": { "$ref": "#/$defs/text" },
         "limitations": { "$ref": "#/$defs/text" },

@@ -51,6 +51,7 @@ test('earlier research is addressable by run ID', () => {
   later.decisions[0].researchRefs = ['example/canopy-growth']
   const first = example()
   first.research[1].promptRefs = ['launch']
+  first.research[1].sourcesConsulted = ['hennepin-underside']
   function seal(entry, runs) {
     const frozen = validateJournal(components, sources, runs).get(entry.run.id)
     Object.assign(entry, structuredClone(frozen))
@@ -62,8 +63,26 @@ test('earlier research is addressable by run ID', () => {
   assert.equal(later.imports['example/canopy-growth'].launch, first.launch)
   const offline = () => validateJournal([], [], new Map([['later', later]]))
   offline()
+  assert.ok(later.sources.some(s => s.id === 'hennepin-underside'))
+  const studies = new Map([['example/canopy-growth', later.imports['example/canopy-growth'].study]])
+  const view = decisionView(later.decisions[0], byId(later.sources), studies)
+  assert.ok(!view.sources.some(s => s.id === 'hennepin-underside'))
   delete later.imports['example/canopy-growth']
   assert.throws(offline, /Unknown research/)
+})
+
+test('an unlinked study preserves uncited sources and rejects unknown or duplicate IDs', () => {
+  const entry = example()
+  entry.decisions = []
+  entry.research = [entry.research[0]]
+  const study = entry.research[0]
+  const snapshot = () => validateJournal(components, sources, new Map([['example', entry]])).get('example')
+  study.sourcesConsulted = ['usgs-3dep']
+  assert.ok(snapshot().sources.some(s => s.id === 'usgs-3dep'))
+  study.sourcesConsulted = ['missing']
+  assert.throws(snapshot, /Unknown source missing/)
+  study.sourcesConsulted = ['usgs-3dep', 'usgs-3dep']
+  assert.throws(snapshot, /sourcesConsulted/)
 })
 
 test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fields fail', () => {
