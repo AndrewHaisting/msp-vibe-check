@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { batch, V, surface } from './model.js'
 import { grade, start, end, pitch, inner, outer, directions, station } from './alignment.js'
+import { nearDetail, reflectedDetail } from './detail.js'
 import { cast } from './deck.js'
 import { jacket, galvanised, banding } from './cable-light.js'
 
@@ -47,6 +48,14 @@ const web = cast([
   [-0.143, 0.246, 0.722, 0.046],
 ])
 const wrapRadius = 0.201
+
+// Fine hardware is below a pixel long before the hangers are.
+for (const shape of [fork, capRing, strap, bolt]) nearDetail(shape, 35)
+for (const shape of [taper, rounded, housing, edge]) nearDetail(shape, 79)
+nearDetail(web, 101)
+nearDetail(swivel, 40, new T.CylinderGeometry(0.5, 0.5, 1, 5).rotateZ(Math.PI / 2))
+nearDetail(ring, 69, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2))
+nearDetail(bulb, 78, new T.CylinderGeometry(0.046, 0.063, 0.114, 5))
 
 function saddleBand(parts, bulbs, m, x, at, angle, near) {
   const { paint, zinc, iron, oxide } = m
@@ -165,7 +174,11 @@ export function suspension(parent, m, bulbs, night) {
     oxide: surface(0x6d5338, { metalness: 0.58, roughness: 0.628 }),
     casing: jacket(m, night),
   }
-  const shape = new T.TubeGeometry(new MainCable(), 144, wrapRadius, 18)
+  const curve = new MainCable()
+  const shape = reflectedDetail(
+    new T.TubeGeometry(curve, 144, wrapRadius, 18), 79,
+    new T.TubeGeometry(curve, 48, wrapRadius, 6),
+  )
   for (const x of [-outer, -inner, inner, outer]) {
     parts.place(shape, finish.casing, V(x, 0, 0), size)
     let previous

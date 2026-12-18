@@ -119,6 +119,21 @@ function slope(parent, map) {
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(index)
   geo.computeVertexNormals()
+  // With the island on the horizon, reuse the vertex buffers and draw
+  // every fourth station. Retain more rows at the waterline.
+  const coarse = new T.BufferGeometry()
+  for (const [name, attr] of Object.entries(geo.attributes)) coarse.setAttribute(name, attr)
+  const faces = []
+  const cuts = [0, 2, 4, 6, 9, 14, 18, 22, 24, 25, 27, 29, 31, 34, rows - 1]
+  for (let i = 4; i <= 1168; i += 4) {
+    for (let j = 1; j < cuts.length; j++) {
+      const a = i * rows + cuts[j - 1], b = i * rows + cuts[j]
+      const span = 4 * rows
+      faces.push(a - span, a, b, a - span, b, b - span)
+    }
+  }
+  coarse.setIndex(faces)
+  nearDetail(geo, 115, coarse)
   const bank = mesh(parent, geo, surface(0xa6c4d5, { map, vertexColors: true, roughness: 0.97 }))
   bank.userData.skipReflection = true
 }

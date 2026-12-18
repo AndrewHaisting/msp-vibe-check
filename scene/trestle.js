@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { batch, surface, V, mesh } from './model.js'
 
 export function trestle(parent, materials) {
@@ -10,6 +11,7 @@ export function trestle(parent, materials) {
     zBack = -3.46
   const columns = [-6.18, -2.06, 2.06, 6.18]
   const joint = new T.CylinderGeometry(0.032, 0.032, 0.032, 6).rotateX(Math.PI / 2)
+  nearDetail(joint, 71)
   const size = V(1, 1, 1)
   function gusset(x, y, z) {
     box(iron, x, y, z, 0.26, 0.28, 0.02)

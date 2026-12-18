@@ -2,6 +2,7 @@ import * as T from 'three'
 import { surface, seedRandom } from './model.js'
 import { directions, rail, start, end, pitch, firstPost, postSpacing } from './alignment.js'
 import { assembly, cast } from './deck.js'
+import { nearDetail } from './detail.js'
 import { scrollwork } from './ironwork.js'
 import { concrete, railPaint, roadPaint } from './finishes.js'
 
@@ -69,6 +70,8 @@ export function walkway(parent, m, night) {
   const lock = new T.CylinderGeometry(0.013, 0.013, 0.016, 6).rotateX(Math.PI / 2)
   const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6)
   const plate = new T.CylinderGeometry(0.5, 0.5, 1, 14)
+  nearDetail(rubRail, 46, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2))
+  for (const shape of [lock, bolt, plate]) nearDetail(shape, 30)
   const random = seedRandom(3171)
   const barrier = cast([
     [0, 0.345, 1, 0.006],
