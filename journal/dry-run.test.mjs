@@ -60,10 +60,19 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   writeFileSync(join(cwd, 'runs/other/inputs/prompt.md'), 'Other handoff')
   for (const sub of ['', 'inputs']) writeFileSync(join(cwd, 'runs/other', sub, '.DS_Store'), '')
   sample(1)
+  const log = join(sessions, 'rollout-test-' + thread + '.jsonl')
+  const record = (type, timestamp) => appendFileSync(log, JSON.stringify({ type, timestamp }) + '\n')
+  record('compacted', '2000-01-01T00:00:00Z')
   const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
   const run = json([...start, base])
   assert.equal(run.schemaVersion, 1)
+  assert.equal(json(['status', 'flight']).compactionCount, 0)
+  invoke(['backfill-compactions', 'flight'], undefined, /finished run/)
+  record('compacted', run.startedAt)
+  record('event_msg', run.startedAt)
+  record('compacted', '2100-01-01T00:00:00Z')
+  assert.equal(json(['status', 'flight']).compactionCount, 1)
   assert.equal(run.tokenBudget, 5000000)
   assert.equal(run.promptCommit, promptCommit)
   assert.equal(run.baseCommit, base)
@@ -157,7 +166,34 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   })
   assert.equal(followup.usage.inputTokens, 100)
   assert.equal(followup.question, 'Will batching help other views?')
-  assert.equal(json(['finish', 'flight']).usage.inputTokens, 400)
+  const second = new Date().toISOString()
+  record('compacted', second)
+  const finished = json(['finish', 'flight'])
+  assert.equal(finished.usage.inputTokens, 400)
+  assert.deepEqual(finished.compactions, [run.startedAt, second])
+  const runFile = join(cwd, 'runs/flight/run.json')
+  const legacy = { ...finished }
+  delete legacy.compactions
+  writeFileSync(runFile, JSON.stringify(legacy))
+  assert.equal(json(['status', 'flight']).compactionCount, null)
+  const original = readFileSync(log)
+  env.CODEX_THREAD_ID = '11111111-1111-1111-1111-111111111111'
+  for (const invalid of ['', '{"type":"event_msg"}', '{"type":"compacted"}', original + '{"type":']) {
+    writeFileSync(log, invalid)
+    invoke(['backfill-compactions', 'flight'], undefined, /unavailable/)
+    assert.deepEqual(JSON.parse(readFileSync(runFile)), legacy)
+  }
+  writeFileSync(log, original)
+  const backfill = ['backfill-compactions', 'flight']
+  assert.deepEqual(json(backfill), finished)
+  writeFileSync(log, '')
+  assert.deepEqual(json(backfill), finished)
+  assert.equal(json(['status', 'flight']).compactionCount, 2)
+  for (const compactions of [[second, run.startedAt], ['2100-01-01T00:00:00Z']]) {
+    writeFileSync(runFile, JSON.stringify({ ...finished, compactions }))
+    invoke(['check'], undefined, /out of order or outside/)
+  }
+  writeFileSync(runFile, JSON.stringify(finished))
   invoke(['begin', 'flight', 'late'], undefined, /already finished/)
   for (const name of ['components', 'sources']) writeFileSync(join(cwd, 'journal', name + '.json'), '[]')
   invoke(['check'])

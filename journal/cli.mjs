@@ -1,21 +1,22 @@
 import { execFileSync } from 'node:child_process'
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { validateJournal } from './validate.mjs'
-import { sample, delta } from './telemetry.mjs'
+import { sample, delta, runTelemetry, startTelemetry, telemetryOptions } from './telemetry.mjs'
 
 const usage = {
   init: '', components: '', sources: '', check: '[archive-directory]',
-  start: 'ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
+  start: 'ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--counters FILE]',
   component: 'add JSON', source: 'add JSON', locator: 'SOURCE ID JSON',
   prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
   begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
-  cancel: 'ID', status: 'ID', plan: 'ID', finish: 'ID',
+  cancel: 'ID', status: 'ID', plan: 'ID', finish: 'ID', 'backfill-compactions': 'ID',
 }
 const syntax = command => ('journal ' + command + ' ' + usage[command]).trim()
 const help = Object.keys(usage).map(syntax).join('\n') +
-  '\nJSON is a file path or - for stdin. Run from the scene repository root.'
+  '\nJSON is a file path or - for stdin. Run from the scene repository root.' +
+  '\n--counters FILE reads token counts, compaction timestamps or both. See journal/adapters/README.md for local adapters.'
 const root = 'journal'
 const runsDir = 'runs'
 // The original and Astra snapshots predate the scene directory rename.
@@ -87,7 +88,7 @@ function load(command, id) {
       throw Error(dir + ' — ' + error.message)
     }
   }
-  if (['status', 'plan', 'cancel', 'begin', 'capture'].includes(command)) {
+  if (['status', 'plan', 'backfill-compactions', 'cancel', 'begin', 'capture'].includes(command)) {
     add(id)
     const target = runs.get(id)
     if (target && !target.run.endedAt && Array.isArray(target.decisions)) {
@@ -163,13 +164,8 @@ function start(data, id, model, flags, stateDir) {
   check(data)
   if ([...data.runs.values()].some(e => e.run !== run && !e.run.endedAt))
     throw Error('Resume the open run or use another worktree')
+  const state = { startedAt: run.startedAt, ...startTelemetry(flags) }
   mkdirSync(stateDir, { recursive: true })
-  const state = { startedAt: run.startedAt, codex: !!flags.codex }
-  if (flags.counters) state.countersFile = resolve(flags.counters)
-  if (state.codex || state.countersFile) {
-    state.initial = sample(state)
-    if (!state.initial) console.error('No initial counters. Run usage will be unknown.')
-  }
   save(stateDir, id, state)
   mkdirSync(join(dir, 'frames'))
   const inputs = join(dir, 'inputs')
@@ -180,7 +176,7 @@ function start(data, id, model, flags, stateDir) {
   print(run)
 }
 
-function finish(data, entry, state) {
+async function finish(data, entry, state) {
   if (state.pending) throw Error('End the open interval before finishing')
   cleanRunPaths()
   const { run, decisions, dir } = entry
@@ -189,7 +185,9 @@ function finish(data, entry, state) {
   Object.assign(entry, frozen)
   run.endedAt = now()
   run.endCommit = head()
-  if (state.initial) run.usage ??= delta(state.initial, sample(state))
+  const { usage, compactions } = await runTelemetry(state, run, { finishing: true })
+  run.usage = usage
+  if (compactions) run.compactions = compactions
   check(data)
   const all = new Set(history(run.promptCommit, run.endCommit))
   const missing = new Set(history(run.promptCommit, run.endCommit, ...trackedPaths))
@@ -234,7 +232,7 @@ function append(data, target, name, item) {
   print(item)
 }
 
-function report(entry, state, plan) {
+async function report(entry, state, plan) {
   const { run, prompts, decisions, research } = entry
   const elapsed = time => (Date.parse(time) - Date.parse(run.startedAt)) / 1000
   if (plan) return print({
@@ -242,9 +240,9 @@ function report(entry, state, plan) {
     project: join(entry.dir, 'inputs', 'project.md'), prompt: join(entry.dir, 'inputs', 'prompt.md'), tokenBudget: run.tokenBudget,
     prompts: prompts.map(p => ({ ...p, offsetSeconds: elapsed(p.timestamp) })),
   })
-  const usage = run.usage ?? (!run.endedAt && state.initial ? delta(state.initial, sample(state)) : null)
+  const { usage, compactions } = run.endedAt ? run : await runTelemetry(state, run)
   print({
-    ...run, usage, elapsedSeconds: elapsed(run.endedAt ?? now()),
+    ...run, usage, compactionCount: compactions?.length ?? null, elapsedSeconds: elapsed(run.endedAt ?? now()),
     currentBudget: prompts.findLast(p => p.tokenBudget !== undefined)?.tokenBudget ?? run.tokenBudget,
     uncachedPlusOutput: usage ? usage.inputTokens - usage.cachedInputTokens + usage.outputTokens : null,
     decisions: decisions.length, studies: research.length, prompts: prompts.length,
@@ -252,10 +250,10 @@ function report(entry, state, plan) {
   })
 }
 
-function main() {
+async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    counters: { type: 'string' }, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
-    'repeat-of': { type: 'string' }, codex: { type: 'boolean' },
+    ...telemetryOptions, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
+    'repeat-of': { type: 'string' },
     research: { type: 'boolean' }, help: { type: 'boolean' },
   } })
   const [command, id, arg, extra, caption] = positionals
@@ -267,8 +265,6 @@ function main() {
   if (required[0] === 'add' && id !== 'add') throw Error('Expected add. Usage: ' + syntax(command))
   if (args.length < required.length) throw Error('Missing ' + required[args.length] + '. Usage: ' + syntax(command))
   if (args.length > max) throw Error('Unexpected argument ' + args[max] + '. Usage: ' + syntax(command))
-  if (values.codex && values.counters !== undefined) throw Error('Choose either --codex or --counters')
-  if (values.counters !== undefined && !values.counters.trim()) throw Error('Expected a file path for --counters')
   for (const key of Object.keys(values))
     if (command !== (key === 'research' ? 'begin' : 'start')) throw Error('Unexpected option --' + key)
   if (command === 'check' && id) {
@@ -308,6 +304,17 @@ function main() {
   let state = existsSync(join(stateDir, id + '.json')) ? read(stateDir, id) : {}
   if (state.startedAt !== entry.run.startedAt) state = {}
   if (command === 'status' || command === 'plan') return report(entry, state, command === 'plan')
+  if (command === 'backfill-compactions') {
+    const { run, dir } = entry
+    if (!run.endedAt) throw Error('Expected a finished run')
+    if (run.compactions) return print(run)
+    const { compactions } = await runTelemetry(state, run)
+    if (!compactions) throw Error('Original compaction telemetry unavailable')
+    run.compactions = compactions
+    check(data)
+    save(dir, 'run', run)
+    return print(run)
+  }
   if (entry.run.endedAt) throw Error('Run already finished ' + id)
   if (command === 'finish') return finish(data, entry, state)
   const pending = state.pending
@@ -368,7 +375,7 @@ function main() {
 }
 
 try {
-  main()
+  await main()
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
