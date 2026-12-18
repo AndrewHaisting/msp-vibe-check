@@ -1,10 +1,11 @@
 import { MathUtils } from 'three'
+import { paths, cutPaths } from './links.js'
 import { verge } from './verge.js'
 import { railing } from './railing.js'
 import { spillLight } from './lighting.js'
 import {
   first, last, edgeZ, bankZ, corners, inlandZ, walkY, wallStart, wallEnd, landY, trailWest,
-  trailEast, trailZ, trailY, roadZ, roadHalf, roadY,
+  trailEast, roadZ, roadHalf, roadY,
 } from './profile.js'
 import { strips, stations } from './strips.js'
 import { paving, sidewalk, asphalt, stone, lawn, revetment, trail } from './pavement.js'
@@ -34,46 +35,6 @@ function seat(parent, map, lit) {
   seat.finish().castShadow = true
 }
 
-// The diagonal path bends toward the stairs. Sample both edges and the
-// middle so the paving follows the rise of the ground underneath.
-function connectors(path) {
-  const crossings = []
-  function link(points, halfWidth, lift = 0.018) {
-    const rows = []
-    let station = 0
-    for (let i = 1; i < points.length; i++) {
-      const [ax, az] = points[i - 1], [bx, bz] = points[i]
-      const dx = bx - ax, dz = bz - az
-      crossings.push({ ax, az, dx, dz, radius: halfWidth + 0.018 })
-      const len = Math.hypot(dx, dz)
-      const count = Math.ceil(len / 0.36)
-      for (let j = i === 1 ? 0 : 1; j <= count; j++) {
-        const s = j / count
-        const row = []
-        for (let k = -3; k <= 3; k++) {
-          const d = halfWidth * k / 3
-          const x = ax + s * dx - dz * d / len
-          const z = az + s * dz + dx * d / len
-          row.push([x, landY(x, z) + lift, z, station + len * s, d + halfWidth, halfWidth - d, halfWidth + d])
-        }
-        rows.push(row)
-      }
-      station += len
-    }
-    path.add(rows)
-  }
-  link([[13.3, 177.3], [16.1, 180.2], [19.4, 182.9], [24.5, 184.9], [32.8, 186.5],
-    [42.5, 185.2], [46.2, 184.3], [83.2, 160.3], [89.8, 159.6], [94.9, 160.3],
-    [99.9, 162.7], [104.5, 166], [106.5, 168.4], [108.1, 171.7], [108.8, 174.8]], 1.43)
-  link([[82.95, 157.65], [83.2, 160.5]], 1.41, 0.027)
-  link([[104.5, 166], [106.8, 165.7], [111.4, 166.2], [122.2, 164.1]], 1.03, 0.026)
-  for (const x of [158.2, 220.9, 283.6]) {
-    link([[x, inlandZ(x) - 0.31], [x + 1.3, trailWest(x + 1.3) + 0.1]], 1.21)
-    link([[x + 2.06, trailEast(x + 2.06) - 0.1], [x + 2.97, roadZ(x + 2.97) - roadHalf(x + 2.97)]], 1.09)
-  }
-  return crossings
-}
-
 export function parkway(parent, m) {
   const map = m.stone.map
   const { lit, set } = spillLight()
@@ -85,8 +46,9 @@ export function parkway(parent, m) {
   const street = strips(parent, paving(map, asphalt))
   const bank = stations(first, last, 0.51, bankZ, corners)
 
-  function top(target, section) {
-    target.add(bank.map(({ x, s }) => section(x, edgeZ(x), s, walkY(x))))
+  const { park, street: crossings } = paths()
+  function top(target, section, cuts) {
+    target.add(bank.map(({ x, s }) => section(x, edgeZ(x), s, walkY(x))), cuts)
   }
   top(river, (x, z, s, y) => [
     [x, -1.5, z - 0.249, s, -1.5], [x, y - 0.206, z - 0.249, s, y - 0.206],
@@ -102,23 +64,25 @@ export function parkway(parent, m) {
   })
   top(grass, (x, z, s) => {
     const start = inlandZ(x), end = trailWest(x), w = end - start
-    return [0, Math.min(0.21, w * 0.09), Math.min(0.46, w * 0.17), w * 0.29, w * 0.57,
-      w * 0.79, w].map(d => [x, landY(x, start + d), start + d, s, d, d, w - d])
-  })
+    const at = (distance, fraction) => Math.min(distance, w * fraction)
+    return [0, at(0.21, 0.06), at(0.46, 0.13), at(0.86, 0.18), at(2, 0.25), at(4, 0.34),
+      at(8, 0.47), at(12, 0.58), at(16, 0.68), at(21, 0.78), at(26, 0.86), w * 0.94, w]
+      .map(d => [x, landY(x, start + d), start + d, s, d, d, w - d])
+  }, cutPaths(park, grass, walk))
   top(bike, (x, z, s) => {
     const left = trailWest(x), right = trailEast(x), w = right - left
     return [
-      [x, landY(x, left), left, s, left - trailZ(x), 0, w],
-      [x, trailY(x), right, s, right - trailZ(x), w, 0],
+      [x, landY(x, left), left, s, -w * 0.5, 0, w],
+      [x, landY(x, right), right, s, w * 0.5, w, 0],
     ]
   })
   top(grass, (x, z, s) => {
     const left = trailEast(x), right = roadZ(x) - roadHalf(x) - 0.14
     return [
-      [x, trailY(x), left, s, 0, 4, right - left],
+      [x, landY(x, left), left, s, 0, 4, right - left],
       [x, roadY(x) + 0.11, right, s, right - left, right - left + 4, 0],
     ]
-  })
+  }, cutPaths(crossings, grass, walk))
   for (const side of [-1, 1]) {
     top(coping, (x, z, s) => {
       const at = roadZ(x) + side * roadHalf(x)
@@ -145,7 +109,7 @@ export function parkway(parent, m) {
     return [[x, roadY(x) + 0.22, back, s, 0, 9], [x, 3.1, back + 46, s, 46, 9],
       [x, 3.1, 327, s, 100, 9]]
   })
-  const tick = verge(parent, lit, connectors(walk))
+  const tick = verge(parent, lit, park)
   for (const strip of [river, coping, walk, grass, bike, street]) strip.finish()
   seat(parent, map, lit)
   const lamps = railing(parent, lit, m.rail.map)

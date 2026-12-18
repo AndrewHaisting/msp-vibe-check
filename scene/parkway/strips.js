@@ -6,23 +6,31 @@ import { mesh } from '../model.js'
 // pair holds the distances to both edges for wear and contact shadows.
 export function strips(parent, material, reflect = false) {
   const positions = [], uv = [], margins = [], indices = []
-  function add(rows) {
-    let previous = -1
-    for (const row of rows) {
-      const start = positions.length / 3
-      for (const [x, y, z, u, v, left = 1, right = 1] of row) {
+  const patches = []
+  function vertex([x, y, z, u, v, left = 1, right = 1]) {
+    positions.push(x, y, z)
+    uv.push(u, v)
+    margins.push(left, right)
+  }
+  function add(rows, cut) {
+    for (let j = 0; j < rows.length; j++) {
+      const row = rows[j], previous = rows[j - 1]
+      for (let n = 0; n < row.length; n++) {
         const i = positions.length / 3
-        positions.push(x, y, z)
-        uv.push(u, v)
-        margins.push(left, right)
-        if (previous < 0 || start === i) continue
-        const k = previous + (i - start)
+        vertex(row[n])
+        if (!previous || !n) continue
+        if (cut?.(previous[n - 1], previous[n], row[n], row[n - 1])) continue
+        const k = i - row.length
         indices.push(k - 1, k, i, k - 1, i, i - 1)
       }
-      previous = start
     }
   }
   function finish() {
+    for (const polygon of patches) {
+      const base = positions.length / 3
+      for (const point of polygon) vertex(point)
+      for (let i = 2; i < polygon.length; ++i) indices.push(base, base + i - 1, base + i)
+    }
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
     geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
@@ -34,7 +42,7 @@ export function strips(parent, material, reflect = false) {
     part.userData.skipReflection = !reflect
     return part
   }
-  return { add, finish }
+  return { add, patch: polygon => patches.push(polygon), finish }
 }
 
 export function stations(a, b, step, line, breaks = []) {

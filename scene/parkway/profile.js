@@ -118,23 +118,63 @@ export const roadY = x => trailY(x) - 0.21
 export const roadHalf = x => 3.76 + 1.49 * smoothstep(x, 109, 146) * (1 - smoothstep(x, 303, 351)) +
   0.82 * smoothstep(x, 473, 510)
 
-// Rise behind the seat and flatten at the cycle track. The inner footway
-// crosses the shallow hollow underneath the pier, below the main trail.
+// Metres above the river in the hollow between the bridge footings
+// and the shared trail. Columns are distances inland from the walk.
+// 3DEP has gaps under the spans, so blend to the adjacent cross sections.
+const offsets = [2, 4, 8, 12, 16, 21, 26, 30]
+const slopes = [
+  [32, 2.3, 2.3, 2.3, 2.5, 3.0, 3.3, 3.7, 3.9],
+  [46, 2.4, 2.4, 2.5, 2.7, 2.9, 3.1, 3.0, 3.7],
+  [56, 2.4, 2.4, 2.4, 2.5, 2.6, 2.8, 2.8, 2.9],
+  [66, 2.5, 2.5, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9],
+  [78, 2.52, 2.5, 2.4, 2.46, 2.62, 2.8, 2.8, 2.8],
+  [82, 2.6, 2.6, 2.4, 2.4, 2.55, 2.7, 2.8, 2.8],
+  [85, 2.7, 2.7, 2.46, 2.4, 2.45, 2.7, 2.7, 2.83],
+  [88, 2.8, 2.8, 2.68, 2.5, 2.5, 2.5, 2.76, 2.9],
+  [92, 3.13, 3.1, 2.98, 2.7, 2.6, 2.6, 2.75, 3.2],
+  [95, 3.24, 3.2, 3.2, 3.0, 2.75, 2.65, 2.83, 3.5],
+  [98, 3.30, 3.3, 3.4, 3.3, 3.02, 2.8, 3.1, 3.5],
+  [101, 3.39, 3.4, 3.47, 3.6, 3.28, 3.1, 3.45, 3.6],
+  [104.5, 3.48, 3.5, 3.57, 3.66, 3.64, 3.5, 3.55, 3.6],
+  [109, 3.51, 3.55, 3.69, 3.72, 3.64, 3.6, 3.6, 3.6],
+  [115, 3.61, 3.62, 3.63, 3.62, 3.56, 3.6, 3.6, 3.6],
+  [125, 3.6, 3.54, 3.55, 3.57, 3.6, 3.6, 3.6, 3.6],
+  [149, 3.6, 3.52, 3.47, 3.47, 3.5, 3.5, 3.5, 3.5],
+]
+const depression = offsets.map((_, i) => profile(slopes, i + 1))
+
+function underBridge(x, d, lip) {
+  const i = offsets.findIndex(v => d < v)
+  if (i < 0) return depression.at(-1)(x)
+  const from = i ? offsets[i - 1] : 0.52
+  const a = i ? depression[i - 1](x) : lip
+  return lerp(a, depression[i](x), clamp((d - from) / (offsets[i] - from), 0, 1))
+}
+
 export function landY(x, z) {
   const left = inlandZ(x)
-  const d = z - left
   const walk = walkY(x)
-  if (d <= 0) return walk
+  if (z <= left) return walk
+  const d = z - left
   const right = trailWest(x)
   const grade = trailY(x)
+  // As the grass island narrows to a point, put the crossfall on the
+  // asphalt. A fixed step on a vanishing strip makes an inverted face.
+  const join = lerp(walk, grade, smoothstep(right - left, 0, 1.65))
   if (z >= right) {
-    const u = clamp((z - trailEast(x)) / Math.max(0.2, roadZ(x) - roadHalf(x) - trailEast(x)), 0, 1)
-    return lerp(grade, roadY(x) + 0.11, u)
+    const edge = trailEast(x)
+    const far = lerp(join, grade, smoothstep(edge - right, 0, 1.1))
+    if (z <= edge) return lerp(join, far, (z - right) / Math.max(0.001, edge - right))
+    const u = clamp((z - edge) / Math.max(0.2, roadZ(x) - roadHalf(x) - 0.14 - edge), 0, 1)
+    return lerp(far, roadY(x) + 0.11, u)
   }
   const rise = smoothstep(x, wallStart - 1, wallStart + 0.4) * (1 - smoothstep(x, wallEnd - 0.4, wallEnd + 1))
-  const shoulder = walk + 0.39 * rise * smoothstep(d, 0, 0.45)
-  const k = d / Math.max(0.01, right - left)
-  const recess = smoothstep(x, 28, 49) * (1 - smoothstep(x, 81, 105))
-  const gradeUp = smoothstep(k, 0.15 + 0.48 * recess, 1)
-  return lerp(shoulder, grade, gradeUp) - 0.12 * Math.sin(k * Math.PI) * recess
+  const lip = walk + 0.39 * rise
+  const shoulder = lerp(walk, lip, smoothstep(d, 0, 0.45))
+  const level = lerp(shoulder, join, smoothstep(d / (right - left), 0.16, 1))
+  const weight = smoothstep(x, 22, 34) * (1 - smoothstep(x, 144, 153))
+  if (!weight) return level
+  const bed = d < 0.52 ? shoulder : underBridge(x, d, lip)
+  const ramp = smoothstep(z, right - Math.min(4.6, (right - left) * 0.52), right)
+  return lerp(level, lerp(bed, join, ramp), weight)
 }

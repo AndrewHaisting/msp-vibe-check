@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { paths, cutPaths } from '../scene/parkway/links.js'
 import { constrain, camera, nearPlane } from '../scene/navigation.js'
 import {
   start, junction, walkY, walkZ, edgeZ, inlandZ, trailWest, trailEast,
@@ -31,4 +32,47 @@ test('the entire river walk is under the lens and within flight limits', () => {
     previous.copy(p)
   }
   assert.ok(distance > 471 && distance < 472)
+})
+
+test('the verge, asphalt and promenade share a level wherever they meet', () => {
+  for (let x = 330; x < junction; x += 0.046) {
+    for (const z of [inlandZ(x), trailWest(x), trailEast(x)]) {
+      const gap = landY(x, z - 1e-5) - landY(x, z + 1e-5)
+      assert.ok(Math.abs(gap) < 0.0001, 'step at ' + x + ', ' + z)
+    }
+  }
+})
+
+test('cutting the paths partitions each cell and retains its grade', () => {
+  const { park, street } = paths()
+  let area, paved, turf
+  const point = (x, z) => [x, 0.07 * x - 0.03 * z, z, 0, 0, 1, 1]
+  const check = polygon => {
+    const [a, , b] = polygon[0]
+    for (const vertex of polygon) {
+      assert.ok(vertex.every(Number.isFinite))
+      const [x, y, z] = vertex
+      assert.ok(Math.abs(point(x, z)[1] - y) < 1e-9)
+    }
+    for (let i = 2; i < polygon.length; ++i) {
+      const [x, , z] = polygon[i - 1], [u, , v] = polygon[i]
+      const twice = (u - a) * (z - b) - (x - a) * (v - b)
+      assert.ok(twice > -1e-10)
+      area += 0.5 * twice
+    }
+  }
+  const cut = cutPaths([...park, ...street], { patch(p) { turf++; check(p) } },
+    { patch(p) { paved++; check(p) } })
+  for (const [cx, cz] of [[83, 159], [105, 166], [116, 163], [158, 143], [222, 130], [286, 127]]) {
+    turf = paved = 0
+    for (let x = cx - 3; x < cx + 3; x += 0.5) {
+      for (let z = cz - 3; z < cz + 3; z += 0.75) {
+        area = 0
+        if (cut(point(x, z), point(x, z + 0.75), point(x + 0.5, z + 0.75), point(x + 0.5, z))) {
+          assert.ok(Math.abs(area - 0.375) < 1e-8)
+        }
+      }
+    }
+    assert.ok(paved && turf, 'crossing at ' + cx)
+  }
 })

@@ -149,7 +149,7 @@ export const asphalt = `
 `
 
 export const trail = `
-  float dash=step(.46,fract(.29*p.x));
+  float dash=step(.46,fract(.29*p.x))*smoothstep(1.8,2.8,vStreet.z+vStreet.w);
   float line=groove(abs(p.y),.043,aa.y)*dash;
   vec3 tar=vec3(.115,.1,.091);
   diffuseColor.rgb*=mix(tar,vec3(.53,.41,.17),.86*line)*relief;
