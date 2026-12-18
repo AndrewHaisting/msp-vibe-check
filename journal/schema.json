@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Minneapolis river journal v1",
+  "description": "Each property is stored in a separate JSON file with the same name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["components", "sources", "run", "research", "decisions", "prompts"],
+  "properties": {
+    "components": { "type": "array", "items": { "$ref": "#/$defs/component" } },
+    "prompts": { "type": "array", "items": { "$ref": "#/$defs/prompt" } },
+    "imports": {
+      "type": "object", "propertyNames": { "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["study", "prompts"],
+        "properties": {
+          "study": { "$ref": "#/$defs/study" },
+          "prompts": { "type": "array", "items": { "$ref": "#/$defs/prompt" } },
+          "launch": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+    "run": { "$ref": "#/$defs/run" },
+    "research": { "type": "array", "items": { "$ref": "#/$defs/study" } },
+    "decisions": { "type": "array", "items": { "$ref": "#/$defs/decision" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "date": { "type": "string", "format": "date-time" },
+    "sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "count": { "type": "integer", "minimum": 0 },
+    "url": { "type": "string", "format": "uri", "pattern": "^https?://[^/?#\\s]+" },
+    "component": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["subject", "system"] },
+        "description": { "$ref": "#/$defs/text" },
+        "deprecated": { "type": "boolean" }
+      }
+    },
+    "prompt": {
+      "type": "object", "additionalProperties": false, "required": ["id", "timestamp", "kind", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "not": { "const": "launch" } },
+        "timestamp": { "$ref": "#/$defs/date" },
+        "kind": { "enum": ["instruction", "feedback", "question", "budget"] },
+        "text": { "$ref": "#/$defs/text" },
+        "tokenBudget": { "$ref": "#/$defs/count" },
+        "redacted": { "type": "boolean" }
+      }
+    },
+    "promptRefs": {
+      "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+    },
+    "measurements": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["metric", "value", "unit"],
+        "properties": {
+          "metric": { "$ref": "#/$defs/text" },
+          "value": { "type": "number" },
+          "unit": { "$ref": "#/$defs/text" },
+          "context": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "components": {
+      "description": "Primary subject first, then other components affected.",
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "usage": {
+      "description": "Null when unavailable. Input includes cached input. Output includes reasoning.",
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["basis", "inputTokens", "cachedInputTokens", "outputTokens"],
+      "properties": {
+        "basis": { "enum": ["measured", "estimated"] },
+        "inputTokens": { "$ref": "#/$defs/count" },
+        "cachedInputTokens": { "$ref": "#/$defs/count" },
+        "outputTokens": { "$ref": "#/$defs/count" },
+        "reasoningTokens": { "$ref": "#/$defs/count" }
+      }
+    },
+    "run": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "id", "model", "startedAt", "baseCommit", "usage"],
+      "dependentRequired": { "endedAt": ["endCommit"], "endCommit": ["endedAt"] },
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "id": { "$ref": "#/$defs/id" },
+        "repeatOf": { "$ref": "#/$defs/id" },
+        "model": { "$ref": "#/$defs/text" },
+        "effort": { "$ref": "#/$defs/text" },
+        "startedAt": { "$ref": "#/$defs/date" },
+        "endedAt": { "$ref": "#/$defs/date" },
+        "baseCommit": { "$ref": "#/$defs/sha" },
+        "endCommit": { "$ref": "#/$defs/sha" },
+        "tokenBudget": { "$ref": "#/$defs/count" },
+        "usage": { "$ref": "#/$defs/usage" }
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "type", "url"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "type": { "enum": [
+          "geospatial_dataset", "map", "historical_record", "government_record",
+          "engineering_document", "photograph", "video", "academic_paper",
+          "technical_article", "documentation", "blog_post", "news_article", "source_code", "asset", "other"
+        ] },
+        "url": { "$ref": "#/$defs/url" },
+        "publisher": { "$ref": "#/$defs/text" },
+        "license": { "$ref": "#/$defs/text" },
+        "attribution": { "$ref": "#/$defs/text" },
+        "locators": {
+          "type": "object", "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["label"],
+            "properties": {
+              "label": { "$ref": "#/$defs/text" },
+              "url": { "$ref": "#/$defs/url" }
+            }
+          }
+        }
+      }
+    },
+    "cite": {
+      "description": "Shared source ID, optionally followed by # and a locator ID.",
+      "type": "string", "pattern": "^[a-z0-9-]+(#[a-z0-9-]+)?$"
+    },
+    "prose": {
+      "description": "Plain text or an ordered sequence of text and linked phrases.",
+      "oneOf": [
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "array", "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object", "additionalProperties": false, "required": ["text", "cite"],
+                "properties": { "text": { "$ref": "#/$defs/text" }, "cite": { "$ref": "#/$defs/cite" } }
+              }
+            ]
+          },
+          "contains": { "type": "object" }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["text", "basis", "citations"],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "basis": { "enum": ["documented", "measured", "derived", "observed", "inferred", "estimated", "artistic"] },
+        "citations": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["cite", "via"],
+            "properties": {
+              "cite": { "$ref": "#/$defs/cite" },
+              "via": { "enum": ["prompt", "agent", "reference", "previous_run", "unknown"] },
+              "accessedAt": { "type": "string", "format": "date" }
+            }
+          }
+        }
+      }
+    },
+    "study": {
+      "anyOf": [
+        { "required": ["timestamp"], "properties": { "timestamp": true } },
+        { "required": ["reconstructed"], "properties": { "reconstructed": { "const": true } } }
+      ],
+      "dependentRequired": { "startedAt": ["timeBasis"], "timeBasis": ["startedAt"] },
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "question", "directions", "components", "findings", "application", "outcome", "usage"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "timestamp": { "$ref": "#/$defs/date" },
+        "reconstructed": { "type": "boolean" },
+        "question": { "$ref": "#/$defs/text" },
+        "directions": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "enum": ["scene", "implementation", "art_direction"] }
+        },
+        "components": { "$ref": "#/$defs/components" },
+        "scope": { "$ref": "#/$defs/components" },
+        "startedAt": { "$ref": "#/$defs/date" },
+        "timeBasis": { "enum": ["measured", "estimated"] },
+        "promptRefs": { "$ref": "#/$defs/promptRefs" },
+        "findings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/finding" } },
+        "application": { "$ref": "#/$defs/text" },
+        "limitations": { "$ref": "#/$defs/text" },
+        "outcome": { "enum": ["applied", "partially_applied", "rejected", "deferred", "inconclusive", "informational"] },
+        "usage": { "$ref": "#/$defs/usage" }
+      }
+    },
+    "decision": {
+      "dependentRequired": { "startedAt": ["timeBasis"], "timeBasis": ["startedAt"] },
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "id", "timestamp", "title", "components", "disciplines", "type", "outcome",
+        "problem", "evidence", "experiment", "result", "researchRefs", "commits", "usage"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "timestamp": { "$ref": "#/$defs/date" },
+        "title": { "$ref": "#/$defs/text" },
+        "components": { "$ref": "#/$defs/components" },
+        "scope": { "$ref": "#/$defs/components" },
+        "startedAt": { "$ref": "#/$defs/date" },
+        "timeBasis": { "enum": ["measured", "estimated"] },
+        "promptRefs": { "$ref": "#/$defs/promptRefs" },
+        "disciplines": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "enum": ["geometry", "lighting", "materials", "animation", "rendering", "composition", "interaction", "performance", "geography", "tooling"] }
+        },
+        "type": { "enum": ["addition", "refinement", "fix", "optimization", "investigation", "verification"] },
+        "outcome": { "enum": ["kept", "rejected", "partially_kept", "inconclusive", "unchanged"] },
+        "origin": { "enum": ["prompt", "agent_observation", "regression", "user_feedback"] },
+        "measurements": { "$ref": "#/$defs/measurements" },
+        "nextIdeas": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "attempts": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["trial", "outcome"],
+            "properties": {
+              "trial": { "$ref": "#/$defs/text" },
+              "outcome": { "$ref": "#/$defs/text" },
+              "reason": { "$ref": "#/$defs/text" },
+              "measurements": { "$ref": "#/$defs/measurements" }
+            }
+          }
+        },
+        "viewpoints": { "type": "array", "uniqueItems": true, "items": { "enum": ["close", "river", "underneath", "custom"] } },
+        "conditions": { "type": "array", "uniqueItems": true, "items": { "enum": ["afternoon", "night", "motion", "still"] } },
+        "problem": { "$ref": "#/$defs/prose", "title": "What could be improved?" },
+        "evidence": { "$ref": "#/$defs/prose" },
+        "experiment": { "$ref": "#/$defs/prose" },
+        "result": { "$ref": "#/$defs/prose" },
+        "researchRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
+        "commits": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sha" } },
+        "reconstructed": { "type": "boolean" },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["file", "role", "caption"],
+            "properties": {
+              "file": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+\\.(webp|png|jpg)$" },
+              "role": { "enum": ["before", "after", "trial", "reference", "diagnostic"] },
+              "caption": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "usage": { "$ref": "#/$defs/usage" }
+      }
+    }
+  }
+}

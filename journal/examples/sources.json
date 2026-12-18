@@ -1,0 +1,45 @@
+[
+  {
+    "id": "hennepin-engineering",
+    "title": "Hennepin Avenue Bridge engineering paper",
+    "type": "engineering_document",
+    "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf",
+    "locators": {
+      "cross-section": {
+        "label": "Printed pages 41–42",
+        "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43"
+      }
+    }
+  },
+  {
+    "id": "hennepin-underside",
+    "title": "Under the Hennepin Avenue Bridge",
+    "type": "photograph",
+    "url": "https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_(15807862385).jpg"
+  },
+  {
+    "id": "usgs-3dep",
+    "title": "USGS 3DEP LiDAR Point Clouds",
+    "type": "geospatial_dataset",
+    "url": "https://registry.opendata.aws/usgs-lidar/",
+    "publisher": "US Geological Survey",
+    "locators": {
+      "central-mississippi": {
+        "label": "MN_CentralMissRiver_4_B22",
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json"
+      }
+    }
+  },
+  {
+    "id": "space-colonization",
+    "title": "Modeling Trees with a Space Colonization Algorithm",
+    "type": "academic_paper",
+    "url": "https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf",
+    "locators": {
+      "growth": {
+        "label": "PDF page 3",
+        "url": "https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf#page=3"
+      }
+    }
+  }
+]

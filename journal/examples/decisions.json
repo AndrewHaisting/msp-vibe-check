@@ -1,0 +1,107 @@
+[
+  {
+    "id": "frames",
+    "timestamp": "2026-12-15T00:05:00-06:00",
+    "title": "The two decks and their connections",
+    "components": [
+      "girders",
+      "deck"
+    ],
+    "disciplines": [
+      "geometry"
+    ],
+    "type": "addition",
+    "outcome": "kept",
+    "viewpoints": [
+      "underneath"
+    ],
+    "problem": "From the river, you could see more of how the bridge fits together. Thin bars left the underside looking hollow.",
+    "evidence": [
+      "The ",
+      {
+        "text": "engineering cross section",
+        "cite": "hennepin-engineering#cross-section"
+      },
+      " shows two decks. A ",
+      {
+        "text": "photograph from below",
+        "cite": "hennepin-underside"
+      },
+      " shows plates at the joints."
+    ],
+    "experiment": "Split the deck and add six longitudinal beams per side with bolted cross frames.",
+    "result": "The median gap and connections are visible. Even lighting still flattens the steel.",
+    "researchRefs": [
+      "under-the-deck"
+    ],
+    "commits": [
+      "222209620e0b45626858a6bcee571a06542f8a42"
+    ],
+    "reconstructed": true,
+    "usage": null,
+    "scope": [
+      "bridge"
+    ]
+  },
+  {
+    "id": "branch-competition",
+    "timestamp": "2026-12-15T05:07:00-06:00",
+    "title": "Branch paths across the bank",
+    "components": [
+      "branches",
+      "canopy"
+    ],
+    "disciplines": [
+      "geometry"
+    ],
+    "type": "refinement",
+    "outcome": "kept",
+    "problem": "More varied treetops could open a glimpse of the school roof from the bridge.",
+    "evidence": "The scan shows gaps between lobes of the canopy.",
+    "experiment": [
+      "Let nearby stems ",
+      {
+        "text": "compete for space",
+        "cite": "space-colonization#growth"
+      },
+      " and compare several sampling densities."
+    ],
+    "result": "At 78 cm per cell the school roof remains visible through the dip.",
+    "researchRefs": [
+      "canopy-growth"
+    ],
+    "commits": [
+      "95e6cfff20c5788f9ee3505a0f9a43d995fdc0e1"
+    ],
+    "reconstructed": true,
+    "usage": null,
+    "scope": [
+      "vegetation"
+    ]
+  },
+  {
+    "id": "leaf-edges",
+    "timestamp": "2026-12-15T05:11:00-06:00",
+    "title": "Flicker at the leaf edges",
+    "components": [
+      "leaves"
+    ],
+    "disciplines": [
+      "materials",
+      "rendering"
+    ],
+    "type": "investigation",
+    "outcome": "rejected",
+    "problem": "Fine leaves could shimmer less as the camera turns.",
+    "evidence": "With wind frozen the Close pan measured 2.09 RMS.",
+    "experiment": "Try four variations of texture detail and edge opacity.",
+    "result": "All four increased whole-frame flicker. Keep the earlier settings.",
+    "researchRefs": [],
+    "commits": [],
+    "reconstructed": true,
+    "usage": null,
+    "scope": [
+      "vegetation"
+    ]
+  }
+]

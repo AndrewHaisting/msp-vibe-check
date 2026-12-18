@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+test('journal a flight test from a bare scene snapshot and verify an isolated archive', t => {
+  const temp = mkdtempSync(join(tmpdir(), 'river-dry-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const cwd = join(temp, 'scene')
+  const thread = '00000000-0000-0000-0000-000000000000'
+  const env = { ...process.env, CODEX_HOME: temp, CODEX_THREAD_ID: thread }
+  for (const key in env) if (key.startsWith('GIT_')) delete env[key]
+  const sessions = join(temp, 'sessions/2026/01/01')
+  mkdirSync(sessions, { recursive: true })
+  function sample(n) {
+    appendFileSync(join(sessions, 'rollout-test-' + thread + '.jsonl'), JSON.stringify({
+      type: 'token_usage_record', payload: {
+        thread_id: thread, response_id: 'response-' + n,
+        thread_token_usage: { input_tokens: 100 * n, cached_input_tokens: 70 * n,
+          output_tokens: 10 * n, reasoning_output_tokens: 4 * n },
+      },
+    }) + '\n')
+  }
+  const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url))
+  function invoke(args, input, failure, dir = cwd) {
+    const r = spawnSync(process.execPath, [cli, ...args], {
+      cwd: dir, env, input: JSON.stringify(input), encoding: 'utf8',
+    })
+    assert.equal(r.status, failure ? 1 : 0, r.stderr || args.join(' '))
+    if (failure) assert.match(r.stderr, failure)
+    return r.stdout
+  }
+  const json = (args, input) => JSON.parse(invoke(args, input))
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
+  const commit = value => {
+    writeFileSync(join(cwd, 'concepts/river/scene.json'), JSON.stringify(value))
+    git('add', 'concepts/river')
+    git('commit', '-qm', 'test: update disposable scene')
+    return git('rev-parse', 'HEAD')
+  }
+  mkdirSync(join(cwd, 'concepts/river'), { recursive: true })
+  git('init', '-q')
+  git('config', 'user.name', 'Journal dry run')
+  git('config', 'user.email', 'test@example.invalid')
+  git('config', 'commit.gpgsign', 'false')
+  git('config', 'core.hooksPath', '/dev/null')
+  const base = commit({ batches: 10 })
+  writeFileSync(join(cwd, 'brief.md'), 'Keep the fast flight smooth.')
+  invoke(['init'])
+  invoke(['init'], undefined, /EEXIST/)
+  sample(1)
+  const start = ['start', 'flight', 'fixture', 'brief.md', '--budget', '5000000', '--codex', '--base']
+  invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
+  assert.equal(json([...start, base]).tokenBudget, 5000000)
+  const part = json(['component', 'add', '-'], { name: 'Flight path', kind: 'system' })
+  const source = json(['source', 'add', '-'], {
+    title: 'Batching', url: 'https://example.invalid/guide', type: 'documentation',
+  })
+  sample(2)
+  invoke(['begin', 'flight', 'Batch girders during fast flight'])
+  invoke(['finish', 'flight'], undefined, /open interval/)
+  const prompt = json(['prompt', 'flight', '-'], { kind: 'feedback', text: 'Keep every bolt.' })
+  const study = json(['research', 'flight', '-'], {
+    question: 'Can repeated parts share a draw?', directions: ['implementation'],
+    components: ['girders'], outcome: 'applied', application: 'Batch matching materials.',
+    findings: [{ text: 'Instances share a mesh.', basis: 'documented',
+      citations: [{ cite: source.id, via: 'agent' }] }],
+  })
+  const hash = commit({ batches: 1 })
+  writeFileSync(join(cwd, 'trial.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'))
+  invoke(['capture', 'flight', 'trial.png', 'after', 'Synthetic fixture'])
+  const item = {
+    components: ['girders', part.id], scope: ['bridge'], disciplines: ['performance'],
+    type: 'optimization', outcome: 'kept', promptRefs: ['launch', prompt.id],
+    researchRefs: [study.id], problem: 'Flying past the bridge could be smoother.',
+    evidence: 'Ten batches for identical parts.', experiment: ['Try ', { text: 'batching', cite: source.id }],
+    result: 'One batch with every bolt retained.',
+    measurements: [{ metric: 'batches', value: 1, unit: 'count', context: 'synthetic' }],
+  }
+  sample(3)
+  invoke(['end', 'flight', '-'], { ...item, promptRefs: ['missing'] }, /unknown or later prompt/)
+  const decision = json(['end', 'flight', '-'], item)
+  assert.deepEqual(decision.commits, [hash])
+  assert.equal(decision.frames[0].file, 'trial.png')
+  assert.equal(decision.timeBasis, 'measured')
+  assert.equal(decision.usage.reasoningTokens, 4)
+  assert.equal(json(['status', 'flight']).uncachedPlusOutput, 80)
+  assert.equal(json(['plan', 'flight']).prompts[0].text, 'Keep every bolt.')
+  invoke(['begin', 'flight', 'Simplify the mesh'])
+  const rejected = json(['end', 'flight', '-'], {
+    ...item, outcome: 'rejected', experiment: 'Remove bolts.', result: 'Lost detail. Reverted.',
+  })
+  assert.equal(rejected.usage, null)
+  assert.deepEqual(rejected.commits, [])
+  sample(4)
+  invoke(['begin', 'flight', 'Will batching help other views?', '--research'])
+  sample(5)
+  const followup = json(['end', 'flight', '-'], {
+    components: study.components, directions: study.directions, findings: study.findings,
+    outcome: 'inconclusive', application: 'Measure more views before expanding.',
+  })
+  assert.equal(followup.usage.inputTokens, 100)
+  assert.equal(followup.question, 'Will batching help other views?')
+  assert.equal(json(['finish', 'flight']).usage.inputTokens, 400)
+  invoke(['begin', 'flight', 'late'], undefined, /already finished/)
+  for (const name of ['components', 'sources']) writeFileSync(join(cwd, 'journal', name + '.json'), '[]')
+  invoke(['check'])
+  cpSync(join(cwd, 'journal/runs/flight'), join(temp, 'archive'), { recursive: true })
+  invoke(['check', 'archive'], undefined, undefined, temp)
+  writeFileSync(join(temp, 'archive/sources.json'), '[]')
+  invoke(['check', 'archive'], undefined, /Unknown source/, temp)
+  t.diagnostic('Synthetic 5M budget, 2 decisions, 2 studies, 1 follow-up, 1 frame. Verified detached archive.')
+})

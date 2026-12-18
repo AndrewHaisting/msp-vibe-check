@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { delta } from './telemetry.mjs'
+import { decisionView } from './citations.mjs'
+import { validateJournal } from './validate.mjs'
+
+const read = name => JSON.parse(readFileSync(new URL(name + '.json', import.meta.url)))
+const components = read('components')
+const sources = read('examples/sources')
+const byId = items => new Map(items.map(item => [item.id, item]))
+function example(id = 'example') {
+  return {
+    run: {
+      id, schemaVersion: 1, model: 'example', baseCommit: 'd215a50ac18e2409fac8334ab8a372977703c2ad',
+      startedAt: '2026-12-14T23:00:00-06:00', usage: null,
+    },
+    prompts: [], launch: 'Test the bridge.',
+    decisions: read('examples/decisions'),
+    research: read('examples/research'),
+  }
+}
+
+test('original decisions preserve phrase links and a deduplicated bibliography', () => {
+  const entry = example()
+  validateJournal(components, sources, new Map([['example', entry]]))
+  const view = decision => decisionView(decision, byId(sources), byId(entry.research))
+  const [bridge, trees, rejected] = entry.decisions.map(view)
+  assert.match(bridge.answers.evidence[1].href, /pdf#page=43$/)
+  assert.equal(bridge.answers.evidence.map(p => p.text).join(''),
+    'The engineering cross section shows two decks. A photograph from below shows plates at the joints.')
+  assert.deepEqual(bridge.sources.map(s => s.id), ['hennepin-engineering', 'hennepin-underside'])
+  assert.deepEqual(trees.sources.map(s => s.id), ['space-colonization', 'usgs-3dep'])
+  assert.deepEqual(rejected.sources, [])
+})
+
+test('inline links work independently of a research entry', () => {
+  const [decision] = example().decisions
+  decision.researchRefs = []
+  assert.equal(decisionView(decision, byId(sources), new Map()).sources.length, 2)
+})
+
+test('earlier research is addressable by run ID', () => {
+  const later = example('later')
+  later.research = []
+  later.decisions = [later.decisions[1]]
+  later.decisions[0].researchRefs = ['example/canopy-growth']
+  const first = example()
+  first.research[1].promptRefs = ['launch']
+  function seal(entry, runs) {
+    const frozen = validateJournal(components, sources, runs).get(entry.run.id)
+    Object.assign(entry, structuredClone(frozen))
+    entry.run.endedAt = '2026-12-15T06:00:00-06:00'
+    entry.run.endCommit = entry.run.baseCommit
+  }
+  seal(first, new Map([['example', first]]))
+  seal(later, new Map([['later', later], ['example', first]]))
+  assert.equal(later.imports['example/canopy-growth'].launch, first.launch)
+  const offline = () => validateJournal([], [], new Map([['later', later]]))
+  offline()
+  delete later.imports['example/canopy-growth']
+  assert.throws(offline, /Unknown research/)
+})
+
+test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fields fail', () => {
+  for (const [edit, pattern] of [
+    [d => { d.evidence[1].cite = 'hennepin-engineering#missing' }, /Unknown locator/],
+    [d => { d.experiment = [{ text: 'missing', cite: 'missing' }] }, /Unknown source/],
+    [d => { d.researchRefs = ['other/missing'] }, /Unknown research/],
+    [d => { d.components = ['riverbed'] }, /unknown component/],
+    [(d, entry) => entry.decisions.push(d), /Duplicate decision/],
+    [(d, entry) => { entry.research[0].findings[0].citations = [] }, /citations/],
+    [(d, entry, library) => { library[0].url = 'javascript:alert(1)' }, /pattern/],
+    [d => { d.usage = { basis: 'measured', inputTokens: 2, cachedInputTokens: 3, outputTokens: 1 } }, /token counts/],
+    [d => { d.scope = ['missing'] }, /unknown component/],
+    [d => { d.commits = [] }, /needs a commit/],
+    [d => { d.startedAt = '2026-12-16T00:00:00Z'; d.timeBasis = 'measured' }, /order/],
+    [d => { delete d.result }, /result/],
+  ]) {
+    const entry = example()
+    const library = structuredClone(sources)
+    edit(entry.decisions[0], entry, library)
+    assert.throws(() => validateJournal(components, library, new Map([['example', entry]])), pattern)
+  }
+})
+
+test('opt-in workflow checks Git history only at finish and preserves rejected work', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'river-journal-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const env = { ...process.env }
+  for (const key in env) if (key.startsWith('GIT_')) delete env[key]
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
+  const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url))
+  function invoke(...args) {
+    return spawnSync(process.execPath, [cli, ...args], { cwd, env, encoding: 'utf8' })
+  }
+  function ok(...args) {
+    const result = invoke(...args)
+    assert.equal(result.status, 0, result.stderr)
+  }
+  function fails(pattern, ...args) {
+    const result = invoke(...args)
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, pattern)
+  }
+  const write = (file, data) => writeFileSync(join(cwd, file), JSON.stringify(data))
+  const dir = 'journal/runs/trial/'
+  git('init', '-q')
+  git('config', 'user.name', 'Journal test')
+  git('config', 'user.email', 'journal@example.invalid')
+  git('config', 'commit.gpgsign', 'false')
+  git('config', 'core.hooksPath', '/dev/null')
+  mkdirSync(join(cwd, 'journal'))
+  write('journal/components.json', components)
+  write('journal/sources.json', [])
+  writeFileSync(join(cwd, 'brief.md'), 'Test the bridge.')
+  mkdirSync(join(cwd, 'concepts/river'), { recursive: true })
+  write('concepts/river/model.json', 1)
+  const commit = () => {
+    git('add', 'concepts/river')
+    git('commit', '-qm', 'scene')
+    return git('rev-parse', 'HEAD')
+  }
+  const before = commit()
+  ok('check')
+  fails(/pattern/, 'start', '../trial', 'test', 'brief.md')
+  ok('start', 'trial', 'test', 'brief.md')
+  fails(/already exists/, 'start', 'trial', 'test', 'brief.md')
+  assert.equal(readFileSync(join(cwd, dir, 'prompt.md'), 'utf8'), 'Test the bridge.')
+  fails(/at least one decision/, 'finish', 'trial')
+  write('concepts/river/model.json', 2)
+  fails(/Uncommitted/, 'finish', 'trial')
+  const hash = commit()
+  const rejected = { ...example().decisions[2], timestamp: new Date().toISOString() }
+  const kept = { ...rejected, id: 'kept', outcome: 'kept', commits: [before] }
+  write(dir + 'decisions.json', [rejected])
+  ok('check')
+  fails(/missing decisions/, 'finish', 'trial')
+  write(dir + 'decisions.json', [rejected, kept])
+  fails(/outside this run/, 'finish', 'trial')
+  kept.commits = [hash]
+  kept.frames = [{ file: 'missing.webp', role: 'after', caption: 'New scene' }]
+  write(dir + 'decisions.json', [rejected, kept])
+  fails(/Missing frame/, 'check')
+  kept.frames = []
+  write(dir + 'decisions.json', [rejected, kept])
+  ok('finish', 'trial')
+  ok('check')
+  assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).endCommit, hash)
+  fails(/already finished/, 'finish', 'trial')
+})
+
+test('telemetry never guesses across resets, missing readings or different threads', () => {
+  const before = { thread: 'a', response: '1', counts: { inputTokens: 7, cachedInputTokens: 1, outputTokens: 4 } }
+  const after = { thread: 'a', response: '2', counts: { inputTokens: 9, cachedInputTokens: 2, outputTokens: 5 } }
+  assert.equal(delta(before, null), null)
+  assert.equal(delta(before, before), null)
+  assert.equal(delta(after, before), null)
+  assert.equal(delta(before, { ...after, thread: 'b' }), null)
+  assert.deepEqual(delta(before, after), { basis: 'measured', inputTokens: 2, cachedInputTokens: 1, outputTokens: 1 })
+})

@@ -1,0 +1,84 @@
+[
+  {
+    "id": "under-the-deck",
+    "question": "Why does the bridge look hollow from below?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "deck",
+      "girders"
+    ],
+    "findings": [
+      {
+        "text": "The cross section shows two suspended decks.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "hennepin-engineering#cross-section",
+            "via": "prompt"
+          }
+        ]
+      },
+      {
+        "text": "Thick flanges and plates are visible where the braces cross.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "hennepin-underside",
+            "via": "unknown"
+          }
+        ]
+      }
+    ],
+    "application": "Split the deck and add bolted cross frames.",
+    "outcome": "applied",
+    "usage": null,
+    "scope": [
+      "bridge"
+    ],
+    "reconstructed": true
+  },
+  {
+    "id": "canopy-growth",
+    "question": "How can branches follow the surveyed canopy without filling the gaps?",
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "components": [
+      "branches",
+      "canopy"
+    ],
+    "findings": [
+      {
+        "text": "The scan shows separate crowns over the channel.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "unknown"
+          }
+        ]
+      },
+      {
+        "text": "Nearby stems can compete for the same growth targets.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "space-colonization#growth",
+            "via": "unknown"
+          }
+        ]
+      }
+    ],
+    "application": "Use occupied cells in the scan as growth targets for 57 trees.",
+    "limitations": "Individual branch paths are inferred.",
+    "outcome": "applied",
+    "usage": null,
+    "scope": [
+      "vegetation"
+    ],
+    "reconstructed": true
+  }
+]

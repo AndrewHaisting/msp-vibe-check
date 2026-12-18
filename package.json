@@ -6,6 +6,8 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "esbuild": "0.28.2",
     "marked": "15.0.12",
     "playwright-core": "1.66.0",
@@ -14,6 +16,9 @@
   "scripts": {
     "viewer": "node viewer/server.mjs",
     "viewer:test": "node --test viewer/*.test.mjs",
-    "viewer:export": "node viewer/export.mjs"
+    "viewer:export": "node viewer/export.mjs",
+    "journal": "node journal/cli.mjs",
+    "journal:test": "node --test journal/*.test.mjs",
+    "journal:dry-run": "node --test journal/dry-run.test.mjs"
   }
 }
