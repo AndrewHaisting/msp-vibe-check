@@ -95,10 +95,13 @@ export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
   const collar = sockets()
   const seat = signFinish(0xffffff, { roughness: 0.49, metalness: 0.26, vertexColors: true })
   const frost = signFinish(0xf4f4f2, { roughness: 0.36 })
+  frost.userData.keepLights = true
   seat.userData.fitting = frost.userData.fitting = true
   const radius = 0.0226,
     arc = Math.PI - Math.asin(0.013 / radius)
-  const dome = new T.SphereGeometry(radius, compact ? 5 : 9, compact ? 3 : 5, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
+  const dome = new T.SphereGeometry(radius, compact ? 5 : 9, compact ? 3 : 5, 0, 2 * Math.PI, 0, arc).rotateX(
+    Math.PI / 2,
+  )
   if (!compact) {
     dome.userData.proxy = new T.SphereGeometry(radius, 6, 3, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
     dome.userData.focus = 1 / 13

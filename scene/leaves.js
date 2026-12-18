@@ -2,7 +2,7 @@ import { compact } from './quality.js'
 import * as T from 'three'
 import { sprig } from './sprig.js'
 import { gust } from './wind.js'
-import { V } from './model.js'
+import { V, seedRandom } from './model.js'
 import { toSun } from './sky.js'
 import { signCenter } from './sign.js'
 
@@ -164,6 +164,10 @@ const leafVertex = `
       float reach=distance(instanceMatrix[3].xyz,cameraPosition)/projectionMatrix[1][1];
       vec3 flatTip=vec3(uv.x-.5-.09*uv.y,uv.y-.08,.19*uv.y-.20);
       local=mix(local,flatTip,smoothstep(39.,81.,reach));
+    #endif
+    #ifndef INDIVIDUAL
+      // Maintain crown coverage when a spray occupies only a few pixels.
+      local*=1.+.426*smoothstep(146.,435.,reach);
     #endif
     vec3 p=(instanceMatrix*vec4(local,1.)).xyz;
     vec3 at=p*voxel+origin;
@@ -338,6 +342,7 @@ export function foliage(scene, stands, atlas, blades, time, night) {
   }
   const groups = (scene.userData.foliage = [])
   const tips = Array.from({ length: 4 }, () => [])
+  const shuffle = seedRandom(337)
   for (const items of stands.values()) {
     let sprays = items
     if (items.some((item) => item.individual)) {
@@ -353,7 +358,14 @@ export function foliage(scene, stands, atlas, blades, time, night) {
       }
     }
     if (!sprays.length) continue
+    for (let j = sprays.length - 1; j > 0; j--) {
+      const k = Math.floor(shuffle() * (j + 1))
+      const tmp = sprays[k]
+      sprays[k] = sprays[j]
+      sprays[j] = tmp
+    }
     const near = addMesh(sheet(sprays, compact), material, sprays, shadow)
+    near.userData.sprays = true
     if (!compact) {
       const flat = spray(true)
       flat.setAttribute('cell', near.geometry.attributes.cell)
@@ -363,6 +375,7 @@ export function foliage(scene, stands, atlas, blades, time, night) {
       far.instanceMatrix = near.instanceMatrix
       far.instanceColor = near.instanceColor
       far.count = near.count
+      far.userData.sprays = true
       far.boundingSphere = near.boundingSphere.clone()
       far.boundingSphere.radius += 1
       far.customDepthMaterial = shadow

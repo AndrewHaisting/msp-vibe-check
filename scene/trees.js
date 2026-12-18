@@ -5,7 +5,6 @@ import { batch, seedRandom, V } from './model.js'
 import plan from './plan.json'
 import { fittedForest } from './grove.js'
 import { interiorTrees } from './east-approach.js'
-import { distantTrees } from './reach.js'
 import { shore, canopy, bed } from './bank.js'
 import { foliage, barkMaterial } from './leaves.js'
 import spraysURL from './assets/sprays.webp'
@@ -200,7 +199,6 @@ export async function riparianForest(scene) {
   ]) {
     tree(V(x, bed(x, shore(x) - z) - 0.16, z), h, 2)
   }
-  distantTrees(tree)
   interiorTrees(tree)
   finish()
   return foliage(scene, stands, atlas, blades, time, night)

@@ -1,3 +1,4 @@
+import { sortParts, partCount } from './footprint.js'
 import { MathUtils } from 'three'
 
 // Sample once per load so attaching a mouse cannot change geometry mid-flight.
@@ -10,6 +11,7 @@ export function fittings(scene, renderer) {
   const details = [],
     silhouettes = [],
     reflected = [],
+    sprays = [],
     stems = []
   scene.updateMatrixWorld()
   scene.traverse((obj) => {
@@ -23,7 +25,8 @@ export function fittings(scene, renderer) {
     if (inspectionRange) {
       obj.layers.set(1)
       details.push({ obj, sphere, reach: inspectionRange })
-    } else if (!obj.userData.changingView) reflected.push({ obj, sphere })
+    } else if (!obj.userData.changingView) reflected.push({ obj, sphere, widths: sortParts(obj) })
+    if (obj.userData.sprays) sprays.push({ obj, sphere, count: obj.count })
     if (twigs) stems.push({ obj, sphere, ends: obj.userData.branchEnds })
   })
   const foliage = scene.userData.foliage ?? []
@@ -43,7 +46,23 @@ export function fittings(scene, renderer) {
       obj.visible = buildingShadows || sphere.distanceToPoint(eye) < reach * scale
     // The oblique projection clips at the local pool instead of the usual
     // near plane. Its far plane can extend kilometres beyond the main camera.
-    for (const { obj, sphere } of reflected) obj.layers.set(sphere.distanceToPoint(eye) > camera.far ? 1 : 0)
+
+    for (const { obj, sphere, widths } of reflected) {
+      const d = buildingShadows ? 0 : sphere.distanceToPoint(eye)
+      const threshold = d / pixels
+      if (widths) {
+        obj.count = partCount(widths, threshold * 0.445 - 0.023)
+        if (!obj.count) {
+          obj.layers.disableAll()
+          continue
+        }
+      }
+      obj.layers.set(d > camera.far || (widths && widths[0] < threshold * 1.28 - 0.046) ? 1 : 0)
+    }
+    for (const { obj, sphere, count } of sprays) {
+      const d = buildingShadows ? 0 : sphere.distanceToPoint(eye)
+      obj.count = Math.round(count * (1 - 0.76 * MathUtils.smoothstep(d / pixels, 0.224, 0.75)))
+    }
     for (const { obj, sphere, ends } of stems) {
       // Radius in centimetres below which even the nearest branch in
       // the batch is narrower than roughly a third of a screen pixel.
