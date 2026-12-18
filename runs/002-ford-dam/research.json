@@ -1,0 +1,1753 @@
+[
+  {
+    "id": "pool-levels",
+    "question": "Which water heights belong under the mapped bridges?",
+    "components": [
+      "water",
+      "locks",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "USACE gives 799.2 and 750 ft as the upper and intermediate design pools with flashboards in. The main spillway is 425 ft long.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "usaf",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Lower St Anthony has four Tainter gates across a 275 ft spillway.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "lsaf",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The control manual lists 725.1 ft with the bladder inflated at Lock 1 and 687.2 ft below.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ld1",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "In 213 tiles through level 7, 76,506 of 5,707,393 retained samples were class 9. Half-kilometer X bins give median water near 246 m upstream at Camden, 244.4 m near the sign, 228.6 m below the falls, 223.5 m below Lower and 222.5 to 214 m across Ford.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use smoothed scan elevations relative to the existing 244.53 m datum. Model pool gradients as well as the three falls. Use project dimensions for structure proportions.",
+    "limitations": "Design levels and scanned water need not agree. These are estimates for the scene, with no conversion between historical vertical datums or flow simulation.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:39:00.189Z",
+    "usage": null
+  },
+  {
+    "id": "river-plan",
+    "question": "How can one route clear the islands and retain the real bends?",
+    "components": [
+      "shoreline",
+      "water",
+      "camera"
+    ],
+    "findings": [
+      {
+        "text": "OSM relations 20617924, 20617788, 21481972 and 104592 meet near the three dams. The space between ways 39943955 and 1388389017 includes a dry gap in that union at the upper apron.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Sampling the first spline every four metres against the union found 31 m on the small island by the university and 179 m on the island below Ford. Way 164108238 follows the gorge bends.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Class 2 returns locate the ground and class 1 gives a noisy envelope over it. The low-resolution sample supports wider bluff shapes better than individual ledges.",
+        "basis": "inferred",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Join the apron explicitly. Offset the path north of both islands, use the main channel past Boom and Nicollet, and sample a constrained land mesh more densely around the waterline.",
+    "limitations": "The water boundary is simplified. Narrow pier cutouts under about 180 square metres are filled. Clearances away from the flight path depend on the coarsely sampled terrain.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:45:25.690Z",
+    "usage": null
+  },
+  {
+    "id": "northern-spans",
+    "question": "What sequence should appear upstream of Nicollet Island?",
+    "components": [
+      "bridge",
+      "bridge-lighting"
+    ],
+    "findings": [
+      {
+        "text": "Class 17 deck samples near mid-channel at Camden and Lowry were about +13.2 and +12.8 m relative to the sign datum. Rail deck classes were sparse.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Map ways 6042436, 43721177, 6031971, 43721234, 202322250 and 6028398 give six separate axes. The last three approach Boom Island.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Camden uses plate girders with a roughly 74 m longest span.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "camden",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The railway just downstream has six riveted Warren deck trusses and a shorter suspended girder. The overview shows rust, flared concrete footings and a pale grain elevator behind the bridge.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "camden-rail",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Lowry steel basket handle spans 450 ft.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "lowry",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Crossed hangers, leaning blue ribs and V supports stand out at water level.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "lowry-photo",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The lighting designer describes colour-changing LEDs on the paired arches.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "lowry-light",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The north BNSF crossing has a 190 ft through truss and girder approaches.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bnsf",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Broadway has steel girders under a concrete deck.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "broadway",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Plymouth uses five post-tensioned concrete spans.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "plymouth",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Plymouth main span measures about 79 m and the deck about 23 m.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "plymouth-spans",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use distinct span systems, pier rhythms and paint. Keep a blue illuminated arch at Lowry and concentrate amber lamps at the two flatter urban crossings.",
+    "limitations": "Simplify land approaches, estimate deck grades between samples, skew angles, pier locations, lighting and colour. Lowry shows a chosen lighting state.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:51:42.430Z",
+    "usage": null
+  },
+  {
+    "id": "dam-silhouettes",
+    "question": "What should be recognisable through the spray at each drop?",
+    "components": [
+      "locks",
+      "water-surface",
+      "buildings"
+    ],
+    "findings": [
+      {
+        "text": "From the lock a thin dark crest gives way to a white sheet, a standing wave and islands of broken foam, with Third Avenue visible behind.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "upper-photo",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Long wall joints, pale rails, ladders, angled lamps and a glazed control room frame the upper chamber.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "chamber",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Lower aerial shows slotted buff gate towers and a walkway above rust-coloured radial gates. Foam collects in curved bands downstream.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "lower-photo",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Ford photograph shows a warm hipped roof, dark windows, a broad white apron and a second strip of foam at the lower sill.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "ford-photo",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Way 51545939 measures about 50 by 24 m at the east end of weir 35451743. Gates 51545935 and 51545938 mark two lock entrances on the other side.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Corps describes a 574 ft concrete overflow dam with an attached powerhouse and twin lock chambers.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ford",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Orient local coordinates to each mapped crest. Vary sheet length and the shape of the hydraulic jump, place lock fixtures on the west bank and light the powerhouse windows. Lift the camera early over the gate towers.",
+    "limitations": "Estimate superstructure heights, precise turbulence, window subdivisions and night lighting. The sill and discharge are illustrative.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:57:41.331Z",
+    "usage": null
+  },
+  {
+    "id": "chamber-cuts",
+    "question": "Why was there grass in both Ford chambers and dirt between lower gate towers?",
+    "components": [
+      "locks",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "Ford gates 51545935, 51545938, 51545937 and 51545929 outline chambers that are missing from the river polygon for about 130 m. Lower dam ways 140395404, 1566946302 and 1566946304 mark the open part of the spillway.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Lower St. Anthony has a 275 ft spillway, four Tainter gates and a 56 by 400 ft chamber.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "lsaf",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The end bay on the lock side has a longer dividing wall. The earth bank terminates at the opposite tower.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "lower-photo",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Fill in the missing water polygons between the gates before generating terrain. Offset the row of lower gates toward the lock. Keep the crests clear of oblique land triangles on the other side.",
+    "limitations": "Wall widths, pool state and chamber sill levels are estimates. The two closed miter gates represent a full lock.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:04:59.896Z",
+    "usage": null
+  },
+  {
+    "id": "stone-curve",
+    "question": "Where do the ashlar rings, steel truss and yellow light belong along the curved deck?",
+    "components": [
+      "bridge",
+      "deck",
+      "bridge-lighting"
+    ],
+    "findings": [
+      {
+        "text": "The original 2,100 ft bridge curved over 817 ft at the west end. Two of 23 stone arches gave way to a 196 ft Warren truss in 1962.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "stone-mndot",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Image 47626 shows the wide rust truss, cross frames, red rail and curved lamps. Image 47632 shows radial stones against horizontal spandrel courses and blackened blocks in the barrel. The span history identifies ten panels.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "stone-sections",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The July 2014 photograph shows very warm light inside each barrel and cooler lamps above a nearly black outer wall.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "stone-night",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The width steps of outline 746175003 fall at about 221 and 282 m along way 23115958 from the west. The next corner pairs give a rhythm of wider spans across the navigation channel and smaller ones to the east.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "100 class 17 samples within 5 m of the mapped line had median height 1.18 m above the scene datum.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Run nine masonry spans up to a ten-panel truss, then twelve masonry spans. Fit a circular segment to each opening and turn its stone courses along the arch. Light the barrel separately from the front face. Offset the flight toward the centre of a wider span.",
+    "limitations": "Estimated spring lines, western pier spacing, coping, lighting and masonry colour from the views. This is a composite summer evening, with no temporary construction.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:09:42.682Z",
+    "usage": null
+  },
+  {
+    "id": "four-overlooks",
+    "question": "What can distinguish each of the four decks immediately below the lower pool?",
+    "components": [
+      "bridge",
+      "deck",
+      "bridge-lighting"
+    ],
+    "findings": [
+      {
+        "text": "Figures 2.2–2.3 and 2.16–2.17 show a 504 ft main opening, twin five-lane decks, two tapering box sections per carriageway and waisted pier stems flaring to 52 ft 10 in longitudinally. Girder depth varies from about 11 to 25 ft.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "i35w",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "MnDOT shows blue at I-35W and describes special light colours.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "i35w-blue",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Tenth Avenue capital request gives two 265.5 ft spans with two shorter side arches to the northeast and three southwest.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "tenth-span",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The rehabilitation photograph shows slender open columns above paired curved ribs with solid cap beams.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "tenth-photo",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "MnDOT identifies seven main spans and fourteen approaches.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "tenth-office",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Bridge No. 9 has two deck trusses and five plate girders. Pier 4 is surrounded by a timber fender.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bridge9",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Both main spans are 247 ft long.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "nine-length",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The city elevation separates the earlier outer trusses from the newer middle truss.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bridge9-plan",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Washington Avenue has two levels and three main spans with haunched steel girders. Warren trusses support the light rail retrofit.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "washington",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The p. 5 retrofit photograph shows the red uprights and a yellow M on the fascia.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "wash-retrofit",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Local sections across OSM footprints 707118010, 707118011, 1547279976 and 708074326 show a broad twin deck, a sweeping curved approach, an offset midstream fender and a double-deck campus crossing respectively. The rail alignment is way 136872548.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Median deck returns near the middle of the four crossings in order downstream are about +13, +11, +3.7 and +10 m on the scene datum.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Shape the flares and boxes at I-35W, use an open arch system at Tenth, retain the slender steel diagonals at Bridge No. 9 and frame a train between two maroon decks. Allow a short detour around the central Tenth Avenue pier.",
+    "limitations": "Estimated deck grade, exact pier stations, approach curvature, member sizes, lighting and which Washington Avenue level contributed most deck returns. The train is illustrative.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:17:54.076Z",
+    "usage": null
+  },
+  {
+    "id": "wash-levels",
+    "question": "Which deck is the surveyed 10 m high surface at Washington Avenue?",
+    "components": [
+      "bridge",
+      "deck",
+      "water"
+    ],
+    "findings": [
+      {
+        "text": "The class 17 median is about +10 m near the centre. Unclassified returns near the upstream curb cluster at +4 to +5 and +11. Near the centre they are about +13. Groups of lower returns locate two piers at approximately −54 and +22 m along the span from local (2219, −878).",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The upstream view and underside show a maroon web flaring over a light concrete five-column bent and closely spaced dark lower flanges.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "wash-under",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The fleet photograph shows blue lower bodywork, silver sides, yellow roof trim and articulated sections.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "green-train",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Fit the upper footway around +10, model its window band, and run a blue-and-yellow articulated train beneath it. Preserve the lower girders and the open piers.",
+    "limitations": "The elevation split is inferred. The train timing, car lengths and interior lights are animated approximations.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:21:10.356Z",
+    "usage": null
+  },
+  {
+    "id": "nine-fender",
+    "question": "Is the long hole in the river under Bridge No. 9 land?",
+    "components": [
+      "bridge",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "The hole under way 107701356 measures about 33 by 13 m in the deck frame. Its rounded ends project far beyond the truss width.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Image 56813 shows concrete above a low raft wrapped with five courses of weathered horizontal timber, a speed plaque at the end and a red lamp on the cap.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "nine-length",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Treat that footprint as a constructed fender. Remove the mound from the terrain and model the perimeter and cap.",
+    "limitations": "Estimated timber thickness and replicated the small sign from a historical photograph for visual context.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:23:55.593Z",
+    "usage": null
+  },
+  {
+    "id": "gorge-axis",
+    "question": "Where are the deck crowns, crossings and fenders in the gorge?",
+    "components": [
+      "bridge",
+      "deck",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "Ways 707118012, 351691377, 708953537, 307197922 and 307200113 give alignments and extents. Franklin has opposing bays about 133 m apart. Lake Street has two projections at one midstream station. The outer Ford overlooks are about 299 m apart.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Median class 17 returns in 30 m bins show Dartmouth climbing from +2.9 at −90 m across the river to +6.3 at +180 m, Franklin crowning near +9, the railway near +12, Lake near +8.4 and Ford near +6.8. The railway has sub-deck points clustering near stations −55 and +45. All heights are in metres above the scene datum.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The six-span Dartmouth replacement has a 340 ft principal span with steel I-sections over two river piers.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dart-length",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The paired uprights carry a deep common cap and the outer girders are a pale green-grey with a deeper haunch across the river piers.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "dart-photo",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "A construction-era account reports three river trusses of roughly 232, 288 and 319 ft and four approaches, with the trusses over 40 ft high.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "short-spans",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "John Marvig describes seven, eight and six panels with one girder on the west and three on the east.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "short-panel",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The lower chord, subdiagonals and pale stone piers with a dark waterline course are particularly legible from shore.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "short-photo",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use the footprints in plan and interpolate the measured road grades. Widen Dartmouth at ramp merges. Keep the railway level with an offset single active track, unequal rusted trusses and dark lateral bracing.",
+    "limitations": "Assigned the shorter truss to the east and used the survey clusters as approximate pier centres. Counts of freeway girders, lane tapers and approach supports are inferred.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:32:07.515Z",
+    "usage": null
+  },
+  {
+    "id": "three-arcs",
+    "question": "How can three bridges with open concrete arches each read differently?",
+    "components": [
+      "bridge",
+      "girders",
+      "railing"
+    ],
+    "findings": [
+      {
+        "text": "MnDOT describes a 400 ft main arch at Franklin.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "frank-span",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The City gives 435 ft for the arch and identifies square spandrels.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "frank-arch",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The middle pier has two slender recesses running down the broad end face and an almost flush footing.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "frank-pier",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The contemporary Lake Street bridge uses hollow ribs. MnDOT site photographs show a low split in midstream leading to two great flat arcs, long rectangular piers and two-headed lamps.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "lake-info",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The replacement is about 452 m long. The reference gives 169.3 m as longest span.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "lake-new",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Intercity nomination gives three 300 ft clear spans, 139 ft sides and two main ribs 32 ft apart, with spandrel groups on 18 ft 2 in centres.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ford-span",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "ASPIRE gives about 327 ft between piers for the three mains and 158 ft for the two sides.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ford-pier",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The lower face of the cornice is a second row of little arches, each dying into a column capital. Pairs of small lamps punctuate a dark railing.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "ford-arches",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Treat the two Franklin lengths as clear and pier-centre measures, and give the dominant rectangular piers recessed panels. Split Lake Street just above the water, leaving the sky visible over the middle pier and spanning the valley with widely spaced columns. Add the miniature arcade, twin lamps and rail piers to Ford.",
+    "limitations": "Interpretations of photographs, including underside framing and colour. Reconciled spans with the map offsets and let the deck follow smoothed rather than engineered grades. The number 1483 ft in the Lake description appears to be the full length. The model uses two arches.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:32:22.961Z",
+    "usage": null
+  },
+  {
+    "id": "inside-arch",
+    "question": "What can one see at eye level below Franklin and Ford?",
+    "components": [
+      "girders",
+      "bridge",
+      "bridge-lighting"
+    ],
+    "findings": [
+      {
+        "text": "Looking across under Franklin, the paired supports have a central opening all the way down to the base. A long linear service gallery is suspended below the roadway.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "frank-under",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Intercity has hollow space through the piers, recessed flutes and short brackets rising from the arcade to the outer edge of the footway. A red buoy sits near one nose.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "ford-under",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Green and red channel buoys sit in the foreground seen through an arch, with a small hanging light under the crown.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "ford-arches",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Split the pier shafts, add those brackets, suspend utilities at Franklin and hang the Ford navigation light on a pair of rods. Float a pair of markers off the centre opening.",
+    "limitations": "Approximate service geometry and buoy placement. Channel marks are scenic details only.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:36:35.063Z",
+    "usage": null
+  },
+  {
+    "id": "mirror-work",
+    "question": "Where is detail still drawn when it can no longer resolve?",
+    "components": [
+      "renderer",
+      "reflections",
+      "vegetation"
+    ],
+    "findings": [
+      {
+        "text": "At #stone a per-draw instrumented rerender in Chrome on the Mac counted 2,592,176 leaf plane triangles, 1,527,804 bark cylinder triangles and 1,044,144 individual leaf triangles across the view and reflection. At #campus it even submitted Ford objects to the mirror. All three counts include off-screen parts of instanced batches.",
+        "basis": "measured"
+      },
+      {
+        "text": "Intersecting object and camera layer masks control visibility independently for each camera.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "three-layers",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "An InstancedMesh exposes its instance count and a mesh-level sphere that may need explicit recomputation when transforms change.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "three-instanced",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use the same positions and pigments but a simpler draw for the mirror. Split the leaf types by projected scale. Use full-batch bounds when changing a visible count and limit mirror submissions separately from the oblique water-plane clip.",
+    "limitations": "These counts come from scene draw arguments in a separate debug pass and identify work submitted, not actual pixel coverage or GPU duration.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:40:30.029Z",
+    "usage": null
+  },
+  {
+    "id": "woodland",
+    "question": "Where should the trees thicken, fall away and give way to stone?",
+    "components": [
+      "canopy",
+      "vegetation",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "North Mississippi has patches of floodplain forest and restored prairie at Shingle Creek.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "camden-woods",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The master plan contrasts shallow riverfront grades with steeper slopes below the falls and outcrops near Hennepin Island and Father Hennepin Bluff.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "banks-grade",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The gorge combines a steep wooded upper bank and floodplain woods on the flats. The two parkways and bluff parks interrupt that cover.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "gorge-parks",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Oak savanna near East 36th has open grass and scattered trees.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "gorge-oaks",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Sugar maple is present on the gorge. The rock section includes hard limestone and shale above softer sandstone.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "gorge-nps",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "From below the Short Line, rounded crowns cover much of the far bank to the waterline with a small light strip of sand underneath.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "short-photo",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Through the Intercity opening, a narrow dark strip of shore lies below a high near-continuous ridge of trees.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "ford-arches",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Infer crown locations from the height and roughness of the point cloud, preserve low or bare gaps, vary the foliage from park to bluff, and place smaller understorey growth near the water.",
+    "limitations": "The inventory guides the broad patterns. It cannot identify individual trees in the survey or the season of each return.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:49:23.752Z",
+    "usage": null
+  },
+  {
+    "id": "canopy-scan",
+    "question": "What tree scale and spacing could the point survey sustain?",
+    "components": [
+      "vegetation",
+      "canopy",
+      "branches"
+    ],
+    "findings": [
+      {
+        "text": "There are 439,617 four-metre cells with at least one unclassified return within the study mask. Height, local variation and point support leave 228,948 candidate peaks.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "After clearing roads, rails, buildings, decks, dam approaches and the modelled opening, 139,741 candidates remain.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Selecting peaks tallest first with increasing spacing inland leaves 34,199 candidates with median height 13.54 m. 5,752 are within 20 m of the water mask.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Work from the leading return of each surviving crown. Encode half-metre root locations, relative height and the fraction of open light along the sun ray. Add a lower layer where the scanner mostly saw canopy.",
+    "limitations": "Class 1 is unclassified. Peaks can be equipment or structures, the absolute height of a particular tree is uncertain, and overlapping crowns are merged by design. Species and branch habits are interpreted.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:55:21.278Z",
+    "usage": null
+  },
+  {
+    "id": "boom-load",
+    "question": "Which details are still being submitted from Plymouth and Boom Island?",
+    "components": [
+      "renderer",
+      "reflections",
+      "vegetation",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "text": "At x = −878 m in the previous Fast Pixel trace the renderer reached 2,505,335 triangles across all passes. Replaying the rounded pose with touch emulation counted 629,368 triangles of old leaf planes, 170,112 of Stone Arch deck and fittings, and 143,888 of one bridge finish across both cameras.",
+        "basis": "measured"
+      },
+      {
+        "text": "A wider binding makes it possible to draw many static parts together. Leaving vertex array layouts untouched lets browsers reuse their validation.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "webgl-best",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Instances of one geometry can be submitted in one draw with a selected count.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "three-instanced",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Pack parts by apparent width, compare draw requests at six real flight poses and rerun the trip on the device. Keep full geometry for close viewing and for casting the opening shadow.",
+    "limitations": "The replay uses a different GPU and canvas resolution from the physical screen. Counts alone do not measure the cost of shading or identify a stall.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:04:37.623Z",
+    "usage": null
+  },
+  {
+    "id": "mirror-height",
+    "question": "Why do large rectangular patches appear on the water as you fly past the lip of Upper St. Anthony Falls?",
+    "components": [
+      "reflections",
+      "water-surface"
+    ],
+    "findings": [
+      {
+        "text": "A planar reflection can use the mirror plane as its near clip boundary by changing the projection matrix. See section 1 of Oblique View Frustum Depth Projection and Clipping.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "lengyel",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "At scene (620.53, 3.39, −158.5) the eye reflected across the apron sits just 1.18 m below the tail. At (604, 3.6, −149) it is 4.53 m above the tail. A lookup using the lower water position in that projection first inverts the reflected bank, then squeezes the whole pool into a narrow strip of samples.",
+        "basis": "measured"
+      },
+      {
+        "text": "Reflecting the lookup across the offset to the local water removes the rectangular blocks at the first pose. The reflected Stone Arch is still missing in much of that view.",
+        "basis": "observed"
+      }
+    ],
+    "application": "Compare the corrected lookup with separate planes at the head and tail of each drop. Check Stone Arch, the I-35W approach and the mud bar below Ford in both directions.",
+    "limitations": "Projection geometry comes from the implementation and course fit. The paper addresses the clipping method for one plane.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:16:23.615Z",
+    "usage": null
+  },
+  {
+    "id": "river-rock",
+    "question": "What breaks up the banks between Camden, the falls and the island below Ford?",
+    "components": [
+      "shoreline",
+      "vegetation",
+      "island"
+    ],
+    "findings": [
+      {
+        "text": "The river from Dayton to Minneapolis cuts glacial deposits with terraces of sand and gravel. Below St. Anthony the cut exposes flat sedimentary strata.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "nps-gorge",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The gorge cuts through Platteville Limestone and a shale seam into Saint Peter Sandstone.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "fmr-gorge",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "A projecting face in the gorge has thin pale blocks with deep grey seams above an undercut. Dense trees hide most of the other bank.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "gorge-ledge",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "At upper St. Anthony the bank beyond the spillway has low bushes, a dry ledge and individual large pale boulders.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "upper-bank",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Aerial photography shows a broad very light bar below Ford with trees toward the downstream end and a narrow rock pile alongside the lock.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "ford-island",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "A summer view from above the dam shows a nearly white cut next to the powerhouse. Upper slopes are thickly treed.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "ford-bank",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "David Smith photographed the island trees in high water and describes walking across exposed ground to them the previous summer.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ford-flood",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Along the spillway axis, 15 m bins of the local 3DEP sample have no class 2 ground under the bar. Relative to the tail level, class 1 returns in the center are mostly about 0–1 m high until 240 m downstream. Several 85th percentiles there reach 13–16 m.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The Corps describes interlocked concrete cribbing at the high cut beside the lock.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ford-crib",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Blend soft wooded slopes, exposed ledges, beach and riprap using slope, water depth, canopy and mapped location. Lower the bar using the local pool datum, keep the mapped low-water outline and plant around the high returns. Model the cribbing separately.",
+    "limitations": "The survey does not locate every rock, tree or outcrop. The chosen water stage over the bar is illustrative. Some of the flood and low-water photographs show mutually exclusive conditions.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:23:37.384Z",
+    "usage": null
+  },
+  {
+    "id": "bank-sampling",
+    "question": "How much more terrain data is needed for actual ledge edges and the sand flats?",
+    "components": [
+      "shoreline",
+      "environment"
+    ],
+    "findings": [
+      {
+        "text": "The local corridor selection has 36 mapped cliff lines within the buffered water footprint and seven closed sand or beach outlines. The latter include White Sand and Longfellow.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The original vertex table had 26,412 entries. Sampling the edges and switching the old canopy estimate to a surface index resulted in 28,840 vertices and 52,584 faces. The single file rose from 244,900 to 250,175 bytes with command-line gzip.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Resample the relief and expose a sand and ledge mask in the terrain shader. Share the existing gravel image between Nicollet and the rest of the route.",
+    "limitations": "Terrain file sizes here are a local comparison. They exclude the viewer and other assets.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:26:17.631Z",
+    "usage": null
+  },
+  {
+    "id": "cliff-texture",
+    "question": "Can the rock face and projecting shelves share visible fissures?",
+    "components": [
+      "shoreline",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "text": "Poly Haven supplies seamless Cliff Side diffuse and OpenGL normal textures. Weathering, fractures across the beds and variation in layer thickness stand out, as does a much redder cast than the local stone.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "cliff-side",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Poly Haven publishes these assets under CC0.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "cliff-terms",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "For a 512 px WebP at quality 64, packing one channel of luminance proxy and two normal components into RGB cost about 38 KiB. Two 512 px WebPs at quality 55 took about 56 KiB combined.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Test projected detail across the inclined ground and small three-dimensional ledges. Use local hues. Compare illuminated walls next to St. Anthony and Ford.",
+    "limitations": "The source is a texture sample from outside Minnesota. Its original physical scale and tint would be a poor fit here.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:31:21.857Z",
+    "usage": null
+  },
+  {
+    "id": "early-script",
+    "question": "Can CPU geometry work begin while the single-file viewer is arriving?",
+    "components": [
+      "renderer",
+      "viewer"
+    ],
+    "findings": [
+      {
+        "text": "A classic inline script runs at its point in the document. By default later markup waits for it to finish parsing and executing.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "html-stream",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "An esbuild onLoad plugin can supply JS module contents for file imports at build time.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "esload",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Texture can take an image later. Setting needsUpdate triggers the upload on use. The installed TextureLoader follows this pattern.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "three-tex",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The second Pixel test had 2,430,553 compressed bytes and took 12.82 seconds until the camera moved. In a separate local timing run before the change, geometry, sign and atmosphere preparation consumed several seconds before the first render.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Bundle executable code and reference tables first and deliver each data URL in its own subsequent inline script. Create the texture objects immediately, decode on arrival and wait for every requested image before the first render. Compare loading, movement and frozen frames including direct local file use.",
+    "limitations": "Overlap depends on how the browser buffers incoming HTML while JavaScript runs. The network test needs a real precompressed response.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:36:53.410Z",
+    "usage": null
+  },
+  {
+    "id": "out-of-sight",
+    "question": "Why does a turn toward the island draw more geometry than flying under the bridge?",
+    "components": [
+      "renderer",
+      "reflections"
+    ],
+    "findings": [
+      {
+        "text": "At local (383, 3.65, −68) looking upstream with the phone lens, instrumented draw submissions in two mirrors cover 1,618,515 of 2,223,664 triangles. The tail is behind the eye.",
+        "basis": "measured"
+      },
+      {
+        "text": "The installed Three frustum tests the furthest corner of a box against each plane independently. A narrow cone can still touch the infinite extensions of the planes on opposite ends of a long deck.",
+        "basis": "observed"
+      },
+      {
+        "text": "At (13, 3.65, 90) looking upstream through the trees the proposed reciprocal test cut the box-only draw from 1,274,583 triangles to about 692 thousand in the diagnostic render.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Use the elevation range of each water quad and the viewing planes to prove the second pool invisible. Test the bounds of opaque fixed batches against each camera and check if every corner ray points away on X or Z.",
+    "limitations": "This is a conservative rejection. The current leaves have a wind allowance and the moving train must stay out of the static test.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:48:01.318Z",
+    "usage": null
+  },
+  {
+    "id": "rejoin",
+    "question": "How can the guide return to water level after a detour?",
+    "components": [
+      "camera",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "At station 8125 starting 420 m off the line the previous 1.55 s blend aimed through the east bank. The lowest sample on the upstream turn was 24.1 m below the flight floor. Testing both ways with offsets up to 420 m, I counted 1,653 near-bank starts with a violation among 4,444 at Fast.",
+        "basis": "measured"
+      },
+      {
+        "text": "Across 0.03 m steps on the route the scheduled 16 m/s gave local 60 Hz speeds of 11.01–20.09 m/s. Using exactly 128 arc length subdivisions per spline segment narrowed that range to 15.94–16.06 m/s.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Separate the cross-valley glide from acceleration downriver. Sample the triangulated floor on a line to the nearest pilot pose, clear the high point, look toward the water and ease down. Keep close releases on open water quick. Align the arc length table with every control point.",
+    "limitations": "These checks use a virtual camera and the model terrain. They do not include collisions with individual objects.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:55:57.732Z",
+    "usage": null
+  },
+  {
+    "id": "island-rail",
+    "question": "Which parts of the island railway can you read from the river?",
+    "components": [
+      "bridge",
+      "girders",
+      "island",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "Marvig identifies a seven-panel 171 ft Baltimore truss, a short concrete approach, successively 100, 73 and 82 ft of plate girders and twin 44 ft beams. Piers 4 and 5 retain old sandstone.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "jm46",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "From the bank the light steel reads against the rust under the girders. A ladder and a row of piles lead the eye up to the deep seats at the truss ends.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "rr-side",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The end frame has a shallow M and the inner faces of the web members are punched.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "rr-portal",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The two tracks over the east channel share three 75 ft spans and sandstone piers. The north track uses four iron girders beneath an open deck and the south track runs on four concrete units.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "jm24",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Projection of rail ways 47970881–87 and 1334610433–36 onto a line through (−246.55, 42.1) gives tracks about 4.3 m apart, with a slight offset on the east side.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Within 7 m of this line over the main span, returns above 260.8 m and below 262 m cluster at 16.87 m above the scene datum. The visible track surfaces in the approaches range from about 6.5 to 7.8 m.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Set the portals, split girder styles and battered piers on a common alignment. Add the channel fenders, open floor, lateral bars, rails and clearings through the trees.",
+    "limitations": "Rail grade, graffiti, relative wear, utility wires, navigation markers and fine member sizes are estimates. The survey does not resolve individual fasteners.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:59:51.888Z",
+    "usage": null
+  },
+  {
+    "id": "island-track",
+    "question": "What does the railway do on the island between the two river bridges?",
+    "components": [
+      "bridge",
+      "deck",
+      "island",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "Nicollet Street crosses the railway on way 23122417. West and East Island Avenue meet the same alignment near local (−242,22) and (−191,−221) respectively.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "From the overpass the tracks run between a retaining wall and a wooded slope, through the pale grade crossing. At the opposite shore, concrete crossing panels extend almost to the entrance of the steel truss.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "isle-walk",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Returns over the tracks on Nicollet Street fall from about 15.5 m to 14.2 m above the local water plane from north to south. Track elevations sit around 7 m.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Cut down the hill between the bridges, keep vegetation back from the rails and carry a small sloping street overpass over the double track. Contrast the pale crossing panels with the dark, closely spaced ties.",
+    "limitations": "The scan does not resolve the exact railway grade or small rail hardware. Slopes, wall, paint and gates are representative.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:11:09.575Z",
+    "usage": null
+  },
+  {
+    "id": "near-bank",
+    "question": "Can the lowest legal flight camera end up below the detailed ground near Hennepin?",
+    "components": [
+      "shoreline",
+      "camera",
+      "island"
+    ],
+    "findings": [
+      {
+        "text": "Starting at water datum under each above-water triangle centroid, constrain left the eye below 37,347 of 72,414 bank faces, as much as 5.63 m. It was also below 425 of 6,284 island grid faces. The triangulated route terrain is cut back to make room for both meshes.",
+        "basis": "measured"
+      },
+      {
+        "text": "The bed grid follows the irregular waterline and uses different steps on desktop and touch. Both the bank and the rectangular hillside have the same diagonal if the island rows are numbered from south to north in local Z.",
+        "basis": "observed"
+      },
+      {
+        "text": "The west wall is a separate model. The cap is 3.245 m above the datum and a low camera at (126,142) was inside it.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Read the actual vertex arrays in both grids. Combine them with the large-scale elevation model and sample solid shoulders at the wall and island road crossings.",
+    "limitations": "This checks the lowest possible free-flight positions. It does not estimate how often a visitor would actually be there.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:16:45.050Z",
+    "usage": null
+  },
+  {
+    "id": "guide-exits",
+    "question": "What blocks the first few seconds of a return to midstream?",
+    "components": [
+      "camera",
+      "controls",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "text": "I cast every segment of 3,268 simulated Fast launches against a bounding volume hierarchy made from 2,060,431 triangles. These are starts concentrated near structures in both directions. The original return crossed a triangle in 666 launches.",
+        "basis": "measured"
+      },
+      {
+        "text": "From the Hennepin sidewalk at local (42,14.34,40) the eye dropped through the deck on step 26 of the downstream launch at 60 Hz. Launching upstream on the same spot clipped the edge on step 19.",
+        "basis": "measured"
+      },
+      {
+        "text": "Projecting triangles to vertical intervals on a 2 m grid produced 132,523 occupied cells and 55,018 runs, around 110 kB compressed. At 1.5 m the cost rose to 158 kB.",
+        "basis": "measured"
+      },
+      {
+        "text": "The first detour, with hard transitions between rising, moving sideways and descending, left two crossings in the smaller sweep. Both began in a shaft under Hennepin. A wider trial found 71 in 14,166 simulated starts, many just below a deck.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Protect the actual concrete shafts in free flight. Before an automatic launch, sample the transient curve against the 2 m grid. Keep several vertical bands for cables. Find a route to open sky first when an overhead structure prevents a climb. Overlap the three movements, constrained by the height needed at each point.",
+    "limitations": "The independent ray test includes static spans, the modeled downtown blocks and a box around the sign. It excludes moving objects, individual trees and the small island fixtures. The sweep includes artificial starts very close to the structures. Results are not a prediction of a visitor collision rate.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:27:58.161Z",
+    "usage": null
+  },
+  {
+    "id": "third-profile",
+    "question": "How do the rehabilitated arches above the upper spillway change as you cross from downtown?",
+    "components": [
+      "bridge",
+      "deck",
+      "railing",
+      "bridge-lighting"
+    ],
+    "findings": [
+      {
+        "text": "From the west, five 211 ft arches have a 36 ft rise and three ribs including one 16 ft wide. Two short barrel arches follow with 38 ft rise. Piers 1, 6 and 8 have rounded outlooks. The new 81 ft 8 in deck carries historic railing panels and pendant lights.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "third-register",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Two sidewalk lines and the flared deck corners on way 424132920 put the overlooks near (424,81), (460,−272) and (433,−362) in scene metres. The two central street segments total about 575 m.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Inside 10 m of the mapped axis, the 8–26 m return band rises from a median 13.2 m in the first 7.5 m to 15.9 m around station 345 and returns to 14.0 m near station 570. The western half shows work in progress or multiple levels.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The two shorter openings have unbroken soffits. The middles of the spandrels are open almost to the crown and the caps project in little pyramids.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "third-ames",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Pairs of warm luminaires make overlapping pools on a deck with a paler rim. The ribs appear cool above white lines of falling water.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "third-hntb",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The pendants hang below a cross on black poles. Traffic faces a solid guard and two centre stripes.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "third-mpr",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "The earlier photograph from the dam shows heavy flared feet, recessed panels, a slim dark line across each head and a projecting triangular cutwater.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "third-enr",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Interpolate road grade and orientation along the reverse curve. Change arch templates at the middle outlook. Use cool reflected light under the arches and place paired downlights along the traffic barriers.",
+    "limitations": "Fit pier stations between visible overlooks. Thicknesses, lamp spacing, night exposure and ornament are estimates.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:41:00.021Z",
+    "usage": null
+  },
+  {
+    "id": "nested-dams",
+    "question": "Where does the current first break, and which side of the horseshoe stays high?",
+    "components": [
+      "water",
+      "water-surface",
+      "locks",
+      "reflections"
+    ],
+    "findings": [
+      {
+        "text": "Section 2 is a 550 ft, 801 ft crest along the approach, above a normal 799.2 ft pool. Flashboards on sections 3–8 leave 0.4 ft to spill. Figures 2-10 to 2-12 distinguish a smaller protected pool and its transverse crib from the final 425 ft spillway. The two roll crests at 791.5 and 785.2 ft imply about 2.35 and 4.27 m below normal headwater.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "usaf-roll",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Ways 39943955 and 163772545 give the bent crest from (637.4,−91.9) to (503.4,−226.7) and a roughly 110 m transverse line from (433.7,−18.3) to (392.8,−120.3). Way 1388389017 is the final crest.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Class 9 medians in 50 by 25 m cells on the intake side of Hennepin Island range from about −0.5 to 0.2 m, near −2.2 m at the small east forebay and −15 to −16 m out in its tail. Returns are sparse within the dam itself.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "In the overhead view the boil builds in three long lines, with a dark quiet lock approach held behind an unbroken low wall, and a row of circular fenders above the bridge.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "third-hntb",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Fit separate surfaces inside the bent crest, timber roll and main lip. Reserve smooth high water on the approach side. Cover the jumps with moving whitewater.",
+    "limitations": "Expanded water areas beneath the structures are inferred. Relative stage fits allow water above the crests. Flow distribution and weather are artistic approximations.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:46:31.424Z",
+    "usage": null
+  },
+  {
+    "id": "upper-guard",
+    "question": "What are the isolated round objects upstream of the lock?",
+    "components": [
+      "locks",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "text": "The circular sheet-pile cells form the riverward guard wall. Across the approach, a 400 ft guide wall continues another 520 ft as a training wall past the bridge. Figure 2-9 shows horizontal rubbing courses, railings and yellow panels.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "usaf-roll",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "Ways 239064166–184 include 17 round footprints. Most have a radius of 4 m. Way 239064183 protects the pier, and 1487254555 follows the curved training wall.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "text": "At 11 of those 17 cell centres, height medians in 7 m squares, restricted to 0–4.6 m, come within 0.1 m of +1.08 m. Only two to five returns meet those filters per cell.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "river-ept",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Deferred at the pause. Place the pile cells at the footprint centres with a typical 1.08 m top, vertical ribbing and varying fittings. Carry the opposite guide wall to the western bay of Third Avenue.",
+    "limitations": "Exact state of the cell tops, timbers, rail hardware and warning lights is estimated.",
+    "outcome": "deferred",
+    "timestamp": "2026-12-18T09:52:20.449Z",
+    "usage": null
+  }
+]

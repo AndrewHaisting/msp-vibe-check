@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "002-ford-dam",
+  "model": "GPT-6",
+  "startedAt": "2026-12-18T06:32:45.750Z",
+  "baseCommit": "2b3a6d56108253d79e342d90551ebaca34947e08",
+  "promptCommit": "bd106b8e6d4adf7b496958d4c2739e109597eba9",
+  "usage": null,
+  "tokenBudget": 5000000
+}
