@@ -4,6 +4,7 @@ import Ajv from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import { decisionView, resolveCitation, unknownId } from './citations.mjs'
 
+const sentences = new Intl.Segmenter('en', { granularity: 'sentence' })
 const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url)))
 const ajv = addFormats(new Ajv({ allErrors: true }))
 ajv.addSchema(schema, 'journal')
@@ -181,6 +182,8 @@ export function validateJournal(components, sources, runs) {
       }
     }
     if (entry.run.id !== id) throw Error('Run ID must match folder ' + id)
+    if (entry.run.schemaVersion === 2 && [...sentences.segment(entry.run.purpose.trim())].length !== 1)
+      throw Error(id + ' — run.json purpose must be one sentence. Ask the human to revise the subtitle.')
     checkUsage(entry.run)
     index(entry.decisions, 'decision')
     timeline(entry)

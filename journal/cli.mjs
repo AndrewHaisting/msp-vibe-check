@@ -152,7 +152,7 @@ function start(data, id, model, flags, stateDir) {
   if (flags.base && baseCommit !== git('rev-parse', '--verify', '--end-of-options', flags.base + '^{commit}'))
     throw Error('Baseline mismatch at ' + baseCommit)
   if (!flags.purpose?.trim())
-    throw Error('Missing --purpose TEXT. Ask a human for the exact wording. Never infer it from the assignment.')
+    throw Error('Missing --purpose TEXT. Ask a human for a one-sentence summary of the prompt’s goal. Never infer it from the assignment.')
   const run = { schemaVersion: 2, id, model, purpose: flags.purpose, startedAt: now(), baseCommit, promptCommit, usage: null }
   if (flags.budget !== undefined) {
     if (!/^\d+$/.test(flags.budget) || !Number.isSafeInteger(Number(flags.budget))) throw Error('Invalid budget')

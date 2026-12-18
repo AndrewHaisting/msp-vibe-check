@@ -94,7 +94,7 @@
       "properties": {
         "schemaVersion": { "enum": [1, 2] },
         "id": { "$ref": "#/$defs/id" },
-        "purpose": { "description": "A human must describe what the run is about in one to three sentences.", "$ref": "#/$defs/text" },
+        "purpose": { "description": "A human must summarize the prompt’s goal in one sentence for the run subtitle.", "$ref": "#/$defs/text" },
         "repeatOf": { "$ref": "#/$defs/id" },
         "model": { "$ref": "#/$defs/text" },
         "effort": { "$ref": "#/$defs/text" },

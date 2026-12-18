@@ -63,7 +63,8 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
   invoke([...start, base, '--purpose', '   '], undefined, /purpose/)
-  const purpose = 'Synthetic flight test.  Check for stalls under the bridge.'
+  invoke([...start, base, '--purpose', 'Test the flight. Check for stalls.'], undefined, /purpose must be one sentence/)
+  const purpose = 'Keep fast flights  smooth under the bridge.'
   const run = json([...start, base, '--purpose', purpose])
   assert.equal(run.schemaVersion, 2)
   assert.equal(run.purpose, purpose)

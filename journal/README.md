@@ -146,11 +146,16 @@ scene code in `concepts/river/` and no viewer.
 
 ### Run purpose
 
-Every new run requires a `purpose` describing what the run is about in one
-to three sentences. **A human must write it.** Pass their exact words from
-the prompt or handoff to `start` with `--purpose '…'`. If the purpose is
-missing, ask the human for it before starting. Never infer a purpose from
-the assignment.
+Every new run requires a `purpose`. **A human must write one sentence
+summarizing the prompt’s goal.** Readers will see it as the run’s subtitle.
+Name the specific change or question so someone scanning the list can
+decide whether to open the run.
+
+> Find out why fast flights stutter under the bridge and smooth out the crossing.
+
+Pass the human’s exact wording from the prompt or handoff to `start` with
+`--purpose '…'`. If it’s missing or needs revision, ask the human for a
+one-sentence subtitle. Never infer a purpose from the assignment or rewrite it.
 
 New runs use schema version 2. Existing version 1 runs remain valid without
 a purpose.
