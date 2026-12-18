@@ -1,35 +1,72 @@
-# Project brief
+# Minneapolis, one summer evening
+
+Imagine you're playing a contemporary open-world game set in Minneapolis.
+You were on your way somewhere else, but halfway across the Hennepin Avenue
+Bridge you stop at the railing.
+
+Across the water, the Grain Belt sign rises out of the trees. A gust reaches
+the treetops on Nicollet Island. Down on the Mississippi, the last strip of
+sunlight breaks up in the current. You stay there for a minute just to watch.
+
+**Build the place that makes someone stop.**
+
+## The ambition
+
+What would this stretch of the Mississippi look like in a game like GTA VI
+set in Minneapolis?
+
+Render an ordinary Minnesota summer with extraordinary attention to detail.
+Someone who knows this stretch of the river should recognize it even if they
+cover the sign with their hand.
+
+This is the opening scene of a website. The first frame should earn a
+visitor's attention even if they never touch a control. Moving around should
+make the illusion stronger. Fly under the bridge, stop halfway and look back.
+What gives the illusion away first?
+
+And it all has to run in a web browser, on a phone.
 
 You’re building a full-screen view of the Mississippi in Minneapolis.
 Visitors start just above the water in afternoon light, looking toward the
-Grain Belt sign with the Hennepin Avenue Bridge in view. They can fly around
-the bridge and switch between day and night from the same position.
+Grain Belt sign with the Hennepin Avenue Bridge in view. They can look around
+and switch between day and night from the same position. The viewer also
+supports free flight for inspection.
 
-The scene defines its origin, axes, scale, opening view and flight limits.
+Run `npm run viewer` in the run worktree and reload after edits. For a standalone file, rebuild
+with `npm run scene` and open `scene/index.html`.
 
-- **Desktop** — Click to capture the mouse or drag to look. Use WASD to fly,
-  Space to rise, Shift to descend and the wheel to zoom.
-- **Touch** — Drag to look, pinch to zoom, use the stick or slide two fingers
-  to move and use the arrows to rise or descend.
+## Visual iteration process
 
-Work in `scene/`. Change `viewer/` only when the brief calls for it or
-when needed to meet the frame requirement below. Run `npm run viewer`
-in the run worktree and reload after edits. For a standalone file, rebuild
-with `npm run scene` and open `scene/index.html`. On older snapshots with
-`concepts/river/`, use the build instructions from that snapshot.
+Follow these steps for each substantial improvement.
 
-Check the opening view, fly up to the bridge and underneath it, and test
-both lighting modes and fast movement. Say which build you tested. Follow
-your brief for the goal and budget. Journal decisions, evidence and rejected
-ideas as you go.
+1. Capture the current visual baseline.
+2. Identify specific visual shortcomings.
+3. Research promising solutions. Look up the real places you model.
+   Seek out primary sources such as survey data, engineering drawings
+   and photographs. Use them to check dimensions, elevations and what
+   visitors can see. Record sources and approximations in the journal.
+4. Implement an improvement.
+5. Render the affected viewpoints in a browser.
+6. Visually inspect the resulting screenshots.
+7. Evaluate performance.
+8. Retain improvements and revise or discard regressions.
 
 ## Target requirements
 
-On a first visit over a 5 Mbps connection with 100 ms latency, visitors
-should see the river and be able to move within 5 seconds.
+**Prioritize performance first, scenery detail second and water surface
+detail third.** When frame time is tight, simplify ripples and reflections
+before sacrificing detail in the trees, trails, buildings or bridges.
+The river's course, banks and changes in water level are part of the scenery.
 
-60 FPS with zero dropped frames on mobile and desktop, even while panning,
-flying, switching lighting or loading new scenery.
+Assume visitors stay at ground level. Optimize visual accuracy and performance for the opening view just above the
+water and for the angles a person would see at eye level walking around the scene.
+Compare renders with photographs taken from similar heights and angles.
+
+On a first visit over a 5 Mbps connection with 100 ms latency, visitors
+should see the river and be able to move within 10 seconds.
+
+Target 60 FPS with zero dropped frames on mobile and desktop at those
+heights, even while moving, panning, switching lighting or loading new scenery.
 
 ## Testing mobile
 
@@ -38,7 +75,7 @@ Otherwise, test mobile performance another way. Say what you used.
 
 ## Testing desktop
 
-Run `npm run viewer` and check frame pacing during fast movement.
+Run `npm run viewer` and check frame pacing during fast ground-level movement.
 
 ## Cleanup
 
