@@ -3,6 +3,7 @@ import { hazeGLSL } from '../haze.js'
 // Dimensions are relative to tree height. Draw ranges can stop at any of
 // four tiers. Fade out each successive fork *before* dropping its indices.
 import { inPark } from '../parkway/grade.js'
+import { avenueVerge } from '../avenue/road.js'
 import * as T from 'three'
 import { V, seedRandom } from '../model.js'
 import { FloatRows } from '../records.js'
@@ -288,7 +289,9 @@ export function woodland(scene, atlas, bark, time, night) {
       z += (u < 0 ? -1 : 1) * (9 - Math.abs(u)) * 0.204
     }
     z = roadside(x, z)
-    if (z !== original) y = ground(x, z)
+    const clear = avenueVerge(x, z)
+    if (z !== original || x !== clear) y = ground(clear, z)
+    x = clear
     const key = floor(x / 133) * 64 + floor(z / 133)
     if (!cells.has(key))
       cells.set(key, {

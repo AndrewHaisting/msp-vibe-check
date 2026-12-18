@@ -127,6 +127,20 @@ export function concrete(m, night) {
    float edge=abs(abs(deckX(stationP))-20.05);
    float under=1.-smoothstep(-.44,-.28,above);
    diffuseColor.rgb*=1.-under*.81;
+   // Wheel paths, transverse pours and the aggregate exposed in the
+   // gutter. Leave the vertical edge of the deck in its original finish.
+   float roadway=abs(deckX(stationP));
+   if (above>-.253 && above<-.221 && roadway>2.61 && roadway<15.9) {
+     float x=roadway-4.69;
+     x+=.12*sin(stationP.z*.078)+.11*(wash.r-.38);
+     float track=abs(abs(x-3.70*round(x/3.70))-.792);
+     float wear=1.-smoothstep(.05,.57,track+.105*(stone.r-.38));
+     float seam=abs(mod(stationP.z+21.+1.905,3.81)-1.905);
+     float joint=1.-smoothstep(.006,.033,seam+.016*(grain.g-.41));
+     float gutter=1.-smoothstep(0.,.44,min(roadway-2.53,15.85-roadway));
+     vec3 cement=mix(vec3(.87,.881,.926),vec3(.59,.572,.572),.41*wear+.51*gutter);
+     diffuseColor.rgb*=cement*(.379+.58*stone.r+.49*grain.r-.16*joint);
+   } else {
    float zone=1.-smoothstep(.015,.26,edge);
    float contact=1.-zone*.58*(1.-smoothstep(.001,.155,abs(above)));
    float panel=mod(stationP.z+15.08,8.933)-4.4665;
@@ -138,6 +152,7 @@ export function concrete(m, night) {
    vec3 tone=mix(stone,vec3(stone.r),.42)*(.31+1.83*grain.r+1.93*wash.r);
    diffuseColor.rgb*=tone*contact*damp*mix(vec3(1.),vec3(.51,.28,.16),rust);
    diffuseColor.rgb*=.69+.31*smoothstep(.0,.095,abs(abs(panel)-4.227));
+   }
   `,
   })
 }

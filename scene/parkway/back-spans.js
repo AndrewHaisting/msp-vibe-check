@@ -70,17 +70,7 @@ export function backSpans(parent, m, stone) {
   wall(0, 5.397, 254.7, 41.32, 4.67, 14.3, 0xa59d8a)
   wall(0, 7.673, 247.44, 41.69, .425, .67, 0xafa99d)
   wall(0, 8.763, 255.12, 41.16, 2.265, 12.21, 0xb5b1a5)
-  const start = station(37), length = 62
-  const street = (dx, y, w, h, tint) => place(block, stone,
-    V(bend(start) + dx + drift(start) * length / 2, y, start + length / 2),
-    V(w, h, length), undefined, tint, drift(start))
-  street(0, 6.54, 41.38, 6.78, 0xa29785)
-  street(0, 10.01, 41.38, .22, 0xbfbdb3)
-  for (const side of directions) {
-    street(side * 18.18, 10.21, 4.62, .24, 0xe6dbcd)
-    street(side * 20.1, 10.4, .42, 1.1, 0xbaab8f)
-    street(side * 2.33, 10.43, .54, .64, 0xc7ba9f)
-    street(side * 14.61, 10.125, .11, .012, 0xffffff)
-  }
+  // The sloping continuation of the street starts over this fill.
+  wall(0, 6.54, station(37) + 7, 41.12, 6.78, 14.2, 0xa29785)
   finish(() => false)
 }
