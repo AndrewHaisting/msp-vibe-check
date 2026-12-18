@@ -30,6 +30,10 @@ and data preparation, and [sources](SOURCES.md) for assets and licenses.
 the camera and the render loop. The world supplies these fields.
 
 - `scene` and `update(seconds, night)` supply and animate the world.
+- Optional `ready()` finishes loading the flight after an invisible first
+  render. The parser delivers the larger images from the same document
+  during scene construction. `atlas.js` starts uploads as they arrive.
+  The river stays hidden until all images and day lighting are ready.
 - Optional `render(camera)` draws the current frame. Astra uses it to set
   the near plane and apply the film pass. The viewer calls
   `renderer.render(scene, camera)` for worlds that omit it.

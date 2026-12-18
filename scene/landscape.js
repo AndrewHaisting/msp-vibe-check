@@ -8,7 +8,8 @@ export async function landscape(scene, m, maps, shadows) {
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
-  const [animate] = await Promise.all([riparianForest(scene), banks(scene, m)])
+  const animate = await riparianForest(scene, maps.sprays.value)
+  banks(scene, m, maps.gravel.value)
   let phase
   return (t, n) => {
     animate(t, n)

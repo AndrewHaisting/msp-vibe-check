@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
-import gravelURL from './assets/gravel.webp'
 
 const sections = [
   [-348, 32.7, 1.4, 4, 6, 7, 8, 8, 18],
@@ -203,11 +202,7 @@ function riprap(parent, m, map) {
   finish()
 }
 
-export async function banks(scene, m) {
-  const map = await new T.TextureLoader().loadAsync(gravelURL)
-  map.wrapS = map.wrapT = T.RepeatWrapping
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 4
+export function banks(scene, m, map) {
   slope(scene, map)
   riprap(scene, m, map)
 }

@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { createServer } from 'node:http'
+import { buildScene } from '../scene/build.mjs'
 import { serve } from './server.mjs'
 
 test('only the self-contained page is served', async t => {
@@ -21,6 +23,43 @@ test('only the self-contained page is served', async t => {
     assert.equal((await fetch(server.url + path)).status, 404)
   }
   assert.equal((await fetch(server.url, { method: 'POST' })).status, 405)
+})
+
+// Hold back just the last chart. The scene should get all the way to
+// rendering before that image arrives, without revealing a partial world.
+test('the river can prepare during transfer but waits for the complete flight', async t => {
+  const html = await buildScene()
+  const tail = html.lastIndexOf('<img hidden')
+  assert.ok(tail > html.indexOf('</script>'))
+  let finish
+  const partial = createServer((request, response) => {
+    if (request.url !== '/') return response.writeHead(404).end()
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+    finish = () => response.end(html.slice(tail))
+    response.write(html.slice(0, tail))
+  })
+  await new Promise(resolve => partial.listen(0, '127.0.0.1', resolve))
+  t.after(() => partial.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const draw = gl.drawElements
+    gl.drawElements = function (...args) {
+      window.drew = true
+      return draw.apply(this, args)
+    }
+  })
+  await page.goto('http://127.0.0.1:' + partial.address().port, { waitUntil: 'commit' })
+  await page.waitForFunction(() => window.drew)
+  assert.ok(await page.locator('canvas').isHidden())
+  assert.ok(await page.locator('#controls').evaluate(c => c.hidden))
+  finish()
+  await page.locator('nav').waitFor()
+  assert.ok(await page.locator('#controls').evaluate(c => !c.hidden))
+  assert.ok(await page.locator('canvas').isVisible())
+  assert.ok(await page.evaluate(() => [...document.images].every(img => img.complete && img.naturalWidth)))
 })
 
 async function open(t, options) {

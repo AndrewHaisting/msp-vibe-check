@@ -6,7 +6,7 @@ import { landmark } from './sign.js'
 import { cityShadows } from './city-shadows.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
-import { atlas } from './earth.js'
+import { atlas } from './atlas.js'
 import { film } from './film.js'
 
 export async function createWorld(renderer) {
@@ -14,15 +14,18 @@ export async function createWorld(renderer) {
   const draw = film(renderer)
   const local = new Group()
   scene.add(local)
-  const [m, maps] = await Promise.all([materials(), atlas()])
+  const m = await materials()
+  const { maps, local: textures, ready } = atlas(renderer)
   const structure = bridge(local, m)
   const sign = landmark(local, m, renderer)
   const shadows = cityShadows(renderer)
   const land = await landscape(local, m, maps, shadows)
   const sky = await atmosphere(scene, renderer, local, maps, shadows)
+  await Promise.all(textures)
   let night
   return {
     scene,
+    ready,
     camera,
     metersPerUnit: 1,
     constrain,

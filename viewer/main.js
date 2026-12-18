@@ -79,7 +79,9 @@ async function start() {
     notice.textContent = 'Graphics paused. Reload if the scene does not return.'
     notice.hidden = false
   }
+  let prepared = false
   function resume() {
+    if (!prepared) return
     release()
     aim.cancel()
     renderer.shadowMap.needsUpdate = true
@@ -87,16 +89,19 @@ async function start() {
     dirty = true
     draw(last)
     if (gl.isContextLost()) return
+    canvas.removeAttribute('aria-busy')
     notice.hidden = true
     document.querySelector('#controls').hidden = false
   }
   canvas.addEventListener('webglcontextlost', pause)
   canvas.addEventListener('webglcontextrestored', resume)
+  // Compile the lighting variants and upload the local meshes while
+  // the survey is arriving. Publish the first frame only when complete.
+  if (!gl.isContextLost()) render(true)
+  await world.ready?.()
+  prepared = true
   if (gl.isContextLost()) pause()
-  else {
-    render(true)
-    resume()
-  }
+  else resume()
   renderer.setAnimationLoop(draw)
 }
 

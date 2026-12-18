@@ -7,7 +7,6 @@ import { interiorTrees } from './east-approach.js'
 import { distantTrees } from './reach.js'
 import { shore, canopy, bed } from './bank.js'
 import { foliage, barkMaterial } from './leaves.js'
-import spraysURL from './assets/sprays.webp'
 import barkURL from './assets/bark.webp'
 import bladesURL from './assets/blades.webp'
 
@@ -163,12 +162,11 @@ function plant(tree) {
   }
 }
 
-export async function riparianForest(scene) {
+export async function riparianForest(scene, atlas) {
   const loader = new T.TextureLoader()
-  const [atlas, bark, blades] = await Promise.all(
-    [spraysURL, barkURL, bladesURL].map((url) => loader.loadAsync(url)),
+  const [bark, blades] = await Promise.all(
+    [barkURL, bladesURL].map((url) => loader.loadAsync(url)),
   )
-  atlas.anisotropy = 2
   const time = { value: 0 },
     night = { value: 0 }
   const stands = new Map()
