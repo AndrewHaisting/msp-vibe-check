@@ -34,6 +34,7 @@ export function controls({ canvas, camera, aim, keys }) {
   }
   let lastW = -Infinity
   window.addEventListener('keydown', e => {
+    if (e.target instanceof HTMLSelectElement) return
     if (e.altKey || e.metaKey || e.ctrlKey) return
     if (e.key === ' ' && e.target instanceof HTMLButtonElement) return
     if (e.key === ' ') e.preventDefault()

@@ -1,10 +1,12 @@
 import { eastApproach } from './east-approach.js'
+import { terrain } from './river/terrain.js'
 import { banks } from './bank.js'
 import { crossings } from './reach.js'
 import { riparianForest } from './trees.js'
 import { city } from './city.js'
 
 export async function landscape(scene, m) {
+  terrain(scene)
   const lights = city(scene, m)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)

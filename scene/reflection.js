@@ -1,9 +1,11 @@
 import * as T from 'three'
+import { level } from './river/course.js'
 import { samples } from './film.js'
 
 function frame(mirror, eye, clip, viewport, rise) {
   mirror.position.setFromMatrixPosition(eye.matrixWorld)
-  mirror.position.y *= -1
+  const elevation = level(mirror.position.x, mirror.position.z)
+  mirror.position.y = 2 * elevation - mirror.position.y
   mirror.quaternion.setFromRotationMatrix(eye.matrixWorld)
   mirror.quaternion.x *= -1
   mirror.quaternion.z *= -1
@@ -27,7 +29,7 @@ function frame(mirror, eye, clip, viewport, rise) {
   e[2] = (2 * m[1]) / maxRise
   e[6] = (2 * m[5]) / maxRise
   e[10] = 1 + (2 * m[9]) / maxRise
-  e[14] = (2 * m[13]) / maxRise
+  e[14] = (2 * (m[13] - elevation)) / maxRise
   mirror.projectionMatrixInverse.copy(proj).invert()
   clip.value.multiplyMatrices(proj, mirror.matrixWorldInverse)
   viewport.value.set(1 / (2 * edge), 1 / (top - bottom))

@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": "mn-osm",
+    "title": "OpenStreetMap contributors · Minnesota extract, Geofabrik 2026-12-17",
+    "url": "https://download.geofabrik.de/north-america/us/minnesota.html",
+    "type": "map"
+  },
+  {
+    "id": "river-ept",
+    "title": "USGS 3DEP · MN_CentralMissRiver_4_B22 Entwine point tiles",
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "usaf",
+    "title": "USACE Upper St Anthony Falls draft study, 2021 · Fig. 1-2",
+    "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Civil%20Works/Projects/MplsLocksDisposition/2020_DraftTSP_PublicNotice/UpperStAnthonyFalls_Draft_DispositionStudyReport_January2021.pdf?ver=eH7muk90mPaRGHHm1hmSRQ%3D%3D#page=17",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lsaf",
+    "title": "USACE St Paul District · Lower St Anthony Falls",
+    "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Lower-St-Anthony-Falls/",
+    "type": "government_record"
+  },
+  {
+    "id": "ld1",
+    "title": "USACE Lock and Dam 1 water control manual · project pools",
+    "url": "https://water.usace.army.mil/cda/documents/wc/2303/LD1_WC_Manual_PIIRemoved.pdf#page=11",
+    "type": "engineering_document"
+  },
+  {
+    "id": "ford",
+    "title": "USACE St Paul District · Lock and Dam 1",
+    "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Lock-Dam-1/",
+    "type": "government_record"
+  }
+]

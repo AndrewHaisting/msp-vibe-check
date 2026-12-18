@@ -1,0 +1,34 @@
+import * as T from 'three'
+import { level, falls, lower, ford } from './course.js'
+
+// Align the narrow rows to the oblique crests. Each reach shares its
+// boundary vertices with the next, including the lock approaches.
+export function pools() {
+  const vertices = [],
+    indices = []
+  const rows = [
+    -5100, -1200, -418, -365, -320, -260, -225, -200, -160, -120, -80, -40, -21, 0, 55, 100, 150, 400, 2100,
+  ]
+  let stride
+  for (const z of rows) {
+    const x = [-8500, -210, 169]
+    for (const d of [-182, -159, -139, -119, -2, 3, 8, 15, 20, 26, 32, 36, 65])
+      x.push((d - falls(0, z)) / 0.849)
+    for (const d of [-2, 2, 6, 10, 13, 15, 36]) x.push((d - lower(0, z)) / 0.625)
+    x.push(1850, 8500)
+    for (const d of [0, 2, 5, 8, 11, 13, 33]) x.push((d - ford(0, z)) / 0.915)
+    x.push(12500)
+    stride = x.length
+    for (const v of x) vertices.push(v, level(v, z), z)
+  }
+  for (let i = 0; i < rows.length - 1; i++)
+    for (let j = 1; j < stride; j++) {
+      const k = i * stride + j
+      indices.push(k - 1, k + stride - 1, k, k, k + stride - 1, k + stride)
+    }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  return geo
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pools } from './river/pools.js'
 import { reflection } from './reflection.js'
 import { waveMap, banks, flecks } from './current.js'
 import { gust } from './wind.js'
@@ -51,6 +52,7 @@ const shading =
     vec2 d=vec2(p.y-limits.r,limits.g-p.y);
     float shoreRise=mix(limits.b,limits.a,smoothstep(-35.,35.,d.x-d.y));
     bank=max(0.,min(d.x,d.y));
+    bank=mix(bank,55.,smoothstep(190.,390.,length(p)));
     float water=smoothstep(0.,28.,bank);
     vec2 current=vec2(.45,-.067);
     vec2 q=p-time*current;
@@ -104,7 +106,7 @@ const shading =
     vec2 anchor=project(foot);
     vec2 farUV=project(reflectedClip*vec4(ray,0.));
     float range=texture2D(rangeMap,anchor).r;
-    float damp=clamp(range*maxRise*foot.w/cameraPosition.y,0.,1.);
+    float damp=clamp(range*maxRise*foot.w/max(.25,cameraPosition.y-p.y),0.,1.);
     vec2 at=mix(anchor,farUV,damp);
     float spread=night>.5 ? rough : sqrt(rough*rough+.000128);
     float span=min(.62*eye.y,.67*spread)*damp;
@@ -115,7 +117,7 @@ const shading =
     mirror+=.115*(textureLod(image,at+smear*1.22,lod).rgb+textureLod(image,at-smear*1.22,lod).rgb);
     mirror+=.035*(textureLod(image,at+smear*2.02,lod).rgb+textureLod(image,at-smear*2.02,lod).rgb);
     float spanX=abs((p.x-60.73-p.z*.00455));
-    float shade=(atan((spanX+21.8)*.103)-atan((spanX-21.8)*.103))*.3183;
+    float shade=(atan((spanX+21.8)*.103)-atan((spanX-21.8)*.103))*.3183*(1.-smoothstep(150.,285.,abs(p.z-75.)));
     float cloud=texture2D(ripple,(p.xz-vec2(.45,-.067)*time)/361.).a;
     float s=clamp(.22+.45*cloud+.17*smoothstep(4.,80.,bank),0.,1.);
     float shallow=1.-smoothstep(.25,4.8,bank);
@@ -151,7 +153,7 @@ const shading =
 export function river(scene, renderer, night, time) {
   const { uniforms, paint } = reflection(renderer, time, night)
   const water = new T.Mesh(
-    new T.PlaneGeometry(3072, 2450).rotateX(-Math.PI / 2),
+    pools(),
     new T.ShaderMaterial({
       vertexShader: surface,
       fragmentShader: shading,

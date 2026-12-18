@@ -51,7 +51,7 @@ const nextFrame = page => page.evaluate(() => new Promise(resolve =>
 
 test('day/night changes the scene, keyboard flight and captured look move the camera', async t => {
   const page = await open(t, { viewport: { width: 1280, height: 720 } })
-  assert.equal(await page.locator('button:visible').count(), 2)
+  assert.equal(await page.locator('button:visible').count(), 3)
   const day = await scene(page)
   await page.getByRole('button', { name: 'Night' }).click()
   await nextFrame(page)

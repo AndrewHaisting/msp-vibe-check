@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { PerspectiveCamera } from 'three'
 import { grade, origin, outer, skew } from '../scene/alignment.js'
 import { constrain } from '../scene/navigation.js'
+import { pointAt, station, length, level } from '../scene/river/course.js'
+import { pilot } from './voyage.js'
 import { createFlight } from './flight.js'
 
 test('flight follows the lens, normalizes diagonals and respects precision speed', () => {
@@ -32,16 +34,14 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
   p.set(13.2, 1.85, 141)
   hold('w')
   hold('a')
-  assert.equal(p.x, -16)
-  assert.equal(p.z, 53)
+  assert.ok(p.x < -16 && p.z < 0)
   hold('e')
   hold('s')
   hold('d')
   assert.equal(p.y, 100)
-  assert.equal(p.z, 144)
-  assert.equal(p.x, 88)
+  assert.ok(p.z > 144 && p.x > 88)
   hold('q')
-  assert.equal(p.y, 1)
+  assert.equal(p.y, level(p.x, p.z) + 1)
   p.set(46.9, 1.55, 131)
   hold('e')
   assert.ok(Math.abs(p.y - 8.9231) < 0.001)
@@ -50,7 +50,7 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
   assert.ok(Math.abs(p.y - 14.381) < 0.001)
   assert.equal(p.z, 46.3)
   hold('w')
-  assert.equal(p.z, 6)
+  assert.ok(p.z < 0)
   p.set(30, 12, 50)
   hold('d')
   assert.ok(p.x < 39)
@@ -73,7 +73,7 @@ test('sprinting along the bridge stays clear of the curved deck from either side
       const clearance = p.y - grade(station)
       assert.ok(above ? clearance >= 1.739 : clearance <= -3.399)
     }
-    assert.equal(p.z, 6)
+    assert.ok(Math.abs(p.z) < 1e-6)
   }
 })
 
@@ -126,7 +126,10 @@ test('Space climbs straight up to the ceiling or bridge underside, even while lo
   camera.rotation.x = -1.2
   const keys = new Set([' '])
   const { fly } = createFlight(camera, constrain)
-  for (const [x, ceiling] of [[0, 100], [47, 9.3118]]) {
+  for (const [x, ceiling] of [
+    [0, 100],
+    [47, 9.3118],
+  ]) {
     camera.position.set(x, 2, 90)
     for (let i = 0; i < 120; i++) fly(keys, 0.08)
     assert.equal(camera.position.x, x)
@@ -159,4 +162,30 @@ test('keyboard and touch follow the supplied world even outside the river study'
   camera.position.set(60, 10, 100)
   travel(1, 0)
   assert.deepEqual(camera.position.toArray(), [60, 10, 99])
+})
+
+test('a continuous reversible course crosses all pools and remains inside the flight corridor', () => {
+  const p = pointAt(0)
+  assert.ok(length > 16000 && length < 17500)
+  assert.ok(p.y > 1)
+  assert.ok(pointAt(length).y < -30)
+  for (let s = 0; s < length; s += 5) {
+    const { yaw, pitch } = pilot(s, 1, p)
+    const q = p.clone()
+    pilot(s, -1, q)
+    assert.ok(q.equals(p))
+    assert.ok(Number.isFinite(yaw + pitch))
+    assert.ok(Math.abs(station(p.x, p.z) - s) < 0.3)
+    constrain(q, p)
+    assert.ok(q.distanceTo(p) < 0.001, 'blocked at ' + s)
+  }
+})
+
+test('fast free flight still uses swept steps, and precision takes priority', () => {
+  const camera = new PerspectiveCamera()
+  const { fly } = createFlight(camera, (p, prev) => assert.ok(p.distanceTo(prev) <= 0.96))
+  fly(new Set(['f', 'w']), 0.05)
+  assert.ok(Math.abs(camera.position.z + 5.5) < 1e-6)
+  fly(new Set(['f', 'w', 'z']), 0.05)
+  assert.ok(Math.abs(camera.position.z + 5.6) < 1e-6)
 })

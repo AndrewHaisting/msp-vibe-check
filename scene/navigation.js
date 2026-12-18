@@ -1,18 +1,28 @@
 import { MathUtils, Vector3 } from 'three'
+import { ground } from './river/ground.js'
+import { level, pointAt, station } from './river/course.js'
 import { grade, origin, outer, skew } from './alignment.js'
 
 const { clamp, degToRad, radToDeg } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
-const islandLimit = x => clamp(6 + (origin - sideLimit - x), 6, 53)
+const axis = new Vector3()
 const offset = ({ x, z }) => (x - origin) * cos - z * sin
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function constrain(position, previous) {
-  position.x = clamp(position.x, -16, 88)
-  position.z = clamp(position.z, islandLimit(position.x), 144)
-  position.y = clamp(position.y, 1, 100)
+  pointAt(station(position.x, position.z), axis)
+  const dx = position.x - axis.x,
+    dz = position.z - axis.z
+  const distance = Math.hypot(dx, dz)
+  if (distance > 460) {
+    position.x = axis.x + (460 * dx) / distance
+    position.z = axis.z + (460 * dz) / distance
+  }
+  const floor = Math.max(level(position.x, position.z) + 1, ground(position.x, position.z) + 1.65)
+  position.y = clamp(position.y, floor, 100)
+  if (position.z < -45 || position.z > 255) return
 
   const x = offset(position)
   const height = deck(position)

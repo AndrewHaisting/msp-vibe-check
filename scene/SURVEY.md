@@ -79,3 +79,39 @@ python3 -m venv "$work/env"
 ```
 
 The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.0 and lazrs 0.8.2. Changes in the upstream tiles, the plan or numerical libraries may affect the comparison.
+
+## Camden to Ford
+
+The corridor uses the same tangent plane as the original opening. The
+[Geofabrik Minnesota extract](https://download.geofabrik.de/north-america/us/minnesota.html)
+of OpenStreetMap, dated 2026-12-17, supplies water relations 20617924,
+20617788, 21481972 and 104592, crossing alignments and the river centreline.
+The upper apron is connected by hand between the Horseshoe Dam and spillway.
+The course offsets the centreline to follow the main channel around islands.
+Small pier cutouts below 180 m² are suppressed. The mapped data and derived
+terrain are © OpenStreetMap contributors, distributed under ODbL 1.0.
+
+The regional 3DEP selection uses the project above through depth 7. Of 5,707,393
+returns in the retained window, 1,678,435 were class 2 ground and 76,506
+were class 9 water. Ground is a six-neighbour median. Bands sampled around
+the waterline thin toward the plateau. Narrow slopes, retaining walls and
+shore fill are estimates. The local hand-fit takes precedence at Nicollet.
+The terrain encoding uses 0.25 m horizontal and 0.2 m vertical steps, unrelated
+to the underlying survey accuracy.
+
+Water follows a smoothed fit in metres relative to the 244.53 m opening.
+At Camden the river is roughly 1.5 m higher. The upper apron and spillway
+take it down to −15.93 m, Lower St. Anthony to −21.03 m, and the gentle
+pool gradient reaches −22.03 m at Ford. Tailwater is near −30.53 m.
+These are visual fits to the scan, with a local horizontal approximation
+for mirror reflections. They differ from design levels in the
+[Upper Falls study, figure 1-2](https://www.mvp.usace.army.mil/Portals/57/docs/Civil%20Works/Projects/MplsLocksDisposition/2020_DraftTSP_PublicNotice/UpperStAnthonyFalls_Draft_DispositionStudyReport_January2021.pdf#page=17)
+and [Lock 1 manual](https://water.usace.army.mil/cda/documents/wc/2303/LD1_WC_Manual_PIIRemoved.pdf#page=11).
+No historic vertical datum conversion or flow simulation is implied.
+
+For an optional rebuild, put the Minnesota .osm.pbf in
+`.overnight-viewer/mn.osm.pbf`. Install the survey packages above plus
+osmium, shapely and triangle in a Python environment. From the root run
+`python scene/tools/river-map.py` and `python scene/tools/river-scan.py`.
+Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
+Review the diff before using newer data. Relation IDs and banks can change.

@@ -16,7 +16,7 @@ export function createFlight(camera, constrain, metersPerUnit = 1) {
     const rise = clamp(Number(keys.has(' ') || keys.has('e')) - Number(keys.has('shift') || keys.has('q')) + (input?.rise ?? 0))
     if (!forward && !right && !rise) return false
     const slow = keys.has('z')
-    const speed = slow ? precise : input?.sprint && forward > 0 ? sprint : walk
+    const speed = slow ? precise : keys.has('f') ? 110 : input?.sprint && forward > 0 ? sprint : walk
     const seconds = Math.min(dt, 0.08)
     const run = speed * seconds / Math.max(1, Math.hypot(forward, right))
     // Vertical speed is independent, so climbing never slows horizontal flight.

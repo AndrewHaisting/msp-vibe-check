@@ -1,0 +1,146 @@
+import { Vector3, MathUtils } from 'three'
+import { length, pointAt, station } from '../scene/river/course.js'
+
+const { clamp, smoothstep, lerp } = MathUtils
+const delta = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+const target = new Vector3(),
+  previous = new Vector3()
+const upper = station(611, -154),
+  lower = station(1300, -667),
+  dam = station(9263, -126)
+export const stops = [
+  ['camden', 'Camden Bridge', 0],
+  ['lowry', 'Lowry Avenue', station(-3230, -883)],
+  ['boom', 'Boom Island', station(-1480, 150)],
+  ['home', 'Grain Belt', null],
+  ['hennepin', 'Under Hennepin', station(59, 83)],
+  ['falls', 'St. Anthony Falls', upper + 190, -1],
+  ['stone', 'Stone Arch', upper + 430, -1],
+  ['lower', 'Lower St. Anthony', lower - 180],
+  ['campus', 'University', station(1960, -1024)],
+  ['franklin', 'Franklin Avenue', station(4020, -1490), -1],
+  ['gorge', 'The gorge', station(5590, -1910)],
+  ['lake', 'Lake Street', station(6430, -1850), -1],
+  ['highland', 'Ford Parkway', station(8660, -460)],
+  ['ford', 'Ford Dam', length, -1],
+]
+export function pilot(s, dir, p) {
+  pointAt(s, p)
+  // Climb for the lip, carry the eye over the drop, then settle.
+  const lift = (d, h) => h * smoothstep(d, -105, 0) * (1 - smoothstep(d, 26, 170))
+  p.y += 3.65 + lift(s - upper, 7) + lift(s - lower, 3) + lift(s - dam, 6)
+  pointAt(s + dir * 110, target)
+  pointAt(s - dir * 46, previous)
+  const yaw = Math.atan2(target.x - previous.x, previous.z - target.z)
+  const pitch = 0.016 + Math.atan2(target.y + 3 - p.y, 115) * 0.82
+  return { yaw, pitch }
+}
+
+export function voyage({ camera, aim, frame, opening, canvas, release }) {
+  const panel = document.querySelector('#voyage')
+  const toggle = document.querySelector('#routes')
+  const picker = document.querySelector('#places')
+  const halt = document.querySelector('#stop')
+  const speed = document.querySelector('#speed')
+  const origin = new Vector3()
+  let dir = 0,
+    s = 0,
+    time = 0,
+    startYaw,
+    startPitch,
+    startZoom,
+    pan = 0,
+    tilt = 0,
+    lastYaw,
+    lastPitch
+  const lens = () => clamp(45 / camera.aspect ** 0.25, 40, 72) / opening().fov
+  function show(open) {
+    panel.hidden = !open
+    toggle.setAttribute('aria-expanded', String(open))
+  }
+  function pause() {
+    dir = 0
+    halt.hidden = true
+  }
+  function go(direction) {
+    release()
+    aim.cancel()
+    s = station(camera.position.x, camera.position.z)
+    dir = direction
+    time = pan = tilt = 0
+    origin.copy(camera.position)
+    startYaw = lastYaw = aim.yaw
+    startPitch = lastPitch = aim.pitch
+    startZoom = aim.zoom
+    show(false)
+    halt.hidden = false
+    canvas.focus()
+  }
+  function visit(id) {
+    const stop = stops.find((row) => row[0] === id)
+    if (!stop) return
+    pause()
+    release()
+    aim.cancel()
+    show(false)
+    const [, , distance, side = 1] = stop
+    if (distance === null) {
+      camera.position.set(13.2, 1.85, 141)
+      const { yaw, pitch } = opening()
+      Object.assign(aim, { yaw, pitch, zoom: 1 })
+    } else {
+      s = distance
+      Object.assign(aim, pilot(s, side, camera.position), { zoom: lens() })
+    }
+    picker.value = ''
+    frame()
+    canvas.focus()
+  }
+  for (const [id, name] of stops) picker.add(new Option(name, id))
+  picker.onchange = () => visit(picker.value)
+  toggle.onclick = () => show(panel.hidden)
+  halt.onclick = pause
+  document.querySelector('#upstream').onclick = () => go(-1)
+  document.querySelector('#downstream').onclick = () => go(1)
+  canvas.addEventListener('pointerdown', () => show(false))
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target instanceof HTMLSelectElement) return
+    if (e.key === 'Escape') {
+      pause()
+      show(false)
+    }
+    if (e.key === '[') go(-1)
+    if (e.key === ']') go(1)
+    if (e.key === 'Home') visit('home')
+    if (e.key.toLowerCase() === 'p') pause()
+    if (e.key.toLowerCase() === 'r') {
+      aim.yaw += Math.PI
+      frame()
+    }
+  })
+  addEventListener('blur', pause)
+  addEventListener('hashchange', () => visit(location.hash.slice(1)))
+  visit(location.hash.slice(1))
+  function move(dt) {
+    if (!dir) return false
+    pan += aim.yaw - lastYaw
+    tilt += aim.pitch - lastPitch
+    time += dt
+    const mix = smoothstep(time, 0, 1.55)
+    const nearFalls = Math.min(Math.abs(s - upper), Math.abs(s - lower), Math.abs(s - dam))
+    const rate = Number(speed.value) * lerp(0.45, 1, smoothstep(nearFalls, 0, 190))
+    s = clamp(s + rate * dir * dt * mix, 0, length)
+    const p = camera.position
+    const { yaw, pitch } = pilot(s, dir, p)
+    if (mix < 1) {
+      p.lerp(origin, 1 - mix)
+      aim.zoom = lerp(startZoom, lens(), mix)
+    }
+    aim.yaw = lastYaw = startYaw + delta(yaw - startYaw) * mix + pan
+    aim.pitch = lastPitch = clamp(lerp(startPitch, pitch, mix) + tilt, -1.52, 1.52)
+    frame()
+    if (mix === 1 && (s <= 0 || s >= length)) pause()
+    return true
+  }
+  return { move, pause }
+}

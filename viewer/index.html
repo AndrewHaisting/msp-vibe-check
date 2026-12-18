@@ -19,10 +19,19 @@
       <button aria-label="Descend" data-rise="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div id="tips">
-      <span>Click to look · Esc to release · WASD to fly · Space up · Shift down</span>
+      <span>WASD to fly · F fast · Z slow · Space up · Shift down · R turn</span>
       <span>Drag to look · Stick to fly · Pinch to zoom</span>
     </div>
-    <nav aria-label="Lighting">
+    <div id="voyage" hidden>
+      <select aria-label="Visit a landmark" id="places"><option value="" disabled selected>Visit a landmark…</option></select>
+      <select id="speed" aria-label="Cruise speed">
+        <option value="16">Slow · 16 m/s</option><option value="92" selected>Cruise · 92 m/s</option><option value="170">Fast · 170 m/s</option>
+      </select>
+      <button id="upstream">↑ Camden</button><button id="downstream">↓ Ford Dam</button>
+    </div>
+    <nav aria-label="River controls">
+      <button id="routes" aria-expanded="false" aria-controls="voyage">Route</button>
+      <button id="stop" hidden>Pause</button>
       <button data-light="afternoon" aria-label="Day" aria-pressed="true" title="Day">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1m0 12v1M1 8h1m12 0h1M3 3l.8.8m8.4 8.4.8.8M3 13l.8-.8m8.4-8.4L13 3"/></svg>
       </button>

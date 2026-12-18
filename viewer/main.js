@@ -1,5 +1,6 @@
 import { MathUtils, WebGLRenderer } from 'three'
 import { createWorld } from '../scene/main.js'
+import { voyage } from './voyage.js'
 import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
 import { createCamera } from './camera.js'
@@ -17,6 +18,7 @@ async function start() {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let dirty = true, night = false, elapsed = 0, fov
   const aim = gestures(canvas, camera, frame, (forward, right) => {
+    route.pause()
     travel(forward * 24, right * 24)
     dirty = true
   })
@@ -40,6 +42,7 @@ async function start() {
   addEventListener('resize', resize)
   resize()
 
+  const route=voyage({camera,aim,frame,canvas,release,opening:()=>view.resize(camera.aspect)})
   const lights = document.querySelectorAll('[data-light]')
   for (const button of lights) button.onclick = () => {
     night = button.dataset.light === 'night'
@@ -61,6 +64,8 @@ async function start() {
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
     const moved = fly(keys, dt)
+    if (moved) route.pause()
+    else route.move(dt)
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
     render(night)
