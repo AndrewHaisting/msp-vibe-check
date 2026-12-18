@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { batch, seedRandom, surface, mesh } from './model.js'
+import { postOffice } from './parkway/post-office.js'
 import { cityBlocks } from './blocks.js'
 import { school } from './school.js'
 import plan from './plan.json'
@@ -233,8 +234,10 @@ export function city(scene, m) {
       ? Math.round((top - base) / 3.54)
       : Number(levels) || Math.max(1, Math.round((top - base) / 3.49))
     const hue = tints[Math.floor(random() * tints.length)]
-    city.block(outline, base, top, floors, hue, random() > 0.4 ? 0 : 1)
+    const kind = random() > 0.4 ? 0 : 1
+    if (id !== 23125944) city.block(outline, base, top, floors, hue, kind)
   }
+  const mail = postOffice(scene, m.stone.map)
   const wing = school(scene, m)
   const crowns = highRises(scene, m, city.block, details)
   details.finish()
@@ -243,5 +246,6 @@ export function city(scene, m) {
     lights(n)
     crowns(n)
     wing(n)
+    mail(n)
   }
 }
