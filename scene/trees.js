@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { nearDetail } from './detail.js'
 import { batch, seedRandom, V } from './model.js'
+import { first } from './parkway/profile.js'
 import plan from './plan.json'
 import { fittedForest } from './grove.js'
 import { interiorTrees } from './east-approach.js'
@@ -157,7 +158,7 @@ function plant(tree) {
     const span = Math.hypot(u - a, v - b)
     for (let d = 0; d < span; d += between(5.1, 8.7)) {
       const x = a + ((u - a) * d) / span
-      if (x > 32 && x < 87) continue
+      if (x >= first) continue
       tree(V(x, 2.9, b + ((v - b) * d) / span + 5), between(7.9, 16.7), 0)
     }
   }

@@ -5,27 +5,28 @@ import { camera as river, nearPlane } from '../scene/navigation.js'
 import { createCamera } from './camera.js'
 import { createFlight } from './flight.js'
 
-test('the opening follows Astra’s river framing from wide screens to tall phones', () => {
+test('the opening frames the riverside promenade on wide screens and tall phones', () => {
   const view = createCamera({ camera: river, metersPerUnit: 1 })
   const reference = new PerspectiveCamera()
   for (const [aspect, bearing, elevation, angle] of [
-    [16 / 9, 0.094, 0.052, 29.2],
-    [4 / 3, 0.0732, 0.052, 29.2],
-    [1, 0.058, 0.052, 31.424595],
-    [9 / 16, 0.058, 0.028407407, 53.141335],
-    [390 / 844, 0.058, 0.024, 62.666362],
+    [16 / 9, 1.30899694, -0.06981317, 57],
+    [4 / 3, 1.31352187, -0.07175242, 58.481481],
+    [1, 1.33954020, -0.08290314, 67],
+    [9 / 16, 1.36939743, -0.09569910, 76.775391],
+    [390 / 844, 1.37008346, -0.09599311, 77],
   ]) {
     const { yaw, pitch, fov } = view.resize(aspect)
     view.look(yaw, pitch, fov)
     reference.rotation.set(elevation, -bearing, 0, 'YXZ')
     assert.ok(1 - Math.abs(reference.quaternion.dot(view.camera.quaternion)) < 1e-12)
     assert.ok(Math.abs(view.camera.fov - angle) < 1e-6)
-    assert.deepEqual(view.camera.position.toArray(), [13.2, 1.85, 141])
+    assert.deepEqual(view.camera.position.toArray(), [61, 4.22, 158.25])
   }
 })
 
 test('depth precision over water gives way to a short near plane beside the railing', () => {
-  assert.equal(nearPlane(river.position), 0.64)
+  assert.equal(nearPlane(river.position), 0.085)
+  assert.equal(nearPlane(new Vector3(13.2, 1.85, 141)), 0.64)
   assert.equal(nearPlane(new Vector3(46.9, 1.55, 131)), 0.64)
   assert.equal(nearPlane(new Vector3(42.23, 14.4, 46.3)), 0.18)
   const middle = nearPlane(new Vector3(47, 8, 75))

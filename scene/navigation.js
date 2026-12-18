@@ -1,7 +1,8 @@
 import { MathUtils, Vector3 } from 'three'
 import { grade, origin, outer, skew } from './alignment.js'
+import { edgeZ, eyeHeight, inlandZ, start, walkY, walkZ, last } from './parkway/profile.js'
 
-const { clamp, degToRad, radToDeg } = MathUtils
+const { clamp, degToRad, lerp, smoothstep } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
@@ -10,8 +11,8 @@ const offset = ({ x, z }) => (x - origin) * cos - z * sin
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function constrain(position, previous) {
-  position.x = clamp(position.x, -16, 88)
-  position.z = clamp(position.z, islandLimit(position.x), 144)
+  position.x = clamp(position.x, -16, last - 3)
+  position.z = clamp(position.z, islandLimit(position.x), 226)
   position.y = clamp(position.y, 1, 100)
 
   const x = offset(position)
@@ -30,19 +31,19 @@ export function constrain(position, previous) {
 
 export function nearPlane(position) {
   const gap = Math.max(Math.abs(offset(position)) - outer, deck(position) - 2.64 - position.y)
-  return MathUtils.lerp(0.18, 0.64, MathUtils.smoothstep(gap, 1, 4))
+  const { x, y, z } = position
+  const distance = Math.max(edgeZ(x) - z, z - inlandZ(x), y - walkY(x) - 3)
+  return lerp(0.085, lerp(0.18, 0.64, smoothstep(gap, 1, 4)), smoothstep(distance, 0.6, 5))
 }
 
 export const camera = {
-  position: new Vector3(13.2, 1.85, 141),
+  position: new Vector3(start, walkY(start) + eyeHeight, walkZ(start)),
   up: new Vector3(0, 1, 0),
   frame(aspect) {
-    const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
-    const tall = clamp((0.79 - aspect) / 0.27, 0, 1)
-    const bearing = 0.094 - pan * 0.036
-    const pitch = 0.052 - tall * 0.028
-    const slope = Math.tan(degToRad(29.2 * 0.5)) * Math.max(1, 1.08 / aspect)
+    const portrait = smoothstep(1.5 - aspect, 0, 1)
+    const bearing = degToRad(lerp(75, 78.5, portrait))
+    const pitch = degToRad(lerp(-4, -5.5, portrait))
     const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
-    return { target: direction.add(this.position), fov: radToDeg(2 * Math.atan(slope)) }
+    return { target: direction.add(this.position), fov: lerp(57, 77, portrait) }
   },
 }

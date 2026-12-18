@@ -6,10 +6,10 @@ import { stableShadows } from './shadows.js'
 export async function atmosphere(scene, renderer) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
   const ambient = new T.HemisphereLight(0xcfe5ff, 0x9b8e7a, 1.7)
-  sun.target.position.set(18, 6, 45)
-  sun.position.copy(sun.target.position).addScaledVector(toSun, 204)
+  sun.target.position.set(186, 6, 101)
+  sun.position.copy(sun.target.position).addScaledVector(toSun, 304)
   sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -150, right: 150, bottom: -83, top: 74, near: 3, far: 457 })
+  Object.assign(sun.shadow.camera, { left: -232, right: 310, bottom: -121, top: 127, near: 3, far: 637 })
   sun.shadow.mapSize.set(4096, 2048)
   sun.shadow.bias = -0.000085
   sun.shadow.normalBias = 0.046

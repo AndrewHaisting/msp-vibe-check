@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { first, last } from './parkway/profile.js'
 import { nearDetail } from './detail.js'
 import plan from './plan.json'
 import { east, west } from './reach.js'
@@ -225,7 +226,11 @@ export async function banks(scene, m) {
     z > -75 && x >= -348 && x <= 236 ? Math.min(shore(x) - 12, z) : z,
   ])
   foundation(scene, island, earth, 3.51)
-  foundation(scene, [...west, [1240, 790], [-1450, 790]], earth, 5.2)
+  // The downtown section is a graded surface down to the water.
+  foundation(scene, [
+    ...west.filter(([x]) => x <= first), [first, 327], [last, 327],
+    ...west.filter(([x]) => x >= last), [1240, 790], [-1450, 790],
+  ], earth, 5.2)
   foundation(scene, [...east, [1250, -1580], [-1450, -1580]], earth, 8.2)
   slope(scene, map)
   riprap(scene, m, map)

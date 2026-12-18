@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { first, last } from './parkway/profile.js'
 import plan from './plan.json'
 import { V, batch, surface, seedRandom } from './model.js'
 
@@ -82,14 +83,14 @@ export function distantTrees(tree) {
     }
   }
   line(
-    west.filter(([x]) => x < 30),
+    west.filter(([x]) => x <= first),
     1,
     3.7,
     3.7,
     8.7,
   )
   line(
-    west.filter(([x]) => x > 555),
+    west.filter(([x]) => x >= last),
     6,
     10.2,
     9,
@@ -101,13 +102,6 @@ export function distantTrees(tree) {
     7,
     10,
     26,
-  )
-  line(
-    west.filter(([x]) => x > 221 && x < 605),
-    4,
-    7,
-    6,
-    15,
   )
   line(
     east.filter(([x]) => x < -520),
@@ -263,7 +257,7 @@ function riverwalk(scene, m, lamps) {
   for (let j = 1; j < west.length; j++) {
     const [x, z] = west[j - 1],
       [u, v] = west[j]
-    if (x < -400 || x > 441) continue
+    if (x < -400 || x >= first) continue
     const width = Math.hypot(v - z, u - x)
     if (width < 0.5) continue
     const angle = Math.atan2(z - v, u - x),
