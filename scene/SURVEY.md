@@ -79,3 +79,39 @@ python3 -m venv "$work/env"
 ```
 
 The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.0 and lazrs 0.8.2. Changes in the upstream tiles, the plan or numerical libraries may affect the comparison.
+
+## Water, relief and the flight atlas
+
+[Flight data and rebuild recipe](tools/flight/README.md) · [Imagery credits](SOURCES.md)
+
+The wider 3DEP selection has 4,838,392 returns across 176 tiles. Class 2
+samples supply ground levels. The terrain fit uses the median of nine
+nearby ground returns and refines a triangulation where the residual
+exceeds a distance-dependent tolerance. It has extra rows along banks.
+Coordinates are stored to 25 cm horizontally and 10 cm vertically.
+The denser bank profile and island grid still guide the mesh near the
+sign. Beyond about 2.8 km, heights approach a sphere. This does not
+model regional relief, atmospheric refraction or the ellipsoid.
+
+The main water polygons are OpenStreetMap relations
+[20617924](https://www.openstreetmap.org/relation/20617924),
+[20617788](https://www.openstreetmap.org/relation/20617788) and
+[21481972](https://www.openstreetmap.org/relation/21481972). Class 9
+medians near X = 1,000 to 1,300 m and 1,400 to 2,200 m put their two
+lower levels near −16 and −21 m relative to the upper pool. These are
+scan conditions. The model uses 0, −15.8 and −21 m. Between the
+[horseshoe](https://www.openstreetmap.org/way/39943955),
+[chord](https://www.openstreetmap.org/way/163772545) and
+[spillway](https://www.openstreetmap.org/way/1388389017), sample
+medians near (373, −27) and (579, −136) suggest steps near −1.4
+and −2.5 m. Spray and structure returns make the 32 m chute approximate.
+[July aerial photograph](https://commons.wikimedia.org/wiki/File:Upper_St._Anthony_Falls_2020-07-11.jpg)
+by August Schwerdfeger informed the sheet of white and broken wake.
+
+The field of view and vertical buffer resolution set metres per pixel.
+Oblique samples span more ground. Between roughly 2 and 11 m per sample,
+the renderer uses the aligned aerial footprint to filter local detail.
+At orbital distances it intersects the sphere analytically. The atmospheric
+column is an approximation using [8 km molecular and 1.2 km aerosol scale
+heights](https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/demo/demo.cc.html).
+The cloud shell, star field and optical brightness are illustrative.

@@ -32,7 +32,7 @@ export async function createWorld(renderer) {
       }
       land(seconds, night)
       structure.update(seconds)
-      sky(seconds, night)
+      sky.update(seconds, night)
     },
     render(eye) {
       const near = nearPlane(eye.position)
@@ -42,7 +42,10 @@ export async function createWorld(renderer) {
         eye.near = near
         eye.updateProjectionMatrix()
       }
-      local.visible = eye.position.y < 80000
+      const amount = eye.position.y
+      const density = (night ? .00119 : .00096) / (1 + (amount / 62) ** 2)
+      scene.fog.density = density + .00006 / (1 + (amount / 2500) ** 2)
+      local.visible = sky.focus(eye)
       draw(scene, eye, night)
     },
   }

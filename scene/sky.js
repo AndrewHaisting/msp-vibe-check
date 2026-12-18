@@ -68,6 +68,7 @@ export async function skyDome(scene, renderer, night, time, maps) {
     : [null, null]
   const uniforms = {
     ...maps,
+    metres: { value: 0 },
     sky: { value: sky },
     offset: { value: offsets[0] },
     night,
@@ -89,7 +90,7 @@ export async function skyDome(scene, renderer, night, time, maps) {
       }`,
       fragmentShader: `
       uniform sampler2D sky;
-      uniform float time, night, offset;
+      uniform float time, night, offset, metres;
       uniform vec3 toSun;
       varying vec3 ray;
       ${earthShader}
@@ -122,7 +123,9 @@ export async function skyDome(scene, renderer, night, time, maps) {
       void main() {
         vec3 d=normalize(ray);
         vec3 skyColor=cameraPosition.y<12300. ? lowSky(d) : vec3(0.);
-        gl_FragColor=vec4(earthView(d, skyColor),1.);
+        float area=metres/clamp(-d.y,.42,1.);
+        float weight=smoothstep(1.85,11.,area);
+        gl_FragColor=vec4(earthView(d, skyColor),weight);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -130,11 +133,33 @@ export async function skyDome(scene, renderer, night, time, maps) {
   )
   dome.renderOrder = 2
   dome.frustumCulled = false
-  scene.add(dome)
-  return (isNight) => {
+  // Integrate subpixel geometry over the same survey footprint as the
+  // surrounding ground. The inverse depth test restricts this to samples
+  // occupied by local geometry. At the horizon each pixel covers more
+  // terrain. A long lens keeps the actual buildings in view much longer.
+  const filter = new T.Mesh(dome.geometry, new T.ShaderMaterial({
+    vertexShader: dome.material.vertexShader,
+    fragmentShader: dome.material.fragmentShader,
+    uniforms,
+    side: T.BackSide,
+    depthWrite: false,
+    transparent: true,
+    depthFunc: T.GreaterDepth,
+  }))
+  filter.frustumCulled = false
+  filter.renderOrder = 30
+  scene.add(dome, filter)
+  function focus(eye) {
+    const metres = 2 * eye.position.y / (eye.projectionMatrix.elements[5] * renderer.domElement.height)
+    uniforms.metres.value = metres
+    filter.visible = metres > .77 && metres < 11
+    return metres < 11
+  }
+  function light(isNight) {
     const k = Number(isNight)
     uniforms.offset.value = offsets[k]
     scene.environment = probes[k]
     scene.environmentIntensity = isNight ? 0.084 : 0.256
   }
+  return { focus, light }
 }

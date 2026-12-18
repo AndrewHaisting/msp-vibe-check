@@ -1,10 +1,5 @@
 uniform sampler2D land, cities, weather;
 
-vec3 solarDirection() {
-  // The night view is after sunset with the sun below the northwest horizon.
-  return mix(toSun, normalize(vec3(-.927, -.285, .248)), night);
-}
-
 vec2 lonLat(vec3 n) {
   vec2 en = eastNorth(n.xz);
   // Reference latitude 44.985378 N, longitude 93.264884 W.
@@ -35,36 +30,6 @@ vec3 solarDisc(vec3 d, vec3 sun) {
   float pix = max(.00003, fwidth(r));
   float core = 1. - smoothstep(.00464 - pix, .00464 + pix, r);
   return vec3(1., .86, .61) * (core * 24. + .00018 / (.000041 + r * r));
-}
-
-// Approximate slant column in vertical scale heights. At grazing incidence,
-// the spherical surface falls away quadratically. The half Gaussian along
-// the tangent integrates to sqrt(pi * R / (2 * scaleHeight)).
-vec2 columnDepth(float mu) {
-  vec2 ratio = vec2(8000., 1200.) * (2. / (3.14159265 * R));
-  return 1. / (.5 * mu + sqrt(.25 * mu * mu + ratio));
-}
-
-vec2 densityAt(float h) {
-  return exp(-max(0., h) / vec2(8000., 1200.));
-}
-
-vec3 transmission(vec2 depth) {
-  return exp(-max(vec3(0.), vec3(.049, .112, .222) * depth.x + .032 * depth.y));
-}
-
-vec3 scattered(vec3 d, float sun, float forward, vec2 depth) {
-  float day = smoothstep(-.22, .09, sun);
-  float glare = pow(max(0., forward), 12.);
-  float haze = depth.y / max(.0001, depth.x + depth.y);
-  vec3 noon = mix(vec3(.43, .68, 1.18), vec3(1.2, 1.09, .96), haze);
-  float path = smoothstep(1., 6., depth.x);
-  float up = smoothstep(-.45, .12, d.y);
-  noon *= (.60 + .32 * forward * forward) * mix(.40, 1., max(path, up));
-  noon += vec3(1., .64, .32) * glare * (.38 + 1.35 * haze);
-  vec3 twilight = vec3(.98, .341, .08) * (.54 + glare);
-  vec3 tint = mix(twilight, noon, smoothstep(-.12, .14, sun));
-  return mix(vec3(.0046, .016, .047), tint, day) * (1. - transmission(depth));
 }
 
 vec3 geography(vec3 n, float sun, vec3 d) {
@@ -128,7 +93,13 @@ vec3 earthView(vec3 d, vec3 sky) {
   float incidence = sqrt(max(0., det));
   float ground = b < 0. ? smoothstep(-edge, edge, det) : 0.;
   float forward = dot(d, sun);
-  if (h < 0. || (h <= 300. && ground == 0.)) return sky + disc;
+  if (h < 0.) return sky + disc;
+  // The last few visible kilometres of land and the lowest sky share
+  // the same illuminated haze. As the camera rises the horizon dips.
+  float dip = sqrt(c) / (1. + altitude);
+  float belt = (1. - smoothstep(.0, .137, d.y + dip)) * (1. - smoothstep(850., 3750., h));
+  sky = mix(sky, mist(d), belt * smoothstep(4., 35., h));
+  if (h <= 300. && ground == 0.) return sky + disc;
 
   vec2 tail = densityAt(h) * columnDepth(abs(b) / (1. + altitude));
   vec3 skyLight = vec3(0.);
@@ -168,5 +139,5 @@ vec3 earthView(vec3 d, vec3 sky) {
     cloudLight = cloudLight * transmission(air) + scattered(d, sunHeight, forward, air);
     result = mix(result, cloudLight, strength * cover * .94);
   }
-  return mix(skyLight, result, ground);
+  return mix(skyLight, valleyAir(result, d, R * t), ground);
 }

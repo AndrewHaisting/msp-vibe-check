@@ -55,21 +55,10 @@ export function interiorTrees(tree) {
   }
 }
 
-function hillside(parent, m) {
-  const w = levels[0].length,
-    h = levels.length
-  const geo = new T.PlaneGeometry((w - 1) * step, (h - 1) * step, w - 1, h - 1)
-  const { position: p, uv } = geo.attributes
-  for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
-      const x = x0 + i * step,
-        z = z0 - j * step
-      const k = (h - 1 - j) * w + i
-      p.setXYZ(k, x, ground(x, z), z)
-      uv.setXY(k, x * 0.093, z * 0.093)
-    }
-  geo.computeVertexNormals()
-  mesh(parent, geo, surface(0x85885c, { map: m.stone.map, roughness: 0.93 }))
+export function islandGrade(x, z, survey) {
+  if (x < x0 || x > x0 + (levels[0].length - 1) * step ||
+      z > z0 || z < z0 - (levels.length - 1) * step) return survey
+  return ground(x, z)
 }
 
 const heads = [
@@ -265,7 +254,6 @@ export function eastApproach(parent, m) {
   const parts = batch(parent)
   const fixtures = lamps(parent)
   const night = { value: 0 }
-  hillside(parent, m)
   streets(parent, m, parts, night)
   furniture(parts, fixtures, m)
   parts.finish()

@@ -1,6 +1,4 @@
 import * as T from 'three'
-import plan from './plan.json'
-import { east, west } from './reach.js'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
 import gravelURL from './assets/gravel.webp'
 
@@ -74,12 +72,6 @@ export function bed(x, d) {
   return lerp(ground, ramp, extent * (1 - T.MathUtils.smoothstep(inland, 66, 89)))
 }
 
-function foundation(parent, outline, material, depth) {
-  const shape = new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z)))
-  const geo = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false })
-  mesh(parent, geo, material, 0, -2.1, 0).rotation.x = -Math.PI / 2
-}
-
 function slope(parent, map) {
   const geo = new T.BufferGeometry()
   const positions = [],
@@ -87,8 +79,7 @@ function slope(parent, map) {
     uv = [],
     index = []
   const across = [
-    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22,
-    29, 33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
+    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 19, 22, 26, 31, 36,
   ]
   const rows = across.length
   for (let i = 0; i <= 1168; i++) {
@@ -96,7 +87,7 @@ function slope(parent, map) {
     for (const [j, d] of across.entries()) {
       const z = shore(x) - d
       const h = bed(x, d)
-      positions.push(x, h, z)
+      positions.push(x, h - 8 * T.MathUtils.smoothstep(d, 15, 36), z)
       const wet = T.MathUtils.smoothstep(h, 0, 0.8),
         field = T.MathUtils.smoothstep(d, 2, 8)
       const shade = 0.74 + 0.21 * Math.sin(x * 0.33 + h) + 0.08 * Math.sin(z * 3.2 - x * 2)
@@ -217,14 +208,6 @@ export async function banks(scene, m) {
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
-  const earth = surface(0x373526)
-  const island = plan.island.map(([x, z]) => [
-    x,
-    z > -75 && x >= -348 && x <= 236 ? Math.min(shore(x) - 12, z) : z,
-  ])
-  foundation(scene, island, earth, 3.51)
-  foundation(scene, [...west, [1240, 790], [-1450, 790]], earth, 5.2)
-  foundation(scene, [...east, [1250, -1580], [-1450, -1580]], earth, 8.2)
   slope(scene, map)
   riprap(scene, m, map)
 }

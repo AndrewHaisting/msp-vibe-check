@@ -138,5 +138,19 @@
     "url": "https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/demo/demo.cc.html",
     "publisher": "Eric Bruneton",
     "type": "source_code"
+  },
+  {
+    "id": "upper-lock",
+    "title": "Upper St. Anthony Falls Lock & Dam",
+    "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Upper-St-Anthony-Falls/",
+    "publisher": "U.S. Army Corps of Engineers, St. Paul District",
+    "type": "government_record"
+  },
+  {
+    "id": "falls-summer",
+    "title": "Aerial view of Upper St. Anthony Falls, July 11, 2020",
+    "url": "https://commons.wikimedia.org/wiki/File:Upper_St._Anthony_Falls_2020-07-11.jpg",
+    "publisher": "August Schwerdfeger via Wikimedia Commons",
+    "type": "photograph"
   }
 ]

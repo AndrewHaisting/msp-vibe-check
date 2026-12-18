@@ -246,7 +246,9 @@ const leafFragment = `
     vec3 color=irradiance*mix(vec3(pigment),leaf.rgb*leaf.rgb,.24)*1.95;
     color*=.78+.36*smoothstep(.54,.88,leaf.g);
     vec3 air=mix(vec3(.385,.436,.50),vec3(.053,.066,.13),night);
-    float fog=distanceZ*mix(.00096,.00119,night);
+    float low=cameraPosition.y/62.;
+    float high=cameraPosition.y/2500.;
+    float fog=distanceZ*(mix(.00096,.00119,night)/(1.+low*low)+.00006/(1.+high*high));
     color=mix(air,color,exp(-fog*fog));
     gl_FragColor=vec4(color,a);
     #include <tonemapping_fragment>

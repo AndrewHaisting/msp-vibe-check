@@ -78,7 +78,9 @@ const fragment = `
     glass*=1.-.63*trim;
     glass*=1.-.37*smoothstep(.05,.38,p.y)*step(.46,hash(panel+4.9));
     vec3 color=mix(wall,glass,windows);
-    float fog=depth*mix(.00068,.00084,night);
+    float low=cameraPosition.y/62.;
+    float high=cameraPosition.y/2500.;
+    float fog=depth*(mix(.00068,.00084,night)/(1.+low*low)+.00006/(1.+high*high));
     vec3 air=mix(vec3(.487,.507,.553),vec3(.036,.043,.083),night);
     gl_FragColor=vec4(mix(air,color,exp(-fog*fog)),1.);
     #include <tonemapping_fragment>

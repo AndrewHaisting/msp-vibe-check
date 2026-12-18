@@ -5,6 +5,7 @@ import lamps from './assets/flight/lamps.avif'
 import earth from './assets/flight/earth.avif'
 import night from './assets/flight/night.avif'
 import clouds from './assets/flight/clouds.avif'
+import air from './air.glsl'
 import survey from './survey.glsl'
 import planet from './planet.glsl'
 
@@ -12,6 +13,7 @@ export const mapShader = `
   const float R = ${earthRadius};
   const vec2 column = vec2(${camera.position.x}, ${camera.position.z.toFixed(1)});
   ${survey}
+  ${air}
 `
 
 export const earthShader = mapShader + planet

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { mapShader } from './earth.js'
+import falls from './falls.glsl'
 import { reflection } from './reflection.js'
 import { waveMap, banks, flecks } from './current.js'
 import { handheld } from './quality.js'
@@ -35,6 +37,9 @@ const shading =
   #include <lights_pars_begin>
   #include <shadowmap_pars_fragment>
   #include <shadowmask_pars_fragment>
+
+  ${mapShader}
+  ${falls}
 
   vec2 packet(vec2 q, vec2 shear, vec2 clock, vec2 weights, vec2 direction,
               float span, float speed, float footprint){
@@ -146,22 +151,29 @@ const shading =
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
     float sun=getShadowMask();
-    #ifdef MOBILE_RIVER
-    gl_FragColor=vec4(reflectionAt(p,footprint,sun),1.);
-    #else
-    vec3 delta=hy*0.265;
-    vec3 left=reflectionAt(p-delta,footprint,sun);
-    vec3 right=reflectionAt(p+delta,footprint,sun);
-    gl_FragColor=vec4(.5*(left+right),1.);
-    #endif
+    float aerial=smoothstep(94.,220.,max(.15*dist,cameraPosition.y));
+    if(p.y<-.36 || p.x>1560.) aerial=1.;
+    vec3 color=vec3(0.);
+    if(aerial<1.) {
+      #ifdef MOBILE_RIVER
+      color=reflectionAt(p,footprint,sun);
+      #else
+      vec3 delta=hy*0.265;
+      vec3 left=reflectionAt(p-delta,footprint,sun);
+      vec3 right=reflectionAt(p+delta,footprint,sun);
+      color=.5*(left+right);
+      #endif
+    }
+    if(aerial>0.) color=mix(color,current(p,sun),aerial);
+    gl_FragColor=vec4(color,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
 
-export function river(scene, renderer, night, time) {
+export function river(scene, renderer, night, time, geometry) {
   const { uniforms, paint } = reflection(renderer, time, night)
   const water = new T.Mesh(
-    new T.PlaneGeometry(3072, 2450).rotateX(-Math.PI / 2),
+    geometry,
     new T.ShaderMaterial({
       defines: handheld ? { MOBILE_RIVER: 1 } : {},
       vertexShader: surface,

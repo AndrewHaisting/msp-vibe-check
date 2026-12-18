@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { skyDome, toSun } from './sky.js'
+import { terrain } from './terrain.js'
 import { river } from './water.js'
 import { handheld } from './quality.js'
 import { stableShadows } from './shadows.js'
@@ -21,8 +22,8 @@ export async function atmosphere(scene, renderer, local, maps) {
   renderer.shadowMap.needsUpdate = true
   const night = { value: 0 },
     time = { value: 0 }
-  const switchSky = await skyDome(scene, renderer, night, time, maps)
-  river(local, renderer, night, time)
+  const { focus, light } = await skyDome(scene, renderer, night, time, maps)
+  river(local, renderer, night, time, terrain(local, maps, night))
   stableShadows(scene)
   let lighting
   const accent = new T.PointLight(0xff9743, 80, 23)
@@ -33,12 +34,12 @@ export async function atmosphere(scene, renderer, local, maps) {
       if (!obj.geometry?.userData.fine && !obj.material?.userData?.fitting) obj.layers.enable(1)
     })
   }
-  return (t, n) => {
+  function update(t, n) {
     time.value = t
     if (n === lighting) return
     lighting = n
     night.value = Number(n)
-    switchSky(n)
+    light(n)
     accent.visible = n
     sun.intensity = n ? 0.115 : 6.46
     sun.color.set(n ? 0xa1beff : 0xffd6a4)
@@ -46,4 +47,5 @@ export async function atmosphere(scene, renderer, local, maps) {
     ambient.color.set(n ? 0x96bfff : 0xb5d4ff)
     scene.fog = new T.FogExp2(n ? 0x414965 : 0xa7b1bb, n ? 0.00119 : 0.00096)
   }
+  return { update, focus }
 }

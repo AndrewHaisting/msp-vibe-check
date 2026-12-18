@@ -67,7 +67,7 @@ export function reflection(renderer, time, night) {
     stamp = -1
   })
   function paint(r, s, c) {
-    if (c === mirror) return
+    if (c === mirror || c.position.y >= 220) return
     renderer.getDrawingBufferSize(size)
     const width = Math.round(T.MathUtils.clamp((handheld ? 0.39 : 0.61) * size.x + 66, 256, 1440))
     const height = Math.round(T.MathUtils.clamp((handheld ? 0.27 : 0.52) * size.y + 96, 256, 960))

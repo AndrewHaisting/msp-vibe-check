@@ -22,6 +22,7 @@ curl -fsSL https://download.geofabrik.de/north-america/us/minnesota-latest.osm.p
 "$py" -B scene/tools/flight/fetch.py "$work"
 "$py" -B scene/tools/flight/metro.py "$work"
 "$py" -B scene/tools/flight/atlas.py "$work" "$work/flight"
+"$py" -B scene/tools/flight/terrain.py "$work" "$work/flight/terrain.bin"
 ```
 
 Compare the output with `scene/assets/flight/`. Pillow needs AVIF support.
