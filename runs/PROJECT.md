@@ -1,4 +1,32 @@
-# Project brief
+# Minneapolis, one summer evening
+
+Imagine you're playing a contemporary open-world game set in Minneapolis.
+You were on your way somewhere else, but halfway across the Hennepin Avenue
+Bridge you stop at the railing.
+
+Across the water, the Grain Belt sign rises out of the trees. A gust reaches
+the treetops on Nicollet Island. Down on the Mississippi, the last strip of
+sunlight breaks up in the current. You stay there for a minute just to watch.
+
+**Build the place that makes someone stop.**
+
+## The ambition
+
+What would this stretch of the Mississippi look like in a game like GTA VI
+set in Minneapolis?
+
+Render an ordinary Minnesota summer with extraordinary attention to detail.
+Someone who knows this stretch of the river should recognize it even if they
+cover the sign with their hand.
+
+This is the opening scene of a website. The first frame should earn a
+visitor's attention even if they never touch a control. Moving around should
+make the illusion stronger. Fly under the bridge, stop halfway and look back.
+What gives the illusion away first?
+
+And it all has to run in a web browser, on a phone.
+
+## The experience
 
 You’re building a full-screen view of the Mississippi in Minneapolis.
 Visitors start just above the water in afternoon light, looking toward the
