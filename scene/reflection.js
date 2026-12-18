@@ -1,11 +1,45 @@
 import { compact } from './quality.js'
 import * as T from 'three'
-import { surfaceLevel } from './river/course.js'
+import { falls, lower, ford, level } from './river/course.js'
 import { samples } from './film.js'
 
-function frame(mirror, eye, clip, viewport, rise) {
+// Within a drop, reflect the two flat surfaces on either side. Moving the
+// plane with the eye would clip the downstream piers halfway up their legs.
+// Fade in the farther pool before reaching the lip and out below headwater.
+export function planes(x, y, z, out) {
+  const { smoothstep } = T.MathUtils
+  const u = falls(x, z)
+  let d, up, down, reach
+  if (u < -63) {
+    d = u + 150
+    up = 0
+    down = -3.9
+    reach = d < 0 ? 155 : 87
+  } else if (u < 210) {
+    d = u - 17
+    up = -3.9
+    down = -15.93
+    reach = d < 0 ? 80 : 190
+  } else if (x < 2100) {
+    d = lower(x, z) - 6.5
+    up = -15.93
+    down = -21.03
+    reach = 160
+  } else {
+    d = ford(x, z) - 6.5
+    up = -22.03
+    down = -30.53
+    reach = 180
+  }
+  if (Math.abs(d) >= reach) return out.set(level(x, z), 0, 0)
+  const weight = 1 - smoothstep(Math.abs(d), reach * 0.5, reach)
+  const above = smoothstep(y - up, 0.05, 0.8)
+  if (d < 0 && above === 1) return out.set(up, down, weight)
+  return out.set(down, up, weight * above)
+}
+
+function frame(mirror, eye, clip, viewport, rise, elevation) {
   mirror.position.setFromMatrixPosition(eye.matrixWorld)
-  const elevation = surfaceLevel(mirror.position.x, mirror.position.z)
   mirror.position.y = 2 * elevation - mirror.position.y
   mirror.quaternion.setFromRotationMatrix(eye.matrixWorld)
   mirror.quaternion.x *= -1
@@ -32,7 +66,7 @@ function frame(mirror, eye, clip, viewport, rise) {
   e[10] = 1 + (2 * m[9]) / maxRise
   e[14] = (2 * (m[13] - elevation)) / maxRise
   mirror.projectionMatrixInverse.copy(proj).invert()
-  clip.value.multiplyMatrices(proj, mirror.matrixWorldInverse)
+  if (clip) clip.value.multiplyMatrices(proj, mirror.matrixWorldInverse)
   viewport.value.set(1 / (2 * edge), 1 / (top - bottom))
   return true
 }
@@ -46,6 +80,9 @@ export function reflection(renderer, time, night) {
     depthTexture: new T.DepthTexture(1, 1),
   })
   target.texture.name = 'Above the river'
+  const other = target.clone()
+  other.texture.name = 'Across the spillway'
+  const pools = new T.Vector3()
   const clip = { value: new T.Matrix4() }
   const viewport = { value: new T.Vector2() }
   const rise = { value: 1 }
@@ -53,6 +90,9 @@ export function reflection(renderer, time, night) {
     image: { value: target.texture },
     rangeMap: { value: target.depthTexture },
     reflectedClip: clip,
+    poolLevels: { value: pools },
+    otherImage: { value: target.texture },
+    otherRange: { value: target.depthTexture },
     frustumScale: viewport,
     maxRise: rise,
   }
@@ -81,18 +121,29 @@ export function reflection(renderer, time, night) {
       time.value - stamp < 0.19
     )
       return
-    if (!frame(mirror, c, clip, viewport, rise)) return
+    const m = c.matrixWorld.elements
+    planes(m[12], m[13], m[14], pools)
+    if (!frame(mirror, c, clip, viewport, rise, pools.x)) return
     if (stamp < 0 && !compact) target.samples = samples(renderer, hdr)
     light = night.value
     stamp = time.value
     projection.copy(c.projectionMatrix)
     view.copy(c.matrixWorld)
     target.setSize(width, height)
+    const dual = pools.z > 0
+    uniforms.otherImage.value = dual ? other.texture : target.texture
+    uniforms.otherRange.value = dual ? other.depthTexture : target.depthTexture
     const previous = r.getRenderTarget()
     this.visible = false
     try {
       r.setRenderTarget(target)
       r.render(s, mirror)
+      if (dual) {
+        other.setSize(width, height)
+        frame(mirror, c, null, viewport, rise, pools.y)
+        r.setRenderTarget(other)
+        r.render(s, mirror)
+      }
     } finally {
       r.setRenderTarget(previous)
       this.visible = true

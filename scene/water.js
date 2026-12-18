@@ -27,6 +27,8 @@ const shading =
   `
   uniform sampler2D image,rangeMap,ripple,crossSection;
   uniform mat4 reflectedClip;
+  uniform vec3 poolLevels;
+  uniform sampler2D otherImage,otherRange;
   uniform vec3 toSun;
   uniform sampler2D drift;
   uniform vec4 spans[4];
@@ -104,23 +106,12 @@ const shading =
   vec2 project(vec4 clip){
     return vec2(.5)+.5*clip.xy/max(.0001,clip.w);
   }
-  vec3 reflectionAt(vec3 p, float footprint, float sun){
-    vec3 towardEye=cameraPosition-p;
-    float dist=length(towardEye);
-    vec3 eye=towardEye/dist;
-    float rough,bank,coverage;
-    vec2 slope=waves(p.xz,footprint,rough,bank,coverage);
-    vec3 n=normalize(vec3(slope.x,1.,slope.y));
-    vec3 ray=reflect(-eye,n);
-    ray.y=abs(ray.y);
-    vec4 foot=reflectedClip*vec4(p,1.);
-    vec2 anchor=project(foot);
-    vec2 farUV=project(reflectedClip*vec4(ray,0.));
-    float range=texture2D(rangeMap,anchor).r;
-    float damp=clamp(range*maxRise*foot.w/max(.25,cameraPosition.y-p.y),0.,1.);
+  vec3 gloss(sampler2D image, sampler2D rangeMap, vec2 anchor, vec2 farUV,
+             float spread, float sine, float depth, float elevation){
+    float range=textureLod(rangeMap,anchor,0.).r;
+    float damp=clamp(range*maxRise*depth/max(.25,cameraPosition.y-elevation),0.,1.);
     vec2 at=mix(anchor,farUV,damp);
-    float spread=night>.5 ? rough : sqrt(rough*rough+.000128);
-    float span=min(.62*eye.y,.67*spread)*damp;
+    float span=min(.62*sine,.67*spread)*damp;
     vec2 smear=vec2(.0,frustumScale.y*span);
     float lod=clamp(log2(.01+float(textureSize(image,0).y)*length(smear)*0.33),.65,5.1);
     #ifdef LIGHT_RIPPLES
@@ -134,6 +125,28 @@ const shading =
     mirror+=.115*(textureLod(image,at+smear*1.22,lod).rgb+textureLod(image,at-smear*1.22,lod).rgb);
     mirror+=.035*(textureLod(image,at+smear*2.02,lod).rgb+textureLod(image,at-smear*2.02,lod).rgb);
     #endif
+    return mirror;
+  }
+  vec3 reflectionAt(vec3 p, float footprint, float sun){
+    vec3 towardEye=cameraPosition-p;
+    float dist=length(towardEye);
+    vec3 eye=towardEye/dist;
+    float rough,bank,coverage;
+    vec2 slope=waves(p.xz,footprint,rough,bank,coverage);
+    vec3 n=normalize(vec3(slope.x,1.,slope.y));
+    vec3 ray=reflect(-eye,n);
+    ray.y=abs(ray.y);
+    // Reflect the view vector directly. Both mirrors share this
+    // direction even when their eye positions and clip planes differ.
+    vec4 foot=reflectedClip*vec4(-towardEye.x,towardEye.y,-towardEye.z,0.);
+    vec2 anchor=project(foot);
+    vec2 farUV=project(reflectedClip*vec4(ray,0.));
+    float spread=night>.5 ? rough : sqrt(rough*rough+.000128);
+    float blend=0.;
+    if(poolLevels.z>0.) blend=poolLevels.z*smoothstep(.34,.66,(p.y-poolLevels.x)/(poolLevels.y-poolLevels.x));
+    vec3 mirror=vec3(0.);
+    if(blend<1.) mirror=gloss(image,rangeMap,anchor,farUV,spread,eye.y,foot.w,poolLevels.x);
+    if(blend>0.) mirror=mix(mirror,gloss(otherImage,otherRange,anchor,farUV,spread,eye.y,foot.w,poolLevels.y),blend);
     float spanX=abs((p.x-60.73-p.z*.00455));
     float shade=(atan((spanX+21.8)*.103)-atan((spanX-21.8)*.103))*.3183*(1.-smoothstep(150.,285.,abs(p.z-75.)));
     float cloud=texture2D(ripple,(p.xz-vec2(.45,-.067)*time)/361.).a;

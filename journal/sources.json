@@ -340,5 +340,11 @@
     "title": "MDN WebGL best practices, batch draw calls and avoid changing VAOs",
     "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices#batch_draw_calls",
     "type": "documentation"
+  },
+  {
+    "id": "lengyel",
+    "title": "Eric Lengyel, Oblique View Frustum Depth Projection and Clipping",
+    "url": "https://terathon.com/lengyel/Lengyel-Oblique.pdf#page=1",
+    "type": "documentation"
   }
 ]
