@@ -24,6 +24,59 @@ test('the opening follows Astra’s river framing from wide screens to tall phon
   }
 })
 
+test('the guide keeps the sign in frame to 45 m and shows both towers from above', () => {
+  const view = createCamera({ camera: river, metersPerUnit: 1 })
+  function project(aspect, height) {
+    view.camera.position.y = height
+    const { yaw, pitch, fov } = view.resize(aspect)
+    view.look(yaw, pitch, fov)
+    view.camera.updateMatrixWorld()
+    return (x, y, z) => {
+      const point = new Vector3(x, y, z).project(view.camera)
+      assert.ok(Math.max(Math.abs(point.x), Math.abs(point.y)) < 0.9,
+        `outside safe area at ${height} m, aspect ${aspect}`)
+      assert.ok(Math.abs(point.z) < 1)
+    }
+  }
+  // Check the measured frame plane and the outside corners of the two
+  // tower envelopes in scene/SURVEY.md, including phones and square windows.
+  for (const aspect of [0.38, 390 / 844, 9 / 16, 0.8, 1, 1.08, 4 / 3, 16 / 9, 2.2]) {
+    for (const h of [1.85, 5, 10, 17, 25, 35, 40, 45]) {
+      const visible = project(aspect, h)
+      for (const x of [-10.48, 10.48]) {
+        for (const y of [17.54, 33.38])
+          visible(0.36 + x * Math.cos(0.32), y, 2.78 - x * Math.sin(0.32))
+      }
+    }
+    const visible = project(aspect, 520)
+    for (const z of [-21, 169.5]) {
+      for (const x of [-21.31, 21.31]) {
+        for (const y of [12, 42])
+          visible(60.73 + x + 0.00455 * z, y, z - 0.00455 * x)
+      }
+    }
+  }
+})
+
+test('portrait lens changes ease into and out of the wide-angle limit', () => {
+  const { height, seconds } = river.climb
+  const dt = 1 / 60
+  for (const aspect of [0.414, 390 / 844, 0.52]) {
+    let last, speed
+    for (let t = seconds(1.85) + dt; t < seconds(18e6); t += dt) {
+      const { fov } = river.frame(aspect, { y: height(t) })
+      assert.ok(fov <= 96)
+      const size = Math.log(Math.tan(fov * Math.PI / 360))
+      if (last !== undefined) {
+        const rate = (size - last) / dt
+        if (speed !== undefined) assert.ok(Math.abs(rate - speed) < 0.04)
+        speed = rate
+      }
+      last = size
+    }
+  }
+})
+
 test('depth precision over water gives way to a short near plane beside the railing', () => {
   assert.equal(nearPlane(river.position), 0.64)
   assert.equal(nearPlane(new Vector3(46.9, 1.55, 131)), 0.64)

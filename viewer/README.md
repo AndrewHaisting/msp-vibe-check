@@ -22,7 +22,7 @@ river is visible and movement changes the view.
 
 The viewer starts 1.85 m above the upper Mississippi in afternoon light.
 Choose **Fly up** for a continuous trip to a full view of Earth. It takes
-about 44 seconds. Choose **Fly up** again there to keep going. The trip
+about 52 seconds. Choose **Fly up** again there to keep going. The trip
 pauses at the globe for a look, with no upper limit on vertical travel.
 
 Select the height to see the list of views. Choosing one moves through every

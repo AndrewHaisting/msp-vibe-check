@@ -1,8 +1,8 @@
 import { MathUtils, Vector3 } from 'three'
-import { climb, framing, views } from './ascent.js'
+import { climb, fieldOfView, framing, views } from './ascent.js'
 import { grade, origin, outer, skew } from './alignment.js'
 
-const { clamp, degToRad, radToDeg } = MathUtils
+const { clamp } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
@@ -66,8 +66,7 @@ export const camera = {
     const bearing = 0.094 - pan * 0.036
     const pitch = 0.052 - tall * 0.028
     if (eye.y > this.position.y) return framing(aspect, eye.y, [0, bearing, pitch, 29.2])
-    const slope = Math.tan(degToRad(29.2 * 0.5)) * Math.max(1, 1.08 / aspect)
     const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
-    return { target: direction.add(this.position), fov: radToDeg(2 * Math.atan(slope)) }
+    return { target: direction.add(this.position), fov: fieldOfView(aspect, 29.2) }
   },
 }
