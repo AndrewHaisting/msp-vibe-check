@@ -108,3 +108,105 @@ test('touch devices get a thumb stick and rise/descend buttons', async t => {
   assert.ok(Math.hypot(...end.position.map((v, i) => v - start.position[i])) > 1)
   assert.equal(await frame.locator('.fly-lift button').count(), 2)
 })
+
+async function open(t, options = {}, hash = '') {
+  const server = await serve({ getHistory: async () => commits })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options })).newPage()
+  page.setDefaultTimeout(60_000)
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(server.url + hash)
+  const frame = await (await page.waitForSelector('iframe[style*="visible"]')).contentFrame()
+  return { page, frame, errors, read: () => frame.evaluate(() => window.riverViewer.read()) }
+}
+
+test('touch controls stay hidden on desktop until the first touch', async t => {
+  const { frame } = await open(t)
+  const visible = () => Promise.all(['.fly-pad', '.fly-lift'].map(s => frame.locator(s).isVisible()))
+  assert.deepEqual(await visible(), [false, false])
+  await frame.evaluate(() => document.querySelector('canvas').dispatchEvent(
+    new PointerEvent('pointerdown', { pointerId: 5, pointerType: 'touch', button: 2 })))
+  assert.deepEqual(await visible(), [true, true])
+})
+
+test('retired preset keys leave the camera where the user flew', async t => {
+  const { page, read } = await open(t)
+  await page.keyboard.down('w')
+  await page.waitForTimeout(300)
+  await page.keyboard.up('w')
+  await page.waitForTimeout(100)
+  const { position } = await read()
+  for (const key of ['1', '2', '3']) {
+    await page.keyboard.press(key)
+    assert.deepEqual((await read()).position, position)
+  }
+})
+
+test('captured mouse look keeps turning while a button is held', async t => {
+  const { page, frame, errors, read } = await open(t)
+  await page.mouse.click(640, 300)
+  await frame.waitForFunction(() => document.pointerLockElement)
+  const { yaw, fov } = await read()
+  // Locked pointers keep the same client position and only report deltas.
+  await frame.evaluate(() => {
+    const canvas = document.querySelector('canvas')
+    const at = { pointerId: 1, pointerType: 'mouse', bubbles: true, clientX: 640, clientY: 300 }
+    canvas.dispatchEvent(new PointerEvent('pointerdown', { ...at, button: 0 }))
+    for (let i = 0; i < 5; i++) {
+      canvas.dispatchEvent(new PointerEvent('pointermove', { ...at, movementX: 20 }))
+      canvas.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 640, clientY: 300, movementX: 20 }))
+    }
+    canvas.dispatchEvent(new PointerEvent('pointerup', { ...at, button: 0 }))
+  })
+  const expected = 100 * Math.min(2.4, fov / 14) / 720
+  const turned = (await read()).yaw - yaw
+  assert.ok(Math.abs(turned - expected) < 1e-6, `turned ${turned}, expected ${expected} at ${fov} degrees`)
+  assert.deepEqual(errors, [])
+})
+
+test('keyboard and stick sprint independently', async t => {
+  const { frame, read } = await open(t, { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true })
+  const speed = async () => {
+    const a = (await read()).position, start = Date.now()
+    await new Promise(resolve => setTimeout(resolve, 300))
+    const b = (await read()).position
+    return Math.hypot(...b.map((v, i) => v - a[i])) / (Date.now() - start) * 1000
+  }
+  const stick = type => frame.evaluate(type => {
+    const pad = document.querySelector('.fly-pad'), r = pad.getBoundingClientRect()
+    pad.dispatchEvent(new PointerEvent(type, { pointerId: 3, pointerType: 'touch',
+      clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 - 60 }))
+  }, type)
+  const key = type => frame.evaluate(type => window.dispatchEvent(new KeyboardEvent(type, { key: 'w' })), type)
+  await stick('pointerdown')
+  await key('keydown')
+  await key('keyup')
+  assert.ok(await speed() > 18, 'tapping W keeps the stick sprint')
+  await key('keydown')
+  await key('keyup')
+  await key('keydown')
+  await stick('pointerup')
+  assert.ok(await speed() > 18, 'releasing the stick keeps the W sprint')
+  await key('keyup')
+})
+
+test('direct links load every generation of injected scene', async t => {
+  const source = sha => execFileSync('git', ['show', sha + ':concepts/river/main.js'], { encoding: 'utf8' })
+  const resumes = text => text.includes('function resume() {')
+  const middle = commits.find(c => {
+    const text = source(c.sha)
+    return !text.includes('canvas.onpointerdown') && !resumes(text)
+  })
+  assert.ok(source(first.sha).includes('canvas.onpointerdown') && middle && resumes(source(latest.sha)))
+  for (const { sha } of [first, middle, latest]) {
+    const { page, errors, read } = await open(t, {}, '/#' + sha)
+    assert.ok((await page.locator('iframe').getAttribute('src')).includes(sha))
+    await page.click('#dock [data-light=night]')
+    assert.equal((await read()).light, 'night')
+    assert.equal((await read()).view, 'river')
+    assert.deepEqual(errors, [])
+  }
+})

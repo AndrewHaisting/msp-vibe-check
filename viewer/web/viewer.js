@@ -20,12 +20,12 @@ function setLight(next) {
   scene()?.lighting(light === 'night')
 }
 
-// Historical scenes bind a few keys of their own (reset, menu, HUD, night).
-// Keep them from firing so the toggle is the only way to change lighting.
+// Historical scenes bind a few keys of their own (reset, menu, HUD, night
+// and camera presets). Keep them from changing the light or moving the camera.
 function keyboard(event) {
   if (event.altKey || event.metaKey || event.ctrlKey) return
   const key = event.key.toLowerCase()
-  if (event.currentTarget !== window && ['escape', 'm', 'h', 'n'].includes(key)) event.stopImmediatePropagation()
+  if (event.currentTarget !== window && ['escape', 'm', 'h', 'n', '1', '2', '3'].includes(key)) event.stopImmediatePropagation()
 }
 
 async function history() {

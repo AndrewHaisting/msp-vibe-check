@@ -34,6 +34,8 @@ const css = `
 .fly-cross::before, .fly-cross::after { content: ""; position: absolute; background: #fffd }
 .fly-cross::before { left: 8px; top: 0; width: 2px; height: 18px }
 .fly-cross::after { top: 8px; left: 0; height: 2px; width: 18px }
+/* The scene's own [hidden] rule ties with the grid above, so restate it. */
+.fly-pad[hidden], .fly-lift[hidden] { display: none }
 body.fly-locked .fly-cross { display: block }
 body.fly-locked canvas { cursor: none }
 canvas { cursor: crosshair }
@@ -63,7 +65,7 @@ export function controls({ canvas, camera, aim, keys, document = canvas.ownerDoc
   })
   document.addEventListener('pointerlockchange', () => {
     document.body.classList.toggle('fly-locked', locked())
-    if (!locked()) aim.cancel()
+    aim.cancel()
   })
   document.addEventListener('mousemove', e => {
     if (!locked()) return
@@ -71,16 +73,22 @@ export function controls({ canvas, camera, aim, keys, document = canvas.ownerDoc
     if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return
     aim.turn(e.movementX, e.movementY)
   })
+  // Track each source so releasing one never cancels the other's sprint.
+  const sprinting = { key: false, stick: false }
+  function sprint(source, on) {
+    sprinting[source] = on
+    input.sprint = sprinting.key || sprinting.stick
+  }
   let lastW = -Infinity
   view.addEventListener('keydown', e => {
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || e.key.toLowerCase() !== 'w') return
-    if (e.timeStamp - lastW < doubleTap) input.sprint = true
+    if (e.timeStamp - lastW < doubleTap) sprint('key', true)
     lastW = e.timeStamp
   })
   view.addEventListener('keyup', e => {
-    if (e.key.toLowerCase() === 'w') input.sprint = false
+    if (e.key.toLowerCase() === 'w') sprint('key', false)
   })
-  view.addEventListener('blur', () => { input.sprint = false })
+  view.addEventListener('blur', () => { sprint('key', false); lastW = -Infinity })
 
   // ---- Touch: stick and rise/descend buttons ------------------------------
   const pad = document.createElement('div')
@@ -112,12 +120,12 @@ export function controls({ canvas, camera, aim, keys, document = canvas.ownerDoc
     const gain = m < deadzone ? 0 : (m - deadzone) / (1 - deadzone) / m
     input.right = x * gain
     input.forward = -y * gain
-    input.sprint = raw >= sprintAt && input.forward > 0.5
-    pad.classList.toggle('fast', input.sprint)
+    sprint('stick', raw >= sprintAt && input.forward > 0.5)
+    pad.classList.toggle('fast', sprinting.stick)
   }
   function stop() {
     input.forward = input.right = 0
-    input.sprint = false
+    sprint('stick', false)
     thumb.style.transform = ''
     pad.classList.remove('on', 'fast')
   }
