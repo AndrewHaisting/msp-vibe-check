@@ -8,15 +8,37 @@ export const minFov = 5
 // spread to zoom. Choose a mode once per gesture from the latest position of each finger.
 export function gestures(canvas, camera, redraw, travel) {
   const contacts = new Map()
-  const aim = { yaw: 0, pitch: 0, zoom: 1, cancel, update, reframe, turn }
-  let origin, pair, pending, tap, adjusted
+  const aim = {
+    yaw: 0,
+    pitch: 0,
+    zoom: 1,
+    cancel,
+    update,
+    reframe,
+    turn,
+    interrupt,
+    follow,
+    get free() {
+      return !!adjusted
+    },
+    get returning() {
+      return !!returning
+    },
+  }
+  let origin, pair, pending, tap, adjusted, returning
   function cancel() {
     contacts.clear()
     origin = pair = null
     tap = pending = false
   }
+  function interrupt() {
+    if (!returning) return
+    returning = null
+    adjusted = true
+  }
   function look(yaw, pitch) {
     adjusted = true
+    returning = null
     aim.yaw = yaw
     aim.pitch = clamp(pitch, -Math.PI / 2, Math.PI / 2)
     redraw()
@@ -26,14 +48,36 @@ export function gestures(canvas, camera, redraw, travel) {
     const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight
     look(aim.yaw + dx * speed, aim.pitch - dy * speed)
   }
-  function reframe({ yaw, pitch }, reset = false) {
-    if (reset) {
-      adjusted = false
-      aim.zoom = 1
+  // Rejoin the moving composition by the shorter turn. Interpolate the
+  // offset from the guide so crossing north cannot spin the camera.
+  function follow({ yaw, pitch }) {
+    if (!adjusted) return
+    const delta = aim.yaw - yaw
+    const angle = Math.atan2(Math.sin(delta), Math.cos(delta))
+    const tilt = aim.pitch - pitch
+    const zoom = Math.log(aim.zoom)
+    returning = {
+      angle,
+      tilt,
+      zoom,
+      time: 0,
+      duration: 0.7 + 0.57 * Math.max(Math.abs(angle), Math.abs(tilt), Math.abs(zoom)),
     }
+    adjusted = false
+  }
+  function reframe({ yaw, pitch }, dt = 0) {
     if (!adjusted) {
       aim.yaw = yaw
-      aim.pitch = clamp(pitch, -Math.PI / 2, Math.PI / 2)
+      aim.pitch = pitch
+      if (returning) {
+        returning.time += dt
+        const t = Math.min(1, returning.time / returning.duration)
+        const amount = 1 - t * t * (3 - 2 * t)
+        aim.yaw += returning.angle * amount
+        aim.pitch = clamp(aim.pitch + returning.tilt * amount, -Math.PI / 2, Math.PI / 2)
+        aim.zoom = Math.exp(returning.zoom * amount)
+        if (t === 1) returning = null
+      }
     }
     redraw()
   }
@@ -124,9 +168,10 @@ export function gestures(canvas, camera, redraw, travel) {
     if (tap && e.pointerType === 'touch') return
     // At screen center, a touch drag moves the scene about one pixel per
     // finger pixel, even at full zoom. Retain the wider mouse turn.
-    const turn = e.pointerType === 'touch'
-      ? 2 * Math.tan(degToRad(camera.fov / 2))
-      : Math.min(2.4, camera.fov / 14)
+    const turn =
+      e.pointerType === 'touch'
+        ? 2 * Math.tan(degToRad(camera.fov / 2))
+        : Math.min(2.4, camera.fov / 14)
     const speed = turn / canvas.clientHeight
     look(origin.yaw - dx * speed, origin.pitch + dy * speed)
   })
@@ -147,7 +192,13 @@ export function gestures(canvas, camera, redraw, travel) {
       e.preventDefault()
       if (pair) return
       adjusted = true
-      aim.zoom = clamp(aim.zoom * Math.exp(e.deltaY * 0.0007), Math.min(aim.zoom, 0.64), 1.4)
+      returning = null
+      const full = camera.fov / aim.zoom
+      aim.zoom = clamp(
+        aim.zoom * Math.exp(e.deltaY * 0.00085),
+        minFov / full,
+        Math.min(1.8, 96 / full),
+      )
       redraw()
     },
     { passive: false },

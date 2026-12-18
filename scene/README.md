@@ -48,6 +48,10 @@ the camera and the render loop. The world supplies these fields.
 - Optional `camera.climb` maps elevation to travel time and back. The
   viewer follows this reversible curve on vertical input. Press again to
   dip below the opening height after returning to the starting point.
+  The menu uses `camera.views` pairs of metres and names. The final
+  entry is the first guided destination. After lateral movement,
+  `camera.returnPath(eye)` gives a series of safe approach points to
+  reach the vertical above the opening before the next guided trip.
 - `constrain(position, previous)` adjusts each proposed flight step of at
   most 0.96 m in place around the structure. Above `climb.clearAbove`
   a single step may traverse a much larger vertical distance. The previous position is read-only. Both vectors

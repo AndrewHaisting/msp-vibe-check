@@ -8,6 +8,20 @@ const offset = city - 2 * (city / 3)
 const orbit = skyline + 2 * Math.log((space - offset) / (city - offset))
 const cruise = (space - offset) / 2
 
+// Scenic pauses only. The free climb continues past the last one.
+export const views = [
+  [1.85,'Grain Belt sign'],
+  [45,'Hennepin Bridge'],
+  [110,'St. Anthony Falls'],
+  [275,'Downtown'],
+  [1400,'Street grid'],
+  [7600,'Chain of Lakes'],
+  [18500,'Twin Cities'],
+  [56000,'Mississippi River'],
+  [360000,'Horizon'],
+  [18_000_000,'Earth'],
+]
+
 export const climb = {
   clearAbove: deck,
   seconds(y) {

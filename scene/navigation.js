@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from 'three'
-import { climb, framing } from './ascent.js'
+import { climb, framing, views } from './ascent.js'
 import { grade, origin, outer, skew } from './alignment.js'
 
 const { clamp, degToRad, radToDeg } = MathUtils
@@ -46,8 +46,18 @@ export function farPlane(height) {
   return Math.max(18000, Math.sqrt(height * (2 * earthRadius + height)) + 1500)
 }
 
+// Rejoin the starting column after optional free flight. Clear the full
+// depth of the girder before crossing it, including from the far sidewalk.
+function returnPath(eye) {
+  const home=camera.position
+  if(eye.x===home.x && eye.z===home.z)return []
+  const level=offset(eye)<-sideLimit?eye.y
+    : eye.y>deck(eye)?Math.max(eye.y,15.25):Math.min(eye.y,7.85)
+  return [eye.clone().setY(level),home.clone().setY(level)]
+}
+
 export const camera = {
-  climb,
+  climb, views, returnPath,
   position: new Vector3(13.2, 1.85, 141),
   up: new Vector3(0, 1, 0),
   frame(aspect, eye = this.position) {
