@@ -6,7 +6,7 @@ import { parkway } from './parkway/terrain.js'
 import { city } from './city.js'
 
 export async function landscape(scene, m) {
-  parkway(scene, m)
+  const promenade = parkway(scene, m)
   const lights = city(scene, m)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
@@ -15,6 +15,7 @@ export async function landscape(scene, m) {
   return (t, n) => {
     animate(t, n)
     if (phase === n) return
+    promenade(n)
     lights(n)
     lanterns(n)
     inland(n)

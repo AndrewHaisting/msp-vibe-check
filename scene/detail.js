@@ -28,13 +28,17 @@ export function detailController(scene) {
     const level = levels.get(obj.geometry)
     if (obj.userData.skipReflection || (level && !level.reflect)) obj.layers.set(1)
     if (!level) return
-    const { range, distant } = level
     const bounds = new Box3().setFromObject(obj)
     const near = obj.geometry
     groups.push((eye, scale) => {
-      const close = bounds.distanceToPoint(eye) <= range * scale
-      obj.visible = close || !!distant
-      obj.geometry = close ? near : distant || near
+      const distance = bounds.distanceToPoint(eye) / scale
+      let shape = near, current = level
+      while (current && distance > current.range) {
+        shape = current.distant
+        current = levels.get(shape)
+      }
+      obj.visible = !!shape
+      obj.geometry = shape || near
     })
   })
   return (camera) => {

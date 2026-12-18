@@ -6,7 +6,8 @@ const grain = `
   varying vec4 vStreet;
   varying vec3 vLocal;
   float groove(float d,float span,float aa){
-    return 1.-smoothstep(max(0.,span-aa*.55),span+aa*.55,d);
+    float inv=1./max(aa,.00001);
+    return clamp(.5+(span-d)*inv,0.,1.)-clamp(.5-(span+d)*inv,0.,1.);
   }
   float rand2(vec2 p){
     vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -62,10 +63,10 @@ export const sidewalk = `
     vec2 mortar=abs(fract(q+.5)-.5)*row;
     float cut=max(groove(mortar.x,.003,aa.x),groove(mortar.y,.003,aa.y));
     float fade=1.-smoothstep(.034,.14,max(aa.x,aa.y));
-    float blend=smoothstep(.075,.096,panel);
+    float blend=1.-groove(panel,.086,aa.x);
     vec3 clay=mix(vec3(.151,.084,.064),vec3(.262,.156,.122),mix(.5,brick,fade));
     clay*=mix(.94,1.-.36*cut,fade);
-    clay*=mix(vec3(1.29,1.36,1.35),vec3(1.),smoothstep(1.21,1.23+aa.x,panel));
+    clay*=mix(vec3(1.29,1.36,1.35),vec3(1.),1.-groove(panel,1.22,aa.x));
     stone=mix(stone,clay,blend);
   }
   float wear=clamp(1.-edge*1.3,0.,1.);

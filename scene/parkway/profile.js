@@ -56,9 +56,25 @@ const sections = [
   [518, 70.5, 1.8, 71.9], [junction, 70, 1.81, 72],
   [538.5, 62.45, 1.76, 64.5], [last, 46.308, 1.74, 48.95],
 ]
-export const edgeZ = profile(sections)
+export const bankZ = profile(sections)
 export const walkY = profile(sections, 2)
-export const walkZ = profile(sections, 3)
+const footway = profile(sections, 3)
+
+// Two paved overlooks project past the line of the wall. Their rails
+// turn sharply. Ease the walking line into the extra width over 8 m.
+export const overlooks = [[154.29, 180.65, 1.32], [261.56, 288.16, 1.42]]
+export const corners = overlooks.flatMap(([a, b]) => [a - 0.12, a + 0.12, b - 0.12, b + 0.12])
+const apron = x => smoothstep(x, 146, 159) * (1 - smoothstep(x, 178, 188)) +
+  smoothstep(x, 254, 266) * (1 - smoothstep(x, 285, 296))
+
+export function edgeZ(x) {
+  let z = bankZ(x)
+  for (const [a, b, depth] of overlooks)
+    z -= depth * clamp(Math.min(x - a, b - x) / 0.24 + 0.5, 0, 1)
+  return z
+}
+
+export const walkZ = x => footway(x) - 0.81 * apron(x)
 export const slopeAt = (line, x) => (line(x + 0.2) - line(x - 0.2)) / 0.4
 
 // The stone seat runs in shallow waves against a nearly straight rail.
@@ -72,7 +88,7 @@ const width = profile([
   [308, 4.19], [338, 4.28], [369, 3.7], [403, 3.9], [428, 3.56],
   [444, 3.15], [467, 2.93], [509, 2.87], [524, 4.65], [last, 4.41],
 ])
-export const inlandZ = x => edgeZ(x) + width(x)
+export const inlandZ = x => bankZ(x) + width(x) - 1.16 * apron(x)
 
 // Shared trail, parkway centre and trail grade. These are distinct from
 // the riverside path until the paved strips meet in front of the ramp.

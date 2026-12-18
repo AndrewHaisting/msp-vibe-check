@@ -37,11 +37,12 @@ export function strips(parent, material, reflect = false) {
   return { add, finish }
 }
 
-export function stations(a, b, step, line) {
+export function stations(a, b, step, line, breaks = []) {
   const count = Math.ceil((b - a) / step)
   let s = 0, px = a, pz = line(a)
-  return Array.from({ length: count + 1 }, (_, i) => {
-    const x = T.MathUtils.lerp(a, b, i / count)
+  const xs = Array.from({ length: count + 1 }, (_, i) => T.MathUtils.lerp(a, b, i / count))
+  xs.push(...breaks)
+  return xs.sort((u, v) => u - v).map(x => {
     const z = line(x)
     s += Math.hypot(x - px, z - pz)
     px = x

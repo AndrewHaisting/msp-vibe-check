@@ -1,6 +1,8 @@
 import { MathUtils } from 'three'
+import { railing } from './railing.js'
+import { spillLight } from './lighting.js'
 import {
-  first, last, edgeZ, inlandZ, walkY, wallStart, wallEnd, landY, trailWest,
+  first, last, edgeZ, bankZ, corners, inlandZ, walkY, wallStart, wallEnd, landY, trailWest,
   trailEast, trailZ, trailY, roadZ, roadHalf, roadY,
 } from './profile.js'
 import { strips, stations } from './strips.js'
@@ -10,8 +12,8 @@ const { lerp } = MathUtils
 
 // Add the two sloping corners independently, for a crisp line of light
 // on the top and a shadow in the reveal under it.
-function seat(parent, map) {
-  const seat = strips(parent, paving(map, stone, 0xbcbcb3), true)
+function seat(parent, map, lit) {
+  const seat = strips(parent, lit(paving(map, stone, 0xbcbcb3)), true)
   const line = stations(wallStart, wallEnd, 0.18, inlandZ)
   const shape = [
     [0.02, -0.055], [0.02, 0.047], [0.012, 0.052], [0.012, 0.37],
@@ -70,16 +72,17 @@ function connectors(path) {
 
 export function parkway(parent, m) {
   const map = m.stone.map
-  const walk = strips(parent, paving(map, sidewalk))
-  const grass = strips(parent, paving(map, turf))
+  const { lit, set } = spillLight()
+  const walk = strips(parent, lit(paving(map, sidewalk)))
+  const grass = strips(parent, lit(paving(map, turf)))
   const river = strips(parent, paving(map, revetment), true)
   const coping = strips(parent, paving(map, stone, 0xb6ae9e), true)
   const bike = strips(parent, paving(map, trail))
   const street = strips(parent, paving(map, asphalt))
-  const bank = stations(first, last, 0.51, edgeZ)
+  const bank = stations(first, last, 0.51, bankZ, corners)
 
   function top(target, section) {
-    target.add(bank.map(({ x, z, s }) => section(x, z, s, walkY(x))))
+    target.add(bank.map(({ x, s }) => section(x, edgeZ(x), s, walkY(x))))
   }
   top(river, (x, z, s, y) => [
     [x, -1.5, z - 0.249, s, -1.5], [x, y - 0.206, z - 0.249, s, y - 0.206],
@@ -89,7 +92,9 @@ export function parkway(parent, m) {
   ])
   top(walk, (x, z, s, y) => {
     const w = inlandZ(x) - z
-    return [[x, y, z - 0.308, s, -0.308, 0, w + 0.308], [x, y, z + w, s, w, w + 0.308, 0]]
+    const outset = z - bankZ(x)
+    return [[x, y, z - 0.308, s, outset - 0.308, 0, w + 0.308],
+      [x, y, z + w, s, w + outset, w + 0.308, 0]]
   })
   top(grass, (x, z, s) => {
     const start = inlandZ(x), end = trailWest(x), w = end - start
@@ -138,5 +143,10 @@ export function parkway(parent, m) {
   })
   connectors(walk)
   for (const strip of [river, coping, walk, grass, bike, street]) strip.finish()
-  seat(parent, map)
+  seat(parent, map, lit)
+  const lamps = railing(parent, lit, m.rail.map)
+  return (night) => {
+    set(night)
+    lamps(night)
+  }
 }
