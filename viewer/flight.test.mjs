@@ -210,3 +210,14 @@ test('a reversal keeps turning the same way as the bend passes the opposite head
     }
   }
 })
+
+test('distance steps stay steady across junctions of long and short spline spans', () => {
+  const p = pointAt(0)
+  const q = p.clone()
+  for (let s = 0; s < length - 3; s += 0.25) {
+    pointAt(s, p)
+    pointAt(s + 16 / 60, q)
+    const speed = 60 * Math.hypot(p.x - q.x, p.z - q.z)
+    assert.ok(Math.abs(speed - 16) < 0.1)
+  }
+})

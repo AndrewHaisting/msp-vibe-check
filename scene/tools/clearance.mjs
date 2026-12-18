@@ -2,7 +2,7 @@
 import { build } from 'esbuild'
 import { Scene, Vector3, Matrix4, Triangle, Box3 } from 'three'
 import { pilot } from '../../viewer/voyage.js'
-import { length } from '../river/course.js'
+import { length, station } from '../river/course.js'
 import assert from 'node:assert/strict'
 const bundle = await build({
   stdin: {
@@ -10,6 +10,8 @@ const bundle = await build({
     export { structures } from './river/structures.js'
     export { terrain } from './river/terrain.js'
     export { ground } from './river/ground.js'
+    export { flightFloor } from './navigation.js'
+    export { approach } from '../viewer/voyage.js'
   `,
     resolveDir: import.meta.dirname + '/..',
   },
@@ -19,7 +21,7 @@ const bundle = await build({
   write: false,
   minify: true,
 })
-const { structures, terrain, ground } = await import(
+const { structures, terrain, ground, approach, flightFloor } = await import(
   'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
 )
 const scene = new Scene()
@@ -30,6 +32,29 @@ const p = new Vector3(),
   q = new Vector3(),
   size = new Vector3(),
   matrix = new Matrix4()
+// Regression cases for a bluff crossing at the U, the gorge rim and
+// the foot of Ford's spillway. These use the actual triangulated bank.
+for (const [x, z] of [
+  [1838, -1476],
+  [5915, -2422],
+  [9242, -66],
+]) {
+  const origin = new Vector3(x, flightFloor(x, z) + 0.03, z)
+  const s = station(x, z)
+  pilot(s, 1, q)
+  const join = approach(origin, q, 170)
+  assert.ok(join.duration > 0)
+  p.copy(origin)
+  const prev = p.clone()
+  for (let i = 1; i <= Math.ceil(join.duration * 60); i++) {
+    const view = pilot(s, 1, p)
+    join.adjust(p, i / 60, 1, view)
+    assert.ok(p.y >= flightFloor(p.x, p.z))
+    assert.ok(p.distanceTo(prev) < 3.1)
+    prev.copy(p)
+  }
+  assert.ok(p.distanceTo(q) < 0.01)
+}
 const route = [],
   blocked = []
 for (let s = 0; s <= length; s += 0.5) {

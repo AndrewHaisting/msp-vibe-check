@@ -1,5 +1,6 @@
 import { Vector3, MathUtils } from 'three'
-import { length, pointAt, station, falls, lower as gate, ford } from '../scene/river/course.js'
+import { flightFloor } from '../scene/navigation.js'
+import { length, pointAt, station, falls, lower as gate, ford, surfaceLevel } from '../scene/river/course.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
 export const flightLens = (aspect) => clamp(45 / aspect ** 0.25, 40, 72)
@@ -56,16 +57,63 @@ export function pilot(s, dir, p) {
   return { yaw, pitch }
 }
 
+// Over clear water the camera can start moving right away. Farther
+// afield, first cross the rim of the valley and descend to the route.
+// Sample the straight crossing once and keep the same floor as free
+// flight on every frame, even at the steep edge of a lock chamber.
+export function approach(origin, anchor, speed) {
+  const offset = origin.clone().sub(anchor)
+  const span = Math.hypot(offset.x, offset.z)
+  let peak = -Infinity,
+    blocked = false,
+    bank = false
+  const n = Math.ceil(span / 2)
+  for (let i = 0; i < n; i++) {
+    const t = i / n
+    const x = lerp(origin.x, anchor.x, t),
+      z = lerp(origin.z, anchor.z, t)
+    const h = flightFloor(x, z)
+    peak = Math.max(peak, h)
+    if (h > lerp(origin.y, anchor.y, t) + 0.02) blocked = true
+    if (h > surfaceLevel(x, z) + 1.15) bank = true
+  }
+  const high = Math.min(100, Math.max(origin.y, anchor.y, peak + (bank ? 16 : 2.5)))
+  const crossing = span > 82 || blocked || offset.y > 30 || offset.y < -6
+  const duration = crossing
+    ? Math.max(2.2, (2.1 * span) / Math.max(88, speed), (high - origin.y) / 7, (high - anchor.y) / 9)
+    : 0
+  const inward = turnFrom(Math.atan2(-offset.x, offset.z))
+  return {
+    duration,
+    adjust(p, time, mix, view) {
+      if (time < duration) {
+        const u = time / duration
+        const slide = smoothstep(u, 0.14, 0.86)
+        p.lerpVectors(origin, anchor, slide)
+        p.y = lerp(origin.y, high, smoothstep(u, 0, 0.28)) - (high - anchor.y) * smoothstep(u, 0.65, 1)
+        if (span > 95) {
+          const down = Math.atan2(anchor.y - p.y, 83 + span * (1 - slide))
+          view.pitch = lerp(down, view.pitch, smoothstep(u, 0.73, 1))
+          view.yaw = inward(view.yaw, smoothstep(u, 0.42, 1))
+        }
+      } else if (!duration) p.addScaledVector(offset, 1 - mix)
+      p.y = Math.max(p.y, flightFloor(p.x, p.z))
+    },
+  }
+}
+
 export function voyage({ camera, aim, frame, opening, canvas, release }) {
   const panel = document.querySelector('#voyage')
   const toggle = document.querySelector('#routes')
   const picker = document.querySelector('#places')
   const halt = document.querySelector('#stop')
   const speed = document.querySelector('#speed')
-  const origin = new Vector3()
+  const origin = new Vector3(),
+    anchor = new Vector3()
   let dir = 0,
     s = 0,
     time = 0,
+    join,
     turn,
     startPitch,
     startZoom,
@@ -89,6 +137,8 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     dir = direction
     time = pan = tilt = 0
     origin.copy(camera.position)
+    pilot(s, dir, anchor)
+    join = approach(origin, anchor, Number(speed.value))
     lastYaw = aim.yaw
     turn = turnFrom(lastYaw)
     startPitch = lastPitch = aim.pitch
@@ -170,12 +220,14 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     tilt += aim.pitch - lastPitch
     time += dt
     const mix = smoothstep(time, 0, 1.55)
+    const cruise = smoothstep(time - join.duration, 0, 1.55)
     const nearFalls = Math.min(Math.abs(s - upper), Math.abs(s - lower), Math.abs(s - dam))
     const rate = Number(speed.value) * lerp(0.45, 1, smoothstep(nearFalls, 0, 190))
-    s = clamp(s + rate * dir * dt * mix, 0, length)
+    s = clamp(s + rate * dir * dt * cruise, 0, length)
     const p = camera.position
-    const { yaw, pitch } = pilot(s, dir, p)
-    if (mix < 1) p.lerp(origin, 1 - mix)
+    const view = pilot(s, dir, p)
+    if (cruise < 1) join.adjust(p, time, mix, view)
+    const { yaw, pitch } = view
     // Apply only the lens change since the last frame. Keep any
     // additional manual zoom even during the first part of the turn.
     const zoom = lerp(startZoom, 1, mix)
@@ -184,7 +236,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     aim.yaw = lastYaw = turn(yaw, mix) + pan
     aim.pitch = lastPitch = clamp(lerp(startPitch, pitch, mix) + tilt, -1.52, 1.52)
     frame()
-    if (mix === 1 && (s <= 0 || s >= length)) pause()
+    if (cruise === 1 && (s <= 0 || s >= length)) pause()
     return true
   }
   return { move, pause }

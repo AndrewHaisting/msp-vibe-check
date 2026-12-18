@@ -139,7 +139,9 @@ export const channel = [
   [9530, -117],
 ]
 const spline = new CatmullRomCurve3(channel.map(([x, z]) => new Vector3(x, 0, z)))
-spline.arcLengthDivisions = channel.length * 128
+// Centripetal spans can have different speeds on either side of a
+// control point. Never put the knot in the middle of a distance cell.
+spline.arcLengthDivisions = (channel.length - 1) * 128
 export const length = spline.getLength()
 export function pointAt(distance, out = new Vector3()) {
   const p = spline.getPointAt(clamp(distance / length, 0, 1), out)
