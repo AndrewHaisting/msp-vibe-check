@@ -39,3 +39,26 @@ Otherwise, test mobile performance another way. Say what you used.
 ## Testing desktop
 
 Run `npm run viewer` and check frame pacing during fast movement.
+
+## Cleanup
+
+Archive every completed run, even if the experiment didn't work out.
+Leave `main` alone. Andrew decides separately what to bring over.
+
+1. Commit the final implementation and any assets it needs. Preserve the
+   history referenced by the journal. Don't rebase, squash or amend recorded
+   commits.
+2. Run `npm run journal -- finish <id>`, then
+   `npm run journal -- check runs/<id>`. If either fails, resolve the
+   gaps or report the run as incomplete. Never tag an incomplete run.
+3. Review and commit the complete `runs/<id>/` folder, including frames
+   and frozen catalogs. Keep unrelated files out. Tag this commit because
+   `endCommit` was recorded before the finished journal was written.
+4. Create an annotated tag with `git tag -a runs/<id> -m "Archive run <id>" HEAD`.
+   Verify `git rev-parse 'refs/tags/runs/<id>^{commit}'` matches `git rev-parse HEAD`.
+   On retry, reuse a matching tag. Never move or overwrite a tag.
+5. When authorized to publish, push only this tag with
+   `git push origin refs/tags/runs/<id>`. Verify the remote tag points to
+   the same commit with `git ls-remote origin 'refs/tags/runs/<id>^{}'`.
+   Report the tag, commit and whether it's local only or verified on origin.
+   Leave the branch and worktree in place unless asked to remove them.

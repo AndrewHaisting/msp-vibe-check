@@ -363,8 +363,9 @@ directories. Resolve reported gaps and retry before declaring completion.
 Finish freezes used definitions, imported studies and their referenced prompts.
 The CLI closes the run to further edits. The directory check works outside Git
 with the v1 validator, even without the shared catalogs or other runs. Preserve
-the entire folder including frames. Commit journal data according to the run's
-instructions. No hooks enforce opt-in or prove that the account is truthful.
+the entire folder including frames. Follow [Cleanup](../runs/PROJECT.md#cleanup)
+to commit the archive and tag the run. No hooks enforce opt-in or prove that
+the account is truthful.
 
 ## Start from either scene
 

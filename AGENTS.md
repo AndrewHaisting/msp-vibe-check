@@ -12,5 +12,5 @@ that run's dedicated worktree.
 3. Use `begin` and `end` around meaningful changes, including rejected trials.
    Record follow-ups and substantial research. Cite evidence inline.
    Check after each batch. Never invent measurements, sources or usage.
-4. Run `npm run journal -- finish <id>` before reporting completion.
-   Resolve reported gaps or report the run as incomplete.
+4. Follow [Cleanup](runs/PROJECT.md#cleanup) to finish and verify the
+   journal, commit it and tag the completed run before reporting completion.
