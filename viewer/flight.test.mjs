@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera } from 'three'
+import { grade, origin, outer, skew } from '../scene/alignment.js'
 import { constrain } from '../scene/navigation.js'
 import { createFlight } from './flight.js'
 
@@ -28,7 +29,7 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
     const keys = new Set([key])
     for (let i = 0; i < 800; i++) fly(keys, 0.08)
   }
-  p.set(4, 2.8, 139)
+  p.set(13.2, 1.85, 141)
   hold('w')
   hold('a')
   assert.equal(p.x, -16)
@@ -43,13 +44,50 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
   assert.equal(p.y, 1)
   p.set(46.9, 1.55, 131)
   hold('e')
-  assert.equal(p.y, 8)
+  assert.ok(Math.abs(p.y - 8.9231) < 0.001)
   p.set(42.23, 14.4, 46.3)
   hold('q')
-  assert.equal(p.y, 13.8)
+  assert.ok(Math.abs(p.y - 14.381) < 0.001)
+  assert.equal(p.z, 46.3)
+  hold('w')
+  assert.equal(p.z, 6)
   p.set(30, 12, 50)
   hold('d')
   assert.ok(p.x < 39)
+  p.set(88, 12, 100)
+  hold('a')
+  assert.ok(p.x > 83)
+})
+
+test('sprinting along the bridge stays clear of the curved deck from either side', () => {
+  const camera = new PerspectiveCamera()
+  const { fly } = createFlight(camera, constrain)
+  const p = camera.position
+  for (const above of [true, false]) {
+    p.set(47, above ? 15 : 8, 144)
+    camera.userData.input = { sprint: true, rise: above ? -1 : 1 }
+    const keys = new Set(['w'])
+    for (let i = 0; i < 60; i++) {
+      fly(keys, 0.08)
+      const station = (p.x - origin) * Math.sin(skew) + p.z * Math.cos(skew)
+      const clearance = p.y - grade(station)
+      assert.ok(above ? clearance >= 1.739 : clearance <= -3.399)
+    }
+    assert.equal(p.z, 6)
+  }
+})
+
+test('a long diagonal move slides along each skewed girder without jumping to the deck', () => {
+  const camera = new PerspectiveCamera()
+  const { travel } = createFlight(camera, constrain)
+  for (const side of [-1, 1]) {
+    const p = camera.position.set(side < 0 ? 32 : 88, 12, 142)
+    travel(80, -70 * side)
+    assert.ok(Math.abs(p.z - 62) < 1e-8)
+    const lateral = (p.x - origin) * Math.cos(skew) - p.z * Math.sin(skew)
+    assert.ok(Math.abs(lateral - side * (outer + 0.9)) < 1e-8)
+    assert.equal(p.y, 12)
+  }
 })
 
 test('Shift descends, the stick is analog, and sprint needs forward input', () => {
@@ -79,7 +117,7 @@ test('long touch swipes follow the camera and stop below the deck', () => {
   camera.rotation.x = Math.PI / 3
   const { travel } = createFlight(camera, constrain)
   travel(23, 0)
-  assert.equal(camera.position.y, 8)
+  assert.ok(Math.abs(camera.position.y - 9.0765) < 0.001)
   assert.ok(camera.position.z < 120)
 })
 
@@ -88,10 +126,12 @@ test('Space climbs straight up to the ceiling or bridge underside, even while lo
   camera.rotation.x = -1.2
   const keys = new Set([' '])
   const { fly } = createFlight(camera, constrain)
-  for (const [x, ceiling] of [[0, 100], [47, 8]]) {
+  for (const [x, ceiling] of [[0, 100], [47, 9.3118]]) {
     camera.position.set(x, 2, 90)
     for (let i = 0; i < 120; i++) fly(keys, 0.08)
-    assert.deepEqual(camera.position.toArray(), [x, ceiling, 90])
+    assert.equal(camera.position.x, x)
+    assert.equal(camera.position.z, 90)
+    assert.ok(Math.abs(camera.position.y - ceiling) < 0.001)
   }
 })
 
