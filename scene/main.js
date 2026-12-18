@@ -3,6 +3,7 @@ import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
 import { landmark } from './sign.js'
+import { streets } from './streets.js'
 import { cityShadows } from './city-shadows.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
@@ -19,6 +20,8 @@ export async function createWorld(renderer) {
   const structure = bridge(local, m)
   const sign = landmark(local, m, renderer)
   const shadows = cityShadows(renderer)
+  const pavement = streets(renderer)
+  maps.streetMap = pavement.map
   const land = await landscape(local, m, maps, shadows)
   await skyReady
   const sky = atmosphere(scene, renderer, local, maps, shadows)
@@ -41,6 +44,7 @@ export async function createWorld(renderer) {
       sky.update(seconds, night)
     },
     render(eye) {
+      pavement.bake()
       shadows.bake()
       const near = nearPlane(eye.position)
       const far = farPlane(eye.position.y)

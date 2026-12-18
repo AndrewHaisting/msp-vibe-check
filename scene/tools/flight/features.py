@@ -18,7 +18,7 @@ KEYS = ("building", "building:part", "highway", "railway", "water", "waterway",
         "bridge", "natural", "landuse", "leisure")
 KEEP = set(KEYS + ("height", "min_height", "building:levels", "roof:shape", "roof:height",
                    "building:colour", "building:material", "tunnel", "width", "lanes",
-                   "surface", "layer", "name"))
+                   "surface", "layer", "name", "oneway", "footway", "bicycle", "area", "sidewalk"))
 
 
 def local(nodes):

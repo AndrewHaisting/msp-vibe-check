@@ -24,6 +24,7 @@ curl -fsSL https://download.geofabrik.de/north-america/us/minnesota-latest.osm.p
 "$py" -B scene/tools/flight/atlas.py "$work" "$work/flight"
 "$py" -B scene/tools/flight/terrain.py "$work" "$work/flight/terrain.bin"
 "$py" -B scene/tools/flight/buildings.py "$work" "$work/flight/city.bin"
+"$py" -B scene/tools/flight/streets.py "$work" "$work/flight/streets.bin"
 ```
 
 Compare the output with `scene/assets/flight/`. Pillow needs AVIF support.
@@ -69,6 +70,13 @@ the global maps. The azimuth seam repeats. The radial coordinate clamps.
   directory lists the source of each fitted height. Several riverfront
   buildings have additional tiers in `district.js`. Parapets, materials
   and window layouts are estimated.
+- `streets.py` joins like sections of the street and trail network. The
+  derived `streets.bin` carries the same ODbL license as the map extract.
+  The renderer paints the centre lines, margins, markings and pools of
+  light in one pass after load or context restoration. The ground shader
+  reads the map on the same irregular mesh as the local photography.
+  Widths, sidewalk coverage and markings are approximate. Bridges have
+  their own surfaces.
 - Local night light positions are estimates along mapped roads. Outside
   downtown, mapped roads on a 14 m grid provide finer spacing within
   satellite footprints. VIIRS supplies the regional distribution. No single lamp, weather system or property
