@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { branch, buildScene, history } from './history.mjs'
-const views = ['close', 'river', 'underneath']
 const lights = ['afternoon', 'night']
 
 const staticFiles = new Map([
@@ -36,9 +35,8 @@ export async function serve({ getHistory = history, port = 0 } = {}) {
         const [filename, mime] = staticFiles.get(pathname)
         return send(200, await readFile(new URL('./web/' + filename, import.meta.url)), mime)
       }
-      const view = searchParams.get('view') || 'river'
       const light = searchParams.get('light') || 'afternoon'
-      if (!views.includes(view) || !lights.includes(light)) return send(400, 'Unknown camera or lighting')
+      if (!lights.includes(light)) return send(400, 'Unknown lighting')
       if (pathname === '/history.json') {
         refreshing ??= getHistory(commits).finally(() => { refreshing = null })
         commits = await refreshing

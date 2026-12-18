@@ -20,12 +20,12 @@ function setLight(next) {
   scene()?.lighting(light === 'night')
 }
 
-// Historical scenes bind a few keys of their own (reset, menu, HUD, night
-// and camera presets). Keep them from changing the light or moving the camera.
+// Historical scenes bind a few keys of their own (reset, menu, HUD, night).
+// Keep them from changing the light or moving the camera.
 function keyboard(event) {
   if (event.altKey || event.metaKey || event.ctrlKey) return
   const key = event.key.toLowerCase()
-  if (event.currentTarget !== window && ['escape', 'm', 'h', 'n', '1', '2', '3'].includes(key)) event.stopImmediatePropagation()
+  if (event.currentTarget !== window && ['escape', 'm', 'h', 'n'].includes(key)) event.stopImmediatePropagation()
 }
 
 async function history() {
@@ -69,7 +69,7 @@ function load(commit) {
     // Some revisions start their animation loop just after dispatching river-ready.
     else win.addEventListener('river-ready', () => queueMicrotask(ready), { once: true })
   }
-  const params = new URLSearchParams({ view: 'river', light, camera: 'evening', hud: 'off' })
+  const params = new URLSearchParams({ light, camera: 'evening', hud: 'off' })
   el.style.visibility = 'hidden'
   el.src = (commit.asset ? './scenes/' + commit.asset + '/' : './scene/' + commit.sha) + '?' + params
   stage.append(el)

@@ -32,8 +32,8 @@ export function gestures(canvas, camera, redraw, travel, restore) {
     const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight
     look(aim.yaw + dx * speed, aim.pitch - dy * speed)
   }
-  // The untouched preset adapts to the screen. After looking or zooming,
-  // retain the chosen world direction as the preset bearing shifts.
+  // The untouched starting view adapts to the screen. After looking or zooming,
+  // retain the chosen world direction as its bearing shifts.
   function reframe({ bearing, pitch }) {
     if (adjusted) look(-camera.rotation.y - bearing, camera.rotation.x - pitch)
     else redraw()

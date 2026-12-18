@@ -14,7 +14,7 @@ export function cameraMotion(scene, camera, canvas) {
   const rotation = camera.quaternion.clone()
   let fov, lighting, lastMove, active = false
   function reset() {
-    // A preset, resize or restored context needs a fresh full-detail frame.
+    // A resize or restored context needs a fresh full-detail frame.
     lastMove = -Infinity
     fov = undefined
   }

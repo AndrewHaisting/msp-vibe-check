@@ -81,7 +81,7 @@ function backportGestures(source) {
     .replace(/    yaw = 0,\n    pitch = 0,\n    zoom = 1,\n    drag = null,\n/, '')
     .replace(/  canvas.onpointerdown =[\s\S]*?(?=  addEventListener\('resize')/, '')
     .replace('const keys = new Set()', `const aim = gestures(canvas, camera, frame,
-      (forward, right) => translate(forward, right, index === 0 ? 7 : 23),
+      (forward, right) => translate(forward, right, 23),
       () => { hud.hidden = false })
     const keys = new Set()`)
     .replace('camera.fov = Math.min(96, fov * zoom)', `aim.zoom = T.MathUtils.clamp(aim.zoom, 10 / fov, 96 / fov)
@@ -107,20 +107,18 @@ export function instrument(source) {
   }
   source = backportGestures(source)
   // Insert inside start() before minification, preserving each revision's own
-  // rendering, controls, camera presets and lighting adjustments.
+  // rendering, controls and lighting adjustments.
   // Newer scenes draw again on context restoration. Install the adapter
   // once at startup so recovery preserves the current camera.
   const startup = source.includes('function resume() {') ? 'function resume() {' : 'draw(last)'
   const hooks = [
     ["import { gestures } from './gestures.js'", "import { gestures, minFov } from './gestures.js'"],
-    // Clamp the actual lens range after matching a different revision's framing.
     ['aim.zoom = T.MathUtils.clamp(aim.zoom, 10 / fov, 96 / fov)\n    camera.fov = fov * aim.zoom',
-      `const baseFov = fov * (poseCorrection?.scale ?? 1)
-      aim.zoom = T.MathUtils.clamp(aim.zoom, minFov / baseFov, 96 / baseFov)
-      camera.fov = baseFov * aim.zoom`],
+      'aim.zoom = T.MathUtils.clamp(aim.zoom, minFov / fov, 96 / fov)\n    camera.fov = fov * aim.zoom'],
+    // Remove the scene's own shortcuts to its other starting cameras.
+    ['if (/^[123]$/.test(key)) select(Number(key) - 1)', ''],
     ['function resize() {', 'function resize() {\n    motion.reset()'],
-    ['function frame() {', 'const motion = cameraMotion(scene, camera, canvas)\n  let poseCorrection = null\n  function frame() {'],
-    ['function select(i) {', 'function select(i) {\n    motion.reset()\n    poseCorrection = null'],
+    ['function frame() {', 'const motion = cameraMotion(scene, camera, canvas)\n  function frame() {'],
     [/function move\(dt\) \{[\s\S]*?(?=\n  resize\(\))/, [
       'const flightVelocity = new T.Vector3()',
       'function move(dt) {',
@@ -132,10 +130,6 @@ export function instrument(source) {
       '}',
     ].join('\n')],
     ['camera.updateProjectionMatrix()', [
-      'if (poseCorrection) {',
-      '  camera.rotation.x += poseCorrection.x',
-      '  camera.rotation.y += poseCorrection.y',
-      '}',
       'camera.rotation.x = T.MathUtils.clamp(camera.rotation.x, -1.52, 1.52)',
       'camera.updateProjectionMatrix()',
     ].join('\n')],

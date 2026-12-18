@@ -29,12 +29,12 @@ test('identical scenes share the same build', async () => {
   assert.equal(await buildScene('a2d5b57'), await buildScene('a13ebc5'))
 })
 
-test('local endpoint accepts only commits from its history and recognized presets', async t => {
+test('local endpoint accepts only commits from its history and recognized lighting', async t => {
   const server = await serve({ getHistory: async () => [first] })
   t.after(() => server.close())
   const status = async path => (await fetch(server.url + path)).status
   assert.equal(await status('/scene/' + second.sha), 404)
-  assert.equal(await status('/scene/' + first.sha + '?view=invalid'), 400)
+  assert.equal(await status('/scene/' + first.sha + '?light=invalid'), 400)
   assert.equal(await status('/.git/config'), 404)
   assert.equal(await status('/scene/' + first.sha), 200)
 })
@@ -52,7 +52,7 @@ test('the lightweight viewer opens the latest scene at the river with only a day
   await page.goto(server.url)
   await page.waitForSelector('iframe[style*="visible"]')
   const read = () => page.evaluate(() => document.querySelector('iframe').contentWindow.riverViewer.read())
-  assert.equal((await read()).view, 'river')
+  assert.deepEqual((await read()).position, [13.2, 1.85, 141])
   assert.equal(await page.locator('#dock button').count(), 2)
   assert.equal(await page.locator('#dock [aria-pressed=true]').getAttribute('data-light'), 'afternoon')
 
@@ -132,7 +132,7 @@ test('touch controls stay hidden on desktop until the first touch', async t => {
   assert.deepEqual(await visible(), [true, true])
 })
 
-test('retired preset keys leave the camera where the user flew', async t => {
+test('number keys leave the camera where the user flew', async t => {
   const { page, read } = await open(t)
   await page.keyboard.down('w')
   await page.waitForTimeout(300)
@@ -206,7 +206,7 @@ test('direct links load every generation of injected scene', async t => {
     assert.ok((await page.locator('iframe').getAttribute('src')).includes(sha))
     await page.click('#dock [data-light=night]')
     assert.equal((await read()).light, 'night')
-    assert.equal((await read()).view, 'river')
+    assert.deepEqual((await read()).position, [13.2, 1.85, 141])
     assert.deepEqual(errors, [])
   }
 })
