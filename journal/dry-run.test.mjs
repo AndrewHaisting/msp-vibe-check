@@ -98,7 +98,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   writeFileSync(join(cwd, 'trial.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'))
   invoke(['capture', 'flight', 'trial.png', 'after', 'Synthetic fixture'])
   const item = {
-    components: ['girders', part.id], scope: ['bridge'], disciplines: ['performance'],
+    components: ['girders', part.id, 'bridge', 'viewer'], disciplines: ['performance'],
     type: 'optimization', magnitude: 'small', outcome: 'kept', promptRefs: ['launch', prompt.id],
     researchRefs: [study.id], opportunity: 'Flying past the bridge could be smoother.',
     evidence: 'Ten batches for identical parts.', approach: ['Try ', { text: 'batching', cite: source.id }],
@@ -145,6 +145,18 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['check'])
   cpSync(join(cwd, 'runs/flight'), join(temp, 'archive'), { recursive: true })
   invoke(['check', 'archive'], undefined, undefined, temp)
+  const file = join(temp, 'archive/decisions.json')
+  const saved = JSON.parse(readFileSync(file, 'utf8'))
+  saved[0].components = ['girders', part.id]
+  saved[0].scope = ['girders', 'bridge', 'viewer']
+  writeFileSync(file, JSON.stringify(saved))
+  invoke(['check', 'archive'], undefined, undefined, temp)
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), saved)
+  saved[0].scope = ['missing']
+  writeFileSync(file, JSON.stringify(saved))
+  invoke(['check', 'archive'], undefined, /unknown component/, temp)
+  saved[0].scope = ['bridge', 'viewer']
+  writeFileSync(file, JSON.stringify(saved))
   writeFileSync(join(temp, 'archive/inputs/project.md'), '')
   invoke(['check', 'archive'], undefined, /Empty instruction/, temp)
   cpSync(join(cwd, plan.project), join(temp, 'archive/inputs/project.md'))

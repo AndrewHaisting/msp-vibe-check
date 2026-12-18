@@ -106,7 +106,7 @@ function snapshot(entry, runs, shared) {
   }
   function subjects(item, library) {
     checkUsage(item)
-    for (const id of [...item.components, ...(item.scope ?? [])]) include('components', id, library)
+    for (const id of item.components) include('components', id, library)
   }
   function findings(study, library) {
     subjects(study, library)

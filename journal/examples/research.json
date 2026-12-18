@@ -7,7 +7,8 @@
     ],
     "components": [
       "deck",
-      "girders"
+      "girders",
+      "bridge"
     ],
     "findings": [
       {
@@ -34,9 +35,6 @@
     "application": "Split the deck and add bolted cross frames.",
     "outcome": "applied",
     "usage": null,
-    "scope": [
-      "bridge"
-    ],
     "reconstructed": true
   },
   {
@@ -48,7 +46,8 @@
     ],
     "components": [
       "branches",
-      "canopy"
+      "canopy",
+      "vegetation"
     ],
     "findings": [
       {
@@ -76,9 +75,6 @@
     "limitations": "Individual branch paths are inferred.",
     "outcome": "applied",
     "usage": null,
-    "scope": [
-      "vegetation"
-    ],
     "reconstructed": true
   }
 ]

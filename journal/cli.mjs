@@ -46,6 +46,17 @@ const instructions = {
   'journal-instructions.md': './README.md',
 }
 
+// Normalize early v1 files on read only. New payloads use the current schema.
+function mergeLegacyScope(item) {
+  if (!Object.hasOwn(item, 'scope')) return
+  for (const ids of [item.components, item.scope]) {
+    if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length)
+      throw Error('Expected nonempty, unique component IDs in components and scope')
+  }
+  item.components = [...new Set([...item.components, ...item.scope])]
+  delete item.scope
+}
+
 function loadRun(dir) {
   const inputs = join(dir, 'inputs')
   for (const name of Object.keys(instructions))
@@ -57,6 +68,9 @@ function loadRun(dir) {
   const names = ['decisions', 'research']
   if (entry.run.endedAt) names.push('components', 'sources', 'imports')
   for (const name of names) entry[name] = read(dir, name)
+  for (const item of entry.decisions) mergeLegacyScope(item)
+  for (const item of entry.research) mergeLegacyScope(item)
+  for (const copy of Object.values(entry.imports ?? {})) mergeLegacyScope(copy.study)
   return entry
 }
 

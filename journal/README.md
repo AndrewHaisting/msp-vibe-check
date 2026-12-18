@@ -53,8 +53,7 @@ node "$J" begin river-night-02 'Reduce stalls under the bridge'
 node "$J" capture river-night-02 /path/to/span.png after 'Under the deck at speed'
 node "$J" end river-night-02 - <<'JSON'
 {
-  "components": ["girders", "renderer"],
-  "scope": ["bridge"],
+  "components": ["girders", "renderer", "bridge"],
   "disciplines": ["performance", "rendering"],
   "type": "optimization",
   "magnitude": "small",
@@ -155,10 +154,17 @@ For verification alone, rate the behavior under review.
 | `large` | A broad area or several systems | Overhaul vegetation across the island |
 | `massive` | The scene or experience as a whole | Replace the global lighting model |
 
-[Components](components.json) have flat IDs. List directly affected subjects
-or systems in `components[]`, primary first. Add broader context in `scope[]`
-where useful. A bridge query matches either array. A shared girder carries no
-implicit parent. Register a new subject with, for example,
+For decisions and studies, list [component IDs](components.json) in
+`components[]`, primary first. Include broader context when it helps someone
+find the entry. For example, use `["girders", "bridge"]` to include the work
+in a bridge search. IDs have no implicit parents.
+
+Subjects and systems can appear together. Use `["viewer"]` for a viewer-only
+change or `["camera", "viewer", "bridge"]` for a viewer camera adjustment
+specific to the bridge. No Three.js object is required. The CLI folds older
+saved `scope` IDs into `components` when reading a run.
+
+Register a new subject with, for example,
 `{"id":"piers","name":"Piers","kind":"subject"}`. Keep IDs stable, deprecate
 retired IDs and never recycle their meanings. A renderer may map these IDs to
 current objects. Historical validation never imports the renderer.

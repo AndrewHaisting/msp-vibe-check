@@ -67,7 +67,7 @@
       }
     },
     "components": {
-      "description": "Primary subject first, then other components affected.",
+      "description": "Primary subject or system first, followed by other affected components and useful broader context.",
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": { "$ref": "#/$defs/id" }
     },
@@ -189,7 +189,6 @@
           "items": { "enum": ["scene", "implementation", "art_direction"] }
         },
         "components": { "$ref": "#/$defs/components" },
-        "scope": { "$ref": "#/$defs/components" },
         "startedAt": { "$ref": "#/$defs/date" },
         "timeBasis": { "enum": ["measured", "estimated"] },
         "promptRefs": { "$ref": "#/$defs/promptRefs" },
@@ -216,7 +215,6 @@
         "timestamp": { "$ref": "#/$defs/date" },
         "title": { "$ref": "#/$defs/text" },
         "components": { "$ref": "#/$defs/components" },
-        "scope": { "$ref": "#/$defs/components" },
         "startedAt": { "$ref": "#/$defs/date" },
         "timeBasis": { "enum": ["measured", "estimated"] },
         "promptRefs": { "$ref": "#/$defs/promptRefs" },

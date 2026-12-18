@@ -5,7 +5,8 @@
     "title": "The two decks and their connections",
     "components": [
       "girders",
-      "deck"
+      "deck",
+      "bridge"
     ],
     "disciplines": [
       "geometry"
@@ -39,10 +40,7 @@
       "222209620e0b45626858a6bcee571a06542f8a42"
     ],
     "reconstructed": true,
-    "usage": null,
-    "scope": [
-      "bridge"
-    ]
+    "usage": null
   },
   {
     "id": "branch-competition",
@@ -50,7 +48,8 @@
     "title": "Branch paths across the bank",
     "components": [
       "branches",
-      "canopy"
+      "canopy",
+      "vegetation"
     ],
     "disciplines": [
       "geometry"
@@ -76,17 +75,15 @@
       "95e6cfff20c5788f9ee3505a0f9a43d995fdc0e1"
     ],
     "reconstructed": true,
-    "usage": null,
-    "scope": [
-      "vegetation"
-    ]
+    "usage": null
   },
   {
     "id": "leaf-edges",
     "timestamp": "2026-12-15T05:11:00-06:00",
     "title": "Flicker at the leaf edges",
     "components": [
-      "leaves"
+      "leaves",
+      "vegetation"
     ],
     "disciplines": [
       "materials",
@@ -102,9 +99,6 @@
     "researchRefs": [],
     "commits": [],
     "reconstructed": true,
-    "usage": null,
-    "scope": [
-      "vegetation"
-    ]
+    "usage": null
   }
 ]

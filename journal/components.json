@@ -25,6 +25,7 @@
   {"id": "environment", "name": "Environment", "kind": "subject"},
   {"id": "sky", "name": "Sky", "kind": "subject"},
   {"id": "atmosphere", "name": "Atmosphere", "kind": "subject"},
+  {"id": "viewer", "name": "Viewer", "kind": "system"},
   {"id": "camera", "name": "Camera", "kind": "system"},
   {"id": "controls", "name": "Controls", "kind": "system"},
   {"id": "renderer", "name": "Renderer", "kind": "system"}
