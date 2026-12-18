@@ -79,10 +79,35 @@ export function samples(renderer, hdr) {
 }
 
 export function film(renderer) {
+  // The opening faces away from the sign and the west towers. Warm
+  // the programs, vertex arrays and textures before the first turn.
+  // The startup night render already covers the whole lighting setup.
+  let ready = false
+  renderer.domElement.addEventListener('webglcontextrestored', () => { ready = false })
+  function paint(scene, camera) {
+    if (ready) {
+      renderer.render(scene, camera)
+      return
+    }
+    renderer.compile(scene, camera)
+    const culled = []
+    scene.traverseVisible(object => {
+      if (object.isMesh && object.frustumCulled) {
+        culled.push(object)
+        object.frustumCulled = false
+      }
+    })
+    try {
+      renderer.render(scene, camera)
+      ready = true
+    } finally {
+      for (const object of culled) object.frustumCulled = true
+    }
+  }
   const capable = renderer.extensions.has('EXT_color_buffer_float')
   if (!capable) {
     renderer.toneMapping = T.ACESFilmicToneMapping
-    return (scene, camera) => renderer.render(scene, camera)
+    return paint
   }
   const quad = new T.BufferGeometry()
   quad.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
@@ -128,7 +153,7 @@ export function film(renderer) {
     target.setSize(size.x, size.y)
     night.value = Number(isNight)
     renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
+    paint(scene, camera)
     let input = target
     for (const { divisor, raw, buffer } of levels) {
       buffer.setSize(Math.ceil(size.x / divisor), Math.ceil(size.y / divisor))

@@ -33,7 +33,8 @@ export async function atmosphere(scene, renderer) {
     lighting = n
     night.value = Number(n)
     switchSky(n)
-    accent.visible = n
+    // Keep a single shader variant through both lighting states.
+    accent.intensity = n ? 80 : 0
     sun.intensity = n ? 0.115 : 6.46
     sun.color.set(n ? 0xa1beff : 0xffd6a4)
     ambient.intensity = n ? 0.28 : 0.52
