@@ -1,5 +1,5 @@
 import { Scene } from 'three'
-import { camera, constrain, nearPlane } from './navigation.js'
+import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
 import { landmark } from './sign.js'
@@ -33,7 +33,9 @@ export async function createWorld(renderer) {
     },
     render(eye) {
       const near = nearPlane(eye.position)
-      if (eye.near !== near) {
+      const far = farPlane(eye.position.y)
+      if (eye.near !== near || eye.far !== far) {
+        eye.far = far
         eye.near = near
         eye.updateProjectionMatrix()
       }

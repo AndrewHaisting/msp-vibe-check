@@ -18,7 +18,7 @@ export function gestures(canvas, camera, redraw, travel) {
   function look(yaw, pitch) {
     adjusted = true
     aim.yaw = yaw
-    aim.pitch = clamp(pitch, -1.52, 1.52)
+    aim.pitch = clamp(pitch, -Math.PI / 2, Math.PI / 2)
     redraw()
   }
   // Captured-mouse look: moving right turns right, like a first-person game.
@@ -26,10 +26,14 @@ export function gestures(canvas, camera, redraw, travel) {
     const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight
     look(aim.yaw + dx * speed, aim.pitch - dy * speed)
   }
-  function reframe({ yaw, pitch }) {
+  function reframe({ yaw, pitch }, reset = false) {
+    if (reset) {
+      adjusted = false
+      aim.zoom = 1
+    }
     if (!adjusted) {
       aim.yaw = yaw
-      aim.pitch = clamp(pitch, -1.52, 1.52)
+      aim.pitch = clamp(pitch, -Math.PI / 2, Math.PI / 2)
     }
     redraw()
   }

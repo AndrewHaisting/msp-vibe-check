@@ -13,7 +13,7 @@ async function start() {
   const world = await createWorld(renderer)
   const view = createCamera(world)
   const { camera } = view
-  const { fly, travel } = createFlight(camera, world.constrain, world.metersPerUnit)
+  const { fly, travel } = createFlight(camera, world.constrain, world.metersPerUnit, world.camera)
   const keys = new Set()
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let dirty = true, night = false, elapsed = 0, fov
@@ -34,7 +34,11 @@ async function start() {
     aim.cancel()
     const ratio = Math.min(devicePixelRatio, handheld ? 1.35 : 1.65, Math.sqrt(3000000 / (width * height)))
     renderer.setDrawingBufferSize(width, height, ratio)
-    const opening = view.resize(width / height)
+    camera.aspect = width / height
+    compose()
+  }
+  function compose() {
+    const opening = view.resize(camera.aspect)
     fov = opening.fov
     aim.reframe(opening)
   }
@@ -61,7 +65,9 @@ async function start() {
     aim.update()
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
+    const height = camera.position.y
     const moved = fly(keys, dt)
+    if (moved && camera.position.y !== height && world.camera.climb) compose()
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
     render(night)

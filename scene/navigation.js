@@ -1,4 +1,5 @@
 import { MathUtils, Vector3 } from 'three'
+import { climb, framing } from './ascent.js'
 import { grade, origin, outer, skew } from './alignment.js'
 
 const { clamp, degToRad, radToDeg } = MathUtils
@@ -12,7 +13,7 @@ const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 export function constrain(position, previous) {
   position.x = clamp(position.x, -16, 88)
   position.z = clamp(position.z, islandLimit(position.x), 144)
-  position.y = clamp(position.y, 1, 100)
+  position.y = Math.max(position.y, 1)
 
   const x = offset(position)
   const height = deck(position)
@@ -29,18 +30,32 @@ export function constrain(position, previous) {
 }
 
 export function nearPlane(position) {
+  if (position.y > 36) {
+    const clearance = position.y - 36
+    return 0.64 + 0.1 * clearance * clearance / (clearance + 180)
+  }
   const gap = Math.max(Math.abs(offset(position)) - outer, deck(position) - 2.64 - position.y)
   return MathUtils.lerp(0.18, 0.64, MathUtils.smoothstep(gap, 1, 4))
 }
 
+export const earthRadius = 6371008.8
+
+// Distance to the geometric horizon from the tangent plane at the sign.
+// Leave room for the tops of distant buildings just beyond the horizon.
+export function farPlane(height) {
+  return Math.max(18000, Math.sqrt(height * (2 * earthRadius + height)) + 1500)
+}
+
 export const camera = {
+  climb,
   position: new Vector3(13.2, 1.85, 141),
   up: new Vector3(0, 1, 0),
-  frame(aspect) {
+  frame(aspect, eye = this.position) {
     const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
     const tall = clamp((0.79 - aspect) / 0.27, 0, 1)
     const bearing = 0.094 - pan * 0.036
     const pitch = 0.052 - tall * 0.028
+    if (eye.y > this.position.y) return framing(aspect, eye.y, [0, bearing, pitch, 29.2])
     const slope = Math.tan(degToRad(29.2 * 0.5)) * Math.max(1, 1.08 / aspect)
     const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
     return { target: direction.add(this.position), fov: radToDeg(2 * Math.atan(slope)) }

@@ -38,9 +38,15 @@ the camera and the render loop. The world supplies these fields.
   follows the bridge toward downtown. The horizontal origin is near the sign.
 - `camera.position` and `camera.up` are Three.js vectors in scene coordinates.
   `camera.frame(aspect)` returns a world-space target and vertical field of
-  view in degrees. The opening follows the sign on narrow screens.
+  view in degrees. The opening follows the sign on narrow screens. The
+  optional second argument gives the current eye. Above the water the
+  guided frame returns yaw, pitch and field of view directly.
+- Optional `camera.climb` maps elevation to travel time and back. The
+  viewer follows this reversible curve on vertical input. Press again to
+  dip below the opening height after returning to the starting point.
 - `constrain(position, previous)` adjusts each proposed flight step of at
-  most 0.96 m in place. The previous position is read-only. Both vectors
+  most 0.96 m in place around the structure. Above `climb.clearAbove`
+  a single step may traverse a much larger vertical distance. The previous position is read-only. Both vectors
   are reused.
 
 In `navigation.js` the island boundary slopes toward the bridge to reach
@@ -48,4 +54,5 @@ the end of the walk while keeping the camera clear of the bank. The deck
 collision limits follow the modeled skew and grade, with clearance for
 the rails and girders. Smaller objects such as cables and lamps remain
 passable. The near plane ranges from 0.18 m near the structure to 0.64 m
-over open water to preserve distant detail.
+over open water. Above the towers the near plane grows with altitude.
+The far plane reaches at least 18 km and follows the geometric horizon.

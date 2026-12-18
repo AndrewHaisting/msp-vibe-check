@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { camera as river, nearPlane } from '../scene/navigation.js'
+import { camera as river, nearPlane, farPlane } from '../scene/navigation.js'
 import { createCamera } from './camera.js'
 import { createFlight } from './flight.js'
 
@@ -43,7 +43,7 @@ test('a translated Z-up world in centimeters keeps physical flight and clipping 
   const { yaw, pitch, fov } = view.resize(1)
   view.look(yaw, pitch, fov)
   assert.equal(camera.near, 8)
-  assert.equal(camera.far, 170000)
+  assert.equal(camera.far, 1800000)
   const { fly, travel } = createFlight(camera, (position, previous) => {
     assert.ok(position.distanceTo(previous) <= 96.000001)
   }, 0.01)
@@ -54,4 +54,55 @@ test('a translated Z-up world in centimeters keeps physical flight and clipping 
   view.resize(2)
   assert.ok(camera.position.distanceTo(new Vector3(2500, 1400, 1500)) < 1e-8)
   assert.deepEqual(opening.position.toArray(), [100, 200, 300])
+})
+
+test('a single hold flies through orbit and reversing lands on the same ripple', () => {
+  for (const rate of [20, 60, 120]) {
+    const { camera } = createCamera({ camera: river, metersPerUnit: 1 })
+    let checks = 0
+    const { fly } = createFlight(camera, (p, previous) => {
+      if (p.y <= 36 || previous.y <= 36)
+        assert.ok(p.distanceTo(previous) <= 0.960001)
+      checks++
+    }, 1, river)
+    camera.rotation.x = -Math.PI / 2
+    camera.userData.input = { rise: rate === 60 ? 1 : 0 }
+    const up = new Set(rate === 60 ? [] : [' '])
+    for (let i = 0; i < 60 * rate; i++) fly(up, 1 / rate)
+    const top = camera.position.clone()
+    assert.ok(top.y > 100e6)
+    assert.equal(top.x, river.position.x)
+    assert.equal(top.z, river.position.z)
+    assert.ok(checks < 61 * rate)
+    camera.userData.input.rise = 0
+    assert.equal(fly(new Set(), 1 / rate), false)
+    assert.deepEqual(top, camera.position)
+    const down = new Set(['shift'])
+    for (let i = 0; i < 62 * rate; i++) fly(down, 1 / rate)
+    assert.deepEqual(camera.position, river.position)
+    fly(new Set(), 1 / rate)
+    fly(down, 1 / rate)
+    assert.ok(camera.position.y < river.position.y)
+  }
+})
+
+test('no jump or reversal in the climb law, camera direction or clip planes', () => {
+  const { height, seconds } = river.climb
+  const view = createCamera({ camera: river, metersPerUnit: 1 })
+  let last = view.resize(16 / 9)
+  for (let n = 0; n < 5000; n++) {
+    const t = seconds(river.position.y) + n / 100
+    const y = height(t)
+    assert.ok(Math.abs(t - seconds(y)) < 1e-10)
+    assert.ok(height(t + 0.001) > y)
+    assert.ok(farPlane(y) > Math.max(17999, y))
+    view.camera.position.y = y
+    assert.ok(nearPlane(view.camera.position) < y / 2)
+    const frame = view.resize(16 / 9)
+    assert.ok(Math.abs(frame.pitch - last.pitch) < 0.01)
+    assert.ok(Math.abs(frame.yaw - last.yaw) < 0.01)
+    assert.ok(Math.abs(frame.fov - last.fov) < 0.2)
+    last = frame
+  }
+  assert.equal(last.pitch, -Math.PI / 2)
 })

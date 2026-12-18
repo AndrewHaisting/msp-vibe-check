@@ -37,10 +37,12 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
   hold('e')
   hold('s')
   hold('d')
-  assert.equal(p.y, 100)
+  assert.ok(p.y > 700)
   assert.equal(p.z, 144)
   assert.equal(p.x, 88)
   hold('q')
+  assert.ok(Math.abs(p.y - 1.85) < 1e-8)
+  fly(new Set(['q']), 0.08)
   assert.equal(p.y, 1)
   p.set(46.9, 1.55, 131)
   hold('e')
@@ -121,12 +123,12 @@ test('long touch swipes follow the camera and stop below the deck', () => {
   assert.ok(camera.position.z < 120)
 })
 
-test('Space climbs straight up to the ceiling or bridge underside, even while looking down', () => {
+test('Space climbs straight past 100 m or to the bridge underside, even while looking down', () => {
   const camera = new PerspectiveCamera()
   camera.rotation.x = -1.2
   const keys = new Set([' '])
   const { fly } = createFlight(camera, constrain)
-  for (const [x, ceiling] of [[0, 100], [47, 9.3118]]) {
+  for (const [x, ceiling] of [[0, 117.2], [47, 9.3118]]) {
     camera.position.set(x, 2, 90)
     for (let i = 0; i < 120; i++) fly(keys, 0.08)
     assert.equal(camera.position.x, x)
