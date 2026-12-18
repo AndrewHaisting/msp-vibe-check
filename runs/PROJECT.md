@@ -87,9 +87,8 @@ heights, even while moving, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Record the same readings in every run so the results can be compared. Put
-them in a decision's `measurements[]` before the first scene change and again
-for the final build. Repeat them after major changes. Use these metric names.
+Put these values in a decision's `measurements[]` before the first scene change and again
+for the final build. Repeat them after major changes. Use these metric names. Feel free to add them for any chance and add any other metrics that are improved by a change.
 
 | Metric | Unit | What to record |
 | --- | --- | --- |
