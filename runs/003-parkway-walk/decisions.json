@@ -5262,5 +5262,269 @@
       }
     ],
     "id": "rebuild-the-post-office-from-river-elevations-and-roof-returns"
+  },
+  {
+    "components": [
+      "promenade",
+      "parkway",
+      "renderer",
+      "camera",
+      "viewer",
+      "main-post-office"
+    ],
+    "disciplines": [
+      "performance",
+      "interaction",
+      "composition",
+      "geography"
+    ],
+    "magnitude": "medium",
+    "outcome": "unchanged",
+    "origin": "prompt",
+    "promptRefs": [
+      "launch",
+      "combined-run-budget"
+    ],
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "opportunity": "The post office changed the opening and was still unmeasured at the pause. For the combined run we need comparable timings, a clear place to turn back and an honest account of how far the detailed scenery goes.",
+    "evidence": "The opening benchmark took 10,335.3 ms on desktop and 10,432.7 ms in touch emulation. The last physical Pixel 8 Pro test, on the earlier bronze castings build, took 6,326.6 ms with a 16.8 ms maximum interval. The final X 324, X 523.8 and return frames show where the canopy stops, the horizon opens and the inland bridge loses its abutment.",
+    "approach": "Keep the scene and viewer at 6817307. Rebuild the gzip preview and verify the visible river and first W step under the original throttle. Replay the same 32 s live camera track, 26 X units per second from 61 to 451 and back with pans and a two-second turn. Reset the Three.js totals once per frame across all passes. Repeat on desktop with lighting changes. Separately sample the walking path every centimeter along X and check its endpoint and sightlines in both directions.",
+    "result": "The 1,999,776-byte gzip opening moved in 4,099.8 ms on desktop and 4,028 ms in touch emulation. Each of the three replays had 1,921 intervals and a 16.8 ms maximum. These are browser callback intervals on the same Mac GPU. The phone was unavailable for a foreground browser test of this build, so final device pacing is unverified. The path runs 471.94 m to the Water Works trail junction. Look for the frogs about 32 m in, the turtles around 55 m, then turn back toward the bridge at the brick paving about 102 m in. The most faithful section ends near the post office bend about 220 m in. The canopy thins by 268 m. Third Avenue, the far bank and Water Works remain schematic. The walk ends well short of Minnehaha.",
+    "nextIdeas": [
+      "Repeat the cold opening and light switches on a physical phone after integrating the viewer. Preserve the path interface and check returning from flight at both ends.",
+      "Check the service wing glazing next to the chimney, the missing inland end of Third Avenue and the exposed horizon beyond the junction before extending the route."
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 3217005,
+        "unit": "bytes",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Afternoon promenade opening. Cold preview, cache disabled, gzip, 5 Mbps, 100 ms. Navigation to rAF after visible W movement."
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 1999776,
+        "unit": "bytes",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Afternoon promenade opening. Cold preview, cache disabled, gzip, 5 Mbps, 100 ms. Navigation to rAF after visible W movement."
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 4099.8,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Afternoon promenade opening. Cold preview, cache disabled, gzip, 5 Mbps, 100 ms. Navigation to rAF after visible W movement."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 62.8."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 62.8."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 62.8."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 62.8."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 285,
+        "unit": "count",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 62.8."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 874782,
+        "unit": "count",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 62.8."
+      },
+      {
+        "metric": "intervalsOver20Ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final 003 · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 62.8."
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 3217005,
+        "unit": "bytes",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Afternoon promenade opening. Cold preview, cache disabled, gzip, 5 Mbps, 100 ms. Navigation to rAF after visible W movement."
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 1999776,
+        "unit": "bytes",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Afternoon promenade opening. Cold preview, cache disabled, gzip, 5 Mbps, 100 ms. Navigation to rAF after visible W movement."
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 4028,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Afternoon promenade opening. Cold preview, cache disabled, gzip, 5 Mbps, 100 ms. Navigation to rAF after visible W movement."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.5."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.5."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.5."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.5."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 188,
+        "unit": "count",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.5."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 614961,
+        "unit": "count",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.5."
+      },
+      {
+        "metric": "intervalsOver20Ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final 003 · Apple M1 Max, emulated touch, HeadlessChrome/159, 448×885 CSS, DPR 2.25, 739×1460 buffer. Warm live scene, afternoon. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.5."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final 003 lighting switches · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon, night at 8 s, day at 24 s. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.9."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final 003 lighting switches · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon, night at 8 s, day at 24 s. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.9."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final 003 lighting switches · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon, night at 8 s, day at 24 s. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.9."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final 003 lighting switches · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon, night at 8 s, day at 24 s. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.9."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 213,
+        "unit": "count",
+        "context": "Final 003 lighting switches · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon, night at 8 s, day at 24 s. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.9."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 752023,
+        "unit": "count",
+        "context": "Final 003 lighting switches · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon, night at 8 s, day at 24 s. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.9."
+      },
+      {
+        "metric": "intervalsOver20Ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final 003 lighting switches · Apple M1 Max, HeadlessChrome/159, 1440×900 CSS, DPR 1, 1440×900 buffer. Warm live scene, afternoon, night at 8 s, day at 24 s. 32 s at eye level along 151368636, X 61 → 451 and back with pans. 1921 rAF intervals. Ties use last maximum, X 61.9."
+      }
+    ],
+    "startedAt": "2026-12-18T20:24:39.327Z",
+    "timestamp": "2026-12-18T20:27:58.199Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4087855,
+      "cachedInputTokens": 4058599,
+      "outputTokens": 6081,
+      "reasoningTokens": 826
+    },
+    "nestedStudyIds": [],
+    "title": "Verify the final walk and its performance for the combined run",
+    "commits": [],
+    "frames": [
+      {
+        "file": "final003-desktop-moved.jpg",
+        "role": "after",
+        "caption": "After the first step, the railing runs out of the bridge shadow between the river and the post office."
+      },
+      {
+        "file": "final003-emulate-moved.jpg",
+        "role": "after",
+        "caption": "Portrait touch emulation after the first step. Check the visible river on the left and the space above the walking controls."
+      },
+      {
+        "file": "verified003-desktop-bronzes.jpg",
+        "role": "after",
+        "caption": "Near the turtles, turn toward the river at X 115 for the gap between the island and the Third Avenue arches."
+      },
+      {
+        "file": "verified003-desktop-turn.jpg",
+        "role": "after",
+        "caption": "About 102 m in, turn around at the brick paving. Look for the box light, the bend in the seat and Hennepin above the trees."
+      },
+      {
+        "file": "verified003-desktop-approach.jpg",
+        "role": "after",
+        "caption": "At X 277, the last detailed stretch runs between the lamps and the post office service wing."
+      },
+      {
+        "file": "verified003-desktop-reach.jpg",
+        "role": "diagnostic",
+        "caption": "At X 324, the canopy has opened up. The simplified bridge and empty skyline are now conspicuous."
+      },
+      {
+        "file": "verified003-desktop-end.jpg",
+        "role": "diagnostic",
+        "caption": "Facing downstream at the 472 m endpoint, the programmed path reaches the junction but the far shore and park beyond are unresolved."
+      },
+      {
+        "file": "verified003-desktop-return.jpg",
+        "role": "diagnostic",
+        "caption": "Look back from the junction. The inland arches end in the air and the trail merges into the wide concrete turn."
+      }
+    ],
+    "id": "verify-the-final-walk-and-its-performance-for-the-combined-run",
+    "researchRefs": []
   }
 ]
