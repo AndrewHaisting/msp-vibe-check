@@ -26,6 +26,11 @@ function describeErrors(errors) {
 // Validate v1 records in place, retaining their original classifications.
 const legacy = structuredClone(schema)
 legacy.$defs.run.properties.schemaVersion.const = 1
+legacy.$defs.study.required.push('directions')
+legacy.$defs.study.properties.findings.minItems = 1
+legacy.$defs.finding.required.push('citations')
+legacy.$defs.finding.properties.citations.minItems = 1
+legacy.$defs.finding.properties.citations.items.required.push('via')
 legacy.$defs.decision.required.push('type')
 legacy.$defs.decision.properties.type = {
   enum: ['addition', 'refinement', 'fix', 'optimization', 'investigation', 'verification'],
@@ -101,6 +106,18 @@ function imported(ref, runs) {
   return copy
 }
 
+// A catalog can gain locators without invalidating earlier snapshots.
+function mergeSource(a, b) {
+  const { locators: old = {}, ...left } = a
+  const { locators: added = {}, ...right } = b
+  if (!isDeepStrictEqual(left, right)) throw Error('Conflicting definitions for ' + a.id)
+  for (const [key, value] of Object.entries(added)) {
+    if (Object.hasOwn(old, key) && !isDeepStrictEqual(old[key], value))
+      throw Error('Conflicting locator ' + a.id + '#' + key)
+  }
+  return { ...left, locators: { ...old, ...added } }
+}
+
 // Resolve every dependency while the originating libraries are still available.
 // The same traversal checks a finished archive using only its own files.
 function snapshot(entry, runs, shared) {
@@ -114,9 +131,11 @@ function snapshot(entry, runs, shared) {
     const value = library[kind].get(id)
     if (!value) throw unknownId(kind, id, library[kind])
     const prior = used[kind].get(id)
-    if (prior && !isDeepStrictEqual(prior, value))
-      throw Error('Conflicting definitions for ' + id)
-    used[kind].set(id, value)
+    if (!prior) used[kind].set(id, value)
+    else if (!isDeepStrictEqual(prior, value)) {
+      if (kind !== 'sources') throw Error('Conflicting definitions for ' + id)
+      used.sources.set(id, mergeSource(prior, value))
+    }
   }
   function subjects(item, library) {
     checkUsage(item)
@@ -126,7 +145,7 @@ function snapshot(entry, runs, shared) {
     subjects(study, library)
     for (const id of study.sourcesConsulted ?? []) include('sources', id, library)
     for (const finding of study.findings) {
-      for (const { cite } of finding.citations) {
+      for (const { cite } of finding.citations ?? []) {
         const { source } = resolveCitation(library.sources, cite)
         include('sources', source.id, library)
       }
@@ -155,7 +174,11 @@ function snapshot(entry, runs, shared) {
       studies.set(ref, copy.study)
       imports[ref] = copy
     }
-    const library = new Map([...local.sources, ...used.sources])
+    const library = new Map(local.sources)
+    for (const [id, source] of used.sources) {
+      const current = local.sources.get(id)
+      library.set(id, current && current !== source ? mergeSource(source, current) : source)
+    }
     const view = decisionView(decision, library, studies)
     for (const source of view.sources) {
       if (local.sources.has(source.id)) include('sources', source.id, local)

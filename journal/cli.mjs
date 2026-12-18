@@ -8,7 +8,7 @@ import { sample, delta } from './telemetry.mjs'
 const usage = {
   init: '', components: '', sources: '', check: '[archive-directory]',
   start: 'ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
-  component: 'add JSON', source: 'add JSON',
+  component: 'add JSON', source: 'add JSON', locator: 'SOURCE ID JSON',
   prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
   begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
   cancel: 'ID', status: 'ID', plan: 'ID', finish: 'ID',
@@ -62,19 +62,40 @@ function loadRun(dir) {
   return entry
 }
 
-function load() {
+function load(command, id) {
   const runs = new Map()
-  if (existsSync(runsDir)) {
-    for (const entry of readdirSync(runsDir, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue
-      const dir = join(runsDir, entry.name)
-      // A handoff has a prompt but no journal yet.
-      if (!existsSync(join(dir, 'run.json')) && readdirSync(dir).length === 1 &&
-          existsSync(join(dir, 'inputs', 'prompt.md')) && readdirSync(join(dir, 'inputs')).length === 1) continue
-      runs.set(entry.name, loadRun(dir))
+  const data = { components: read(root, 'components'), sources: read(root, 'sources'), runs }
+  if (['components', 'sources'].includes(command) || !existsSync(runsDir)) return data
+  const dirs = new Set(readdirSync(runsDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(entry => entry.name))
+  const visible = dir => readdirSync(dir).filter(name => !name.startsWith('.'))
+  function add(name) {
+    if (!dirs.has(name) || runs.has(name)) return
+    const dir = join(runsDir, name)
+    const inputs = join(dir, 'inputs')
+    // A handoff has a prompt but no journal yet.
+    if (!existsSync(join(dir, 'run.json')) && visible(dir).length === 1 &&
+        existsSync(join(inputs, 'prompt.md')) && visible(inputs).length === 1) return
+    try {
+      runs.set(name, loadRun(dir))
+    } catch (error) {
+      throw Error(dir + ' — ' + error.message)
     }
   }
-  return { components: read(root, 'components'), sources: read(root, 'sources'), runs }
+  if (['status', 'plan', 'cancel', 'begin', 'capture'].includes(command)) {
+    add(id)
+    const target = runs.get(id)
+    if (target && !target.run.endedAt && Array.isArray(target.decisions)) {
+      for (const item of target.decisions) {
+        if (!Array.isArray(item?.researchRefs)) continue
+        for (const ref of item.researchRefs)
+          if (typeof ref === 'string' && ref.includes('/')) add(ref.split('/')[0])
+      }
+    }
+  } else {
+    for (const name of dirs) add(name)
+  }
+  return data
 }
 
 function check({ components, sources, runs }) {
@@ -258,10 +279,19 @@ function main() {
     save(root, 'sources', [])
     return
   }
-  const data = load()
+  const data = load(command, id)
   check(data)
   if (command === 'check') return console.log('Journal valid (' + data.runs.size + ' runs)')
   if (command === 'components' || command === 'sources') return print(data[command])
+  if (command === 'locator') {
+    const source = data.sources.find(item => item.id === id)
+    if (!source) throw Error('Unknown source ' + id)
+    if (Object.hasOwn(source.locators ?? {}, arg)) throw Error('Duplicate locator ' + id + '#' + arg)
+    source.locators = { ...source.locators, [arg]: payload(extra) }
+    check(data)
+    save(root, 'sources', data.sources)
+    return print(source)
+  }
   if (command === 'component' || command === 'source') {
     return append(data, data, command + 's', payload(arg))
   }
@@ -279,6 +309,7 @@ function main() {
   if (command === 'finish') return finish(data, entry, state)
   const pending = state.pending
   if (command === 'begin') {
+    if (!arg.trim()) throw Error('Expected a nonblank title or research question')
     if (pending) throw Error('Already recording ' + pending.title)
     cleanRunPaths()
     state.pending = { title: arg, research: !!values.research, startedAt: now(),

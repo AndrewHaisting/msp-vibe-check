@@ -267,14 +267,14 @@ to judge whether the evidence answers the question.
 | Field | In entry | Guidance |
 | --- | --- | --- |
 | `question` | Required | What uncertainty prompted the study? Name the object, behavior or constraint. |
-| `directions` | Required | What aspect of the work did you study? `scene`, `implementation`, `art_direction` |
+| `directions` | Optional | What aspect of the work did you study? `scene`, `implementation`, `art_direction` |
 | `components` | Required | Primary subject or system first, followed by other affected components and useful broader context. |
 | `promptRefs` | Optional | Link only prompts that motivated this work. Use launch for the brief or a follow-up ID. |
 | `sourcesConsulted` | Optional | Registered sources reviewed during this study, including those that did not support a finding. |
-| `findings` | Required | Record each conclusion separately. |
+| `findings` | Required | Record one conclusion per finding. Only inconclusive studies may use an empty list. |
 | `findings[].text` | Required | State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim. |
 | `findings[].basis` | Required | How did you arrive at the claim? Separate direct observations from interpretations. `documented`, `measured`, `derived`, `observed`, `inferred`, `estimated`, `artistic` |
-| `findings[].citations` | Required | Identify the supporting source and how you found it. |
+| `findings[].citations` | Optional | Required for documented claims. Cite external material for any basis. Omit for firsthand work. |
 | `application` | Required | How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned. |
 | `limitations` | Optional | When relevant, explain what remains uncertain and how that limits the conclusion. |
 | `outcome` | Required | How much of the research did you use? `applied`, `partially_applied`, `rejected`, `deferred`, `inconclusive`, `informational` |

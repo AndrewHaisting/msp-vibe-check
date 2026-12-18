@@ -124,6 +124,52 @@ test('earlier research is addressable by run ID', () => {
   assert.throws(offline, /Unknown research/)
 })
 
+test('imported studies and local citations share compatible locators only', () => {
+  const first = example()
+  const runs = new Map([['example', first]])
+  Object.assign(first, structuredClone(validateJournal(components, sources, runs).get('example')))
+  first.run.endedAt = '2026-12-15T06:00:00-06:00'
+  first.run.endCommit = first.run.baseCommit
+  const later = example('later')
+  later.research = []
+  later.decisions = [later.decisions[0]]
+  later.decisions[0].researchRefs = ['example/under-the-deck']
+  later.decisions[0].evidence[1].cite = 'hennepin-engineering#piers'
+  runs.set('later', later)
+  const library = structuredClone(sources)
+  library[0].locators = { piers: { label: 'Piers' } }
+  const snapshot = () => validateJournal(components, library, runs).get('later')
+  const frozen = snapshot()
+  assert.deepEqual(Object.keys(byId(frozen.sources).get(library[0].id).locators).sort(), ['cross-section', 'piers'])
+  library[0].locators['cross-section'] = { label: 'Different' }
+  assert.throws(snapshot, /Conflicting locator/)
+  library[0].title = 'Different'
+  assert.throws(snapshot, /Conflicting definitions/)
+  Object.assign(later, frozen)
+  later.run.endedAt = first.run.endedAt
+  later.run.endCommit = first.run.endCommit
+  validateJournal([], [], new Map([['later', later]]))
+})
+
+test('only documented findings require citations and only inconclusive studies can have no findings', () => {
+  const entry = example()
+  const check = () => validateJournal(components, sources, new Map([['example', entry]]))
+  const study = entry.research[0]
+  delete study.directions
+  delete study.findings[0].citations[0].via
+  check()
+  study.findings = [{ text: 'A local observation', basis: 'documented' }]
+  assert.throws(check, /citations/)
+  for (const basis of ['observed', 'measured', 'artistic', 'inferred', 'derived', 'estimated']) {
+    study.findings[0].basis = basis
+    check()
+  }
+  study.findings = []
+  assert.throws(check, /findings/)
+  study.outcome = 'inconclusive'
+  check()
+})
+
 test('an unlinked study preserves uncited sources and rejects unknown or duplicate IDs', () => {
   const entry = example()
   entry.decisions = []

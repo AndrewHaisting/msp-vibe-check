@@ -56,6 +56,9 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const promptCommit = git('rev-parse', 'HEAD')
   invoke(['init'])
   invoke(['init'], undefined, /EEXIST/)
+  mkdirSync(join(cwd, 'runs/other/inputs'), { recursive: true })
+  writeFileSync(join(cwd, 'runs/other/inputs/prompt.md'), 'Other handoff')
+  for (const sub of ['', 'inputs']) writeFileSync(join(cwd, 'runs/other', sub, '.DS_Store'), '')
   sample(1)
   const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
@@ -79,6 +82,20 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const source = json(['source', 'add', '-'], {
     title: 'Batching', url: 'https://example.invalid/guide', type: 'documentation',
   })
+  const locator = ['locator', source.id, 'section', '-']
+  invoke(locator, {}, /label/)
+  assert.equal(json(locator, { label: 'Section' }).locators.section.label, 'Section')
+  invoke(locator, { label: 'Overwrite' }, /Duplicate locator/)
+  invoke(['begin', 'flight', '   '], undefined, /nonblank/)
+  const broken = join(cwd, 'runs/broken')
+  mkdirSync(broken)
+  invoke(['check'], undefined, /runs.*broken/)
+  invoke(['sources'])
+  invoke(['components'])
+  invoke(['status', 'flight'])
+  invoke(['begin', 'flight', 'Isolated check'])
+  invoke(['cancel', 'flight'])
+  rmSync(broken, { recursive: true })
   sample(2)
   invoke(['begin', 'flight', 'Batch girders during fast flight'])
   invoke(['finish', 'flight'], undefined, /open interval/)

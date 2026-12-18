@@ -155,15 +155,17 @@
     },
     "finding": {
       "type": "object", "additionalProperties": false,
-      "required": ["text", "basis", "citations"],
+      "required": ["text", "basis"],
+      "if": { "properties": { "basis": { "const": "documented" } } },
+      "then": { "properties": { "citations": { "type": "array", "minItems": 1 } }, "required": ["citations"] },
       "properties": {
         "text": { "description": "State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim.", "$ref": "#/$defs/text" },
         "basis": { "description": "How did you arrive at the claim? Separate direct observations from interpretations.", "enum": ["documented", "measured", "derived", "observed", "inferred", "estimated", "artistic"] },
         "citations": {
-          "description": "Identify the supporting source and how you found it.",
-          "type": "array", "minItems": 1, "uniqueItems": true,
+          "description": "Required for documented claims. Cite external material for any basis. Omit for firsthand work.",
+          "type": "array", "uniqueItems": true,
           "items": {
-            "type": "object", "additionalProperties": false, "required": ["cite", "via"],
+            "type": "object", "additionalProperties": false, "required": ["cite"],
             "properties": {
               "cite": { "$ref": "#/$defs/cite" },
               "via": { "description": "How did you find this source? Use unknown if you cannot tell.", "enum": ["prompt", "agent", "reference", "previous_run", "unknown"] },
@@ -174,13 +176,15 @@
       }
     },
     "study": {
+      "if": { "properties": { "outcome": { "const": "inconclusive" } } },
+      "else": { "properties": { "findings": { "type": "array", "minItems": 1 } } },
       "anyOf": [
         { "required": ["timestamp"], "properties": { "timestamp": true } },
         { "required": ["reconstructed"], "properties": { "reconstructed": { "const": true } } }
       ],
       "dependentRequired": { "startedAt": ["timeBasis"], "timeBasis": ["startedAt"] },
       "type": "object", "additionalProperties": false,
-      "required": ["id", "question", "directions", "components", "findings", "application", "outcome", "usage"],
+      "required": ["id", "question", "components", "findings", "application", "outcome", "usage"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "timestamp": { "$ref": "#/$defs/date" },
@@ -200,8 +204,8 @@
           "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
         },
         "findings": {
-          "description": "Record each conclusion separately.",
-          "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/finding" }
+          "description": "Record one conclusion per finding. Only inconclusive studies may use an empty list.",
+          "type": "array", "items": { "$ref": "#/$defs/finding" }
         },
         "application": { "description": "How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned.", "$ref": "#/$defs/text" },
         "limitations": { "description": "When relevant, explain what remains uncertain and how that limits the conclusion.", "$ref": "#/$defs/text" },

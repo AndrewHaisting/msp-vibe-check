@@ -44,7 +44,7 @@ export function decisionView(decision, sources, studies) {
     const study = studies.get(ref)
     if (!study) throw Error('Unknown research ' + ref)
     for (const finding of study.findings) {
-      for (const citation of finding.citations) link(citation.cite)
+      for (const citation of finding.citations ?? []) link(citation.cite)
     }
   }
   return { answers, sources: [...cited.values()] }
