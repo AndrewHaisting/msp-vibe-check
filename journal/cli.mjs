@@ -240,7 +240,7 @@ function main() {
   if (args.length < required.length) throw Error('Missing ' + required[args.length] + '. Usage: ' + syntax(command))
   if (args.length > max) throw Error('Unexpected argument ' + args[max] + '. Usage: ' + syntax(command))
   if (values.codex && values.counters !== undefined) throw Error('Choose either --codex or --counters')
-  if (values.counters === '') throw Error('Expected a file path for --counters')
+  if (values.counters !== undefined && !values.counters.trim()) throw Error('Expected a file path for --counters')
   for (const key of Object.keys(values))
     if (command !== (key === 'research' ? 'begin' : 'start')) throw Error('Unexpected option --' + key)
   if (command === 'check' && id) {

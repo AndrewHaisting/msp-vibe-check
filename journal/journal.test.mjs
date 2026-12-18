@@ -159,16 +159,19 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   writeFileSync(path, 'Test the bridge.')
   const counters = n => write('usage.json', {
     thread: 'trial', response: String(n), private: 'never persist',
-    counts: { inputTokens: n * 10, cachedInputTokens: n, outputTokens: n * 2 },
+    counts: { inputTokens: n * 10, cachedInputTokens: n, outputTokens: n * 2, reasoningTokens: n === 1 ? null : n },
   })
   counters(1)
+  fails(/file path/, 'start', 'trial', 'test', '--counters', '   ')
   fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
   ok('start', 'trial', 'test', '--counters', 'usage.json')
   assert.doesNotMatch(readFileSync(join(cwd, '.git/river-journal/trial.json'), 'utf8'), /never persist/)
   write('usage.json', { thread: 'trial', response: 'bad', counts: {} })
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage, null)
   counters(2)
-  assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage.inputTokens, 10)
+  assert.deepEqual(JSON.parse(invoke('status', 'trial').stdout).usage, {
+    basis: 'measured', inputTokens: 10, cachedInputTokens: 1, outputTokens: 2,
+  })
   fails(/already exists/, 'start', 'trial', 'test')
   assert.equal(readFileSync(path, 'utf8'), 'Test the bridge.')
   fails(/at least one decision/, 'finish', 'trial')

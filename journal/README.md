@@ -230,7 +230,8 @@ cumulative measured totals before each reading. For example,
 Keep the file outside the repository. The CLI remembers its absolute path in
 private worktree state and reads it at start, begin, end, status and finish.
 Use a stable thread ID and change the response ID with each new reading.
-Omit `reasoningTokens` if unknown. Missing or invalid readings yield null.
+If reasoning usage is unknown, omit `reasoningTokens` or set it to `null`.
+Missing or invalid required counters yield null for the whole reading.
 Explicit entry usage takes precedence.
 
 ## Finish and verify

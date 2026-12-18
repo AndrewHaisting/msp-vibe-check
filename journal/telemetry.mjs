@@ -24,7 +24,7 @@ export function sample({ codex, countersFile }) {
       if (![thread, response].every(id => typeof id === 'string' && id.trim())) return null
       const { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } = counts
       const values = [inputTokens, cachedInputTokens, outputTokens]
-      if (reasoningTokens !== undefined) values.push(reasoningTokens)
+      if (reasoningTokens != null) values.push(reasoningTokens)
       if (!values.every(n => Number.isSafeInteger(n) && n >= 0) ||
           cachedInputTokens > inputTokens || reasoningTokens > outputTokens) return null
       return { thread, response, counts: { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } }
