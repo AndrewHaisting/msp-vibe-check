@@ -20,7 +20,7 @@ async function start() {
     travel(forward * 24, right * 24)
     dirty = true
   })
-  controls({ canvas, camera, aim, keys })
+  const release = controls({ canvas, camera, aim, keys })
 
   function frame() {
     aim.zoom = MathUtils.clamp(aim.zoom, minFov / fov, 96 / fov)
@@ -28,9 +28,12 @@ async function start() {
     dirty = true
   }
   function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, Math.sqrt(3000000 / (innerWidth * innerHeight))))
-    renderer.setSize(innerWidth, innerHeight)
-    const opening = view.resize(innerWidth / innerHeight)
+    const width = canvas.clientWidth, height = canvas.clientHeight
+    if (!width || !height) return
+    aim.cancel()
+    const ratio = Math.min(devicePixelRatio, 1.65, Math.sqrt(3000000 / (width * height)))
+    renderer.setDrawingBufferSize(width, height, ratio)
+    const opening = view.resize(width / height)
     fov = opening.fov
     aim.reframe(opening)
   }
@@ -47,25 +50,47 @@ async function start() {
 
   function render(isNight) {
     world.update(elapsed, isNight)
-    renderer.render(world.scene, camera)
+    if (world.render) world.render(camera)
+    else renderer.render(world.scene, camera)
   }
-  // Warm the lamp shaders before showing the first afternoon frame.
-  render(true)
-  render(false)
-  notice.hidden = true
-  document.querySelector('#controls').hidden = false
-  let last = performance.now(), lastDraw = last
-  renderer.setAnimationLoop(now => {
+  const gl = renderer.getContext()
+  let last
+  function draw(now) {
+    if (gl.isContextLost()) return
     aim.update()
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
     const moved = fly(keys, dt)
-    if (!dirty && !moved && (still.matches || now - lastDraw < 1000 / 36)) return
-    if (!still.matches) elapsed += MathUtils.clamp((now - lastDraw) / 1000, 0, 0.08)
-    lastDraw = now
+    if (!dirty && !moved && still.matches) return
+    if (!still.matches) elapsed += dt
     render(night)
     dirty = false
-  })
+  }
+  function pause() {
+    release()
+    aim.cancel()
+    notice.textContent = 'Graphics paused. Reload if the scene does not return.'
+    notice.hidden = false
+  }
+  function resume() {
+    release()
+    aim.cancel()
+    renderer.shadowMap.needsUpdate = true
+    last = performance.now()
+    dirty = true
+    draw(last)
+    if (gl.isContextLost()) return
+    notice.hidden = true
+    document.querySelector('#controls').hidden = false
+  }
+  canvas.addEventListener('webglcontextlost', pause)
+  canvas.addEventListener('webglcontextrestored', resume)
+  if (gl.isContextLost()) pause()
+  else {
+    render(true)
+    resume()
+  }
+  renderer.setAnimationLoop(draw)
 }
 
 start().catch(error => {

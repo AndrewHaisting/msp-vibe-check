@@ -1,30 +1,48 @@
-import { Vector3 } from 'three'
-import { center, deck, width } from './deck.js'
+import { MathUtils, Vector3 } from 'three'
+import { grade, origin, outer, skew } from './alignment.js'
 
-const left = center - width / 2 - 0.3
-const right = center + width / 2 + 0.3
-const below = deck - 4.4
-const above = deck + 1.4
+const { clamp, degToRad, radToDeg } = MathUtils
+const cos = Math.cos(skew)
+const sin = Math.sin(skew)
+const sideLimit = outer + 0.9
+const islandLimit = x => clamp(6 + (origin - sideLimit - x), 6, 53)
+const offset = ({ x, z }) => (x - origin) * cos - z * sin
+const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function constrain(position, previous) {
-  position.x = Math.max(-16, Math.min(88, position.x))
-  position.z = Math.max(53, Math.min(144, position.z))
-  position.y = Math.max(1, Math.min(100, position.y))
+  position.x = clamp(position.x, -16, 88)
+  position.z = clamp(position.z, islandLimit(position.x), 144)
+  position.y = clamp(position.y, 1, 100)
 
-  if (position.x >= left && position.x <= right && position.y > below && position.y < above) {
-    if (previous.x < left) position.x = left - 0.01
-    else if (previous.x > right) position.x = right + 0.01
-    else position.y = position.y < deck - 1.4 ? below : above
+  const x = offset(position)
+  const height = deck(position)
+  const below = height - 3.4
+  const above = height + 1.74
+  if (Math.abs(x) >= sideLimit || position.y <= below || position.y >= above) return
+
+  const from = offset(previous)
+  if (Math.abs(from) >= sideLimit - 1e-8) {
+    position.x += (Math.sign(from) * sideLimit - x) / cos
+  } else {
+    position.y = previous.y < deck(previous) ? below : above
   }
 }
 
+export function nearPlane(position) {
+  const gap = Math.max(Math.abs(offset(position)) - outer, deck(position) - 2.64 - position.y)
+  return MathUtils.lerp(0.18, 0.64, MathUtils.smoothstep(gap, 1, 4))
+}
+
 export const camera = {
-  position: new Vector3(4, 2.8, 139),
+  position: new Vector3(13.2, 1.85, 141),
   up: new Vector3(0, 1, 0),
   frame(aspect) {
-    const portrait = Math.max(0, 1 - aspect / 1.6)
-    const bearing = 0.157 + portrait * 0.046
-    const direction = new Vector3(Math.sin(bearing), Math.tan(0.057), -Math.cos(bearing))
-    return { target: direction.add(this.position), fov: 24 * (1 + portrait * 3.45) }
+    const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
+    const tall = clamp((0.79 - aspect) / 0.27, 0, 1)
+    const bearing = 0.094 - pan * 0.036
+    const pitch = 0.052 - tall * 0.028
+    const slope = Math.tan(degToRad(29.2 * 0.5)) * Math.max(1, 1.08 / aspect)
+    const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
+    return { target: direction.add(this.position), fov: radToDeg(2 * Math.atan(slope)) }
   },
 }
