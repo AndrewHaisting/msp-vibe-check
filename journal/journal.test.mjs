@@ -91,11 +91,17 @@ test('inline links work independently of a research entry', () => {
   assert.equal(decisionView(decision, byId(sources), new Map()).sources.length, 2)
 })
 
-test('only schema version 1 is accepted', () => {
+test('version 2 requires a purpose while version 1 remains valid without one', () => {
   const entry = example()
   const check = () => validateJournal(components, sources, new Map([['example', entry]]))
   check()
   entry.run.schemaVersion = 2
+  assert.throws(check, /purpose/)
+  entry.run.purpose = '   '
+  assert.throws(check, /purpose/)
+  entry.run.purpose = 'Test the bridge.'
+  check()
+  entry.run.schemaVersion = 3
   assert.throws(check, /schemaVersion/)
   delete entry.run.schemaVersion
   assert.throws(check, /schemaVersion/)
@@ -275,8 +281,8 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   counters(1)
   fails(/file path/, 'start', 'trial', 'test', '--counters', '   ')
   fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
-  ok('start', 'trial', 'test', '--counters', 'usage.json')
-  assert.equal(Object.hasOwn(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))), 'purpose'), false)
+  fails(/--purpose.*human/, 'start', 'trial', 'test')
+  ok('start', 'trial', 'test', '--purpose', 'Test the bridge.', '--counters', 'usage.json')
   assert.doesNotMatch(readFileSync(join(cwd, '.git/journal/trial.json'), 'utf8'), /never persist/)
   write('usage.json', { thread: 'trial', response: 'bad', counts: {} })
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage, null)

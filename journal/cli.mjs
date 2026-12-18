@@ -7,7 +7,7 @@ import { sample, delta } from './telemetry.mjs'
 
 const usage = {
   init: '', components: '', sources: '', check: '[archive-directory]',
-  start: 'ID MODEL [--purpose TEXT] [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
+  start: 'ID MODEL --purpose TEXT [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
   component: 'add JSON', source: 'add JSON', locator: 'SOURCE ID JSON',
   prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
   begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
@@ -151,8 +151,9 @@ function start(data, id, model, flags, stateDir) {
     throw Error('Expected scene/ or concepts/river/')
   if (flags.base && baseCommit !== git('rev-parse', '--verify', '--end-of-options', flags.base + '^{commit}'))
     throw Error('Baseline mismatch at ' + baseCommit)
-  const run = { schemaVersion: 1, id, model, startedAt: now(), baseCommit, promptCommit, usage: null }
-  if (flags.purpose !== undefined) run.purpose = flags.purpose
+  if (!flags.purpose?.trim())
+    throw Error('Missing --purpose TEXT. Ask a human for the exact wording. Never infer it from the assignment.')
+  const run = { schemaVersion: 2, id, model, purpose: flags.purpose, startedAt: now(), baseCommit, promptCommit, usage: null }
   if (flags.budget !== undefined) {
     if (!/^\d+$/.test(flags.budget) || !Number.isSafeInteger(Number(flags.budget))) throw Error('Invalid budget')
     run.tokenBudget = Number(flags.budget)
@@ -263,7 +264,7 @@ function main() {
   if (!command || values.help) return console.log(help)
   if (!Object.hasOwn(usage, command)) throw Error('Unknown command ' + command + '. See journal --help')
   const args = positionals.slice(1)
-  const required = usage[command].split('[')[0].trim().split(' ').filter(Boolean)
+  const required = usage[command].split(/\[| --/)[0].trim().split(' ').filter(Boolean)
   const max = command === 'check' ? 1 : required.length
   if (required[0] === 'add' && id !== 'add') throw Error('Expected add. Usage: ' + syntax(command))
   if (args.length < required.length) throw Error('Missing ' + required[args.length] + '. Usage: ' + syntax(command))

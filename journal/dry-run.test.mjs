@@ -65,7 +65,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke([...start, base, '--purpose', '   '], undefined, /purpose/)
   const purpose = 'Synthetic flight test.  Check for stalls under the bridge.'
   const run = json([...start, base, '--purpose', purpose])
-  assert.equal(run.schemaVersion, 1)
+  assert.equal(run.schemaVersion, 2)
   assert.equal(run.purpose, purpose)
   assert.equal(run.tokenBudget, 5000000)
   assert.equal(run.promptCommit, promptCommit)

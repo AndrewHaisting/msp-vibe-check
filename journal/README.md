@@ -134,7 +134,7 @@ scene code in `concepts/river/` and no viewer.
 
 | Run file | Contents |
 | --- | --- |
-| `run.json` | Version, model, baseline, time, usage, optional purpose, effort and budget, final revision when closed |
+| `run.json` | Version, model, baseline, time, usage, purpose (v2), optional effort and budget, final revision when closed |
 | `inputs/project.md` | Shared project instructions copied at start |
 | `inputs/agent-instructions.md`, `inputs/journal-instructions.md` | Repository and workflow instructions from the tooling checkout |
 | `inputs/prompt.md` | Original assignment committed before handoff |
@@ -146,10 +146,14 @@ scene code in `concepts/river/` and no viewer.
 
 ### Run purpose
 
-The optional `purpose` field in `run.json` describes what the run is about in
-one to three sentences. **A human must write it.** If they supply a purpose
-in the prompt or at handoff, pass their exact words to `start` with
-`--purpose '…'`. Otherwise omit the flag. Never infer a purpose from the assignment.
+Every new run requires a `purpose` describing what the run is about in one
+to three sentences. **A human must write it.** Pass their exact words from
+the prompt or handoff to `start` with `--purpose '…'`. If the purpose is
+missing, ask the human for it before starting. Never infer a purpose from
+the assignment.
+
+New runs use schema version 2. Existing version 1 runs remain valid without
+a purpose.
 
 ### Writing a decision
 
@@ -338,7 +342,7 @@ reported responses and can lag tool calls. Missing readings, unchanged response
 IDs, thread switches and resets yield null. Other harnesses can supply a
 schema-valid usage object explicitly. Label estimates and preserve unknowns.
 
-For another harness, use `start ID MODEL --counters FILE` in place of
+For another harness, use `--counters FILE` in place of
 `--codex`. The harness must update a small JSON file (up to 16 KiB) with
 cumulative measured totals before each reading. For example,
 
@@ -369,7 +373,7 @@ directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
 The CLI closes the run to further edits. The directory check works outside Git
-with the v1 validator, even without the shared catalogs or other runs. Preserve
+with the journal validator, even without the shared catalogs or other runs. Preserve
 the entire folder including frames. Commit journal data according to the run's
 instructions. No hooks enforce opt-in or prove that the account is truthful.
 
@@ -395,14 +399,14 @@ For a snapshot without the tooling, give the agent the tooling checkout path.
 ```sh
 J=/absolute/path/to/landing-site-journal/journal/cli.mjs
 node "$J" init  # only in a checkout without a journal directory
-node "$J" start river-night-02 MODEL --budget 5000000 --codex
+node "$J" start river-night-02 MODEL --purpose "$PURPOSE" --budget 5000000 --codex
 ```
 
 `init` copies the component catalog and creates an empty source list.
 In this checkout skip `init` and use `npm run journal --` in place of
 `node "$J"`. Use the same tooling revision for comparable runs.
 
-Supply the actual model name. Optional flags include [`--purpose TEXT`](#run-purpose),
-`--effort LEVEL`, `--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
+Supply the actual model name and set `PURPOSE` to the [human-written purpose](#run-purpose).
+Optional flags include `--effort LEVEL`, `--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
 metadata. Configure the actual limit in the agent harness. Start from inside
 the working agent's session for useful counters. The CLI never launches agents.
