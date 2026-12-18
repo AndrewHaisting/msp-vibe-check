@@ -1,0 +1,132 @@
+[
+  {
+    "id": "aerial",
+    "kind": "system",
+    "name": "Aerial Cartography"
+  },
+  {
+    "id": "earth",
+    "kind": "subject",
+    "name": "Earth"
+  },
+  {
+    "id": "camera",
+    "name": "Camera",
+    "kind": "system"
+  },
+  {
+    "id": "skyline",
+    "name": "Skyline",
+    "kind": "subject"
+  },
+  {
+    "id": "buildings",
+    "name": "Buildings",
+    "kind": "subject"
+  },
+  {
+    "id": "streets",
+    "kind": "subject",
+    "name": "Streets and parkways"
+  },
+  {
+    "id": "sky",
+    "name": "Sky",
+    "kind": "subject"
+  },
+  {
+    "id": "atmosphere",
+    "name": "Atmosphere",
+    "kind": "subject"
+  },
+  {
+    "id": "water",
+    "name": "Water",
+    "kind": "subject"
+  },
+  {
+    "id": "shoreline",
+    "name": "Shoreline",
+    "kind": "subject"
+  },
+  {
+    "id": "bridge",
+    "name": "Bridge",
+    "kind": "subject"
+  },
+  {
+    "id": "deck",
+    "name": "Deck",
+    "kind": "subject"
+  },
+  {
+    "id": "renderer",
+    "name": "Renderer",
+    "kind": "system"
+  },
+  {
+    "id": "sign",
+    "name": "Sign",
+    "kind": "subject"
+  },
+  {
+    "id": "viewer",
+    "name": "Viewer",
+    "kind": "system"
+  },
+  {
+    "id": "island",
+    "name": "Island",
+    "kind": "subject"
+  },
+  {
+    "id": "water-surface",
+    "name": "Water Surface",
+    "kind": "subject"
+  },
+  {
+    "id": "reflections",
+    "name": "Reflections",
+    "kind": "subject"
+  },
+  {
+    "id": "leaves",
+    "name": "Leaves",
+    "kind": "subject"
+  },
+  {
+    "id": "branches",
+    "name": "Branches",
+    "kind": "subject"
+  },
+  {
+    "id": "bulbs",
+    "name": "Bulbs",
+    "kind": "subject"
+  },
+  {
+    "id": "railing",
+    "name": "Railing",
+    "kind": "subject"
+  },
+  {
+    "id": "controls",
+    "name": "Controls",
+    "kind": "system"
+  },
+  {
+    "id": "environment",
+    "name": "Environment",
+    "kind": "subject"
+  },
+  {
+    "id": "bridge-lighting",
+    "name": "Bridge Lighting",
+    "kind": "subject"
+  },
+  {
+    "id": "girders",
+    "name": "Girders",
+    "kind": "subject"
+  }
+]

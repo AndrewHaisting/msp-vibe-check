@@ -1,11 +1,28 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "004-fly-up",
+  "purpose": "Create a continuous, reversible flight from the Grain Belt sign above the Mississippi in Minneapolis to the curvature of Earth, with free look, accurate geography and smooth performance on desktop and phone.",
   "model": "gpt-6.3-astra",
   "startedAt": "2026-12-18T06:36:52.792Z",
   "baseCommit": "2b3a6d56108253d79e342d90551ebaca34947e08",
   "promptCommit": "50ccce123e7782516c7d778af8a156e387922229",
-  "usage": null,
+  "usage": {
+    "basis": "measured",
+    "inputTokens": 209527978,
+    "cachedInputTokens": 207712589,
+    "outputTokens": 360687,
+    "reasoningTokens": 88015
+  },
   "tokenBudget": 5000000,
-  "effort": "persistent"
+  "effort": "persistent",
+  "endedAt": "2026-12-18T20:39:51.762Z",
+  "endCommit": "ac8b0a452fb4638ded8faa3070aa9f1cc1e5a4d0",
+  "compactions": [
+    "2026-12-18T07:11:35.659Z",
+    "2026-12-18T07:52:20.033Z",
+    "2026-12-18T08:28:26.024Z",
+    "2026-12-18T08:48:06.136Z",
+    "2026-12-18T09:17:10.966Z",
+    "2026-12-18T09:43:18.936Z"
+  ]
 }

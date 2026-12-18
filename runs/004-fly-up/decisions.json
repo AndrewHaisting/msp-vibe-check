@@ -6364,5 +6364,559 @@
       }
     ],
     "id": "frame-the-whole-crossing-and-keep-the-sign-on-narrow-screens"
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-2"
+    ],
+    "components": [
+      "camera",
+      "viewer",
+      "renderer",
+      "earth",
+      "aerial"
+    ],
+    "disciplines": [
+      "performance",
+      "interaction",
+      "composition"
+    ],
+    "magnitude": "small",
+    "outcome": "unchanged",
+    "opportunity": "Verify the final build on the same routes as the original and follow the guide in both directions. Preserve this version for the combined scene within the revised budget.",
+    "evidence": "The original compressed page was 5,314,150 bytes. Cold movement took 10.47 s on the M1 Max and 12.80 s on the Pixel 8 Pro. The original phone route had a 33.4 ms p95. The opening and the full guided trip have different rendering costs.",
+    "approach": "Rebuilt scene/index.html, confirmed byte equality with the decompressed preview, and passed all 38 tests. With caching disabled, timed visible pixels and movement at 5 Mbps and 100 ms. Repeated the 12 s river climb, flew to 18,000 km and home with the controls, then turned twice under the bridge with eight light switches. Captured day and night at intermediate heights. The reported frame intervals use requestAnimationFrame and count all passes.",
+    "result": "3,804,357 bytes gzip. Cold movement took 6.30 s on desktop and 6.57 s on the Pixel. Both peaked at 16.8 ms in the short climb and returned to 1.85 m in the original pose. One desktop interval and two Pixel intervals exceeded 20 ms going up. Neither descent did. Two Pixel intervals reached 33.4 and 50 ms under the bridge. I recognize downtown at 1.9 km, the lakes and grid at 7.6 km and the river at 56 km. Local relief tapers away past 2.8 km horizontally.",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "viewpoints": [
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 5790287,
+        "unit": "bytes",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 3804357,
+        "unit": "bytes",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6295.1,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 459,
+        "unit": "count",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 4652367,
+        "unit": "count",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3 m."
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 5790287,
+        "unit": "bytes",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 3804357,
+        "unit": "bytes",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6570,
+        "unit": "ms",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3.4 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3.4 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3.4 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3.4 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 418,
+        "unit": "count",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3.4 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2288225,
+        "unit": "count",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3.4 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final comparisons · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 3.4 m."
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 5790287,
+        "unit": "bytes",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 3804357,
+        "unit": "bytes",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6300.6,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Cold preview, cache disabled, gzip verified, 5 Mbps / 100 ms. Navigation through visible pixels and E movement readback."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 2 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 2 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 2 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 2 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 438,
+        "unit": "count",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 2 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2366971,
+        "unit": "count",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 2 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final comparisons · M1 Max, macOS 26.4, headless Chrome 159 touch emulation, 412×820 @2.625, 556×1107 buffer, afternoon. Warm live scene, 12 s sine² climb 1.85–100–1.85 m, one full yaw and pitch down then back, rAF intervals. All passes, slowest interval at 2 m."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Fly up to 18,000 km in 51.86 s, afternoon, rAF, all passes. Slowest at 1.852 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Fly up to 18,000 km in 51.86 s, afternoon, rAF, all passes. Slowest at 1.852 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Fly up to 18,000 km in 51.86 s, afternoon, rAF, all passes. Slowest at 1.852 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 33.2,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Fly up to 18,000 km in 51.86 s, afternoon, rAF, all passes. Slowest at 1.852 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 483,
+        "unit": "count",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Fly up to 18,000 km in 51.86 s, afternoon, rAF, all passes. Slowest at 1.852 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 4760923,
+        "unit": "count",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Fly up to 18,000 km in 51.86 s, afternoon, rAF, all passes. Slowest at 1.852 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 1,
+        "unit": "count",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Fly up to 18,000 km in 51.86 s, afternoon, rAF, all passes. Slowest at 1.852 m."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Return to river from 18,000 km in 40.61 s, afternoon, rAF, all passes. Slowest at 1.85 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Return to river from 18,000 km in 40.61 s, afternoon, rAF, all passes. Slowest at 1.85 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Return to river from 18,000 km in 40.61 s, afternoon, rAF, all passes. Slowest at 1.85 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Return to river from 18,000 km in 40.61 s, afternoon, rAF, all passes. Slowest at 1.85 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 272,
+        "unit": "count",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Return to river from 18,000 km in 40.61 s, afternoon, rAF, all passes. Slowest at 1.85 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 3407709,
+        "unit": "count",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Return to river from 18,000 km in 40.61 s, afternoon, rAF, all passes. Slowest at 1.85 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final guided trip · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer. Warm live scene, actual Return to river from 18,000 km in 40.61 s, afternoon, rAF, all passes. Slowest at 1.85 m."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Fly up to 18,000 km in 51.84 s, afternoon, rAF, all passes. Slowest at 435182.012 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Fly up to 18,000 km in 51.84 s, afternoon, rAF, all passes. Slowest at 435182.012 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Fly up to 18,000 km in 51.84 s, afternoon, rAF, all passes. Slowest at 435182.012 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 33.3,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Fly up to 18,000 km in 51.84 s, afternoon, rAF, all passes. Slowest at 435182.012 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 8,
+        "unit": "count",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Fly up to 18,000 km in 51.84 s, afternoon, rAF, all passes. Slowest at 435182.012 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2215,
+        "unit": "count",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Fly up to 18,000 km in 51.84 s, afternoon, rAF, all passes. Slowest at 435182.012 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 2,
+        "unit": "count",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Fly up to 18,000 km in 51.84 s, afternoon, rAF, all passes. Slowest at 435182.012 m."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Return to river from 18,000 km in 40.68 s, afternoon, rAF, all passes. Slowest at 2.725 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Return to river from 18,000 km in 40.68 s, afternoon, rAF, all passes. Slowest at 2.725 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Return to river from 18,000 km in 40.68 s, afternoon, rAF, all passes. Slowest at 2.725 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Return to river from 18,000 km in 40.68 s, afternoon, rAF, all passes. Slowest at 2.725 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 447,
+        "unit": "count",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Return to river from 18,000 km in 40.68 s, afternoon, rAF, all passes. Slowest at 2.725 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2415497,
+        "unit": "count",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Return to river from 18,000 km in 40.68 s, afternoon, rAF, all passes. Slowest at 2.725 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final guided trip · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer. Warm live scene, actual Return to river from 18,000 km in 40.68 s, afternoon, rAF, all passes. Slowest at 2.725 m."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final river motion · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 1.9 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final river motion · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 1.9 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final river motion · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 1.9 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final river motion · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 1.9 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 477,
+        "unit": "count",
+        "context": "Final river motion · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 1.9 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 4742639,
+        "unit": "count",
+        "context": "Final river motion · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 1.9 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Final river motion · M1 Max, macOS 26.4, headless Chrome 159, 1280×720 @1, 1280×720 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 1.9 m."
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Final river motion · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 2.8 m."
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final river motion · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 2.8 m."
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Final river motion · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 2.8 m."
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 50,
+        "unit": "ms",
+        "context": "Final river motion · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 2.8 m."
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 460,
+        "unit": "count",
+        "context": "Final river motion · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 2.8 m."
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2545237,
+        "unit": "count",
+        "context": "Final river motion · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 2.8 m."
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 2,
+        "unit": "count",
+        "context": "Final river motion · Pixel 8 Pro, Chrome 159, 448×891 @2.25, 604×1202 buffer, 16 s warm live under-bridge return, eye 1.85–4.6 m. From (13,141) to (76,42) and back with two full turns, eight day/night toggles. rAF intervals. All passes, slowest interval at 2.8 m."
+      }
+    ],
+    "nextIdeas": [
+      "For the combined scene, preserve the upper-pool datum, align new terrain and water to it, and recheck the phone under the bridge. The isolated frame spikes are unresolved.",
+      "Check actual sun angles against the skyline. Afternoon light remains west of the main group of towers. A direct view of the sun between those buildings remains unverified."
+    ],
+    "startedAt": "2026-12-18T20:30:07.619Z",
+    "timestamp": "2026-12-18T20:39:22.451Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 13403541,
+      "cachedInputTokens": 13360920,
+      "outputTokens": 12060,
+      "reasoningTokens": 3689
+    },
+    "title": "Verify the final river, full ascent and return under the revised budget",
+    "commits": [],
+    "frames": [
+      {
+        "file": "release4-mac-start.jpg",
+        "role": "after",
+        "caption": "The finished opening is still 1.85 m above the river, with Fly up and the height selector at the bottom."
+      },
+      {
+        "file": "release4-mac-100.jpg",
+        "role": "after",
+        "caption": "From the old 100 m ceiling, turned toward the bridge for a direct comparison with the starting build. Free look stays available throughout the ascent."
+      },
+      {
+        "file": "release4-touch-start.jpg",
+        "role": "after",
+        "caption": "The finished opening on Chrome with a 412 × 820 touch viewport at 2.625 DPR, emulated on the M1 Max."
+      },
+      {
+        "file": "release4trip-mac-up.jpg",
+        "role": "after",
+        "caption": "Fly up at 18,000 km on the M1 Max. The guided shot pauses here, and pressing Fly up again continues farther."
+      },
+      {
+        "file": "release4trip-phone-up.jpg",
+        "role": "after",
+        "caption": "The same stop in portrait on the Pixel 8 Pro. Minneapolis lies directly beneath the centre of the disc and the day–night boundary curves down the right side."
+      },
+      {
+        "file": "release4trip-phone-back.jpg",
+        "role": "after",
+        "caption": "Return to river lands at the opening position and bearing after a 40.68 s descent on the Pixel. Water and wind continue to move during the trip."
+      },
+      {
+        "file": "release4views-h520n.jpg",
+        "role": "after",
+        "caption": "520 m at night. The two lit towers span the darkest part of the frame, with the parkway on the downtown bank."
+      },
+      {
+        "file": "release4views-h1900.jpg",
+        "role": "after",
+        "caption": "1.9 km. The central grid meets the Mississippi and the outline of Nicollet Island. The stadiums are simplified masses."
+      },
+      {
+        "file": "release4views-h7600.jpg",
+        "role": "after",
+        "caption": "7.6 km. The Chain of Lakes sits above the downtown street grid in this view looking nearly west. Individual roofs have given way to imagery."
+      },
+      {
+        "file": "release4views-h18500n.jpg",
+        "role": "after",
+        "caption": "18.5 km at night. Street lines make the two cities and dark lake shapes readable. These lights approximate traffic routes, without live illumination data."
+      },
+      {
+        "file": "release4views-h56000.jpg",
+        "role": "after",
+        "caption": "56 km. The bend in the river and the relative positions of the lakes still locate the city, although individual landmarks are gone."
+      },
+      {
+        "file": "release4views-h360000.jpg",
+        "role": "after",
+        "caption": "360 km. The horizon arcs across the upper part of the frame. The blue rim and cloud shell are modeled."
+      },
+      {
+        "file": "release4views-h18000000n.jpg",
+        "role": "after",
+        "caption": "18,000 km with night selected in Minneapolis. The western limb stays sunlit."
+      }
+    ],
+    "id": "verify-the-final-river-full-ascent-and-return-under-the-revised-budget",
+    "researchRefs": []
   }
 ]

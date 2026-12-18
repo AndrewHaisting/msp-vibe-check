@@ -10,5 +10,12 @@
     "kind": "instruction",
     "text": "Pausing the experiment to save weekly quota. Finish the current step and stop. We expect to resume later.",
     "timestamp": "2026-12-18T09:53:04.662Z"
+  },
+  {
+    "kind": "budget",
+    "tokenBudget": 2260000,
+    "text": "Reducing this run's total budget to 2260000 tokens to save weekly quota for a run that combines 002, 003 and 004. Leaving part of the original 5,000,000 unused is expected.",
+    "id": "prompt-2",
+    "timestamp": "2026-12-18T20:29:43.734Z"
   }
 ]
