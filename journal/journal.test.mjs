@@ -276,6 +276,7 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   fails(/file path/, 'start', 'trial', 'test', '--counters', '   ')
   fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
   ok('start', 'trial', 'test', '--counters', 'usage.json')
+  assert.equal(Object.hasOwn(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))), 'purpose'), false)
   assert.doesNotMatch(readFileSync(join(cwd, '.git/journal/trial.json'), 'utf8'), /never persist/)
   write('usage.json', { thread: 'trial', response: 'bad', counts: {} })
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage, null)

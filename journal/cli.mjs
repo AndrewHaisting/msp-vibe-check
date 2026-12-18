@@ -7,7 +7,7 @@ import { sample, delta } from './telemetry.mjs'
 
 const usage = {
   init: '', components: '', sources: '', check: '[archive-directory]',
-  start: 'ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
+  start: 'ID MODEL [--purpose TEXT] [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
   component: 'add JSON', source: 'add JSON', locator: 'SOURCE ID JSON',
   prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
   begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
@@ -152,6 +152,7 @@ function start(data, id, model, flags, stateDir) {
   if (flags.base && baseCommit !== git('rev-parse', '--verify', '--end-of-options', flags.base + '^{commit}'))
     throw Error('Baseline mismatch at ' + baseCommit)
   const run = { schemaVersion: 1, id, model, startedAt: now(), baseCommit, promptCommit, usage: null }
+  if (flags.purpose !== undefined) run.purpose = flags.purpose
   if (flags.budget !== undefined) {
     if (!/^\d+$/.test(flags.budget) || !Number.isSafeInteger(Number(flags.budget))) throw Error('Invalid budget')
     run.tokenBudget = Number(flags.budget)
@@ -255,7 +256,7 @@ function report(entry, state, plan) {
 function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     counters: { type: 'string' }, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
-    'repeat-of': { type: 'string' }, codex: { type: 'boolean' },
+    purpose: { type: 'string' }, 'repeat-of': { type: 'string' }, codex: { type: 'boolean' },
     research: { type: 'boolean' }, help: { type: 'boolean' },
   } })
   const [command, id, arg, extra, caption] = positionals

@@ -62,8 +62,11 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   sample(1)
   const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
-  const run = json([...start, base])
+  invoke([...start, base, '--purpose', '   '], undefined, /purpose/)
+  const purpose = 'Synthetic flight test.  Check for stalls under the bridge.'
+  const run = json([...start, base, '--purpose', purpose])
   assert.equal(run.schemaVersion, 1)
+  assert.equal(run.purpose, purpose)
   assert.equal(run.tokenBudget, 5000000)
   assert.equal(run.promptCommit, promptCommit)
   assert.equal(run.baseCommit, base)
@@ -157,7 +160,9 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   })
   assert.equal(followup.usage.inputTokens, 100)
   assert.equal(followup.question, 'Will batching help other views?')
-  assert.equal(json(['finish', 'flight']).usage.inputTokens, 400)
+  const finished = json(['finish', 'flight'])
+  assert.equal(finished.purpose, purpose)
+  assert.equal(finished.usage.inputTokens, 400)
   invoke(['begin', 'flight', 'late'], undefined, /already finished/)
   for (const name of ['components', 'sources']) writeFileSync(join(cwd, 'journal', name + '.json'), '[]')
   invoke(['check'])

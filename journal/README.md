@@ -134,7 +134,7 @@ scene code in `concepts/river/` and no viewer.
 
 | Run file | Contents |
 | --- | --- |
-| `run.json` | Version, model, baseline, time, usage, optional effort and budget, final revision when closed |
+| `run.json` | Version, model, baseline, time, usage, optional purpose, effort and budget, final revision when closed |
 | `inputs/project.md` | Shared project instructions copied at start |
 | `inputs/agent-instructions.md`, `inputs/journal-instructions.md` | Repository and workflow instructions from the tooling checkout |
 | `inputs/prompt.md` | Original assignment committed before handoff |
@@ -143,6 +143,13 @@ scene code in `concepts/river/` and no viewer.
 | `research.json` | Studies with questions, cited findings, application and outcome |
 | `frames/` | Optional images referenced by filename, role and caption |
 | `components.json`, `sources.json`, `imports.json` | Frozen definitions and imported studies, written at finish |
+
+### Run purpose
+
+The optional `purpose` field in `run.json` describes what the run is about in
+one to three sentences. **A human must write it.** If they supply a purpose
+in the prompt or at handoff, pass their exact words to `start` with
+`--purpose '…'`. Otherwise omit the flag. Never infer a purpose from the assignment.
 
 ### Writing a decision
 
@@ -395,7 +402,7 @@ node "$J" start river-night-02 MODEL --budget 5000000 --codex
 In this checkout skip `init` and use `npm run journal --` in place of
 `node "$J"`. Use the same tooling revision for comparable runs.
 
-Supply the actual model name. Optional flags include `--effort LEVEL`,
-`--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
+Supply the actual model name. Optional flags include [`--purpose TEXT`](#run-purpose),
+`--effort LEVEL`, `--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
 metadata. Configure the actual limit in the agent harness. Start from inside
 the working agent's session for useful counters. The CLI never launches agents.

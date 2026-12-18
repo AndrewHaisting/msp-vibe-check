@@ -92,6 +92,7 @@
       "properties": {
         "schemaVersion": { "const": 1 },
         "id": { "$ref": "#/$defs/id" },
+        "purpose": { "description": "A human must describe what the run is about in one to three sentences.", "$ref": "#/$defs/text" },
         "repeatOf": { "$ref": "#/$defs/id" },
         "model": { "$ref": "#/$defs/text" },
         "effort": { "$ref": "#/$defs/text" },
