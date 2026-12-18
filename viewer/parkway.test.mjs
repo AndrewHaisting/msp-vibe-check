@@ -48,6 +48,15 @@ test('the entire river walk is under the lens and within flight limits', () => {
   assert.ok(distance > 471 && distance < 472)
 })
 
+test('the walking line clears both sides of the four narrows by the seat', () => {
+  for (const [x, width] of [[96.3, 2.72], [113.9, 2.69], [130.8, 2.66], [148.5, 2.72]]) {
+    assert.ok(Math.abs(inlandZ(x) - edgeZ(x) - width) < .025)
+    const middle = (inlandZ(x) + edgeZ(x)) / 2
+    assert.ok(Math.abs(walkZ(x) - middle) < .04)
+  }
+  for (const x of [105.45, 122.65, 139.62]) assert.ok(inlandZ(x) - edgeZ(x) > 3.82)
+})
+
 test('the verge, asphalt and promenade share a level wherever they meet', () => {
   for (let x = 330; x < junction; x += 0.046) {
     for (const z of [inlandZ(x), trailWest(x), trailEast(x)]) {
