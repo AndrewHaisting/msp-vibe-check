@@ -10,7 +10,7 @@ export function landscape(scene, m, load) {
   const lights = city(scene, m)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
-  banks(scene, m, load)
+  banks(scene, m)
   const animate = riparianForest(scene, load)
   let phase
   return (t, n) => {

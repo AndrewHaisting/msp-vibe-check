@@ -84,41 +84,51 @@ function iron(lit, map, options) {
   return lit(material)
 }
 
-function fence(parent, lit, map, shade) {
+function fence(parent, lit, map, shade, guards) {
   const material = iron(lit, map, { vertexColors: true })
   const geometry = nearDetail(railingSection(0), 14, nearDetail(railingSection(1), 47,
     nearDetail(railingSection(2), 249, null)))
   const breaks = [...new Set([first, ...lights.map(p => p.x), ...corners, end])].sort((a, b) => a - b)
-  const at = x => V(x, walkY(x), edgeZ(x) + 0.028)
-  const matrices = []
-  for (let i = 1; i < breaks.length; i++) {
-    const a = breaks[i - 1], b = breaks[i]
-    const count = Math.round(at(a).distanceTo(at(b)) / panel)
-    let p = at(a)
+  let matrices = []
+  function run(a, b, ground = true) {
+    const count = Math.max(1, Math.round(a.distanceTo(b) / panel))
+    let p = a.clone()
     for (let j = 1; j <= count; j++) {
-      const q = at(T.MathUtils.lerp(a, b, j / count))
+      const q = a.clone().lerp(b, j / count)
+      if (ground) q.set(q.x, walkY(q.x), edgeZ(q.x) + 0.028)
       const d = q.clone().sub(p)
-      shade.at(p.x, p.y, p.z, 0.65, 0.65, Math.atan2(-d.z, d.x), slopeAt(walkY, p.x))
+      if (ground) shade.at(p.x, p.y, p.z, 0.65, 0.65, Math.atan2(-d.z, d.x), slopeAt(walkY, p.x))
       const turn = new T.Euler(0, Math.atan2(-d.z, d.x), Math.atan2(d.y, Math.hypot(d.x, d.z)), 'YXZ')
       matrices.push(new T.Matrix4().compose(p.lerp(q, 0.5), new T.Quaternion().setFromEuler(turn),
         V(d.length() / panel, 1, 1)))
       p = q
     }
   }
+  for (const [a, b] of guards) run(a, b, false)
+  // The last section around the excavation and the first on the
+  // river are over 120 m apart. Give them independent bounds.
+  const hollow = matrices
+  matrices = []
+  const at = x => V(x, walkY(x), edgeZ(x) + 0.028)
+  for (let i = 1; i < breaks.length; i++) {
+    if (breaks[i] - breaks[i - 1] > .05) run(at(breaks[i - 1]), at(breaks[i]))
+  }
   // Short runs allow the frustum test to cull most of the bank when
   // looking across the water, and keep level changes away from the eye.
-  for (let i = 0; i < matrices.length; i += 11) {
-    const n = Math.min(11, matrices.length - i)
-    const span = new T.InstancedMesh(geometry, material, n)
-    for (let j = 0; j < n; j++) span.setMatrixAt(j, matrices[i + j])
-    span.receiveShadow = true
-    parent.add(span)
+  for (const group of [hollow, matrices]) {
+    for (let i = 0; i < group.length; i += 11) {
+      const n = Math.min(11, group.length - i)
+      const span = new T.InstancedMesh(geometry, material, n)
+      for (let j = 0; j < n; j++) span.setMatrixAt(j, group[i + j])
+      span.receiveShadow = true
+      parent.add(span)
+    }
   }
 }
 
-export function railing(parent, lit, map) {
+export function railing(parent, lit, map, guards) {
   const shade = contacts(parent)
-  fence(parent, lit, map, shade)
+  fence(parent, lit, map, shade, guards)
   const { details, flare, lens, finish } = lamps(parent)
   const metal = iron(lit, map, { color: 0x423f3e })
   const glass = surface(0xbfdde5, {

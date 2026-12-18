@@ -192,5 +192,13 @@ export function landY(x, z) {
   if (!weight) return level
   const bed = d < 0.52 ? shoulder : underBridge(x, d, lip)
   const ramp = smoothstep(z, right - Math.min(4.6, (right - left) * 0.52), right)
-  return lerp(level, lerp(bed, join, ramp), weight)
+  let slope = lerp(bed, join, ramp)
+  // Level gravel around the excavated bridge remains. The actual rise
+  // to the asphalt here is concentrated on a short apron of loose rock.
+  if (x > 37 && x < 90 && z > 173) {
+    const terrace = smoothstep(x, 37, 49) * (1 - smoothstep(x, 83, 90)) * smoothstep(z, 173, 180)
+    const rim = 2.78 + .046 * smoothstep(z, 187, 192)
+    slope = lerp(slope, lerp(rim, join, smoothstep(z, right - 2.35, right)), terrace)
+  }
+  return lerp(level, slope, weight)
 }

@@ -4,7 +4,6 @@ import { nearDetail } from './detail.js'
 import plan from './plan.json'
 import { east, west } from './reach.js'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
-import gravelURL from './assets/gravel.webp'
 
 const sections = [
   [-348, 32.7, 1.4, 4, 6, 7, 8, 8, 18],
@@ -230,11 +229,8 @@ function riprap(parent, m, map) {
   finish()
 }
 
-export function banks(scene, m, load) {
-  const map = load(gravelURL)
-  map.wrapS = map.wrapT = T.RepeatWrapping
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 4
+export function banks(scene, m) {
+  const map = m.gravel
   const earth = surface(0x373526)
   const island = plan.island.map(([x, z]) => [
     x,

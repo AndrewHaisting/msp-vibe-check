@@ -101,8 +101,8 @@ export const revetment = `
   diffuseColor.rgb*=limestone*relief*(1.-.6*gap)*(.32+.68*damp);
 `
 
-export function lawn(map, sward, chips) {
-  return paving(map, turf, 0xffffff, { sward, chips, roots: rootMap() })
+export function lawn(map, sward, chips, gravelMap) {
+  return paving(map, turf, 0xffffff, { sward, chips, gravelMap, roots: rootMap() })
 }
 
 const turf = `
@@ -127,6 +127,13 @@ const turf = `
   vec3 lawn=mix(earth,grass,dry*(1.-.98*shade));
   float curb=1.-smoothstep(.38,.74,vStreet.z);
   lawn=mix(lawn,wood*(1.-.53*curb),strip);
+  float apron=1.-smoothstep(17.5,23.7,abs(xy.x-61.)+1.7*variation);
+  float gravel=texture2D(gravelMap,xy*1.11).g;
+  float quartz=clamp(.36+7.9*gravel+.57*growth.r+.43*grit,.38,2.41);
+  vec3 sand=vec3(.326,.257,.173)*quartz;
+  float slope=1.-smoothstep(1.82,2.67,vStreet.w-.22*variation);
+  sand=mix(sand,mix(earth,vec3(.32,.213,.14),.57)*quartz,slope);
+  lawn=mix(lawn,sand,apron*(1.-.09*clover));
   vec3 root=texelFetch(roots,ivec2(clamp(floor((xy.x+32.)*4.+.5),0.,4095.),0),0).xyz;
   float dist=length(xy-root.xy);
   float contact=1.-.77*(1.-smoothstep(.06,.94,dist/max(.15,root.z)));

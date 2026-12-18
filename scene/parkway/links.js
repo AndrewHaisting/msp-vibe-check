@@ -97,7 +97,7 @@ export function cutPaths(paths, grass, pavement) {
           polygon = inside
           if (polygon.length < 3) break
         }
-        if (polygon.length > 2) pavement.patch(polygon.map(path.pave))
+        if (path.pave && polygon.length > 2) pavement.patch(polygon.map(path.pave))
       }
       pieces = rest
     }

@@ -1,4 +1,5 @@
 import { MathUtils } from 'three'
+import { dig, footings } from './footings.js'
 import { paths, cutPaths } from './links.js'
 import { verge } from './verge.js'
 import { railing } from './railing.js'
@@ -41,7 +42,7 @@ export function parkway(parent, m) {
   const { lit, set, night: afterDark } = spillLight()
   const floor = underpass(afterDark)
   const walk = strips(parent, lit(paving(map, sidewalk)))
-  const grass = strips(parent, lit(lawn(map, m.grass, m.chips)))
+  const grass = strips(parent, lit(lawn(map, m.grass, m.chips, m.gravel)))
   const river = strips(parent, paving(map, revetment), true)
   const coping = strips(parent, paving(map, stone, 0xb6ae9e))
   const bike = strips(parent, paving(map, trail))
@@ -65,13 +66,20 @@ export function parkway(parent, m) {
     return [[x, y, z - 0.308, s, outset - 0.308, 0, w + 0.308],
       [x, y, z + w, s, w + outset, w + 0.308, 0]]
   })
-  top(grass, (x, z, s) => {
+  const surface = (detailed) => ({ x, s }) => {
     const start = inlandZ(x), end = trailWest(x), w = end - start
     const at = (distance, fraction) => Math.min(distance, w * fraction)
-    return [0, at(0.21, 0.06), at(0.46, 0.13), at(0.86, 0.18), at(2, 0.25), at(4, 0.34), at(6, 0.4),
+    const row = [0, at(0.21, 0.06), at(0.46, 0.13), at(0.86, 0.18), at(2, 0.25), at(4, 0.34), at(6, 0.4),
       at(8, 0.47), at(12, 0.58), at(16, 0.68), at(21, 0.78), at(26, 0.86), w * 0.94, w]
+    if (detailed) row.push(w - 2.35, w - 1.18, w - .6, w - 3.15, w - 5.5, w - 7.25, w - 10)
+    return row.sort((a, b) => a - b)
       .map(d => [x, landY(x, start + d), start + d, s, d, d, w - d])
-  }, cutPaths(park, grass, walk))
+  }
+  const clip = cutPaths([...dig(), ...park], grass, walk)
+  const from = bank.findIndex(p => p.x > 34), to = bank.findIndex(p => p.x > 92)
+  grass.add(bank.slice(0, from + 1).map(surface(false)), clip)
+  grass.add(bank.slice(from, to + 1).map(surface(true)), clip)
+  grass.add(bank.slice(to).map(surface(false)), clip)
   top(bike, (x, z, s) => {
     const left = trailWest(x), right = trailEast(x), w = right - left
     return [
@@ -119,7 +127,8 @@ export function parkway(parent, m) {
   const tick = verge(parent, lit, park)
   for (const strip of [river, coping, walk, grass, bike, street]) strip.finish()
   seat(parent, map, lit)
-  const lamps = railing(parent, lit, m.rail.map)
+  const guards = footings(parent, m, floor)
+  const lamps = railing(parent, lit, m.rail.map, guards)
   let phase
   return (night, elapsed) => {
     tick(elapsed)

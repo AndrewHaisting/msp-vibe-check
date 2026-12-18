@@ -6,6 +6,7 @@ import brick from './assets/red_brick_03_diff.webp'
 import brickN from './assets/red_brick_03_nor_gl.webp'
 import steel from './assets/rusty_metal_02_diff.webp'
 import steelN from './assets/rusty_metal_02_nor_gl.webp'
+import gravelURL from './assets/gravel.webp'
 import grassURL from './assets/leafy_grass.webp'
 import chipsURL from './assets/wood_chip_path.webp'
 
@@ -40,8 +41,8 @@ export function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
 }
 
 export function materials(load) {
-  const [cement, cementN, red, redN, iron, ironN, grass, chips] =
-    [concrete, concreteN, brick, brickN, steel, steelN, grassURL, chipsURL].map(url => {
+  const [cement, cementN, red, redN, iron, ironN, grass, chips, gravel] =
+    [concrete, concreteN, brick, brickN, steel, steelN, grassURL, chipsURL, gravelURL].map(url => {
       const t = load(url)
       if (url !== concreteN && url !== steelN && url !== brickN) t.colorSpace = T.SRGBColorSpace
       t.wrapS = t.wrapT = T.RepeatWrapping
@@ -81,7 +82,7 @@ export function materials(load) {
     return mat
   }
   return {
-    grass, chips,
+    grass, chips, gravel,
     stone: textured(0xffeccf, cement, cementN, 5),
     mortar: textured(0xb9bec0, cement, cementN, 5),
     brick: textured(0xf2dfce, red, redN, 2.6),
