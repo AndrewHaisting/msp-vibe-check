@@ -42,23 +42,43 @@ Run `npm run viewer` and check frame pacing during fast movement.
 
 ## Cleanup
 
-Archive every completed run, even if the experiment didn't work out.
-Leave `main` alone. Andrew decides separately what to bring over.
+For each completed experiment, preserve the full implementation in a Git
+tag and open a draft PR containing only its journal. Andrew decides separately
+which changes to bring into the landing page. Leave the PR open for review.
 
-1. Commit the final implementation and any assets it needs. Preserve the
-   history referenced by the journal. Don't rebase, squash or amend recorded
-   commits.
-2. Run `npm run journal -- finish <id>`, then
-   `npm run journal -- check runs/<id>`. If either fails, resolve the
-   gaps or report the run as incomplete. Never tag an incomplete run.
-3. Review and commit the complete `runs/<id>/` folder, including frames
-   and frozen catalogs. Keep unrelated files out. Tag this commit because
-   `endCommit` was recorded before the finished journal was written.
-4. Create an annotated tag with `git tag -a runs/<id> -m "Archive run <id>" HEAD`.
-   Verify `git rev-parse 'refs/tags/runs/<id>^{commit}'` matches `git rev-parse HEAD`.
-   On retry, reuse a matching tag. Never move or overwrite a tag.
-5. When authorized to publish, push only this tag with
-   `git push origin refs/tags/runs/<id>`. Verify the remote tag points to
-   the same commit with `git ls-remote origin 'refs/tags/runs/<id>^{}'`.
-   Report the tag, commit and whether it's local only or verified on origin.
-   Leave the branch and worktree in place unless asked to remove them.
+### Tag the experiment
+
+1. Commit the implementation and required assets. Preserve recorded commits
+   so the journal's links keep working. Don't rebase, squash or amend them.
+2. Run `npm run journal -- finish <id>` and then
+   `npm run journal -- check runs/<id>`. Use the equivalent tooling checkout
+   commands on older snapshots. Resolve failures before publishing. A rejected
+   experiment can have a complete journal. Never tag an incomplete run.
+3. Review the history and journal for private material. Commit the complete
+   `runs/<id>/` folder, including inputs, frames and frozen catalogs. Tag this
+   commit because `endCommit` predates the finished journal.
+4. Run `git tag -a runs/<id> -m "Archive run <id>" HEAD` and
+   `git push origin refs/tags/runs/<id>`. Verify the commit shown by
+   `git ls-remote origin 'refs/tags/runs/<id>^{}'` matches the archive commit.
+   On retry, reuse a matching tag. Never move or overwrite one.
+
+### Open a journal-only draft PR
+
+1. Fetch `origin/main`. Create a separate worktree on a new branch
+   `journal/<id>` based on `origin/main`, even if the experiment started
+   from another run. Stop if the run ID is already on main.
+2. In that worktree, run
+   `git restore --source=refs/tags/runs/<id> --staged --worktree -- runs/<id>/`.
+   Validate the copied archive with `npm run journal -- check runs/<id>`
+   using the tooling checkout if needed. Commit only that directory.
+3. Check `git diff --name-status origin/main...HEAD`. Every change must be
+   an addition under `runs/<id>/`. Verify `git diff --exit-code refs/tags/runs/<id> HEAD -- runs/<id>/`
+   shows no differences. Keep the implementation and shared catalogs out of the PR.
+4. Push `journal/<id>` and use `gh-ahaisting-agent-session pr create --draft`
+   with `--base main --head journal/<id>`. Link the tagged implementation
+   and journal. Summarize results, measurements, rejected ideas and limitations.
+   Include representative frames when available. On retry, reuse the existing
+   branch and PR after verifying their contents.
+
+Report the tag, archive commit and PR URL. If publication is blocked, report
+what remains local and which step failed. Keep the experiment worktree intact.
