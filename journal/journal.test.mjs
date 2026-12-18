@@ -90,6 +90,8 @@ test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fie
     [d => { d.evidence[1].cite = 'hennepin-engineering#missing' }, /Unknown locator/],
     [d => { d.approach = [{ text: 'missing', cite: 'missing' }] }, /Unknown source/],
     [d => { d.researchRefs = ['other/missing'] }, /Unknown research/],
+    [d => { d.components = ['griders'] }, /Did you mean girders/],
+    [d => { d.result = 42 }, /decisions.json \/0\/result must be nonblank text.*cite/],
     [d => { d.components = ['riverbed'] }, /unknown component/],
     [(d, entry) => entry.decisions.push(d), /Duplicate decision/],
     [(d, entry) => { entry.research[0].findings[0].citations = [] }, /citations/],
@@ -155,7 +157,18 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   writeFileSync(path, 'Changed prompt')
   fails(/Prompt differs/, 'start', 'trial', 'test')
   writeFileSync(path, 'Test the bridge.')
-  ok('start', 'trial', 'test')
+  const counters = n => write('usage.json', {
+    thread: 'trial', response: String(n), private: 'never persist',
+    counts: { inputTokens: n * 10, cachedInputTokens: n, outputTokens: n * 2 },
+  })
+  counters(1)
+  fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
+  ok('start', 'trial', 'test', '--counters', 'usage.json')
+  assert.doesNotMatch(readFileSync(join(cwd, '.git/river-journal/trial.json'), 'utf8'), /never persist/)
+  write('usage.json', { thread: 'trial', response: 'bad', counts: {} })
+  assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage, null)
+  counters(2)
+  assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage.inputTokens, 10)
   fails(/already exists/, 'start', 'trial', 'test')
   assert.equal(readFileSync(path, 'utf8'), 'Test the bridge.')
   fails(/at least one decision/, 'finish', 'trial')
@@ -187,7 +200,9 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   writeFileSync(path, 'New direction')
   fails(/Prompt differs/, 'finish', 'trial')
   writeFileSync(path, 'Test the bridge.')
+  counters(3)
   ok('finish', 'trial')
+  assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).usage.inputTokens, 20)
   ok('check')
   assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).endCommit, viewerHash)
   fails(/already finished/, 'finish', 'trial')

@@ -1,19 +1,21 @@
 import { execFileSync } from 'node:child_process'
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { validateJournal } from './validate.mjs'
 import { sample, delta } from './telemetry.mjs'
 
-const help = `journal init | components | sources | check [archive-directory]
-journal start ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex]
-journal component add JSON | source add JSON
-journal prompt ID JSON | research ID JSON | decision ID JSON
-journal begin ID TITLE [--research]
-journal capture ID IMAGE ROLE CAPTION
-journal end ID JSON
-journal status ID | plan ID | finish ID
-JSON is a file path or - for stdin. Run from the scene repository root.`
+const usage = {
+  init: '', components: '', sources: '', check: '[archive-directory]',
+  start: 'ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
+  component: 'add JSON', source: 'add JSON',
+  prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
+  begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
+  cancel: 'ID', status: 'ID', plan: 'ID', finish: 'ID',
+}
+const syntax = command => ('journal ' + command + ' ' + usage[command]).trim()
+const help = Object.keys(usage).map(syntax).join('\n') +
+  '\nJSON is a file path or - for stdin. Run from the scene repository root.'
 const root = 'journal'
 const runsDir = 'runs'
 // The original and Astra snapshots predate the scene directory rename.
@@ -135,8 +137,9 @@ function start(data, id, model, flags, stateDir) {
     throw Error('Resume the open run or use another worktree')
   mkdirSync(stateDir, { recursive: true })
   const state = { startedAt: run.startedAt, codex: !!flags.codex }
-  if (state.codex) {
-    state.initial = sample()
+  if (flags.counters) state.countersFile = resolve(flags.counters)
+  if (state.codex || state.countersFile) {
+    state.initial = sample(state)
     if (!state.initial) console.error('No initial counters. Run usage will be unknown.')
   }
   save(stateDir, id, state)
@@ -158,7 +161,7 @@ function finish(data, entry, state) {
   Object.assign(entry, frozen)
   run.endedAt = now()
   run.endCommit = head()
-  if (state.codex) run.usage ??= delta(state.initial, sample())
+  if (state.initial) run.usage ??= delta(state.initial, sample(state))
   check(data)
   const all = new Set(history(run.promptCommit, run.endCommit))
   const missing = new Set(history(run.promptCommit, run.endCommit, ...trackedPaths))
@@ -177,7 +180,7 @@ function finish(data, entry, state) {
 function append(data, target, name, item) {
   const list = target[name]
   const label = item.title ?? item.name ?? item.question ?? name.slice(0, -1)
-  const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entry'
+  const slug = (typeof label === 'string' ? label : 'entry').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entry'
   if (item.id === undefined) {
     item.id = slug
     for (let i = 2; list.some(x => x.id === item.id); i++) item.id = slug + '-' + i
@@ -194,6 +197,12 @@ function append(data, target, name, item) {
   check(data)
   if (name === 'prompts') save(join(target.dir, 'inputs'), 'follow-ups', list)
   else save(target.dir ?? root, name, list)
+  if (name === 'decisions') {
+    for (const field of ['opportunity', 'evidence', 'approach', 'result']) {
+      const length = [item[field]].flat().reduce((n, part) => n + (part.text ?? part).length, 0)
+      if (length > 500) console.error('Warning: ' + field + ' is ' + length + ' characters. Consider shortening it.')
+    }
+  }
   print(item)
 }
 
@@ -201,11 +210,11 @@ function report(entry, state, plan) {
   const { run, prompts, decisions, research } = entry
   const elapsed = time => (Date.parse(time) - Date.parse(run.startedAt)) / 1000
   if (plan) return print({
-    baseCommit: run.baseCommit, promptCommit: run.promptCommit, atBaseline: head() === run.baseCommit,
+    baseCommit: run.baseCommit, promptCommit: run.promptCommit, atBaseline: head() === run.promptCommit,
     project: join(entry.dir, 'inputs', 'project.md'), prompt: join(entry.dir, 'inputs', 'prompt.md'), tokenBudget: run.tokenBudget,
     prompts: prompts.map(p => ({ ...p, offsetSeconds: elapsed(p.timestamp) })),
   })
-  const usage = run.usage ?? (!run.endedAt && state.codex ? delta(state.initial, sample()) : null)
+  const usage = run.usage ?? (!run.endedAt && state.initial ? delta(state.initial, sample(state)) : null)
   print({
     ...run, usage, elapsedSeconds: elapsed(run.endedAt ?? now()),
     currentBudget: prompts.findLast(p => p.tokenBudget !== undefined)?.tokenBudget ?? run.tokenBudget,
@@ -217,15 +226,21 @@ function report(entry, state, plan) {
 
 function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
+    counters: { type: 'string' }, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
     'repeat-of': { type: 'string' }, codex: { type: 'boolean' },
     research: { type: 'boolean' }, help: { type: 'boolean' },
   } })
   const [command, id, arg, extra, caption] = positionals
   if (!command || values.help) return console.log(help)
-  const counts = { init: 1, components: 1, sources: 1, start: 3, component: 3, source: 3,
-    prompt: 3, research: 3, decision: 3, begin: 3, capture: 5, end: 3, status: 2, plan: 2, finish: 2 }
-  if (command === 'check' ? positionals.length > 2 : counts[command] !== positionals.length) throw Error(help)
+  if (!Object.hasOwn(usage, command)) throw Error('Unknown command ' + command + '. See journal --help')
+  const args = positionals.slice(1)
+  const required = usage[command].split('[')[0].trim().split(' ').filter(Boolean)
+  const max = command === 'check' ? 1 : required.length
+  if (required[0] === 'add' && id !== 'add') throw Error('Expected add. Usage: ' + syntax(command))
+  if (args.length < required.length) throw Error('Missing ' + required[args.length] + '. Usage: ' + syntax(command))
+  if (args.length > max) throw Error('Unexpected argument ' + args[max] + '. Usage: ' + syntax(command))
+  if (values.codex && values.counters !== undefined) throw Error('Choose either --codex or --counters')
+  if (values.counters === '') throw Error('Expected a file path for --counters')
   for (const key of Object.keys(values))
     if (command !== (key === 'research' ? 'begin' : 'start')) throw Error('Unexpected option --' + key)
   if (command === 'check' && id) {
@@ -246,7 +261,6 @@ function main() {
   if (command === 'check') return console.log('Journal valid (' + data.runs.size + ' runs)')
   if (command === 'components' || command === 'sources') return print(data[command])
   if (command === 'component' || command === 'source') {
-    if (id !== 'add') throw Error(help)
     return append(data, data, command + 's', payload(arg))
   }
   if (git('rev-parse', '--show-prefix')) throw Error('Run from the repository root')
@@ -254,8 +268,8 @@ function main() {
   if (command === 'start') return start(data, id, arg, values, stateDir)
   const entry = data.runs.get(id)
   if (!entry) throw Error('Unknown run ' + id)
-  const state = existsSync(join(stateDir, id + '.json')) ? read(stateDir, id) : {}
-  if (state.startedAt !== entry.run.startedAt) Object.assign(state, { pending: null, codex: false })
+  let state = existsSync(join(stateDir, id + '.json')) ? read(stateDir, id) : {}
+  if (state.startedAt !== entry.run.startedAt) state = {}
   if (command === 'status' || command === 'plan') return report(entry, state, command === 'plan')
   if (entry.run.endedAt) throw Error('Run already finished ' + id)
   if (command === 'finish') return finish(data, entry, state)
@@ -264,7 +278,10 @@ function main() {
     if (pending) throw Error('Already recording ' + pending.title)
     cleanRunPaths()
     state.pending = { title: arg, research: !!values.research, startedAt: now(),
-      base: head(), counters: state.codex ? sample() : null, frames: [] }
+      base: head(), counters: sample(state), frames: [] }
+  } else if (command === 'cancel') {
+    if (!pending) throw Error('No open interval')
+    delete state.pending
   } else if (command === 'capture') {
     if (!pending || pending.research) throw Error('Begin a decision before capturing')
     const file = basename(arg)
@@ -280,12 +297,13 @@ function main() {
     item.startedAt = pending.startedAt
     item.timestamp = now()
     item.timeBasis = 'measured'
-    item.usage ??= state.codex ? delta(pending.counters, sample()) : null
+    item.usage ??= delta(pending.counters, sample(state))
     if (pending.research) item.question ??= pending.title
     else {
       item.title ??= pending.title
       item.commits ??= history(pending.base, head(), ...trackedPaths)
-      if (pending.frames.length) item.frames = [...pending.frames, ...(item.frames ?? [])]
+      if (pending.frames.length && Array.isArray(item.frames ?? []))
+        item.frames = [...pending.frames, ...(item.frames ?? [])]
     }
     append(data, entry, pending.research ? 'research' : 'decisions', item)
     delete state.pending
@@ -296,6 +314,10 @@ function main() {
   mkdirSync(stateDir, { recursive: true })
   state.startedAt = entry.run.startedAt
   save(stateDir, id, state)
+  if (command === 'cancel') {
+    if (pending.frames.length) console.error('Captured files remain in ' + join(entry.dir, 'frames'))
+    print({ cancelled: pending.title, frames: pending.frames })
+  }
 }
 
 try {

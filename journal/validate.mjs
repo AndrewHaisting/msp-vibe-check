@@ -8,9 +8,24 @@ const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url)
 const ajv = addFormats(new Ajv({ allErrors: true }))
 ajv.addSchema(schema, 'journal')
 
+function describeErrors(errors) {
+  const messages = new Set()
+  for (const { instancePath, keyword, message, params } of errors) {
+    const prose = instancePath.match(/^(\/\d+\/(?:opportunity|evidence|approach|result))(?:\/\d+)?$/)
+    if (prose && ['oneOf', 'type', 'contains', 'minItems'].includes(keyword)) {
+      messages.add(prose[1] + ' must be nonblank text or an array of strings and at least one {text, cite} link')
+      continue
+    }
+    const detail = keyword === 'enum' ? 'expected one of ' + params.allowedValues.join(', ')
+      : keyword === 'additionalProperties' ? 'unexpected property ' + params.additionalProperty : message
+    messages.add(instancePath + ' ' + detail)
+  }
+  return [...messages].join('\n')
+}
+
 function validateFile(name, value) {
   const validate = ajv.getSchema('journal#/properties/' + name)
-  if (!validate(value)) throw Error(name + '.json ' + ajv.errorsText(validate.errors))
+  if (!validate(value)) throw Error((name === 'prompts' ? 'inputs/follow-ups' : name) + '.json ' + describeErrors(validate.errors))
 }
 
 function index(items, name) {
@@ -26,6 +41,17 @@ function checkUsage({ id, usage }) {
   if (!usage) return
   if (usage.cachedInputTokens > usage.inputTokens || usage.reasoningTokens > usage.outputTokens)
     throw Error(id + ' has inconsistent token counts')
+}
+
+// Suggest a single insertion, deletion, substitution or adjacent swap.
+function closeId(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  if (a.length !== b.length) return a.length > b.length
+    ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i)
+  return a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
 }
 
 function catalog(components, sources) {
@@ -83,7 +109,11 @@ function snapshot(entry, runs, shared) {
   const imports = {}
   function include(kind, id, library) {
     const value = library[kind].get(id)
-    if (!value) throw Error((kind === 'sources' ? 'Unknown source ' : 'unknown component ') + id)
+    if (!value) {
+      if (kind === 'sources') throw Error('Unknown source ' + id)
+      const match = [...library.components.keys()].find(key => closeId(id, key))
+      throw Error('unknown component ' + id + (match ? '. Did you mean ' + match + '?' : '. See journal components'))
+    }
     const prior = used[kind].get(id)
     if (prior && !isDeepStrictEqual(prior, value))
       throw Error('Conflicting definitions for ' + id)
@@ -141,7 +171,13 @@ export function validateJournal(components, sources, runs) {
   const shared = catalog(components, sources)
   const archives = new Map()
   for (const [id, entry] of runs) {
-    for (const name of ['run', 'decisions', 'research', 'prompts']) validateFile(name, entry[name])
+    for (const name of ['run', 'decisions', 'research', 'prompts']) {
+      try {
+        validateFile(name, entry[name])
+      } catch (error) {
+        throw Error(id + ' — ' + error.message)
+      }
+    }
     if (entry.run.id !== id) throw Error('Run ID must match folder ' + id)
     checkUsage(entry.run)
     index(entry.decisions, 'decision')

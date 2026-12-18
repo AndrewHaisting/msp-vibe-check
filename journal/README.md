@@ -86,6 +86,11 @@ when other work will refer to an entry. Serialize writes within one worktree.
   counter deltas and intervening scene and viewer commits. Both boundaries require a clean
   scene and viewer. An invalid end leaves the interval open for correction. Use
   `begin ID 'Question?' --research` and `end ID study.json` for a timed study.
+- **Cancel** an accidental decision or study with `cancel ID`. This clears the
+  open interval and prints its title and frame metadata. Captures stay in
+  `frames/`. Reuse the returned `frames` array in a later decision. Changes and
+  commits remain in place and finish still checks coverage. Record actual
+  rejected trials with `end`.
 - **Resume** with `status ID` in the same worktree. One interval can be open.
   Pending state and counter checkpoints live under Git's per-worktree
   `river-journal` path. They don't travel with a clone. For missed intervals use
@@ -97,6 +102,7 @@ when other work will refer to an entry. Serialize writes within one worktree.
   Only reference prompts that actually motivated a decision or study. Use
   `launch` for the brief. `plan ID` prints the baseline, prompt commit and input paths, initial
   budget and follow-ups with elapsed seconds. It doesn't replay them.
+  `atBaseline` means HEAD is the prompt commit, regardless of uncommitted edits.
 - **Add research** with `research ID file.json` during a decision for a study
   sharing its measurement window. Leave study usage null to avoid double counting.
   Use `sources`, `source add file.json`, `components` and `component add file.json`
@@ -188,6 +194,10 @@ Each narrative answer accepts plain text or an ordered array of text and links.
 }
 ```
 
+When saving a decision, the CLI warns on stderr if any of the four answers
+exceeds 500 characters of visible text. Link labels count, citation IDs do
+not. The full answer is saved and stdout remains JSON.
+
 The suffix selects a named locator in [the source library](sources.json).
 Omit it for the canonical URL. [decisionView](citations.mjs) returns text and
 link objects plus a deduplicated bibliography including study citations.
@@ -203,11 +213,25 @@ plus output. Run totals include time between decisions.
 
 With `--codex`, the CLI reads the last 4 MiB of the local rollout matching
 `CODEX_THREAD_ID` under `CODEX_HOME/sessions` (default `~/.codex/sessions`).
-It samples cumulative `token_usage_record` counters at boundaries. Only IDs
-and numeric readings enter private counter checkpoints. These deltas reflect
+It samples cumulative `token_usage_record` counters at boundaries. Counter
+checkpoints store IDs and numeric readings in private Git state. Deltas reflect
 reported responses and can lag tool calls. Missing readings, unchanged response
 IDs, thread switches and resets yield null. Other harnesses can supply a
 schema-valid usage object explicitly. Label estimates and preserve unknowns.
+
+For another harness, use `start ID MODEL --counters FILE` in place of
+`--codex`. The harness must update a small JSON file (up to 16 KiB) with
+cumulative measured totals before each reading. For example,
+
+```json
+{"thread":"session-1","response":"turn-7","counts":{"inputTokens":420,"cachedInputTokens":300,"outputTokens":78,"reasoningTokens":12}}
+```
+
+Keep the file outside the repository. The CLI remembers its absolute path in
+private worktree state and reads it at start, begin, end, status and finish.
+Use a stable thread ID and change the response ID with each new reading.
+Omit `reasoningTokens` if unknown. Missing or invalid readings yield null.
+Explicit entry usage takes precedence.
 
 ## Finish and verify
 

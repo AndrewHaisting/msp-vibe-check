@@ -25,12 +25,13 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
     }) + '\n')
   }
   const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url))
-  function invoke(args, input, failure, dir = cwd) {
+  function invoke(args, input, failure, dir = cwd, warning) {
     const r = spawnSync(process.execPath, [cli, ...args], {
       cwd: dir, env, input: JSON.stringify(input), encoding: 'utf8',
     })
     assert.equal(r.status, failure ? 1 : 0, r.stderr || args.join(' '))
     if (failure) assert.match(r.stderr, failure)
+    if (warning) assert.match(r.stderr, warning)
     return r.stdout
   }
   const json = (args, input) => JSON.parse(invoke(args, input))
@@ -62,6 +63,18 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(run.tokenBudget, 5000000)
   assert.equal(run.promptCommit, promptCommit)
   assert.equal(run.baseCommit, base)
+  assert.equal(json(['plan', 'flight']).atBaseline, true)
+  invoke(['capture', 'flight', 'x.png', 'after'], undefined, /Missing CAPTION.*journal capture/)
+  invoke(['begin', 'flight', 'two', 'words'], undefined, /Unexpected argument words.*journal begin/)
+  invoke(['cancel', 'flight'], undefined, /No open interval/)
+  invoke(['begin', 'flight', 'Wrong study', '--research'])
+  assert.equal(json(['cancel', 'flight']).cancelled, 'Wrong study')
+  writeFileSync(join(cwd, 'scratch.png'), 'fixture')
+  invoke(['begin', 'flight', 'Wrong trial'])
+  invoke(['capture', 'flight', 'scratch.png', 'before', 'Keep me'])
+  assert.equal(json(['cancel', 'flight']).frames[0].caption, 'Keep me')
+  assert.equal(readFileSync(join(cwd, 'runs/flight/frames/scratch.png'), 'utf8'), 'fixture')
+  assert.equal(json(['status', 'flight']).pending, null)
   const part = json(['component', 'add', '-'], { name: 'Flight path', kind: 'system' })
   const source = json(['source', 'add', '-'], {
     title: 'Batching', url: 'https://example.invalid/guide', type: 'documentation',
@@ -93,8 +106,10 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
     measurements: [{ metric: 'batches', value: 1, unit: 'count', context: 'synthetic' }],
   }
   sample(3)
+  invoke(['end', 'flight', '-'], { ...item, title: 42 }, /title must be string/)
+  invoke(['end', 'flight', '-'], { ...item, frames: {} }, /frames must be array/)
   invoke(['end', 'flight', '-'], { ...item, magnitude: undefined }, /magnitude/)
-  invoke(['end', 'flight', '-'], { ...item, magnitude: 'huge' }, /magnitude/)
+  invoke(['end', 'flight', '-'], { ...item, magnitude: 'huge' }, /magnitude.*tiny, small, medium, large, massive/)
   invoke(['end', 'flight', '-'], { ...item, promptRefs: ['missing'] }, /unknown or later prompt/)
   const decision = json(['end', 'flight', '-'], item)
   assert.deepEqual(decision.commits, [hash, viewerHash])
@@ -103,14 +118,16 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(decision.usage.reasoningTokens, 4)
   assert.equal(json(['status', 'flight']).uncachedPlusOutput, 80)
   const plan = json(['plan', 'flight'])
+  assert.equal(plan.atBaseline, false)
   assert.equal(plan.prompts[0].text, 'Keep every bolt.')
   assert.equal(readFileSync(join(cwd, plan.prompt), 'utf8'), 'Keep the fast flight smooth.')
   assert.equal(readFileSync(join(cwd, plan.project), 'utf8'),
     readFileSync(new URL('../runs/PROJECT.md', import.meta.url), 'utf8'))
   invoke(['begin', 'flight', 'Simplify the mesh'])
-  const rejected = json(['end', 'flight', '-'], {
+  const rejected = JSON.parse(invoke(['end', 'flight', '-'], {
     ...item, outcome: 'rejected', approach: 'Remove bolts.', result: 'Lost detail. Reverted.',
-  })
+    evidence: ['x'.repeat(499), { text: 'more', cite: source.id }],
+  }, undefined, cwd, /Warning: evidence is 503 characters/))
   assert.equal(rejected.usage, null)
   assert.deepEqual(rejected.commits, [])
   sample(4)

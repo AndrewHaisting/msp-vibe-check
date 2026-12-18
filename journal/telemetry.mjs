@@ -1,4 +1,4 @@
-import { closeSync, fstatSync, openSync, readSync, readdirSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -15,7 +15,24 @@ function rollout(dir, thread, depth = 0) {
   }
 }
 
-export function sample() {
+export function sample({ codex, countersFile }) {
+  if (countersFile) {
+    try {
+      const stat = statSync(countersFile)
+      if (!stat.isFile() || stat.size > 16384) return null
+      const { thread, response, counts } = JSON.parse(readFileSync(countersFile, 'utf8'))
+      if (![thread, response].every(id => typeof id === 'string' && id.trim())) return null
+      const { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } = counts
+      const values = [inputTokens, cachedInputTokens, outputTokens]
+      if (reasoningTokens !== undefined) values.push(reasoningTokens)
+      if (!values.every(n => Number.isSafeInteger(n) && n >= 0) ||
+          cachedInputTokens > inputTokens || reasoningTokens > outputTokens) return null
+      return { thread, response, counts: { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } }
+    } catch {
+      return null
+    }
+  }
+  if (!codex) return null
   const thread = process.env.CODEX_THREAD_ID
   if (!thread || !/^[a-f\d-]+$/i.test(thread)) return null
   const home = process.env.CODEX_HOME || join(homedir(), '.codex')
