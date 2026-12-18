@@ -28,8 +28,9 @@ And it all has to run in a web browser, on a phone.
 
 You’re building a full-screen view of the Mississippi in Minneapolis.
 Visitors start just above the water in afternoon light, looking toward the
-Grain Belt sign with the Hennepin Avenue Bridge in view. They can fly around
-the bridge and switch between day and night from the same position.
+Grain Belt sign with the Hennepin Avenue Bridge in view. They can look around
+and switch between day and night from the same position. The viewer also
+supports free flight for inspection.
 
 Run `npm run viewer` in the run worktree and reload after edits. For a standalone file, rebuild
 with `npm run scene` and open `scene/index.html`.
@@ -49,11 +50,17 @@ Follow these steps for each substantial improvement.
 
 ## Target requirements
 
+Assume visitors stay at ground level unless the run brief calls for flight.
+Optimize visual accuracy and performance for the opening view just above the
+water and for the angles a person would see at eye level along the river.
+Compare renders with photographs taken from similar heights and angles.
+You can simplify details visible only from the air.
+
 On a first visit over a 5 Mbps connection with 100 ms latency, visitors
 should see the river and be able to move within 5 seconds.
 
-60 FPS with zero dropped frames on mobile and desktop, even while panning,
-flying, switching lighting or loading new scenery.
+Target 60 FPS with zero dropped frames on mobile and desktop at those
+heights, even while moving, panning, switching lighting or loading new scenery.
 
 ## Testing mobile
 
@@ -62,7 +69,7 @@ Otherwise, test mobile performance another way. Say what you used.
 
 ## Testing desktop
 
-Run `npm run viewer` and check frame pacing during fast movement.
+Run `npm run viewer` and check frame pacing during fast ground-level movement.
 
 ## Cleanup
 
