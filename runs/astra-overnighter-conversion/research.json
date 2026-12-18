@@ -1,0 +1,1507 @@
+[
+  {
+    "id": "motion-reference",
+    "question": "What keeps the bank legible while the camera moves?",
+    "directions": [
+      "art_direction"
+    ],
+    "components": [
+      "vegetation",
+      "reflections",
+      "atmosphere"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Backlight separates layers of grass even as the tips move.",
+        "citations": [
+          {
+            "cite": "vice#grass",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Different lamps leave separate broken bands on the water.",
+        "citations": [
+          {
+            "cite": "vice#lights",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Dark near silhouettes survive as the opposite shore loses contrast.",
+        "citations": [
+          {
+            "cite": "red-dead#bank",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Look for traveling gusts, a softer far bank and distinct reflected colors in the moving River view.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-14T23:04:00-06:00",
+    "limitations": "The local trailer extracts include decode warnings. These observations refer to sampled sequences and reveal nothing about the games’ implementation.",
+    "promptRefs": [
+      "astra-brief"
+    ]
+  },
+  {
+    "id": "fabrication",
+    "question": "How much depth should the landmark have from the sidewalk?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "sign",
+      "sign-structure",
+      "lettering"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The county scan gives a 63 × 52 ft frame, 11 ft 6 in deep.",
+        "citations": [
+          {
+            "cite": "register#size",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The cap measures 47 ft 5 in by 48 ft.",
+        "citations": [
+          {
+            "cite": "register#size",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "High returns fit a plane near z + 0.33x = 3 m, with the top about 33.8 m above modeled water.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The contours read as continuous runs around fields of discrete lamps.",
+        "citations": [
+          {
+            "cite": "proposal",
+            "via": "agent"
+          },
+          {
+            "cite": "tmb",
+            "via": "agent"
+          },
+          {
+            "cite": "relit",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Turn the frame about 0.32 rad and separate the steel, folds, editable lettering and lighting circuits.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-14T23:12:00-06:00",
+    "limitations": "Fasteners, wire paths and relief depths are visual estimates.",
+    "sourcesConsulted": [
+      "perspectives"
+    ],
+    "promptRefs": [
+      "astra-brief"
+    ]
+  },
+  {
+    "id": "dome",
+    "question": "Can the sky light the steel without importing a different landscape?",
+    "directions": [
+      "implementation",
+      "art_direction"
+    ],
+    "components": [
+      "sky",
+      "atmosphere",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The upper hemisphere supplies bright cloud edges and cool openings without a ground plane.",
+        "citations": [
+          {
+            "cite": "evening",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "In light-stage Close captures the plain gradient weakened the cap silhouette. The palest clouds vanished at night."
+      }
+    ],
+    "application": "Crop the upper hemisphere. Keep reflected light and emissive surfaces in linear color until the film pass in 214e790.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-14T23:22:00-06:00",
+    "limitations": "The cloud pattern and blue night exposure are art direction.",
+    "sourcesConsulted": [
+      "engine"
+    ]
+  },
+  {
+    "id": "datum",
+    "question": "How can the scan distinguish the edge of land from overhanging branches?",
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "components": [
+      "shoreline",
+      "island",
+      "water"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "The common origin is 44.9861386° N, 93.2634441° W. Correcting Mercator scale and rotating into bridge axes aligns the selections.",
+        "citations": [
+          {
+            "cite": "osm#plan",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Water returns put the local zero near 244.53 m elevation.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Ground and water classes reveal a steep face under the sign and a lower slope at the bridge.",
+        "citations": [
+          {
+            "cite": "bank",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Fit 28 sections with six inland heights each. Carry the profile underwater and scatter gravel across the wet line.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-14T23:24:00-06:00",
+    "limitations": "Water level varies. The 83-tile local sample overlaps the wider scan.",
+    "sourcesConsulted": [
+      "gravel"
+    ]
+  },
+  {
+    "id": "wind-layers",
+    "question": "How can the foliage move without swinging as a single sheet?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "canopy",
+      "leaves",
+      "vegetation"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "GPU Gems 3 chapter 16 separates whole-branch bending from faster detail motion.",
+        "citations": [
+          {
+            "cite": "wind",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The paired maps allow clusters to retain gaps against the sky.",
+        "citations": [
+          {
+            "cite": "foliage#color",
+            "via": "agent"
+          },
+          {
+            "cite": "foliage#alpha",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The sparse trial exposed the soil between the trunks in River."
+      }
+    ],
+    "application": "Curve the sprays around forks, layer the understory and vary flutter within a slower gust. Later share the gust with the river in wind.js.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-14T23:36:00-06:00",
+    "limitations": "Close inspection still exposes grouped leaves.",
+    "sourcesConsulted": [
+      "bark"
+    ]
+  },
+  {
+    "id": "crossings",
+    "question": "What should break the empty horizon when looking along the channel?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "shoreline",
+      "water",
+      "skyline"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The upriver crossing has a truss rhythm and Third Avenue has curved arches.",
+        "citations": [
+          {
+            "cite": "rail",
+            "via": "agent"
+          },
+          {
+            "cite": "third",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The wider sample retained 3,184,266 points across 121 tiles.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Extend the banks and approximate the two span rhythms in reach.js.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-14T23:39:00-06:00",
+    "limitations": "Distant arches and truss panels use estimated elevations and spacing."
+  },
+  {
+    "id": "roof-fits",
+    "question": "Which buildings need more than one height?",
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "components": [
+      "buildings",
+      "skyline",
+      "island"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "Perimeter ground and a roof peak with 27% support within 1.1 m gave pairs for 259 of 292 plans.",
+        "citations": [
+          {
+            "cite": "osm#plan",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The school crest and the sloped roof of Grove Street Flats break the flat roofline.",
+        "citations": [
+          {
+            "cite": "walk",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "inferred",
+        "text": "Way 93680819 needs separate podium, shaft and crown heights to retain the Pinnacle silhouette.",
+        "citations": [
+          {
+            "cite": "pinnacle",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Fit the conspicuous setbacks by hand after the half-meter histogram pass. Fall back to levels or estimates elsewhere.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-14T23:49:00-06:00",
+    "limitations": "Facade details, balconies and equipment remain approximate.",
+    "sourcesConsulted": [
+      "district",
+      "rafter",
+      "concrete",
+      "brick"
+    ]
+  },
+  {
+    "id": "grade",
+    "question": "How should the walk rise between towers?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "railing",
+      "deck",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "The sidewalk follows y ≈ 12.744 − 0.000131(z − 74.25)² m, with a repeating post interval near 8.93 m.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The railing curls are strips with visible thickness.",
+        "citations": [
+          {
+            "cite": "denenberg#iron",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The section separates the parapet and upper rail.",
+        "citations": [
+          {
+            "cite": "hennepin-engineering#cross-section",
+            "via": "prompt"
+          }
+        ]
+      }
+    ],
+    "application": "Follow the crown with the post bases. Model rolled strips with worn edges at hand height.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:00:00-06:00",
+    "limitations": "The raised rail crosses the original Close sightline.",
+    "sourcesConsulted": [
+      "metal"
+    ]
+  },
+  {
+    "id": "bays",
+    "question": "Why did the span look hollow from below?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "girders",
+      "deck",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The 190.5 m main span carries two suspended decks.",
+        "citations": [
+          {
+            "cite": "hennepin-engineering#cross-section",
+            "via": "prompt"
+          },
+          {
+            "cite": "mndot",
+            "via": "prompt"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Thick flanges and connection plates interrupt the diagonals.",
+        "citations": [
+          {
+            "cite": "hennepin-underside",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "Dividing the span into 25 bays gives a 7.62 m pitch.",
+        "citations": [
+          {
+            "cite": "hennepin-engineering#cross-section",
+            "via": "prompt"
+          }
+        ]
+      }
+    ],
+    "application": "Split the median and repeat six beams per side with bolted cross frames. Use the openings to shade the bay.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:05:00-06:00",
+    "limitations": "Bolt detail and light through the gaps are approximations."
+  },
+  {
+    "id": "passage",
+    "question": "What belongs behind the last bay at water level?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "island",
+      "bridge",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The island piers taper around an open passage.",
+        "citations": [
+          {
+            "cite": "bank",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "West Island Avenue crosses near z = −32 m, about 2.35 m above the water, between mapped stair runs.",
+        "citations": [
+          {
+            "cite": "osm#road",
+            "via": "agent"
+          },
+          {
+            "cite": "osm#west",
+            "via": "agent"
+          },
+          {
+            "cite": "osm#east",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Open the arches and connect both stair alignments to an irregular paved bank.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:17:00-06:00",
+    "limitations": "The step sizes and lighting under the bridge are inferred."
+  },
+  {
+    "id": "tower-slices",
+    "question": "What shapes should stay visible after the tower lights come on?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "towers",
+      "bridge-lighting",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Cross sections put the arch apex near 35.4 m and tower tips near 42 m.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The crown facets and vertical recesses remain legible against the illuminated arch.",
+        "citations": [
+          {
+            "cite": "august",
+            "via": "agent"
+          },
+          {
+            "cite": "bank",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Taper the shafts and shade eleven recesses separately from the glass panes.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:22:00-06:00",
+    "limitations": "The ornamental slots, shoes and light distribution follow photographs."
+  },
+  {
+    "id": "cable-fit",
+    "question": "Where do the lamps attach along the suspension curve?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "suspension",
+      "bridge-lighting",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "Four runs fit a low point near 15.74 m with curvature coefficient 0.002564 per meter.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The wrapping and clamps give paired hangers and light brackets a physical attachment.",
+        "citations": [
+          {
+            "cite": "denenberg#iron",
+            "via": "agent"
+          },
+          {
+            "cite": "cable",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Place brackets on the fitted cables and light the adjacent wrap.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:28:00-06:00",
+    "limitations": "The 0.402 m wrapped diameter and bracket geometry are estimates."
+  },
+  {
+    "id": "island-grade",
+    "question": "How far does the roadway continue behind the trees?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "island",
+      "deck",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Centerlines continue through two stops toward the east channel.",
+        "citations": [
+          {
+            "cite": "osm#channel",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "Combining the paths with deck returns gives two approach profiles.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          },
+          {
+            "cite": "osm#channel",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Match the approach slope to the span and continue the painted stripes.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:36:00-06:00",
+    "limitations": "Side streets remain simplified."
+  },
+  {
+    "id": "walk-light",
+    "question": "Where does the light on the sidewalk come from?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "bridge-lighting",
+      "railing",
+      "deck"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "White pools repeat beside a warmer road.",
+        "citations": [
+          {
+            "cite": "august",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "High lamp returns sit about 3.45 m to either side of the median.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Add shielded light at the posts alongside the curved median poles.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:42:00-06:00",
+    "limitations": "The low fixture positions are inferred."
+  },
+  {
+    "id": "wave-bands",
+    "question": "How can fine ripples survive at the bank without sparkling in the distance?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "water-surface",
+      "reflections",
+      "water"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "Wave slopes at several scales can contribute to one surface normal.",
+        "citations": [
+          {
+            "cite": "waves",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "Two staggered flow phases can blend across a reset.",
+        "citations": [
+          {
+            "cite": "valve#flow",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "Unresolved slopes affect the spread of reflected light.",
+        "citations": [
+          {
+            "cite": "scales",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Heavy filtering in flow1 mixed adjacent colors, while too little left isolated bright pixels."
+      }
+    ],
+    "application": "Combine four bands, steer the phases along the bank and transfer unresolved detail into reflection blur.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T00:55:00-06:00",
+    "limitations": "The band speeds and filtering widths were selected by eye and by pan tests."
+  },
+  {
+    "id": "pan-protocol",
+    "question": "Can a test distinguish blinking windows from ordinary motion?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "renderer",
+      "buildings",
+      "reflections"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Comparing fixed screen pixels treats a moving edge as a flash."
+      },
+      {
+        "basis": "measured",
+        "text": "Frozen repeats scored zero. A square injected after readback appeared on the excursion map."
+      },
+      {
+        "basis": "observed",
+        "text": "Tracking rays through pure rotation found missing triangles at the tower with time both frozen and running."
+      }
+    ],
+    "application": "Sample display brightness along each ray. Measure how far the middle of three observations falls outside its neighbors’ range. Compare 32 × 32 patches between frozen and live passes.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T01:09:00-06:00",
+    "limitations": "A wave can legitimately reverse brightness. The method assumes rotation without translation and deliberately stalls for readback.",
+    "promptRefs": [
+      "flicker"
+    ]
+  },
+  {
+    "id": "depth-range",
+    "question": "Could one clipping change stop the windows blinking everywhere?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "buildings",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "Moving the near plane outward improves precision at a distance.",
+        "citations": [
+          {
+            "cite": "depth",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "In pan2, changing the near limit alone left triangles missing at 23 cm. A 64 cm limit cut the rail in a close inspection."
+      }
+    ],
+    "application": "Recess the glass in actual openings. Keep 18 cm on foot and 64 cm over water.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T01:15:00-06:00",
+    "limitations": "The patch scores depend on the camera and building geometry."
+  },
+  {
+    "id": "current",
+    "question": "What speed is plausible beside Nicollet Island?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "water",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The historical July median upstream was 7,934 cubic feet per second.",
+        "citations": [
+          {
+            "cite": "anoka#july",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "estimated",
+        "text": "About 225 m³/s through an assumed 145–160 m width and 3–4 m depth suggests speeds on the order of half a meter per second.",
+        "citations": [
+          {
+            "cite": "anoka#july",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Smooth areas interrupt the finer ripples near shore.",
+        "citations": [
+          {
+            "cite": "bank",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use roughly (+0.45, −0.067) m/s in local X and Z at mid-channel. Reduce and turn the flow near land.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T01:28:00-06:00",
+    "limitations": "The upstream station supplies context only. Neither local depth nor current was measured."
+  },
+  {
+    "id": "sky-encoding",
+    "question": "Could a smaller sky retain the cloud gradients?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "sky",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "A near-lossless control added 3.6 MB. Maximum-quality WebP still showed blocks and ordinary AVIF softened edges."
+      },
+      {
+        "basis": "measured",
+        "text": "In a 1030 × 530 Close crop, the fraction of color samples missing the control by more than eight levels dropped from 1.91% to 0.38% with expanded color differences."
+      }
+    ],
+    "application": "Use the 10-bit encoding and test JPEG fallback on decode failure and a simulated texture limit.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T01:46:00-06:00",
+    "limitations": "The control is a rendered comparison of this sky.",
+    "sourcesConsulted": [
+      "evening"
+    ]
+  },
+  {
+    "id": "summer-sun",
+    "question": "Can one summer sun reach the braces and split the reflection?",
+    "directions": [
+      "scene",
+      "art_direction"
+    ],
+    "components": [
+      "environment",
+      "atmosphere",
+      "bridge",
+      "water"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "For Minneapolis on August 7 around 18:00 CDT the estimated azimuth is 268° and elevation 25.5°.",
+        "citations": [
+          {
+            "cite": "noaa",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Of eight lighting trials, lower light missed the braces and a later angle shaded most of the foreground."
+      }
+    ],
+    "application": "Use a common sun vector across foliage, steel and water. Check the diagonal shadow from Underneath.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T01:51:00-06:00",
+    "limitations": "This is a plausible design date, independent of photo capture times."
+  },
+  {
+    "id": "cap-fit",
+    "question": "Do the pleats follow the diamond or the outer frame?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "enamel",
+      "sign"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "Rectifying against the 63 × 52 ft rectangle shows about six degrees of tilt inside the frame.",
+        "citations": [
+          {
+            "cite": "register#face",
+            "via": "agent"
+          },
+          {
+            "cite": "register#size",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The skirt extends beyond the rim and the light pattern follows eleven scallops.",
+        "citations": [
+          {
+            "cite": "register#face",
+            "via": "agent"
+          },
+          {
+            "cite": "tmb",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Rotate the folds with the diamond and flare the lower ends. Use paint to deepen shallow relief.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T02:13:00-06:00",
+    "limitations": "Individual fold depths are estimates."
+  },
+  {
+    "id": "lamp-grid",
+    "question": "How many lights fit the replaceable letter outlines?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "lettering",
+      "bulbs",
+      "sign"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Rectified dark sockets and night peaks suggest 12.8 cm between upper rows and 10.2 cm below.",
+        "citations": [
+          {
+            "cite": "register#face",
+            "via": "agent"
+          },
+          {
+            "cite": "highsmith#lamps",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The relighting account reports 1,100 replacement lamps.",
+        "citations": [
+          {
+            "cite": "relit",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The staggered 17 and 15 rows fit 1,044 sockets, 56 short of that count."
+      }
+    ],
+    "application": "Center rows on strokes. Preserve the small R opening and keep the crest independent of text.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T03:29:00-06:00",
+    "limitations": "Obstructions and irregular spacing limit the fit. The count is for the model."
+  },
+  {
+    "id": "diamond-fit",
+    "question": "Which outline places the paired tubes correctly across the letters?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "sign",
+      "enamel",
+      "lettering"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The recorded diamond measures 60 ft 9 in × 31 ft 5 in, about 9.58 m tall.",
+        "citations": [
+          {
+            "cite": "register#size",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "The rectified day image gives 18.59 × 9.93 m.",
+        "citations": [
+          {
+            "cite": "register#face",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "The night fit gives 18.46 × 9.92 m and resolves red lines about 13–14 cm apart.",
+        "citations": [
+          {
+            "cite": "highsmith#lamps",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Choose 18.52 × 9.92 m so the contours cross G, R, L and T in the observed places. Use a 14 cm red gap and 21 cm green gap.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T03:34:00-06:00",
+    "limitations": "The modeled height exceeds the record by about 34 cm. Lens distortion, different depths and manual corners affect both fits."
+  },
+  {
+    "id": "sockets",
+    "question": "Which lamp profile fits the restoration?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "bulbs",
+      "lettering",
+      "sign"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The supplier describes RGBW LEDs with an S14 appearance.",
+        "citations": [
+          {
+            "cite": "tmb",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The Mk2 drawing gives a 45.21 mm diameter and a 26 mm neck.",
+        "citations": [
+          {
+            "cite": "drawing",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The RGBW sheet shows a 45 × 40 mm frosted globe.",
+        "citations": [
+          {
+            "cite": "globe",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Samples around brightness peaks in 9 × 9 windows include pink and cool lamps among warm ones.",
+        "citations": [
+          {
+            "cite": "highsmith#lamps",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Choose the shorter profile and vary output with a fixed seed. Project the socket and globe separately in daylight.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T04:14:00-06:00",
+    "limitations": "The installed revision, exposed depth and individual lamp states are unknown."
+  },
+  {
+    "id": "sheet-grid",
+    "question": "Do the panel joints continue across paint colors?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "enamel",
+      "sign"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Peaks in the difference between blurred and raw red values give five vertical joints about 3 m apart and eleven horizontal joints about 1.165 m apart.",
+        "citations": [
+          {
+            "cite": "register#face",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "inferred",
+        "text": "Paired rows of marks near BEER may be old fasteners.",
+        "citations": [
+          {
+            "cite": "register#face",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Align one grid across the diamond and cap. Offset a crossing 2 cm left and 35 cm below center. Run stains vertically in world space.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T04:26:00-06:00",
+    "limitations": "Marks and runoff are approximate."
+  },
+  {
+    "id": "crown-fit",
+    "question": "Is the gap in front of the school a camera effect?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "canopy",
+      "island",
+      "vegetation"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Ten sign and school points fit the supplied July view with 3.25 px mean absolute error per coordinate in a 1000 × 750 image."
+      },
+      {
+        "basis": "derived",
+        "text": "The fitted eye (42.14, 14.31, 40.20) and 972 px focal length project the high crown near (−18, 4) in plan, where returns reach 21.6 m.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Of 1,460,648 dense returns, 431,156 unclassified points above the local height cutoff remained candidates for vegetation.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use the height dip and overhangs as constraints. Mask trestle, bridge and roofs before growing the trees.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T05:03:00-06:00",
+    "limitations": "The private photo stays outside the archive. Wires and walls can survive the mask."
+  },
+  {
+    "id": "growth-field",
+    "question": "How can neighboring trees fill different parts of a single measured crown?",
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "components": [
+      "branches",
+      "canopy",
+      "vegetation"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "Nearby targets influence growth until a branch gets close enough to remove them.",
+        "citations": [
+          {
+            "cite": "space-colonization#growth",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "Cells 0.78 m across with at least five returns leave 25,727 target centers.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Regional descriptions support a mix of spreading and trailing forms.",
+        "citations": [
+          {
+            "cite": "cover",
+            "via": "agent"
+          },
+          {
+            "cite": "forest",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Grow from 57 estimated trunks. Assign targets within 4 m to the nearest branch and retire targets within 1.11 m.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T05:07:00-06:00",
+    "limitations": "The scan cannot identify tree count, species or individual limbs. The sign clearance adjustment is artistic."
+  },
+  {
+    "id": "visible-shoots",
+    "question": "Which shoots justify separate geometry?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "leaves",
+      "branches",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Distance coloring exposed shoots visible through gaps behind the nearest layer."
+      },
+      {
+        "basis": "measured",
+        "text": "The densest visibility trial cost another 1.70 million triangles over the lightest with little visible difference."
+      },
+      {
+        "basis": "observed",
+        "text": "Six leaf silhouettes can be isolated from the diffuse and alpha maps.",
+        "citations": [
+          {
+            "cite": "foliage#color",
+            "via": "agent"
+          },
+          {
+            "cite": "foliage#alpha",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Trace through a 0.75 m grid toward three points at x = 41, y = 14 and z = 6, 15, 26 m. Shorten the 16.65 m range where foliage blocks the view. Keep the selection fixed.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T05:55:00-06:00",
+    "limitations": "The three eyes approximate the walk. Other views can still reveal sprays."
+  },
+  {
+    "id": "sediment",
+    "question": "Why did the ripples disappear under the bridge?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "water",
+      "water-surface"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Separate outputs in wetDebug showed visible wave normals under nearly uniform brown scattered light."
+      },
+      {
+        "basis": "inferred",
+        "text": "Separating the direct term makes it possible to vary sunlight with the slope without dimming all diffuse light.",
+        "citations": [
+          {
+            "cite": "spectral",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use a surface approximation for direct sun. Keep the existing reflection and vary the slope response.",
+    "outcome": "partially_applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T06:15:00-06:00",
+    "limitations": "The comparison uses different exposures. This shader does not solve underwater transport."
+  },
+  {
+    "id": "focus",
+    "question": "Could focused light explain the small bright groups?",
+    "directions": [
+      "implementation",
+      "art_direction"
+    ],
+    "components": [
+      "water-surface",
+      "water"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "In the supplied June crop, fewer than 1% of center pixels exceeded their local mean by 12 levels. Bright groups were one to three pixels wide."
+      },
+      {
+        "basis": "inferred",
+        "text": "Wave curvature suggested a way to concentrate light.",
+        "citations": [
+          {
+            "cite": "caustics",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Even fine curvature patterns filled clear foreground water and suggested shallow rock."
+      }
+    ],
+    "application": "Discard the curvature texture. Test sparse moving flecks instead.",
+    "outcome": "rejected",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T06:19:00-06:00",
+    "limitations": "The material of the bright flecks is unidentified."
+  },
+  {
+    "id": "drift",
+    "question": "Does the fleck pattern travel or simply flash?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "water-surface",
+      "water"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "In breadth/air, the weakest consecutive correlation was 0.479. It rose to 0.753 in settled/small."
+      },
+      {
+        "basis": "measured",
+        "text": "Across 56 intervals in settled/small, all X displacements were positive and the median downstream speed was 0.486 m/s."
+      }
+    ],
+    "application": "Retain the smaller texture with overlapping phases. Check the ten-second transition against the two neighboring frames.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T06:29:00-06:00",
+    "limitations": "The 1.2 × 4 m reprojected patch measures the rendered pattern only."
+  },
+  {
+    "id": "restore-order",
+    "question": "Why did startup recovery change only the water?",
+    "directions": [
+      "implementation"
+    ],
+    "components": [
+      "renderer",
+      "reflections",
+      "sign"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The interrupted launch changed 223,954 pixels below the bank. Sample queries returned no supported counts during context loss."
+      },
+      {
+        "basis": "observed",
+        "text": "A clean launch with multisampling disabled only on the reflection reproduced the damaged output."
+      }
+    ],
+    "application": "Defer the sample query to first draw and invalidate cached render targets on restore.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T06:43:00-06:00",
+    "limitations": "The forced losses exercise Chrome on desktop hardware."
+  },
+  {
+    "id": "reflected-ray",
+    "question": "Which faces can receive a reflected sun ray?",
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "components": [
+      "girders",
+      "water",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "The downtown water edge can be approximated by a segment from (30.8, 160.6) to (85.1, 150.1) in plan.",
+        "citations": [
+          {
+            "cite": "osm#plan",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Tracing from the plates back to water placed much of the far deck above shadow."
+      },
+      {
+        "basis": "observed",
+        "text": "Reducing ambient light in webTest made the near braces harder to read."
+      }
+    ],
+    "application": "Mask land and deck shadow, then modulate the return with the two broadest wave bands and the openings between girders.",
+    "outcome": "applied",
+    "usage": null,
+    "reconstructed": true,
+    "timestamp": "2026-12-15T06:49:00-06:00",
+    "limitations": "The bank line, light spread and intensity are estimates."
+  }
+]
