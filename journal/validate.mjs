@@ -43,14 +43,6 @@ function checkUsage({ id, usage }) {
     throw Error(id + ' has inconsistent token counts')
 }
 
-// An explicit interval total must be valid before nested study deductions
-// replace it with the decision's share.
-export function validateUsage(usage) {
-  const validate = ajv.getSchema('journal#/$defs/usage')
-  if (!validate(usage)) throw Error('Invalid interval usage ' + describeErrors(validate.errors))
-  checkUsage({ id: 'Interval', usage })
-}
-
 function catalog(components, sources) {
   validateFile('components', components)
   validateFile('sources', sources)
@@ -145,11 +137,25 @@ function snapshot(entry, runs, shared) {
     findings(study, local)
   }
   if (run.endedAt) validateFile('imports', entry.imports)
+  const nested = new Set()
   for (const decision of decisions) {
     if (['kept', 'partially_kept'].includes(decision.outcome) && !decision.commits.length)
       throw Error(decision.id + ' needs a commit for a retained change. Without an edit, use unchanged, rejected or inconclusive.')
     promptLinks(decision, messages, true)
     subjects(decision, local)
+    // A local study can inform many decisions, but can only run inside one.
+    let previous = Date.parse(decision.startedAt)
+    for (const id of decision.nestedStudyIds ?? []) {
+      const study = studies.get(id)
+      if (!study) throw Error(decision.id + ' references unknown nested study ' + id)
+      if (nested.has(id)) throw Error(id + ' is nested in multiple decisions')
+      const start = Date.parse(study.startedAt ?? study.timestamp)
+      const end = Date.parse(study.timestamp)
+      if (!(start >= previous && end <= Date.parse(decision.timestamp)))
+        throw Error(id + ' overlaps another study or falls outside ' + decision.id)
+      nested.add(id)
+      previous = end
+    }
     for (const ref of decision.researchRefs) {
       if (!ref.includes('/') || studies.has(ref)) continue
       const [id, key] = ref.split('/')

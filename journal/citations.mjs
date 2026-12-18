@@ -1,3 +1,5 @@
+import { exclusiveUsage } from './usage.mjs'
+
 // Suggest a single insertion, deletion, substitution or adjacent swap.
 function closeId(a, b) {
   if (Math.abs(a.length - b.length) > 1) return false
@@ -47,5 +49,5 @@ export function decisionView(decision, sources, studies) {
       for (const citation of finding.citations ?? []) link(citation.cite)
     }
   }
-  return { answers, sources: [...cited.values()] }
+  return { answers, sources: [...cited.values()], exclusiveUsage: exclusiveUsage(decision, studies) }
 }

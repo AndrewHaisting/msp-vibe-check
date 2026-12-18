@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { closeInterval, intervalUsage, savedInterval } from './intervals.mjs'
+import { checkpoint, closeInterval, savedInterval } from './intervals.mjs'
 import { validateJournal } from './validate.mjs'
 import { sample, delta } from './telemetry.mjs'
 
@@ -316,14 +316,19 @@ function main() {
   if (command === 'begin') {
     if (!arg.trim()) throw Error('Expected a nonblank title or research question')
     if (pending && (pending.research || !values.research)) throw Error('Already recording ' + pending.title)
+    if (pending && savedInterval(entry, pending)) throw Error('Interval already saved. Retry end to recover it.')
     // A nested study can investigate work in progress. Only the outer
     // interval owns the scene and viewer commit boundaries.
     if (!pending) cleanRunPaths()
     state.pending = { title: arg, research: !!values.research, startedAt: now(),
-      base: head(), counters: sample(state), frames: [], parent: pending }
+      base: head(), counters: checkpoint(state), frames: [], parent: pending }
+    // Research is append-only. Remember the boundary so retrying a saved
+    // study cannot lose or duplicate its link to the open decision.
+    if (!values.research) state.pending.researchStart = entry.research.length
   } else if (command === 'cancel') {
     if (!pending) throw Error('No open interval')
     if (savedInterval(entry, pending)) throw Error('Interval already saved. Retry end to recover it.')
+    if (pending.parent) checkpoint(state)
     closeInterval(state)
   } else if (command === 'capture') {
     if (!pending || pending.research) throw Error('Begin a decision before capturing')
@@ -339,7 +344,7 @@ function main() {
     // A crash after saving the entry can leave the private interval open.
     const saved = savedInterval(entry, pending)
     if (saved) {
-      closeInterval(state, saved)
+      closeInterval(state)
       save(stateDir, id, state)
       console.error('Recovered previously saved interval ' + saved.id + '. New payload ignored.')
       return print(saved)
@@ -348,16 +353,25 @@ function main() {
     item.startedAt = pending.startedAt
     item.timestamp = now()
     item.timeBasis = 'measured'
-    item.usage = intervalUsage(state, entry.research, item.usage)
+    const reading = checkpoint(state)
+    item.usage ??= delta(pending.counters, reading)
     if (pending.research) item.question ??= pending.title
     else {
+      if ('nestedStudyIds' in item) throw Error('The CLI records nestedStudyIds automatically')
+      if (pending.researchStart != null) {
+        item.nestedStudyIds = entry.research.slice(pending.researchStart)
+          .filter(study => Date.parse(study.timestamp) >= Date.parse(pending.startedAt))
+          .map(study => study.id)
+      }
       item.title ??= pending.title
       item.commits ??= history(pending.base, head(), ...trackedPaths)
       if (pending.frames.length && Array.isArray(item.frames ?? []))
         item.frames = [...pending.frames, ...(item.frames ?? [])]
     }
+    // Keep the final study checkpoint if interrupted after writing research.json.
+    if (pending.parent) save(stateDir, id, state)
     append(data, entry, pending.research ? 'research' : 'decisions', item)
-    closeInterval(state, item)
+    closeInterval(state)
   } else {
     if (command === 'decision' && pending) throw Error('Use end for the open interval')
     const item = payload(arg)

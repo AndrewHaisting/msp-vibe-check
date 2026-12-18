@@ -6,9 +6,10 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { renderReadme } from './readme.mjs'
-import { delta, sample, subtractUsage } from './telemetry.mjs'
+import { delta, sample } from './telemetry.mjs'
 import { decisionView } from './citations.mjs'
 import { validateJournal } from './validate.mjs'
+import { exclusiveUsage } from './usage.mjs'
 
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', import.meta.url)))
 const components = read('components')
@@ -190,6 +191,73 @@ test('an unlinked study preserves uncited sources and rejects unknown or duplica
   assert.throws(snapshot, /sourcesConsulted/)
 })
 
+test('study deductions preserve estimates and unknowns without producing impossible counts', () => {
+  const subtractUsage = (usage, part) => exclusiveUsage({ usage, nestedStudyIds: ['study'] },
+    new Map([['study', { usage: part }]]))
+  const total = { basis: 'measured', inputTokens: 100, cachedInputTokens: 80, outputTokens: 10, reasoningTokens: 4 }
+  const part = { basis: 'estimated', inputTokens: 25, cachedInputTokens: 20, outputTokens: 3 }
+  assert.deepEqual(subtractUsage(total, part),
+    { basis: 'estimated', inputTokens: 75, cachedInputTokens: 60, outputTokens: 7 })
+  assert.deepEqual(subtractUsage(total, total),
+    { basis: 'measured', inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, reasoningTokens: 0 })
+  assert.equal(subtractUsage(total, null), null)
+  assert.equal(subtractUsage(null, part), null)
+  assert.equal(subtractUsage(total, { ...part, inputTokens: 101 }), null)
+  assert.equal(subtractUsage(total, { ...part, cachedInputTokens: 0 }), null)
+  assert.equal(subtractUsage(total, { ...part, outputTokens: 9, reasoningTokens: 1 }), null)
+})
+
+test('exclusive usage only uses recorded nesting and never overwrites the inclusive total', () => {
+  const usage = { basis: 'measured', inputTokens: 100, cachedInputTokens: 80, outputTokens: 10 }
+  const studies = byId([
+    { id: 'cited', usage },
+    { id: 'nested', usage: { basis: 'estimated', inputTokens: 60, cachedInputTokens: 50, outputTokens: 6 } },
+  ])
+  const decision = { usage, researchRefs: ['cited'] }
+  assert.equal(exclusiveUsage(decision, studies), null) // Historical record, nesting unknown.
+  decision.nestedStudyIds = []
+  assert.deepEqual(exclusiveUsage(decision, studies), usage)
+  decision.nestedStudyIds = ['nested']
+  assert.deepEqual(exclusiveUsage(decision, studies),
+    { basis: 'estimated', inputTokens: 40, cachedInputTokens: 30, outputTokens: 4 })
+  assert.equal(exclusiveUsage({ ...decision, usage: null }, studies), null)
+  assert.equal(exclusiveUsage(decision, new Map()), null)
+  decision.nestedStudyIds.push('cited')
+  assert.equal(exclusiveUsage(decision, studies), null)
+  assert.equal(decision.usage.inputTokens, 100)
+})
+
+test('nested studies are local, ordered, non-overlapping and owned by one decision', () => {
+  const entry = example()
+  const [decision, later] = entry.decisions
+  const [first, second] = entry.research
+  const time = minute => '2026-12-14T23:' + minute + ':00-06:00'
+  const measured = { timeBasis: 'measured' }
+  Object.assign(decision, measured, { startedAt: time(10), nestedStudyIds: [first.id, second.id] })
+  Object.assign(first, measured, { startedAt: time(10), timestamp: time(20) })
+  Object.assign(second, measured, { startedAt: time(20), timestamp: time(30) })
+  const check = () => validateJournal(components, sources, new Map([['example', entry]]))
+  check() // The second study is only cited by the later decision.
+  for (const [ids, pattern] of [
+    [[first.id, first.id], /duplicate/],
+    [['other/' + first.id], /pattern/],
+    [['missing'], /unknown nested study/],
+    [[second.id, first.id], /overlaps/],
+  ]) {
+    decision.nestedStudyIds = ids
+    assert.throws(check, pattern)
+  }
+  decision.nestedStudyIds = [first.id, second.id]
+  second.startedAt = time(19)
+  assert.throws(check, /overlaps/)
+  second.startedAt = time(20)
+  decision.startedAt = time(11)
+  assert.throws(check, /outside/)
+  decision.startedAt = time(10)
+  Object.assign(later, measured, { startedAt: time(10), nestedStudyIds: [first.id] })
+  assert.throws(check, /multiple decisions/)
+})
+
 test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fields fail', () => {
   for (const [edit, pattern] of [
     [d => { d.evidence[1].cite = 'hennepin-enginering#cross-section' }, /Did you mean hennepin-engineering/],
@@ -308,6 +376,33 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   assert.equal(JSON.parse(recovered.stdout).result, JSON.parse(payload[1]).result)
   assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'decisions.json'))).length, 1)
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).pending, null)
+  assert.deepEqual(JSON.parse(recovered.stdout).nestedStudyIds, [])
+
+  // The last counter is above the decision start but below the completed study.
+  ok('begin', 'trial', 'Check the bridge')
+  counters(4)
+  ok('begin', 'trial', 'Is the deck visible?', '--research')
+  counters(7)
+  const study = { components: ['bridge'], findings: [], outcome: 'inconclusive', application: 'Retry later.' }
+  write('study.json', study)
+  ok('end', 'trial', 'study.json')
+  counters(6)
+  write('check.json', { ...JSON.parse(payload[1]), outcome: 'unchanged' })
+  const checked = JSON.parse(invoke('end', 'trial', 'check.json').stdout)
+  assert.equal(checked.usage, null)
+  assert.deepEqual(checked.nestedStudyIds, ['is-the-deck-visible'])
+
+  // Untimed research leaves the supplied total intact and the breakdown unknown.
+  ok('begin', 'trial', 'Revisit the bridge')
+  const usage = { basis: 'measured', inputTokens: 40, cachedInputTokens: 20, outputTokens: 10 }
+  write('manual.json', { ...JSON.parse(payload[1]), outcome: 'unchanged', usage })
+  write('note.json', { ...study, question: 'Which angle?' })
+  ok('research', 'trial', 'note.json')
+  const manual = JSON.parse(invoke('end', 'trial', 'manual.json').stdout)
+  assert.deepEqual(manual.usage, usage)
+  assert.deepEqual(manual.nestedStudyIds, ['which-angle'])
+  const research = JSON.parse(readFileSync(join(cwd, dir, 'research.json')))
+  assert.equal(exclusiveUsage(manual, byId(research)), null)
   mkdirSync(join(cwd, 'viewer'))
   write('viewer/config.json', {})
   fails(/Uncommitted/, 'finish', 'trial')
@@ -352,18 +447,4 @@ test('telemetry never guesses across resets, missing readings or different threa
   assert.equal(delta(after, before), null)
   assert.equal(delta(before, { ...after, thread: 'b' }), null)
   assert.deepEqual(delta(before, after), { basis: 'measured', inputTokens: 2, cachedInputTokens: 1, outputTokens: 1 })
-})
-
-test('study deductions preserve estimates and unknowns without producing impossible counts', () => {
-  const total = { basis: 'measured', inputTokens: 100, cachedInputTokens: 80, outputTokens: 10, reasoningTokens: 4 }
-  const part = { basis: 'estimated', inputTokens: 25, cachedInputTokens: 20, outputTokens: 3 }
-  assert.deepEqual(subtractUsage(total, part),
-    { basis: 'estimated', inputTokens: 75, cachedInputTokens: 60, outputTokens: 7 })
-  assert.deepEqual(subtractUsage(total, total),
-    { basis: 'measured', inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, reasoningTokens: 0 })
-  assert.equal(subtractUsage(total, null), null)
-  assert.equal(subtractUsage(null, part), null)
-  assert.equal(subtractUsage(total, { ...part, inputTokens: 101 }), null)
-  assert.equal(subtractUsage(total, { ...part, cachedInputTokens: 0 }), null)
-  assert.equal(subtractUsage(total, { ...part, outputTokens: 9, reasoningTokens: 1 }), null)
 })

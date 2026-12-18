@@ -1,38 +1,30 @@
-import { delta, sample, subtractUsage } from './telemetry.mjs'
-import { validateUsage } from './validate.mjs'
+import { delta, sample } from './telemetry.mjs'
+import { validCounts } from './usage.mjs'
 
 export function savedInterval(entry, pending) {
   const list = pending.research ? entry.research : entry.decisions
   return list.find(item => item.startedAt === pending.startedAt && item.timeBasis === 'measured')
 }
 
-export function closeInterval(state, saved) {
-  const { parent, counters } = state.pending
-  if (!parent) {
-    delete state.pending
-    return
+// A missing study reading says nothing about the outer delta. A rollback
+// between any two observed boundaries invalidates that delta, even if the
+// final counts are higher than the decision's original starting counts.
+export function checkpoint(state) {
+  const reading = sample(state)
+  if (!validCounts(reading?.counts)) return null
+  const decision = state.pending?.parent ?? state.pending
+  if (decision?.counters && !decision.research) {
+    const last = decision.latest ?? decision.counters
+    // Adjacent boundaries can legitimately see the same response.
+    const repeated = reading.thread === last.thread && reading.response === last.response &&
+      Object.keys(last.counts).every(key => reading.counts[key] === last.counts[key])
+    if (!repeated && !delta(last, reading)) decision.counters = null
+    else decision.latest = reading
   }
-  if (saved) {
-    // Only completed nested studies share this decision's counter window.
-    // A citation can refer to a different interval or even another run.
-    parent.studyIds ??= []
-    parent.studyIds.push(saved.id)
-    if (parent.counters && counters) {
-      const start = parent.counters
-      if (counters.thread !== start.thread || !subtractUsage(counters.counts, start.counts)) parent.counters = null
-    }
-  }
-  state.pending = parent
+  return reading
 }
 
-export function intervalUsage(state, research, supplied) {
-  const { counters, studyIds } = state.pending
-  let usage = supplied ?? delta(counters, sample(state))
-  if (!studyIds) return usage
-  if (supplied != null) validateUsage(supplied)
-  for (const id of studyIds) {
-    const study = research.find(s => s.id === id)
-    usage = subtractUsage(usage, study?.usage)
-  }
-  return usage
+export function closeInterval(state) {
+  if (state.pending.parent) state.pending = state.pending.parent
+  else delete state.pending
 }

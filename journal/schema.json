@@ -261,6 +261,10 @@
         "approach": { "$ref": "#/$defs/prose", "description": "What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked." },
         "result": { "$ref": "#/$defs/prose", "description": "What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open." },
         "researchRefs": { "description": "Link studies that informed this choice by study ID or run/study.", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
+        "nestedStudyIds": {
+          "description": "Local studies recorded during this decision in chronological order, including uncited studies. Omitted when nesting is unknown.",
+          "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+        },
         "commits": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sha" } },
         "reconstructed": { "type": "boolean" },
         "frames": {

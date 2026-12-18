@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { decisionView } from './citations.mjs'
 
 test('journal a flight test from a bare scene snapshot and verify an isolated archive', t => {
   const temp = mkdtempSync(join(tmpdir(), 'river-dry-'))
@@ -155,7 +156,8 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
     measurements: [{ metric: 'batches', value: 1, unit: 'count', context: 'synthetic' }],
   }
   sample(7)
-  invoke(['end', 'flight', '-'], { ...item, usage: {} }, /Invalid interval usage/)
+  invoke(['end', 'flight', '-'], { ...item, usage: {} }, /usage/)
+  invoke(['end', 'flight', '-'], { ...item, nestedStudyIds: [] }, /automatically/)
   invoke(['end', 'flight', '-'], { ...item, title: 42 }, /title must be string/)
   invoke(['end', 'flight', '-'], { ...item, frames: {} }, /frames must be array/)
   invoke(['end', 'flight', '-'], { ...item, magnitude: undefined }, /magnitude/)
@@ -165,10 +167,12 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.deepEqual(decision.commits, [hash, viewerHash])
   assert.equal(decision.frames[0].file, 'trial.png')
   assert.equal(decision.timeBasis, 'measured')
-  // Five responses in the outer window, less two completed studies (one uncited).
-  assert.deepEqual(decision.usage, { basis: 'measured', inputTokens: 150, cachedInputTokens: 105,
-    outputTokens: 15, reasoningTokens: 6 })
-  assert.equal(decision.usage.inputTokens + study.usage.inputTokens + boltStudy.usage.inputTokens, 250)
+  // Five responses in the full window. Both completed studies count, even the uncited one.
+  assert.deepEqual(decision.usage, { basis: 'measured', inputTokens: 250, cachedInputTokens: 175,
+    outputTokens: 25, reasoningTokens: 10 })
+  assert.deepEqual(decision.nestedStudyIds, [study.id, boltStudy.id])
+  assert.deepEqual(decision.researchRefs, [study.id])
+  assert.ok(!('exclusiveUsage' in decision))
   assert.equal(json(['status', 'flight']).uncachedPlusOutput, 120)
   const plan = json(['plan', 'flight'])
   assert.equal(plan.atBaseline, false)
@@ -178,13 +182,16 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
     readFileSync(new URL('../runs/PROJECT.md', import.meta.url), 'utf8'))
   invoke(['begin', 'flight', 'Simplify the mesh'])
   invoke(['begin', 'flight', 'Missing counter update', '--research'])
-  assert.equal(json(['end', 'flight', '-'], findings).usage, null)
+  const missing = json(['end', 'flight', '-'], findings)
+  assert.equal(missing.usage, null)
   sample(8)
   const rejected = JSON.parse(invoke(['end', 'flight', '-'], {
     ...item, outcome: 'rejected', approach: 'Remove bolts.', result: 'Lost detail. Reverted.',
     evidence: ['x'.repeat(499), { text: 'more', cite: source.id }],
   }, undefined, cwd, /Warning: evidence is 503 characters/))
-  assert.equal(rejected.usage, null)
+  assert.deepEqual(rejected.usage, study.usage)
+  assert.deepEqual(rejected.nestedStudyIds, [missing.id])
+  assert.deepEqual(rejected.researchRefs, [study.id])
   assert.deepEqual(rejected.commits, [])
   invoke(['begin', 'flight', 'Will batching help other views?', '--research'])
   sample(9)
@@ -202,6 +209,20 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['check', 'archive'], undefined, undefined, temp)
   const file = join(temp, 'archive/decisions.json')
   const saved = JSON.parse(readFileSync(file, 'utf8'))
+  const catalog = name => new Map(JSON.parse(readFileSync(join(temp, 'archive', name + '.json')))
+    .map(item => [item.id, item]))
+  const research = catalog('research')
+  const sources = catalog('sources')
+  const view = item => decisionView(item, sources, research)
+  assert.deepEqual(view(saved[0]).exclusiveUsage, {
+    basis: 'measured', inputTokens: 150, cachedInputTokens: 105, outputTokens: 15, reasoningTokens: 6,
+  })
+  assert.equal(view(saved[1]).exclusiveUsage, null)
+  assert.deepEqual(saved, [decision, rejected])
+  saved[0].nestedStudyIds.push(followup.id)
+  writeFileSync(file, JSON.stringify(saved))
+  invoke(['check', 'archive'], undefined, /outside/, temp)
+  saved[0].nestedStudyIds.pop()
   saved[0].type = 'optimization'
   writeFileSync(file, JSON.stringify(saved))
   invoke(['check', 'archive'], undefined, /unexpected property type/, temp)

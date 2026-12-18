@@ -19,6 +19,7 @@ function rows(schema, prefix = '') {
     if (schema.then?.required?.includes(key)) input = 'Conditional'
     if (['title', 'question'].includes(key)) input = 'At begin'
     if (key === 'researchRefs') input = 'Defaults to []'
+    if (key === 'nestedStudyIds') input = 'Automatic'
     const item = resolve(field.items)
     const choices = field.enum ?? item?.enum
     const values = choices ? ' ' + choices.map(code).join(', ') : ''
