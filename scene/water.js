@@ -103,8 +103,14 @@ const shading =
     vec4 foot=reflectedClip*vec4(p,1.);
     vec2 anchor=project(foot);
     vec2 farUV=project(reflectedClip*vec4(ray,0.));
-    float range=texture2D(rangeMap,anchor).r;
-    float damp=clamp(range*maxRise*foot.w/cameraPosition.y,0.,1.);
+    // At height H the oblique depth is H / (maxRise * clip.w).
+    // Convert this back to the fraction of the way from the water
+    // surface to the projected sky ray, as seen at the latest eye.
+    vec4 line=reflectedClip*vec4(towardEye*vec3(-1.,1.,-1.),0.);
+    vec2 ideal=project(line);
+    float scale=maxRise*line.w/cameraPosition.y;
+    float seek=clamp(scale*texture2D(rangeMap,mix(anchor,ideal,.76)).r,0.,1.);
+    float damp=clamp(scale*texture2D(rangeMap,mix(anchor,ideal,seek)).r,0.,1.);
     vec2 at=mix(anchor,farUV,damp);
     float spread=night>.5 ? rough : sqrt(rough*rough+.000128);
     float span=min(.62*eye.y,.67*spread)*damp;

@@ -55,7 +55,7 @@ export function reflection(renderer, time, night) {
   const mirror = new T.PerspectiveCamera()
   mirror.layers.enable(2)
   const projection = new T.Matrix4()
-  const view = new T.Matrix4()
+  const position = new T.Vector3(), rotation = new T.Quaternion()
   const size = new T.Vector2()
   let light,
     stamp = -1
@@ -67,21 +67,26 @@ export function reflection(renderer, time, night) {
     renderer.getDrawingBufferSize(size)
     const width = Math.round(T.MathUtils.clamp(0.39 * size.x + 64, 256, 864))
     const height = Math.round(T.MathUtils.clamp(0.34 * size.y + 64, 224, 624))
+    // Small motions can still sample the old reflection using its
+    // depth. Keep within the guard band and refresh at disocclusions.
+    const margin = Math.min(0.82, 0.17 * c.position.y)
     if (
       width === target.width &&
       height === target.height &&
       light === night.value &&
       projection.equals(c.projectionMatrix) &&
-      view.equals(c.matrixWorld) &&
+      position.distanceToSquared(c.position) < margin * margin &&
+      Math.abs(rotation.dot(c.quaternion)) > 0.99976 &&
       time.value >= stamp &&
-      time.value - stamp < 0.19
+      time.value - stamp < 0.12
     )
       return
     if (!frame(mirror, c, clip, viewport, rise)) return
     light = night.value
     stamp = time.value
     projection.copy(c.projectionMatrix)
-    view.copy(c.matrixWorld)
+    position.copy(c.position)
+    rotation.copy(c.quaternion)
     target.setSize(width, height)
     const previous = r.getRenderTarget()
     this.visible = false
