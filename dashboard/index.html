@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>journal-gui</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 10Q9 3 16 8T30 6M2 18Q9 11 16 16T30 14M2 26Q9 19 16 24T30 22' fill='none' stroke='%23aaaab0' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <span id="sync" role="status"></span>
+    <section id="overview" aria-labelledby="overview-heading">
+      <h1 class="sr-only" id="overview-heading" tabindex="-1">Run overview</h1>
+      <div class="tools">
+        <div id="layout" role="group" aria-label="Overview layout">
+          <button class="icon-button" data-layout="cards" aria-label="Cards" title="Cards"></button>
+          <button class="icon-button" data-layout="list" aria-label="List" title="List"></button>
+        </div>
+        <button class="icon-button" id="theme" aria-label="Switch theme"></button>
+      </div>
+      <div id="columns" role="group" aria-label="Sort runs" hidden>
+        <div class="run-sorts">
+          <button data-sort="id">Run</button>
+          <button data-sort="tokens" title="Sort by tokens used">Tokens</button>
+        </div>
+        <button data-sort="activity" title="Latest task start or completion">Activity</button>
+        <span class="kind commit">Commits</span>
+        <span class="kind decision">Decisions</span>
+        <span class="kind study">Studies</span>
+        <button data-sort="frames">Frames</button>
+      </div>
+      <div id="cards"></div>
+    </section>
+    <section id="run" hidden aria-labelledby="run-heading">
+      <div class="run-title">
+        <a class="back" id="back" href="#/" aria-label="All runs"></a>
+        <h1 id="run-heading" tabindex="-1"></h1>
+        <span id="live" role="status"></span>
+      </div>
+      <nav id="documents" aria-label="Run documents"></nav>
+      <div id="totals" role="group" aria-label="Run totals" hidden></div>
+      <form id="filters" aria-label="Filter activity">
+        <div class="filter-grid" id="primary">
+          <div id="history-picker">
+            <input type="hidden" name="type" id="history-type">
+            <button type="button" id="history-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="history-menu"></button>
+            <div id="history-menu" role="menu" aria-label="Activity type" hidden></div>
+          </div>
+        </div>
+        <button type="button" id="more" aria-expanded="false" aria-controls="extra"></button>
+        <div class="filter-grid" id="extra" hidden></div>
+      </form>
+      <div id="results">
+        <div><span id="result-count" role="status"></span><button id="reset">Clear filters</button></div>
+        <button id="sort-magnitude">Magnitude <span aria-hidden="true"></span></button>
+      </div>
+      <div id="entries"></div>
+      <article id="reader" class="reader" tabindex="-1" aria-label="Selected entry" hidden></article>
+    </section>
+    <p class="message" id="message" role="status">Loading runs…</p>
+    <div class="sr-only" id="updates" role="status"></div>
+  </main>
+  <dialog id="document" aria-labelledby="doc-name">
+    <header>
+      <strong id="doc-name"></strong>
+      <span id="doc-status" role="status"></span>
+      <button id="doc-copy" class="icon-button" title="Copy Markdown" aria-label="Copy Markdown"></button>
+      <a id="doc-download" class="icon-button" title="Download Markdown" aria-label="Download Markdown"></a>
+      <button id="doc-close" class="icon-button" title="Close reader" aria-label="Close reader"></button>
+    </header>
+    <article id="markdown" tabindex="-1" autofocus></article>
+  </dialog>
+  <dialog id="preview" aria-labelledby="preview-title">
+    <header>
+      <strong id="preview-run"></strong>
+      <a id="preview-link" class="icon-button" aria-label="Open full record" title="Open full record"></a>
+      <button id="preview-close" class="icon-button" aria-label="Close preview" title="Close preview"></button>
+    </header>
+    <article id="preview-reader" class="reader" tabindex="-1" autofocus></article>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <div class="gallery-panel">
+      <div class="gallery-bar">
+        <strong id="gallery-title"></strong>
+        <button id="gallery-close" class="icon-button" aria-label="Close gallery" autofocus></button>
+      </div>
+      <img id="gallery-image" alt="">
+      <div class="gallery-bar" aria-live="polite" aria-atomic="true">
+        <div class="gallery-description">
+          <p id="gallery-caption"></p>
+          <p id="gallery-info"></p>
+        </div>
+        <div class="gallery-controls">
+          <button id="gallery-prev" class="icon-button" aria-label="Previous frame"></button>
+          <span id="gallery-position"></span>
+          <button id="gallery-next" class="icon-button" aria-label="Next frame"></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
