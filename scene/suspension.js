@@ -34,12 +34,15 @@ const capRing = new T.LatheGeometry(
 )
 const strap = new T.CylinderGeometry(0.023, 0.021, 0.168, 10).rotateX(Math.PI / 2)
 const ring = new T.CylinderGeometry(0.5, 0.5, 1, 20).rotateX(Math.PI / 2)
+ring.userData.proxy = new T.CylinderGeometry(0.5, 0.5, 1, 7, 1, true).rotateX(Math.PI / 2)
+ring.userData.focus = 0.114
 const swivel = new T.CylinderGeometry(0.5, 0.5, 1, 16).rotateZ(Math.PI / 2)
 const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateZ(Math.PI / 2)
 const taper = new T.CylinderGeometry(0.092, 0.065, 0.194, 14)
 const rounded = new T.CylinderGeometry(0.114, 0.114, 0.051, 14)
 const housing = new T.CylinderGeometry(0.071, 0.107, 0.149, 12)
 const bulb = new T.CylinderGeometry(0.046, 0.063, 0.114, 14)
+for (const part of [strap, swivel, bolt]) part.userData.inspectionRange = 60
 const web = cast([
   [-0.435, 0.143, 0.409, 0.042],
   [-0.395, 0.184, 0.513, 0.052],
@@ -166,6 +169,8 @@ export function suspension(parent, m, bulbs, night) {
     casing: jacket(m, night),
   }
   const shape = new T.TubeGeometry(new MainCable(), 144, wrapRadius, 18)
+  shape.userData.proxy = new T.TubeGeometry(new MainCable(), 54, wrapRadius, 8)
+  shape.userData.focus = 0.12
   for (const x of [-outer, -inner, inner, outer]) {
     parts.place(shape, finish.casing, V(x, 0, 0), size)
     let previous

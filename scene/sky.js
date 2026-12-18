@@ -56,11 +56,11 @@ function skyProbe(texture, index) {
 
 export async function skyDome(scene, renderer, night, time) {
   const loader = new T.TextureLoader()
-  const fallback = () => loader.loadAsync(smallSkyURL)
+  const fallback = async () => loader.loadAsync(await smallSkyURL)
   const sky =
     renderer.capabilities.maxTextureSize < 6144
       ? await fallback()
-      : await loader.loadAsync(skyURL).catch(fallback)
+      : await loader.loadAsync(await skyURL).catch(fallback)
   sky.wrapS = T.RepeatWrapping
   const probes = renderer.extensions.has('EXT_color_buffer_float')
     ? [skyProbe(sky, 0), skyProbe(sky, 1)]

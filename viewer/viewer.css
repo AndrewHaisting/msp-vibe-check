@@ -46,3 +46,15 @@ nav button[aria-pressed=true] { background: white; color: #142638 }
 nav button:focus-visible { outline: 3px solid #73cfff }
 nav svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; vertical-align: middle }
 a { position: fixed; right: 6px; bottom: 3px; color: white; font-size: 10px; text-decoration: none }
+#routes, #stop { width:auto; padding:0 15px; font:600 14px system-ui; }
+#routes { border-right:1px solid #ffffff40; border-radius:28px 0 0 28px; margin-right:4px }
+#stop, #routes[aria-expanded=true] { background:#ffffff24 }
+#voyage { position:fixed; bottom:calc(80px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(300px,86vw); padding:12px;
+  border:1px solid #ffffff2b; border-radius:22px; background:#102337f5; box-shadow:0 5px 24px #0005; z-index:6 }
+#voyage[hidden] { display:none }
+#voyage button, #voyage select { min-height:44px; font:500 15px system-ui; padding:0 10px; cursor:pointer; color:white; background:#ffffff14; border:0; border-radius:12px }
+#voyage select { grid-column:1/-1; color-scheme:dark }
+#voyage option { background:#142638 }
+#voyage button { background:#d5edff; color:#142638 }
+#controls:has(#voyage:not([hidden])) #tips { visibility:hidden }

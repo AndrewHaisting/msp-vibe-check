@@ -57,6 +57,9 @@ export function walkway(parent, m, night) {
   pavement(parent, m, castStone, night)
   const detail = scrollwork(14)
   const distant = scrollwork(2)
+  // At thirty pixels per metre the inner iron has subpixel thickness.
+  detail.userData.proxy = scrollwork(4)
+  detail.userData.focus = 1 / 30
   const pier = cast([
     [-0.25, 0.438, 0.486, 0.042],
     [0.685, 0.438, 0.486, 0.042],
@@ -69,6 +72,7 @@ export function walkway(parent, m, night) {
   const lock = new T.CylinderGeometry(0.013, 0.013, 0.016, 6).rotateX(Math.PI / 2)
   const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6)
   const plate = new T.CylinderGeometry(0.5, 0.5, 1, 14)
+  for (const piece of [plate, bolt, lock]) piece.userData.inspectionRange = 42
   const random = seedRandom(3171)
   const barrier = cast([
     [0, 0.345, 1, 0.006],

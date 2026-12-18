@@ -1,7 +1,10 @@
+import { gridHeight, overlays } from './river/ground.js'
+import { trackBed } from './river/rail-bed.js'
+import { compact } from './quality.js'
 import * as T from 'three'
 import plan from './plan.json'
-import { east, west } from './reach.js'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
+import cutURL from './assets/cut.webp'
 import gravelURL from './assets/gravel.webp'
 
 const sections = [
@@ -66,7 +69,7 @@ export function bed(x, d) {
     0.055 * Math.sin(x * 5.12 + d)
   const ground = cross + bump * Math.min(1, d * 1.35)
   const extent = landing(x)
-  if (!extent) return ground
+  if (!extent) return trackBed(x, shore(x) - d, ground)
   const inland = d - shore(x)
   const front = d < 6.55 ? d * 0.285 : 1.87 + clamp(inland - 5, 0, 19) * 0.024
   const rear = 2.32 + clamp(inland - 38.5, 0, 10) * 0.298 + clamp(inland - 51, 0, 14) * 0.293
@@ -80,19 +83,20 @@ function foundation(parent, outline, material, depth) {
   mesh(parent, geo, material, 0, -2.1, 0).rotation.x = -Math.PI / 2
 }
 
-function slope(parent, map) {
+export function slope(parent, map) {
   const geo = new T.BufferGeometry()
   const positions = [],
     colors = [],
     uv = [],
     index = []
   const across = [
-    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22,
-    29, 33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
+    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22, 29,
+    33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
   ]
   const rows = across.length
-  for (let i = 0; i <= 1168; i++) {
-    const x = i * 0.5 - 348
+  const step = compact ? 1 : 0.5
+  for (let i = 0; i <= 584 / step; i++) {
+    const x = i * step - 348
     for (const [j, d] of across.entries()) {
       const z = shore(x) - d
       const h = bed(x, d)
@@ -116,6 +120,7 @@ function slope(parent, map) {
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(index)
+  overlays.push(gridHeight(geo.attributes.position, 584 / step + 1, rows))
   geo.computeVertexNormals()
   mesh(parent, geo, surface(0xa6c4d5, { map, vertexColors: true, roughness: 0.97 }))
 }
@@ -138,7 +143,8 @@ function riprap(parent, m, map) {
   const random = seedRandom(9211)
   const { place, beam, finish } = batch(parent)
   const small = outcrop(0),
-    large = outcrop(1)
+    large = compact ? small : outcrop(1)
+  small.userData.inspectionRange = 360
   const stone = surface(0xfff5e9, { roughness: 0.93, map })
   const palette = [0x847e74, 0x846956, 0x535551, 0x817b74, 0x41433e, 0x545850, 0x898581]
   stone.onBeforeCompile = (s) => {
@@ -212,19 +218,21 @@ function riprap(parent, m, map) {
   finish()
 }
 
-export async function banks(scene, m) {
-  const map = await new T.TextureLoader().loadAsync(gravelURL)
+export function banks(scene, m, texture) {
+  const [map, cut] = [gravelURL, cutURL].map(texture)
+  cut.wrapS = cut.wrapT = T.RepeatWrapping
+  scene.userData.cut = cut
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
+  scene.userData.gravel = map
   const earth = surface(0x373526)
   const island = plan.island.map(([x, z]) => [
     x,
     z > -75 && x >= -348 && x <= 236 ? Math.min(shore(x) - 12, z) : z,
   ])
   foundation(scene, island, earth, 3.51)
-  foundation(scene, [...west, [1240, 790], [-1450, 790]], earth, 5.2)
-  foundation(scene, [...east, [1250, -1580], [-1450, -1580]], earth, 8.2)
+
   slope(scene, map)
   riprap(scene, m, map)
 }

@@ -8,15 +8,15 @@ export const minFov = 5
 // spread to zoom. Choose a mode once per gesture from the latest position of each finger.
 export function gestures(canvas, camera, redraw, travel) {
   const contacts = new Map()
-  const aim = { yaw: 0, pitch: 0, zoom: 1, cancel, update, reframe, turn }
-  let origin, pair, pending, tap, adjusted
+  const aim = { yaw: 0, pitch: 0, zoom: 1, home: true, tour: false, cancel, update, reframe, turn }
+  let origin, pair, pending, tap
   function cancel() {
     contacts.clear()
     origin = pair = null
     tap = pending = false
   }
   function look(yaw, pitch) {
-    adjusted = true
+    aim.home = false
     aim.yaw = yaw
     aim.pitch = clamp(pitch, -1.52, 1.52)
     redraw()
@@ -27,14 +27,14 @@ export function gestures(canvas, camera, redraw, travel) {
     look(aim.yaw + dx * speed, aim.pitch - dy * speed)
   }
   function reframe({ yaw, pitch }) {
-    if (!adjusted) {
+    if (aim.home) {
       aim.yaw = yaw
       aim.pitch = clamp(pitch, -1.52, 1.52)
     }
     redraw()
   }
   function single(e) {
-    origin = { x: e.clientX, y: e.clientY, yaw: aim.yaw, pitch: aim.pitch }
+    origin = { x: e.clientX, y: e.clientY }
   }
 
   function midpoint() {
@@ -124,7 +124,10 @@ export function gestures(canvas, camera, redraw, travel) {
       ? 2 * Math.tan(degToRad(camera.fov / 2))
       : Math.min(2.4, camera.fov / 14)
     const speed = turn / canvas.clientHeight
-    look(origin.yaw - dx * speed, origin.pitch + dy * speed)
+    // Measure from the last contact. A moving pilot can change heading
+    // between events even when the finger is stationary.
+    look(aim.yaw - dx * speed, aim.pitch + dy * speed)
+    single(e)
   })
   function release(e) {
     if (!contacts.has(e.pointerId)) return
@@ -142,7 +145,7 @@ export function gestures(canvas, camera, redraw, travel) {
     (e) => {
       e.preventDefault()
       if (pair) return
-      adjusted = true
+      aim.home = false
       aim.zoom = clamp(aim.zoom * Math.exp(e.deltaY * 0.0007), Math.min(aim.zoom, 0.64), 1.4)
       redraw()
     },

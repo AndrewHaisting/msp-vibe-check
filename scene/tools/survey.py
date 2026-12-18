@@ -39,7 +39,7 @@ def local(e, n):
     return .5197 * east - .8543 * north, -.8543 * east - .5197 * north
 
 
-def samples(cache, offline, regions, extent):
+def samples(cache, offline, regions, extent, min_tile_height=230):
     def fetch(name, kind=""):
         dest = cache / "ept" / name if kind else cache / name
         if dest.exists():
@@ -71,7 +71,7 @@ def samples(cache, offline, regions, extent):
             x, z = local(bounds[0] + step * (i + .5), bounds[1] + step * (j + .5))
             half = .69 * step * FACTOR
             floor = bounds[2] + k * step
-            if floor + step < 230 or floor > ymax:
+            if floor + step < min_tile_height or floor > ymax:
                 continue
             if not any(depth <= d and a - half < x < b + half and c - half < z < e + half
                        for a, b, c, e, d in regions):

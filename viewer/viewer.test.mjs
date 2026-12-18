@@ -51,7 +51,7 @@ const nextFrame = page => page.evaluate(() => new Promise(resolve =>
 
 test('day/night changes the scene, keyboard flight and captured look move the camera', async t => {
   const page = await open(t, { viewport: { width: 1280, height: 720 } })
-  assert.equal(await page.locator('button:visible').count(), 2)
+  assert.equal(await page.locator('button:visible').count(), 3)
   const day = await scene(page)
   await page.getByRole('button', { name: 'Night' }).click()
   await nextFrame(page)
@@ -131,7 +131,7 @@ test('a high-density phone can rotate and return to the same river opening', asy
     await nextFrame(page)
     const dimensions = await canvas.evaluate(c => [c.clientWidth, c.clientHeight, c.width, c.height])
     assert.deepEqual(dimensions, [
-      size.width, size.height, Math.floor(1.65 * size.width), Math.floor(1.65 * size.height),
+      size.width, size.height, Math.floor(1.25 * size.width), Math.floor(1.25 * size.height),
     ])
   }
   assert.ok(original.equals(await scene(page)))
@@ -155,4 +155,72 @@ test('preview serves the same prebuilt scene with gzip or identity encoding', as
   const disabled = await get('gzip;q=0, *;q=1')
   assert.equal(disabled.headers.get('content-encoding'), null)
   await disabled.body.cancel()
+})
+
+test('geometry starts during transfer and the river waits for the last image', async t => {
+  const server = await serve({ preview: true })
+  t.after(() => server.close())
+  const html = await (await fetch(server.url)).text()
+  const marker = '<script>riverImages.get("sprays.webp")'
+  const at = html.indexOf(marker)
+  assert.ok(at > 0)
+  const end = html.indexOf('</script>', at)
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.route(server.url + '/', route => route.fulfill({
+    contentType: 'text/html',
+    body: html.slice(0, at) + html.slice(end + '</script>'.length),
+  }))
+  // The first use of WebGL precedes the delayed foliage atlas.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl2') window.webglStarted = true
+      return original.call(this, type, ...args)
+    }
+  })
+  await page.goto(server.url)
+  await nextFrame(page)
+  assert.equal(await page.evaluate(() => window.webglStarted), true)
+  assert.equal(await page.locator('#controls').isVisible(), false)
+  assert.match(await page.locator('#notice').innerText(), /loading/i)
+  await page.addScriptTag({ content: html.slice(at + '<script>'.length, end) })
+  await page.locator('nav').waitFor()
+  assert.equal(await page.locator('#notice').isVisible(), false)
+  assert.deepEqual(errors, [])
+})
+
+test('a paused landmark survives phone rotation and manual steering takes over the tour', async t => {
+  const portrait = { width: 390, height: 844 }
+  const page = await open(t, { viewport: portrait, hasTouch: true, isMobile: true })
+  const visit = async id => {
+    await page.click('#routes')
+    await page.selectOption('#places', id)
+    await nextFrame(page)
+  }
+  await visit('short')
+  const river = await scene(page)
+  await page.setViewportSize({ width: 844, height: 390 })
+  await nextFrame(page)
+  const rotated = await scene(page)
+  await visit('short')
+  assert.ok(rotated.equals(await scene(page)))
+  await page.setViewportSize(portrait)
+  await nextFrame(page)
+  assert.ok(river.equals(await scene(page)))
+  await page.keyboard.press('r')
+  await nextFrame(page)
+  assert.ok(!river.equals(await scene(page)))
+  await page.keyboard.press(']')
+  await page.locator('#stop').waitFor()
+  await page.keyboard.down('d')
+  await nextFrame(page)
+  await page.keyboard.up('d')
+  assert.ok(await page.locator('#stop').isHidden())
+  const paused = await scene(page)
+  await nextFrame(page)
+  assert.ok(paused.equals(await scene(page)))
 })

@@ -1,19 +1,50 @@
 import { MathUtils, Vector3 } from 'three'
-import { grade, origin, outer, skew } from './alignment.js'
+import { floorHeight } from './river/ground.js'
+import { surfaceLevel, pointAt, station } from './river/course.js'
+import { grade, origin, outer, skew, start, end } from './alignment.js'
 
 const { clamp, degToRad, radToDeg } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
-const islandLimit = x => clamp(6 + (origin - sideLimit - x), 6, 53)
+const axis = new Vector3()
 const offset = ({ x, z }) => (x - origin) * cos - z * sin
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
-export function constrain(position, previous) {
-  position.x = clamp(position.x, -16, 88)
-  position.z = clamp(position.z, islandLimit(position.x), 144)
-  position.y = clamp(position.y, 1, 100)
+export function flightFloor(x, z) {
+  return Math.max(surfaceLevel(x, z) + 1, floorHeight(x, z) + 1.65)
+}
 
+// The three shafts at each end of Hennepin stand in the near bank.
+// Slide along the faces, preserving a way through the two arches.
+function posts(position) {
+  const along = (position.x - origin) * sin + position.z * cos
+  const z = along - (along < 74 ? start : end)
+  if (Math.abs(z) > 3.5 || position.y > 9) return
+  const x = offset(position)
+  const u = Math.abs(x) > 10.865 ? x - Math.sign(x) * 21.73 : x
+  const correction = 3.42 - Math.max(Math.abs(u), Math.abs(z))
+  if (correction <= 0) return
+  const side = Math.abs(u) > Math.abs(z)
+  const dir = Math.sign((side ? u : z) || 1)
+  position.x += (side ? cos : sin) * dir * correction
+  position.z += (side ? -sin : cos) * dir * correction
+  position.y = Math.max(position.y, flightFloor(position.x, position.z))
+}
+
+export function constrain(position, previous) {
+  pointAt(station(position.x, position.z), axis)
+  const dx = position.x - axis.x,
+    dz = position.z - axis.z
+  const distance = Math.hypot(dx, dz)
+  if (distance > 460) {
+    position.x = axis.x + (460 * dx) / distance
+    position.z = axis.z + (460 * dz) / distance
+  }
+  position.y = clamp(position.y, flightFloor(position.x, position.z), 100)
+  if (position.z < -45 || position.z > 255) return
+
+  posts(position)
   const x = offset(position)
   const height = deck(position)
   const below = height - 3.4

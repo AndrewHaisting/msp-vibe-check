@@ -1,3 +1,4 @@
+import { gridHeight, overlays } from './river/ground.js'
 import * as T from 'three'
 import { V, batch, mesh, surface } from './model.js'
 import { lamps } from './lamps.js'
@@ -55,7 +56,7 @@ export function interiorTrees(tree) {
   }
 }
 
-function hillside(parent, m) {
+export function hillside(parent, m) {
   const w = levels[0].length,
     h = levels.length
   const geo = new T.PlaneGeometry((w - 1) * step, (h - 1) * step, w - 1, h - 1)
@@ -68,6 +69,7 @@ function hillside(parent, m) {
       p.setXYZ(k, x, ground(x, z), z)
       uv.setXY(k, x * 0.093, z * 0.093)
     }
+  overlays.push(gridHeight(p, w, h, true))
   geo.computeVertexNormals()
   mesh(parent, geo, surface(0x85885c, { map: m.stone.map, roughness: 0.93 }))
 }
@@ -103,9 +105,7 @@ function asphalt(m, night) {
   `,
       )
     const lamps = [...heads, [57.03, 20.87, -43.79], [63.98, 20.87, -43.79]]
-    const spill = lamps
-      .map(([x, , z]) => 'pool(vec2(' + x.toFixed(2) + ',' + z.toFixed(2) + '))')
-      .join('+')
+    const spill = lamps.map(([x, , z]) => 'pool(vec2(' + x.toFixed(2) + ',' + z.toFixed(2) + '))').join('+')
     s.fragmentShader =
       `
     varying vec2 where;

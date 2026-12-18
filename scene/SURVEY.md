@@ -42,7 +42,7 @@ The four red edges each show two runs. Separating red pixels and fitting paralle
 | Bank | `bank.js` uses 28 cross sections. Columns give the waterline, six inland elevations and a canopy envelope. Ground and water classes separate the rock line from overhanging foliage. Individual rocks and driftwood are placed procedurally. The closest trees use a separate fit below. |
 | Island interior | `island.json` stores a 79 × 45 elevation grid at 5 m spacing. Each sample uses the median of nine nearby ground returns, with edge corrections at the channel. The 230 crown positions sample higher, irregular returns on a jittered grid with exclusions for roads and buildings. They are estimates of canopy cover. |
 | Buildings | Of 292 mapped plans, 259 yielded a ground and roof pair in `roofs.json`. Perimeter ground returns set the base. A smoothed 0.5 m height histogram chooses a roof peak with at least 27% support within 1.1 m. Other heights use levels or estimates. Stepped towers, facades and rooftops are simplified individually or by building type. |
-| Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) use approximate span rhythms and elevations for distant views. |
+| Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) initially used approximate span rhythms. The flight build replaces both models. |
 
 ## Riverbank crowns
 
@@ -79,3 +79,88 @@ python3 -m venv "$work/env"
 ```
 
 The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.0 and lazrs 0.8.2. Changes in the upstream tiles, the plan or numerical libraries may affect the comparison.
+
+## Camden to Ford
+
+The corridor uses the same tangent plane as the original opening. The
+[Geofabrik Minnesota extract](https://download.geofabrik.de/north-america/us/minnesota.html)
+of OpenStreetMap, dated 2026-12-17, supplies water relations 20617924,
+20617788, 21481972 and 104592, crossing alignments and the river centreline.
+The upper apron is connected by hand between the Horseshoe Dam and spillway.
+The course offsets the centreline to follow the main channel around islands.
+Small pier cutouts below 180 m² are suppressed. The mapped data and derived
+terrain are © OpenStreetMap contributors, distributed under ODbL 1.0.
+
+The regional 3DEP selection uses the project above through depth 7. Of 5,707,393
+returns in the retained window, 1,678,435 were class 2 ground and 76,506
+were class 9 water. Ground is a six-neighbour median. Bands sampled around
+the waterline thin toward the plateau. Narrow slopes, retaining walls and
+shore fill are estimates. The local hand-fit takes precedence at Nicollet.
+The terrain encoding uses 0.25 m horizontal and 0.2 m vertical steps, unrelated
+to the underlying survey accuracy.
+
+Water follows a smoothed fit in metres relative to the 244.53 m opening.
+At Camden the river is roughly 1.5 m higher. The upper apron and spillway
+take it down to −15.93 m, Lower St. Anthony to −21.03 m, and the gentle
+pool gradient reaches −22.03 m at Ford. Tailwater is near −30.53 m.
+These are visual fits to the scan, with a local horizontal approximation
+for mirror reflections. They differ from design levels in the
+[Upper Falls study, figure 1-2](https://www.mvp.usace.army.mil/Portals/57/docs/Civil%20Works/Projects/MplsLocksDisposition/2020_DraftTSP_PublicNotice/UpperStAnthonyFalls_Draft_DispositionStudyReport_January2021.pdf#page=17)
+and [Lock 1 manual](https://water.usace.army.mil/cda/documents/wc/2303/LD1_WC_Manual_PIIRemoved.pdf#page=11).
+No historic vertical datum conversion or flow simulation is implied.
+
+For an optional rebuild, put the Minnesota .osm.pbf in
+`.overnight-viewer/mn.osm.pbf`. Install the survey packages above plus
+osmium, shapely and triangle in a Python environment. From the root run
+`python scene/tools/river-map.py` and `python scene/tools/river-scan.py`.
+Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
+Review the diff before using newer data. Relation IDs and banks can change.
+
+### Cliffs and sand flats
+
+The relief mesh samples both sides of 36 mapped cliff lines and the edges
+of seven sand and beach outlines. One additional line follows the visible
+cut beside the Ford powerhouse. The shader applies the same bedding detail
+to the ground and projecting shelves. Stones in the waterline band and
+the shelf geometry are procedural. The [gorge geology overview](https://fmr.org/geology-and-natural-history-mississippi-river-gorge)
+and its sand flats photo informed the palette.
+
+Class 2 returns are missing on the bar below Ford. The viewer uses the
+mapped low-water outline with a top roughly a metre above the tail,
+and approximates a grove around high class 1 returns about 240–350 m
+downstream. Small thickets fill the edges of the survey exclusions
+at Ford and upper St. Anthony. [Summer conditions](https://www.mprnews.org/story/2018/07/16/future-of-mississippi-dams-in-the-twin-cities-under-review)
+vary considerably. The exposed area and exact tree positions are estimates.
+
+### Forest along the corridor
+
+Run `python scene/tools/woodland.py` after the terrain export to rebuild
+`scene/river/wood.json`. In each 4 m cell the highest unclassified
+return is compared with nearby ground and the heights of its neighbours.
+Buildings, roads, bridges and areas with their own tree models are masked
+before selecting local peaks. Wider spacing inland keeps the river-facing
+edge more detailed. These 34,199 candidates estimate canopy cover. Even
+after filtering, some may represent structures. The file stores half-metre
+root coordinates, metre heights, afternoon light exposure estimated from
+nearby high returns, and a flag for the first 29 m from shore.
+
+The renderer plants roots on the triangulated ground. The branching,
+wind response and layer of low shrubs are interpretations informed by
+[the park board’s gorge inventory](https://www.minneapolisparks.org/wp-content/uploads/2019/06/mgrp_2_park_conditions_analysis_and_opportunities.pdf)
+and the [North Mississippi plan](https://www.minneapolisparks.org/wp-content/uploads/2025/03/NorthMississppi_CAC-Meeting-01-Accessible.pdf#page=10).
+It projects broad crowns onto a horizontal plane for ground darkening
+and river shadows. Steep slopes can move those shadows out of register.
+
+### Third Avenue above the falls
+
+[Bridge 2440, pp. 5–7 and 21](https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination_tcm36-619721.pdf#page=5)
+gives the arrangement of the five ribbed arches, two barrel arches and
+three wider piers with projecting overlooks. The centreline follows
+the two mapped road segments and the flares on OSM way 424132920.
+Intermediate pier positions and the 13–16 m road grade are estimates
+from the span lengths and the 3DEP profile during rehabilitation.
+Pier cavities, suspended utilities, column reinforcement, the east
+stairs and small openings under the approaches are omitted. Railing
+panels and the paired lanterns are simplified from
+[the reopened deck](https://www.mprnews.org/story/2023/10/27/third-avenue-bridge-reopens-after-two-years)
+and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge/).

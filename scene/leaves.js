@@ -1,7 +1,8 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import { sprig } from './sprig.js'
 import { gust } from './wind.js'
-import { V } from './model.js'
+import { V, seedRandom } from './model.js'
 import { toSun } from './sky.js'
 import { signCenter } from './sign.js'
 
@@ -24,7 +25,7 @@ function transmittance(stands) {
       point.divideScalar(step).add(origin)
       const { x, y, z } = point
       if (x < 1 || x >= width - 2 || y < 0 || y >= height - 2 || z < 1 || z >= depth - 2) continue
-      if (near) candidates.push([item, point.clone()])
+      if (near && !compact) candidates.push([item, point.clone()])
       const i = x | 0,
         j = y | 0,
         k = z | 0
@@ -156,7 +157,19 @@ const leafVertex = `
   varying vec3 ray;
 
   void main(){
-    vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
+    vec3 local=position;
+    #ifndef INDIVIDUAL
+      // Bring the curved sheet onto its corner plane before exchanging
+      // indices. Its four corners, tile, tint and anchor stay identical.
+      float reach=distance(instanceMatrix[3].xyz,cameraPosition)/projectionMatrix[1][1];
+      vec3 flatTip=vec3(uv.x-.5-.09*uv.y,uv.y-.08,.19*uv.y-.20);
+      local=mix(local,flatTip,smoothstep(39.,81.,reach));
+    #endif
+    #ifndef INDIVIDUAL
+      // Maintain crown coverage when a spray occupies only a few pixels.
+      local*=1.+.426*smoothstep(146.,435.,reach);
+    #endif
+    vec3 p=(instanceMatrix*vec4(local,1.)).xyz;
     vec3 at=p*voxel+origin;
     vec2 transmission=texture(shade,at).rg;
     float border=max(abs(at.x-.5),abs(at.z-.5));
@@ -252,18 +265,13 @@ const leafFragment = `
     #include <colorspace_fragment>
   }`
 
-function spray() {
-  const geometry = new T.PlaneGeometry(1, 1, 2, 2).translate(0, 0.5, 0)
+function spray(flat) {
+  const geometry = new T.PlaneGeometry(1, 1, flat ? 1 : 2, flat ? 1 : 2).translate(0, 0.5, 0)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i)
-    p.setXYZ(
-      i,
-      x - 0.09 * y * y,
-      y - 0.32 * x * x,
-      0.19 * y + 0.17 * Math.sin(y * Math.PI) - x * x * 0.8,
-    )
+    p.setXYZ(i, x - 0.09 * y * y, y - 0.32 * x * x, 0.19 * y + 0.17 * Math.sin(y * Math.PI) - x * x * 0.8)
   }
   return geometry
 }
@@ -318,10 +326,23 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     })
     if (depth) mesh.customDepthMaterial = depth
     mesh.castShadow = true
+    mesh.computeBoundingSphere()
     scene.add(mesh)
+    return mesh
   }
-
+  function sheet(items, flat) {
+    const geometry = spray(flat)
+    const cells = new Float32Array(items.length * 2)
+    items.forEach(({ tile }, i) => {
+      cells[2 * i] = tile % 4
+      cells[2 * i + 1] = Math.floor(tile / 4)
+    })
+    geometry.setAttribute('cell', new T.InstancedBufferAttribute(cells, 2))
+    return geometry
+  }
+  const groups = (scene.userData.foliage = [])
   const tips = Array.from({ length: 4 }, () => [])
+  const shuffle = seedRandom(337)
   for (const items of stands.values()) {
     let sprays = items
     if (items.some((item) => item.individual)) {
@@ -337,17 +358,49 @@ export function foliage(scene, stands, atlas, blades, time, night) {
       }
     }
     if (!sprays.length) continue
-    const shape = spray()
-    const cells = new Float32Array(sprays.length * 2)
-    sprays.forEach(({ tile }, i) => {
-      cells[2 * i] = tile % 4
-      cells[2 * i + 1] = Math.floor(tile / 4)
-    })
-    shape.setAttribute('cell', new T.InstancedBufferAttribute(cells, 2))
-    addMesh(shape, material, sprays, shadow)
+    for (let j = sprays.length - 1; j > 0; j--) {
+      const k = Math.floor(shuffle() * (j + 1))
+      const tmp = sprays[k]
+      sprays[k] = sprays[j]
+      sprays[j] = tmp
+    }
+    const near = addMesh(sheet(sprays, compact), material, sprays, shadow)
+    near.userData.sprays = true
+    if (!compact) {
+      const flat = spray(true)
+      flat.setAttribute('cell', near.geometry.attributes.cell)
+      // A second draw sharing both large attributes. Only the small
+      // template mesh and the camera mask differ.
+      const far = new T.InstancedMesh(flat, material, 0)
+      far.instanceMatrix = near.instanceMatrix
+      far.instanceColor = near.instanceColor
+      far.count = near.count
+      far.userData.sprays = true
+      far.boundingSphere = near.boundingSphere.clone()
+      far.boundingSphere.radius += 1
+      far.customDepthMaterial = shadow
+      far.castShadow = true
+      near.userData.changingView = far.userData.changingView = true
+      scene.add(far)
+      groups.push({ near, far, bounds: far.boundingSphere })
+    }
   }
   tips.forEach((items, i) => {
-    if (items.length) addMesh(sprig(i), detailed, items)
+    if (!items.length) return
+    const near = addMesh(sprig(i), detailed, items)
+    near.layers.set(1)
+    const proxies = items.slice().reverse()
+    const shape = sheet(proxies, true)
+    const far = addMesh(shape, material, proxies, shadow)
+    far.layers.set(1)
+    const mirror = new T.InstancedMesh(shape, material, 0)
+    mirror.count = far.count
+    mirror.instanceMatrix = far.instanceMatrix
+    mirror.instanceColor = far.instanceColor
+    mirror.boundingSphere = far.boundingSphere
+    mirror.layers.set(2)
+    scene.add(mirror)
+    groups.push({ near, far, bounds: near.boundingSphere, tips: true, count: items.length, mirror })
   })
   return (elapsed, n) => {
     time.value = elapsed

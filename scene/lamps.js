@@ -5,6 +5,7 @@ import { directions, grade, outer, station } from './alignment.js'
 export function lamps(parent) {
   const details = batch(parent)
   const lens = new T.MeshStandardMaterial({ color: 0xbfc3c2, roughness: 0.2, metalness: 0.16 })
+  lens.userData.keepLights = true
   const plate = lens.clone()
   plate.emissive = lens.emissive
   plate.onBeforeCompile = (s) => {

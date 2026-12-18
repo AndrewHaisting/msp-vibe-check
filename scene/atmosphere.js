@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import { skyDome, toSun } from './sky.js'
 import { river } from './water.js'
@@ -10,7 +11,7 @@ export async function atmosphere(scene, renderer) {
   sun.position.copy(sun.target.position).addScaledVector(toSun, 204)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -150, right: 150, bottom: -83, top: 74, near: 3, far: 457 })
-  sun.shadow.mapSize.set(4096, 2048)
+  sun.shadow.mapSize.set(compact ? 2048 : 4096, compact ? 1024 : 2048)
   sun.shadow.bias = -0.000085
   sun.shadow.normalBias = 0.046
   scene.add(sun, sun.target, ambient)

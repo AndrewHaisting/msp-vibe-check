@@ -57,6 +57,8 @@ function paving(parts, stone) {
     [0.092, 1, 1, 0.041],
     [0.117, 0.972, 0.958, 0.045],
   ])
+  slab.userData.proxy = new T.BoxGeometry(1, 0.224, 1)
+  slab.userData.focus = 0.082
   function bank(extent, z0, h0, run, slope, bearing) {
     const turn = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), bearing)
     const tilt = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.atan(slope))
@@ -95,8 +97,7 @@ function avenue(parts, m, stone, rail) {
     box(stone, 0, 2.355, z, 70, 0.297, 0.27, 0xcec6bd)
     box(stone, 0, 2.335, z + 1.51 * side, 69, 0.399, 2.83, 0xddd6cc)
     stair(parts, stone, rail, side)
-    for (let j = 0; j < 5; j++)
-      box(m.dark, side * (5 + 5 * j), 2.412, z - side * 0.158, 0.516, 0.115, 0.155)
+    for (let j = 0; j < 5; j++) box(m.dark, side * (5 + 5 * j), 2.412, z - side * 0.158, 0.516, 0.115, 0.155)
   }
   box(stone, 0, 5.3, -50.02, 42.73, 0.657, 4.53)
   box(stone, 0, 7.62, -54.18, 42.37, 4.51, 4.76)

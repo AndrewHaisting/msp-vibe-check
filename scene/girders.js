@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import { V, seedRandom } from './model.js'
 import { directions, pitch, station, tilt, outer, inner, grade } from './alignment.js'
@@ -8,8 +9,12 @@ const mid = (outer + inner) * 0.5
 const width = outer - inner
 const yAxis = V(0, 1, 0)
 const iron = new T.BoxGeometry()
-const bolt = new T.CylinderGeometry(0.022, 0.026, 0.037, 6)
-const horizontal = new T.CylinderGeometry(0.024, 0.026, 0.036, 6).rotateZ(Math.PI / 2)
+const bolt = new T.CylinderGeometry(0.022, 0.026, 0.037, compact ? 3 : 6, 1, compact)
+const horizontal = new T.CylinderGeometry(0.024, 0.026, 0.036, compact ? 3 : 6, 1, compact).rotateZ(
+  Math.PI / 2,
+)
+
+bolt.userData.inspectionRange = horizontal.userData.inspectionRange = 55
 
 function connector(depth, span, cut) {
   return cast([
@@ -49,8 +54,7 @@ function framing(parts, paint, side, j) {
   }
   member(splice, paint, x, -2.566, a, 1, 1, 1, 0xbdc3ba)
   for (const d of directions)
-    for (let k = -4; k <= 4; k++)
-      member(bolt, paint, x + k * 0.127, -2.603, a + d * 0.257, 1, 1, 1, 0x827b6c)
+    for (let k = -4; k <= 4; k++) member(bolt, paint, x + k * 0.127, -2.603, a + d * 0.257, 1, 1, 1, 0x827b6c)
   for (const wing of directions) {
     const v = side * (mid + wing * (width - 0.9) * 0.25)
     for (const d of directions) {
