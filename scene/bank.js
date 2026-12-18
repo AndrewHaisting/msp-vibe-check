@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import plan from './plan.json'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
@@ -90,8 +91,9 @@ function slope(parent, map) {
     29, 33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
   ]
   const rows = across.length
-  for (let i = 0; i <= 1168; i++) {
-    const x = i * 0.5 - 348
+  const step = compact ? 1 : 0.5
+  for (let i = 0; i <= 584/step; i++) {
+    const x = i * step - 348
     for (const [j, d] of across.entries()) {
       const z = shore(x) - d
       const h = bed(x, d)
@@ -137,7 +139,8 @@ function riprap(parent, m, map) {
   const random = seedRandom(9211)
   const { place, beam, finish } = batch(parent)
   const small = outcrop(0),
-    large = outcrop(1)
+    large = compact ? small : outcrop(1)
+  small.userData.inspectionRange = 360
   const stone = surface(0xfff5e9, { roughness: 0.93, map })
   const palette = [0x847e74, 0x846956, 0x535551, 0x817b74, 0x41433e, 0x545850, 0x898581]
   stone.onBeforeCompile = (s) => {

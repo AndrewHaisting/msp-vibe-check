@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 
 const vertexShader = `
@@ -101,11 +102,15 @@ export function film(renderer) {
   }
   const target = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
-    samples: samples(renderer, capable),
+    samples: compact ? 0 : samples(renderer, capable),
     resolveDepthBuffer: false,
   })
   const scratch = () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
-  const levels = [2, 6, 18].map((divisor) => ({ divisor, raw: scratch(), buffer: scratch() }))
+  const levels = (compact ? [3, 9, 21] : [2, 6, 18]).map((divisor) => ({
+    divisor,
+    raw: scratch(),
+    buffer: scratch(),
+  }))
   const source = { value: null },
     texel = { value: new T.Vector2() }
   const blur = pass(diffuse, { image: source, texel })

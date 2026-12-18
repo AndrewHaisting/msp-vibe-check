@@ -40,6 +40,7 @@ const taper = new T.CylinderGeometry(0.092, 0.065, 0.194, 14)
 const rounded = new T.CylinderGeometry(0.114, 0.114, 0.051, 14)
 const housing = new T.CylinderGeometry(0.071, 0.107, 0.149, 12)
 const bulb = new T.CylinderGeometry(0.046, 0.063, 0.114, 14)
+for (const part of [strap, swivel, bolt]) part.userData.inspectionRange = 60
 const web = cast([
   [-0.435, 0.143, 0.409, 0.042],
   [-0.395, 0.184, 0.513, 0.052],

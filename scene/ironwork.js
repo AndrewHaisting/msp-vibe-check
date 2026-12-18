@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 
 export function scrollwork(detail) {
@@ -5,7 +6,7 @@ export function scrollwork(detail) {
     normals = [],
     index = []
   function strap(path, mirror, width, depth, x = 0) {
-    const p = path.getPoints(detail)
+    const p = path.getPoints(compact ? Math.min(4, detail) : detail)
     function face(a, b, na, nb) {
       const base = positions.length / 3
       for (let i = 0; i < p.length; i++) {
@@ -40,6 +41,7 @@ export function scrollwork(detail) {
       [-1, 1],
     ]
     for (let k = 0; k < 4; k++) {
+      if (compact && k % 2 === 0) continue
       const a = corners[k],
         b = corners[(k + 1) % 4]
       const n = (t) => [(a[0] + b[0]) * 0.5 + t[0] * 0.12, (a[1] + b[1]) * 0.5 + t[1] * 0.12]
@@ -56,6 +58,7 @@ export function scrollwork(detail) {
     spear.bezierCurveTo(-0.5, 0.48, -0.35, 0.65, -0.34, 0.744)
     spear.bezierCurveTo(-0.34, 0.777, -0.5, 0.8, -0.5, 1)
     strap(spear, side, 0.022, 0.056)
+    if (compact && detail <= 2) continue
     const foot = new T.Path()
     foot.moveTo(-0.484, 0.018)
     foot.bezierCurveTo(-0.484, 0.318, -0.01, 0.32, -0.01, 0.116)
@@ -75,5 +78,6 @@ export function scrollwork(detail) {
   shape.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   shape.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
   shape.setIndex(index)
+  shape.userData.inspectionRange = 320
   return shape
 }

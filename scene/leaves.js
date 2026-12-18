@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import { sprig } from './sprig.js'
 import { gust } from './wind.js'
@@ -24,7 +25,7 @@ function transmittance(stands) {
       point.divideScalar(step).add(origin)
       const { x, y, z } = point
       if (x < 1 || x >= width - 2 || y < 0 || y >= height - 2 || z < 1 || z >= depth - 2) continue
-      if (near) candidates.push([item, point.clone()])
+      if (near && !compact) candidates.push([item, point.clone()])
       const i = x | 0,
         j = y | 0,
         k = z | 0
@@ -253,7 +254,7 @@ const leafFragment = `
   }`
 
 function spray() {
-  const geometry = new T.PlaneGeometry(1, 1, 2, 2).translate(0, 0.5, 0)
+  const geometry = new T.PlaneGeometry(1, 1, compact ? 1 : 2, compact ? 1 : 2).translate(0, 0.5, 0)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),

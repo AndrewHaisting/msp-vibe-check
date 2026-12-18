@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import { batch, seedRandom, V } from './model.js'
 import plan from './plan.json'
@@ -17,12 +18,13 @@ const colorRange = [0x596938, 0x536b35, 0x546140, 0x697f42, 0x5c7046, 0x506746, 
 function nursery(scene, bark, stands) {
   const random = seedRandom(5926)
   const between = (min, max) => min + (max - min) * random()
-  const taper = new T.CylinderGeometry(0.63, 1, 1, 6, 1, true)
-  const leader = new T.CylinderGeometry(0.86, 1, 1, 6, 1, true)
+  const taper = new T.CylinderGeometry(0.63, 1, 1, compact ? 3 : 6, 1, true)
+  const leader = new T.CylinderGeometry(0.86, 1, 1, compact ? 3 : 6, 1, true)
   const limbs = new Map()
   let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
   function stem(a, b, radius, tint, fitted) {
+    if (compact && radius < 0.044) return
     const axis = b.clone().sub(a)
     const size = V(radius, axis.length() + radius * 0.91, radius)
     const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
@@ -83,9 +85,7 @@ function nursery(scene, bark, stands) {
       for (let j = 0; j < forks; j++) {
         const side = angle + (j % 2 === 0 ? -1 : 1) * between(0.21, 1.45)
         const from = j === 0 ? end : (tier < 2 ? joint.clone() : hub.clone()).lerp(end, random())
-        const bud = from
-          .clone()
-          .add(along(side, reach * between(0.08, 0.62), length * between(-0.53, 0.62)))
+        const bud = from.clone().add(along(side, reach * between(0.08, 0.62), length * between(-0.53, 0.62)))
         stem(from, bud, radius * (far ? 0.25 : 0.14))
         const sprays = far ? 4 : tier === 0 ? 7 : tier === 1 ? 6 : 4
         for (let k = 0; k < sprays; k++) {
@@ -97,8 +97,7 @@ function nursery(scene, bark, stands) {
           const l = length * between(0.68, 1.24)
           const w = l * between(0.68, 1.05) * (willow ? 0.91 : 1.19)
           const tile =
-            (willow ? 3 : Math.floor(random() * 3)) +
-            (random() < 0.15 ? 0 : 4 + 4 * Math.floor(random() * 3))
+            (willow ? 3 : Math.floor(random() * 3)) + (random() < 0.15 ? 0 : 4 + 4 * Math.floor(random() * 3))
           const matrix = new T.Matrix4().compose(bud, axis, V(w, l, l * 0.75))
           const pigment = tint.clone().multiplyScalar(between(0.77, 1.19))
           leaves.push({ matrix, pigment, tile })
@@ -143,8 +142,7 @@ function plant(tree) {
     if ((x > 29 && x < 85) || (x > -101 && x < -29)) continue
     const d = between(13, 21)
     const y = bed(x, d)
-    if (!fitted(x))
-      tree(V(x, y - 0.25, shore(x) - d), Math.max(4, canopy(x) - y + between(-6.3, -0.6)), 1)
+    if (!fitted(x)) tree(V(x, y - 0.25, shore(x) - d), Math.max(4, canopy(x) - y + between(-6.3, -0.6)), 1)
   }
   for (let j = 1; j < plan.west.length; j++) {
     const [a, b] = plan.west[j - 1],

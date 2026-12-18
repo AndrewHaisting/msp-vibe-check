@@ -1,3 +1,4 @@
+import { fittings } from './quality.js'
 import { Scene } from 'three'
 import { camera, constrain, nearPlane } from './navigation.js'
 import { materials } from './model.js'
@@ -15,6 +16,7 @@ export async function createWorld(renderer) {
   const sign = landmark(scene, m, renderer)
   const land = await landscape(scene, m)
   const sky = await atmosphere(scene, renderer)
+  const detail = fittings(scene)
   let night
   return {
     scene,
@@ -37,6 +39,7 @@ export async function createWorld(renderer) {
         eye.near = near
         eye.updateProjectionMatrix()
       }
+      detail(eye)
       draw(scene, eye, night)
     },
   }

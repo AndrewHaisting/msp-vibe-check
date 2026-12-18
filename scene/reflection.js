@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import { level } from './river/course.js'
 import { samples } from './film.js'
@@ -67,8 +68,8 @@ export function reflection(renderer, time, night) {
   function paint(r, s, c) {
     if (c === mirror) return
     renderer.getDrawingBufferSize(size)
-    const width = Math.round(T.MathUtils.clamp(0.61 * size.x + 66, 320, 1440))
-    const height = Math.round(T.MathUtils.clamp(0.52 * size.y + 96, 320, 960))
+    const width = Math.round(T.MathUtils.clamp((compact ? 0.4 : 0.61) * size.x + 66, 320, 1440))
+    const height = Math.round(T.MathUtils.clamp((compact ? 0.27 : 0.52) * size.y + 96, 320, 960))
     if (
       width === target.width &&
       height === target.height &&
@@ -80,7 +81,7 @@ export function reflection(renderer, time, night) {
     )
       return
     if (!frame(mirror, c, clip, viewport, rise)) return
-    if (stamp < 0) target.samples = samples(renderer, hdr)
+    if (stamp < 0 && !compact) target.samples = samples(renderer, hdr)
     light = night.value
     stamp = time.value
     projection.copy(c.projectionMatrix)

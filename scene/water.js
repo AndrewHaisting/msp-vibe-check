@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 import { pools } from './river/pools.js'
 import { reflection } from './reflection.js'
@@ -142,10 +143,14 @@ const shading =
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
     float sun=getShadowMask();
+    #ifdef LIGHT_RIPPLES
+    gl_FragColor=vec4(reflectionAt(p,footprint,sun),1.);
+    #else
     vec3 delta=hy*0.265;
     vec3 left=reflectionAt(p-delta,footprint,sun);
     vec3 right=reflectionAt(p+delta,footprint,sun);
     gl_FragColor=vec4(.5*(left+right),1.);
+    #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
@@ -157,6 +162,7 @@ export function river(scene, renderer, night, time) {
     new T.ShaderMaterial({
       vertexShader: surface,
       fragmentShader: shading,
+      defines: compact ? { LIGHT_RIPPLES: 1 } : {},
       uniforms: {
         ...T.UniformsUtils.clone(T.UniformsLib.lights),
         ...uniforms,
