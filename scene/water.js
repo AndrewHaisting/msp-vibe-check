@@ -154,7 +154,10 @@ const shading =
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
     float sun=min(getShadowMask(),cityLight(p));
     float aerial=smoothstep(94.,220.,max(.15*dist,cameraPosition.y));
-    if(p.y<-.36 || p.x>1560.) aerial=1.;
+    // The mirror is on the upper pool. Follow the approach to the
+    // horseshoe so a height step cannot cut a wedge out of its reflection.
+    aerial=max(aerial,smoothstep(205.,321.,p.x));
+    if(p.y<-.36) aerial=1.;
     vec3 color=vec3(0.);
     if(aerial<1.) {
       #ifdef MOBILE_RIVER

@@ -264,5 +264,19 @@
     "url": "https://www.opus-group.com/Projects/The-Carlyle",
     "publisher": "Opus",
     "type": "documentation"
+  },
+  {
+    "id": "stone-plan",
+    "title": "Bridge 27004 · Historic Bridge Management Plan, pp. II-1 to III-7",
+    "url": "https://edocs-public.dot.state.mn.us/edocs_public/DMResultSet/download?docId=22699296",
+    "publisher": "Minnesota Department of Transportation",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lock-sections",
+    "title": "Water Control Manual, Upper and Lower St. Anthony Falls Locks and Dams · plates 2-2 to 2-4",
+    "url": "https://water.usace.army.mil/cda/documents/wc/3013/ULSAF%20Manual%202021_PII%20Removed.pdf#page=140",
+    "publisher": "US Army Corps of Engineers, St. Paul District",
+    "type": "engineering_document"
   }
 ]
