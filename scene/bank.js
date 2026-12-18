@@ -129,6 +129,7 @@ function riprap(parent, m, map) {
   const { place, beam, finish } = batch(parent)
   const small = outcrop(0),
     large = outcrop(1)
+  small.userData.fine = large.userData.fine = true
   const stone = surface(0xfff5e9, { roughness: 0.93, map })
   const palette = [0x847e74, 0x846956, 0x535551, 0x817b74, 0x41433e, 0x545850, 0x898581]
   stone.onBeforeCompile = (s) => {

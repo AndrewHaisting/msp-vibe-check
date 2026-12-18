@@ -57,7 +57,7 @@ export function reflection(renderer, time, night) {
   const mirror = new T.PerspectiveCamera()
   // One mask per camera. The mirror is blurred further by the water shader.
   // Do not replay fine fittings or hairline branches into the small target.
-  if (handheld) mirror.layers.set(1)
+  mirror.layers.set(1)
   const projection = new T.Matrix4()
   const view = new T.Matrix4()
   const size = new T.Vector2()

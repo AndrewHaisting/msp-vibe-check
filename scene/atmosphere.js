@@ -2,7 +2,6 @@ import * as T from 'three'
 import { skyDome, toSun } from './sky.js'
 import { terrain } from './terrain.js'
 import { river } from './water.js'
-import { handheld } from './quality.js'
 import { stableShadows } from './shadows.js'
 
 export function atmosphere(scene, renderer, local, maps, shadows) {
@@ -29,11 +28,11 @@ export function atmosphere(scene, renderer, local, maps, shadows) {
   const accent = new T.PointLight(0xff9743, 80, 23)
   accent.position.set(1.5, 16, 5.6)
   scene.add(accent)
-  if (handheld) {
-    scene.traverse(obj => {
-      if (!obj.geometry?.userData.fine && !obj.material?.userData?.fitting) obj.layers.enable(1)
-    })
-  }
+  // The mirror takes a second view of this same scene. Keep all lights
+  // but leave subpixel trim and fasteners in the main view and shadows.
+  scene.traverse(obj => {
+    if (!obj.geometry?.userData.fine && !obj.material?.userData?.fitting) obj.layers.enable(1)
+  })
   function update(t, n) {
     time.value = t
     if (n === lighting) return

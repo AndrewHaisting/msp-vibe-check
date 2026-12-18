@@ -46,6 +46,9 @@ const web = cast([
   [-0.283, 0.208, 0.64, 0.046],
   [-0.143, 0.246, 0.722, 0.046],
 ])
+for (const shape of [fork, edge, capRing, strap, ring, swivel, bolt, taper, rounded, housing, web]) {
+  shape.userData.fine = true
+}
 const wrapRadius = 0.201
 
 function saddleBand(parts, bulbs, m, x, at, angle, near) {

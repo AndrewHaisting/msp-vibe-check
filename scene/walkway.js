@@ -71,6 +71,7 @@ export function walkway(parent, m, night) {
   const lock = new T.CylinderGeometry(0.013, 0.013, 0.016, 6).rotateX(Math.PI / 2)
   const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6)
   const plate = new T.CylinderGeometry(0.5, 0.5, 1, 14)
+  lock.userData.fine = bolt.userData.fine = plate.userData.fine = true
   const random = seedRandom(3171)
   const barrier = cast([
     [0, 0.345, 1, 0.006],

@@ -168,6 +168,7 @@ export function supports(parent, m, night, time) {
   ])
   const trim = surface(0x3c7c86, { roughness: 0.43, metalness: 0.26 })
   const ornament = scrollwork(2)
+  ornament.userData.fine = true
   const unit = V(1, 1, 1)
   for (const z of [start, end]) {
     const h = grade(z)

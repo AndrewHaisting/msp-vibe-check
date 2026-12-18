@@ -351,7 +351,10 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     addMesh(shape, material, sprays, shadow)
   }
   tips.forEach((items, i) => {
-    if (items.length) addMesh(sprig(i), detailed, items)
+    if (!items.length) return
+    const shape = sprig(i)
+    shape.userData.fine = true
+    addMesh(shape, detailed, items)
   })
   return (elapsed, n) => {
     time.value = elapsed
