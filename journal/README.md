@@ -12,7 +12,10 @@ Keep credentials, private notes and raw transcripts outside the journal.
 
 Start with a clean scene and viewer. Use `status ID` to resume, `begin` and
 `end` around each experiment, `check` after each batch and `finish ID` at the
-end. For a new run see [setup](#start-from-either-scene). Local commands use
+end. Put quick checks in the decision's `evidence`. For a substantial
+investigation, use `begin ID 'Question?' --research` even if a decision is open.
+Save the study with `end ID study.json` to resume the decision.
+For a new run see [setup](#start-from-either-scene). Local commands use
 `npm run journal --`. In a snapshot without tooling use `node "$J"` with the
 absolute path to the tooling checkout’s `journal/cli.mjs`.
 
@@ -65,14 +68,22 @@ when other work will refer to an entry. Serialize writes within one worktree.
   If interrupted after saving, retry `end` to recover the saved entry.
   Recovery ignores the new payload.
   `check` fails on a partial snapshot.
-  Retry `finish` to rebuild it. Use
-  `begin ID 'Question?' --research` and `end ID study.json` for a timed study.
+  Retry `finish` to rebuild it.
+- **Time each study** with `begin ID 'Question?' --research` and `end ID study.json`.
+  A study can stand alone or interrupt a decision, including while scene edits
+  are uncommitted. Only standalone studies require a clean scene and viewer
+  at both boundaries. Finish one study before starting the next. The decision
+  keeps its original start, captures and commit history. The CLI records
+  the study in `nestedStudyIds`. Include its ID in `researchRefs` if the
+  findings informed the decision.
 - **Cancel** an accidental decision or study with `cancel ID`. This clears the
-  open interval and prints its title and frame metadata. Captures stay in
+  active interval and prints its title and frame metadata. Cancelling a nested
+  study resumes the decision and leaves the work in its usage. Captures stay in
   `frames/`. Reuse the returned `frames` array in a later decision. Changes and
   commits remain in place and finish still checks coverage. Record actual
   rejected trials with `end`.
-- **Resume** with `status ID` in the same worktree. One interval can be open.
+- **Resume** with `status ID` in the same worktree. `pending` names the active
+  interval. During a nested study, `parentDecision` names the decision to resume.
   Pending state and counter checkpoints live under Git's per-worktree
   `journal` path. They don't travel with a clone. For missed intervals use
   `decision ID file.json` with a title and explicit commit hashes. Mark retrospective
@@ -83,8 +94,9 @@ when other work will refer to an entry. Serialize writes within one worktree.
   `plan ID` prints the baseline, prompt commit and input paths, initial
   budget and follow-ups with elapsed seconds. It doesn't replay them.
   `atBaseline` means HEAD is the prompt commit, regardless of uncommitted edits.
-- **Add research** with `research ID file.json` during a decision for a study
-  sharing its measurement window. Leave study usage null to avoid double counting.
+- **Recover untimed research** with `research ID file.json` if you missed the
+  start. During a decision this leaves the study's usage unknown and the work
+  in the decision total. Mark retrospective entries `reconstructed: true`.
   Use `sources`, `source add file.json`, `components` and `component add file.json`
   to consult and extend the catalogs.
 
@@ -96,7 +108,8 @@ For `prompt ID file.json` use the actual follow-up.
 {"id":"pan-2","kind":"feedback","text":"The leaves flash when I turn toward the bridge."}
 ```
 
-For `research ID file.json` a local check can stand on its own.
+For a study started with `begin ID 'Does wind cause the flashes?' --research`,
+save this local check with `end ID study.json`.
 
 ```json example:research
 {
@@ -134,7 +147,7 @@ scene code in `concepts/river/` and no viewer.
 
 | Run file | Contents |
 | --- | --- |
-| `run.json` | Version, model, baseline, time, usage, purpose (v2), optional effort and budget, final revision when closed |
+| `run.json` | Version, model, baseline, time, usage, purpose (v2), optional compactions, effort and budget, final revision when closed |
 | `inputs/project.md` | Shared project instructions copied at start |
 | `inputs/agent-instructions.md`, `inputs/journal-instructions.md` | Repository and workflow instructions from the tooling checkout |
 | `inputs/prompt.md` | Original assignment committed before handoff |
@@ -184,6 +197,7 @@ tells a reader more than “Performance pass”.
 | `approach` | Required | What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked. |
 | `result` | Required | What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open. |
 | `researchRefs` | Defaults to [] | Link studies that informed this choice by study ID or run/study. |
+| `nestedStudyIds` | Automatic | Local studies recorded during this decision in chronological order, including uncited studies. Omitted when nesting is unknown. |
 | `frames` | Optional | Images attached to the decision. Capture adds these automatically. |
 | `frames[].file` | Required | Unique image filename. |
 | `frames[].role` | Required | Purpose of the image. `before`, `after`, `trial`, `reference`, `diagnostic` |
@@ -322,34 +336,86 @@ Render text as text nodes. Remote content and availability aren't archived.
 
 ### Time and tokens
 
+Decision wall time and `usage` cover the entire experiment, including research.
+Supply the full interval if you provide explicit usage. Never add a nested
+study's tokens to that total a second time. Use the independently measured
+run usage for the budget.
+
+The CLI records local studies completed during a decision in `nestedStudyIds`,
+including uncited studies. An empty list means none were recorded. Older
+decisions can omit the field when nesting is unknown. `researchRefs` controls
+the bibliography independently. A study can inform many decisions and
+share the interval of only one.
+
+[decisionView](citations.mjs) derives `exclusiveUsage` from the saved decision
+and the study map. For example, a decision with 250 input tokens and two
+50-token studies has 150 input tokens outside those studies. The archive
+keeps the original 250. If nesting or a measurement is missing, or subtraction
+would give impossible counts, only the breakdown is unknown (`null`).
+An estimate makes the breakdown an estimate. A counter rollback or thread
+change observed during the decision invalidates its automatic total.
+
 Wall time runs from `startedAt` to `timestamp` (run level uses `endedAt`).
 It includes waits and pauses. Entry start times require a measured or estimated
 `timeBasis`. Usage is independently nullable. Input includes cached input and
 output includes reasoning. The overnight counter is input minus cached input
 plus output. Run totals include time between decisions.
 
-With `--codex`, the CLI reads the last 4 MiB of the local rollout matching
-`CODEX_THREAD_ID` under `CODEX_HOME/sessions` (default `~/.codex/sessions`).
-It samples cumulative `token_usage_record` counters at boundaries. Counter
-checkpoints store IDs and numeric readings in private Git state. Deltas reflect
-reported responses and can lag tool calls. Missing readings, unchanged response
-IDs, thread switches and resets yield null. Other harnesses can supply a
-schema-valid usage object explicitly. Label estimates and preserve unknowns.
+### Optional telemetry
 
-For another harness, use `--counters FILE` in place of
-`--codex`. The harness must update a small JSON file (up to 16 KiB) with
-cumulative measured totals before each reading. For example,
+Any agent can report token usage, context compactions or both. Pass
+`--counters FILE` to `start` with a JSON file outside the repository (up
+to 16 KiB). Update it before each reading at `start`, `begin`, `end`,
+`status` and `finish`. A [local adapter](adapters/README.md) can also
+read telemetry directly from a supported session log.
 
 ```json example:counters
-{"thread":"session-1","response":"turn-7","counts":{"inputTokens":420,"cachedInputTokens":300,"outputTokens":78,"reasoningTokens":12}}
+{
+  "thread": "session-1",
+  "response": "turn-7",
+  "counts": { "inputTokens": 420, "cachedInputTokens": 300, "outputTokens": 78, "reasoningTokens": 12 },
+  "compactions": ["2026-12-15T05:10:00.000Z"]
+}
 ```
 
-Keep the file outside the repository. The CLI remembers its absolute path in
-private worktree state and reads it at start, begin, end, status and finish.
-Use a stable thread ID and change the response ID with each new reading.
-If reasoning usage is unknown, omit `reasoningTokens` or set it to `null`.
-Missing or invalid required counters yield null for the whole reading.
-Explicit entry usage takes precedence.
+Use the same `thread` ID for the whole run. The file path, IDs and counter
+checkpoints stay in private worktree state. A missing file or a different
+thread leaves automatic measurements unknown.
+
+For token usage, supply cumulative measured `counts` and change `response`
+with each new reading. Omit `reasoningTokens` or set it to `null` if unknown.
+Missing or invalid counters, unchanged response IDs and counter resets yield
+null usage. You can also provide usage directly on an entry. Explicit usage
+takes precedence. Label estimates and preserve unknowns.
+
+### Context compactions
+
+Supply `compactions` as the full list of observed timestamps for the session,
+including events between decisions. Include a time zone on each timestamp.
+For compactions alone, supply just `thread` and `compactions`. For token
+usage alone, omit `compactions`.
+
+`status ID` reports `compactionCount`. At finish, the CLI saves the
+`compactions` array in `run.json`. It keeps only events from run start
+through finish and sorts the timestamps in UTC. An empty list means zero
+observed events.
+Omit the list if coverage is incomplete. A missing or malformed list leaves
+the count null and the field absent without affecting valid token readings.
+Existing archives remain valid. Use the updated validator for archives
+containing the field.
+
+To fill a missing list on a finished run, use the original worktree with
+its private state and telemetry source. For `--counters`, supply the full
+history for the original thread at the saved path. Verify coverage first.
+
+```sh
+node "$J" backfill-compactions river-night-02
+node "$J" check runs/river-night-02
+git diff -- runs/river-night-02/run.json
+```
+
+Backfill preserves existing measurements, including an empty list. It fails
+without writing if the original telemetry is unavailable.
 
 ## Finish and verify
 
@@ -366,10 +432,11 @@ Linked commits must be in range. Multiple decisions can share a commit. Explicit
 directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
-The CLI closes the run to further edits. The directory check works outside Git
-with the journal validator, even without the shared catalogs or other runs. Preserve
-the entire folder including frames. Commit journal data according to the run's
-instructions. No hooks enforce opt-in or prove that the account is truthful.
+Finished runs accept only the compaction backfill described above. The
+directory check works outside Git with the journal validator, even without the
+shared catalogs or other runs. Preserve the entire folder including frames.
+Commit journal data according to the run's instructions. No hooks enforce
+opt-in or prove that the account is truthful.
 
 ## Start from either scene
 
@@ -393,7 +460,7 @@ For a snapshot without the tooling, give the agent the tooling checkout path.
 ```sh
 J=/absolute/path/to/landing-site-journal/journal/cli.mjs
 node "$J" init  # only in a checkout without a journal directory
-node "$J" start river-night-02 MODEL --purpose "$PURPOSE" --budget 5000000 --codex
+node "$J" start river-night-02 MODEL --purpose "$PURPOSE" --budget 5000000
 ```
 
 `init` copies the component catalog and creates an empty source list.
@@ -401,6 +468,7 @@ In this checkout skip `init` and use `npm run journal --` in place of
 `node "$J"`. Use the same tooling revision for comparable runs.
 
 Supply the actual model name and set `PURPOSE` to the [run purpose](#run-purpose).
-Optional flags include `--effort LEVEL`, `--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
-metadata. Configure the actual limit in the agent harness. Start from inside
-the working agent's session for useful counters. The CLI never launches agents.
+Optional flags include `--effort LEVEL`,
+`--repeat-of RUN-ID` and [`--counters FILE`](#optional-telemetry) for measured
+usage or compactions. The budget is metadata. Configure the actual limit in
+the agent harness. The CLI never launches agents.

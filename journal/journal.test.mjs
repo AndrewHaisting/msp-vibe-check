@@ -6,9 +6,10 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { renderReadme } from './readme.mjs'
-import { delta, sample } from './telemetry.mjs'
+import { delta, runTelemetry, sample } from './telemetry.mjs'
 import { decisionView } from './citations.mjs'
 import { validateJournal } from './validate.mjs'
+import { exclusiveUsage } from './usage.mjs'
 
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', import.meta.url)))
 const components = read('components')
@@ -38,7 +39,7 @@ test('README field tables match the schema', () => {
   assert.deepEqual([...table.matchAll(/^\| `([^`]+)`/gm)].map(m => m[1]), magnitude.enum)
 })
 
-test('README JSON snippets validate against the example journal and source catalog', t => {
+test('README JSON snippets validate against the example journal and source catalog', async t => {
   const snippets = new Map()
   for (const [, tag, body] of readme.matchAll(/^```json(?: example:(\w+))?\n([\s\S]*?)\n```$/gm)) {
     assert.ok(tag, 'Add an example tag to ' + body.slice(0, 50))
@@ -51,12 +52,16 @@ test('README JSON snippets validate against the example journal and source catal
     snippets.delete(tag)
     return value
   }
-  const counters = take('counters')
+  const { compactions, ...counters } = take('counters')
   const dir = mkdtempSync(join(tmpdir(), 'river-counters-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const countersFile = join(dir, 'sample.json')
-  writeFileSync(countersFile, JSON.stringify(counters))
-  assert.deepEqual(sample({ countersFile }), counters)
+  writeFileSync(countersFile, JSON.stringify({ ...counters, compactions }))
+  const initial = sample({ countersFile })
+  assert.deepEqual(initial, counters)
+  const run = { ...example().run, endedAt: '2026-12-15T06:00:00Z' }
+  const reading = await runTelemetry({ countersFile, initial }, run)
+  assert.deepEqual(reading.compactions, compactions)
   const studyFields = take('studyFields')
   const decisionFields = take('decisionFields')
   assert.deepEqual(Object.keys(studyFields), ['sourcesConsulted'])
@@ -196,6 +201,73 @@ test('an unlinked study preserves uncited sources and rejects unknown or duplica
   assert.throws(snapshot, /sourcesConsulted/)
 })
 
+test('study deductions preserve estimates and unknowns without producing impossible counts', () => {
+  const subtractUsage = (usage, part) => exclusiveUsage({ usage, nestedStudyIds: ['study'] },
+    new Map([['study', { usage: part }]]))
+  const total = { basis: 'measured', inputTokens: 100, cachedInputTokens: 80, outputTokens: 10, reasoningTokens: 4 }
+  const part = { basis: 'estimated', inputTokens: 25, cachedInputTokens: 20, outputTokens: 3 }
+  assert.deepEqual(subtractUsage(total, part),
+    { basis: 'estimated', inputTokens: 75, cachedInputTokens: 60, outputTokens: 7 })
+  assert.deepEqual(subtractUsage(total, total),
+    { basis: 'measured', inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, reasoningTokens: 0 })
+  assert.equal(subtractUsage(total, null), null)
+  assert.equal(subtractUsage(null, part), null)
+  assert.equal(subtractUsage(total, { ...part, inputTokens: 101 }), null)
+  assert.equal(subtractUsage(total, { ...part, cachedInputTokens: 0 }), null)
+  assert.equal(subtractUsage(total, { ...part, outputTokens: 9, reasoningTokens: 1 }), null)
+})
+
+test('exclusive usage only uses recorded nesting and never overwrites the inclusive total', () => {
+  const usage = { basis: 'measured', inputTokens: 100, cachedInputTokens: 80, outputTokens: 10 }
+  const studies = byId([
+    { id: 'cited', usage },
+    { id: 'nested', usage: { basis: 'estimated', inputTokens: 60, cachedInputTokens: 50, outputTokens: 6 } },
+  ])
+  const decision = { usage, researchRefs: ['cited'] }
+  assert.equal(exclusiveUsage(decision, studies), null) // Historical record, nesting unknown.
+  decision.nestedStudyIds = []
+  assert.deepEqual(exclusiveUsage(decision, studies), usage)
+  decision.nestedStudyIds = ['nested']
+  assert.deepEqual(exclusiveUsage(decision, studies),
+    { basis: 'estimated', inputTokens: 40, cachedInputTokens: 30, outputTokens: 4 })
+  assert.equal(exclusiveUsage({ ...decision, usage: null }, studies), null)
+  assert.equal(exclusiveUsage(decision, new Map()), null)
+  decision.nestedStudyIds.push('cited')
+  assert.equal(exclusiveUsage(decision, studies), null)
+  assert.equal(decision.usage.inputTokens, 100)
+})
+
+test('nested studies are local, ordered, non-overlapping and owned by one decision', () => {
+  const entry = example()
+  const [decision, later] = entry.decisions
+  const [first, second] = entry.research
+  const time = minute => '2026-12-14T23:' + minute + ':00-06:00'
+  const measured = { timeBasis: 'measured' }
+  Object.assign(decision, measured, { startedAt: time(10), nestedStudyIds: [first.id, second.id] })
+  Object.assign(first, measured, { startedAt: time(10), timestamp: time(20) })
+  Object.assign(second, measured, { startedAt: time(20), timestamp: time(30) })
+  const check = () => validateJournal(components, sources, new Map([['example', entry]]))
+  check() // The second study is only cited by the later decision.
+  for (const [ids, pattern] of [
+    [[first.id, first.id], /duplicate/],
+    [['other/' + first.id], /pattern/],
+    [['missing'], /unknown nested study/],
+    [[second.id, first.id], /overlaps/],
+  ]) {
+    decision.nestedStudyIds = ids
+    assert.throws(check, pattern)
+  }
+  decision.nestedStudyIds = [first.id, second.id]
+  second.startedAt = time(19)
+  assert.throws(check, /overlaps/)
+  second.startedAt = time(20)
+  decision.startedAt = time(11)
+  assert.throws(check, /outside/)
+  decision.startedAt = time(10)
+  Object.assign(later, measured, { startedAt: time(10), nestedStudyIds: [first.id] })
+  assert.throws(check, /multiple decisions/)
+})
+
 test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fields fail', () => {
   for (const [edit, pattern] of [
     [d => { d.evidence[1].cite = 'hennepin-enginering#cross-section' }, /Did you mean hennepin-engineering/],
@@ -226,11 +298,13 @@ test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fie
   }
 })
 
-test('opt-in workflow checks Git history only at finish and preserves rejected work', t => {
+function trialJournal(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'journal-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const env = { ...process.env }
   for (const key in env) if (key.startsWith('GIT_')) delete env[key]
+  delete env.CODEX_HOME
+  delete env.CODEX_THREAD_ID
   const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
   const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url))
   function invoke(...args) {
@@ -263,6 +337,11 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
     return git('rev-parse', 'HEAD')
   }
   const before = commit()
+  return { cwd, git, invoke, ok, fails, write, dir, commit, before }
+}
+
+test('opt-in workflow checks Git history only at finish and preserves rejected work', t => {
+  const { cwd, git, invoke, ok, fails, write, dir, commit, before } = trialJournal(t)
   ok('check')
   fails(/pattern/, 'start', '../trial', 'test')
   const path = join(cwd, dir, 'inputs', 'prompt.md')
@@ -274,20 +353,25 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   writeFileSync(path, 'Changed prompt')
   fails(/Prompt differs/, 'start', 'trial', 'test')
   writeFileSync(path, 'Test the bridge.')
-  const counters = n => write('usage.json', {
-    thread: 'trial', response: String(n), private: 'never persist',
+  const counters = (n, compactions) => write('usage.json', {
+    thread: 'trial', response: String(n), private: 'never persist', compactions,
     counts: { inputTokens: n * 10, cachedInputTokens: n, outputTokens: n * 2, reasoningTokens: n === 1 ? null : n },
   })
-  counters(1)
-  fails(/file path/, 'start', 'trial', 'test', '--counters', '   ')
-  fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
-  fails(/--purpose.*purpose in the prompt or summarize its goal/, 'start', 'trial', 'test')
-  ok('start', 'trial', 'test', '--purpose', 'Test the bridge.', '--counters', 'usage.json')
+  counters(1, [])
+  fails(/--purpose/, 'start', 'trial', 'test')
+  const start = ['start', 'trial', 'test', '--purpose', 'Test the bridge.']
+  fails(/file path/, ...start, '--counters', '   ')
+  fails(/either/, ...start, '--codex', '--counters', 'usage.json')
+  ok(...start, '--counters', 'usage.json')
   assert.doesNotMatch(readFileSync(join(cwd, '.git/journal/trial.json'), 'utf8'), /never persist/)
+  const status = () => JSON.parse(invoke('status', 'trial').stdout)
+  const { startedAt, compactionCount } = status()
+  assert.equal(compactionCount, 0)
   write('usage.json', { thread: 'trial', response: 'bad', counts: {} })
-  assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage, null)
+  assert.equal(status().usage, null)
   counters(2)
-  assert.deepEqual(JSON.parse(invoke('status', 'trial').stdout).usage, {
+  assert.equal(status().compactionCount, null)
+  assert.deepEqual(status().usage, {
     basis: 'measured', inputTokens: 10, cachedInputTokens: 1, outputTokens: 2,
   })
   fails(/already exists/, 'start', 'trial', 'test')
@@ -315,6 +399,33 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   assert.equal(JSON.parse(recovered.stdout).result, JSON.parse(payload[1]).result)
   assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'decisions.json'))).length, 1)
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).pending, null)
+  assert.deepEqual(JSON.parse(recovered.stdout).nestedStudyIds, [])
+
+  // The last counter is above the decision start but below the completed study.
+  ok('begin', 'trial', 'Check the bridge')
+  counters(4)
+  ok('begin', 'trial', 'Is the deck visible?', '--research')
+  counters(7)
+  const study = { components: ['bridge'], findings: [], outcome: 'inconclusive', application: 'Retry later.' }
+  write('study.json', study)
+  ok('end', 'trial', 'study.json')
+  counters(6)
+  write('check.json', { ...JSON.parse(payload[1]), outcome: 'unchanged' })
+  const checked = JSON.parse(invoke('end', 'trial', 'check.json').stdout)
+  assert.equal(checked.usage, null)
+  assert.deepEqual(checked.nestedStudyIds, ['is-the-deck-visible'])
+
+  // Untimed research leaves the supplied total intact and the breakdown unknown.
+  ok('begin', 'trial', 'Revisit the bridge')
+  const usage = { basis: 'measured', inputTokens: 40, cachedInputTokens: 20, outputTokens: 10 }
+  write('manual.json', { ...JSON.parse(payload[1]), outcome: 'unchanged', usage })
+  write('note.json', { ...study, question: 'Which angle?' })
+  ok('research', 'trial', 'note.json')
+  const manual = JSON.parse(invoke('end', 'trial', 'manual.json').stdout)
+  assert.deepEqual(manual.usage, usage)
+  assert.deepEqual(manual.nestedStudyIds, ['which-angle'])
+  const research = JSON.parse(readFileSync(join(cwd, dir, 'research.json')))
+  assert.equal(exclusiveUsage(manual, byId(research)), null)
   mkdirSync(join(cwd, 'viewer'))
   write('viewer/config.json', {})
   fails(/Uncommitted/, 'finish', 'trial')
@@ -340,15 +451,57 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   writeFileSync(path, 'New direction')
   fails(/Prompt differs/, 'finish', 'trial')
   writeFileSync(path, 'Test the bridge.')
-  counters(3)
+  const second = new Date().toISOString()
+  counters(3, [second, '2000-01-01T00:00:00Z', startedAt, '2100-01-01T00:00:00Z'])
+  assert.equal(status().compactionCount, 2)
   write(dir + 'sources.json', [])
   fails(/Incomplete snapshot.*Retry finish/, 'check')
   assert.match(invoke('status', 'trial').stderr, /Incomplete snapshot/)
   ok('finish', 'trial')
-  assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).usage.inputTokens, 20)
+  const finished = JSON.parse(readFileSync(join(cwd, dir, 'run.json')))
+  assert.equal(finished.usage.inputTokens, 20)
+  assert.deepEqual(finished.compactions, [startedAt, second])
+  assert.doesNotMatch(JSON.stringify(finished), /never persist|usage\.json|"thread"|"response"/)
   ok('check')
-  assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).endCommit, viewerHash)
+  assert.equal(finished.endCommit, viewerHash)
   fails(/already finished/, 'finish', 'trial')
+})
+
+test('a session can report and backfill compactions without token counters', t => {
+  const { cwd, git, invoke, ok, fails, write, dir } = trialJournal(t)
+  mkdirSync(join(cwd, dir, 'inputs'), { recursive: true })
+  writeFileSync(join(cwd, dir, 'inputs/prompt.md'), 'Test the bridge.')
+  git('add', dir + 'inputs/prompt.md')
+  git('commit', '-qm', 'docs: record trial prompt')
+  const events = (compactions, thread = 'session a') => write('events.json', { thread, compactions })
+  const status = () => JSON.parse(invoke('status', 'trial').stdout)
+  const archive = () => JSON.parse(readFileSync(join(cwd, dir, 'run.json')))
+  events([])
+  ok('start', 'trial', 'test', '--purpose', 'Test the bridge.', '--counters', 'events.json')
+  const { startedAt } = archive()
+  events([startedAt])
+  assert.equal(status().compactionCount, 1)
+  assert.equal(status().usage, null)
+  write(dir + 'decisions.json', [{ ...example().decisions[2], timestamp: new Date().toISOString() }])
+  events([], 'session b')
+  assert.equal(status().compactionCount, null)
+  ok('finish', 'trial')
+  const finished = archive()
+  assert.equal(finished.usage, null)
+  assert.ok(!Object.hasOwn(finished, 'compactions'))
+  const backfill = ['backfill-compactions', 'trial']
+  fails(/unavailable/, ...backfill)
+  events([startedAt, 'invalid'])
+  fails(/unavailable/, ...backfill)
+  assert.deepEqual(archive(), finished)
+  events([finished.endedAt, startedAt])
+  assert.equal(status().compactionCount, null)
+  ok(...backfill)
+  assert.deepEqual(archive(), { ...finished, compactions: [startedAt, finished.endedAt] })
+  events([])
+  ok(...backfill)
+  assert.equal(status().compactionCount, 2)
+  ok('check', dir)
 })
 
 test('telemetry never guesses across resets, missing readings or different threads', () => {
@@ -359,4 +512,28 @@ test('telemetry never guesses across resets, missing readings or different threa
   assert.equal(delta(after, before), null)
   assert.equal(delta(before, { ...after, thread: 'b' }), null)
   assert.deepEqual(delta(before, after), { basis: 'measured', inputTokens: 2, cachedInputTokens: 1, outputTokens: 1 })
+})
+
+test('portable readings validate token counts and compaction timestamps independently', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'journal-readings-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const countersFile = join(dir, 'reading.json')
+  const initial = { thread: 'any session', response: '1', counts: { inputTokens: 3, cachedInputTokens: 1, outputTokens: 2 } }
+  const state = { countersFile, initial }
+  const run = { startedAt: '2026-01-02T00:00:00Z', endedAt: '2026-01-02T01:00:00Z', usage: null }
+  const read = async (compactions, counts = initial.counts) => {
+    writeFileSync(countersFile, JSON.stringify({ ...initial, response: '2', counts, compactions }))
+    return runTelemetry(state, run, { finishing: true })
+  }
+  const usage = { basis: 'measured', inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 }
+  assert.deepEqual(await read([]), { usage, compactions: [] })
+  const start = '2026-01-01T18:00:00-06:00'
+  assert.deepEqual(await read([start], {}), { usage: null, compactions: ['2026-01-02T00:00:00.000Z'] })
+  for (const invalid of [undefined, null, 0, start, [start, 0], ['2026-01-02'], ['2026-02-30T00:00:00Z']])
+    assert.deepEqual(await read(invalid), { usage, compactions: null })
+  const oversized = JSON.stringify({ ...initial, compactions: [], extra: 'x'.repeat(16384) })
+  for (const invalid of ['{', '{}', oversized]) {
+    writeFileSync(countersFile, invalid)
+    assert.deepEqual(await runTelemetry(state, run, { finishing: true }), { usage: null, compactions: null })
+  }
 })

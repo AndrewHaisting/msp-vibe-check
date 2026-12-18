@@ -1,21 +1,23 @@
 import { execFileSync } from 'node:child_process'
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { checkpoint, closeInterval, savedInterval } from './intervals.mjs'
 import { validateJournal } from './validate.mjs'
-import { sample, delta } from './telemetry.mjs'
+import { sample, delta, runTelemetry, startTelemetry, telemetryOptions } from './telemetry.mjs'
 
 const usage = {
   init: '', components: '', sources: '', check: '[archive-directory]',
-  start: 'ID MODEL --purpose TEXT [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
+  start: 'ID MODEL --purpose TEXT [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--counters FILE]',
   component: 'add JSON', source: 'add JSON', locator: 'SOURCE ID JSON',
   prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
   begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
-  cancel: 'ID', status: 'ID', plan: 'ID', finish: 'ID',
+  cancel: 'ID', status: 'ID', plan: 'ID', finish: 'ID', 'backfill-compactions': 'ID',
 }
 const syntax = command => ('journal ' + command + ' ' + usage[command]).trim()
 const help = Object.keys(usage).map(syntax).join('\n') +
-  '\nJSON is a file path or - for stdin. Run from the scene repository root.'
+  '\nJSON is a file path or - for stdin. Run from the scene repository root.' +
+  '\n--counters FILE reads token counts, compaction timestamps or both. See journal/adapters/README.md for local adapters.'
 const root = 'journal'
 const runsDir = 'runs'
 // The original and Astra snapshots predate the scene directory rename.
@@ -87,7 +89,7 @@ function load(command, id) {
       throw Error(dir + ' — ' + error.message)
     }
   }
-  if (['status', 'plan', 'cancel', 'begin', 'capture'].includes(command)) {
+  if (['status', 'plan', 'backfill-compactions', 'cancel', 'begin', 'capture'].includes(command)) {
     add(id)
     const target = runs.get(id)
     if (target && !target.run.endedAt && Array.isArray(target.decisions)) {
@@ -165,13 +167,8 @@ function start(data, id, model, flags, stateDir) {
   check(data)
   if ([...data.runs.values()].some(e => e.run !== run && !e.run.endedAt))
     throw Error('Resume the open run or use another worktree')
+  const state = { startedAt: run.startedAt, ...startTelemetry(flags) }
   mkdirSync(stateDir, { recursive: true })
-  const state = { startedAt: run.startedAt, codex: !!flags.codex }
-  if (flags.counters) state.countersFile = resolve(flags.counters)
-  if (state.codex || state.countersFile) {
-    state.initial = sample(state)
-    if (!state.initial) console.error('No initial counters. Run usage will be unknown.')
-  }
   save(stateDir, id, state)
   mkdirSync(join(dir, 'frames'))
   const inputs = join(dir, 'inputs')
@@ -182,7 +179,7 @@ function start(data, id, model, flags, stateDir) {
   print(run)
 }
 
-function finish(data, entry, state) {
+async function finish(data, entry, state) {
   if (state.pending) throw Error('End the open interval before finishing')
   cleanRunPaths()
   const { run, decisions, dir } = entry
@@ -191,7 +188,9 @@ function finish(data, entry, state) {
   Object.assign(entry, frozen)
   run.endedAt = now()
   run.endCommit = head()
-  if (state.initial) run.usage ??= delta(state.initial, sample(state))
+  const { usage, compactions } = await runTelemetry(state, run, { finishing: true })
+  run.usage = usage
+  if (compactions) run.compactions = compactions
   check(data)
   const all = new Set(history(run.promptCommit, run.endCommit))
   const missing = new Set(history(run.promptCommit, run.endCommit, ...trackedPaths))
@@ -236,7 +235,7 @@ function append(data, target, name, item) {
   print(item)
 }
 
-function report(entry, state, plan) {
+async function report(entry, state, plan) {
   const { run, prompts, decisions, research } = entry
   const elapsed = time => (Date.parse(time) - Date.parse(run.startedAt)) / 1000
   if (plan) return print({
@@ -244,20 +243,21 @@ function report(entry, state, plan) {
     project: join(entry.dir, 'inputs', 'project.md'), prompt: join(entry.dir, 'inputs', 'prompt.md'), tokenBudget: run.tokenBudget,
     prompts: prompts.map(p => ({ ...p, offsetSeconds: elapsed(p.timestamp) })),
   })
-  const usage = run.usage ?? (!run.endedAt && state.initial ? delta(state.initial, sample(state)) : null)
+  const { usage, compactions } = run.endedAt ? run : await runTelemetry(state, run)
   print({
-    ...run, usage, elapsedSeconds: elapsed(run.endedAt ?? now()),
+    ...run, usage, compactionCount: compactions?.length ?? null, elapsedSeconds: elapsed(run.endedAt ?? now()),
     currentBudget: prompts.findLast(p => p.tokenBudget !== undefined)?.tokenBudget ?? run.tokenBudget,
     uncachedPlusOutput: usage ? usage.inputTokens - usage.cachedInputTokens + usage.outputTokens : null,
     decisions: decisions.length, studies: research.length, prompts: prompts.length,
     pending: state.pending?.title ?? null,
+    parentDecision: state.pending?.parent?.title,
   })
 }
 
-function main() {
+async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    counters: { type: 'string' }, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
-    purpose: { type: 'string' }, 'repeat-of': { type: 'string' }, codex: { type: 'boolean' },
+    ...telemetryOptions, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
+    purpose: { type: 'string' }, 'repeat-of': { type: 'string' },
     research: { type: 'boolean' }, help: { type: 'boolean' },
   } })
   const [command, id, arg, extra, caption] = positionals
@@ -269,8 +269,6 @@ function main() {
   if (required[0] === 'add' && id !== 'add') throw Error('Expected add. Usage: ' + syntax(command))
   if (args.length < required.length) throw Error('Missing ' + required[args.length] + '. Usage: ' + syntax(command))
   if (args.length > max) throw Error('Unexpected argument ' + args[max] + '. Usage: ' + syntax(command))
-  if (values.codex && values.counters !== undefined) throw Error('Choose either --codex or --counters')
-  if (values.counters !== undefined && !values.counters.trim()) throw Error('Expected a file path for --counters')
   for (const key of Object.keys(values))
     if (command !== (key === 'research' ? 'begin' : 'start')) throw Error('Unexpected option --' + key)
   if (command === 'check' && id) {
@@ -310,18 +308,37 @@ function main() {
   let state = existsSync(join(stateDir, id + '.json')) ? read(stateDir, id) : {}
   if (state.startedAt !== entry.run.startedAt) state = {}
   if (command === 'status' || command === 'plan') return report(entry, state, command === 'plan')
+  if (command === 'backfill-compactions') {
+    const { run, dir } = entry
+    if (!run.endedAt) throw Error('Expected a finished run')
+    if (run.compactions) return print(run)
+    const { compactions } = await runTelemetry(state, run)
+    if (!compactions) throw Error('Original compaction telemetry unavailable')
+    run.compactions = compactions
+    check(data)
+    save(dir, 'run', run)
+    return print(run)
+  }
   if (entry.run.endedAt) throw Error('Run already finished ' + id)
   if (command === 'finish') return finish(data, entry, state)
   const pending = state.pending
   if (command === 'begin') {
     if (!arg.trim()) throw Error('Expected a nonblank title or research question')
-    if (pending) throw Error('Already recording ' + pending.title)
-    cleanRunPaths()
+    if (pending && (pending.research || !values.research)) throw Error('Already recording ' + pending.title)
+    if (pending && savedInterval(entry, pending)) throw Error('Interval already saved. Retry end to recover it.')
+    // A nested study can investigate work in progress. Only the outer
+    // interval owns the scene and viewer commit boundaries.
+    if (!pending) cleanRunPaths()
     state.pending = { title: arg, research: !!values.research, startedAt: now(),
-      base: head(), counters: sample(state), frames: [] }
+      base: head(), counters: checkpoint(state), frames: [], parent: pending }
+    // Research is append-only. Remember the boundary so retrying a saved
+    // study cannot lose or duplicate its link to the open decision.
+    if (!values.research) state.pending.researchStart = entry.research.length
   } else if (command === 'cancel') {
     if (!pending) throw Error('No open interval')
-    delete state.pending
+    if (savedInterval(entry, pending)) throw Error('Interval already saved. Retry end to recover it.')
+    if (pending.parent) checkpoint(state)
+    closeInterval(state)
   } else if (command === 'capture') {
     if (!pending || pending.research) throw Error('Begin a decision before capturing')
     const file = basename(arg)
@@ -332,12 +349,11 @@ function main() {
     pending.frames.push({ file, role: extra, caption })
   } else if (command === 'end') {
     if (!pending) throw Error('No open interval')
-    cleanRunPaths()
+    if (!pending.parent) cleanRunPaths()
     // A crash after saving the entry can leave the private interval open.
-    const list = pending.research ? entry.research : entry.decisions
-    const saved = list.find(item => item.startedAt === pending.startedAt && item.timeBasis === 'measured')
+    const saved = savedInterval(entry, pending)
     if (saved) {
-      delete state.pending
+      closeInterval(state)
       save(stateDir, id, state)
       console.error('Recovered previously saved interval ' + saved.id + '. New payload ignored.')
       return print(saved)
@@ -346,19 +362,34 @@ function main() {
     item.startedAt = pending.startedAt
     item.timestamp = now()
     item.timeBasis = 'measured'
-    item.usage ??= delta(pending.counters, sample(state))
+    const reading = checkpoint(state)
+    item.usage ??= delta(pending.counters, reading)
     if (pending.research) item.question ??= pending.title
     else {
+      if ('nestedStudyIds' in item) throw Error('The CLI records nestedStudyIds automatically')
+      if (pending.researchStart != null) {
+        item.nestedStudyIds = entry.research.slice(pending.researchStart)
+          .filter(study => Date.parse(study.timestamp) >= Date.parse(pending.startedAt))
+          .map(study => study.id)
+      }
       item.title ??= pending.title
       item.commits ??= history(pending.base, head(), ...trackedPaths)
       if (pending.frames.length && Array.isArray(item.frames ?? []))
         item.frames = [...pending.frames, ...(item.frames ?? [])]
     }
+    // Keep the final study checkpoint if interrupted after writing research.json.
+    if (pending.parent) save(stateDir, id, state)
     append(data, entry, pending.research ? 'research' : 'decisions', item)
-    delete state.pending
+    closeInterval(state)
   } else {
     if (command === 'decision' && pending) throw Error('Use end for the open interval')
-    return append(data, entry, command === 'research' ? command : command + 's', payload(arg))
+    const item = payload(arg)
+    if (command === 'research' && pending) {
+      if (pending.research) throw Error('Use end for the open study')
+      if (item.usage != null) throw Error('Use begin --research and end to measure a study inside a decision')
+      console.error('Untimed study. Use begin --research and end for separate usage next time.')
+    }
+    return append(data, entry, command === 'research' ? command : command + 's', item)
   }
   mkdirSync(stateDir, { recursive: true })
   state.startedAt = entry.run.startedAt
@@ -370,7 +401,7 @@ function main() {
 }
 
 try {
-  main()
+  await main()
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
