@@ -202,5 +202,95 @@
     "title": "Metropolitan Council · Type 2 light rail vehicle, p. 4",
     "url": "https://metc1new.metctest.state.mn.us/Council-Meetings/Committees/Metropolitan-Council/2019/3-27-19/0327_2019_49.aspx#page=4",
     "type": "government_record"
+  },
+  {
+    "id": "dart-length",
+    "title": "Dartmouth Bridge dimensions and plate girders",
+    "url": "https://en.wikipedia.org/wiki/Dartmouth_Bridge",
+    "type": "other"
+  },
+  {
+    "id": "dart-photo",
+    "title": "Dartmouth Bridge from Franklin Avenue",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Dartmouth_Bridge.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "frank-span",
+    "title": "MnDOT Bridge 2441, Franklin Avenue",
+    "url": "https://www.dot.state.mn.us/historicbridges/2441.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "frank-arch",
+    "title": "Minneapolis historic preservation, Franklin Avenue landmark",
+    "url": "https://www.minneapolismn.gov/resident-services/property-housing/preservation/landmarks-districts/landmarks/franklin-avenue-bridge/",
+    "type": "engineering_document"
+  },
+  {
+    "id": "frank-pier",
+    "title": "HistoricBridges.org 2013, Franklin Avenue pier and side arch",
+    "url": "https://historicbridges.org/minnesota/franklinave/franklinave0924.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "short-spans",
+    "title": "Commercial West, construction account of the Short Line bridge, 11 October 1902, p. 26",
+    "url": "https://fraser.stlouisfed.org/files/docs/publications/nfr/commercialwest/commercialwest_19021011.pdf#page=26",
+    "type": "engineering_document"
+  },
+  {
+    "id": "short-panel",
+    "title": "John Marvig, Short Line Bridge, earlier site detail",
+    "url": "https://johnmarvigbridges.org/Short%20Line%20Bridge.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "short-photo",
+    "title": "Baltimore truss and masonry from the water, Short Line Bridge",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Short_Line_Bridge%2C_Minneapolis.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "lake-info",
+    "title": "MnDOT Bridge 62082 and site photographs",
+    "url": "https://www.dot.state.mn.us/historicbridges/62082.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lake-new",
+    "title": "Lake Street-Marshall Bridge, dimensions after replacement",
+    "url": "https://en.wikipedia.org/wiki/Lake_Street-Marshall_Bridge",
+    "type": "other"
+  },
+  {
+    "id": "ford-span",
+    "title": "National Register nomination, Intercity Bridge, section 7",
+    "url": "https://npgallery.nps.gov/GetAsset/3bc0207f-b9ee-4748-a92b-0fb4ec9573f7#page=6",
+    "type": "engineering_document"
+  },
+  {
+    "id": "ford-pier",
+    "title": "ASPIRE, summer 2007, Intercity rehabilitation",
+    "url": "https://aspirebridge.com/magazine/2007Summer/ASPIRE_Summer_2007.pdf#page=15",
+    "type": "engineering_document"
+  },
+  {
+    "id": "ford-arches",
+    "title": "Open Rivers, USACE view through Ford arch",
+    "url": "https://i0.wp.com/openrivers.lib.umn.edu/wp-content/uploads/2018/07/USAC_Ford_Bridge.jpg?fit=1050%2C788&ssl=1",
+    "type": "photograph"
+  },
+  {
+    "id": "frank-under",
+    "title": "Minnesota Daily, Franklin Avenue looking along underside in winter",
+    "url": "https://mndaily.com/wp-content/uploads/2014/01/012314FRANKLINBRIDGE-p1.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-under",
+    "title": "HistoricBridges, Intercity from the bank",
+    "url": "https://historicbridges.org/minnesota/fordparkway/little_fordparkway1026.jpg",
+    "type": "photograph"
   }
 ]

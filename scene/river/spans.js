@@ -63,22 +63,24 @@ export function pier(site, t, y, width, w = 3.3, tint = stone, block = 0) {
     box(tint, s * (width / 2 + 0.08), y - 1.2, t, 0.57, 0.26, w + 0.36, 0.62)
   }
 }
-export function signals({ lamp, box }, y, width, center = 0, radius = 30) {
+export function signals({ lamp, box }, level, width, center = 0, radius = 30, offset = 0) {
   for (const side of sides) {
-    const x = side * (width / 2 + 0.05)
+    const x = offset + side * (width / 2 + 0.05)
     for (const k of [-1, 0, 1]) {
-      const t = center + k * radius
+      const t = center + k * radius,
+        y = typeof level === 'function' ? level(t) : level
       box(0x272823, x, y, t, 0.33, 0.86, 0.65)
       lamp(x + 0.17 * side, y, t, k ? 0xff3019 : 0x18ff94, 0.33, 14)
     }
   }
 }
 
-export function approaches({ box, beam, water }, a, b, y, w, offset = () => 0) {
+export function approaches({ box, beam, water }, a, b, height, w, offset = () => 0) {
   for (const s of sides) {
     const t = s < 0 ? a : b,
       end = t + s * 86,
-      center = offset(t)
+      center = offset(t),
+      y = typeof height === 'function' ? height(t) : height
     const rise = Math.max(1, y - water - 3)
     box(0xaa9d8a, center, water + rise * 0.5 - 1, t + s * 2.5, w + 1.8, rise + 5, 5.15, 0.68, 0, 0.74)
     box(0xb8b1a0, center, y - 0.82, t + s * 2, w + 2.2, 1.03, 4.87)

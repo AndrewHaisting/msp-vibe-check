@@ -21,9 +21,10 @@ export const stops = [
   ['nine', 'Bridge No. 9', station(1832, -1039), -1, [1832, -14, -1039, -1.69, 0.136, 1.02]],
   ['campus', 'Washington Avenue', station(2070, -982), 1, [2070, -7, -982, 2.009, 0.08, 1]],
   ['franklin', 'Franklin Avenue', station(4020, -1490), -1],
+  ['short', 'Short Line', station(4763, -1643), 1, [4763, -14, -1643, 1.336, 0.1, 1]],
   ['gorge', 'The gorge', station(5590, -1910)],
-  ['lake', 'Lake Street', station(6430, -1850), -1],
-  ['highland', 'Ford Parkway', station(8660, -460)],
+  ['lake', 'Lake Street', station(6403, -1855), -1, [6403, -14, -1855, -1.297, 0.061, 1]],
+  ['highland', 'Ford Parkway', station(8843, -338), 1, [8843, -16, -338, 2.135, 0.09, 1]],
   ['ford', 'Ford Dam', length, -1],
 ]
 export function pilot(s, dir, p) {
