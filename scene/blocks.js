@@ -1,7 +1,9 @@
 import * as T from 'three'
-import { toSun } from './sky.js'
+import { handheld } from './quality.js'
+import { toSun, cloudProjection } from './sky.js'
 import { mapShader } from './earth.js'
 import cityDepth from './city-depth.glsl'
+import { finishes } from './skyline.js'
 import facade from './facade.glsl'
 
 const vertex = `
@@ -19,6 +21,16 @@ const vertex = `
     gl_Position=projectionMatrix*eye;
   }
 `
+const bays = {
+  3: 2.03,
+  [finishes.IDS]: 1.53,
+  [finishes.CAPELLA]: 1.83,
+  [finishes.LIMESTONE]: 2.24,
+  [finishes.SLAB]: 5.48,
+  [finishes.CONDO]: 2.46,
+}
+const plain = new Set([finishes.METAL, finishes.GRILLE, finishes.DOTS, finishes.LIT])
+
 export function cityBlocks(scene, maps, shadows) {
   const pos = [],
     normals = [],
@@ -38,9 +50,12 @@ export function cityBlocks(scene, maps, shadows) {
     const contour = path.map(([x, z]) => new T.Vector2(x, z))
     if (!T.ShapeUtils.isClockWise(contour)) contour.reverse()
     const color = new T.Color(tint)
-    let dx = 1, dz = 0, longest = 0
+    let dx = 1,
+      dz = 0,
+      longest = 0
     for (let i = 0; i < contour.length; i++) {
-      const a = contour[i], b = contour[(i + 1) % contour.length]
+      const a = contour[i],
+        b = contour[(i + 1) % contour.length]
       const d = a.distanceTo(b)
       if (d > longest) {
         longest = d
@@ -48,15 +63,26 @@ export function cityBlocks(scene, maps, shadows) {
         dz = (b.y - a.y) / d
       }
     }
-    const salt = Math.abs(contour[0].x * .87 + contour[0].y * .521)
+    const salt = Math.abs(contour[0].x * 0.87 + contour[0].y * 0.521)
     const roof = color.clone().multiplyScalar(0.4)
+    const cap = plain.has(kind) ? (kind === finishes.LIT ? kind : finishes.METAL) : -2
     const first = pos.length / 3
-    for (const [a, b, c] of T.ShapeUtils.triangulateShape(contour, [])) {
-      index.push(first + a, first + c, first + b)
-    }
+    const triangles = T.ShapeUtils.triangulateShape(contour, [])
+    for (const [a, b, c] of triangles) index.push(first + a, first + c, first + b)
     for (const p of contour) {
-      const u = dx * p.x + dz * p.y, v = dx * p.y - dz * p.x
-      vertexAt(p.x, top, p.y, [0, 1, 0], u, v, -2, salt, 1, roof)
+      const u = dx * p.x + dz * p.y,
+        v = dx * p.y - dz * p.x
+      vertexAt(p.x, top, p.y, [0, 1, 0], u, v, cap, salt, 1, cap === -2 ? roof : color)
+    }
+    // Raised pieces, in particular the Capella canopy and the balconies,
+    // can be seen from below. Keep the illuminated undersides in the batch.
+    if (raised) {
+      const start = pos.length / 3
+      const soffit = kind === finishes.LIT ? kind : finishes.METAL
+      for (const [a, b, c] of triangles) index.push(start + a, start + b, start + c)
+      for (const p of contour) {
+        vertexAt(p.x, base, p.y, [0, -1, 0], 0, 0, soffit, salt, 0, color)
+      }
     }
     for (let i = 0; i < contour.length; i++) {
       const a = contour[i],
@@ -65,8 +91,8 @@ export function cityBlocks(scene, maps, shadows) {
       if (width < 0.01) continue
       const n = [(a.y - b.y) / width, 0, (b.x - a.x) / width]
       const seed = Math.abs(a.x * 0.773 - a.y * 0.252)
-      const rooms = Math.max(1, Math.round(width / (kind === 3 ? 2.03 : 3.25)))
-      const face = width < 1.85 ? -1 : kind
+      const rooms = Math.max(1, Math.round(width / (bays[kind] ?? 3.25)))
+      const face = width < 1.85 && kind < 5 ? -1 : kind
       const j = pos.length / 3
       index.push(j, j + 1, j + 2, j, j + 2, j + 3)
       vertexAt(a.x, base, a.y, n, 0, 0, face, seed, 0, color)
@@ -97,7 +123,21 @@ export function cityBlocks(scene, maps, shadows) {
     }
     geo.setIndex(index)
     const mat = new T.ShaderMaterial({
-      uniforms: { ...shadows.uniforms, night, meridian: maps.meridian, toSun: { value: toSun } },
+      defines: {
+        ...Object.fromEntries(Object.entries(finishes).map(([k, v]) => [k, v.toFixed(1)])),
+        ...cloudProjection,
+        REFLECTION_STEPS: handheld ? 7 : 14,
+        REFLECTION_SPACING: handheld ? 1.48 : 1.21,
+        FIRST_STEP: handheld ? 9.8 : 6.7,
+      },
+      uniforms: {
+        ...shadows.uniforms,
+        night,
+        meridian: maps.meridian,
+        toSun: { value: toSun },
+        heights: shadows.roofs,
+        cloudField: maps.cloudField,
+      },
       vertexShader: vertex,
       fragmentShader: 'uniform float night; uniform vec3 toSun;\n' + mapShader + cityDepth + facade,
     })

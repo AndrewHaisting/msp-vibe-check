@@ -16,7 +16,7 @@ function sheet(name) {
 }
 
 export function atlas(renderer) {
-  const maps = {}
+  const maps = { cloudField: { value: null } }
   const pending = new Set(Object.keys(charts))
   const images = {}
   const observer = new MutationObserver(collect)

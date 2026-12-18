@@ -180,5 +180,89 @@
     "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_Skyline_from_Stone_Arch_Bridge,_Mill_District,_Minneapolis,_MN_-_51779947927.jpg",
     "publisher": "w_lemay via Wikimedia Commons",
     "type": "photograph"
+  },
+  {
+    "id": "wells-sah",
+    "title": "Wells Fargo Center, Minneapolis",
+    "url": "https://sah-archipedia.org/buildings/MN-01-053-0039",
+    "publisher": "Society of Architectural Historians",
+    "type": "documentation"
+  },
+  {
+    "id": "wells-foshay",
+    "title": "Wells Fargo Center from Foshay",
+    "url": "https://commons.wikimedia.org/wiki/File:Wells_Fargo_Center_from_Foshay.jpg",
+    "publisher": "Mulad via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "wells-night",
+    "title": "Wells Fargo Center at night",
+    "url": "https://commons.wikimedia.org/wiki/File:Wells_Fargo_Center_Minneapolis_night_1.jpg",
+    "publisher": "AlexiusHoratius via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "ids-height",
+    "title": "IDS Center heights",
+    "url": "https://www.skyscrapercenter.com/building/ids-center/968",
+    "publisher": "Council on Vertical Urbanism",
+    "type": "documentation"
+  },
+  {
+    "id": "highest-roof",
+    "title": "Is the IDS Center Minnesota’s tallest building?",
+    "url": "https://www.startribune.com/ids-center-capella-tower-minneapolis-skyline-tallest/601235917",
+    "publisher": "Minnesota Star Tribune",
+    "type": "documentation"
+  },
+  {
+    "id": "ids-top",
+    "title": "Antennas on top of the IDS Center",
+    "url": "https://chaddavis.photography/antennas-on-top-of-the-ids-center-in-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "twin-crowns",
+    "title": "Wells Fargo Center and IDS Center rooftops",
+    "url": "https://chaddavis.photography/ids-center-and-wells-fargo-tower-downtown-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "night-crowns",
+    "title": "Capella, IDS and Wells Fargo in Minneapolis",
+    "url": "https://chaddavis.photography/capella-ids-and-wells-fargo-center-in-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "capella-wall",
+    "title": "Capella Tower facade construction",
+    "url": "https://enclos.com/project/capella-tower/",
+    "publisher": "Enclos",
+    "type": "engineering_document"
+  },
+  {
+    "id": "capella-lights",
+    "title": "Tower crown lights, including the green crown photograph",
+    "url": "https://www.capellatowerat225.com/amenities",
+    "publisher": "Capella Tower",
+    "type": "documentation"
+  },
+  {
+    "id": "capella-top",
+    "title": "Aerial view of the Capella Tower fan deck and crown",
+    "url": "https://www.banksphotos.com/work",
+    "publisher": "BanksPhotos",
+    "type": "photograph"
+  },
+  {
+    "id": "carlyle-opus",
+    "title": "The Carlyle and its limestone-colored precast facade",
+    "url": "https://www.opus-group.com/Projects/The-Carlyle",
+    "publisher": "Opus",
+    "type": "documentation"
   }
 ]

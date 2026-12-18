@@ -9,6 +9,12 @@ const sunU = Math.atan2(toSun.x, -toSun.z) / (2 * Math.PI)
 const offsets = [0.607 - sunU, 0.566 - sunU]
 const altitude = T.MathUtils.radToDeg(Math.asin(toSun.y))
 const shift = (altitude / 13 - 1) / (1 - altitude / 90)
+// Share the azimuth and vertical remap with the curtain wall reflections.
+export const cloudProjection = {
+  CLOUD_OFFSET: offsets[0].toFixed(7),
+  CLOUD_STRETCH: shift.toFixed(7),
+}
+
 function cloudRow(x, y, w, half) {
   const theta = ((x + 0.5) / w - 0.5) * 2 * Math.PI
   const facing = (toSun.x * Math.cos(theta) + toSun.z * Math.sin(theta)) / Math.hypot(toSun.x, toSun.z)
@@ -63,6 +69,7 @@ export async function skyDome(scene, renderer, night, time, maps) {
       ? await fallback()
       : await loader.loadAsync(skyURL).catch(fallback)
   sky.wrapS = T.RepeatWrapping
+  maps.cloudField.value = sky
   const probes = renderer.extensions.has('EXT_color_buffer_float')
     ? [skyProbe(sky, 0), skyProbe(sky, 1)]
     : [null, null]

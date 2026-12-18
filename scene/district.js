@@ -1,3 +1,5 @@
+import { towers } from './skyline.js'
+
 // Facade colors for brick, limestone, residential, glass and
 // open parking structures. Existing wood and brick east of the river keep
 // the old layout and palette.
@@ -13,7 +15,9 @@ export function plans(data, visit) {
   let offset = data.indexOf(10)
   const names = new TextDecoder().decode(data.subarray(0, offset++)).split(' ')
   function number() {
-    let n = 0, step = 0, b
+    let n = 0,
+      step = 0,
+      b
     do {
       b = data[offset++]
       n |= (b & 127) << step
@@ -23,12 +27,17 @@ export function plans(data, visit) {
   }
   while (offset < data.length) {
     const key = names[data[offset++]]
-    const flags = data[offset++], seed = data[offset++], floors = data[offset++]
+    const flags = data[offset++],
+      seed = data[offset++],
+      floors = data[offset++]
     const kind = flags & 7
-    const base = number() / 4, top = number() / 4
-    const count = number(), path = []
+    const base = number() / 4,
+      top = number() / 4
+    const count = number(),
+      path = []
     const scale = key ? 4 : 2
-    let x = 0, z = 0
+    let x = 0,
+      z = 0
     for (let i = 0; i < count; i++) {
       x += number()
       z += number()
@@ -41,40 +50,42 @@ export function plans(data, visit) {
 
 // Rectangle in the axes of the survey cross section.
 export function rectangle(cx, cz, dx, dz, l, r, a, b) {
-  return [[l,a], [l,b], [r,b], [r,a]].map(([u,v]) =>
-    [cx + dx * u - dz * v, cz + dz * u + dx * v])
+  return [
+    [l, a],
+    [l, b],
+    [r, b],
+    [r, a],
+  ].map(([u, v]) => [cx + dx * u - dz * v, cz + dz * u + dx * v])
 }
 
 function postOffice(block, path, base) {
   const limestone = 0xc8ac82
-  const wing = (...bounds) => rectangle(238.23, 208.68, .888, -.46, ...bounds)
+  const wing = (...bounds) => rectangle(238.23, 208.68, 0.888, -0.46, ...bounds)
   block(path, base, 30.6, 4, limestone, 1)
   block(wing(-64, 72, -1, 39), 30.6, 35.8, 1, 0xbe9f73, 1, true)
   block(wing(-65, -50, -50, -24), 30.6, 35.5, 1, limestone, 1, true)
-  for (const x of [-42, 52])
-    block(wing(x-8, x+8, 12, 26), 35.8, 41, 1, 0x97826a, 1, true)
+  for (const x of [-42, 52]) block(wing(x - 8, x + 8, 12, 26), 35.8, 41, 1, 0x97826a, 1, true)
 }
 
 function reserve(block, path, base) {
-  const wing = (...bounds) => rectangle(-80.17, 288.02, .24, .971, ...bounds)
+  const wing = (...bounds) => rectangle(-80.17, 288.02, 0.24, 0.971, ...bounds)
   block(path, base, 16.9, 2, 0xab9d87)
   block(wing(-49, 14, -2, 55), 16.9, 26.4, 2, 0xb59f83, 1, true)
   block(wing(-18, 48, -60, -2), 16.9, 21, 1, 0xada28f, 1, true)
 }
 
 const special = {
-  ids: [0x405161, 3],
-  wells: [0xdab380, 2],
-  capella: [0x7197af, 3],
-  crown: [0xa5b4bb, 3],
-  carlyle: [0xc5ab8a, 2],
   carlyleBase: [0xb69374, 1],
-  sixth: [0xab8b7f, 2],
   churchill: [0x905749, 2],
   gateway: [0x7290a7, 3],
   fedGlass: [0x47515a, 3],
   fedWall: [0xb9a480, 1],
   towerB: [0xb3a58e, 2],
+  south: [0x8db9c2, 3],
+  southEast: [0x81a5c1, 3],
+  southWest: [0x81a5c1, 3],
+  fifthEast: [0x8bb8c5, 3],
+  fifthWest: [0x83a4a7, 3],
   annex: [0xbd9a71, 1],
 }
 
@@ -82,6 +93,8 @@ export function district(data, block) {
   plans(data, (key, path, base, top, floors, color, kind, raised) => {
     if (key === 'post') return postOffice(block, path, base)
     if (key === 'fed') return reserve(block, path, base)
+    if (key === 'crown') return // modeled with the upper floors of Capella
+    if (towers[key]) return towers[key](block, path, base)
     if (special[key]) [color, kind] = special[key]
     block(path, base, top, floors, color, kind, raised)
   })
