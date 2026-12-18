@@ -1,7 +1,8 @@
 # Overnight Journal
 
 Opt in for a persistent run by saying “Journal this run as `river-night-02`.”
-Ordinary edits require no journal. Record one decision per meaningful experiment.
+Ordinary edits require no journal. A journal is made of entries. Each entry is
+a decision or a study. Record one decision per meaningful experiment.
 Group minor variations under `attempts`. Spend the rest of the time building.
 
 **Only use publishable material.** The committed prompt stays in place.
@@ -114,9 +115,10 @@ save this local check with `end ID study.json`.
 ```json example:research
 {
   "question":"Does wind cause the flashes?",
+  "conclusion":"No. The flashes do not depend on leaf movement, so calming the wind will not fix them.",
   "components":["leaves"],
   "findings":[{"basis":"observed","text":"The edges still flashed with wind disabled."}],
-  "application":"Test texture detail next. Turning wind off did not resolve the problem.",
+  "application":"Test texture detail next because it can also make edges flicker. Leave the wind as it is.",
   "outcome":"informational"
 }
 ```
@@ -153,7 +155,7 @@ scene code in `concepts/river/` and no viewer.
 | `inputs/prompt.md` | Original assignment committed before handoff |
 | `inputs/follow-ups.json` | Chronological follow-ups, initially empty |
 | `decisions.json` | Chronological decisions including rejected trials |
-| `research.json` | Studies with questions, cited findings, application and outcome |
+| `research.json` | Studies with questions, conclusions, cited findings, next steps and outcomes |
 | `frames/` | Optional images referenced by filename, role and caption |
 | `components.json`, `sources.json`, `imports.json` | Frozen definitions and imported studies, written at finish |
 
@@ -282,23 +284,29 @@ Write a study around a question that could change the work. For example,
 “How many decks should be visible from the river?” gives a reader a way
 to judge whether the evidence answers the question.
 
+Answer it in `conclusion`, support the answer in `findings` and explain what
+happens next in `application`. Use `outcome` to classify how you used the
+research. The CLI requires a conclusion for every new study. Studies saved
+before this field was added remain valid without one. Leave them as they are.
+
 <!-- schema:study -->
 
 | Field | Author input | Guidance |
 | --- | --- | --- |
 | `question` | At begin | What uncertainty prompted the study? Name the object, behavior or constraint. |
+| `conclusion` | Required | Answer the question in one or two sentences that make sense without the findings. State the overall takeaway instead of listing evidence. If inconclusive, say what remains unknown and what would settle it. |
 | `directions` | Optional | What aspect of the work did you study? `scene`, `implementation`, `art_direction` |
 | `components` | Required | Primary subject or system first, followed by other affected components and useful broader context. |
 | `promptRefs` | Optional | Link only prompts that motivated this work. Use launch for the brief or a follow-up ID. |
 | `sourcesConsulted` | Optional | Registered sources reviewed during this study, including those that did not support a finding. |
-| `findings` | Required | Record one conclusion per finding. Only inconclusive studies may use an empty list. |
+| `findings` | Required | Record one claim per finding. Only inconclusive studies may use an empty list. |
 | `findings[].text` | Required | State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. For external evidence, cite the specific part supporting the claim. |
 | `findings[].basis` | Required | How did you arrive at the claim? Separate direct observations from interpretations. `documented`, `measured`, `derived`, `observed`, `inferred`, `estimated`, `artistic` |
 | `findings[].citations` | Conditional | Required for documented claims. Cite external material for any basis. Omit for firsthand work. |
 | `findings[].citations[].cite` | Required | Shared source ID, optionally followed by # and a locator ID. |
 | `findings[].citations[].via` | Optional | How did you find this source? Use unknown if you cannot tell. `prompt`, `agent`, `reference`, `previous_run`, `unknown` |
 | `findings[].citations[].accessedAt` | Optional | Date you consulted the source. |
-| `application` | Required | How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned. |
+| `application` | Required | What happens next, and why? Connect the conclusion to a change, a follow-up or a decision to leave the work alone. If you deferred or rejected the idea, explain why. |
 | `limitations` | Optional | When relevant, explain what remains uncertain and how that limits the conclusion. |
 | `outcome` | Required | How much of the research did you use? `applied`, `partially_applied`, `rejected`, `deferred`, `inconclusive`, `informational` |
 

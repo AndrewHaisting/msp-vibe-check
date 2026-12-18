@@ -224,6 +224,9 @@ function append(data, target, name, item) {
   }
   list.push(item)
   check(data)
+  // Optional in the schema so studies saved before this field still validate.
+  if (name === 'research' && item.conclusion === undefined)
+    throw Error('Missing conclusion. Answer the study question in one or two sentences.')
   if (name === 'prompts') save(join(target.dir, 'inputs'), 'follow-ups', list)
   else save(target.dir ?? root, name, list)
   if (name === 'decisions') {

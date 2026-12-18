@@ -2,6 +2,7 @@
   {
     "id": "under-the-deck",
     "question": "Why does the bridge look hollow from below?",
+    "conclusion": "The model is missing structure that shows from the river. The real span has two suspended decks with heavy framing where the braces cross.",
     "directions": [
       "scene"
     ],
@@ -40,6 +41,7 @@
   {
     "id": "canopy-growth",
     "question": "How can branches follow the surveyed canopy without filling the gaps?",
+    "conclusion": "Let the scan decide where branches can grow. Nearby stems can compete for targets inside the surveyed crowns while the gaps stay open.",
     "directions": [
       "scene",
       "implementation"

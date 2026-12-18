@@ -18,6 +18,8 @@ function rows(schema, prefix = '') {
     let input = schema.required?.includes(key) ? 'Required' : 'Optional'
     if (schema.then?.required?.includes(key)) input = 'Conditional'
     if (['title', 'question'].includes(key)) input = 'At begin'
+    // The CLI requires a conclusion for new studies. Older archives may omit it.
+    if (key === 'conclusion') input = 'Required'
     if (key === 'researchRefs') input = 'Defaults to []'
     if (key === 'nestedStudyIds') input = 'Automatic'
     const item = resolve(field.items)
