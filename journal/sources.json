@@ -406,5 +406,23 @@
     "title": "Poly Haven asset license",
     "url": "https://polyhaven.com/license",
     "type": "documentation"
+  },
+  {
+    "id": "html-stream",
+    "title": "MDN, the HTML script element, classic script execution",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script",
+    "type": "documentation"
+  },
+  {
+    "id": "three-tex",
+    "title": "Three.js Texture, image and needsUpdate",
+    "url": "https://threejs.org/docs/pages/Texture.html",
+    "type": "documentation"
+  },
+  {
+    "id": "esload",
+    "title": "esbuild plugins, onLoad",
+    "url": "https://esbuild.github.io/plugins/#on-load",
+    "type": "documentation"
   }
 ]

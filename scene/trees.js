@@ -157,11 +157,8 @@ function plant(tree) {
   }
 }
 
-export async function riparianForest(scene) {
-  const loader = new T.TextureLoader()
-  const [atlas, bark, blades] = await Promise.all(
-    [spraysURL, barkURL, bladesURL].map((url) => loader.loadAsync(url)),
-  )
+export function riparianForest(scene, texture) {
+  const [atlas, bark, blades] = [spraysURL, barkURL, bladesURL].map(texture)
   atlas.anisotropy = 2
   const time = { value: 0 },
     night = { value: 0 }

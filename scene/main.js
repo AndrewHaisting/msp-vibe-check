@@ -1,5 +1,5 @@
 import { fittings } from './quality.js'
-import { Scene } from 'three'
+import { ImageLoader, Scene, Texture } from 'three'
 import { camera, constrain, nearPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
@@ -11,11 +11,27 @@ import { film } from './film.js'
 export async function createWorld(renderer) {
   const scene = new Scene()
   const draw = film(renderer)
-  const m = await materials()
+  // Image imports may resolve while the page is still streaming. Give
+  // materials their final texture objects now. Never draw placeholders.
+  const loader = new ImageLoader()
+  const pending = []
+  function texture(source) {
+    const map = new Texture()
+    pending.push(
+      Promise.resolve(source)
+        .then((url) => loader.loadAsync(url))
+        .then((image) => {
+          map.image = image
+          map.needsUpdate = true
+        }),
+    )
+    return map
+  }
+  const m = materials(texture)
   const structure = bridge(scene, m)
   const sign = landmark(scene, m, renderer)
-  const land = await landscape(scene, m)
-  const sky = await atmosphere(scene, renderer)
+  const land = landscape(scene, m, texture)
+  const [sky] = await Promise.all([atmosphere(scene, renderer), ...pending])
   const detail = fittings(scene, renderer)
   let night
   return {

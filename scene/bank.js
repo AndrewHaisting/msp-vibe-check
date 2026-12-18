@@ -215,9 +215,8 @@ function riprap(parent, m, map) {
   finish()
 }
 
-export async function banks(scene, m) {
-  const loader = new T.TextureLoader()
-  const [map, cut] = await Promise.all([loader.loadAsync(gravelURL), loader.loadAsync(cutURL)])
+export function banks(scene, m, texture) {
+  const [map, cut] = [gravelURL, cutURL].map(texture)
   cut.wrapS = cut.wrapT = T.RepeatWrapping
   scene.userData.cut = cut
   map.wrapS = map.wrapT = T.RepeatWrapping

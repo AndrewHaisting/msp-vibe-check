@@ -7,13 +7,14 @@ import { crossings } from './reach.js'
 import { riparianForest } from './trees.js'
 import { city } from './city.js'
 
-export async function landscape(scene, m) {
+export function landscape(scene, m, texture) {
   const { geo } = terrain(scene)
   const works = structures(scene)
   const lights = city(scene, m)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
-  const [animate] = await Promise.all([riparianForest(scene), banks(scene, m)])
+  const animate = riparianForest(scene, texture)
+  banks(scene, m, texture)
   const stones = talus(scene, geo)
   let phase
   return (t, n) => {

@@ -156,3 +156,39 @@ test('preview serves the same prebuilt scene with gzip or identity encoding', as
   assert.equal(disabled.headers.get('content-encoding'), null)
   await disabled.body.cancel()
 })
+
+test('geometry starts during transfer and the river waits for the last image', async t => {
+  const server = await serve({ preview: true })
+  t.after(() => server.close())
+  const html = await (await fetch(server.url)).text()
+  const marker = '<script>riverImages.get("sprays.webp")'
+  const at = html.indexOf(marker)
+  assert.ok(at > 0)
+  const end = html.indexOf('</script>', at)
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.route(server.url + '/', route => route.fulfill({
+    contentType: 'text/html',
+    body: html.slice(0, at) + html.slice(end + '</script>'.length),
+  }))
+  // The first use of WebGL precedes the delayed foliage atlas.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl2') window.webglStarted = true
+      return original.call(this, type, ...args)
+    }
+  })
+  await page.goto(server.url)
+  await nextFrame(page)
+  assert.equal(await page.evaluate(() => window.webglStarted), true)
+  assert.equal(await page.locator('#controls').isVisible(), false)
+  assert.match(await page.locator('#notice').innerText(), /loading/i)
+  await page.addScriptTag({ content: html.slice(at + '<script>'.length, end) })
+  await page.locator('nav').waitFor()
+  assert.equal(await page.locator('#notice').isVisible(), false)
+  assert.deepEqual(errors, [])
+})
