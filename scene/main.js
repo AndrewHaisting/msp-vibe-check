@@ -90,6 +90,7 @@ export async function createWorld(renderer) {
         close(eye)
       }
       local.visible = visible
+      if (visible) sky.reflect(scene, eye)
       draw(scene, eye, night)
     },
   }

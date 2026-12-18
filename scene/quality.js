@@ -64,10 +64,16 @@ export function fittings(scene, renderer, local = scene) {
     silhouettes = [],
     reflected = [],
     sprays = [],
-    stems = []
+    stems = [],
+    moving = []
+  // The banks, bridges and lights stay in place. Wind, waves and light
+  // changes run in the materials. Mark objects such as the train with
+  // userData.moving to refresh just their subtrees before the next draw.
   scene.updateMatrixWorld()
+  scene.matrixWorldAutoUpdate = false
   const register = bounds(scene)
   scene.traverse((obj) => {
+    if (obj.userData.moving) moving.push(obj)
     if (!obj.isMesh || !obj.frustumCulled || obj.layers.mask !== 1) return
     register(obj)
     if (obj.isInstancedMesh) {
@@ -86,6 +92,7 @@ export function fittings(scene, renderer, local = scene) {
   const foliage = local.userData.foliage ?? []
   return (camera) => {
     scene.userData.trim()
+    for (const obj of moving) obj.updateMatrixWorld()
     camera.layers.enable(1)
     const buildingShadows = renderer.shadowMap.needsUpdate
     const lens = Math.abs(camera.projectionMatrix.elements[5])

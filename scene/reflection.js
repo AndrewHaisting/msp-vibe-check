@@ -164,8 +164,10 @@ export function reflection(renderer, time, night) {
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     stamp = -1
   })
-  function paint(r, s, c) {
-    if (c === mirror) return
+  // Render from the same depth in Three's render stack as the main pass.
+  // Rendering inside a water draw changes the lighting state for every
+  // shared material twice, even when exactly the same lights are active.
+  function paint(s, c, water) {
     renderer.getDrawingBufferSize(size)
     const width = Math.round(T.MathUtils.clamp((compact ? 0.4 : 0.61) * size.x + 66, 320, 1440))
     const height = Math.round(T.MathUtils.clamp((compact ? 0.27 : 0.52) * size.y + 96, 320, 960))
@@ -190,28 +192,28 @@ export function reflection(renderer, time, night) {
     target.setSize(width, height)
     if (pools.z > 0) {
       frustum.setFromProjectionMatrix(clipWater.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse))
-      if (!seesPool(this.geometry.userData.patches, pools, frustum)) pools.z = 0
+      if (!seesPool(water.geometry.userData.patches, pools, frustum)) pools.z = 0
     }
     const dual = pools.z > 0
     uniforms.otherImage.value = dual ? other.texture : target.texture
     uniforms.otherRange.value = dual ? other.depthTexture : target.depthTexture
-    const previous = r.getRenderTarget()
-    this.visible = false
+    const previous = renderer.getRenderTarget()
+    water.visible = false
     try {
       s.userData.trim(mirror)
-      r.setRenderTarget(target)
-      r.render(s, mirror)
+      renderer.setRenderTarget(target)
+      renderer.render(s, mirror)
       if (dual) {
         other.setSize(width, height)
         frame(mirror, c, null, viewport, rise, pools.y)
         s.userData.trim(mirror)
-        r.setRenderTarget(other)
-        r.render(s, mirror)
+        renderer.setRenderTarget(other)
+        renderer.render(s, mirror)
       }
     } finally {
-      s.userData.trim()
-      r.setRenderTarget(previous)
-      this.visible = true
+      s.userData.trim(c)
+      renderer.setRenderTarget(previous)
+      water.visible = true
     }
   }
   return { uniforms, paint }

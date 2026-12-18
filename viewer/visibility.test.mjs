@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   BoxGeometry,
   Color,
+  Group,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
@@ -86,4 +87,23 @@ test('a deck hidden from the eye can still be visible to a reflection', () => {
   assert.equal(mesh.layers.mask, 0)
   place(9, true)
   assert.equal(mesh.layers.mask, 1)
+})
+
+test('fixed bridges keep their world transforms while a moving train advances within its parent', () => {
+  const scene = new Scene()
+  const bridge = new Group(), train = new Group(), coach = new Group()
+  bridge.position.set(100, 7, 11)
+  train.position.x = -3
+  train.userData.moving = true
+  coach.position.z = 4
+  train.add(coach)
+  bridge.add(train)
+  scene.add(bridge)
+  const prepare = fittings(scene, { domElement: { height: 720 }, shadowMap: {} })
+  assert.equal(scene.matrixWorldAutoUpdate, false)
+  assert.deepEqual(coach.matrixWorld.elements.slice(12, 15), [97, 7, 15])
+  bridge.updateMatrixWorld = () => assert.fail('the fixed scene was traversed')
+  train.position.x += 13
+  prepare(new PerspectiveCamera())
+  assert.deepEqual(coach.matrixWorld.elements.slice(12, 15), [110, 7, 15])
 })

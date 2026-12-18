@@ -25,7 +25,7 @@ export function atmosphere(scene, renderer, local, maps, shadows, night) {
   const time = { value: 0 }
   const { focus, light } = skyDome(scene, renderer, night, time, maps)
   canopyLight(local, renderer, time, night)
-  river(local, renderer, night, time, shadows)
+  const reflect = river(local, renderer, night, time, shadows)
   stableShadows(scene)
   let lighting
   const accent = new T.PointLight(0xff9743, 80, 23)
@@ -45,5 +45,5 @@ export function atmosphere(scene, renderer, local, maps, shadows, night) {
     ambient.color.set(n ? 0x96bfff : 0xb5d4ff)
     scene.fog = new T.FogExp2(n ? 0x414965 : 0xa7b1bb, n ? 0.00119 : 0.00096)
   }
-  return { update, focus }
+  return { update, focus, reflect }
 }

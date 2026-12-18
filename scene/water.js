@@ -237,7 +237,12 @@ export function river(scene, renderer, night, time, shadows) {
       lights: true,
     }),
   )
-  water.onBeforeRender = function (r, s, c) {
+  water.receiveShadow = true
+  water.renderOrder = 1
+  scene.add(water)
+  spray(scene, night, time)
+  return function reflect(root, c) {
+    if (!water.visible || !water.layers.test(c.layers)) return
     for (const b of crossings) b.distance = (b.x - c.position.x) ** 2 + (b.z - c.position.z) ** 2
     crossings.sort((a, b) => a.distance - b.distance)
     for (let i = 0; i < spans.length; i++) {
@@ -245,10 +250,6 @@ export function river(scene, renderer, night, time, shadows) {
       spans[i].set(b.x, b.z, b.dz, -b.dx)
       sizes[i].set(b.width * 0.5, b.height)
     }
-    if (c.position.y < 215) paint.call(this, r, s, c)
+    if (c.position.y < 215) paint(root, c, water)
   }
-  water.receiveShadow = true
-  water.renderOrder = 1
-  scene.add(water)
-  spray(scene, night, time)
 }
