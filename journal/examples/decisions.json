@@ -15,7 +15,7 @@
     "viewpoints": [
       "underneath"
     ],
-    "problem": "From the river, you could see more of how the bridge fits together. Thin bars left the underside looking hollow.",
+    "opportunity": "From the river, you could see more of how the bridge fits together. Thin bars left the underside looking hollow.",
     "evidence": [
       "The ",
       {
@@ -29,7 +29,7 @@
       },
       " shows plates at the joints."
     ],
-    "experiment": "Split the deck and add six longitudinal beams per side with bolted cross frames.",
+    "approach": "Split the deck and add six longitudinal beams per side with bolted cross frames.",
     "result": "The median gap and connections are visible. Even lighting still flattens the steel.",
     "researchRefs": [
       "under-the-deck"
@@ -56,9 +56,9 @@
     ],
     "type": "refinement",
     "outcome": "kept",
-    "problem": "More varied treetops could open a glimpse of the school roof from the bridge.",
+    "opportunity": "More varied treetops could open a glimpse of the school roof from the bridge.",
     "evidence": "The scan shows gaps between lobes of the canopy.",
-    "experiment": [
+    "approach": [
       "Let nearby stems ",
       {
         "text": "compete for space",
@@ -92,9 +92,9 @@
     ],
     "type": "investigation",
     "outcome": "rejected",
-    "problem": "Fine leaves could shimmer less as the camera turns.",
+    "opportunity": "Fine leaves could shimmer less as the camera turns.",
     "evidence": "With wind frozen the Close pan measured 2.09 RMS.",
-    "experiment": "Try four variations of texture detail and edge opacity.",
+    "approach": "Try four variations of texture detail and edge opacity.",
     "result": "All four increased whole-frame flicker. Keep the earlier settings.",
     "researchRefs": [],
     "commits": [],

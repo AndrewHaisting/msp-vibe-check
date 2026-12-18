@@ -52,9 +52,9 @@ node "$J" end river-night-02 - <<'JSON'
   "disciplines": ["performance", "rendering"],
   "type": "optimization",
   "outcome": "kept",
-  "problem": "Fast turns under the deck could feel smoother.",
+  "opportunity": "Fast turns under the deck could feel smoother.",
   "evidence": "The trace showed repeated submissions for identical bolts.",
-  "experiment": "Instance matching bolts and fly the same path twice.",
+  "approach": "Instance matching bolts and fly the same path twice.",
   "result": "Fewer submissions. The close view still shows every bolt.",
   "measurements": [
     {"metric":"p99 frame time","value":15.8,"unit":"ms","context":"after, warm flight, illustrative"}
@@ -112,8 +112,13 @@ adapted from the river work at `5bc9c07`. Examples are excluded from run history
 | `frames/` | Optional images referenced by filename, role and caption |
 | `components.json`, `sources.json`, `imports.json` | Frozen definitions and imported studies, written at finish |
 
-Answer **What could be improved?** in `problem`. Then explain how you could tell
-(`evidence`), what you tried (`experiment`) and what survived (`result`).
+| Required field | Question |
+| --- | --- |
+| `opportunity` | What could be improved? |
+| `evidence` | What informed this decision? |
+| `approach` | What did you try? |
+| `result` | What happened? |
+
 Use `disciplines[]` for aspects such as geometry and lighting, `type` for the
 work performed and `outcome` for its disposition. Optional arrays include
 `attempts`, `measurements`, `nextIdeas`, `viewpoints` and `conditions`.

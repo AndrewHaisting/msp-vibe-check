@@ -16,7 +16,7 @@ export function decisionView(decision, sources, studies) {
     return { sourceId: source.id, href, locator }
   }
   const answers = {}
-  for (const field of ['problem', 'evidence', 'experiment', 'result']) {
+  for (const field of ['opportunity', 'evidence', 'approach', 'result']) {
     const value = decision[field]
     const parts = Array.isArray(value) ? value : [value]
     answers[field] = parts.map(part => typeof part === 'string'

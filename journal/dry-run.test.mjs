@@ -75,8 +75,8 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const item = {
     components: ['girders', part.id], scope: ['bridge'], disciplines: ['performance'],
     type: 'optimization', outcome: 'kept', promptRefs: ['launch', prompt.id],
-    researchRefs: [study.id], problem: 'Flying past the bridge could be smoother.',
-    evidence: 'Ten batches for identical parts.', experiment: ['Try ', { text: 'batching', cite: source.id }],
+    researchRefs: [study.id], opportunity: 'Flying past the bridge could be smoother.',
+    evidence: 'Ten batches for identical parts.', approach: ['Try ', { text: 'batching', cite: source.id }],
     result: 'One batch with every bolt retained.',
     measurements: [{ metric: 'batches', value: 1, unit: 'count', context: 'synthetic' }],
   }
@@ -91,7 +91,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(json(['plan', 'flight']).prompts[0].text, 'Keep every bolt.')
   invoke(['begin', 'flight', 'Simplify the mesh'])
   const rejected = json(['end', 'flight', '-'], {
-    ...item, outcome: 'rejected', experiment: 'Remove bolts.', result: 'Lost detail. Reverted.',
+    ...item, outcome: 'rejected', approach: 'Remove bolts.', result: 'Lost detail. Reverted.',
   })
   assert.equal(rejected.usage, null)
   assert.deepEqual(rejected.commits, [])

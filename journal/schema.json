@@ -204,7 +204,7 @@
       "type": "object", "additionalProperties": false,
       "required": [
         "id", "timestamp", "title", "components", "disciplines", "type", "outcome",
-        "problem", "evidence", "experiment", "result", "researchRefs", "commits", "usage"
+        "opportunity", "evidence", "approach", "result", "researchRefs", "commits", "usage"
       ],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
@@ -237,10 +237,10 @@
         },
         "viewpoints": { "type": "array", "uniqueItems": true, "items": { "enum": ["close", "river", "underneath", "custom"] } },
         "conditions": { "type": "array", "uniqueItems": true, "items": { "enum": ["afternoon", "night", "motion", "still"] } },
-        "problem": { "$ref": "#/$defs/prose", "title": "What could be improved?" },
-        "evidence": { "$ref": "#/$defs/prose" },
-        "experiment": { "$ref": "#/$defs/prose" },
-        "result": { "$ref": "#/$defs/prose" },
+        "opportunity": { "$ref": "#/$defs/prose", "title": "What could be improved?" },
+        "evidence": { "$ref": "#/$defs/prose", "title": "What informed this decision?" },
+        "approach": { "$ref": "#/$defs/prose", "title": "What did you try?" },
+        "result": { "$ref": "#/$defs/prose", "title": "What happened?" },
         "researchRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
         "commits": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sha" } },
         "reconstructed": { "type": "boolean" },

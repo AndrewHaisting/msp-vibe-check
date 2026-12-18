@@ -69,7 +69,7 @@ test('earlier research is addressable by run ID', () => {
 test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fields fail', () => {
   for (const [edit, pattern] of [
     [d => { d.evidence[1].cite = 'hennepin-engineering#missing' }, /Unknown locator/],
-    [d => { d.experiment = [{ text: 'missing', cite: 'missing' }] }, /Unknown source/],
+    [d => { d.approach = [{ text: 'missing', cite: 'missing' }] }, /Unknown source/],
     [d => { d.researchRefs = ['other/missing'] }, /Unknown research/],
     [d => { d.components = ['riverbed'] }, /unknown component/],
     [(d, entry) => entry.decisions.push(d), /Duplicate decision/],
