@@ -26,54 +26,26 @@ What gives the illusion away first?
 
 And it all has to run in a web browser, on a phone.
 
-## The experience
-
 You’re building a full-screen view of the Mississippi in Minneapolis.
 Visitors start just above the water in afternoon light, looking toward the
 Grain Belt sign with the Hennepin Avenue Bridge in view. They can fly around
 the bridge and switch between day and night from the same position.
 
-The scene defines its origin, axes, scale, opening view and flight limits.
-
-- **Desktop** — Click to capture the mouse or drag to look. Use WASD to fly,
-  Space to rise, Shift to descend and the wheel to zoom.
-- **Touch** — Drag to look, pinch to zoom, use the stick or slide two fingers
-  to move and use the arrows to rise or descend.
-
-Work in `scene/`. Change `viewer/` only when the brief calls for it or
-when needed to meet the frame requirement below. Run `npm run viewer`
-in the run worktree and reload after edits. For a standalone file, rebuild
-with `npm run scene` and open `scene/index.html`. On older snapshots with
-`concepts/river/`, use the build instructions from that snapshot.
+Run `npm run viewer` in the run worktree and reload after edits. For a standalone file, rebuild
+with `npm run scene` and open `scene/index.html`.
 
 ## Visual iteration process
 
-Follow your run brief for the goal and budget. **For every substantial
-change, complete this cycle before moving on.** Judge the result in the
-running browser, even when the goal is performance.
+Follow these steps for each substantial improvement.
 
-1. Start a journal interval with `begin`. Capture the current view and
-   measure the baseline. Choose a short camera move you can repeat.
-2. Identify a specific problem. Where does the illusion break? When
-   does the camera stutter? Describe what you expect to improve.
-3. Research promising solutions. For questions about the real place,
-   study photographs of the location.
-4. Implement one change you can evaluate independently.
-5. Render the affected views in the browser. Match the original camera,
-   lighting and viewport. Repeat the same move.
-6. Inspect the screenshots yourself. Watch the scene in motion, stop
-   halfway and look sideways. What gives the effect away?
-7. Compare before and after side by side and check against relevant
-   references. Look for detail lost elsewhere in the frame.
-8. Measure performance under the same conditions. Check frame times both
-   at rest and in motion. Report the build, device and test conditions.
-9. Keep, revise or discard the change. Repeat the comparison for revisions.
-   Commit retained work or revert the trial before closing the interval
-   with `end`. Record the evidence and reasoning, including rejected ideas.
-
-Periodically step back and reassess the whole scene. Check the opening view,
-fly up to the bridge and underneath it, and test both lighting modes and
-fast movement. Use what you see and measure to choose the next improvement.
+1. Capture the current visual baseline.
+2. Identify specific visual shortcomings.
+3. Research promising solutions. Use primary sources.
+4. Implement an improvement.
+5. Render the affected viewpoints in a browser.
+6. Visually inspect the resulting screenshots.
+7. Evaluate performance.
+8. Retain improvements and revise or discard regressions.
 
 ## Target requirements
 
