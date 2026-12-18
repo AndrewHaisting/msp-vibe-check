@@ -1,3 +1,4 @@
+import { shadeGLSL } from './river/shade.js'
 import { whitewater, spray } from './river/rapids.js'
 import { compact } from './quality.js'
 import * as T from 'three'
@@ -40,6 +41,7 @@ const shading =
   #include <shadowmap_pars_fragment>
   #include <shadowmask_pars_fragment>
 
+  ${shadeGLSL}
   ${whitewater}
   vec2 packet(vec2 q, vec2 shear, vec2 clock, vec2 weights, vec2 direction,
               float span, float speed, float footprint){
@@ -157,7 +159,7 @@ const shading =
     vec3 hy=dFdy(p);
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
-    float sun=getShadowMask();
+    float sun=getShadowMask()*(.19+.81*visibility(p.xz).g);
     for(int i=0; i<4; i++) {
       vec2 q=p.xz-spans[i].xy+toSun.xz*(sizes[i].y-p.y)/toSun.y;
       float side=abs(dot(q,spans[i].zw));
@@ -192,6 +194,7 @@ export function river(scene, renderer, night, time) {
       uniforms: {
         ...T.UniformsUtils.clone(T.UniformsLib.lights),
         ...uniforms,
+        woodlandShade: { value: scene.userData.woodlandShade },
         spans: { value: spans },
         sizes: { value: sizes },
         time,

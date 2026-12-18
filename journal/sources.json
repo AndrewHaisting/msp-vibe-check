@@ -304,5 +304,35 @@
     "title": "Three.js, InstancedMesh counts and bounding volumes",
     "url": "https://threejs.org/docs/pages/InstancedMesh.html",
     "type": "documentation"
+  },
+  {
+    "id": "gorge-parks",
+    "title": "MPRB, Mississippi Gorge Regional Park conditions, introduction and inventory",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2019/06/mgrp_2_park_conditions_analysis_and_opportunities.pdf#page=1",
+    "type": "documentation"
+  },
+  {
+    "id": "gorge-oaks",
+    "title": "MPRB, Oak Savanna site near East 36th Street",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2019/01/MSRG-2_Conditions-Analysis-Opps.pdf#page=19",
+    "type": "documentation"
+  },
+  {
+    "id": "gorge-nps",
+    "title": "National Park Service, Mississippi Gorge Regional Park",
+    "url": "https://www.nps.gov/miss/planyourvisit/missgorg.htm",
+    "type": "documentation"
+  },
+  {
+    "id": "camden-woods",
+    "title": "MPRB, North Mississippi community presentation, March 2025",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2025/03/NorthMississppi_CAC-Meeting-01-Accessible.pdf#page=10",
+    "type": "documentation"
+  },
+  {
+    "id": "banks-grade",
+    "title": "MPRB, Central Mississippi Riverfront Regional Park master plan, seeps and springs",
+    "url": "https://www.minneapolisparks.org/_asset/d6kv9t/central_riverfront_masterplan_approved.pdf#page=68",
+    "type": "documentation"
   }
 ]

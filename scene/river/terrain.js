@@ -1,3 +1,4 @@
+import { shadeGLSL } from './shade.js'
 import { bins, cell, xyz } from './ground.js'
 import * as T from 'three'
 import data from './terrain.json' with { type: 'json' }
@@ -5,25 +6,7 @@ import { level } from './course.js'
 import { waveMap } from '../current.js'
 import { shore } from '../bank.js'
 
-// Signed base-32 varints. The high bit of each six-bit symbol means continue.
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
-function unpack(text, delta = true) {
-  const values = []
-  let word = 0,
-    shift = 0,
-    last = 0
-  for (let i = 0; i < text.length; i++) {
-    const digit = alphabet.indexOf(text[i])
-    word |= (digit & 31) << shift
-    shift += 5
-    if (digit < 32) {
-      last = (delta ? last : 0) + ((word >>> 1) ^ -(word & 1))
-      values.push(last)
-      word = shift = 0
-    }
-  }
-  return values
-}
+import { unpack } from './encoding.js'
 
 export function terrain(scene) {
   const [xs, zs, ys, dist, trees] = data.vertices.map((t) => unpack(t))
@@ -76,11 +59,13 @@ export function terrain(scene) {
   geo.computeVertexNormals()
   const mat = new T.MeshLambertMaterial({ vertexColors: true })
   mat.onBeforeCompile = (s) => {
+    s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
     s.uniforms.grit = { value: waveMap }
     s.vertexShader =
       'varying vec3 site;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nsite=position;')
     s.fragmentShader =
+      shadeGLSL +
       'uniform sampler2D grit; varying vec3 site;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
@@ -90,10 +75,13 @@ export function terrain(scene) {
       vec3 n=texture2D(grit,st/55.).rgb;
       float fine=texture2D(grit,st/7.).a;
       float face=1.-abs(normalize(cross(dFdx(site),dFdy(site))).y);
-      float ledge=smoothstep(.10,.33,face);
-      float beds=sin(site.y*6.7+n.b*.9)*.15+sin(site.y*2.1+n.r)*.16;
+      vec2 sight=visibility(site.xz+(n.zy-.5)*4.);
+      float ledge=smoothstep(.15,.44,face)*smoothstep(.08,.68,sight.r+n.b*.09);
+      float beds=sin(site.y*6.7+n.b*4.9)*.069+sin(site.y*2.1+n.r*6.)*.092;
+      diffuseColor.rgb=mix(vec3(.051,.063,.016),diffuseColor.rgb,.07+.93*sight.r);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.265,.19,.121)*(.78+beds),ledge);
-      diffuseColor.rgb*=clamp(.23+n.z*.63+fine*.92,.4,1.6);
+      diffuseColor.rgb*=clamp(.17+n.z*.65+fine*.94,.37,1.6);
+      diffuseColor.rgb*=vec3(.17,.241,.326)+vec3(.83,.759,.674)*pow(max(0.,sight.r*sight.g),.72);
     `,
       )
   }

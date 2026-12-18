@@ -1,3 +1,4 @@
+import { woodland } from './river/woodland.js'
 import { compact } from './quality.js'
 import * as T from 'three'
 import { batch, seedRandom, V } from './model.js'
@@ -167,6 +168,7 @@ export async function riparianForest(scene) {
     night = { value: 0 }
   const stands = new Map()
   const { tree, finish } = nursery(scene, barkMaterial(bark, time, night), stands)
+  woodland(scene, atlas, bark, time, night)
   plant(tree)
   for (const [x, z, top] of [
     [-161, 12, 24],

@@ -1,11 +1,13 @@
 """Compile a constrained terrain mesh from the local OSM and 3DEP extracts."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 import numpy as np
-from scipy.spatial import cKDTree
 import shapely as s
 import triangle
+from rivercodec import delta, pack
+from scipy.spatial import cKDTree
 
 cache = Path(".overnight-viewer")
 features = json.loads((cache / "features.json").read_text())
@@ -103,7 +105,9 @@ for margin, step in [
 points = np.array(points)
 # Avoid coincident segment endpoints in the PSLG.
 points, idx, rev = np.unique(points, axis=0, return_index=True, return_inverse=True)
-mesh = triangle.triangulate(dict(vertices=points, segments=rev[np.array(edges)]), "pQ")
+mesh = triangle.triangulate(
+    {"vertices": points, "segments": rev[np.array(edges)]}, "pQ"
+)
 v = mesh["vertices"]
 tris = mesh["triangles"]
 centers = v[tris].mean(axis=1)
@@ -139,30 +143,14 @@ array = (
 array[index[rev[: len(border)][onshore]], 3] = 0
 
 
-def pack(numbers):
-    chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-    buf = []
-    for n in numbers:
-        a = int(n) * 2 if n >= 0 else -int(n) * 2 - 1
-        while a >= 32:
-            buf.append(chars[32 + (a & 31)])
-            a >>= 5
-        buf.append(chars[a])
-    return "".join(buf)
-
-
-def delta(a):
-    return np.diff(a, prepend=0)
-
-
-out = dict(
-    vertices=[pack(delta(row)) for row in array.T],
-    faces=[
+out = {
+    "vertices": [pack(delta(row)) for row in array.T],
+    "faces": [
         pack(delta(tri[:, 0])),
         pack(tri[:, 1] - tri[:, 0]),
         pack(tri[:, 2] - tri[:, 0]),
     ],
-)
+}
 Path("scene/river/terrain.json").write_text(
     json.dumps(out, separators=(",", ":")) + "\n"
 )

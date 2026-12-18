@@ -115,3 +115,22 @@ osmium, shapely and triangle in a Python environment. From the root run
 `python scene/tools/river-map.py` and `python scene/tools/river-scan.py`.
 Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
 Review the diff before using newer data. Relation IDs and banks can change.
+
+### Forest along the corridor
+
+Run `python scene/tools/woodland.py` after the terrain export to rebuild
+`scene/river/wood.json`. In each 4 m cell the highest unclassified
+return is compared with nearby ground and the heights of its neighbours.
+Buildings, roads, bridges and areas with their own tree models are masked
+before selecting local peaks. Wider spacing inland keeps the river-facing
+edge more detailed. These 34,199 candidates estimate canopy cover. Even
+after filtering, some may represent structures. The file stores half-metre
+root coordinates, metre heights, afternoon light exposure estimated from
+nearby high returns, and a flag for the first 29 m from shore.
+
+The renderer plants roots on the triangulated ground. The branching,
+wind response and layer of low shrubs are interpretations informed by
+[the park board’s gorge inventory](https://www.minneapolisparks.org/wp-content/uploads/2019/06/mgrp_2_park_conditions_analysis_and_opportunities.pdf)
+and the [North Mississippi plan](https://www.minneapolisparks.org/wp-content/uploads/2025/03/NorthMississppi_CAC-Meeting-01-Accessible.pdf#page=10).
+It projects broad crowns onto a horizontal plane for ground darkening
+and river shadows. Steep slopes can move those shadows out of register.
