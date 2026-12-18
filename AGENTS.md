@@ -10,7 +10,9 @@ that run's dedicated worktree.
    applicable run options. If `run.json` already exists, use `status` and
    resume with the saved instructions under `inputs/`.
 3. Use `begin` and `end` around meaningful changes, including rejected trials.
-   Record follow-ups and substantial research. Cite evidence inline.
+   Before substantial research, even during a decision, run
+   `begin <id> 'Question?' --research`. Use `end <id> study.json` to save
+   the study and resume the decision. Record follow-ups and cite evidence inline.
    Check after each batch. Never invent measurements, sources or usage.
 4. Run `npm run journal -- finish <id>` before reporting completion.
    Resolve reported gaps or report the run as incomplete.

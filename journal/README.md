@@ -12,7 +12,10 @@ Keep credentials, private notes and raw transcripts outside the journal.
 
 Start with a clean scene and viewer. Use `status ID` to resume, `begin` and
 `end` around each experiment, `check` after each batch and `finish ID` at the
-end. For a new run see [setup](#start-from-either-scene). Local commands use
+end. Put quick checks in the decision's `evidence`. For a substantial
+investigation, use `begin ID 'Question?' --research` even if a decision is open.
+Save the study with `end ID study.json` to resume the decision.
+For a new run see [setup](#start-from-either-scene). Local commands use
 `npm run journal --`. In a snapshot without tooling use `node "$J"` with the
 absolute path to the tooling checkout’s `journal/cli.mjs`.
 
@@ -65,14 +68,22 @@ when other work will refer to an entry. Serialize writes within one worktree.
   If interrupted after saving, retry `end` to recover the saved entry.
   Recovery ignores the new payload.
   `check` fails on a partial snapshot.
-  Retry `finish` to rebuild it. Use
-  `begin ID 'Question?' --research` and `end ID study.json` for a timed study.
+  Retry `finish` to rebuild it.
+- **Time each study** with `begin ID 'Question?' --research` and `end ID study.json`.
+  A study can stand alone or interrupt a decision, including while scene edits
+  are uncommitted. Only standalone studies require a clean scene and viewer
+  at both boundaries. Finish one study before starting the next. The decision
+  keeps its original start, captures and commit history. The CLI records
+  the study in `nestedStudyIds`. Include its ID in `researchRefs` if the
+  findings informed the decision.
 - **Cancel** an accidental decision or study with `cancel ID`. This clears the
-  open interval and prints its title and frame metadata. Captures stay in
+  active interval and prints its title and frame metadata. Cancelling a nested
+  study resumes the decision and leaves the work in its usage. Captures stay in
   `frames/`. Reuse the returned `frames` array in a later decision. Changes and
   commits remain in place and finish still checks coverage. Record actual
   rejected trials with `end`.
-- **Resume** with `status ID` in the same worktree. One interval can be open.
+- **Resume** with `status ID` in the same worktree. `pending` names the active
+  interval. During a nested study, `parentDecision` names the decision to resume.
   Pending state and counter checkpoints live under Git's per-worktree
   `journal` path. They don't travel with a clone. For missed intervals use
   `decision ID file.json` with a title and explicit commit hashes. Mark retrospective
@@ -83,8 +94,9 @@ when other work will refer to an entry. Serialize writes within one worktree.
   `plan ID` prints the baseline, prompt commit and input paths, initial
   budget and follow-ups with elapsed seconds. It doesn't replay them.
   `atBaseline` means HEAD is the prompt commit, regardless of uncommitted edits.
-- **Add research** with `research ID file.json` during a decision for a study
-  sharing its measurement window. Leave study usage null to avoid double counting.
+- **Recover untimed research** with `research ID file.json` if you missed the
+  start. During a decision this leaves the study's usage unknown and the work
+  in the decision total. Mark retrospective entries `reconstructed: true`.
   Use `sources`, `source add file.json`, `components` and `component add file.json`
   to consult and extend the catalogs.
 
@@ -96,7 +108,8 @@ For `prompt ID file.json` use the actual follow-up.
 {"id":"pan-2","kind":"feedback","text":"The leaves flash when I turn toward the bridge."}
 ```
 
-For `research ID file.json` a local check can stand on its own.
+For a study started with `begin ID 'Does wind cause the flashes?' --research`,
+save this local check with `end ID study.json`.
 
 ```json example:research
 {
@@ -179,6 +192,7 @@ tells a reader more than “Performance pass”.
 | `approach` | Required | What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked. |
 | `result` | Required | What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open. |
 | `researchRefs` | Defaults to [] | Link studies that informed this choice by study ID or run/study. |
+| `nestedStudyIds` | Automatic | Local studies recorded during this decision in chronological order, including uncited studies. Omitted when nesting is unknown. |
 | `frames` | Optional | Images attached to the decision. Capture adds these automatically. |
 | `frames[].file` | Required | Unique image filename. |
 | `frames[].role` | Required | Purpose of the image. `before`, `after`, `trial`, `reference`, `diagnostic` |
@@ -316,6 +330,25 @@ link objects plus a deduplicated bibliography including study citations.
 Render text as text nodes. Remote content and availability aren't archived.
 
 ### Time and tokens
+
+Decision wall time and `usage` cover the entire experiment, including research.
+Supply the full interval if you provide explicit usage. Never add a nested
+study's tokens to that total a second time. Use the independently measured
+run usage for the budget.
+
+The CLI records local studies completed during a decision in `nestedStudyIds`,
+including uncited studies. An empty list means none were recorded. Older
+decisions can omit the field when nesting is unknown. `researchRefs` controls
+the bibliography independently. A study can inform many decisions and
+share the interval of only one.
+
+[decisionView](citations.mjs) derives `exclusiveUsage` from the saved decision
+and the study map. For example, a decision with 250 input tokens and two
+50-token studies has 150 input tokens outside those studies. The archive
+keeps the original 250. If nesting or a measurement is missing, or subtraction
+would give impossible counts, only the breakdown is unknown (`null`).
+An estimate makes the breakdown an estimate. A counter rollback or thread
+change observed during the decision invalidates its automatic total.
 
 Wall time runs from `startedAt` to `timestamp` (run level uses `endedAt`).
 It includes waits and pauses. Entry start times require a measured or estimated
