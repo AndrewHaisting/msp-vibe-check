@@ -57,6 +57,7 @@ export function reflection(renderer, time, night) {
     maxRise: rise,
   }
   const mirror = new T.PerspectiveCamera()
+  mirror.layers.enable(2)
   const projection = new T.Matrix4()
   const view = new T.Matrix4()
   const size = new T.Vector2()

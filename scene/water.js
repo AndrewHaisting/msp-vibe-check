@@ -87,7 +87,11 @@ const shading =
     vec2 longWave=packet(q,shear,clock,weights,vec2(.94,-.34),31.7,1.51,footprint);
     vec2 crossWave=packet(q,shear,clock,weights,vec2(-.34,-.940),12.3,.82,footprint);
     vec2 shortWave=packet(q,shear,clock,weights,vec2(.88,-.475),4.36,.45,footprint);
+    #ifdef LIGHT_RIPPLES
+    vec2 capillary=.67*vec2(-shortWave.y,shortWave.x);
+    #else
     vec2 capillary=packet(q,shear,clock,weights,vec2(.969,-.247),1.465,.237,footprint);
+    #endif
     vec2 slope=(longWave*.007+crossWave*.009)*energy;
     slope+=(shortWave*.022+capillary*.027)*wind;
     vec4 unresolved=smoothstep(.078,.46,footprint/vec4(1.58,.615,.218,.073));
@@ -117,10 +121,17 @@ const shading =
     float span=min(.62*eye.y,.67*spread)*damp;
     vec2 smear=vec2(.0,frustumScale.y*span);
     float lod=clamp(log2(.01+float(textureSize(image,0).y)*length(smear)*0.33),.65,5.1);
+    #ifdef LIGHT_RIPPLES
+    // Gather the reflected column with larger bilinear footprints.
+    lod+=.34;
+    vec3 mirror=.42*textureLod(image,at,lod).rgb;
+    mirror+=.29*(textureLod(image,at+smear*.91,lod).rgb+textureLod(image,at-smear*.91,lod).rgb);
+    #else
     vec3 mirror=.26*textureLod(image,at,lod).rgb;
     mirror+=.22*(textureLod(image,at+smear*.55,lod).rgb+textureLod(image,at-smear*.55,lod).rgb);
     mirror+=.115*(textureLod(image,at+smear*1.22,lod).rgb+textureLod(image,at-smear*1.22,lod).rgb);
     mirror+=.035*(textureLod(image,at+smear*2.02,lod).rgb+textureLod(image,at-smear*2.02,lod).rgb);
+    #endif
     float spanX=abs((p.x-60.73-p.z*.00455));
     float shade=(atan((spanX+21.8)*.103)-atan((spanX-21.8)*.103))*.3183*(1.-smoothstep(150.,285.,abs(p.z-75.)));
     float cloud=texture2D(ripple,(p.xz-vec2(.45,-.067)*time)/361.).a;

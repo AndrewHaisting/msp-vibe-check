@@ -86,7 +86,11 @@ async function start() {
   function resume() {
     release()
     aim.cancel()
+    // Build the fixed sun shadow with every caster, including the island
+    // when opening at a remote stop. Warm the other light in this hidden
+    // frame. The first visible frame then uses the regular camera detail.
     renderer.shadowMap.needsUpdate = true
+    render(!night)
     last = performance.now()
     dirty = true
     draw(last)
@@ -97,10 +101,7 @@ async function start() {
   canvas.addEventListener('webglcontextlost', pause)
   canvas.addEventListener('webglcontextrestored', resume)
   if (gl.isContextLost()) pause()
-  else {
-    render(true)
-    resume()
-  }
+  else resume()
   renderer.setAnimationLoop(draw)
 }
 

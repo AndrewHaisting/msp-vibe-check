@@ -1,23 +1,72 @@
+import { MathUtils } from 'three'
+
 // Sample once per load so attaching a mouse cannot change geometry mid-flight.
 export const compact = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false
 
-// Layer 1 holds fine fittings that dissolve in the filtered water reflection.
-// Cull each local batch only once its nearest point is beyond inspection range.
-export function fittings(scene) {
-  const batches = []
+// Layer 0 is shared, 1 belongs to the eye, 2 to the filtered reflection.
+// The shadow pass runs once on the eye layers. Keep its casters when a
+// landmark link starts the camera outside the island.
+export function fittings(scene, renderer) {
+  const details = [],
+    silhouettes = [],
+    reflected = [],
+    stems = []
   scene.updateMatrixWorld()
   scene.traverse((obj) => {
-    const reach = obj.geometry?.userData.inspectionRange
-    if (!reach || !obj.isInstancedMesh) return
-    obj.computeBoundingSphere()
-    const sphere = obj.boundingSphere.clone().applyMatrix4(obj.matrixWorld)
-    obj.layers.set(1)
-    batches.push({ obj, sphere, reach })
+    if (!obj.isMesh || !obj.frustumCulled || obj.layers.mask !== 1) return
+    if (obj.isInstancedMesh) {
+      if (!obj.boundingSphere) obj.computeBoundingSphere()
+    } else if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere()
+    const sphere = (obj.boundingSphere || obj.geometry.boundingSphere).clone().applyMatrix4(obj.matrixWorld)
+    const { inspectionRange, twigs, proxy, focus } = obj.geometry.userData
+    if (proxy) silhouettes.push({ obj, sphere, near: obj.geometry, proxy, focus })
+    if (inspectionRange) {
+      obj.layers.set(1)
+      details.push({ obj, sphere, reach: inspectionRange })
+    } else if (!obj.userData.changingView) reflected.push({ obj, sphere })
+    if (twigs) stems.push({ obj, sphere, ends: obj.userData.branchEnds })
   })
+  const foliage = scene.userData.foliage ?? []
   return (camera) => {
     camera.layers.enable(1)
-    const scale = Math.min(6, Math.abs(camera.projectionMatrix.elements[5]) * 0.42)
-    for (const { obj, sphere, reach } of batches)
-      obj.visible = sphere.distanceToPoint(camera.position) < reach * scale
+    const buildingShadows = renderer.shadowMap.needsUpdate
+    const lens = Math.abs(camera.projectionMatrix.elements[5])
+    const scale = Math.min(6, lens * 0.42)
+    const pixels = renderer.domElement.height * lens * 0.5
+    const eye = camera.position
+    // Swap only the shared outline. All instances and material uniforms
+    // stay resident. A longer lens naturally keeps the detailed model.
+    for (const { obj, sphere, near, proxy, focus } of silhouettes)
+      obj.geometry = buildingShadows || sphere.distanceToPoint(eye) < focus * pixels ? near : proxy
+    for (const { obj, sphere, reach } of details)
+      obj.visible = buildingShadows || sphere.distanceToPoint(eye) < reach * scale
+    // The oblique projection clips at the local pool instead of the usual
+    // near plane. Its far plane can extend kilometres beyond the main camera.
+    for (const { obj, sphere } of reflected) obj.layers.set(sphere.distanceToPoint(eye) > camera.far ? 1 : 0)
+    for (const { obj, sphere, ends } of stems) {
+      // Radius in centimetres below which even the nearest branch in
+      // the batch is narrower than roughly a third of a screen pixel.
+      // Interpolate counts so a whole radius class cannot blink out at once.
+      const threshold = buildingShadows
+        ? 0
+        : MathUtils.clamp((19 * sphere.distanceToPoint(eye)) / pixels - 0.47, 0, ends.length - 1)
+      const lo = Math.floor(threshold)
+      obj.count = Math.round(MathUtils.lerp(ends[lo], ends[Math.ceil(threshold)], threshold - lo))
+    }
+    for (const { near, far, bounds, count, tips, mirror } of foliage) {
+      const d = buildingShadows ? 0 : bounds.distanceToPoint(eye)
+      if (tips) {
+        mirror.visible = d < camera.far
+        const visible = Math.round(count * (1 - MathUtils.smoothstep(d / pixels, 0.026, 0.079)))
+        near.count = visible
+        near.visible = visible > 0
+        far.count = count - visible
+        far.visible = far.count > 0
+      } else {
+        near.visible = d < 84 * lens
+        far.layers.set(d > camera.far ? 1 : near.visible ? 2 : 0)
+        if (near.visible) near.layers.set(1)
+      }
+    }
   }
 }

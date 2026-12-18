@@ -9,6 +9,7 @@ export function signShadows(renderer, group) {
   const target = new T.WebGLRenderTarget(size, size, { depthTexture: depth, format: T.RedFormat })
   const camera = new T.OrthographicCamera(-10.5, 10.5, 10.5, -10.5, 1, 33)
   camera.position.copy(group.position).addScaledVector(toSun, 17)
+  camera.layers.enable(1)
   camera.lookAt(group.position)
   camera.updateMatrixWorld()
   const matrix = new T.Matrix4()

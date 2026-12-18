@@ -20,6 +20,7 @@ function nursery(scene, bark, stands) {
   const between = (min, max) => min + (max - min) * random()
   const taper = new T.CylinderGeometry(0.63, 1, 1, compact ? 3 : 6, 1, true)
   const leader = new T.CylinderGeometry(0.86, 1, 1, compact ? 3 : 6, 1, true)
+  taper.userData.twigs = leader.userData.twigs = true
   const limbs = new Map()
   let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)

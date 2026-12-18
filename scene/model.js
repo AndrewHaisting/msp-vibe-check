@@ -123,10 +123,34 @@ export function batch(parent) {
   function finish() {
     for (const { shape, mat, items } of batches.values()) {
       const obj = new T.InstancedMesh(shape, mat, items.length)
-      items.forEach(([matrix, color], i) => {
-        obj.setMatrixAt(i, matrix)
-        obj.setColorAt(i, color)
-      })
+
+      let index = 0
+      function write([matrix, color]) {
+        obj.setMatrixAt(index, matrix)
+        obj.setColorAt(index++, color)
+      }
+      if (shape.userData.twigs) {
+        const shuffle = seedRandom(113)
+        // Split by centimetre of radius once. A count can then hide the
+        // subpixel tips without touching any instance buffers in flight.
+        const buckets = Array.from({ length: 65 }, () => [])
+        for (const item of items) {
+          const e = item[0].elements
+          buckets[Math.min(64, Math.floor(100 * Math.hypot(e[0], e[1], e[2])))].push(item)
+        }
+        const ends = (obj.userData.branchEnds = new Uint32Array(buckets.length))
+        for (let j = buckets.length - 1; j >= 0; j--) {
+          const set = buckets[j]
+          for (let k = set.length - 1; k > 0; k--) {
+            const partner = Math.floor(shuffle() * (k + 1))
+            const tmp = set[partner]
+            set[partner] = set[k]
+            set[k] = tmp
+          }
+          set.forEach(write)
+          ends[j] = index
+        }
+      } else items.forEach(write)
       obj.castShadow = !mat.isMeshBasicMaterial
       obj.receiveShadow = true
       parent.add(obj)

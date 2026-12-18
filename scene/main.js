@@ -16,7 +16,7 @@ export async function createWorld(renderer) {
   const sign = landmark(scene, m, renderer)
   const land = await landscape(scene, m)
   const sky = await atmosphere(scene, renderer)
-  const detail = fittings(scene)
+  const detail = fittings(scene, renderer)
   let night
   return {
     scene,

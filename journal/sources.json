@@ -292,5 +292,17 @@
     "title": "HistoricBridges, Intercity from the bank",
     "url": "https://historicbridges.org/minnesota/fordparkway/little_fordparkway1026.jpg",
     "type": "photograph"
+  },
+  {
+    "id": "three-layers",
+    "title": "Three.js, camera and object layers",
+    "url": "https://threejs.org/docs/pages/Layers.html",
+    "type": "documentation"
+  },
+  {
+    "id": "three-instanced",
+    "title": "Three.js, InstancedMesh counts and bounding volumes",
+    "url": "https://threejs.org/docs/pages/InstancedMesh.html",
+    "type": "documentation"
   }
 ]

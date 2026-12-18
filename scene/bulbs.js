@@ -99,6 +99,10 @@ export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
   const radius = 0.0226,
     arc = Math.PI - Math.asin(0.013 / radius)
   const dome = new T.SphereGeometry(radius, compact ? 5 : 9, compact ? 3 : 5, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
+  if (!compact) {
+    dome.userData.proxy = new T.SphereGeometry(radius, 6, 3, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
+    dome.userData.focus = 1 / 13
+  }
   const height = 0.0185 - Math.cos(arc) * radius
   const one = V(1, 1, 1)
   const covered = frost.onBeforeCompile
