@@ -346,5 +346,65 @@
     "title": "Eric Lengyel, Oblique View Frustum Depth Projection and Clipping",
     "url": "https://terathon.com/lengyel/Lengyel-Oblique.pdf#page=1",
     "type": "documentation"
+  },
+  {
+    "id": "nps-gorge",
+    "title": "NPS River of History, ch. 1, Geology of the Mississippi River Corridor",
+    "url": "https://www.nps.gov/miss/learn/historyculture/river-of-history-chapter-1.htm",
+    "type": "documentation"
+  },
+  {
+    "id": "fmr-gorge",
+    "title": "Friends of the Mississippi River, Geology and natural history of the Mississippi River Gorge and sand flats photo",
+    "url": "https://fmr.org/geology-and-natural-history-mississippi-river-gorge",
+    "type": "documentation"
+  },
+  {
+    "id": "gorge-ledge",
+    "title": "Mississippi River Paddle Share, Gorge route, cliff edge",
+    "url": "https://www.paddleshare.org/descriptions/gorge",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-bank",
+    "title": "MPR News, July 2018, looking over Ford Dam",
+    "url": "https://www.mprnews.org/story/2018/07/16/future-of-mississippi-dams-in-the-twin-cities-under-review",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-island",
+    "title": "Forum News Service, aerial of the bar below Ford Dam",
+    "url": "https://www.inforum.com/business/if-mississippi-dams-are-removed-what-happens-to-the-hydroelectric-plants-corps-plan-has-ripple-effects",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-flood",
+    "title": "David C. Smith, Ford Dam high water, June 21 2014, island trees",
+    "url": "https://minneapolisparkhistory.com/category/minnehaha-falls/",
+    "type": "photograph"
+  },
+  {
+    "id": "upper-bank",
+    "title": "Mpls.St.Paul Magazine, from the lock toward St. Anthony Falls",
+    "url": "https://mspmag.com/arts-and-culture/7-waterfalls-to-chase-along-the-banks/",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-crib",
+    "title": "USACE Crosscurrents, October 1992, Bulge in cribwall gets creative attention",
+    "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Public%20Affairs/Crosscurrents/1992/1992%20Oct.pdf#page=4",
+    "type": "engineering_document"
+  },
+  {
+    "id": "cliff-side",
+    "title": "Dario Barresi, James Ray Cock and Jenelle van Heerden, Poly Haven Cliff Side material",
+    "url": "https://polyhaven.com/a/cliff_side",
+    "type": "photograph"
+  },
+  {
+    "id": "cliff-terms",
+    "title": "Poly Haven asset license",
+    "url": "https://polyhaven.com/license",
+    "type": "documentation"
   }
 ]

@@ -1,3 +1,4 @@
+import { rockGLSL } from './strata.js'
 import { shadeGLSL } from './shade.js'
 import { bins, cell, xyz } from './ground.js'
 import * as T from 'three'
@@ -9,12 +10,11 @@ import { shore } from '../bank.js'
 import { unpack } from './encoding.js'
 
 export function terrain(scene) {
-  const [xs, zs, ys, dist, trees] = data.vertices.map((t) => unpack(t))
+  const [xs, zs, ys, dist, surface] = data.vertices.map((t) => unpack(t))
   const [a, b, c] = data.faces.map((t, i) => unpack(t, i === 0))
   const geo = new T.BufferGeometry(),
-    colors = [],
+    strata = [],
     index = []
-  const color = new T.Color()
   xyz.length = 0
   bins.clear()
   for (let i = 0; i < xs.length; i++) {
@@ -33,9 +33,8 @@ export function terrain(scene) {
     if (x >= -348 && x <= 236 && z > shore(x) - 52 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
     if (x > -405 && x < 430 && z > 82 && z < 230) y = Math.min(y, 3)
     xyz.push(x, y, z)
-    color.set(d < 3 ? 0x514237 : d < 9 ? 0x8d8062 : trees[i] > 4 ? 0x41482a : 0x67703b)
-    color.multiplyScalar(0.82 + 0.26 * Math.sin(i * 224.732))
-    colors.push(color.r, color.g, color.b)
+    const kind = surface[i]
+    strata.push(y - water, d, kind === 1 ? 1 : kind === 3 ? 1.35 : 0, kind === 2 ? 1 : 0)
   }
   for (let i = 0; i < a.length; i++) {
     const p = a[i],
@@ -54,38 +53,90 @@ export function terrain(scene) {
       }
   }
   geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.setAttribute('strata', new T.Float32BufferAttribute(strata, 4))
   geo.setIndex(index)
   geo.computeVertexNormals()
-  const mat = new T.MeshLambertMaterial({ vertexColors: true })
+  const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {
     s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
     s.uniforms.grit = { value: waveMap }
+    s.uniforms.cut = { value: scene.userData.cut }
+    s.uniforms.scree = { value: scene.userData.gravel }
+    const vary = 'varying vec3 site, slope; varying vec4 soil;\n'
     s.vertexShader =
-      'varying vec3 site;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nsite=position;')
+      vary +
+      'attribute vec4 strata;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nsite=position;slope=normal;soil=strata;',
+      )
     s.fragmentShader =
       shadeGLSL +
-      'uniform sampler2D grit; varying vec3 site;\n' +
-      s.fragmentShader.replace(
-        '#include <color_fragment>',
+      rockGLSL +
+      vary +
+      `
+      uniform sampler2D grit, scree;
+      vec2 grainAt(vec3 p,vec3 w){
+        vec2 sampleA=texture2D(grit,p.yz).ba;
+        vec2 sampleB=texture2D(grit,p.xz).ba;
+        vec2 sampleC=texture2D(grit,p.xy).ba;
+        return (sampleA*w.x+sampleB*w.y+sampleC*w.z)*8.-4.;
+      }
+      ` +
+      s.fragmentShader.replace('#include <color_fragment>', sediment).replace(
+        '#include <normal_fragment_begin>',
         `
-      #include <color_fragment>
-      vec2 st=site.xz+site.y*vec2(.49,.75);
-      vec3 n=texture2D(grit,st/55.).rgb;
-      float fine=texture2D(grit,st/7.).a;
-      float face=1.-abs(normalize(cross(dFdx(site),dFdy(site))).y);
-      vec2 sight=visibility(site.xz+(n.zy-.5)*4.);
-      float ledge=smoothstep(.15,.44,face)*smoothstep(.08,.68,sight.r+n.b*.09);
-      float beds=sin(site.y*6.7+n.b*4.9)*.069+sin(site.y*2.1+n.r*6.)*.092;
-      diffuseColor.rgb=mix(vec3(.051,.063,.016),diffuseColor.rgb,.07+.93*sight.r);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.265,.19,.121)*(.78+beds),ledge);
-      diffuseColor.rgb*=clamp(.17+n.z*.65+fine*.94,.37,1.6);
-      diffuseColor.rgb*=vec3(.17,.241,.326)+vec3(.83,.759,.674)*pow(max(0.,sight.r*sight.g),.72);
-    `,
+          #include <normal_fragment_begin>
+          vec3 faceRock = mat3(viewMatrix)*battered(normalize(mix(n,facet,.41)),rock);
+          normal=normalize(mix(normal,faceRock,cliff*(1.-dune)));
+        `,
       )
   }
   const land = new T.Mesh(geo, mat)
   scene.add(land)
-  return { xyz, trees, dist }
+  return { geo, xyz, surface, dist }
 }
+
+// Heights above each reach's pool, inland distance, sand and mapped cliff.
+// Project the fine grit from three sides so it survives a vertical cut.
+const sediment = `
+  vec3 n=normalize(slope);
+  vec3 facet=normalize(cross(dFdx(site),dFdy(site)));
+  vec3 blend=abs(n)+abs(facet);
+  blend*=blend;
+  blend*=blend;
+  blend/=dot(blend,vec3(1.));
+  vec3 uvw=site*.172;
+  float pebbles=dot(blend,vec3(texture2D(scree,uvw.zy).r,texture2D(scree,uvw.xz).r,texture2D(scree,uvw.xy).r));
+  vec2 broad=grainAt(site/149.,blend);
+  vec2 rough=grainAt((site+.19*broad.yxx)/25.,blend);
+  float grain=clamp(pebbles*5.-.65,-.64,1.65);
+  float rise=soil.x+.074*rough.y+.068*grain;
+  vec2 sight=visibility(site.xz+1.53*rough+.77*broad);
+  vec2 strataUV=vec2(site.x+.29*site.z,site.y);
+  vec2 pits=texture2D(grit,(strataUV+rough*.16)/vec2(63.,18.)).ba*8.-4.;
+  float steep=1.-clamp(.62*n.y+.38*abs(facet.y),0.,1.);
+  float crag=smoothstep(.057,.32,steep+.04*broad.x);
+  sight=mix(sight,vec2(.69,.79),crag*.73);
+  float cliff=smoothstep(.067,.31,steep+soil.w*.26+.065*rough.x+.04*broad.x+.023*pits.y);
+  cliff*=smoothstep(.03,.68,sight.x+.31*soil.w);
+  vec3 rock=strataAt(site);
+  float bleach=clamp(.52+.11*broad.y+.085*rough.x+.053*grain,.03,.95);
+  vec3 layer=mix(vec3(.133,.111,.087),vec3(.381,.331,.253),bleach);
+  layer*=rock.r*clamp(.96+.101*pits.y-.065*pits.x,.51,1.37);
+  float sunlit=smoothstep(.05,.78,sight.x);
+  float meadow=smoothstep(.35,6.9,soil.y+rough.x*1.26+broad.x*2.75);
+  vec3 field=mix(vec3(.057,.061,.021),vec3(.124,.153,.044),sunlit);
+  field*=clamp(.79+.13*broad.x+.12*rough.y,.42,1.36);
+  float dune=smoothstep(.12,.94,soil.z+.17*rough.y+.08*broad.x);
+  vec3 floorTint=mix(vec3(.137,.098,.068),field,meadow);
+  floorTint=mix(floorTint,layer,cliff);
+  vec3 sand=mix(vec3(.317,.239,.16),vec3(.542,.431,.294),bleach);
+  floorTint=mix(floorTint,sand,dune);
+  float dry=smoothstep(.085,.85,rise);
+  float wet=1.-smoothstep(.03,.23,rise);
+  float tide=(1.-smoothstep(.018,.12,abs(rise-.29)));
+  vec3 silt=mix(vec3(.47,.408,.373),vec3(1.),dry)*(1.-wet*.53-.34*tide);
+  vec3 shadow=vec3(.264,.314,.376)+vec3(.736,.686,.624)*pow(max(0.,sight.r*sight.g),.62);
+  diffuseColor.rgb=floorTint*shadow*silt*clamp(1.+.08*broad.x+.09*rough.y+.39*grain,.37,1.74);
+`

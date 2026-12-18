@@ -116,6 +116,22 @@ osmium, shapely and triangle in a Python environment. From the root run
 Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
 Review the diff before using newer data. Relation IDs and banks can change.
 
+### Cliffs and sand flats
+
+The relief mesh samples both sides of 36 mapped cliff lines and the edges
+of seven sand and beach outlines. One additional line follows the visible
+cut beside the Ford powerhouse. The shader applies the same bedding detail
+to the ground and projecting shelves. Stones in the waterline band and
+the shelf geometry are procedural. The [gorge geology overview](https://fmr.org/geology-and-natural-history-mississippi-river-gorge)
+and its sand flats photo informed the palette.
+
+Class 2 returns are missing on the bar below Ford. The viewer uses the
+mapped low-water outline with a top roughly a metre above the tail,
+and approximates a grove around high class 1 returns about 240–350 m
+downstream. Small thickets fill the edges of the survey exclusions
+at Ford and upper St. Anthony. [Summer conditions](https://www.mprnews.org/story/2018/07/16/future-of-mississippi-dams-in-the-twin-cities-under-review)
+vary considerably. The exposed area and exact tree positions are estimates.
+
 ### Forest along the corridor
 
 Run `python scene/tools/woodland.py` after the terrain export to rebuild

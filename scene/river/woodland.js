@@ -335,6 +335,50 @@ export function woodland(scene, atlas, bark, time, night) {
       )
     }
   }
+  // The survey has no ground returns under the Ford bar. Reconstruct
+  // groups around the high returns and fill the wider exclusion at
+  // the two dam sites with a low bank of sunlit bushes.
+  const shore = seedRandom(7527)
+  function thicket(ford, n, along, across, du, dt, height, low = true) {
+    for (let i = 0; i < n; i++) {
+      const angle = shore() * 6.28,
+        r = sqrt(shore())
+      const u = along + du * r * cos(angle),
+        t = across + dt * r * sin(angle)
+      const x = ford ? 9263 + 0.915 * u - 0.404 * t : 611.4 + 0.849 * u + 0.529 * t
+      const z = ford ? -126 + 0.404 * u + 0.915 * t : -153.7 - 0.529 * u + 0.849 * t
+      const y = ground(x, z)
+      if (y < surfaceLevel(x, z) + 0.03) continue
+      plant(
+        x,
+        y,
+        z,
+        height * (0.52 + 0.61 * shore()),
+        (low ? 1.44 : 0.87) + 0.74 * shore(),
+        0.46 + 0.52 * shore(),
+        low,
+      )
+    }
+  }
+  for (const [u, t, h] of [
+    [246, 8, 13],
+    [268, 29, 11],
+    [285, 23, 16],
+    [308, 34, 17],
+    [323, 29, 11],
+    [351, 33, 7],
+    [219, 48, 5],
+    [98, 89, 9],
+  ]) {
+    thicket(true, 8, u, t, 9, 7, h, false)
+    thicket(true, 27, u, t, 15, 11, h * 0.34)
+  }
+  thicket(true, 91, 57, -159, 126, 8, 15, false)
+  thicket(true, 158, 70, -152, 127, 12, 5)
+  thicket(true, 52, 168, -131, 103, 6, 5)
+  thicket(false, 143, 87, -87, 68, 15, 5)
+  thicket(false, 61, 109, -107, 45, 8, 4.1)
+  thicket(false, 64, 132, -77, 21, 12, 8.7, false)
   const groups = Array.from({ length: 4 }, (_, k) =>
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),
   )

@@ -38,6 +38,7 @@ export function fittings(scene, renderer) {
     const pixels = renderer.domElement.height * lens * 0.5
     const eye = camera.position
     scene.userData.woodland?.(camera, lens)
+    scene.userData.talus?.(camera, lens)
     // Swap only the shared outline. All instances and material uniforms
     // stay resident. A longer lens naturally keeps the detailed model.
     for (const { obj, sphere, near, proxy, focus } of silhouettes)

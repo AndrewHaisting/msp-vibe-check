@@ -12,9 +12,12 @@
 | Sky | Radiance-compressed upper hemisphere and smaller JPEG fallback | [Evening Road 01 Pure Sky](https://polyhaven.com/a/evening_road_01_puresky), [Poly Haven CC0](https://polyhaven.com/license). |
 | Foliage | Diffuse and alpha samples for curved sprays and six individual leaf shapes, plus bark | [Island Tree 01](https://polyhaven.com/a/island_tree_01), [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark), [Poly Haven CC0](https://polyhaven.com/license). |
 | Bank and buildings | Gravel color, concrete and brick color and normal maps | [Rocky Gravel](https://polyhaven.com/a/rocky_gravel), [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), [Red Brick 03](https://polyhaven.com/a/red_brick_03), [Poly Haven CC0](https://polyhaven.com/license). |
+| Bluff faces | Packed stone tone and surface normal, tinted to the gorge | [Cliff Side](https://polyhaven.com/a/cliff_side), Dario Barresi, James Ray Cock and Jenelle van Heerden, [Poly Haven CC0](https://polyhaven.com/license). |
 | Metal | Wear and normal detail on painted steel | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Poly Haven CC0](https://polyhaven.com/license). |
 
 The six 1024-pixel concrete, brick and metal maps are encoded from the accompanying JPEG originals with `cwebp -m 6 -q 75`. Only the WebP copies ship in the viewer.
+
+For `cut.webp`, pack the green channel from the 1K Cliff Side diffuse JPEG and the Y and X channels of the 1K OpenGL normal JPEG into R, G and B respectively. Encode the packed image with `cwebp -m 6 -q 64 -resize 512 512`. This material supplies fractures and bedding detail. Treat the colours and scale as an interpretation of the local stone.
 
 The sky contains no buildings, land or water. To prepare it from the original 8K Radiance file, run `node scene/tools/sky.mjs path/to/sky.hdr new-output-directory` with FFmpeg and libsvtav1. Preparation is optional. The build uses local assets.
 

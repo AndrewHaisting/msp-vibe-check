@@ -2,6 +2,7 @@ import { compact } from './quality.js'
 import * as T from 'three'
 import plan from './plan.json'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
+import cutURL from './assets/cut.webp'
 import gravelURL from './assets/gravel.webp'
 
 const sections = [
@@ -215,10 +216,14 @@ function riprap(parent, m, map) {
 }
 
 export async function banks(scene, m) {
-  const map = await new T.TextureLoader().loadAsync(gravelURL)
+  const loader = new T.TextureLoader()
+  const [map, cut] = await Promise.all([loader.loadAsync(gravelURL), loader.loadAsync(cutURL)])
+  cut.wrapS = cut.wrapT = T.RepeatWrapping
+  scene.userData.cut = cut
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
+  scene.userData.gravel = map
   const earth = surface(0x373526)
   const island = plan.island.map(([x, z]) => [
     x,

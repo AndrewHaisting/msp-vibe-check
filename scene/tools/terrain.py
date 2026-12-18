@@ -82,6 +82,35 @@ for a in s.get_parts(land):
 border = np.array(points)
 boundary = cKDTree(s.get_coordinates(river.segmentize(2)))
 onshore = boundary.query(border)[0] < 1.8
+# Sample both sides of named beaches and mapped cliff lines. Where the
+# terrain is steep, interpolating one broad slope between shore and rim
+# would erase the ledge. Keep the original edge as a hard constraint.
+cliffs, sand = [], []
+zone = river.buffer(121, quad_segs=1)
+for _, tag, path, holes in features:
+    if holes is not None or len(path) < 2:
+        continue
+    kind = tag.get("natural")
+    if kind not in ("beach", "sand", "cliff") or not zone.intersects(
+        s.LineString(path)
+    ):
+        continue
+    if kind == "cliff":
+        cliffs.append(s.LineString(path).simplify(1.7))
+    elif len(path) > 3 and path[0] == path[-1]:
+        sand.append(s.Polygon(path).buffer(0))
+# The cut just east of the Ford powerhouse.
+cliffs.append(s.LineString([(9257, -304), (9314, -268), (9369, -231), (9449, -208)]))
+print("mapped cliff lines", len(cliffs) - 1, "sand polygons", len(sand))
+cliff = s.union_all(cliffs)
+beach = s.union_all(sand)
+for shape, step, clearance in [
+    (cliff.buffer(1.55, quad_segs=1, join_style="bevel"), 6.8, 1.55),
+    (beach, 7, 1.95),
+]:
+    p = s.get_coordinates(shape.boundary.segmentize(step))
+    p = p[s.contains_xy(land, p[:, 0], p[:, 1])]
+    points.extend(p[cKDTree(points).query(p)[0] > clearance])
 # Sample breaking slopes more densely than the plateau.
 for margin, step in [
     (4, 11),
@@ -122,13 +151,23 @@ def samples(cls):
 
 
 ground, gy = samples(2)
-canopy, cy = samples(1)
 dists, neighbors = ground.query(v, 6)
 height = np.median(gy[neighbors], axis=1)
-# Retain a coarse measure of the canopy envelope, excluding very tall roofs.
-d, ix = canopy.query(v, 16)
-tops = np.percentile(np.where(d < 12, cy[ix], -50), 83, axis=1) - height
-tops = np.where((tops > 2) & (tops < 30), tops, 0)
+# Avoid pulling distant high ground into the exposed bar below Ford.
+# The sampled ground cloud stops at the old waterline in this area.
+x, z = v.T
+down = 0.915 * (x - 9263) + 0.404 * (z + 126)
+across = -0.404 * (x - 9263) + 0.915 * (z + 126)
+bar = (down > 79) & (down < 404) & (across > -86) & (across < 79)
+height[bar] = (
+    -30.53
+    + np.minimum(distance[bar] * 0.094, 0.92)
+    + 0.14 * np.cos(x[bar] * 0.132 + z[bar] * 0.068)
+)
+stone = s.contains_xy(cliff.buffer(3.6, quad_segs=1), x, z)
+dune = s.contains_xy(beach.buffer(2.6, quad_segs=1), x, z)
+print("bar", bar.sum(), "sand", dune.sum(), "ledge", stone.sum())
+material = np.select([bar, dune, stone], [3, 1, 2])
 # Short deltas in scanline order for the single-page viewer.
 order = np.lexsort((v[:, 1], v[:, 0], v[:, 0] // 28))
 index = np.argsort(order)
@@ -136,7 +175,7 @@ tri = index[tris]
 tri = np.array([np.roll(row, -row.argmin()) for row in tri])
 tri = tri[np.lexsort((tri[:, 1], tri[:, 0]))]
 array = (
-    np.column_stack([v * 4, height * 5, np.minimum(distance, 255), tops])
+    np.column_stack([v * 4, height * 5, np.minimum(distance, 255), material])
     .round()
     .astype(int)[order]
 )
