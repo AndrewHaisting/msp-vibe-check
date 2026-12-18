@@ -2,7 +2,18 @@ import { Vector3, MathUtils } from 'three'
 import { length, pointAt, station, falls, lower as gate, ford } from '../scene/river/course.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
-const delta = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+export const flightLens = (aspect) => clamp(45 / aspect ** 0.25, 40, 72)
+
+// Unwrap relative to the previous course heading. The shortest way
+// around from the *starting* heading can flip midway through a turn.
+export function turnFrom(start) {
+  let heading = start
+  return (next, mix) => {
+    const delta = next - heading
+    heading += Math.atan2(Math.sin(delta), Math.cos(delta))
+    return lerp(start, heading, mix)
+  }
+}
 const target = new Vector3(),
   previous = new Vector3()
 const upper = station(611, -154),
@@ -55,14 +66,14 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
   let dir = 0,
     s = 0,
     time = 0,
-    startYaw,
+    turn,
     startPitch,
     startZoom,
+    lastZoom,
     pan = 0,
     tilt = 0,
     lastYaw,
     lastPitch
-  const lens = () => clamp(45 / camera.aspect ** 0.25, 40, 72) / opening().fov
   function show(open) {
     panel.hidden = !open
     toggle.setAttribute('aria-expanded', String(open))
@@ -78,9 +89,12 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     dir = direction
     time = pan = tilt = 0
     origin.copy(camera.position)
-    startYaw = lastYaw = aim.yaw
+    lastYaw = aim.yaw
+    turn = turnFrom(lastYaw)
     startPitch = lastPitch = aim.pitch
-    startZoom = aim.zoom
+    aim.tour = true
+    aim.home = false
+    lastZoom = startZoom = aim.zoom = camera.fov / flightLens(camera.aspect)
     show(false)
     halt.hidden = false
     canvas.focus()
@@ -93,17 +107,19 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     aim.cancel()
     show(false)
     const [, , distance, side = 1, view] = stop
-    if (distance === null) {
+    aim.home = distance === null
+    aim.tour = !aim.home
+    if (aim.home) {
       camera.position.set(13.2, 1.85, 141)
       const { yaw, pitch } = opening()
       Object.assign(aim, { yaw, pitch, zoom: 1 })
     } else {
       s = distance
-      Object.assign(aim, pilot(s, side, camera.position), { zoom: lens() })
+      Object.assign(aim, pilot(s, side, camera.position), { zoom: 1 })
       if (view) {
         const [x, y, z, yaw, pitch, zoom] = view
         camera.position.set(x, y, z)
-        Object.assign(aim, { yaw, pitch, zoom: lens() * zoom })
+        Object.assign(aim, { yaw, pitch, zoom })
       }
       if (id === 'ford') {
         camera.position.set(9474, -5.5, -141)
@@ -140,6 +156,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     if (e.key === 'Home') visit('home')
     if (e.key.toLowerCase() === 'p') pause()
     if (e.key.toLowerCase() === 'r') {
+      aim.home = false
       aim.yaw += Math.PI
       frame()
     }
@@ -158,11 +175,13 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     s = clamp(s + rate * dir * dt * mix, 0, length)
     const p = camera.position
     const { yaw, pitch } = pilot(s, dir, p)
-    if (mix < 1) {
-      p.lerp(origin, 1 - mix)
-      aim.zoom = lerp(startZoom, lens(), mix)
-    }
-    aim.yaw = lastYaw = startYaw + delta(yaw - startYaw) * mix + pan
+    if (mix < 1) p.lerp(origin, 1 - mix)
+    // Apply only the lens change since the last frame. Keep any
+    // additional manual zoom even during the first part of the turn.
+    const zoom = lerp(startZoom, 1, mix)
+    aim.zoom *= zoom / lastZoom
+    lastZoom = zoom
+    aim.yaw = lastYaw = turn(yaw, mix) + pan
     aim.pitch = lastPitch = clamp(lerp(startPitch, pitch, mix) + tilt, -1.52, 1.52)
     frame()
     if (mix === 1 && (s <= 0 || s >= length)) pause()

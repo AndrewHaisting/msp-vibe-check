@@ -1,7 +1,7 @@
 import { compact } from '../scene/quality.js'
 import { MathUtils, WebGLRenderer } from 'three'
 import { createWorld } from '../scene/main.js'
-import { voyage } from './voyage.js'
+import { flightLens, voyage } from './voyage.js'
 import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
 import { createCamera } from './camera.js'
@@ -20,15 +20,17 @@ async function start() {
   let dirty = true,
     night = false,
     elapsed = 0,
-    fov
+    homeFov
   const aim = gestures(canvas, camera, frame, (forward, right) => {
     route.pause()
+    aim.home = false
     travel(forward * 24, right * 24)
     dirty = true
   })
   const release = controls({ canvas, camera, aim, keys })
 
   function frame() {
+    const fov = aim.tour ? flightLens(camera.aspect) : homeFov
     aim.zoom = MathUtils.clamp(aim.zoom, minFov / fov, 96 / fov)
     view.look(aim.yaw, aim.pitch, fov * aim.zoom)
     dirty = true
@@ -41,7 +43,7 @@ async function start() {
     const ratio = Math.min(devicePixelRatio, compact ? 1.25 : 1.65, Math.sqrt(3000000 / (width * height)))
     renderer.setDrawingBufferSize(width, height, ratio)
     const opening = view.resize(width / height)
-    fov = opening.fov
+    homeFov = opening.fov
     aim.reframe(opening)
   }
   addEventListener('resize', resize)
@@ -70,8 +72,10 @@ async function start() {
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
     const moved = fly(keys, dt)
-    if (moved) route.pause()
-    else route.move(dt)
+    if (moved) {
+      aim.home = false
+      route.pause()
+    } else route.move(dt)
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
     render(night)

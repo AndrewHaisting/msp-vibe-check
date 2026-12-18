@@ -4,7 +4,7 @@ import { PerspectiveCamera } from 'three'
 import { grade, origin, outer, skew } from '../scene/alignment.js'
 import { constrain } from '../scene/navigation.js'
 import { pointAt, station, length, level } from '../scene/river/course.js'
-import { pilot } from './voyage.js'
+import { pilot, turnFrom } from './voyage.js'
 import { createFlight } from './flight.js'
 
 test('flight follows the lens, normalizes diagonals and respects precision speed', () => {
@@ -188,4 +188,25 @@ test('fast free flight still uses swept steps, and precision takes priority', ()
   assert.ok(Math.abs(camera.position.z + 5.5) < 1e-6)
   fly(new Set(['f', 'w', 'z']), 0.05)
   assert.ok(Math.abs(camera.position.z + 5.6) < 1e-6)
+})
+
+test('a reversal keeps turning the same way as the bend passes the opposite heading', () => {
+  const p = pointAt(0)
+  for (const direction of [-1, 1]) {
+    for (let start = 200; start < length - 200; start += 10) {
+      let last = pilot(start, -direction, p).yaw
+      const turn = turnFrom(last)
+      let s = start
+      for (let i = 1; i <= 93; i++) {
+        const t = i / 93
+        const mix = t * t * (3 - 2 * t)
+        s += (170 / 60) * direction * mix
+        const { yaw } = pilot(s, direction, p)
+        const next = turn(yaw, mix)
+        assert.ok(Math.abs(next - last) < 0.065)
+        if (i === 93) assert.ok(Math.cos(next - yaw) > 1 - 1e-7)
+        last = next
+      }
+    }
+  }
 })
