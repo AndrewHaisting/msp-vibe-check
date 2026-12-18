@@ -1,0 +1,393 @@
+[
+  {
+    "id": "hennepin-engineering",
+    "title": "Hennepin Avenue Bridge engineering paper",
+    "type": "engineering_document",
+    "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf",
+    "locators": {
+      "cross-section": {
+        "label": "Printed pages 41–42",
+        "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43"
+      }
+    }
+  },
+  {
+    "id": "hennepin-underside",
+    "title": "Under the Hennepin Avenue Bridge",
+    "type": "photograph",
+    "url": "https://commons.wikimedia.org/wiki/File:Under_the_Hennepin_Avenue_Bridge_(15807862385).jpg"
+  },
+  {
+    "id": "usgs-3dep",
+    "title": "USGS 3DEP LiDAR Point Clouds",
+    "type": "geospatial_dataset",
+    "url": "https://registry.opendata.aws/usgs-lidar/",
+    "publisher": "US Geological Survey",
+    "locators": {
+      "central-mississippi": {
+        "label": "MN_CentralMissRiver_4_B22",
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json"
+      }
+    },
+    "license": "US government public domain"
+  },
+  {
+    "id": "space-colonization",
+    "title": "Modeling Trees with a Space Colonization Algorithm",
+    "type": "academic_paper",
+    "url": "https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf",
+    "locators": {
+      "growth": {
+        "label": "PDF page 3",
+        "url": "https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf#page=3"
+      }
+    }
+  },
+  {
+    "id": "engine",
+    "title": "Three.js r187",
+    "type": "source_code",
+    "url": "https://github.com/mrdoob/three.js/tree/r187",
+    "license": "MIT"
+  },
+  {
+    "id": "osm",
+    "title": "OpenStreetMap contributors",
+    "type": "map",
+    "url": "https://www.openstreetmap.org/copyright",
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "locators": {
+      "plan": {
+        "label": "Plan extract near the sign",
+        "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993"
+      },
+      "road": {
+        "label": "West Island Avenue",
+        "url": "https://www.openstreetmap.org/way/908585608"
+      },
+      "west": {
+        "label": "West stairs",
+        "url": "https://www.openstreetmap.org/way/157652961"
+      },
+      "east": {
+        "label": "East stairs",
+        "url": "https://www.openstreetmap.org/way/157652959"
+      },
+      "channel": {
+        "label": "East approach and stops",
+        "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-93.2641,44.9850,-93.2581,44.9886"
+      },
+      "hennepin": {
+        "label": "East Hennepin Avenue",
+        "url": "https://www.openstreetmap.org/way/202321052"
+      }
+    }
+  },
+  {
+    "id": "evening",
+    "title": "Evening Road 01 Pure Sky",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/evening_road_01_puresky",
+    "publisher": "Poly Haven",
+    "license": "CC0"
+  },
+  {
+    "id": "foliage",
+    "title": "Island Tree 01",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/island_tree_01",
+    "publisher": "Poly Haven",
+    "license": "CC0",
+    "locators": {
+      "color": {
+        "label": "1K leaf color",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg"
+      },
+      "alpha": {
+        "label": "1K leaf opacity",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_alpha_1k.jpg"
+      }
+    }
+  },
+  {
+    "id": "bark",
+    "title": "Trident Maple Bark",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/trident_maple_bark",
+    "publisher": "Poly Haven",
+    "license": "CC0"
+  },
+  {
+    "id": "gravel",
+    "title": "Rocky Gravel",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/rocky_gravel",
+    "publisher": "Poly Haven",
+    "license": "CC0"
+  },
+  {
+    "id": "concrete",
+    "title": "Concrete Wall 007",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/concrete_wall_007",
+    "publisher": "Poly Haven",
+    "license": "CC0"
+  },
+  {
+    "id": "brick",
+    "title": "Red Brick 03",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/red_brick_03",
+    "publisher": "Poly Haven",
+    "license": "CC0"
+  },
+  {
+    "id": "metal",
+    "title": "Rusty Metal 02",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/rusty_metal_02",
+    "publisher": "Poly Haven",
+    "license": "CC0"
+  },
+  {
+    "id": "register",
+    "title": "Grain Belt Beer Sign · National Register nomination",
+    "type": "historical_record",
+    "url": "https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d",
+    "locators": {
+      "size": {
+        "label": "Section 7, page 1 · 2015 county scan"
+      },
+      "face": {
+        "label": "Front elevation and socket photographs, PDF page 40",
+        "url": "https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d#page=40"
+      }
+    }
+  },
+  {
+    "id": "proposal",
+    "title": "Minneapolis sign restoration proposal",
+    "type": "government_record",
+    "url": "https://lims.minneapolismn.gov/Download/RCA/1308/wcmsp-201149.pdf"
+  },
+  {
+    "id": "tmb",
+    "title": "TMB IMS installation on the Grain Belt sign",
+    "type": "technical_article",
+    "url": "https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark"
+  },
+  {
+    "id": "relit",
+    "title": "Star Tribune · Relighting the Grain Belt sign",
+    "type": "news_article",
+    "url": "https://www.startribune.com/after-21-years-of-darkness-landmark-grain-belt-sign-relit-above-hennepin-avenue-bridge/467331393"
+  },
+  {
+    "id": "highsmith",
+    "title": "Carol M. Highsmith · Grain Belt sign at night",
+    "type": "photograph",
+    "url": "https://www.loc.gov/pictures/item/2020723473/",
+    "locators": {
+      "lamps": {
+        "label": "Illuminated letter rows and double red contour"
+      }
+    }
+  },
+  {
+    "id": "denenberg",
+    "title": "David Denenberg · Hennepin Avenue Bridge",
+    "type": "photograph",
+    "url": "https://www.bridgemeister.com/pic.php?pid=1631",
+    "locators": {
+      "iron": {
+        "label": "Railing curls and suspender clamp details"
+      }
+    }
+  },
+  {
+    "id": "bank",
+    "title": "Hennepin Avenue Bridge 5492 · Island bank",
+    "type": "photograph",
+    "url": "https://commons.wikimedia.org/wiki/File:Hennepin_Avenue_Bridge_5492.jpg"
+  },
+  {
+    "id": "august",
+    "title": "Minneapolis August Night",
+    "type": "photograph",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_August_Night_%2835996605063%29.jpg"
+  },
+  {
+    "id": "perspectives",
+    "title": "Streets.mn · Perspectives on the Grain Belt sign",
+    "type": "blog_post",
+    "url": "https://streets.mn/2024/11/06/framing-the-familiar-exploring-perspectives-on-the-grain-belt-sign/"
+  },
+  {
+    "id": "walk",
+    "title": "Streets.mn · Walking all the streets of Nicollet Island",
+    "type": "blog_post",
+    "url": "https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/"
+  },
+  {
+    "id": "vice",
+    "title": "Rockstar Games · GTA VI Trailer 1",
+    "type": "video",
+    "url": "https://www.rockstargames.com/VI/downloads/videos",
+    "locators": {
+      "grass": {
+        "label": "14.4–19.25 s · Depth and backlit grass"
+      },
+      "lights": {
+        "label": "30.92 s · Broken light trails"
+      }
+    }
+  },
+  {
+    "id": "red-dead",
+    "title": "Rockstar Games · Red Dead Redemption 2 PC trailer",
+    "type": "video",
+    "url": "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
+    "locators": {
+      "bank": {
+        "label": "19.6–20.6 s and 34.27 s · Haze and silhouettes"
+      }
+    }
+  },
+  {
+    "id": "cover",
+    "title": "Above the Falls · Island tree cover",
+    "type": "other",
+    "url": "https://fmr.org/sites/default/files/attachments/abovethefalls_final_small.pdf#page=23"
+  },
+  {
+    "id": "forest",
+    "title": "Minnesota DNR · Floodplain forests",
+    "type": "government_record",
+    "url": "https://www.dnr.state.mn.us/rys/pg/floodplainforest.html"
+  },
+  {
+    "id": "wind",
+    "title": "GPU Gems 3 · Vegetation procedural animation and shading",
+    "type": "technical_article",
+    "url": "https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis"
+  },
+  {
+    "id": "spectral",
+    "title": "Real-Time Underwater Spectral Rendering",
+    "type": "academic_paper",
+    "url": "https://graphics.unizar.es/projects/EG24Underwater/"
+  },
+  {
+    "id": "caustics",
+    "title": "GPU Gems · Rendering water caustics",
+    "type": "technical_article",
+    "url": "https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-2-rendering-water-caustics"
+  },
+  {
+    "id": "waves",
+    "title": "GPU Gems · Effective water simulation",
+    "type": "technical_article",
+    "url": "https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models"
+  },
+  {
+    "id": "valve",
+    "title": "Valve · Nonstandard textures",
+    "type": "technical_article",
+    "url": "https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf",
+    "locators": {
+      "flow": {
+        "label": "Pages 7–26 · Alternating flow coordinates"
+      }
+    }
+  },
+  {
+    "id": "scales",
+    "title": "Bruneton, Neyret and Holzschuch · Scales of water detail",
+    "type": "academic_paper",
+    "url": "https://anato-data.inrialpes.fr/Publications/2010/BNH10/article.pdf#page=4",
+    "locators": {
+      "record": {
+        "label": "Eurographics publication record",
+        "url": "https://diglib.eg.org/items/fb727c69-2be2-4edd-833e-f7a9baea9b63"
+      }
+    }
+  },
+  {
+    "id": "drawing",
+    "title": "TMB · IMS Mk2 bulb drawing",
+    "type": "engineering_document",
+    "url": "https://tmb.com/docs/ims/cad/IMS-Mk2-bulb-2D-drawing.pdf"
+  },
+  {
+    "id": "globe",
+    "title": "TMB · IMS RGBW data sheet",
+    "type": "documentation",
+    "url": "https://tmb.com/docs/ims/pdf/IMS-LTR-web.pdf#page=2"
+  },
+  {
+    "id": "mndot",
+    "title": "MnDOT · Hennepin Avenue Bridge 27636",
+    "type": "government_record",
+    "url": "https://www.dot.state.mn.us/historicbridges/27636.html"
+  },
+  {
+    "id": "cable",
+    "title": "MnDOT · Bridge details",
+    "type": "engineering_document",
+    "url": "https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136"
+  },
+  {
+    "id": "rail",
+    "title": "John Marvig · Rail crossing",
+    "type": "historical_record",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=46"
+  },
+  {
+    "id": "third",
+    "title": "MnDOT · Third Avenue Bridge 2440",
+    "type": "government_record",
+    "url": "https://www.dot.state.mn.us/historicbridges/2440.html"
+  },
+  {
+    "id": "noaa",
+    "title": "NOAA · Solar position equations",
+    "type": "documentation",
+    "url": "https://gml.noaa.gov/grad/solcalc/solareqns.PDF"
+  },
+  {
+    "id": "anoka",
+    "title": "USGS · Anoka discharge statistics",
+    "type": "government_record",
+    "url": "https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html",
+    "locators": {
+      "july": {
+        "label": "July median, 1961–1990"
+      }
+    }
+  },
+  {
+    "id": "pinnacle",
+    "title": "Falls and Pinnacle",
+    "type": "other",
+    "url": "https://www.crescentheights.com/portfolio/falls-and-pinnacle"
+  },
+  {
+    "id": "rafter",
+    "title": "Streets.mn · Rafter in CenHen",
+    "type": "blog_post",
+    "url": "https://streets.mn/2019/08/26/ritzy-rafter-in-cenhen-opens-for-business/"
+  },
+  {
+    "id": "district",
+    "title": "St. Anthony Falls District design guidelines",
+    "type": "government_record",
+    "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/St.-Anthony-Falls-District-Design-Guidelines.pdf#page=134"
+  },
+  {
+    "id": "depth",
+    "type": "documentation",
+    "title": "OpenGL FAQ · Depth buffer precision",
+    "url": "https://www.opengl.org/archives/resources/faq/technical/depthbuffer.htm"
+  }
+]

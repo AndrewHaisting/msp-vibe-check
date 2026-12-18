@@ -1,0 +1,89 @@
+[
+  {
+    "id": "astra-brief",
+    "timestamp": "2026-12-15T04:59:16.424Z",
+    "kind": "instruction",
+    "text": "okay I have a prompt @OVERNIGHT-v2.md\n\nany questions? do it in a worktree!!! and can I give you a tokn limit? should I make your context window bigger?",
+    "redacted": true
+  },
+  {
+    "id": "acknowledgement",
+    "timestamp": "2026-12-15T05:02:10.583Z",
+    "kind": "feedback",
+    "text": "okie dokie."
+  },
+  {
+    "id": "counting",
+    "timestamp": "2026-12-15T05:04:42.546Z",
+    "kind": "question",
+    "text": "for your token limit, do I give it to you in cached or uncached or total?"
+  },
+  {
+    "id": "initial-budget",
+    "timestamp": "2026-12-15T05:09:12.616Z",
+    "kind": "budget",
+    "text": "you can have 5 million uncached + output tokens.",
+    "tokenBudget": 5000000
+  },
+  {
+    "id": "keep-going",
+    "timestamp": "2026-12-15T06:36:28.783Z",
+    "kind": "instruction",
+    "text": "update your instructions to make it clear I don't want you to stop iterating until we hit the token limit"
+  },
+  {
+    "id": "open-brief",
+    "timestamp": "2026-12-15T06:38:37.455Z",
+    "kind": "instruction",
+    "text": "open your prompt doc in sublime I wanna make a couple manual edits."
+  },
+  {
+    "id": "no-edits",
+    "timestamp": "2026-12-15T06:39:22.933Z",
+    "kind": "feedback",
+    "text": "okay nermind I didn't change anything."
+  },
+  {
+    "id": "journal",
+    "timestamp": "2026-12-15T06:56:06.081Z",
+    "kind": "instruction",
+    "text": "Maintain a chronological design journal throughout the run. For each significant improvement, document what you noticed, why it looked wrong, what evidence informed your decision, which alternatives you tested, what failed, and why you retained the final result. Include before-and-after screenshots where useful. Preserve this journal as a committed deliverable."
+  },
+  {
+    "id": "flicker",
+    "timestamp": "2026-12-15T07:03:54.174Z",
+    "kind": "question",
+    "text": "do you have any verification mechanisms that test for flickering while the camera moves? just curious."
+  },
+  {
+    "id": "journal-tone",
+    "timestamp": "2026-12-15T07:36:04.772Z",
+    "kind": "feedback",
+    "text": "I feel like the journal doc is a little casual in tone. I don't care about the narrative, I just wan odered record of why you decided to do what and the screenshots are nice."
+  },
+  {
+    "id": "four-questions",
+    "timestamp": "2026-12-15T07:52:03.972Z",
+    "kind": "instruction",
+    "text": "- What was off?\n  Describe the problem or opportunity for improvement in plain language.\n\n- How could you tell?\n  Explain what revealed the issue. Reference specific visual details, real-world references, measurements, or comparisons.\n\n- What did you try?\n  Walk through the alternatives explored, including failed attempts, unexpected discoveries, and tradeoffs.\n\n- What worked?\n  Explain the final decision, why it worked, and how it was verified. Be honest about anything that remains unresolved.\n\nI want you to use this for your journal entries. keep the language concise and to the point. I want these to be glancable records that show me your research techniques and give a bit of insight into why you're doing all this dope shit."
+  },
+  {
+    "id": "mobile",
+    "timestamp": "2026-12-15T08:12:16.901Z",
+    "kind": "instruction",
+    "text": "dedicate a bit of time to the mobile UX"
+  },
+  {
+    "id": "extended-budget",
+    "timestamp": "2026-12-15T08:19:41.897Z",
+    "kind": "budget",
+    "text": "Up the token limit to six million tokens.",
+    "tokenBudget": 6000000
+  },
+  {
+    "id": "menu",
+    "timestamp": "2026-12-15T08:32:35.168Z",
+    "kind": "instruction",
+    "text": "oh yeah, you can delete everythign about the menu"
+  }
+]

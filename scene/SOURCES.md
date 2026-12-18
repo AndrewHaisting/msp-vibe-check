@@ -1,6 +1,6 @@
 # Materials, data and visual references
 
-[Scene guide](README.md) · [Measurements and estimates](SURVEY.md) · [Astra’s illustrated journal index](https://github.com/AndrewHaisting/landing-site/blob/d4953b3ddf3a813b0278b6cc81864799136acfcc/runs/astra-overnighter-conversion/inputs/evidence.md)
+[Scene guide](README.md) · [Measurements and estimates](SURVEY.md) · [Astra’s illustrated journal index](../runs/astra-overnighter-conversion/inputs/evidence.md)
 
 ## What ships in the world
 
@@ -20,7 +20,7 @@ The foreground leaf atlas uses the 1K [leaf color](https://dl.polyhaven.org/file
 
 The sign is an original model of the real landmark. The lettering uses custom outlines. Grain Belt and the marks on the sign belong to their respective owners. The scene makes no claim to the brand or endorsement by it.
 
-The study used location photos, images and videos as references. The live viewer bundles only the scene, its local data and its textures. The [historical archive](https://github.com/AndrewHaisting/landing-site/blob/d4953b3ddf3a813b0278b6cc81864799136acfcc/runs/astra-overnighter-conversion/inputs/evidence.md) preserves selected scene renders and diagnostics.
+The study used location photos, images and videos as references. The live viewer bundles only the scene, its local data and its textures. The [historical archive](../runs/astra-overnighter-conversion/inputs/evidence.md) preserves selected scene renders and diagnostics.
 
 ## What informed the design
 

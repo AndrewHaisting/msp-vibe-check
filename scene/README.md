@@ -9,7 +9,7 @@ It opens in afternoon light, 1.85 m above the Mississippi. Fly right to
 pass under the bridge, or rise above the railing before crossing onto the
 walk. Use the moon to see the illuminated sign from the same position.
 
-The [historical journal](https://github.com/AndrewHaisting/landing-site/blob/d4953b3ddf3a813b0278b6cc81864799136acfcc/runs/astra-overnighter-conversion/inputs/evidence.md)
+The [historical journal](../runs/astra-overnighter-conversion/inputs/evidence.md)
 covers the original work through that revision. The port into this viewer
 came later. See [survey notes](SURVEY.md) for fitted dimensions, estimates
 and data preparation, and [sources](SOURCES.md) for assets and licenses.
