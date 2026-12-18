@@ -230,8 +230,8 @@ function riprap(parent, m, map) {
   finish()
 }
 
-export async function banks(scene, m) {
-  const map = await new T.TextureLoader().loadAsync(gravelURL)
+export function banks(scene, m, load) {
+  const map = load(gravelURL)
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4

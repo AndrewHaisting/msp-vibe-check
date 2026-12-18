@@ -13,6 +13,9 @@ test('only the self-contained page is served', async t => {
   for (const type of ['webp', 'avif', 'jpeg']) {
     assert.ok(html.includes('data:image/' + type + ';base64,'), type)
   }
+  const firstImage = html.indexOf('<img hidden')
+  assert.ok(firstImage > html.lastIndexOf('</script>'), 'start the scene before the image payload')
+  assert.ok(!html.slice(0, firstImage).includes('data:image/webp'))
   assert.ok(html.includes('three.js authors'))
   assert.ok(html.includes('MN_CentralMissRiver_4_B22'))
   assert.ok(!html.includes('THREE_LICENSE'))

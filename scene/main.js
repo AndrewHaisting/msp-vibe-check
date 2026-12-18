@@ -1,5 +1,7 @@
 import { Scene } from 'three'
 import { camera, constrain, nearPlane } from './navigation.js'
+import { textureQueue } from './textures.js'
+import { backdrop } from './sky.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
 import { landmark } from './sign.js'
@@ -12,11 +14,14 @@ import { detailController } from './detail.js'
 export async function createWorld(renderer) {
   const scene = new Scene()
   const draw = film(renderer)
-  const m = await materials()
+  const { load, ready } = textureQueue()
+  const m = materials(load)
   const structure = bridge(scene, m)
   const sign = landmark(scene, m, renderer)
-  const land = await landscape(scene, m)
-  const sky = await atmosphere(scene, renderer)
+  const land = landscape(scene, m, load)
+  const skyMap = backdrop(renderer, load)
+  await ready()
+  const sky = atmosphere(scene, renderer, skyMap)
   const setDetail = detailController(scene, renderer)
   let night
   return {

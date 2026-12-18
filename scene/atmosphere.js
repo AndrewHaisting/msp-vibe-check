@@ -4,7 +4,7 @@ import { river } from './water.js'
 import { stableShadows } from './shadows.js'
 import { canopyLight } from './parkway/dapple.js'
 
-export async function atmosphere(scene, renderer) {
+export function atmosphere(scene, renderer, skyMap) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
   const ambient = new T.HemisphereLight(0xcfe5ff, 0x9b8e7a, 1.7)
   sun.target.position.set(186, 6, 101)
@@ -25,7 +25,7 @@ export async function atmosphere(scene, renderer) {
   const night = { value: 0 },
     time = { value: 0 }
   canopyLight(scene, renderer, time, night)
-  const switchSky = await skyDome(scene, renderer, night, time)
+  const switchSky = skyDome(scene, renderer, night, time, skyMap)
   river(scene, renderer, night, time)
   stableShadows(scene)
   let lighting

@@ -5,12 +5,13 @@ import { riparianForest } from './trees.js'
 import { parkway } from './parkway/terrain.js'
 import { city } from './city.js'
 
-export async function landscape(scene, m) {
+export function landscape(scene, m, load) {
   const promenade = parkway(scene, m)
   const lights = city(scene, m)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
-  const [animate] = await Promise.all([riparianForest(scene), banks(scene, m)])
+  banks(scene, m, load)
+  const animate = riparianForest(scene, load)
   let phase
   return (t, n) => {
     animate(t, n)

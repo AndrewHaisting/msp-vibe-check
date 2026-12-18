@@ -54,13 +54,11 @@ function skyProbe(texture, index) {
   return map
 }
 
-export async function skyDome(scene, renderer, night, time) {
-  const loader = new T.TextureLoader()
-  const fallback = () => loader.loadAsync(smallSkyURL)
-  const sky =
-    renderer.capabilities.maxTextureSize < 6144
-      ? await fallback()
-      : await loader.loadAsync(skyURL).catch(fallback)
+export function backdrop(renderer, load) {
+  return renderer.capabilities.maxTextureSize < 6144 ? load(smallSkyURL) : load(skyURL, smallSkyURL)
+}
+
+export function skyDome(scene, renderer, night, time, sky) {
   sky.wrapS = T.RepeatWrapping
   const probes = renderer.extensions.has('EXT_color_buffer_float')
     ? [skyProbe(sky, 0), skyProbe(sky, 1)]

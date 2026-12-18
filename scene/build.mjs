@@ -1,5 +1,6 @@
 import { build } from 'esbuild'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { basename, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const viewer = new URL('../viewer/', import.meta.url)
@@ -15,13 +16,24 @@ export async function buildScene() {
       bundle: true,
       minify: true,
       write: false,
-      loader: { '.jpg': 'dataurl', '.webp': 'dataurl', '.avif': 'dataurl' },
+      outdir: 'inline',
+      assetNames: '[hash]',
+      loader: { '.jpg': 'file', '.webp': 'file', '.avif': 'file' },
     }),
   ])
+  const script = bundle.outputFiles.find(file => extname(file.path) === '.js')
+  const formats = { '.webp': 'webp', '.avif': 'avif', '.jpg': 'jpeg' }
+  const images = bundle.outputFiles.filter(file => file !== script).map(file => {
+    const format = formats[extname(file.path)]
+    if (!format) throw new Error('Unsupported scene asset ' + file.path)
+    const data = Buffer.from(file.contents).toString('base64')
+    return `<img hidden alt="" id="./${basename(file.path)}" src="data:image/${format};base64,${data}">`
+  })
   return template
     .replace('THREE_LICENSE', () => license.trimEnd())
     .replace('/* CSS */', () => css)
-    .replace('/* JS */', () => bundle.outputFiles[0].text)
+    .replace('/* JS */', () => script.text)
+    .replace('<!-- IMAGES -->', () => images.join('\n  '))
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

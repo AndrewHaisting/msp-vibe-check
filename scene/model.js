@@ -39,17 +39,15 @@ export function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
   return obj
 }
 
-export async function materials() {
-  const loader = new T.TextureLoader()
-  const [cement, cementN, red, redN, iron, ironN, grass, chips] = await Promise.all(
-    [concrete, concreteN, brick, brickN, steel, steelN, grassURL, chipsURL].map(async url => {
-      const t = await loader.loadAsync(url)
+export function materials(load) {
+  const [cement, cementN, red, redN, iron, ironN, grass, chips] =
+    [concrete, concreteN, brick, brickN, steel, steelN, grassURL, chipsURL].map(url => {
+      const t = load(url)
       if (url !== concreteN && url !== steelN && url !== brickN) t.colorSpace = T.SRGBColorSpace
       t.wrapS = t.wrapT = T.RepeatWrapping
       t.anisotropy = 4
       return t
-    }),
-  )
+    })
   function textured(color, map, normalMap, span, roughness = 0.89, metalness = 0.03) {
     const mat = surface(color, {
       map,
