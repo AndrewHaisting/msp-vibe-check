@@ -29,7 +29,7 @@ body.fly-locked canvas { cursor: none }
 canvas { cursor: crosshair }
 @media (max-height: 420px) { .fly-pad, .fly-lift { bottom: calc(70px + env(safe-area-inset-bottom)) } }
 body { margin: 0; overflow: hidden; font: 14px system-ui, sans-serif; color: white; background: #080b0f }
-canvas { display: block; touch-action: none; outline: none }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none }
 #notice, #tips, nav { position: fixed; left: 50%; transform: translateX(-50%) }
 #notice { top: 45%; text-align: center }
 #tips, a { text-shadow: 0 1px 3px #000, 0 0 6px #000 }

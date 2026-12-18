@@ -1,18 +1,20 @@
-import { camera, constrain } from './navigation.js'
 import { Scene } from 'three'
+import { camera, constrain, nearPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
 import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
+import { film } from './film.js'
 
 export async function createWorld(renderer) {
   const scene = new Scene()
+  const draw = film(renderer)
   const m = await materials()
   const structure = bridge(scene, m)
-  const sign = landmark(scene, m)
-  const land = landscape(scene, m)
-  const sky = await atmosphere(scene, renderer, m, structure.fixtures)
+  const sign = landmark(scene, m, renderer)
+  const land = await landscape(scene, m)
+  const sky = await atmosphere(scene, renderer)
   let night
   return {
     scene,
@@ -26,7 +28,16 @@ export async function createWorld(renderer) {
         sign(night)
       }
       land(seconds, night)
+      structure.update(seconds)
       sky(seconds, night)
+    },
+    render(eye) {
+      const near = nearPlane(eye.position)
+      if (eye.near !== near) {
+        eye.near = near
+        eye.updateProjectionMatrix()
+      }
+      draw(scene, eye, night)
     },
   }
 }

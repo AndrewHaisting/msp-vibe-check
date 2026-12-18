@@ -10,7 +10,12 @@ test('only the self-contained page is served', async t => {
   assert.equal(response.status, 200)
   assert.match(response.headers.get('cache-control'), /no-store/)
   const html = await response.text()
-  assert.ok(html.includes('data:image/webp;base64,'))
+  for (const type of ['webp', 'avif', 'jpeg']) {
+    assert.ok(html.includes('data:image/' + type + ';base64,'), type)
+  }
+  assert.ok(html.includes('three.js authors'))
+  assert.ok(html.includes('MN_CentralMissRiver_4_B22'))
+  assert.ok(!html.includes('THREE_LICENSE'))
   assert.ok(!html.includes('<iframe'))
   for (const path of ['/scene/', '/history.json', '/report/', '/.git/config']) {
     assert.equal((await fetch(server.url + path)).status, 404)
@@ -27,6 +32,12 @@ async function open(t, options) {
   const page = await browser.newPage({ reducedMotion: 'reduce', ...options })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('request', request => {
+    if (request.url() !== server.url + '/') errors.push(request.url().slice(0, 90))
+  })
   t.after(() => assert.deepEqual(errors, []))
   await page.goto(server.url)
   await page.locator('nav').waitFor()
@@ -80,4 +91,48 @@ test('touch stick moves the camera and releases on cancellation', async t => {
   assert.ok(!start.equals(moved))
   await nextFrame(page)
   assert.ok(moved.equals(await scene(page)))
+})
+
+test('restoring WebGL redraws the same night view with reduced motion', async t => {
+  const page = await open(t, { viewport: { width: 1024, height: 640 } })
+  await page.getByRole('button', { name: 'Night' }).click()
+  await page.mouse.move(640, 300)
+  await page.mouse.wheel(0, -180)
+  await page.keyboard.down('d')
+  await nextFrame(page)
+  await page.keyboard.up('d')
+  await nextFrame(page)
+  const before = await page.screenshot()
+  const notice = page.locator('#notice')
+  await page.locator('canvas').evaluate(canvas => {
+    const context = canvas.getContext('webgl2').getExtension('WEBGL_lose_context')
+    window.restore = () => context.restoreContext()
+    context.loseContext()
+  })
+  await notice.waitFor({ state: 'visible' })
+  assert.match(await notice.innerText(), /paused/i)
+  await nextFrame(page)
+  await page.evaluate(() => window.restore())
+  await notice.waitFor({ state: 'hidden' })
+  await nextFrame(page)
+  assert.ok(before.equals(await page.screenshot()))
+  await page.getByRole('button', { name: 'Day' }).click()
+  await nextFrame(page)
+  assert.ok(!before.equals(await page.screenshot()))
+})
+
+test('a high-density phone can rotate and return to the same river opening', async t => {
+  const portrait = { width: 390, height: 844 }
+  const page = await open(t, { viewport: portrait, deviceScaleFactor: 3, hasTouch: true, isMobile: true })
+  const canvas = page.locator('canvas')
+  const original = await scene(page)
+  for (const size of [{ width: 844, height: 390 }, portrait]) {
+    await page.setViewportSize(size)
+    await nextFrame(page)
+    const dimensions = await canvas.evaluate(c => [c.clientWidth, c.clientHeight, c.width, c.height])
+    assert.deepEqual(dimensions, [
+      size.width, size.height, Math.floor(1.65 * size.width), Math.floor(1.65 * size.height),
+    ])
+  }
+  assert.ok(original.equals(await scene(page)))
 })

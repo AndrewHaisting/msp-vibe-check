@@ -7,11 +7,13 @@ import steel from './assets/rusty_metal_02_diff.jpg'
 import steelN from './assets/rusty_metal_02_nor_gl.jpg'
 
 export const V = (x, y, z) => new T.Vector3(x, y, z)
-let seed = 41923
-export function rand() {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-  return seed / 4294967296
+export function seedRandom(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
 }
+export const rand = seedRandom(41923)
 
 export function surface(color, options = {}) {
   return new T.MeshStandardMaterial({ color, roughness: 0.85, ...options })
@@ -33,10 +35,6 @@ export function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
   parent.add(obj)
   return obj
 }
-export function tube(parent, material, points, radius) {
-  const curve = new T.CatmullRomCurve3(points.map((p) => V(...p)))
-  return mesh(parent, new T.TubeGeometry(curve, Math.max(8, points.length * 3), radius, 8), material)
-}
 
 export async function materials() {
   const loader = new T.TextureLoader()
@@ -57,7 +55,6 @@ export async function materials() {
       metalness,
       normalScale: new T.Vector2(0.55, 0.55),
     })
-    // Scale texture coordinates with the actual dimensions of each instance.
     mat.onBeforeCompile = (s) => {
       if (map === iron)
         s.fragmentShader = s.fragmentShader.replace(
@@ -90,12 +87,10 @@ export async function materials() {
     girder: textured(0x8bbbcc, iron, ironN, 4, 0.62, 0.18),
     dark: surface(0x18252a),
     rust: surface(0x402f28),
-    light: new T.MeshBasicMaterial({ color: 0xffedbc }),
     glass: surface(0x36404a, { roughness: 0.22 }),
   }
 }
 
-// Static objects grouped by geometry and material, including nonuniformly scaled beams.
 export function batch(parent) {
   const batches = new Map()
   const boxShape = new T.BoxGeometry(),

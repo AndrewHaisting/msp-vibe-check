@@ -111,7 +111,7 @@ export function controls({ canvas, camera, aim, keys }) {
         refresh()
       })
   }
-  window.addEventListener('blur', () => {
+  function release() {
     down = stick = null
     keys.clear()
     lastW = -Infinity
@@ -120,7 +120,9 @@ export function controls({ canvas, camera, aim, keys }) {
     held.clear()
     refresh()
     for (const button of lift.children) button.classList.remove('on')
-  })
+  }
+  window.addEventListener('blur', release)
   // Context menus on a long press would swallow the stick.
   for (const el of [pad, lift]) el.addEventListener('contextmenu', e => e.preventDefault())
+  return release
 }

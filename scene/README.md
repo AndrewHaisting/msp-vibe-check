@@ -1,40 +1,51 @@
 # Hennepin Avenue river scene
 
-Run `npm run viewer` from the repository root after `npm ci`. Reload to see
-edits. For an offline copy, run `npm run scene` and open `scene/index.html`.
-See the [viewer guide](../viewer/README.md) for controls.
+Run `npm ci` and `npm run viewer` at the repository root. Reload after edits.
+For an offline copy, run `npm run scene` and open `scene/index.html`.
+See the [viewer guide](../viewer/README.md) for flight and lighting controls.
 
-`main.js` builds the Three.js world and updates it for elapsed time and lighting.
-The viewer operates the camera and owns input, page and render loop.
+The scene comes from [Astra’s final river study at `5bc9c07`](https://github.com/AndrewHaisting/landing-site/tree/5bc9c073dcd49e8a5df677b2382a4e7b9350cc07/concepts/river).
+It opens in afternoon light, 1.85 m above the Mississippi. Fly right to
+pass under the bridge, or rise above the railing before crossing onto the
+walk. Use the moon to see the illuminated sign from the same position.
+
+The [historical journal](https://github.com/AndrewHaisting/landing-site/blob/d4953b3ddf3a813b0278b6cc81864799136acfcc/runs/astra-overnighter-conversion/inputs/evidence.md)
+covers the original work through that revision. The port into this viewer
+came later. See [survey notes](SURVEY.md) for fitted dimensions, estimates
+and data preparation, and [sources](SOURCES.md) for assets and licenses.
+
+## Scene structure
+
+| Files | Responsibility |
+| --- | --- |
+| `bridge.js`, `alignment.js`, `deck.js` | Suspension bridge, curved grade, skew and shared construction geometry |
+| `sign.js`, `lettering.js`, `bulbs.js` | Folded cap, enamel, custom outlines, 1,044 lamps and illuminated tubes |
+| `landscape.js`, `bank.js`, `grove.js`, `city.js` | Island terrain, shoreline, tree shapes, buildings and crossings |
+| `atmosphere.js`, `sky.js`, `water.js`, `reflection.js` | Light, wind-driven sky, moving water and mirrored scene |
+| `film.js` | Exposure, highlight diffusion and glow, with a direct rendering fallback |
 
 ## Navigation
 
-Choose the origin, axes and scale for this scene. Match the [opening composition](../runs/PROJECT.md)
-on wide and narrow screens. Return these fields from `createWorld(renderer)`.
+`createWorld(renderer)` in `main.js` builds the world. The viewer owns input,
+the camera and the render loop. The world supplies these fields.
 
 - `scene` and `update(seconds, night)` supply and animate the world.
-- `metersPerUnit` is the positive number of meters per scene unit.
+- Optional `render(camera)` draws the current frame. Astra uses it to set
+  the near plane and apply the film pass. The viewer calls
+  `renderer.render(scene, camera)` for worlds that omit it.
+- `metersPerUnit` gives the physical scale. Here one unit is one meter.
+  Y points up from the water, X runs roughly downstream and positive Z
+  follows the bridge toward downtown. The horizontal origin is near the sign.
 - `camera.position` and `camera.up` are Three.js vectors in scene coordinates.
-  `camera.frame(aspect)` returns a world-space `target` vector and vertical
-  `fov` in degrees. Resizing adapts the opening view until the visitor looks
-  around or zooms. It never resets their position.
-- `constrain(position, previous)` runs after each movement step of at most
-  0.96 m. Adjust the proposed position in scene units in place. Treat the
-  previous position as read-only. Both vectors are reused.
+  `camera.frame(aspect)` returns a world-space target and vertical field of
+  view in degrees. The opening follows the sign on narrow screens.
+- `constrain(position, previous)` adjusts each proposed flight step of at
+  most 0.96 m in place. The previous position is read-only. Both vectors
+  are reused.
 
-Edit `navigation.js` for flight limits and collision rules. The current deck
-spans the entire flight area along Z. Its collision envelope uses the same
-center, width and elevation as the mesh, defined in `deck.js`, with room for rails
-and girders.
-
-## Geography and assumptions
-
-Units are meters. The sign is at the horizontal origin, with positive Y up from the water and positive Z following the bridge toward downtown. The plan is projected from OpenStreetMap using a local linear approximation at 44.9861386° N, 93.2634441° W. The 190.5 m span, paired cable layout and approach proportions come from the [1993 engineering paper, pp. 41–42](https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=43). See also [MnDOT's bridge record](https://www.dot.state.mn.us/historicbridges/27636.html).
-
-The bridge is a procedural model aligned to mapped tower stations. The island outline, opposite shore and nearby building plans use map coordinates. The [sign dimensions](https://mspmag.com/arts-and-culture/what-did-the-grain-belt-beer-sign-look-like-back-w/) are approximate. Camera positions, deck elevation, tower heights, sign angle and elevation, lights, vegetation, facade details and missing building heights are visual estimates. The camera starts above water. The sky is photographic, and the night variant regrades the same sky. Tree crowns use instanced cutout branches. The sign artwork is a temporary canvas texture on a modeled support. The water uses a [Three.js mirrored camera](https://threejs.org/docs/pages/Water.html) with custom ripple shading. No generative concept images are used by this scene.
-
-## Data and credits
-
-[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived `plan.json` is shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). To refresh it, download the [OSM XML extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) to a local file, then run `python3 map.py path/to/extract.osm > plan.json` from this directory. The script reads specific OSM way IDs, so check for map changes when refreshing.
-
-[Poly Haven CC0 assets](https://polyhaven.com/license) include [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) converted to 6144 × 3072 WebP and 1K diffuse and OpenGL normal textures for [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), [Red Brick 03](https://polyhaven.com/a/red_brick_03) and [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02).
+In `navigation.js` the island boundary slopes toward the bridge to reach
+the end of the walk while keeping the camera clear of the bank. The deck
+collision limits follow the modeled skew and grade, with clearance for
+the rails and girders. Smaller objects such as cables and lamps remain
+passable. The near plane ranges from 0.18 m near the structure to 0.64 m
+over open water to preserve distant detail.
