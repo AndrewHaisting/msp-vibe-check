@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Minneapolis river journal v1",
+  "title": "Overnight Journal v1",
   "description": "Each property maps to a matching JSON file except prompts, stored in inputs/follow-ups.json.",
   "type": "object",
   "additionalProperties": false,

@@ -1,4 +1,4 @@
-# River runs
+# Project brief
 
 You’re building a full-screen view of the Mississippi in Minneapolis.
 Visitors start over the river in afternoon light. They can jump to the bridge

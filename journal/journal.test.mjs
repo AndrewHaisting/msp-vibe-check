@@ -221,7 +221,7 @@ test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fie
 })
 
 test('opt-in workflow checks Git history only at finish and preserves rejected work', t => {
-  const cwd = mkdtempSync(join(tmpdir(), 'river-journal-'))
+  const cwd = mkdtempSync(join(tmpdir(), 'journal-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const env = { ...process.env }
   for (const key in env) if (key.startsWith('GIT_')) delete env[key]
@@ -276,7 +276,7 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   fails(/file path/, 'start', 'trial', 'test', '--counters', '   ')
   fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
   ok('start', 'trial', 'test', '--counters', 'usage.json')
-  assert.doesNotMatch(readFileSync(join(cwd, '.git/river-journal/trial.json'), 'utf8'), /never persist/)
+  assert.doesNotMatch(readFileSync(join(cwd, '.git/journal/trial.json'), 'utf8'), /never persist/)
   write('usage.json', { thread: 'trial', response: 'bad', counts: {} })
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).usage, null)
   counters(2)
@@ -296,7 +296,7 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   ok('begin', 'trial', 'Reduce stalls under the bridge')
   write('concepts/river/model.json', 2)
   const hash = commit()
-  const stateFile = '.git/river-journal/trial.json'
+  const stateFile = '.git/journal/trial.json'
   const pending = JSON.parse(readFileSync(join(cwd, stateFile)))
   write('end.json', JSON.parse(payload[1]))
   ok('end', 'trial', 'end.json')

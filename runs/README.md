@@ -11,7 +11,7 @@ git commit -m "docs(runs): record river-night-02 prompt" -- runs/river-night-02/
 ```
 
 Then tell the agent **Run `runs/river-night-02`.** On a snapshot without
-AGENTS.md, also point it to the [workflow](../journal/README.md) in the tooling checkout.
+AGENTS.md, also point it to the [Overnight Journal workflow](../journal/README.md) in the tooling checkout.
 
 The agent reads [the shared project instructions](PROJECT.md) and the committed
 prompt before editing. The CLI records the prompt commit and its parent, the

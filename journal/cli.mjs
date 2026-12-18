@@ -301,7 +301,7 @@ function main() {
     return append(data, data, command + 's', payload(arg))
   }
   if (git('rev-parse', '--show-prefix')) throw Error('Run from the repository root')
-  const stateDir = git('rev-parse', '--git-path', 'river-journal')
+  const stateDir = git('rev-parse', '--git-path', 'journal')
   if (command === 'start') return start(data, id, arg, values, stateDir)
   const entry = data.runs.get(id)
   if (!entry) throw Error('Unknown run ' + id)

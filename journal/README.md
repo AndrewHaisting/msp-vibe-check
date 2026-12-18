@@ -1,4 +1,4 @@
-# River journal v1
+# Overnight Journal
 
 Opt in for a persistent run by saying “Journal this run as `river-night-02`.”
 Ordinary edits require no journal. Record one decision per meaningful experiment.
@@ -74,7 +74,7 @@ when other work will refer to an entry. Serialize writes within one worktree.
   rejected trials with `end`.
 - **Resume** with `status ID` in the same worktree. One interval can be open.
   Pending state and counter checkpoints live under Git's per-worktree
-  `river-journal` path. They don't travel with a clone. For missed intervals use
+  `journal` path. They don't travel with a clone. For missed intervals use
   `decision ID file.json` with a title and explicit commit hashes. Mark retrospective
   entries `reconstructed: true` and supply known timestamps. Avoid guessing.
 - **Record a follow-up** with `prompt ID file.json`. Supply `kind` (instruction,
