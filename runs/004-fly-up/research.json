@@ -1,0 +1,919 @@
+[
+  {
+    "id": "altitude-sources",
+    "question": "Which summer images can stay registered from the sign out to North America?",
+    "components": [
+      "aerial",
+      "earth",
+      "camera"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "Inverting scene/map.py at (13.2, 141) places the flight column near 44.985378° N, 93.264884° W. The reference point in SURVEY.md is at the sign, 141.6 m from the column."
+      },
+      {
+        "basis": "documented",
+        "text": "Minnesota lists 30 cm 2023 growing-season photography. MnGeo exposes it in NAD83 UTM 15N as fsa2023.",
+        "citations": [
+          {
+            "cite": "mn-naip",
+            "via": "agent"
+          },
+          {
+            "cite": "mn-wms",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The 2.048 km sample contains the railroad, both channels and the broken white line of the upstream falls. The 131 km crop runs out at the state boundary, with white squares on the Wisconsin side.",
+        "citations": [
+          {
+            "cite": "mn-wms#island",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The statewide Landsat 8 TIFF includes borders and labels. Rasterio found no map transform, so I used it only to compare regional patterns.",
+        "citations": [
+          {
+            "cite": "mn-poster",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The August 19 scene has 30 m pixels in UTM 15N. Its RGB and near infrared bands cover Minneapolis and both sides of the state line.",
+        "citations": [
+          {
+            "cite": "landsat-august",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "Collection 2 surface reflectance uses a gain of 0.0000275 and an offset of −0.2.",
+        "citations": [
+          {
+            "cite": "landsat-scale",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "NASA distributes August Blue Marble topography and separate 2016 night lights at global and tiled resolutions. A separate Blue Marble cloud mosaic allows a cloud deck above the ground.",
+        "citations": [
+          {
+            "cite": "blue-marble",
+            "via": "agent"
+          },
+          {
+            "cite": "black-marble",
+            "via": "agent"
+          },
+          {
+            "cite": "blue-clouds",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Sample the source grids along rays from the actual flight column. Store the result by bearing and log distance, then use the same rays on a globe.",
+    "limitations": "These are seasonal observations from different years, with photographed shadows and varying river stages. Weather and lighting are interpretations.",
+    "sourcesConsulted": [
+      "earth-explorer",
+      "landsat-access"
+    ],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:55:38.338Z",
+    "usage": null
+  },
+  {
+    "id": "high-returns",
+    "question": "Which downtown returns can establish the height of the skyline?",
+    "components": [
+      "skyline",
+      "buildings",
+      "streets"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Extending the survey to 176 Entwine tiles left 4,838,392 points inside the selected limits. The new map overlaps every one of the 292 original plan IDs.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central",
+            "via": "agent"
+          },
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The lidar classification calls class 18 high noise. The ordinary ground and water codes are 2 and 9.",
+        "citations": [
+          {
+            "cite": "lidar-classes",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Inside the IDS footprint (way 166748034) class 1 stops at elevation 335.1 m. Class 18 clusters near 495–504 m with local ground near 260 m. Its extreme is 530.1 m.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central",
+            "via": "agent"
+          },
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "Manntech gives IDS Tower a height of 241.4 m, close to the cluster relative to the ground.",
+        "citations": [
+          {
+            "cite": "ids-tower",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "inferred",
+        "text": "The structured high returns at the tower are useful for checking a mapped height. Counting only unclassified returns would remove much of the tower. A single high point could be an antenna or noise.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central",
+            "via": "agent"
+          },
+          {
+            "cite": "ids-tower",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Keep the surveyed river buildings. Extend them with separate podium and tower outlines. Prefer mapped heights for the tallest shafts and use clusters to check them.",
+    "limitations": "A current footprint may postdate the scan. Fittings and the precise profiles of rooftop crowns are less certain than the main roof elevations.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:55:38.480Z",
+    "usage": null
+  },
+  {
+    "id": "regional-mosaic",
+    "question": "How can the cities blend into the Upper Midwest without a bright circular edge?",
+    "components": [
+      "aerial",
+      "earth"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "In a 380 km diagnostic, the first 30 m tile was much brighter than the surrounding August Blue Marble data. At 39 km the RGB means in the working map were (79,89,68), falling to (42,56,21) by 60 km.",
+        "citations": [
+          {
+            "cite": "landsat-august",
+            "via": "agent"
+          },
+          {
+            "cite": "blue-marble",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The 11 neighboring Collection 2 scenes in scene/tools/flight/fetch.py span 2020–2025. Their 4× overviews extend the 30 m imagery with roughly 120 m samples. Two use zone 14, others use zone 15.",
+        "citations": [
+          {
+            "cite": "landsat-c2",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Reproject each tile from its own zone, weight the overlaps and adjust the dark NASA land palette. Inspect the Mississippi and the Minnesota River across the former ring.",
+    "limitations": "Different growing seasons are visible. The areas outside a usable Landsat footprint have softer relief and lower contrast.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:04:38.386Z",
+    "usage": null
+  },
+  {
+    "id": "air-column",
+    "question": "How should the horizon change as the eye passes through the air?",
+    "components": [
+      "earth",
+      "sky",
+      "atmosphere"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The orbital sunset view places the warmest colors low and a thin blue band above them.",
+        "citations": [
+          {
+            "cite": "iss-limb",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "Earth’s twilight boundary has an extended transition over clouds and ground.",
+        "citations": [
+          {
+            "cite": "iss-twilight",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The reference Earth example defines exponential densities with 8 km and 1.2 km scale heights.",
+        "citations": [
+          {
+            "cite": "bruneton-air",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "For density dropping exponentially in height, a horizontal path near a tangent has a nearly Gaussian density profile along the ray. Its half-column relative to the vertical column is approximately sqrt(πR / 2H)."
+      }
+    ],
+    "application": "Use a short analytic approximation on each view ray. Compute the altitude of closest approach, separate aerosols from molecules and let the sun elevation at the hit determine twilight.",
+    "limitations": "These are visual approximations to scattered light. Cloud reflectance, stellar brightness and the width of twilight are art directed.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:20:39.094Z",
+    "usage": null
+  },
+  {
+    "id": "falls-profile",
+    "question": "What happens to the water after it passes Third Avenue?",
+    "components": [
+      "water",
+      "shoreline",
+      "aerial"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The upper works include a horseshoe dam, a downstream chord and a concrete spillway. The lock is 56 ft wide and 400 ft long.",
+        "citations": [
+          {
+            "cite": "upper-lock",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The July aerial shows narrow disturbed lines below Third Avenue. The main spillway carries a much wider sheet of white, then broken trails downstream. The divider follows the lock along the west bank.",
+        "citations": [
+          {
+            "cite": "falls-summer",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Class 9 medians in 100 m strips at X = 1,000 to 1,300 m are 15.9 to 16.0 m below the scene datum. At X = 1,400 to 2,200 m they are 20.9 to 21.1 m below it.",
+        "citations": [
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Within 4.8 m of (373, −27) and (579, −136) in the dam the middle returns were −1.3 and −2.4 m. At (622, −159) and (635, −166) the medians were −8.2 and −14.6 m. Those samples include unclassified points.",
+        "citations": [
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Relations 20617924, 20617788 and 21481972 bound the main pools. Ways 39943955, 163772545 and 1388389017 describe the horseshoe, chord and crest.",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Triangulate the shared banks and assign separate pool heights. Fill the gap in the plan between the mapped weirs and project the chute about 32 m downstream.",
+    "limitations": "The model holds water levels still and rounds the steps. Aircraft returns over the apron can include structures, spray and the top of the chute. The ripples and foam describe an illustrative flow.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:38:39.497Z",
+    "usage": null
+  },
+  {
+    "id": "city-elevations",
+    "question": "How much of downtown can we put on the same datum as the bridge?",
+    "components": [
+      "buildings",
+      "skyline",
+      "aerial"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "A peak search inside mapped footprints fit 2,207 roofs in the 3.64 km sample. I used tagged heights for 127, levels for 273, generic heights for 45 and low podiums for 19. The counts describe input parts and precede the individual adjustments.",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Within way 23125944, eight-metre bins aligned with the post office have broad groups near 30.5 and 35.8 m above the pool. Way 41763759 has lower wings near 16.9 and 26.4 m. Parts 1534388971 and 1534388972 rise to about 49.5 and 56.6 m.",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The long post office has light stone vertical bays. Nearby, dark curved glass almost fills the face of the Reserve tower between pale end walls.",
+        "citations": [
+          {
+            "cite": "third-river",
+            "via": "agent"
+          },
+          {
+            "cite": "fed-river",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The island photograph separates the gold steps of Wells Fargo from dark IDS and the rose slab at 33 South Sixth. From the Stone Arch Bridge the east face of Capella appears rounded with a rim above it.",
+        "citations": [
+          {
+            "cite": "island-skyline",
+            "via": "agent"
+          },
+          {
+            "cite": "arch-skyline",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use the mapped plans and median clusters. Fit additional steps to the large riverfront blocks and distinguish the materials of the main towers.",
+    "limitations": "Class 18 includes noise. A prominent peak can be a tree, a low roof under a tower or equipment. The aerial photo, lidar survey and map record different years. Window layouts, equipment and lighting are estimates.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:58:03.150Z",
+    "usage": null
+  },
+  {
+    "id": "tower-sections",
+    "question": "Which features survive the sightline along Hennepin toward IDS?",
+    "components": [
+      "skyline",
+      "buildings",
+      "streets"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "Wells Fargo Center uses limestone, upper marble and two primary setbacks, including octagonal rooms. The fins and floodlighting make the broad top visible against the night sky.",
+        "citations": [
+          {
+            "cite": "wells-sah",
+            "via": "agent"
+          },
+          {
+            "cite": "wells-night",
+            "via": "agent"
+          },
+          {
+            "cite": "wells-foshay",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "In four-metre bins aligned with the long dimension of way 461224213, the river end has a broad patch around Y = 162 m. Higher returns cluster near 214, 230, 238 and 244–249 m. The map gives a total height of 236 m above the street.",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The 241.4 m architectural height of IDS includes a small penthouse. Its highest point reaches 277.3 m. Capella’s crown reaches roughly 776 feet.",
+        "citations": [
+          {
+            "cite": "ids-height",
+            "via": "agent"
+          },
+          {
+            "cite": "highest-roof",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The IDS mechanical band is dark and the dotted edge runs below the masts. At night Wells Fargo has bands of gold along the crown, with much darker wall below the setbacks.",
+        "citations": [
+          {
+            "cite": "ids-top",
+            "via": "agent"
+          },
+          {
+            "cite": "night-crowns",
+            "via": "agent"
+          },
+          {
+            "cite": "twin-crowns",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Above the squared floors of Capella, a curved glass section steps back to a smaller fan deck. The ring rises above the equipment, stopping at the straight edge. Its lighting can change color.",
+        "citations": [
+          {
+            "cite": "capella-wall",
+            "via": "agent"
+          },
+          {
+            "cite": "capella-top",
+            "via": "agent"
+          },
+          {
+            "cite": "capella-lights",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Over the Carlyle, heights around 125–135 m extend farther into the ends of the footprint than the clusters around 141 and 146 m. Its exterior combines pale precast, setbacks and balconies.",
+        "citations": [
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          },
+          {
+            "cite": "third-river",
+            "via": "agent"
+          },
+          {
+            "cite": "carlyle-opus",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Retain the mapped base points. Shape the masses to the survey and build separate ribs, plant decks, railings and lights for silhouettes before and after sunset.",
+    "limitations": "The view from the sign compresses Wells Fargo and IDS into almost the same line. Step depths, fan positions, spires and decorative lighting are fitted impressions. The glass uses a local roof-height field and can miss occluders.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:25:35.875Z",
+    "usage": null
+  },
+  {
+    "id": "arch-span",
+    "question": "How does the old railroad cross a pair of pools at very different elevations?",
+    "components": [
+      "streets",
+      "water",
+      "shoreline"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The 2,100 ft bridge has a curved west approach, a 24½ ft deck between parapets and limestone arches on granite. A 196 ft steel truss replaced two of 23 arches at the upper lock. Its outside beams are spaced 36 ft on center.",
+        "citations": [
+          {
+            "cite": "stone-plan",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "Plate 2-4 shows ten truss panels above the upper lock. The bottom chord clears the lower pool by 25½ ft. Plate 2-3 shows a 56 ft chamber between the side walls.",
+        "citations": [
+          {
+            "cite": "lock-sections",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Way 23115958 traces 639.5 m. The median class 17 height in 20 m intervals from station 300 to 420 m is 1.18 to 1.20 m above our datum, or about 17 m above the lower pool. I traced the lower returns below the deck for pier spacing.",
+        "citations": [
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          },
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "A rail and a row of curved lights follow the path. From above, fine trails of white water linger downstream of the chute. The truss spans across the lock at a skew.",
+        "citations": [
+          {
+            "cite": "arch-skyline",
+            "via": "agent"
+          },
+          {
+            "cite": "falls-summer",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Fit the deck and piers in station order. Use wider straight trusses over the lock, a curved west approach and multiple masonry span lengths. Model side walls, gates and wake.",
+    "limitations": "Approximate brickwork, railings, lamp cadence, gate detail and arch profiles. The airborne scan resolves more of the trail than the undersides.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:51:59.502Z",
+    "usage": null
+  },
+  {
+    "id": "third-alignment",
+    "question": "Which spans shape the view past Nicollet Island today?",
+    "components": [
+      "streets",
+      "water"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The bridge has five open 211 ft spans with three ribs each and two eastern 134 ft spans with barrels. Wider piers at 1, 6 and 8 form overlooks. The two ends have two approach spans apiece.",
+        "citations": [
+          {
+            "cite": "third-ave",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "An 81 ft 8 in deck carries a four-lane, 48 ft 4 in roadway plus two protected sidewalks and bike lanes after 2020–23 work.",
+        "citations": [
+          {
+            "cite": "third-ave",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The upriver view shows light concrete edging, dark open rails, paired lights above the dividers and double yellow along the curving deck.",
+        "citations": [
+          {
+            "cite": "third-photos",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Ways 6015542 and 1505119929 trace 574.8 m. Deck returns rise from around 14 m at the east to 15.9 m near station 205. At the west, bridge-class points are sparse but other returns pick up the sloping road and substructure.",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          },
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Use the new deck layout, approach girders and seven measured spans. Follow the reverse curve by station. Preserve open views through the spandrels.",
+    "limitations": "Interpolate the missing deck heights. Approximate faceting, ironwork, lamp spacing and post positions. The survey includes construction.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:59:25.369Z",
+    "usage": null
+  },
+  {
+    "id": "parallel-routes",
+    "question": "Which lines run beside the river under the two bridges?",
+    "components": [
+      "streets",
+      "aerial",
+      "shoreline"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "West River Parkway follows the regional park. The post office flanks the parkway for three blocks, bike and foot routes combine where space is tight, and a stair connects to Hennepin.",
+        "citations": [
+          {
+            "cite": "central-river",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Way 794151797 follows the post office. Near Third Avenue, ways 1208333933 and 1208333935 put the two directions on separate alignments. Ways 81049499 and 129778222 trace the bike route on either side of Hennepin and 151368636 follows the river edge.",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "At X = 220 m, the west bank trail lines cross at Z = 127.7 and 136.1 m, then the road at Z = 150.5 m, within a metre after simplification and packing.",
+        "citations": [
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Keep the three routes and the split. Paint mapped ways on the terrain so a path can climb a bluff without intersecting it. Retain the higher road as a separate 3D bridge.",
+    "limitations": "Widths mostly come from type and lane count. Pavement wear, crossings, bulbs and the mix of merged or separated turns are approximate.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:10:55.390Z",
+    "usage": null
+  },
+  {
+    "id": "approach-profile",
+    "question": "How does the downtown end of Hennepin turn into the street and meet First Bridge Park?",
+    "components": [
+      "bridge",
+      "deck",
+      "streets",
+      "shoreline"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The two suspended roadways continue on approach spans beyond the 625 ft main span. The diagram gives a 145 ft downtown backstay span and shows rock anchors. The city park plan locates the stairs.",
+        "citations": [
+          {
+            "cite": "hennepin-anchors",
+            "via": "agent"
+          },
+          {
+            "cite": "central-river",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The landscape architect shows a sinuous seating wall on the landward edge of a concrete walk and dark guardrails by the water. Ways 220958516, 1507996530, 1507996528 and 151368629 link the two bridge balconies to that level.",
+        "citations": [
+          {
+            "cite": "first-park",
+            "via": "agent"
+          },
+          {
+            "cite": "mn-osm",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "In bridge coordinates at stations 200, 212, 240 and 260 m the road sits about 10.53, 10.45, 10.32 and 10.23 m above the upper pool. Both rails shift about 6.2 m towards +X by 256. Landings at roughly 11.5, 9.4, 6.7 and 3.7 m show in the returns on either side.",
+        "citations": [
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Carry the centre line of each roadway around the curve as a shared sweep with its girders and railings. Seat the anchors below it, open each balcony, and build stepped flights and the promenade.",
+    "limitations": "The last few metres of the approach, the anchor housings, stair counts and exact seat-wall profile are reconstructed. Preserve the original main span and cable fit.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:18:24.630Z",
+    "usage": null
+  },
+  {
+    "id": "missed-rays",
+    "question": "Why does the sky outside Earth turn white only on the phone?",
+    "components": [
+      "earth",
+      "atmosphere",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "At 220 and 650 km a white band had a straight top edge. At 18,000 km the entire background carried the day and night colors of a horizon, despite stars in desktop touch emulation."
+      },
+      {
+        "basis": "measured",
+        "text": "Instrumented the WebGL program at 18,000 km. For a ray outside Earth at 5% across and 8% up, the Pixel read about 0.5 ground coverage and full air density. The Mac read zero for both, with a negative discriminant. The direction and altitude channels were consistent with the camera."
+      },
+      {
+        "basis": "measured",
+        "text": "Reversing the sign convention for the miss distance brought the same direct RGB sample from (202, 201, 206) on the Pixel to (1, 2, 5) on both devices. The illuminated centre remained visible."
+      }
+    ],
+    "application": "Keep a positive value for a miss on both branches and clamp only the hit term entering the square root. Check the sky and surface together, including a repeat at night.",
+    "limitations": "This isolates an expression that fails on one GPU and driver combination. It does not establish the particular compiler optimization responsible.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:39:30.925Z",
+    "usage": null
+  },
+  {
+    "id": "crossing-lens",
+    "question": "Where can one continuous vertical trip hold the sign, both Hennepin towers and the skyline in turn?",
+    "components": [
+      "camera",
+      "bridge",
+      "sign",
+      "skyline"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The fitted sign frame was about 8% outside the left edge at 45 m on a tall phone. I projected its corners and the two 42 m tower envelopes from scene/SURVEY.md into viewport coordinates.",
+        "citations": [
+          {
+            "cite": "usgs-3dep",
+            "via": "agent"
+          },
+          {
+            "cite": "hennepin-anchors",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "At 220 m a near-vertical view can cover both banks, but a pan to that view interrupts the approach to the tallest buildings just as they reach eye level. The parkway reads especially well from above the central span.",
+        "citations": [
+          {
+            "cite": "central-river",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "At 60 Hz with the guided climb, the change in log lens scale per second squared reached 11.9 on a 0.414 aspect screen near 315 m. Rounding the last eight degrees into the cap reduced this to under 1.0 in that sweep."
+      }
+    ],
+    "application": "Keep the first tower beside the sign to 45 m. Look downstream at 95 m, hold downtown as the camera passes the roofs, then look directly down on the parkway at 520 m. Adjust bearing as the window narrows.",
+    "limitations": "Screen space estimates for the model on the starting column. A free look, zoom or lateral move changes the composition.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:51:32.047Z",
+    "usage": null
+  }
+]

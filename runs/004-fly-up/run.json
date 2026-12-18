@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "004-fly-up",
+  "model": "gpt-6.3-astra",
+  "startedAt": "2026-12-18T06:36:52.792Z",
+  "baseCommit": "2b3a6d56108253d79e342d90551ebaca34947e08",
+  "promptCommit": "50ccce123e7782516c7d778af8a156e387922229",
+  "usage": null,
+  "tokenBudget": 5000000,
+  "effort": "persistent"
+}
