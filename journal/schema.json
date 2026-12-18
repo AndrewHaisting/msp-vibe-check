@@ -57,12 +57,13 @@
       "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
     },
     "measurements": {
+      "description": "Use the decision for the overall comparison and each attempt for its own readings.",
       "type": "array", "items": {
         "type": "object", "additionalProperties": false, "required": ["metric", "value", "unit"],
         "properties": {
-          "metric": { "$ref": "#/$defs/text" },
-          "value": { "type": "number" },
-          "unit": { "$ref": "#/$defs/text" },
+          "metric": { "description": "Quantity measured.", "$ref": "#/$defs/text" },
+          "value": { "description": "Numeric reading.", "type": "number" },
+          "unit": { "description": "Unit of the reading.", "$ref": "#/$defs/text" },
           "context": { "description": "Identify the version, trial and test conditions for this reading.", "$ref": "#/$defs/text" }
         }
       }
@@ -159,7 +160,7 @@
       "if": { "properties": { "basis": { "const": "documented" } } },
       "then": { "properties": { "citations": { "type": "array", "minItems": 1 } }, "required": ["citations"] },
       "properties": {
-        "text": { "description": "State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim.", "$ref": "#/$defs/text" },
+        "text": { "description": "State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. For external evidence, cite the specific part supporting the claim.", "$ref": "#/$defs/text" },
         "basis": { "description": "How did you arrive at the claim? Separate direct observations from interpretations.", "enum": ["documented", "measured", "derived", "observed", "inferred", "estimated", "artistic"] },
         "citations": {
           "description": "Required for documented claims. Cite external material for any basis. Omit for firsthand work.",
@@ -169,7 +170,7 @@
             "properties": {
               "cite": { "$ref": "#/$defs/cite" },
               "via": { "description": "How did you find this source? Use unknown if you cannot tell.", "enum": ["prompt", "agent", "reference", "previous_run", "unknown"] },
-              "accessedAt": { "type": "string", "format": "date" }
+              "accessedAt": { "description": "Date you consulted the source.", "type": "string", "format": "date" }
             }
           }
         }
@@ -242,6 +243,7 @@
         "measurements": { "$ref": "#/$defs/measurements" },
         "nextIdeas": { "description": "Suggest a specific untried check and what it could resolve.", "type": "array", "items": { "$ref": "#/$defs/text" } },
         "attempts": {
+          "description": "Group minor variations here.",
           "type": "array", "items": {
             "type": "object", "additionalProperties": false, "required": ["trial", "outcome"],
             "properties": {
@@ -252,8 +254,8 @@
             }
           }
         },
-        "viewpoints": { "type": "array", "uniqueItems": true, "items": { "enum": ["close", "river", "underneath", "custom"] } },
-        "conditions": { "type": "array", "uniqueItems": true, "items": { "enum": ["afternoon", "night", "motion", "still"] } },
+        "viewpoints": { "description": "Which views did you check?", "type": "array", "uniqueItems": true, "items": { "enum": ["close", "river", "underneath", "custom"] } },
+        "conditions": { "description": "Which conditions did you check?", "type": "array", "uniqueItems": true, "items": { "enum": ["afternoon", "night", "motion", "still"] } },
         "opportunity": { "$ref": "#/$defs/prose", "description": "Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice." },
         "evidence": { "$ref": "#/$defs/prose", "description": "What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess." },
         "approach": { "$ref": "#/$defs/prose", "description": "What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked." },
@@ -262,12 +264,13 @@
         "commits": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sha" } },
         "reconstructed": { "type": "boolean" },
         "frames": {
+          "description": "Images attached to the decision. Capture adds these automatically.",
           "type": "array",
           "items": {
             "type": "object", "additionalProperties": false, "required": ["file", "role", "caption"],
             "properties": {
-              "file": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+\\.(webp|png|jpg)$" },
-              "role": { "enum": ["before", "after", "trial", "reference", "diagnostic"] },
+              "file": { "description": "Unique image filename.", "type": "string", "pattern": "^[a-zA-Z0-9_-]+\\.(webp|png|jpg)$" },
+              "role": { "description": "Purpose of the image.", "enum": ["before", "after", "trial", "reference", "diagnostic"] },
               "caption": { "description": "Where should the reader look and what should they notice?", "$ref": "#/$defs/text" }
             }
           }

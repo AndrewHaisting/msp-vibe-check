@@ -30,26 +30,46 @@ const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8')
 
 test('README field tables match the schema', () => {
   assert.equal(readme, renderReadme(readme), 'Refresh the field tables with npm run journal:docs')
+  assert.match(readme, /findings\[\]\.citations\[\]\.via/)
+  assert.match(readme, /frames\[\]\.caption/)
+  assert.match(readme, /researchRefs` \| Defaults/)
   const magnitude = read('schema').$defs.decision.properties.magnitude
   const table = readme.split('| Magnitude | Typical reach | Example |')[1].split('\n\n')[0]
   assert.deepEqual([...table.matchAll(/^\| `([^`]+)`/gm)].map(m => m[1]), magnitude.enum)
 })
 
 test('README JSON snippets validate against the example journal and source catalog', t => {
-  const snippets = [...readme.matchAll(/^```json\n([\s\S]*?)\n```$/gm)].map(m => JSON.parse(m[1]))
-  assert.equal(snippets.length, 4, 'Check every JSON block in its intended context')
-  const [component, studyFields, decisionFields, counters] = snippets
+  const snippets = new Map()
+  for (const [, tag, body] of readme.matchAll(/^```json(?: example:(\w+))?\n([\s\S]*?)\n```$/gm)) {
+    assert.ok(tag, 'Add an example tag to ' + body.slice(0, 50))
+    assert.ok(!snippets.has(tag), 'Duplicate README example ' + tag)
+    snippets.set(tag, JSON.parse(body))
+  }
+  function take(tag) {
+    assert.ok(snippets.has(tag), 'Missing README example ' + tag)
+    const value = snippets.get(tag)
+    snippets.delete(tag)
+    return value
+  }
+  const counters = take('counters')
   const dir = mkdtempSync(join(tmpdir(), 'river-counters-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const countersFile = join(dir, 'sample.json')
   writeFileSync(countersFile, JSON.stringify(counters))
   assert.deepEqual(sample({ countersFile }), counters)
+  const studyFields = take('studyFields')
+  const decisionFields = take('decisionFields')
   assert.deepEqual(Object.keys(studyFields), ['sourcesConsulted'])
   assert.deepEqual(Object.keys(decisionFields), ['evidence'])
   const entry = example()
   Object.assign(entry.research[0], studyFields)
   Object.assign(entry.decisions[0], decisionFields)
-  validateJournal([...components, component], sources, new Map([['example', entry]]))
+  entry.prompts.push({ timestamp: entry.run.startedAt, ...take('prompt') })
+  entry.research.push({ id: 'local', usage: null, timestamp: entry.run.startedAt, ...take('research') })
+  const source = take('source')
+  validateJournal([], [source], new Map())
+  validateJournal([...components, take('component')], sources, new Map([['example', entry]]))
+  assert.deepEqual([...snippets.keys()], [], 'Add validation for the remaining tagged examples')
 })
 
 test('original decisions preserve phrase links and a deduplicated bibliography', () => {
@@ -287,21 +307,23 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   write('concepts/river/model.json', 1)
 
   // Exercise the documented payload with real CLI defaults and a retained edit.
-  const examples = [...readme.matchAll(/ end [^ ]+ - <<'JSON'\n([\s\S]*?)\nJSON$/gm)]
-  assert.equal(examples.length, 1)
+  const payload = readme.match(/<<'JSON_DECISION'\n([\s\S]*?)\nJSON_DECISION$/m)
+  assert.ok(payload, 'Missing README end example')
   ok('begin', 'trial', 'Reduce stalls under the bridge')
   write('concepts/river/model.json', 2)
   const hash = commit()
   const stateFile = '.git/river-journal/trial.json'
   const pending = JSON.parse(readFileSync(join(cwd, stateFile)))
-  write('end.json', JSON.parse(examples[0][1]))
+  write('end.json', JSON.parse(payload[1]))
   ok('end', 'trial', 'end.json')
   write(stateFile, pending)
-  ok('end', 'trial', 'end.json')
+  write('end.json', { result: 'This must not replace the saved result.' })
+  const recovered = invoke('end', 'trial', 'end.json')
+  assert.equal(recovered.status, 0, recovered.stderr)
+  assert.match(recovered.stderr, /Recovered previously saved interval.*payload ignored/)
+  assert.equal(JSON.parse(recovered.stdout).result, JSON.parse(payload[1]).result)
   assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'decisions.json'))).length, 1)
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).pending, null)
-  write(dir + 'sources.json', [])
-  assert.match(invoke('check').stderr, /Incomplete snapshot.*Retry finish/)
   mkdirSync(join(cwd, 'viewer'))
   write('viewer/config.json', {})
   fails(/Uncommitted/, 'finish', 'trial')
@@ -328,6 +350,9 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   fails(/Prompt differs/, 'finish', 'trial')
   writeFileSync(path, 'Test the bridge.')
   counters(3)
+  write(dir + 'sources.json', [])
+  fails(/Incomplete snapshot.*Retry finish/, 'check')
+  assert.match(invoke('status', 'trial').stderr, /Incomplete snapshot/)
   ok('finish', 'trial')
   assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).usage.inputTokens, 20)
   ok('check')

@@ -4,58 +4,32 @@ Opt in for a persistent run by saying “Journal this run as `river-night-02`.�
 Ordinary edits require no journal. Record one decision per meaningful experiment.
 Group minor variations under `attempts`. Spend the rest of the time building.
 
-## Start from either scene
-
-Install dependencies once with `npm ci` in the tooling checkout (Node 22+).
-Run `npm run journal:dry-run` there for a disposable Git rehearsal with synthetic
-counters and a synthetic scene. `npm run journal:test` includes that rehearsal.
-
-Use one dedicated Git worktree per live session. Keep the scene
-and viewer clean at the start. From the **scene worktree root**, invoke
-the CLI by absolute path if that revision predates journaling.
-
-[Commit the prompt](../runs/README.md) before handing off the worktree.
-At startup HEAD must be a single-parent commit adding only
-`runs/<id>/inputs/prompt.md`. The CLI records it as `promptCommit` and its
-parent as `baseCommit`. The optional `--base` checks that parent.
-
-For a snapshot without the tooling, give the agent the tooling checkout path.
-
-> Run `runs/river-night-02`. Read TOOLING/AGENTS.md, TOOLING/runs/PROJECT.md,
-> TOOLING/journal/README.md and the committed prompt in the scene worktree.
-> Invoke TOOLING/journal/cli.mjs from the scene worktree.
-
-```sh
-J=/absolute/path/to/landing-site-journal/journal/cli.mjs
-node "$J" init  # only in a checkout without a journal directory
-node "$J" start river-night-02 MODEL --budget 5000000 --codex
-```
-
-`init` copies the component catalog and creates an empty source list.
-In this checkout skip `init` and use `npm run journal --` in place of
-`node "$J"`. Use the same tooling revision for comparable runs.
-
-Supply the actual model name. Optional flags include `--effort LEVEL`,
-`--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
-metadata. Configure the actual limit in the agent harness. Start from inside
-the working agent's session for useful counters. The CLI never launches agents.
-
 **Only use publishable material.** The committed prompt stays in place.
 Review prompts, source URLs and images for secrets and private references.
 Keep credentials, private notes and raw transcripts outside the journal.
+
+## Agent workflow
+
+Start with a clean scene and viewer. Use `status ID` to resume, `begin` and
+`end` around each experiment, `check` after each batch and `finish ID` at the
+end. For a new run see [setup](#start-from-either-scene). Local commands use
+`npm run journal --`. In a snapshot without tooling use `node "$J"` with the
+absolute path to the tooling checkout’s `journal/cli.mjs`.
 
 ## Build and record
 
 Write for someone who can see the result but missed the session. Explain
 why you picked this work and what convinced you to keep or undo it.
 See [Writing a decision](#writing-a-decision) for a rejected example.
+The readings below are synthetic. Replace them with real measurements or omit
+`measurements` entirely.
 
 ```sh
 node "$J" begin river-night-02 'Reduce stalls under the bridge'
 # Build, test and commit the scene change, or revert the trial.
 # Optionally attach an existing image with a unique filename.
 node "$J" capture river-night-02 /path/to/span.png after 'Look for the row of bolts along the lower edge of the girder'
-node "$J" end river-night-02 - <<'JSON'
+node "$J" end river-night-02 - <<'JSON_DECISION'
 {
   "components": ["girders", "renderer", "bridge"],
   "disciplines": ["performance", "rendering"],
@@ -66,17 +40,17 @@ node "$J" end river-night-02 - <<'JSON'
   "approach": "I grouped identical bolts into instances and repeated the same warm flight before and after the change.",
   "result": "I kept the change. Slow frames got shorter and every bolt was still visible up close.",
   "measurements": [
-    {"metric":"p99 frame time","value":24.2,"unit":"ms","context":"before, warm flight, illustrative"},
-    {"metric":"p99 frame time","value":15.8,"unit":"ms","context":"after, warm flight, illustrative"}
+    {"metric":"SYNTHETIC p99 frame time","value":24.2,"unit":"ms","context":"before, warm flight, illustrative"},
+    {"metric":"SYNTHETIC p99 frame time","value":15.8,"unit":"ms","context":"after, warm flight, illustrative"}
   ],
   "promptRefs": ["launch"]
 }
-JSON
+JSON_DECISION
 node "$J" status river-night-02
 node "$J" check
 ```
 
-The example is illustrative. Use real measurements with comparable before
+Use real measurements with comparable before
 and after conditions. For fast flight, document hardware, viewport, pixel ratio,
 route and cache state. Record load time, slow frames and visual checks separately.
 A high average frame rate can hide a stall.
@@ -89,7 +63,9 @@ when other work will refer to an entry. Serialize writes within one worktree.
   counter deltas and intervening scene and viewer commits. Both boundaries require a clean
   scene and viewer. An invalid end leaves the interval open for correction.
   If interrupted after saving, retry `end` to recover the saved entry.
-  Retry an interrupted `finish` to rebuild the snapshot. Use
+  Recovery ignores the new payload.
+  `check` fails on a partial snapshot.
+  Retry `finish` to rebuild it. Use
   `begin ID 'Question?' --research` and `end ID study.json` for a timed study.
 - **Cancel** an accidental decision or study with `cancel ID`. This clears the
   open interval and prints its title and frame metadata. Captures stay in
@@ -104,8 +80,7 @@ when other work will refer to an entry. Serialize writes within one worktree.
 - **Record a follow-up** with `prompt ID file.json`. Supply `kind` (instruction,
   feedback, question or budget) and `text`. Preserve the user’s wording where safe. Include `tokenBudget` for a revised
   total and `redacted: true` where appropriate. The timestamp defaults to now.
-  Only reference prompts that actually motivated a decision or study. Use
-  `launch` for the brief. `plan ID` prints the baseline, prompt commit and input paths, initial
+  `plan ID` prints the baseline, prompt commit and input paths, initial
   budget and follow-ups with elapsed seconds. It doesn't replay them.
   `atBaseline` means HEAD is the prompt commit, regardless of uncommitted edits.
 - **Add research** with `research ID file.json` during a decision for a study
@@ -113,11 +88,39 @@ when other work will refer to an entry. Serialize writes within one worktree.
   Use `sources`, `source add file.json`, `components` and `component add file.json`
   to consult and extend the catalogs.
 
+### Short examples
+
+For `prompt ID file.json` use the actual follow-up.
+
+```json example:prompt
+{"id":"pan-2","kind":"feedback","text":"The leaves flash when I turn toward the bridge."}
+```
+
+For `research ID file.json` a local check can stand on its own.
+
+```json example:research
+{
+  "question":"Does wind cause the flashes?",
+  "components":["leaves"],
+  "findings":[{"basis":"observed","text":"The edges still flashed with wind disabled."}],
+  "application":"Test texture detail next. Turning wind off did not resolve the problem.",
+  "outcome":"informational"
+}
+```
+
+For `source add file.json` use a stable ID. Add a locator later with
+`locator usgs-3dep region file.json` using a JSON object with a `label` and
+optional `url`. Existing locators cannot be overwritten.
+
+```json example:source
+{"id":"usgs-3dep","title":"USGS 3DEP LiDAR Point Clouds","type":"geospatial_dataset","url":"https://registry.opendata.aws/usgs-lidar/","publisher":"US Geological Survey"}
+```
+
 ## What belongs in the JSON
 
-The decision and study tables cover fields you supply at `begin` and `end`, plus selected optional
-details. The CLI fills in metadata, commit links and an empty `researchRefs`
-list unless you provide study links.
+The tables show author input during timed intervals. Nested requirements
+apply only when you include the parent item. The CLI fills in metadata and
+commit links.
 
 <!-- Edit field descriptions in schema.json and run npm run journal:docs to refresh both tables. -->
 
@@ -149,20 +152,37 @@ tells a reader more than “Performance pass”.
 
 <!-- schema:decision -->
 
-| Field | In entry | Guidance |
+| Field | Author input | Guidance |
 | --- | --- | --- |
-| `title` | Required | Name the change or question and where it matters. |
+| `title` | At begin | Name the change or question and where it matters. |
 | `components` | Required | Primary subject or system first, followed by other affected components and useful broader context. |
 | `promptRefs` | Optional | Link only prompts that motivated this work. Use launch for the brief or a follow-up ID. |
 | `disciplines` | Required | Which areas of work did the change or trial involve? `geometry`, `lighting`, `materials`, `animation`, `rendering`, `composition`, `interaction`, `performance`, `geography`, `tooling` |
 | `magnitude` | Required | How broadly the change or trial affects the scene or its behavior, independent of effort, token use or lines changed. `tiny`, `small`, `medium`, `large`, `massive` |
 | `outcome` | Required | What survived the trial? Kept and partially kept edits require a commit. Use unchanged for a completed check, rejected for a discarded trial or inconclusive for an unresolved question. `kept`, `rejected`, `partially_kept`, `inconclusive`, `unchanged` |
 | `origin` | Optional | Choose the main trigger if clear. Explain why it mattered in opportunity. `prompt`, `agent_observation`, `regression`, `user_feedback` |
+| `measurements` | Optional | Use the decision for the overall comparison and each attempt for its own readings. |
+| `measurements[].metric` | Required | Quantity measured. |
+| `measurements[].value` | Required | Numeric reading. |
+| `measurements[].unit` | Required | Unit of the reading. |
+| `measurements[].context` | Optional | Identify the version, trial and test conditions for this reading. |
 | `nextIdeas` | Optional | Suggest a specific untried check and what it could resolve. |
+| `attempts` | Optional | Group minor variations here. |
+| `attempts[].trial` | Required | What changed in this variation? |
+| `attempts[].outcome` | Required | What happened in this variation? |
+| `attempts[].reason` | Optional | Why keep or discard this variation? |
+| `attempts[].measurements` | Optional | Use the decision for the overall comparison and each attempt for its own readings. |
+| `viewpoints` | Optional | Which views did you check? `close`, `river`, `underneath`, `custom` |
+| `conditions` | Optional | Which conditions did you check? `afternoon`, `night`, `motion`, `still` |
 | `opportunity` | Required | Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice. |
 | `evidence` | Required | What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess. |
 | `approach` | Required | What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked. |
 | `result` | Required | What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open. |
+| `researchRefs` | Defaults to [] | Link studies that informed this choice by study ID or run/study. |
+| `frames` | Optional | Images attached to the decision. Capture adds these automatically. |
+| `frames[].file` | Required | Unique image filename. |
+| `frames[].role` | Required | Purpose of the image. `before`, `after`, `trial`, `reference`, `diagnostic` |
+| `frames[].caption` | Required | Where should the reader look and what should they notice? |
 
 <!-- /schema:decision -->
 
@@ -178,24 +198,9 @@ claims you couldn't check.
 - `approach` — I lowered texture detail and replayed the same pan with wind off.
 - `result` — The edges still flashed and the canopy blurred. I restored the original texture.
 
-Use optional fields when they help a reader understand or repeat the check.
-
-- **Motivation.** `origin` labels the main trigger. Use `prompt` for an assignment,
-  `user_feedback` for a reaction to earlier work, `agent_observation` for something
-  you noticed or `regression` when previously working behavior broke. Omit it
-  if the distinction is unclear. `promptRefs` links the actual instructions.
-  For example, if feedback `pan-2` flagged shimmer, use `["pan-2"]`. If you
-  spotted it independently, you can omit the link. A general brief needn't
-  appear on every entry.
-- **Variations.** In `attempts`, name the setting or change in `trial`, describe
-  its effect in `outcome` and use `reason` for why you kept or dropped it.
-  Put measurements specific to one variation on that attempt. Put the overall
-  comparison on the decision. Label each reading with its conditions in
-  `context` so a reader can tell which version it describes.
-- **Visual checks.** Tag the `viewpoints` and `conditions` you checked. A frame
-  caption should tell the reader where to look and what to notice.
-- **Follow-up.** Use `nextIdeas` for a concrete untried test and the question
-  it could settle.
+If feedback `pan-2` flagged the shimmer, use `"origin": "user_feedback"` and
+`"promptRefs": ["pan-2"]`. If you spotted it yourself, `agent_observation`
+fits and you can omit the link. A general brief needn't appear on every entry.
 
 ### Classifying the work
 
@@ -233,7 +238,7 @@ an older study, the copy includes its `scope` IDs in `components`.
 
 For example, register a new subject with `component add`.
 
-```json
+```json example:component
 {"id":"piers","name":"Piers","kind":"subject"}
 ```
 
@@ -246,7 +251,7 @@ The CLI does not track browsing. Registering a source adds it to the shared
 catalog. To preserve additional reading, add an optional array of unique source
 IDs to a study. This example uses the [example source catalog](examples/sources.json).
 
-```json
+```json example:studyFields
 {"sourcesConsulted": ["usgs-3dep"]}
 ```
 
@@ -264,17 +269,20 @@ to judge whether the evidence answers the question.
 
 <!-- schema:study -->
 
-| Field | In entry | Guidance |
+| Field | Author input | Guidance |
 | --- | --- | --- |
-| `question` | Required | What uncertainty prompted the study? Name the object, behavior or constraint. |
+| `question` | At begin | What uncertainty prompted the study? Name the object, behavior or constraint. |
 | `directions` | Optional | What aspect of the work did you study? `scene`, `implementation`, `art_direction` |
 | `components` | Required | Primary subject or system first, followed by other affected components and useful broader context. |
 | `promptRefs` | Optional | Link only prompts that motivated this work. Use launch for the brief or a follow-up ID. |
 | `sourcesConsulted` | Optional | Registered sources reviewed during this study, including those that did not support a finding. |
 | `findings` | Required | Record one conclusion per finding. Only inconclusive studies may use an empty list. |
-| `findings[].text` | Required | State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. Cite the part that supports the claim. |
+| `findings[].text` | Required | State one claim per finding. Use `basis` to distinguish what a source shows from what you inferred or chose. For external evidence, cite the specific part supporting the claim. |
 | `findings[].basis` | Required | How did you arrive at the claim? Separate direct observations from interpretations. `documented`, `measured`, `derived`, `observed`, `inferred`, `estimated`, `artistic` |
-| `findings[].citations` | Optional | Required for documented claims. Cite external material for any basis. Omit for firsthand work. |
+| `findings[].citations` | Conditional | Required for documented claims. Cite external material for any basis. Omit for firsthand work. |
+| `findings[].citations[].cite` | Required | Shared source ID, optionally followed by # and a locator ID. |
+| `findings[].citations[].via` | Optional | How did you find this source? Use unknown if you cannot tell. `prompt`, `agent`, `reference`, `previous_run`, `unknown` |
+| `findings[].citations[].accessedAt` | Optional | Date you consulted the source. |
 | `application` | Required | How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned. |
 | `limitations` | Optional | When relevant, explain what remains uncertain and how that limits the conclusion. |
 | `outcome` | Required | How much of the research did you use? `applied`, `partially_applied`, `rejected`, `deferred`, `inconclusive`, `informational` |
@@ -286,13 +294,13 @@ can guide where to leave open sky, but it cannot establish the path of each
 branch. Record the gaps as the finding, the design choice in `application`
 and the uncertainty about branches in `limitations`.
 
-Record how each source was found in `via`. Cite specific pages, datasets, timestamps or map features.
-Use `researchRefs` for local study IDs or `finished-run/study-id` in the same
-journal. A study is optional for a direct citation.
+Cite specific pages, datasets, timestamps or map features when using external
+evidence. A direct citation can stand alone. For firsthand work, describe the
+check in the finding. Never manufacture a source.
 
 Each narrative answer accepts plain text or an ordered array of text and links.
 
-```json
+```json example:decisionFields
 {
   "evidence": [
     "The ",
@@ -331,7 +339,7 @@ For another harness, use `start ID MODEL --counters FILE` in place of
 `--codex`. The harness must update a small JSON file (up to 16 KiB) with
 cumulative measured totals before each reading. For example,
 
-```json
+```json example:counters
 {"thread":"session-1","response":"turn-7","counts":{"inputTokens":420,"cachedInputTokens":300,"outputTokens":78,"reasoningTokens":12}}
 ```
 
@@ -353,11 +361,7 @@ Check after each batch. Validation covers shape, IDs, chronology, references,
 counters and frame presence. Finish requires a clean scene and viewer, no pending interval,
 at least one decision, and coverage of every commit in
 `git rev-list PROMPT_COMMIT..HEAD -- scene viewer concepts/river`, including documentation there.
-Linked commits must be in range. Use `kept` or `partially_kept` for retained
-edits. Both require a commit. Without a retained edit, use `unchanged` for
-a completed check, `inconclusive` for an unresolved question or `rejected`
-for a discarded trial. These outcomes allow an empty commit array. Multiple
-decisions can share a commit. Explicitly link relevant changes outside those
+Linked commits must be in range. Multiple decisions can share a commit. Explicitly link relevant changes outside those
 directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
@@ -366,3 +370,37 @@ with the v2 validator, even without the shared catalogs or other runs. Preserve
 the entire folder including frames. Commit journal data according to the run's
 instructions. No hooks enforce opt-in or prove that the account is truthful.
 The existing Astra viewer still consumes its original snapshot.
+
+## Start from either scene
+
+Install dependencies once with `npm ci` in the tooling checkout (Node 22+).
+Run `npm run journal:dry-run` there for a disposable Git rehearsal with synthetic
+counters and a synthetic scene. `npm run journal:test` includes that rehearsal.
+
+Use one dedicated Git worktree per live session. Run commands from the scene worktree root.
+
+[Commit the prompt](../runs/README.md) before handing off the worktree.
+At startup HEAD must be a single-parent commit adding only
+`runs/<id>/inputs/prompt.md`. The CLI records it as `promptCommit` and its
+parent as `baseCommit`. The optional `--base` checks that parent.
+
+For a snapshot without the tooling, give the agent the tooling checkout path.
+
+> Run `runs/river-night-02`. Read TOOLING/AGENTS.md, TOOLING/runs/PROJECT.md,
+> TOOLING/journal/README.md and the committed prompt in the scene worktree.
+> Invoke TOOLING/journal/cli.mjs from the scene worktree.
+
+```sh
+J=/absolute/path/to/landing-site-journal/journal/cli.mjs
+node "$J" init  # only in a checkout without a journal directory
+node "$J" start river-night-02 MODEL --budget 5000000 --codex
+```
+
+`init` copies the component catalog and creates an empty source list.
+In this checkout skip `init` and use `npm run journal --` in place of
+`node "$J"`. Use the same tooling revision for comparable runs.
+
+Supply the actual model name. Optional flags include `--effort LEVEL`,
+`--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
+metadata. Configure the actual limit in the agent harness. Start from inside
+the working agent's session for useful counters. The CLI never launches agents.

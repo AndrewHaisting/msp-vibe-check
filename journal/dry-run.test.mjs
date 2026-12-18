@@ -63,6 +63,13 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
   const run = json([...start, base])
+  const runFile = join(cwd, 'runs/flight/run.json')
+  writeFileSync(runFile, JSON.stringify({ ...run, schemaVersion: 1 }))
+  invoke(['status', 'flight'])
+  invoke(['plan', 'flight'])
+  invoke(['begin', 'flight', 'Legacy edit'], undefined, /read-only/)
+  invoke(['finish', 'flight'], undefined, /read-only/)
+  writeFileSync(runFile, JSON.stringify(run))
   assert.equal(run.tokenBudget, 5000000)
   assert.equal(run.promptCommit, promptCommit)
   assert.equal(run.baseCommit, base)

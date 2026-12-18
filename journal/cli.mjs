@@ -57,8 +57,6 @@ function loadRun(dir) {
   const names = ['decisions', 'research']
   if (entry.run.endedAt) names.push('components', 'sources', 'imports')
   for (const name of names) entry[name] = read(dir, name)
-  if (!entry.run.endedAt && ['components', 'sources', 'imports'].some(name => existsSync(join(dir, name + '.json'))))
-    console.error('Incomplete snapshot in ' + dir + '. Retry finish to rebuild it.')
   return entry
 }
 
@@ -77,7 +75,14 @@ function load(command, id) {
     if (!existsSync(join(dir, 'run.json')) && visible(dir).length === 1 &&
         existsSync(join(inputs, 'prompt.md')) && visible(inputs).length === 1) return
     try {
-      runs.set(name, loadRun(dir))
+      const entry = loadRun(dir)
+      if (!entry.run.endedAt && ['check', 'status'].includes(command) &&
+          ['components', 'sources', 'imports'].some(file => existsSync(join(dir, file + '.json')))) {
+        const message = 'Incomplete snapshot in ' + dir + '. Retry finish to rebuild it.'
+        if (command === 'check') throw Error(message)
+        console.error(message)
+      }
+      runs.set(name, entry)
     } catch (error) {
       throw Error(dir + ' — ' + error.message)
     }
@@ -334,7 +339,7 @@ function main() {
     if (saved) {
       delete state.pending
       save(stateDir, id, state)
-      console.error('Recovered previously saved interval ' + saved.id)
+      console.error('Recovered previously saved interval ' + saved.id + '. New payload ignored.')
       return print(saved)
     }
     const item = payload(arg)
