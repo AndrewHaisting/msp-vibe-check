@@ -1,4 +1,5 @@
 import { MathUtils, WebGLRenderer } from 'three'
+import { handheld } from '../scene/quality.js'
 import { createWorld } from '../scene/main.js'
 import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
@@ -8,7 +9,7 @@ import { createFlight } from './flight.js'
 const notice = document.querySelector('#notice')
 async function start() {
   const canvas = document.querySelector('canvas')
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  const renderer = new WebGLRenderer({ canvas, antialias: !handheld, powerPreference: 'high-performance' })
   const world = await createWorld(renderer)
   const view = createCamera(world)
   const { camera } = view
@@ -31,7 +32,7 @@ async function start() {
     const width = canvas.clientWidth, height = canvas.clientHeight
     if (!width || !height) return
     aim.cancel()
-    const ratio = Math.min(devicePixelRatio, 1.65, Math.sqrt(3000000 / (width * height)))
+    const ratio = Math.min(devicePixelRatio, handheld ? 1.35 : 1.65, Math.sqrt(3000000 / (width * height)))
     renderer.setDrawingBufferSize(width, height, ratio)
     const opening = view.resize(width / height)
     fov = opening.fov

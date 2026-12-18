@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld } from './quality.js'
 
 const vertexShader = `
   varying vec2 vUv;
@@ -105,7 +106,7 @@ export function film(renderer) {
     resolveDepthBuffer: false,
   })
   const scratch = () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
-  const levels = [2, 6, 18].map((divisor) => ({ divisor, raw: scratch(), buffer: scratch() }))
+  const levels = (handheld ? [3, 9, 27] : [2, 6, 18]).map((divisor) => ({ divisor, raw: scratch(), buffer: scratch() }))
   const source = { value: null },
     texel = { value: new T.Vector2() }
   const blur = pass(diffuse, { image: source, texel })

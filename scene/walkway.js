@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld } from './quality.js'
 import { surface, seedRandom } from './model.js'
 import { directions, rail, start, end, pitch, firstPost, postSpacing } from './alignment.js'
 import { assembly, cast } from './deck.js'
@@ -55,8 +56,9 @@ export function walkway(parent, m, night) {
   const enamel = railPaint(m, night)
   const zinc = surface(0x8f8979, { metalness: 0.78, roughness: 0.44 })
   pavement(parent, m, castStone, night)
-  const detail = scrollwork(14)
-  const distant = scrollwork(2)
+  const detail = scrollwork(handheld ? 3 : 14)
+  const distant = scrollwork(handheld ? 1 : 2)
+  detail.userData.fine = distant.userData.fine = true
   const pier = cast([
     [-0.25, 0.438, 0.486, 0.042],
     [0.685, 0.438, 0.486, 0.042],

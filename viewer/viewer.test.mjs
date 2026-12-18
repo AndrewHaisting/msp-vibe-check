@@ -131,7 +131,7 @@ test('a high-density phone can rotate and return to the same river opening', asy
     await nextFrame(page)
     const dimensions = await canvas.evaluate(c => [c.clientWidth, c.clientHeight, c.width, c.height])
     assert.deepEqual(dimensions, [
-      size.width, size.height, Math.floor(1.65 * size.width), Math.floor(1.65 * size.height),
+      size.width, size.height, Math.floor(1.35 * size.width), Math.floor(1.35 * size.height),
     ])
   }
   assert.ok(original.equals(await scene(page)))

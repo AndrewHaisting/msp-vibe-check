@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld } from './quality.js'
 import { seedRandom, V } from './model.js'
 import { signFinish } from './enamel.js'
 import { toSun } from './sky.js'
@@ -78,7 +79,7 @@ function sockets() {
   ]
   const collar = new T.LatheGeometry(
     rings.map(([r, h]) => new T.Vector2(r, h)),
-    8,
+    handheld ? 4 : 8,
   ).rotateX(Math.PI / 2)
   const colors = new T.BufferAttribute(new Float32Array(collar.attributes.position.count * 3), 3)
   const tints = rings.map((row) => new T.Color(row[2]))
@@ -96,7 +97,8 @@ export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
   seat.userData.fitting = frost.userData.fitting = true
   const radius = 0.0226,
     arc = Math.PI - Math.asin(0.013 / radius)
-  const dome = new T.SphereGeometry(radius, 9, 5, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
+  const dome = new T.SphereGeometry(radius, handheld ? 5 : 9, handheld ? 3 : 5, 0, 2 * Math.PI, 0, arc)
+    .rotateX(Math.PI / 2)
   const height = 0.0185 - Math.cos(arc) * radius
   const one = V(1, 1, 1)
   const covered = frost.onBeforeCompile

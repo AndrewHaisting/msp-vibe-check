@@ -11,6 +11,8 @@ const iron = new T.BoxGeometry()
 const bolt = new T.CylinderGeometry(0.022, 0.026, 0.037, 6)
 const horizontal = new T.CylinderGeometry(0.024, 0.026, 0.036, 6).rotateZ(Math.PI / 2)
 
+bolt.userData.fine = horizontal.userData.fine = true
+
 function connector(depth, span, cut) {
   return cast([
     [-0.034, span, depth, cut],

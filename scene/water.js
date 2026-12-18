@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { reflection } from './reflection.js'
 import { waveMap, banks, flecks } from './current.js'
+import { handheld } from './quality.js'
 import { gust } from './wind.js'
 import { toSun } from './sky.js'
 
@@ -110,10 +111,15 @@ const shading =
     float span=min(.62*eye.y,.67*spread)*damp;
     vec2 smear=vec2(.0,frustumScale.y*span);
     float lod=clamp(log2(.01+float(textureSize(image,0).y)*length(smear)*0.33),.65,5.1);
+    #ifdef MOBILE_RIVER
+    vec3 mirror=.5*textureLod(image,at,lod).rgb;
+    mirror+=.25*(textureLod(image,at+smear,lod).rgb+textureLod(image,at-smear,lod).rgb);
+    #else
     vec3 mirror=.26*textureLod(image,at,lod).rgb;
     mirror+=.22*(textureLod(image,at+smear*.55,lod).rgb+textureLod(image,at-smear*.55,lod).rgb);
     mirror+=.115*(textureLod(image,at+smear*1.22,lod).rgb+textureLod(image,at-smear*1.22,lod).rgb);
     mirror+=.035*(textureLod(image,at+smear*2.02,lod).rgb+textureLod(image,at-smear*2.02,lod).rgb);
+    #endif
     float spanX=abs((p.x-60.73-p.z*.00455));
     float shade=(atan((spanX+21.8)*.103)-atan((spanX-21.8)*.103))*.3183;
     float cloud=texture2D(ripple,(p.xz-vec2(.45,-.067)*time)/361.).a;
@@ -140,10 +146,14 @@ const shading =
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
     float sun=getShadowMask();
+    #ifdef MOBILE_RIVER
+    gl_FragColor=vec4(reflectionAt(p,footprint,sun),1.);
+    #else
     vec3 delta=hy*0.265;
     vec3 left=reflectionAt(p-delta,footprint,sun);
     vec3 right=reflectionAt(p+delta,footprint,sun);
     gl_FragColor=vec4(.5*(left+right),1.);
+    #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
@@ -153,6 +163,7 @@ export function river(scene, renderer, night, time) {
   const water = new T.Mesh(
     new T.PlaneGeometry(3072, 2450).rotateX(-Math.PI / 2),
     new T.ShaderMaterial({
+      defines: handheld ? { MOBILE_RIVER: 1 } : {},
       vertexShader: surface,
       fragmentShader: shading,
       uniforms: {

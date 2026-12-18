@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld } from './quality.js'
 import { samples } from './film.js'
 
 function frame(mirror, eye, clip, viewport, rise) {
@@ -54,6 +55,9 @@ export function reflection(renderer, time, night) {
     maxRise: rise,
   }
   const mirror = new T.PerspectiveCamera()
+  // One mask per camera. The mirror is blurred further by the water shader.
+  // Do not replay fine fittings or hairline branches into the small target.
+  if (handheld) mirror.layers.set(1)
   const projection = new T.Matrix4()
   const view = new T.Matrix4()
   const size = new T.Vector2()
@@ -65,8 +69,8 @@ export function reflection(renderer, time, night) {
   function paint(r, s, c) {
     if (c === mirror) return
     renderer.getDrawingBufferSize(size)
-    const width = Math.round(T.MathUtils.clamp(0.61 * size.x + 66, 320, 1440))
-    const height = Math.round(T.MathUtils.clamp(0.52 * size.y + 96, 320, 960))
+    const width = Math.round(T.MathUtils.clamp((handheld ? 0.39 : 0.61) * size.x + 66, 256, 1440))
+    const height = Math.round(T.MathUtils.clamp((handheld ? 0.27 : 0.52) * size.y + 96, 256, 960))
     if (
       width === target.width &&
       height === target.height &&
@@ -78,7 +82,7 @@ export function reflection(renderer, time, night) {
     )
       return
     if (!frame(mirror, c, clip, viewport, rise)) return
-    if (stamp < 0) target.samples = samples(renderer, hdr)
+    if (stamp < 0 && !handheld) target.samples = samples(renderer, hdr)
     light = night.value
     stamp = time.value
     projection.copy(c.projectionMatrix)

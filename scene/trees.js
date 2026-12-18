@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld } from './quality.js'
 import { batch, seedRandom, V } from './model.js'
 import plan from './plan.json'
 import { fittedForest } from './grove.js'
@@ -17,12 +18,16 @@ const colorRange = [0x596938, 0x536b35, 0x546140, 0x697f42, 0x5c7046, 0x506746, 
 function nursery(scene, bark, stands) {
   const random = seedRandom(5926)
   const between = (min, max) => min + (max - min) * random()
-  const taper = new T.CylinderGeometry(0.63, 1, 1, 6, 1, true)
-  const leader = new T.CylinderGeometry(0.86, 1, 1, 6, 1, true)
+  const sides = handheld ? 4 : 6
+  const taper = new T.CylinderGeometry(0.63, 1, 1, sides, 1, true)
+  const leader = new T.CylinderGeometry(0.86, 1, 1, sides, 1, true)
+  taper.userData.fine = leader.userData.fine = true
   const limbs = new Map()
   let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
   function stem(a, b, radius, tint, fitted) {
+    // At the lift column these twigs are fractions of a pixel on a phone.
+    if (handheld && radius < 0.021) return
     const axis = b.clone().sub(a)
     const size = V(radius, axis.length() + radius * 0.91, radius)
     const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
