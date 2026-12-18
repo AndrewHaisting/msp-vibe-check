@@ -51,6 +51,7 @@ node "$J" end river-night-02 - <<'JSON'
   "scope": ["bridge"],
   "disciplines": ["performance", "rendering"],
   "type": "optimization",
+  "magnitude": "small",
   "outcome": "kept",
   "opportunity": "Fast turns under the deck could feel smoother.",
   "evidence": "The trace showed repeated submissions for identical bolts.",
@@ -123,6 +124,20 @@ Use `disciplines[]` for aspects such as geometry and lighting, `type` for the
 work performed and `outcome` for its disposition. Optional arrays include
 `attempts`, `measurements`, `nextIdeas`, `viewpoints` and `conditions`.
 
+Every decision requires an agent-assessed `magnitude`. Rate how broadly the
+change affects the scene or its behavior. Effort, token usage, lines changed
+and the number of components touched do not determine magnitude. For rejected
+trials, rate the change tested. Use `outcome` to see whether it survived.
+For verification alone, rate the behavior under review.
+
+| Magnitude | Typical reach | Example |
+| --- | --- | --- |
+| `tiny` | One isolated detail | Adjust bolt spacing |
+| `small` | A localized feature | Refine the railing material |
+| `medium` | A substantial part of a landmark or system | Rebuild the bridge suspension |
+| `large` | A broad area or several systems | Overhaul vegetation across the island |
+| `massive` | The scene or experience as a whole | Replace the global lighting model |
+
 [Components](components.json) have flat IDs. List directly affected subjects
 or systems in `components[]`, primary first. Add broader context in `scope[]`
 where useful. A bridge query matches either array. A shared girder carries no
@@ -132,6 +147,12 @@ retired IDs and never recycle their meanings. A renderer may map these IDs to
 current objects. Historical validation never imports the renderer.
 
 ### Links and research
+
+The CLI does not track browsing. Registering a source adds it to the shared
+catalog. To preserve it with a run, cite it inline or in a study finding.
+Document useful dead ends in rejected or inconclusive studies, even when no
+decision links to them. Finish saves the cited metadata and locators alongside
+the findings. External links can still break, so write down what you learned.
 
 A study can combine `scene`, `implementation` and `art_direction`. Distinguish
 surveyed facts, estimates and artistic choices. Record how each source was

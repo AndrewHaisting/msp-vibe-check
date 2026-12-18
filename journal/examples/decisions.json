@@ -11,6 +11,7 @@
       "geometry"
     ],
     "type": "addition",
+    "magnitude": "medium",
     "outcome": "kept",
     "viewpoints": [
       "underneath"
@@ -55,6 +56,7 @@
       "geometry"
     ],
     "type": "refinement",
+    "magnitude": "medium",
     "outcome": "kept",
     "opportunity": "More varied treetops could open a glimpse of the school roof from the bridge.",
     "evidence": "The scan shows gaps between lobes of the canopy.",
@@ -91,6 +93,7 @@
       "rendering"
     ],
     "type": "investigation",
+    "magnitude": "small",
     "outcome": "rejected",
     "opportunity": "Fine leaves could shimmer less as the camera turns.",
     "evidence": "With wind frozen the Close pan measured 2.09 RMS.",

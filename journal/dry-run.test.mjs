@@ -74,13 +74,15 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['capture', 'flight', 'trial.png', 'after', 'Synthetic fixture'])
   const item = {
     components: ['girders', part.id], scope: ['bridge'], disciplines: ['performance'],
-    type: 'optimization', outcome: 'kept', promptRefs: ['launch', prompt.id],
+    type: 'optimization', magnitude: 'small', outcome: 'kept', promptRefs: ['launch', prompt.id],
     researchRefs: [study.id], opportunity: 'Flying past the bridge could be smoother.',
     evidence: 'Ten batches for identical parts.', approach: ['Try ', { text: 'batching', cite: source.id }],
     result: 'One batch with every bolt retained.',
     measurements: [{ metric: 'batches', value: 1, unit: 'count', context: 'synthetic' }],
   }
   sample(3)
+  invoke(['end', 'flight', '-'], { ...item, magnitude: undefined }, /magnitude/)
+  invoke(['end', 'flight', '-'], { ...item, magnitude: 'huge' }, /magnitude/)
   invoke(['end', 'flight', '-'], { ...item, promptRefs: ['missing'] }, /unknown or later prompt/)
   const decision = json(['end', 'flight', '-'], item)
   assert.deepEqual(decision.commits, [hash])
