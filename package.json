@@ -9,14 +9,13 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "esbuild": "0.28.2",
-    "playwright-core": "1.66.0",
-    "sharp": "0.35.6"
+    "playwright-core": "1.66.0"
   },
   "scripts": {
     "scene": "node scene/build.mjs",
     "viewer": "node viewer/server.mjs",
     "viewer:test": "node --test viewer/*.test.mjs",
-    "viewer:export": "node viewer/export.mjs",
+    "viewer:export": "node scene/build.mjs --export",
     "journal": "node journal/cli.mjs",
     "journal:docs": "node journal/readme.mjs --write",
     "journal:test": "node --test journal/*.test.mjs",

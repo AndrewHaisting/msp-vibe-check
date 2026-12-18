@@ -6,20 +6,14 @@ export const minFov = 5
 
 // A single pointer looks around. Two fingers either travel together or
 // spread to zoom. Choose a mode once per gesture from the latest position of each finger.
-export function gestures(canvas, camera, redraw, travel, restore) {
+export function gestures(canvas, camera, redraw, travel) {
   const contacts = new Map()
-  const aim = { yaw: 0, pitch: 0, zoom: 1, reset, cancel, update, reframe, turn }
+  const aim = { yaw: 0, pitch: 0, zoom: 1, cancel, update, reframe, turn }
   let origin, pair, pending, tap, adjusted
   function cancel() {
     contacts.clear()
     origin = pair = null
     tap = pending = false
-  }
-  function reset() {
-    cancel()
-    adjusted = false
-    aim.yaw = aim.pitch = 0
-    aim.zoom = 1
   }
   function look(yaw, pitch) {
     adjusted = true
@@ -134,10 +128,7 @@ export function gestures(canvas, camera, redraw, travel, restore) {
   })
   function release(e) {
     if (!contacts.has(e.pointerId)) return
-    if (e.type === 'pointerup') {
-      update()
-      if (tap && Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < 5) restore()
-    }
+    if (e.type === 'pointerup') update()
     contacts.delete(e.pointerId)
     pair = null
     pending = tap = false

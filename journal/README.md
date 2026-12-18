@@ -365,7 +365,6 @@ The CLI closes the run to further edits. The directory check works outside Git
 with the v1 validator, even without the shared catalogs or other runs. Preserve
 the entire folder including frames. Commit journal data according to the run's
 instructions. No hooks enforce opt-in or prove that the account is truthful.
-The existing Astra viewer still consumes its original snapshot.
 
 ## Start from either scene
 

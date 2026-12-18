@@ -27,17 +27,17 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
     const keys = new Set([key])
     for (let i = 0; i < 800; i++) fly(camera, keys, 0.08, velocity)
   }
-  p.set(13.2, 1.85, 141)
+  p.set(4, 2.8, 139)
   hold('w')
   hold('a')
-  assert.ok(p.x < -238 && p.x > -240)
+  assert.equal(p.x, -16)
   assert.equal(p.z, 53)
   hold('e')
   hold('s')
   hold('d')
   assert.equal(p.y, 100)
-  assert.equal(p.z, 84)
-  assert.ok(p.x > 409 && p.x < 410)
+  assert.equal(p.z, 144)
+  assert.equal(p.x, 88)
   hold('q')
   assert.equal(p.y, 1)
   p.set(46.9, 1.55, 131)
@@ -70,24 +70,6 @@ test('Shift descends, the stick is analog, and sprint needs forward input', () =
   camera.position.set(0, 50, 90)
   fly(camera, new Set(), 0.05, velocity)
   assert.ok(Math.abs(camera.position.z - 90.6) < 1e-8)
-})
-
-test('both crossings bound the camera across the channel at any altitude', () => {
-  const camera = new PerspectiveCamera()
-  const p = camera.position
-  const velocity = new Vector3()
-  for (const y of [2, 100]) {
-    for (const z of [55, 80, 140]) {
-      p.set(0, y, z)
-      travel(camera, velocity, 0, -600)
-      assert.ok(Math.abs(p.x + 245.5 + Math.tan(0.207) * (z - 42) - 9) < 1e-6)
-      assert.equal(p.z, z)
-      travel(camera, velocity, 0, 900)
-      assert.ok(p.x >= 409 && p.x < 410)
-      assert.equal(p.z, Math.min(z, 84))
-      assert.equal(p.y, y)
-    }
-  }
 })
 
 test('long touch swipes follow the camera and stop below the deck', () => {

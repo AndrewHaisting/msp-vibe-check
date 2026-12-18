@@ -1,16 +1,12 @@
 import * as T from 'three'
-import plan from './plan.json'
 import { batch, mesh, tube, surface } from './model.js'
 
 // Deck height estimated above the water. Span from BSCES, transverse limits
 // and island-side tower station from OSM way 424129526.
-export const deck = 12.4,
+const deck = 12.4,
   span = 190.5,
   center = 60,
   start = -21
-export const edge = Math.min(
-  ...plan.bridge.filter(([x, z]) => z > 160 && z < 166 && x > 37).map(([x]) => x),
-)
 export function bridge(scene, m) {
   const { box, beam, sphere, finish } = batch(scene)
   const { girder, rail, stone, mortar, dark, light } = m

@@ -1,17 +1,21 @@
 # Project brief
 
 You’re building a full-screen view of the Mississippi in Minneapolis.
-Visitors start over the river in afternoon light. They can jump to the bridge
-or underneath it, switch to night and compare versions from the same position.
+Visitors start over the river in afternoon light. They can fly around the
+bridge and switch between day and night from the same position.
 
-- **Desktop** — Drag to look, scroll to zoom, WASD to move, Space to climb.
-- **Touch** — Drag to look, pinch to zoom, slide two fingers to move.
+- **Desktop** — Click to capture the mouse or drag to look. Use WASD to fly,
+  Space to rise, Shift to descend and the wheel to zoom.
+- **Touch** — Drag to look, pinch to zoom, use the stick or slide two fingers
+  to move and use the arrows to rise or descend.
 
-Work in `scene/` (`concepts/river/` on older snapshots). Change `viewer/` when
-the brief calls for work on the host or controls. Otherwise keep it consistent
-across runs. The standalone build has its own controls. The Astra viewer shows
-an archived commit, so it won’t show your edits.
+Work in `scene/`. Change `viewer/` when the brief calls for work on the host
+or controls. Otherwise keep it consistent across runs. Run `npm run viewer`
+in the run worktree and reload after edits. For a standalone file, rebuild
+with `npm run scene` and open `scene/index.html`. On older snapshots with
+`concepts/river/`, use the build instructions from that snapshot.
 
-Check all three views, both lighting modes and fast movement. Say which build
-you tested. Follow your brief for the goal and budget. Journal decisions,
-evidence and rejected ideas as you go.
+Check the opening view, fly up to the bridge and underneath it, and test
+both lighting modes and fast movement. Say which build you tested. Follow
+your brief for the goal and budget. Journal decisions, evidence and rejected
+ideas as you go.

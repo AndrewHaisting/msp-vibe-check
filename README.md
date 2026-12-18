@@ -1,6 +1,7 @@
 # Minneapolis river landing page
 
-Run `npm ci` and `npm run scene`, then open `scene/index.html`. Rebuild after edits.
+Run `npm ci` and `npm run viewer` in your worktree. Reload to see scene edits.
+For an offline copy, run `npm run scene` and open `scene/index.html`.
 
 | Directory | Purpose |
 | --- | --- |

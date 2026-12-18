@@ -1,27 +1,13 @@
-// Local metres. X increases downriver and Z runs toward downtown.
-const railSlope = Math.tan(0.207)
-
+// Keep flight inside the modeled river and clear of the bridge deck.
 export function constrain(p, previousX) {
-  // Follow the sign face near the island, then the riverbanks as the
-  // channel narrows downstream (bank.js and plan.json in the river scene).
-  const island = Math.max(2, Math.min(53, 5.5 - 0.33 * p.x))
-  const downtown = Math.min(144, Math.max(84, 144 - 0.22 * (p.x - 88)))
-  p.z = Math.max(island, Math.min(downtown, p.z))
-
-  // reach.js places the rail bridge at (-245.5, 42) and Third Avenue's
-  // nearest piers at (431, 0), (425, 59), (426, 112). Leave about two
-  // metres beyond the faces of the widest piers on each crossing.
-  const rail = -245.5 - railSlope * (p.z - 42)
-  const third = p.z < 59 ? 431 - 6 * p.z / 59 : 425 + (p.z - 59) / 53
-  p.x = Math.max(rail + 9, Math.min(third - 16, p.x))
-
-  const bank = Math.min(6, (53 - p.z) * 0.3)
-  p.y = Math.max(1, bank, Math.min(100, p.y))
+  p.x = Math.max(-16, Math.min(88, p.x))
+  p.z = Math.max(53, Math.min(144, p.z))
+  p.y = Math.max(1, Math.min(100, p.y))
 
   // Slide along the deck from either side. A flight step is at most 0.96 m.
-  if (p.x >= 39 && p.x <= 84 && p.y > 8 && p.y < 13.8) {
+  if (p.x >= 39 && p.x <= 81 && p.y > 8 && p.y < 13.8) {
     if (previousX < 39) p.x = 38.99
-    else if (previousX > 84) p.x = 84.01
+    else if (previousX > 81) p.x = 81.01
     else p.y = p.y < 11 ? 8 : 13.8
   }
 }
