@@ -88,10 +88,12 @@ vec3 earthView(vec3 d, vec3 sky) {
   // orbital distances the cross product resolves a small distant globe.
   float c = altitude * (2. + altitude) + dot(xz, xz);
   vec3 normal = cross(eye, d);
-  float det = h < 50000. ? b * b - c : 1. - dot(normal, normal);
-  float edge = max(1e-11, fwidth(det) * .52);
-  float incidence = sqrt(max(0., det));
-  float ground = b < 0. ? smoothstep(-edge, edge, det) : 0.;
+  // Positive clearance is a miss. Keep its sign until after computing
+  // the footprint and tangent height, even when the incidence is zero.
+  float clearance = h < 50000. ? c - b * b : dot(normal, normal) - 1.;
+  float edge = max(1e-11, fwidth(clearance) * .52);
+  float incidence = sqrt(max(0., -clearance));
+  float ground = b < 0. ? 1. - smoothstep(-edge, edge, clearance) : 0.;
   float forward = dot(d, sun);
   if (h < 0.) return sky + disc;
   // The last few visible kilometres of land and the lowest sky share
@@ -104,7 +106,7 @@ vec3 earthView(vec3 d, vec3 sky) {
   vec2 tail = densityAt(h) * columnDepth(abs(b) / (1. + altitude));
   vec3 skyLight = vec3(0.);
   if (ground < 1.) {
-    float tangentHeight = -R * det / (1. + sqrt(max(0., 1. - det)));
+    float tangentHeight = R * clearance / (1. + sqrt(max(0., 1. + clearance)));
     vec3 closest = normalize(eye - d * min(b, 0.));
     float elevation = dot(closest, sun);
     vec2 depth = b >= 0. ? tail : 2. * densityAt(tangentHeight) * columnDepth(0.) - tail;
@@ -125,7 +127,7 @@ vec3 earthView(vec3 d, vec3 sky) {
   if (h > 6400.) {
     const float shell = 6400. / R;
     float cloudT = (c - shell * (2. + shell)) /
-                   max(.000001, sqrt(max(0., det + shell * (2. + shell))) - b);
+                   max(.000001, sqrt(max(0., shell * (2. + shell) - clearance)) - b);
     vec3 cloud = normalize(eye + cloudT * d);
     float cover = cloudAt(cloud);
     float shade = cloudAt(normalize(n + sun * (shell / max(.16, mu))));

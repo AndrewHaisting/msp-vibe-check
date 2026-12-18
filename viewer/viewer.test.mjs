@@ -77,7 +77,7 @@ test('the river can prepare during transfer but waits for the complete flight', 
   )
 })
 
-async function open(t, options) {
+async function open(t, options, init) {
   const server = await serve()
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
@@ -93,6 +93,7 @@ async function open(t, options) {
     if (request.url() !== server.url + '/') errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
+  if (init) await page.addInitScript(init)
   await page.goto(server.url)
   await page.locator('nav').waitFor()
   return page
@@ -147,6 +148,57 @@ test('day/night changes the scene, keyboard flight and captured look move the ca
   })
   await nextFrame(page)
   assert.equal(await page.evaluate(() => window.lateLinks), 0)
+})
+
+test('the atmospheric rim stays near Earth on a portrait trip into space', async (t) => {
+  const page = await open(
+    t,
+    {
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: 'no-preference',
+    },
+    // Feed the real flight loop its longest supported frame interval.
+    // This keeps the test short without bypassing any part of the climb.
+    () => {
+      const frame = window.requestAnimationFrame.bind(window)
+      let last = -1,
+        tick = performance.now()
+      window.requestAnimationFrame = (callback) =>
+        frame((now) => {
+          if (last !== now) {
+            tick += 80
+            last = now
+          }
+          callback(tick)
+        })
+    },
+  )
+  await page.getByRole('button', { name: 'Fly up' }).tap()
+  await page.getByRole('button', { name: 'Pause' }).waitFor()
+  await page.getByRole('button', { name: 'Fly up' }).waitFor()
+  assert.equal(await page.locator('#altitude span:first-child').innerText(), '18,000 km')
+  const [top, center, bottom] = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const source = document.querySelector('canvas')
+        const thumbnail = document.createElement('canvas')
+        thumbnail.width = 18
+        thumbnail.height = 36
+        const ctx = thumbnail.getContext('2d')
+        ctx.imageSmoothingQuality = 'high'
+        requestAnimationFrame(() => {
+          ctx.drawImage(source, 0, 0, 18, 36)
+          function mean(y) {
+            const data = ctx.getImageData(3, y, 12, 4).data
+            return data.reduce((sum, x, i) => (i % 4 === 3 ? sum : sum + x), 0) / (12 * 4 * 3)
+          }
+          resolve([mean(3), mean(16), mean(29)])
+        })
+      }),
+  )
+  assert.ok(top < 22 && bottom < 22 && center > 45, JSON.stringify({ top, center, bottom }))
 })
 
 test('choose a height, pause, pan and come back to the identical river on touch', async (t) => {
