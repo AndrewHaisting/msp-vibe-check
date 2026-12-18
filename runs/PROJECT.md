@@ -50,14 +50,12 @@ Follow these steps for each substantial improvement.
 
 ## Target requirements
 
-Assume visitors stay at ground level unless the run brief calls for flight.
-Optimize visual accuracy and performance for the opening view just above the
-water and for the angles a person would see at eye level along the river.
+Assume visitors stay at ground level. Optimize visual accuracy and performance for the opening view just above the
+water and for the angles a person would see at eye level walking around the scene.
 Compare renders with photographs taken from similar heights and angles.
-You can simplify details visible only from the air.
 
 On a first visit over a 5 Mbps connection with 100 ms latency, visitors
-should see the river and be able to move within 5 seconds.
+should see the river and be able to move within 10 seconds.
 
 Target 60 FPS with zero dropped frames on mobile and desktop at those
 heights, even while moving, panning, switching lighting or loading new scenery.
