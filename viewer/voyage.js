@@ -1,25 +1,11 @@
 import { Vector3, MathUtils } from 'three'
-import { flightFloor } from '../scene/navigation.js'
-import { length, pointAt, station, falls, lower as gate, ford, surfaceLevel } from '../scene/river/course.js'
+import { length, pointAt, station } from '../scene/river/course.js'
+import { pilot, turnFrom, upper, lower, passage, rateAt } from './pilot.js'
+export { pilot, turnFrom, approach, passage } from './pilot.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
 export const flightLens = (aspect) => clamp(45 / aspect ** 0.25, 40, 72)
 
-// Unwrap relative to the previous course heading. The shortest way
-// around from the *starting* heading can flip midway through a turn.
-export function turnFrom(start) {
-  let heading = start
-  return (next, mix) => {
-    const delta = next - heading
-    heading += Math.atan2(Math.sin(delta), Math.cos(delta))
-    return lerp(start, heading, mix)
-  }
-}
-const target = new Vector3(),
-  previous = new Vector3()
-const upper = station(611, -154),
-  lower = station(1300, -667),
-  dam = station(9263, -126)
 export const stops = [
   ['camden', 'Camden Bridge', 0],
   ['lowry', 'Lowry Avenue', station(-3230, -883)],
@@ -40,69 +26,6 @@ export const stops = [
   ['highland', 'Ford Parkway', station(8843, -338), 1, [8843, -16, -338, 2.135, 0.09, 1]],
   ['ford', 'Ford Dam', length, -1],
 ]
-export function pilot(s, dir, p) {
-  pointAt(s, p)
-  // Climb for the lip, carry the eye over the drop, then settle.
-  // Subtract the sharp water profile at the lip. Spread each descent over
-  // the stilling basin so the return trip has room to climb above the gates.
-  const glide = (d, h, drop, profile) =>
-    h * smoothstep(d, -126, -9) * (1 - smoothstep(d, 11, 139)) + drop * (profile - smoothstep(d, 0, 121))
-  p.y += 3.65
-  if (Math.abs(s - upper) < 165) p.y += glide(s - upper, 3.9, 12.03, smoothstep(falls(p.x, p.z), -2, 36))
-  if (Math.abs(s - lower) < 165) p.y += glide(s - lower, 10.8, 5.1, smoothstep(gate(p.x, p.z), -2, 15))
-  if (Math.abs(s - dam) < 165) p.y += glide(s - dam, 4.8, 8.5, smoothstep(ford(p.x, p.z), 0, 13))
-  pointAt(s + dir * 110, target)
-  pointAt(s - dir * 46, previous)
-  const yaw = Math.atan2(target.x - previous.x, previous.z - target.z)
-  const pitch = 0.016 + Math.atan2(target.y + 3 - p.y, 115) * 0.82
-  return { yaw, pitch }
-}
-
-// Over clear water the camera can start moving right away. Farther
-// afield, first cross the rim of the valley and descend to the route.
-// Sample the straight crossing once and keep the same floor as free
-// flight on every frame, even at the steep edge of a lock chamber.
-export function approach(origin, anchor, speed) {
-  const offset = origin.clone().sub(anchor)
-  const span = Math.hypot(offset.x, offset.z)
-  let peak = -Infinity,
-    blocked = false,
-    bank = false
-  const n = Math.ceil(span / 2)
-  for (let i = 0; i < n; i++) {
-    const t = i / n
-    const x = lerp(origin.x, anchor.x, t),
-      z = lerp(origin.z, anchor.z, t)
-    const h = flightFloor(x, z)
-    peak = Math.max(peak, h)
-    if (h > lerp(origin.y, anchor.y, t) + 0.02) blocked = true
-    if (h > surfaceLevel(x, z) + 1.15) bank = true
-  }
-  const high = Math.min(100, Math.max(origin.y, anchor.y, peak + (bank ? 16 : 2.5)))
-  const crossing = span > 82 || blocked || offset.y > 30 || offset.y < -6
-  const duration = crossing
-    ? Math.max(2.2, (2.1 * span) / Math.max(88, speed), (high - origin.y) / 7, (high - anchor.y) / 9)
-    : 0
-  const inward = turnFrom(Math.atan2(-offset.x, offset.z))
-  return {
-    duration,
-    adjust(p, time, mix, view) {
-      if (time < duration) {
-        const u = time / duration
-        const slide = smoothstep(u, 0.14, 0.86)
-        p.lerpVectors(origin, anchor, slide)
-        p.y = lerp(origin.y, high, smoothstep(u, 0, 0.28)) - (high - anchor.y) * smoothstep(u, 0.65, 1)
-        if (span > 95) {
-          const down = Math.atan2(anchor.y - p.y, 83 + span * (1 - slide))
-          view.pitch = lerp(down, view.pitch, smoothstep(u, 0.73, 1))
-          view.yaw = inward(view.yaw, smoothstep(u, 0.42, 1))
-        }
-      } else if (!duration) p.addScaledVector(offset, 1 - mix)
-      p.y = Math.max(p.y, flightFloor(p.x, p.z))
-    },
-  }
-}
-
 export function voyage({ camera, aim, frame, opening, canvas, release }) {
   const panel = document.querySelector('#voyage')
   const toggle = document.querySelector('#routes')
@@ -138,8 +61,8 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     dir = direction
     time = pan = tilt = 0
     origin.copy(camera.position)
-    pilot(s, dir, anchor)
-    join = approach(origin, anchor, Number(speed.value))
+    join = passage(origin, s, dir, Number(speed.value), anchor)
+    s = join.s
     lastYaw = aim.yaw
     turn = turnFrom(lastYaw)
     startPitch = lastPitch = aim.pitch
@@ -222,8 +145,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     time += dt
     const mix = smoothstep(time, 0, 1.55)
     const cruise = smoothstep(time - join.duration, 0, 1.55)
-    const nearFalls = Math.min(Math.abs(s - upper), Math.abs(s - lower), Math.abs(s - dam))
-    const rate = Number(speed.value) * lerp(0.45, 1, smoothstep(nearFalls, 0, 190))
+    const rate = rateAt(s, Number(speed.value))
     s = clamp(s + rate * dir * dt * cruise, 0, length)
     const p = camera.position
     const view = pilot(s, dir, p)

@@ -1,7 +1,7 @@
 import { MathUtils, Vector3 } from 'three'
 import { floorHeight } from './river/ground.js'
 import { surfaceLevel, pointAt, station } from './river/course.js'
-import { grade, origin, outer, skew } from './alignment.js'
+import { grade, origin, outer, skew, start, end } from './alignment.js'
 
 const { clamp, degToRad, radToDeg } = MathUtils
 const cos = Math.cos(skew)
@@ -13,6 +13,23 @@ const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function flightFloor(x, z) {
   return Math.max(surfaceLevel(x, z) + 1, floorHeight(x, z) + 1.65)
+}
+
+// The three shafts at each end of Hennepin stand in the near bank.
+// Slide along the faces, preserving a way through the two arches.
+function posts(position) {
+  const along = (position.x - origin) * sin + position.z * cos
+  const z = along - (along < 74 ? start : end)
+  if (Math.abs(z) > 3.5 || position.y > 9) return
+  const x = offset(position)
+  const u = Math.abs(x) > 10.865 ? x - Math.sign(x) * 21.73 : x
+  const correction = 3.42 - Math.max(Math.abs(u), Math.abs(z))
+  if (correction <= 0) return
+  const side = Math.abs(u) > Math.abs(z)
+  const dir = Math.sign((side ? u : z) || 1)
+  position.x += (side ? cos : sin) * dir * correction
+  position.z += (side ? -sin : cos) * dir * correction
+  position.y = Math.max(position.y, flightFloor(position.x, position.z))
 }
 
 export function constrain(position, previous) {
@@ -27,6 +44,7 @@ export function constrain(position, previous) {
   position.y = clamp(position.y, flightFloor(position.x, position.z), 100)
   if (position.z < -45 || position.z > 255) return
 
+  posts(position)
   const x = offset(position)
   const height = deck(position)
   const below = height - 3.4
