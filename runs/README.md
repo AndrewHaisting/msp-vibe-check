@@ -1,7 +1,11 @@
 # Runs
 
 Use a fresh worktree at the scene revision you want. Write the assignment in
-your own words. The first commit of the run adds only that prompt.
+your own words. Include a [run purpose](../journal/README.md#run-purpose)
+that summarizes the goal in one sentence for the run’s subtitle. If you omit
+it, the agent summarizes the goal from the prompt.
+
+The first commit of the run adds only that prompt.
 
 ```sh
 mkdir -p runs/river-night-02/inputs

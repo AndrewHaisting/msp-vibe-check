@@ -281,7 +281,7 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   counters(1)
   fails(/file path/, 'start', 'trial', 'test', '--counters', '   ')
   fails(/either/, 'start', 'trial', 'test', '--codex', '--counters', 'usage.json')
-  fails(/--purpose.*human/, 'start', 'trial', 'test')
+  fails(/--purpose.*purpose in the prompt or summarize its goal/, 'start', 'trial', 'test')
   ok('start', 'trial', 'test', '--purpose', 'Test the bridge.', '--counters', 'usage.json')
   assert.doesNotMatch(readFileSync(join(cwd, '.git/journal/trial.json'), 'utf8'), /never persist/)
   write('usage.json', { thread: 'trial', response: 'bad', counts: {} })

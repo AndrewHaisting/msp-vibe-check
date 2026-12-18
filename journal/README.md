@@ -146,16 +146,19 @@ scene code in `concepts/river/` and no viewer.
 
 ### Run purpose
 
-Every new run requires a `purpose`. **A human must write one sentence
-summarizing the prompt’s goal.** Readers will see it as the run’s subtitle.
-Name the specific change or question so someone scanning the list can
-decide whether to open the run.
+Every new run requires a `purpose`, a one-sentence summary of the prompt’s
+goal. It serves as the run’s subtitle. Name the change or question so readers
+scanning the list can decide whether to open the run.
 
+Include the purpose in `inputs/prompt.md` when writing the assignment.
+
+> **Purpose**
+>
 > Find out why fast flights stutter under the bridge and smooth out the crossing.
 
-Pass the human’s exact wording from the prompt or handoff to `start` with
-`--purpose '…'`. If it’s missing or needs revision, ask the human for a
-one-sentence subtitle. Never infer a purpose from the assignment or rewrite it.
+At startup, use the purpose supplied in the prompt. If the prompt omits it,
+the agent summarizes the goal in one sentence. In either case, pass the
+sentence to `start` with `--purpose '…'` and leave the committed prompt intact.
 
 New runs use schema version 2. Existing version 1 runs remain valid without
 a purpose.
@@ -411,7 +414,7 @@ node "$J" start river-night-02 MODEL --purpose "$PURPOSE" --budget 5000000 --cod
 In this checkout skip `init` and use `npm run journal --` in place of
 `node "$J"`. Use the same tooling revision for comparable runs.
 
-Supply the actual model name and set `PURPOSE` to the [human-written purpose](#run-purpose).
+Supply the actual model name and set `PURPOSE` to the [run purpose](#run-purpose).
 Optional flags include `--effort LEVEL`, `--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
 metadata. Configure the actual limit in the agent harness. Start from inside
 the working agent's session for useful counters. The CLI never launches agents.

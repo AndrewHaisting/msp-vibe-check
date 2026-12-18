@@ -183,7 +183,7 @@ export function validateJournal(components, sources, runs) {
     }
     if (entry.run.id !== id) throw Error('Run ID must match folder ' + id)
     if (entry.run.schemaVersion === 2 && [...sentences.segment(entry.run.purpose.trim())].length !== 1)
-      throw Error(id + ' — run.json purpose must be one sentence. Ask the human to revise the subtitle.')
+      throw Error(id + ' — run.json purpose must be one sentence summarizing the prompt’s goal.')
     checkUsage(entry.run)
     index(entry.decisions, 'decision')
     timeline(entry)
