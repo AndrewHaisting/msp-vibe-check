@@ -6,6 +6,7 @@ import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
 import { createCamera } from './camera.js'
 import { promenade } from './walk.js'
+import { guide } from './guide.js'
 
 const notice = document.querySelector('#notice')
 async function start() {
@@ -19,9 +20,10 @@ async function start() {
   let dirty = true,
     night = false,
     elapsed = 0,
-    homeFov
+    homeFov, trip
   const aim = gestures(canvas, camera, frame, (forward, right) => {
     route.pause()
+    trip.cancel(false)
     aim.home = false
     walk.slide(forward, right)
     dirty = true
@@ -34,6 +36,11 @@ async function start() {
     view.look(aim.yaw, aim.pitch, fov * aim.zoom)
     dirty = true
   }
+  function opening() {
+    const shot = view.resize(camera.aspect)
+    homeFov = shot.fov
+    return shot
+  }
   function resize() {
     const width = canvas.clientWidth,
       height = canvas.clientHeight
@@ -41,22 +48,28 @@ async function start() {
     aim.cancel()
     const ratio = Math.min(devicePixelRatio, compact ? 1.25 : 1.65, Math.sqrt(3000000 / (width * height)))
     renderer.setDrawingBufferSize(width, height, ratio)
-    const opening = view.resize(width / height)
-    homeFov = opening.fov
-    aim.reframe(opening)
+    camera.aspect = width / height
+    if (trip) trip.resize()
+    else aim.reframe(opening())
   }
   addEventListener('resize', resize)
   resize()
 
   const walk = promenade({ canvas, camera, world, aim, frame, release, leave() {
+    trip.cancel()
     route.pause()
     route.close()
   } })
   const route = voyage({
     camera, aim, frame, canvas, release,
-    opening: () => view.resize(camera.aspect),
-    leave: walk.takeOff, reverse: walk.reverse,
+    opening,
+    leave() {
+      trip?.cancel()
+      walk.takeOff()
+    },
+    reverse: walk.reverse,
   })
+  trip = guide({ camera, world, canvas, aim, frame, release, walk, route, opening })
   function link() {
     if (location.hash === '#walk') walk.land(true)
   }
@@ -89,17 +102,17 @@ async function start() {
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
     const height = camera.position.y
-    const moved = walk.move(keys, dt)
+    let moved = walk.move(keys, dt)
     if (moved) {
+      trip.cancel(false)
       const { x, z } = world.camera.position
       if (camera.position.x !== x || camera.position.z !== z) aim.home = false
       if (aim.home && height !== camera.position.y) {
-        const opening = view.resize(camera.aspect)
-        homeFov = opening.fov
-        aim.reframe(opening)
+        aim.reframe(opening())
       }
       route.pause()
-    } else route.move(dt)
+    } else moved = trip.move(dt) || route.move(dt)
+    trip.update(now, moved)
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
     render(night)
@@ -107,6 +120,7 @@ async function start() {
   }
   function pause() {
     route.pause()
+    trip.pause()
     walk.cancel()
     release()
     aim.cancel()

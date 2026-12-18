@@ -26,6 +26,27 @@
       <span class="landing">Landing on West River Parkway</span>
       <span id="place" role="status"></span>
     </div>
+    <div id="instruments">
+      <button id="altitude" title="Scenic stops · Height above the upper pool" aria-expanded="false" aria-controls="stops"><span>1.85 m</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+      <button id="river" title="Return to the start of this climb (B)" hidden>Back</button>
+      <button id="follow" title="Follow the camera (V)" hidden>Follow</button>
+    </div>
+    <button id="help" aria-label="Controls" aria-expanded="false" aria-controls="instructions" title="Controls (?)">?</button>
+    <div id="instructions" class="sheet" hidden>
+      <h1>Hennepin Avenue</h1>
+      <p>Choose a landmark in Route or cruise toward Camden or Ford Dam. Walk lands you on West River Parkway.</p>
+      <p>Fly up stops at Earth. Press it again to go farther. Drag to look around and choose Follow to rejoin the camera. Back retraces the climb.</p>
+      <p>Choose a height for a scenic stop. Metres are relative to the water beside the Grain Belt sign.</p>
+      <div class="shortcuts">
+        <p>WASD to move · Space or E up · Shift or Q down · Double tap W to sprint · F fast · Z slow</p>
+        <p>G walk or fly · R turn · [ ] cruise · P pause · U climb or pause · V follow · B back · Home opening · H hide</p>
+      </div>
+      <p>Tap the view to bring back hidden controls.</p>
+      <div><button id="hide">Hide controls</button><button id="dismiss">Done</button></div>
+    </div>
+    <div id="stops" class="sheet" role="group" aria-label="Scenic stops" hidden></div>
     <div id="voyage" hidden>
       <select aria-label="Visit a landmark" id="places"><option value="" disabled selected>Visit a landmark…</option></select>
       <select id="speed" aria-label="Cruise speed">
@@ -40,6 +61,7 @@
       <button id="turn" hidden title="Turn around (R)" aria-label="Turn around">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M4 9h11a6 6 0 010 12h-2"/></svg>
       </button>
+      <button id="play" title="Fly up, pause or resume (U)">Fly up</button>
       <button data-light="afternoon" aria-label="Day" aria-pressed="true" title="Day">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1m0 12v1M1 8h1m12 0h1M3 3l.8.8m8.4 8.4.8.8M3 13l.8-.8m8.4-8.4L13 3"/></svg>
       </button>

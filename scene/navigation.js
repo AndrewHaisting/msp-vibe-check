@@ -39,9 +39,13 @@ export function constrain(position, previous) {
   const dx = position.x - axis.x,
     dz = position.z - axis.z
   const distance = Math.hypot(dx, dz)
-  if (distance > 460) {
-    position.x = axis.x + (460 * dx) / distance
-    position.z = axis.z + (460 * dz) / distance
+  // Above the city the path from a distant launch to the common flight
+  // column can cross several meanders. Let the visitor take over there
+  // without snapping back to the nearest bend.
+  const radius = 460 + 2600 * MathUtils.smoothstep(position.y, 155, 1750)
+  if (distance > radius) {
+    position.x = axis.x + (radius * dx) / distance
+    position.z = axis.z + (radius * dz) / distance
   }
   position.y = Math.max(position.y, flightFloor(position.x, position.z))
   if (position.z < -45 || position.z > 255) return

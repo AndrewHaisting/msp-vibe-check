@@ -55,3 +55,20 @@ test('a reversal over open water has no detour even in the shadow of a bridge', 
   assert.equal(join.duration, 0)
   assert.equal(join.s, s)
 })
+
+test('rejoining the river from orbit takes a bounded descent through an open column', () => {
+  const origin = new Vector3(13.2, 18_000_000, 141)
+  for (const dir of [-1, 1]) {
+    const anchor = new Vector3()
+    const join = passage(origin, station(origin.x, origin.z), dir, 92, anchor)
+    assert.ok(join.duration > 30 && join.duration < 42)
+    const p = new Vector3()
+    for (let t = 0; t < join.duration + 0.1; t += 1 / 60) {
+      const view = pilot(join.s, dir, p)
+      join.adjust(p, t, 1, view)
+      assert.ok(!solid(column(p.x, p.z), p.y, 0.18), 'rejoin at ' + p.toArray())
+      assert.ok(Number.isFinite(view.yaw + view.pitch))
+    }
+    assert.deepEqual(p, anchor)
+  }
+})

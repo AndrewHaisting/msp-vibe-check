@@ -31,6 +31,30 @@ The viewer starts over the river in afternoon light. Reload to reset.
 | Slow down | Hold Z | Move the stick slightly |
 | Zoom | Wheel | Pinch |
 | Lighting | Sun or moon | Sun or moon |
+| Cruise the river | [ upstream or ] downstream | Route, then Camden or Ford Dam |
+| Pause a cruise | P | Pause |
+| Land on the parkway or take off | G | Walk or Fly |
+| Turn around | R | Turn while walking |
+| Climb, pause or resume | U | Fly up, Pause or Resume |
+| Return from the climb | B | Back |
+| Rejoin the guided framing after looking away | V | Follow |
+| Hide or reveal controls | H | ? then Hide controls, tap the view to reveal |
+| Reset to the opening | Home | Route, then Grain Belt |
+
+Use the height at top left for scenic stops. The reference is the upper
+pool beneath the Grain Belt sign. Lower reaches have negative readings.
+Fly up pauses at 18,000 km and continues on a second press. Start it over
+the river or on the trail. Back retraces the climb and restores the launch
+view. From free flight outside a climb it returns to the Grain Belt sign.
+
+Walk follows the closest point on West River Parkway, from Hennepin to
+the Water Works junction. Hold Shift to run, or pull back to go the other
+way without turning. Rise to leave the trail. F gives fast free flight.
+Drag during a cruise to pan, or steer with WASD to take control.
+
+Use `#walk` or a landmark hash such as `#camden`, `#hennepin`, `#stone`,
+`#gorge` or `#ford` to open directly at a stop. The full list is in
+[`voyage.js`](voyage.js).
 
 The [scene](../scene/README.md#navigation) supplies the opening view, scale,
 up direction and collision rules. The viewer controls flight in meters per

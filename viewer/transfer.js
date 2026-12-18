@@ -39,8 +39,8 @@ function lowPass(a, b) {
 
 // Use the same escape test at both ends. A final straight descent onto
 // the path would pass through Hennepin or Third Avenue in two places.
-export function departure(start, toward) {
-  const { lower, out } = exit(start, toward)
+export function departure(start, toward, runout) {
+  const { lower, out } = exit(start, toward, runout)
   const dip = lower === start ? 0 : Math.max(0.56, (start.y - lower.y) / 7)
   const duration = dip + (lower === out ? 0 : Math.max(0.86, lower.distanceTo(out) / 11))
   return {
@@ -55,13 +55,13 @@ export function departure(start, toward) {
   }
 }
 
-export function transfer(from, to) {
+export function transfer(from, to, speed = 92) {
   const a = from.clone(), b = to.clone()
   const low = lowPass(a, b)
   if (low) return low
   const leave = departure(a, b)
   const land = departure(b, a)
-  const pass = arc(leave.out, land.out, 92)
+  const pass = arc(leave.out, land.out, speed)
   const duration = leave.duration + pass.duration + land.duration
   const view = { yaw: 0, pitch: 0 }
   return {

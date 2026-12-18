@@ -68,7 +68,7 @@ export function promenade({ canvas, camera, world, aim, frame, release, leave })
         Math.hypot(end.x - camera.position.x, end.z - camera.position.z))
       const adjust = smoothstep(u, 0, extent < 32 ? 1 : .54)
       aim.yaw = lastYaw = turn(bearing, adjust) + pan
-      aim.pitch = lastPitch = clamp(lerp(tilt, lerp(down, -.073, settle), adjust) + pitch, -1.52, 1.52)
+      aim.pitch = lastPitch = clamp(lerp(tilt, lerp(down, -.073, settle), adjust) + pitch, -Math.PI / 2, Math.PI / 2)
       const next = lerp(initial, 1, mix)
       aim.zoom *= next / zoom
       zoom = next
@@ -99,6 +99,8 @@ export function promenade({ canvas, camera, world, aim, frame, release, leave })
   }
   return {
     cancel, takeOff, land, reverse,
+    get location() { return motion.location },
+    restore({ distance, side }) { motion.setWalk(true, distance, side) },
     move(keys, dt) {
       if (approach && (keys.has(' ') || keys.has('e') || keys.has('q') || camera.userData.input?.rise))
         cancel()

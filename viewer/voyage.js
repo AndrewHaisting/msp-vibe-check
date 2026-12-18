@@ -159,7 +159,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     aim.zoom *= zoom / lastZoom
     lastZoom = zoom
     aim.yaw = lastYaw = turn(yaw, mix) + pan
-    aim.pitch = lastPitch = clamp(lerp(startPitch, pitch, mix) + tilt, -1.52, 1.52)
+    aim.pitch = lastPitch = clamp(lerp(startPitch, pitch, mix) + tilt, -Math.PI / 2, Math.PI / 2)
     frame()
     if (cruise === 1 && (s <= 0 || s >= length)) pause()
     return true

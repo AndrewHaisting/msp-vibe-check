@@ -46,3 +46,24 @@ test('a landing clears the underside of a bridge on arrival from above or below'
     landing(p, path.nearest(p))
   }
 })
+
+test('long flights to the path clear the skyline and fit on the ascent clock', () => {
+  for (const a of [[13.2, 18_000_000, 141], [9444, -6, -106], [-5000, 35, -1380], [2120, 3300, -890]]) {
+    const origin = new Vector3(...a)
+    const dest = origin.clone()
+    path.place(dest, path.nearest(origin), 0)
+    const flight = transfer(origin, dest)
+    // The fastest vertical leg takes .84 seconds per second of climb.
+    const vertical = Math.abs(camera.climb.seconds(origin.y) - camera.climb.seconds(dest.y))
+    assert.ok(flight.duration >= .84 * vertical && flight.duration < 53)
+    const p = origin.clone(), prev = p.clone()
+    const steps = Math.ceil(flight.duration * 60)
+    for (let i = 0; i <= steps; i++) {
+      flight.at(p, flight.duration * i / steps)
+      assert.ok(p.distanceTo(prev) < Math.max(1.6, Math.abs(p.y) * .026), 'speed at ' + p.toArray())
+      assert.ok(!solid(column(p.x, p.z), p.y, 0.18), 'crossing ' + p.toArray())
+      prev.copy(p)
+    }
+    assert.ok(p.distanceTo(dest) < 1e-8)
+  }
+})

@@ -1,6 +1,7 @@
 import { column, top, solid } from './airspace.js'
 import { Vector3, MathUtils } from 'three'
 import { flightFloor } from '../scene/navigation.js'
+import { climb } from '../scene/ascent.js'
 import { length, pointAt, station, falls, lower as gate, ford, surfaceLevel } from '../scene/river/course.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
@@ -90,8 +91,8 @@ export function approach(origin, anchor, speed) {
 
 // Leave the shadow of the deck before climbing. Cast shorter paths
 // first, starting toward the water and trying the two sides in turn.
-export function exit(origin, anchor) {
-  const direct = escapeAt(origin, anchor)
+export function exit(origin, anchor, runout = 2.5) {
+  const direct = escapeAt(origin, anchor, runout)
   if (direct) return { out: direct, lower: origin }
   // Under an arch, seek more headroom before moving sideways.
   const id = column(origin.x, origin.z)
@@ -101,13 +102,13 @@ export function exit(origin, anchor) {
     const lower = origin.clone()
     lower.y = Math.max(low, origin.y - delta)
     if (solid(id, lower.y, 0.32)) continue
-    const out = escapeAt(lower, anchor)
+    const out = escapeAt(lower, anchor, runout)
     if (out) return { out, lower }
     if (lower.y === low) break
   }
-  return { out: origin, lower: origin }
+  return runout > 2.5 ? exit(origin, anchor) : { out: origin, lower: origin }
 }
-function escapeAt(origin, anchor) {
+function escapeAt(origin, anchor, runout) {
   const { x, y, z } = origin
   const initial = column(x, z)
   if (top(initial) < y - 0.68) return origin
@@ -135,7 +136,7 @@ function escapeAt(origin, anchor) {
         inside = d
       } else found = true
       clear = top(id) < height - 0.8 ? clear + 0.328 : 0
-      if (clear >= 2.5) {
+      if (clear >= runout) {
         const cost = d * (1 + 0.014 * i) + inside * 6
         if (cost < best) {
           best = cost
@@ -190,11 +191,50 @@ function clear(origin, anchor, s, dir, speed, join) {
 // as the steel will allow. Invert smoothstep at each point of the
 // chord to find the earliest clear departure and descent.
 const easeTime = (t) => 0.5 + Math.sin(Math.asin(clamp(2 * t - 1, -1, 1)) / 3)
+
+// A cross-town trip or a descent from space needs the same speed curve
+// as Fly up. Only translate once both banks and the towers between them
+// are below the eye. At very high altitudes this is mostly a descent.
+function overflight(out, anchor, distance, clearance) {
+  const high = Math.max(out.y, anchor.y, clearance + 12, 0.62 * distance)
+  const summit = climb.seconds(high)
+  const rise = summit - climb.seconds(out.y)
+  const fall = summit - climb.seconds(anchor.y)
+  const margin = summit - climb.seconds(clearance)
+  const up = rise * 0.84
+  const down = fall * 0.86
+  const across = distance / Math.max(26, high * 0.32)
+  const start = rise > margin ? easeTime(1 - margin / rise) * up : 0
+  const finish = fall > margin ? easeTime(margin / fall) * down : down
+  const descend = Math.max(up, start + across - finish)
+  const duration = descend + down
+  const facing = turnFrom(Math.atan2(anchor.x - out.x, out.z - anchor.z))
+  return {
+    duration,
+    adjust(p, t, view) {
+      if (t < 0) return
+      if (t >= duration) return void p.copy(anchor)
+      const u = smoothstep(t, start, descend + finish)
+      p.lerpVectors(out, anchor, u)
+      const elapsed = t < up ? rise * (1 - smoothstep(t, 0, up)) : fall * smoothstep(t, descend, duration)
+      p.y = climb.height(summit - elapsed)
+      const into = smoothstep(t, descend + 0.3 * down, duration)
+      const angle = Math.atan2(anchor.y - p.y, 76 + distance * (1 - u))
+      view.pitch = lerp(angle, view.pitch, into)
+      if (distance > 29) view.yaw = facing(view.yaw, into)
+    },
+  }
+}
+
 export function arc(out, anchor, speed) {
   const dx = anchor.x - out.x,
     dz = anchor.z - out.z
   const distance = Math.hypot(dx, dz)
+  // Long chords can leave the narrow clearance atlas. Clear even the
+  // top of the downtown skyline before crossing its edge.
+  if (distance > 600) return overflight(out, anchor, distance, 320)
   let peak = Math.max(out.y, anchor.y)
+  let clearance = 0
   const n = Math.max(1, Math.ceil(distance / 0.35))
   const required = new Float32Array(n + 1)
   for (let i = 0; i <= n; i++) {
@@ -202,7 +242,9 @@ export function arc(out, anchor, speed) {
       z = out.z + (dz * i) / n
     required[i] = Math.max(flightFloor(x, z) + 0.5, top(column(x, z)) + 1.12)
     peak = Math.max(peak, required[i])
+    clearance = Math.max(clearance, required[i])
   }
+  if (peak > 94) return overflight(out, anchor, distance, clearance + 3)
   peak = Math.min(100, peak + 5.6)
   const climb = peak - out.y,
     drop = peak - anchor.y
@@ -244,8 +286,10 @@ export function arc(out, anchor, speed) {
 
 export function passage(origin, s, dir, speed, anchor) {
   pilot(s, dir, anchor)
-  const standard = approach(origin, anchor, speed)
-  if (clear(origin, anchor, s, dir, speed, standard)) return { s, ...standard }
+  if (origin.y <= 94 && origin.distanceToSquared(anchor) < 600 ** 2) {
+    const standard = approach(origin, anchor, speed)
+    if (clear(origin, anchor, s, dir, speed, standard)) return { s, ...standard }
+  }
   const { out, lower } = exit(origin, anchor)
   const leave = out.distanceTo(origin)
   s = openStation(s, dir)

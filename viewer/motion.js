@@ -17,12 +17,12 @@ export function createMotion(camera, world, aim, feedback) {
     feedback(walking, limit)
   }
 
-  function setWalk(on, station) {
+  function setWalk(on, station, offset = 0) {
     if (!path || walking === on) return
     walking = on
     if (on) {
       distance = station ?? path.nearest(camera.position)
-      side = path.place(camera.position, distance, 0)
+      side = path.place(camera.position, distance, offset)
     }
     facing = 0
     limit = ''
@@ -73,5 +73,9 @@ export function createMotion(camera, world, aim, feedback) {
     if (walking) walk(forward * 10, right * 3, direction())
     else flight.travel(forward * 24, right * 24)
   }
-  return { move, slide, setWalk, turnAround, get walking() { return walking } }
+  return {
+    move, slide, setWalk, turnAround,
+    get walking() { return walking },
+    get location() { return walking ? { distance, side } : null },
+  }
 }
