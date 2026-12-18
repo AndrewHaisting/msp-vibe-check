@@ -101,7 +101,7 @@ export function gestures(canvas, camera, redraw, travel) {
   canvas.addEventListener('pointerdown', (e) => {
     // A captured mouse reports movement only; controls.js turns the camera.
     if (e.button !== 0 || contacts.size >= 2 || document.pointerLockElement === canvas) return
-    if (e.isTrusted) canvas.setPointerCapture(e.pointerId)
+    canvas.setPointerCapture(e.pointerId)
     contacts.set(e.pointerId, e)
     tap = contacts.size === 1
     if (tap) single(e)

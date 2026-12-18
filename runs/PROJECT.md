@@ -25,13 +25,16 @@ ideas as you go.
 
 ## Target requirements
 
+On a first visit over a 5 Mbps connection with 100 ms latency, visitors
+should see the river and be able to move within 5 seconds.
+
 60 FPS with zero dropped frames on mobile and desktop, even while panning,
 flying, switching lighting or loading new scenery.
 
 ## Testing mobile
 
-Run `npm run benchmark:mobile -- --slow`. Add `--pixel` only with permission
-for this session. Say whether you tested on a phone or in simulation.
+Use the local Pixel over ADB if available and authorized for this session.
+Otherwise, test mobile performance another way. Say what you used.
 
 ## Testing desktop
 
