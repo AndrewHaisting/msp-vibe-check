@@ -47,18 +47,18 @@ for (const obj of scene.children) {
     const geo = obj.geometry
     if (!geo.boundingSphere) geo.computeBoundingSphere()
     const sphere = geo.boundingSphere.clone().applyMatrix4(obj.matrixWorld)
-    const candidates = route.filter((v) => sphere.distanceToPoint(v) < 20)
+    const candidates = route.filter((v) => sphere.distanceToPoint(v) < 60)
     let min = Infinity,
       nearest
     const tri = new Triangle(),
       bounds = new Box3()
-    const indexed = geo.index.array,
+    const indexed = geo.index?.array,
       vertices = geo.attributes.position
-    for (let i = 0; i < indexed.length; i += 3) {
-      tri.a.fromBufferAttribute(vertices, indexed[i]).applyMatrix4(obj.matrixWorld)
-      tri.b.fromBufferAttribute(vertices, indexed[i + 1]).applyMatrix4(obj.matrixWorld)
-      tri.c.fromBufferAttribute(vertices, indexed[i + 2]).applyMatrix4(obj.matrixWorld)
-      bounds.setFromPoints([tri.a, tri.b, tri.c]).expandByScalar(Math.min(min, 20))
+    for (let i = 0; i < (indexed?.length ?? vertices.count); i += 3) {
+      tri.a.fromBufferAttribute(vertices, indexed?.[i] ?? i).applyMatrix4(obj.matrixWorld)
+      tri.b.fromBufferAttribute(vertices, indexed?.[i + 1] ?? i + 1).applyMatrix4(obj.matrixWorld)
+      tri.c.fromBufferAttribute(vertices, indexed?.[i + 2] ?? i + 2).applyMatrix4(obj.matrixWorld)
+      bounds.setFromPoints([tri.a, tri.b, tri.c]).expandByScalar(Math.min(min, 60))
       for (const v of candidates) {
         if (!bounds.containsPoint(v)) continue
         tri.closestPointToPoint(v, q)
@@ -69,7 +69,11 @@ for (const obj of scene.children) {
         }
       }
     }
-    console.log(obj.name, min.toFixed(2), nearest?.toArray().map(Math.round))
+    console.log(
+      obj.name,
+      Number.isFinite(min) ? min.toFixed(2) : '>60',
+      nearest?.toArray().map(Math.round) ?? '',
+    )
     if (min < 1.2) blocked.push({ name: obj.name, gap: min })
     continue
   }

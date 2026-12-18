@@ -130,5 +130,77 @@
     "title": "MPR News · Stone Arch after dark, July 2014",
     "url": "https://www.mprnews.org/story/2023/06/29/minneapolis-park-board-plans-overnight-closures-of-stone-arch-bridge",
     "type": "photograph"
+  },
+  {
+    "id": "bridge9-plan",
+    "title": "City of Minneapolis · Bridge No. 9 general view",
+    "url": "https://lims.minneapolismn.gov/Download/RCA/12707/Bridge%209%20General%20View.pdf",
+    "type": "engineering_document"
+  },
+  {
+    "id": "i35w",
+    "title": "MnDOT · I-35W bridge inspection and maintenance manual, section 1",
+    "url": "https://projects.srfconsulting.com/bip/mndot-bridge-office/35WBridge_Manual1.pdf",
+    "type": "engineering_document"
+  },
+  {
+    "id": "wash-retrofit",
+    "title": "Metropolitan Council · Green Line construction update, Washington Avenue retrofit photograph, p. 5",
+    "url": "https://metrocouncil.org/getattachment/9cf5841c-1115-417f-b5af-026ab83832c6/File.aspx",
+    "type": "engineering_document"
+  },
+  {
+    "id": "i35w-blue",
+    "title": "MnDOT · I-35W Saint Anthony Falls Bridge lighting",
+    "url": "https://www.dot.state.mn.us/i35wbridge/bridgelighting.html",
+    "type": "government_record"
+  },
+  {
+    "id": "tenth-office",
+    "title": "MnDOT · Cedar Avenue Bridge 2796",
+    "url": "https://www.mndot.net/historicbridges/2796.html",
+    "type": "government_record"
+  },
+  {
+    "id": "tenth-span",
+    "title": "Minneapolis capital budget requests · 10th Avenue SE Bridge, p. 588",
+    "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/2026-2031-Capital-Budget-Requests.pdf#page=588",
+    "type": "government_record"
+  },
+  {
+    "id": "tenth-photo",
+    "title": "SEH · 10th Avenue Bridge rehabilitation",
+    "url": "https://www.sehinc.com/portfolio/10th-avenue-bridge-rehabilitation",
+    "type": "photograph"
+  },
+  {
+    "id": "bridge9",
+    "title": "MnDOT · Bridge 94246, Northern Pacific Railway No. 9",
+    "url": "https://www.dot.state.mn.us/historicbridges/94246.html",
+    "type": "government_record"
+  },
+  {
+    "id": "nine-length",
+    "title": "John Marvig · Northern Pacific Railway Bridge No. 9",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=240",
+    "type": "engineering_document"
+  },
+  {
+    "id": "washington",
+    "title": "MnDOT · Washington Avenue Bridge 9360",
+    "url": "https://olmwebservices.dot.state.mn.us/historicbridges/9360.html",
+    "type": "government_record"
+  },
+  {
+    "id": "wash-under",
+    "title": "Explore Minnesota film locations · Washington Avenue Bridge, images 3160057 and 3160060",
+    "url": "https://rs.locationshub.com/Home/LocationDetail?rsLocationId=049-10104353",
+    "type": "photograph"
+  },
+  {
+    "id": "green-train",
+    "title": "Metropolitan Council · Type 2 light rail vehicle, p. 4",
+    "url": "https://metc1new.metctest.state.mn.us/Council-Meetings/Committees/Metropolitan-Council/2019/3-27-19/0327_2019_49.aspx#page=4",
+    "type": "government_record"
   }
 ]

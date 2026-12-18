@@ -16,6 +16,7 @@ export async function landscape(scene, m) {
   let phase
   return (t, n) => {
     animate(t, n)
+    for (const advance of works.animations) advance(t)
     if (phase === n) return
     works.setNight(n)
     lights(n)

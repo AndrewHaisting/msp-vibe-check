@@ -6,14 +6,22 @@ import { level } from './course.js'
 
 const vertexShader = `
   attribute vec4 finish;
+  #ifndef USE_INSTANCING
+    attribute vec3 coating;
+  #endif
   varying vec3 site,face,tint;
   varying vec4 paint;
   varying float depth;
   void main() {
-    mat4 transform=modelMatrix*instanceMatrix;
+    #ifdef USE_INSTANCING
+      mat4 transform=modelMatrix*instanceMatrix;
+      tint=instanceColor;
+    #else
+      mat4 transform=modelMatrix;
+      tint=coating;
+    #endif
     site=(transform*vec4(position,1.)).xyz;
     face=normalize(mat3(transform)*normal);
-    tint=instanceColor;
     paint=finish;
     vec4 eye=viewMatrix*vec4(site,1.);
     depth=-eye.z;
@@ -41,7 +49,9 @@ const fragmentShader = `
     vec3 dusk=vec3(.034,.058,.122)*sky+vec3(.03,.041,.069)*direct;
     float patina=.65+grain.z*.28+dust*.26+streak*.16;
     vec3 color=tint*mix(day,dusk,night)*light*patina*mix(.35,1.,dry);
-    color+=tint*paint.x*night;
+    vec3 accent=paint.x<0.?vec3(.022,.152,1.):vec3(1.);
+    float grazing=paint.x<0.?mix(1.,.082,abs(face.y)):1.;
+    color+=accent*tint*abs(paint.x)*night*grazing;
     if(paint.z>0.) {
       float course=fract((site.y+grain.r*.015)/paint.z);
       float edge=min(course,1.-course);
@@ -103,26 +113,91 @@ export function workshop(scene) {
     function lamp(u, y, t, tint = 0xffbd70, size = 0.38, gain = 9) {
       box(tint, u, y, t, size, size * 0.68, size, 0.76, gain)
     }
-    function finish() {
+    // Sweep rectangular sections through a tapered or skewed span or pier.
+    const verts = [],
+      faces = [],
+      coats = [],
+      paint = []
+    const normal = new T.Vector3(),
+      d1 = new T.Vector3(),
+      d2 = new T.Vector3()
+    function loft(tint, sections, light = 1, glow = 0, stone = 0) {
+      color.set(tint)
+      function face(a, b, c, d, center, brightness) {
+        normal.crossVectors(d1.subVectors(b, a), d2.subVectors(c, a)).normalize()
+        const reverse = normal.dot(d1.subVectors(a, center)) < 0
+        if (reverse) normal.negate()
+        for (const v of reverse ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) {
+          verts.push(v.x, v.y, v.z)
+          faces.push(normal.x, normal.y, normal.z)
+          coats.push(color.r, color.g, color.b)
+          paint.push(brightness, light, stone, water)
+        }
+      }
+      const rows = sections.map((row) => row.map((v) => new T.Vector3(...v)))
+      const center = new T.Vector3()
+      for (let i = 1; i < rows.length; i++) {
+        const a = rows[i - 1],
+          b = rows[i]
+        center.set(0, 0, 0)
+        for (let j = 0; j < 4; j++) center.add(a[j]).add(b[j])
+        center.multiplyScalar(0.125)
+        const intensity = typeof glow === 'function' ? glow((i - 0.5) / (rows.length - 1)) : glow
+        if (i === 1) face(...a, center, intensity)
+        if (i === rows.length - 1) face(...b, center, intensity)
+        for (let j = 0; j < 4; j++) {
+          const k = (j + 1) % 4
+          face(a[j], a[k], b[k], b[j], center, intensity)
+        }
+      }
+    }
+    function finish(clip) {
       const geo = new T.BoxGeometry()
       geo.setAttribute('finish', new T.InstancedBufferAttribute(new Float32Array(finishes), 4))
-      const object = new T.InstancedMesh(geo, material, colors.length / 3)
+      const surface = clip
+        ? new T.ShaderMaterial({
+            uniforms: material.uniforms,
+            vertexShader,
+            fragmentShader: fragmentShader.replace(
+              'void main(){',
+              `void main(){
+          float t=dot(site.xz-vec2(${x.toFixed(4)},${z.toFixed(4)}),vec2(${dx},${dz}));
+          if(t<${clip[0].toFixed(4)}||t>${clip[1].toFixed(4)})discard;
+        `,
+            ),
+          })
+        : material
+      const object = new T.InstancedMesh(geo, surface, colors.length / 3)
       object.instanceMatrix.array.set(matrices)
       object.instanceColor = new T.InstancedBufferAttribute(new Float32Array(colors), 3)
       object.name = name
       object.position.set(x, 0, z)
       object.rotation.y = Math.atan2(dx, dz)
       object.computeBoundingSphere()
-      scene.add(object)
+      if (colors.length) scene.add(object)
+      if (verts.length) {
+        const geometry = new T.BufferGeometry()
+        geometry.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
+        geometry.setAttribute('normal', new T.Float32BufferAttribute(faces, 3))
+        geometry.setAttribute('coating', new T.Float32BufferAttribute(coats, 3))
+        geometry.setAttribute('finish', new T.Float32BufferAttribute(paint, 4))
+        const body = new T.Mesh(geometry, material)
+        body.name = name + ' · profiles'
+        body.position.copy(object.position)
+        body.rotation.copy(object.rotation)
+        scene.add(body)
+      }
+      return object
     }
     function shadow(width, height) {
       shadows.push({ x, z, dx, dz, width, height })
     }
-    return { box, beam, lamp, water, finish, shadow }
+    return { box, beam, lamp, water, finish, shadow, loft }
   }
   return {
     site,
     shadows,
+    animations: [],
     night,
     setNight: (n) => {
       night.value = Number(n)

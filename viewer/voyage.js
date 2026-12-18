@@ -17,7 +17,9 @@ export const stops = [
   ['falls', 'St. Anthony Falls', upper + 190, -1],
   ['stone', 'Stone Arch', upper + 430, -1],
   ['lower', 'Lower St. Anthony', lower + 156, -1],
-  ['campus', 'University', station(1960, -1024)],
+  ['i35w', 'St. Anthony Falls Bridge', station(1372, -750), 1, [1372, -16, -750, 0.75, 0.155, 1.08]],
+  ['nine', 'Bridge No. 9', station(1832, -1039), -1, [1832, -14, -1039, -1.69, 0.136, 1.02]],
+  ['campus', 'Washington Avenue', station(2070, -982), 1, [2070, -7, -982, 2.009, 0.08, 1]],
   ['franklin', 'Franklin Avenue', station(4020, -1490), -1],
   ['gorge', 'The gorge', station(5590, -1910)],
   ['lake', 'Lake Street', station(6430, -1850), -1],
@@ -89,7 +91,7 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     release()
     aim.cancel()
     show(false)
-    const [, , distance, side = 1] = stop
+    const [, , distance, side = 1, view] = stop
     if (distance === null) {
       camera.position.set(13.2, 1.85, 141)
       const { yaw, pitch } = opening()
@@ -97,6 +99,11 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     } else {
       s = distance
       Object.assign(aim, pilot(s, side, camera.position), { zoom: lens() })
+      if (view) {
+        const [x, y, z, yaw, pitch, zoom] = view
+        camera.position.set(x, y, z)
+        Object.assign(aim, { yaw, pitch, zoom: lens() * zoom })
+      }
       if (id === 'ford') {
         camera.position.set(9474, -5.5, -141)
         aim.yaw = camera.aspect < 0.9 ? -1.358 : -1.504

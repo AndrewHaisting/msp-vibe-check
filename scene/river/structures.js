@@ -1,3 +1,4 @@
+import { university } from './university.js'
 import { stone } from './stone.js'
 import { locks } from './locks.js'
 import { workshop } from './works.js'
@@ -8,6 +9,7 @@ export function structures(scene) {
   north(works)
   locks(works)
   stone(scene, works)
+  university(works)
   scene.userData.spans = works.shadows
   return works
 }

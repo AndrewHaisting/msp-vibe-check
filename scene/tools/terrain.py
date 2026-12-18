@@ -53,7 +53,15 @@ river = river.buffer(1.6, quad_segs=2).buffer(-1.6, quad_segs=2).simplify(1.15)
 # Small holes under rail bridges are pier footprints, handled by the bridge.
 river = s.union_all(
     [
-        s.Polygon(a.exterior, [b for b in a.interiors if s.Polygon(b).area > 180])
+        s.Polygon(
+            a.exterior,
+            [
+                b
+                for b in a.interiors
+                if s.Polygon(b).area > 180
+                and not s.Polygon(b).contains(s.Point(1714, -1016))
+            ],
+        )
         for a in s.get_parts(river)
         if a.area > 500
     ]

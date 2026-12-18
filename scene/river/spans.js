@@ -74,22 +74,23 @@ export function signals({ lamp, box }, y, width, center = 0, radius = 30) {
   }
 }
 
-export function approaches({ box, beam, water }, a, b, y, w) {
+export function approaches({ box, beam, water }, a, b, y, w, offset = () => 0) {
   for (const s of sides) {
     const t = s < 0 ? a : b,
-      end = t + s * 86
+      end = t + s * 86,
+      center = offset(t)
     const rise = Math.max(1, y - water - 3)
-    box(0xaa9d8a, 0, water + rise * 0.5 - 1, t + s * 2.5, w + 1.8, rise + 5, 5.15, 0.68, 0, 0.74)
-    box(0xb8b1a0, 0, y - 0.82, t + s * 2, w + 2.2, 1.03, 4.87)
-    beam(0x69675b, [0, y - 0.34, t], [0, y - 3.89, end], w, 0.66)
+    box(0xaa9d8a, center, water + rise * 0.5 - 1, t + s * 2.5, w + 1.8, rise + 5, 5.15, 0.68, 0, 0.74)
+    box(0xb8b1a0, center, y - 0.82, t + s * 2, w + 2.2, 1.03, 4.87)
+    beam(0x69675b, [center, y - 0.34, t], [center, y - 3.89, end], w, 0.66)
     for (const side of sides) {
-      const x = side * (w * 0.5 - 0.16)
+      const x = center + side * (w * 0.5 - 0.16)
       beam(0xb4a892, [x, y + 0.25, t], [x, y - 3.3, end], 0.37, 0.86)
       beam(0x938272, [x, y - 2.15, t], [x, y - 5.7, end], 0.73, 3.72, 0.78, 0, 0.62)
     }
     for (let i = 0; i < 12; i++) {
       const top = y - 0.56 - i * 0.3
-      box(0x6a6943, 0, (top + water) / 2 - 2, t + s * (4 + i * 7.2), w - 1, top - water + 3.8, 7.33)
+      box(0x6a6943, center, (top + water) / 2 - 2, t + s * (4 + i * 7.2), w - 1, top - water + 3.8, 7.33)
     }
   }
 }
