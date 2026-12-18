@@ -1,0 +1,14 @@
+[
+  {
+    "id": "budget-check",
+    "kind": "question",
+    "text": "how can I be sure you'll stop at 5 million tokens?",
+    "timestamp": "2026-12-18T06:37:12.926Z"
+  },
+  {
+    "id": "weekly-quota-pause",
+    "kind": "instruction",
+    "text": "Pausing the experiment to save weekly quota. Finish the current step and stop. We expect to resume later.",
+    "timestamp": "2026-12-18T09:57:45.761Z"
+  }
+]
