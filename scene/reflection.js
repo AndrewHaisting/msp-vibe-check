@@ -1,11 +1,11 @@
 import { compact } from './quality.js'
 import * as T from 'three'
-import { level } from './river/course.js'
+import { surfaceLevel } from './river/course.js'
 import { samples } from './film.js'
 
 function frame(mirror, eye, clip, viewport, rise) {
   mirror.position.setFromMatrixPosition(eye.matrixWorld)
-  const elevation = level(mirror.position.x, mirror.position.z)
+  const elevation = surfaceLevel(mirror.position.x, mirror.position.z)
   mirror.position.y = 2 * elevation - mirror.position.y
   mirror.quaternion.setFromRotationMatrix(eye.matrixWorld)
   mirror.quaternion.x *= -1

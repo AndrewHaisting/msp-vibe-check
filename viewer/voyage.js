@@ -1,5 +1,5 @@
 import { Vector3, MathUtils } from 'three'
-import { length, pointAt, station } from '../scene/river/course.js'
+import { length, pointAt, station, falls, lower as gate, ford } from '../scene/river/course.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
 const delta = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -16,7 +16,7 @@ export const stops = [
   ['hennepin', 'Under Hennepin', station(59, 83)],
   ['falls', 'St. Anthony Falls', upper + 190, -1],
   ['stone', 'Stone Arch', upper + 430, -1],
-  ['lower', 'Lower St. Anthony', lower - 180],
+  ['lower', 'Lower St. Anthony', lower + 156, -1],
   ['campus', 'University', station(1960, -1024)],
   ['franklin', 'Franklin Avenue', station(4020, -1490), -1],
   ['gorge', 'The gorge', station(5590, -1910)],
@@ -27,8 +27,14 @@ export const stops = [
 export function pilot(s, dir, p) {
   pointAt(s, p)
   // Climb for the lip, carry the eye over the drop, then settle.
-  const lift = (d, h) => h * smoothstep(d, -105, 0) * (1 - smoothstep(d, 26, 170))
-  p.y += 3.65 + lift(s - upper, 7) + lift(s - lower, 3) + lift(s - dam, 6)
+  // Subtract the sharp water profile at the lip. Spread each descent over
+  // the stilling basin so the return trip has room to climb above the gates.
+  const glide = (d, h, drop, profile) =>
+    h * smoothstep(d, -126, -9) * (1 - smoothstep(d, 11, 139)) + drop * (profile - smoothstep(d, 0, 121))
+  p.y += 3.65
+  if (Math.abs(s - upper) < 165) p.y += glide(s - upper, 3.9, 12.03, smoothstep(falls(p.x, p.z), -2, 36))
+  if (Math.abs(s - lower) < 165) p.y += glide(s - lower, 10.8, 5.1, smoothstep(gate(p.x, p.z), -2, 15))
+  if (Math.abs(s - dam) < 165) p.y += glide(s - dam, 4.8, 8.5, smoothstep(ford(p.x, p.z), 0, 13))
   pointAt(s + dir * 110, target)
   pointAt(s - dir * 46, previous)
   const yaw = Math.atan2(target.x - previous.x, previous.z - target.z)
@@ -91,6 +97,18 @@ export function voyage({ camera, aim, frame, opening, canvas, release }) {
     } else {
       s = distance
       Object.assign(aim, pilot(s, side, camera.position), { zoom: lens() })
+      if (id === 'ford') {
+        camera.position.set(9474, -5.5, -141)
+        aim.yaw = camera.aspect < 0.9 ? -1.358 : -1.504
+        aim.pitch = -0.081
+        aim.zoom *= 1.08
+      }
+      if (id === 'falls' || id === 'lower') {
+        const center = pointAt(id === 'falls' ? upper : lower)
+        camera.position.y += id === 'falls' ? 4.7 : 2.2
+        aim.yaw = Math.atan2(center.x - camera.position.x, camera.position.z - center.z)
+        aim.pitch = 0.005
+      }
     }
     picker.value = ''
     frame()

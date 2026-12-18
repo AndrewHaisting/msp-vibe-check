@@ -1,6 +1,6 @@
 import { MathUtils, Vector3 } from 'three'
 import { ground } from './river/ground.js'
-import { level, pointAt, station } from './river/course.js'
+import { surfaceLevel, pointAt, station } from './river/course.js'
 import { grade, origin, outer, skew } from './alignment.js'
 
 const { clamp, degToRad, radToDeg } = MathUtils
@@ -20,7 +20,7 @@ export function constrain(position, previous) {
     position.x = axis.x + (460 * dx) / distance
     position.z = axis.z + (460 * dz) / distance
   }
-  const floor = Math.max(level(position.x, position.z) + 1, ground(position.x, position.z) + 1.65)
+  const floor = Math.max(surfaceLevel(position.x, position.z) + 1, ground(position.x, position.z) + 1.65)
   position.y = clamp(position.y, floor, 100)
   if (position.z < -45 || position.z > 255) return
 

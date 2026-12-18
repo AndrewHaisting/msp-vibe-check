@@ -1,3 +1,4 @@
+import { whitewater, spray } from './river/rapids.js'
 import { compact } from './quality.js'
 import * as T from 'three'
 import { pools } from './river/pools.js'
@@ -39,6 +40,7 @@ const shading =
   #include <shadowmap_pars_fragment>
   #include <shadowmask_pars_fragment>
 
+  ${whitewater}
   vec2 packet(vec2 q, vec2 shear, vec2 clock, vec2 weights, vec2 direction,
               float span, float speed, float footprint){
     mat2 rotation=mat2(direction,vec2(-direction.y,direction.x));
@@ -160,6 +162,7 @@ const shading =
     vec3 right=reflectionAt(p+delta,footprint,sun);
     gl_FragColor=vec4(.5*(left+right),1.);
     #endif
+    gl_FragColor.rgb=rapids(gl_FragColor.rgb,p.xz,footprint,sun);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
@@ -203,4 +206,5 @@ export function river(scene, renderer, night, time) {
   water.receiveShadow = true
   water.renderOrder = 1
   scene.add(water)
+  spray(scene, night, time)
 }

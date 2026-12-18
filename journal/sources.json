@@ -88,5 +88,29 @@
     "title": "MnDOT · Minnesota Post-Tensioned Bridges Built Prior to 2003, Plymouth spans",
     "url": "https://cts-d10resmod-prd.oit.umn.edu/pdf/mndot-2012-09.pdf#page=66",
     "type": "engineering_document"
+  },
+  {
+    "id": "ford-photo",
+    "title": "MPR News · Ford powerhouse and lock walls, October 2022",
+    "url": "https://www.mprnews.org/story/2022/10/06/future-of-mississippi-river-dams-in-twin-cities-up-for-discussion-again",
+    "type": "photograph"
+  },
+  {
+    "id": "lower-photo",
+    "title": "USACE aerial view via MarineLink · Lower St. Anthony Falls gates",
+    "url": "https://www.marinelink.com/news/electrical-issues-close-lower-st-anthony-514533",
+    "type": "photograph"
+  },
+  {
+    "id": "upper-photo",
+    "title": "KARE 11 · St. Anthony spillway from the lock",
+    "url": "https://media.kare11.com/assets/KARE/images/306698959/306698959_750x422.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "chamber",
+    "title": "WCCO · Looking up the upper chamber",
+    "url": "https://www.cbsnews.com/minnesota/video/learn-the-history-of-st-anthony-lock-and-dam/",
+    "type": "photograph"
   }
 ]

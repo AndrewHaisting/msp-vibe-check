@@ -28,6 +28,27 @@ export function level(x, z) {
   )
 }
 
+// In each lock, a full chamber behind the closed downstream miter gates.
+// Origin, downstream axis, longitudinal and transverse bounds, headwater.
+export const chambers = [
+  [611.4, -153.7, 0.849, -0.529, -182, 137, 90, 113, -0.28],
+  [1300, -666.6, 0.625, -0.781, -6, 46, 51, 71, -15.915],
+  [9263, -126, 0.915, 0.404, -1, 138, 100, 147, -22.01],
+]
+
+export function surfaceLevel(x, z) {
+  const h = level(x, z)
+  for (const [cx, cz, a, b, from, to, left, right, y] of chambers) {
+    const dx = x - cx,
+      dz = z - cz
+    if (Math.abs(dx) > 300 || Math.abs(dz) > 300) continue
+    const u = a * dx + b * dz,
+      t = -b * dx + a * dz
+    if (u > from - 1 && u < to + 1 && t > left - 1 && t < right + 1) return Math.max(y, h)
+  }
+  return h
+}
+
 // Main channel, staying on the west side of Boom and Nicollet islands.
 // Control points follow OSM river ways with offsets for the lock approaches,
 // bridge openings and the downstream view of Ford's spillway.

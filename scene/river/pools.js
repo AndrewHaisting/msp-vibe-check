@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { level, falls, lower, ford } from './course.js'
+import { level, falls, lower, ford, chambers } from './course.js'
 
 // Align the narrow rows to the oblique crests. Each reach shares its
 // boundary vertices with the next, including the lock approaches.
@@ -27,6 +27,14 @@ export function pools() {
       const k = i * stride + j
       indices.push(k - 1, k + stride - 1, k, k, k + stride - 1, k + stride)
     }
+  // Hold water level inside the closed chambers. The extra surface
+  // starts behind the upper gates and ends within the lower miter.
+  for (const [x, z, ax, az, from, to, left, right, y] of chambers) {
+    const k = vertices.length / 3
+    for (const t of [left, right])
+      for (const u of [from, to]) vertices.push(x + ax * u - az * t, y, z + az * u + ax * t)
+    indices.push(k, k + 2, k + 1, k + 1, k + 2, k + 3)
+  }
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   geo.setIndex(indices)

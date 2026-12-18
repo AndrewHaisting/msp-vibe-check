@@ -40,6 +40,12 @@ export function terrain(scene) {
       d = dist[i]
     const water = level(x, z)
     let y = d === 0 ? water - 0.38 : Math.max(water + 0.28, ys[i] / 5)
+    // Keep the downstream ends of coarse bank triangles from cutting
+    // beneath the steeper curves of the water sheet at the crests.
+    if (d && ((x > 220 && x < 1550) || (x > 9060 && x < 9500))) {
+      const reach = Math.min(35, 3 + d * 1.5)
+      y = Math.max(y, level(x - reach, z - reach) + 0.32, level(x - reach, z + reach) + 0.32)
+    }
     // Leave the hand-fitted Nicollet shore and riverwalk in front.
     if (x >= -348 && x <= 236 && z > shore(x) - 52 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
     if (x > -405 && x < 430 && z > 82 && z < 230) y = Math.min(y, 3)

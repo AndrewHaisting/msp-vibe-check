@@ -32,6 +32,23 @@ apron = s.Polygon(
     ]
 )
 river = river.union(apron).intersection(s.box(-6900, -3800, 11000, 1300))
+
+
+# Lock walls are separate structures. The water polygons stop at the miter
+# gates at Ford and at the lower dam, leaving land across the chamber floors.
+def channel(x, z, a, b, start, end, left, right):
+    return s.Polygon(
+        [
+            (x + a * u - b * t, z + b * u + a * t)
+            for u, t in [(start, left), (end, left), (end, right), (start, right)]
+        ]
+    )
+
+
+river = river.union(channel(611.4, -153.7, 0.849, -0.529, -50, 180, 92, 113))
+river = river.union(channel(1300, -666.6, 0.625, -0.781, -60, 46, -32, 51))
+river = river.union(channel(1300, -666.6, 0.625, -0.781, -120, 175, 49, 72))
+river = river.union(channel(9263, -126, 0.915, 0.404, -51, 199, 98, 147))
 river = river.buffer(1.6, quad_segs=2).buffer(-1.6, quad_segs=2).simplify(1.15)
 # Small holes under rail bridges are pier footprints, handled by the bridge.
 river = s.union_all(
