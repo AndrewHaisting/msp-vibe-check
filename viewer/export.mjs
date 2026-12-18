@@ -96,7 +96,8 @@ try {
     }
     entry.asset = asset
   }
-  if (!scenes.size) throw Error('No scenes could be built. Keeping the last export.')
+  // The viewer opens the latest commit, so never publish without its scene.
+  if (!entries.at(-1)?.asset) throw Error('The latest scene could not be built. Keeping the last export.')
   const snapshot = JSON.stringify({ branch, commits: entries })
   await writeFile(join(output, 'history.json'), snapshot)
   // Static exports never change during a visit. Avoid a blocking round trip
