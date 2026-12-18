@@ -1,6 +1,7 @@
 import { MathUtils } from 'three'
 import { fieldOfView } from '../scene/ascent.js'
 import { journey, elevation } from './journey.js'
+import { cityEdge, range } from '../scene/globe.js'
 
 const { lerp, clamp, smoothstep } = MathUtils
 const shortest = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -13,6 +14,15 @@ export function compose(trip, start, wide, aspect) {
   const { distance, bottom, merge, aligned } = trip.path
   const t = trip.time
   const fov = start.zoom * start.lens(aspect)
+  if (trip.path.remote) {
+    const mix = smoothstep(Math.abs(t), 0, 4)
+    const view = smoothstep(trip.height(), 10, 11000)
+    return {
+      yaw: start.yaw,
+      pitch: lerp(start.pitch, lerp(-.58, -Math.PI / 2, view), mix),
+      fov: lerp(fov, lerp(fieldOfView(aspect, 60), wide.fov, view), mix),
+    }
+  }
   const rise = smoothstep(t, bottom, Math.max(3, Math.min(10, merge)))
   if (distance < 3) {
     const mix = smoothstep(t, bottom, 4)
@@ -45,7 +55,7 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   const readout = query('#altitude span')
   const follow = query('#follow')
   const stops = query('#stops')
-  let panel, trigger, start, walking, engaged = false, returning = false
+  let panel, trigger, start, walking, engaged = false, returning = false, manual = false
   let centering, base, displayed, last = -Infinity, refocus = false
   const lens = () => base
   const subject = () => compose(trip, start, opening(), camera.aspect)
@@ -128,12 +138,14 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
       start = walking = null
       engaged = false
       trip.launch()
-    }
+    } else manual = true
     close()
   }
   function depart(local) {
-    if (!engaged) {
-      if (local && trip.height() < 120 && !(camera.position.equals(position) && aim.home)) {
+    if (!engaged || (manual && local)) {
+      start = walking = null
+      if (local && (trip.height() < 120 || range(camera.position) > cityEdge) &&
+          !(camera.position.equals(position) && aim.home)) {
         const { yaw, pitch, lens, zoom } = aim
         const field = camera.fov / zoom
         start = { yaw, pitch, zoom, lens: lens ?? (() => field) }
@@ -142,6 +154,7 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
       } else trip.launch()
       engaged = true
     }
+    manual = false
     focus()
     walk.takeOff()
     route.pause()
@@ -149,7 +162,7 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   }
   function visit(height) {
     returning = height === trip.river
-    depart(!returning && height > trip.height())
+    depart(!returning && (height > trip.height() || range(camera.position) > cityEdge))
     trip.go(height)
     center()
     update()
@@ -195,13 +208,16 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
     stops.replaceChildren()
     const origin = engaged ? trip.path.start : camera.position
     const remote = Math.hypot(origin.x - position.x, origin.z - position.z) > 3
+    const abroad = range(origin) > cityEdge
     const local = ['Launch point', 'Bridges', 'River bend', 'Riverbanks', 'Valley', 'Street grid']
+    const global = ['Grain Belt sign', 'Low flight', 'Landscape', 'From above', 'Overhead', 'Region', 'Clouds', 'Stratosphere', 'High atmosphere']
     let selected
     for (const [i, [height, name]] of views.entries()) {
-      if (i && height <= origin.y && (engaged || origin.y < 120)) continue
+      if (i && !abroad && height <= origin.y && (engaged || origin.y < 120)) continue
       const item = document.createElement('button')
       const value = document.createElement('span')
-      item.textContent = remote && i && local[i] ? local[i] : !i && engaged && start ? local[0] : name
+      item.textContent = !i && engaged && start ? local[0]
+        : abroad && global[i] ? global[i] : remote && i && local[i] ? local[i] : name
       value.textContent = elevation(!i && engaged ? origin.y : height)
       item.append(value)
       item.onclick = () => visit(height)

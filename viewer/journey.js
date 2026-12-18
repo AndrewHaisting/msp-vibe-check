@@ -1,6 +1,7 @@
 import { MathUtils } from 'three'
 import { departure, transfer } from './transfer.js'
 import { pointAt, station } from '../scene/river/course.js'
+import { basis, cityEdge, range, setBasis } from '../scene/globe.js'
 
 const { smoothstep } = MathUtils
 
@@ -55,6 +56,20 @@ function track(start, { position: home, climb }) {
   return { bottom, time, place, merge, aligned, distance, start }
 }
 
+// Outside the valley, lift off over the visitor's own location. The
+// direction carried around the globe is part of the saved launch.
+function vertical(camera, start, { climb }) {
+  const frame = basis(camera)
+  const zero = climb.seconds(start.y)
+  const time = y => climb.seconds(y) - zero
+  function place(p, t, height) {
+    p.copy(start)
+    p.y = height ?? (t === 0 ? start.y : climb.height(zero + t))
+    if (p === camera.position) setBasis(camera, frame)
+  }
+  return { start, frame, bottom: 0, time, place, remote: true }
+}
+
 export function journey(camera, { camera: opening }) {
   const p = camera.position
   const river = opening.position.y
@@ -68,7 +83,7 @@ export function journey(camera, { camera: opening }) {
   }
   function launch(start = opening.position) {
     cancel()
-    path = track(start.clone(), opening)
+    path = range(start) > cityEdge ? vertical(camera, start.clone(), opening) : track(start.clone(), opening)
     at = path.bottom
   }
   launch()
@@ -76,17 +91,18 @@ export function journey(camera, { camera: opening }) {
   function go(to) {
     cancel()
     const arrive = to === river
-    const end = arrive ? path.bottom : Math.max(0, path.time(to))
+    const heightTime = y => path.remote ? path.time(y) : Math.max(0, path.time(y))
+    const end = arrive ? path.bottom : heightTime(to)
     // After free flight the visitor may no longer be on the curve.
     // Rejoin at this altitude, or go straight home on a low approach.
     const foot = p.clone()
     path.place(foot, at)
     if (p.distanceToSquared(foot) > 1e-12) {
-      at = arrive && p.y < 100 ? path.bottom : Math.max(0, path.time(p.y))
+      at = arrive && (p.y < 100 || range(p) > cityEdge || path.remote) ? path.bottom : heightTime(p.y)
       path.place(foot, at)
       if (p.distanceToSquared(foot) > 1e-12) {
-        const join = transfer(p, foot, p.distanceTo(foot) < 200 ? 39 : 92)
-        legs.push({ duration: join.duration, advance: t => t >= join.duration ? p.copy(foot) : join.at(p, t) })
+        const join = transfer(p, foot, p.distanceTo(foot) < 200 ? 39 : 92, camera, path.frame)
+        legs.push({ duration: join.duration, advance: t => join.at(p, t) })
       }
     }
     if (at === end) return

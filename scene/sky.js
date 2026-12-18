@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { earthShader } from './earth.js'
+import { globeView, globeEdge, range } from './globe.js'
 import { V } from './model.js'
 
 export const toSun = V(-0.44534, 0.43101, 0.78475).normalize()
@@ -73,6 +74,8 @@ export function skyDome(scene, renderer, night, time, maps) {
   const probes = renderer.extensions.has('EXT_color_buffer_float') ? probesFor(sky) : [null, null]
   const uniforms = {
     ...maps,
+    geographyFrame: { value: new T.Matrix4() },
+    tangent: { value: 1 },
     metres: { value: 0 },
     sky: { value: sky },
     offset: { value: offsets[0] },
@@ -160,11 +163,13 @@ export function skyDome(scene, renderer, night, time, maps) {
   filter.renderOrder = 30
   scene.add(dome, filter)
   function focus(eye) {
+    uniforms.tangent.value = globeView(eye, uniforms.geographyFrame.value)
     const metres =
       (2 * eye.position.y) / (eye.projectionMatrix.elements[5] * renderer.domElement.height)
     uniforms.metres.value = metres
-    filter.visible = metres > 0.77 && metres < 11
-    return metres < 11
+    const nearby = range(eye.position) < globeEdge && metres < 11
+    filter.visible = metres > 0.77 && nearby
+    return nearby
   }
   function light(isNight) {
     const k = Number(isNight)

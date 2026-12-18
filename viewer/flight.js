@@ -1,4 +1,5 @@
-import { Vector3 } from 'three'
+import { MathUtils, Vector3 } from 'three'
+import { earthRadius } from '../scene/globe.js'
 
 export function axes(keys, input) {
   const axis = (plus, minus) => Number(keys.has(plus)) - Number(keys.has(minus))
@@ -9,12 +10,15 @@ export function axes(keys, input) {
   return { forward, right, rise }
 }
 
-export function createFlight(camera, constrain, metersPerUnit = 1, opening) {
+export function createFlight(camera, constrain, metersPerUnit = 1, opening, aim) {
   const climb = opening?.climb
+  const globe = opening?.travelGlobe
   const home = opening?.position
   let landed = false
   const velocity = new Vector3()
   const previous = new Vector3()
+  const rightAxis = new Vector3()
+  const flat = new Vector3()
 
   // Keys: W/S/A/D travel, Space or E rise, Shift or Q descend, Z for precision.
   // controls.js publishes analog stick, button and sprint state on camera.userData.input.
@@ -33,7 +37,8 @@ export function createFlight(camera, constrain, metersPerUnit = 1, opening) {
     if (climb && rise) {
       const p = camera.position
       const h = p.dot(camera.up) * metersPerUnit
-      up = climb.height(climb.seconds(h) + up / walk) - h
+      const boost = globe && keys.has('f') && !slow ? 1 + 2 * MathUtils.smoothstep(h, 32, 250) : 1
+      up = climb.height(climb.seconds(h) + up / walk * boost) - h
       // Catch the starting ripple on a single uninterrupted descent. A
       // second press can still dip below it when inspecting the water.
       const landing = home.dot(camera.up) * metersPerUnit
@@ -46,25 +51,41 @@ export function createFlight(camera, constrain, metersPerUnit = 1, opening) {
         }
       }
     }
-    travel(forward * run, right * run, up)
+    travel(forward * run, right * run, up, seconds)
     return true
   }
 
   // Both keyboard and two-finger travel use the live camera orientation.
-  function travel(forward, right, up = 0) {
+  function travel(forward, right, up = 0, seconds = 1) {
     velocity.set(right, 0, -forward).applyQuaternion(camera.quaternion)
+    const altitude = camera.position.dot(camera.up) * metersPerUnit
+    if (globe && altitude > 36 && (forward || right)) {
+      // Fly along the lens in the gorge. From above the city hold a
+      // constant height even while looking straight down. One stick
+      // length now crosses a similar fraction of the screen at any scale.
+      rightAxis.set(1, 0, 0).applyQuaternion(camera.quaternion)
+      const high = altitude - 36
+      const gain = 1 + (.43 / walk) * (high / (high + 220)) * high
+      const ground = gain * earthRadius / (earthRadius + altitude)
+      flat.set(right * rightAxis.x + forward * rightAxis.z, 0, right * rightAxis.z - forward * rightAxis.x)
+      flat.multiplyScalar(ground).clampLength(0, .74 * earthRadius * seconds)
+      velocity.lerp(flat, MathUtils.smoothstep(altitude, 36, 168))
+    }
     velocity.addScaledVector(camera.up, up)
     // Only the low, occupied part of the column needs collision substeps.
     // Never iterate once per metre when crossing the upper atmosphere.
-    const altitude = camera.position.dot(camera.up) * metersPerUnit
     const clear = climb && altitude + Math.min(0, velocity.dot(camera.up)) > climb.clearAbove
-    const distance = clear ? Math.hypot(forward, right) : velocity.length()
+    const distance = clear ? (globe ? 0 : Math.hypot(forward, right)) : velocity.length()
     const steps = Math.max(1, Math.ceil(distance / 0.96))
     velocity.divideScalar(metersPerUnit)
     const p = camera.position
     for (let i = 0; i < steps; i++) {
       previous.copy(p)
-      p.addScaledVector(velocity, 1 / steps)
+      if (globe) {
+        const turn = globe(camera, velocity.x / steps, velocity.z / steps)
+        p.y += velocity.y / steps
+        if (turn && aim) aim.look(aim.yaw + turn, aim.pitch)
+      } else p.addScaledVector(velocity, 1 / steps)
       constrain(p, previous)
     }
   }

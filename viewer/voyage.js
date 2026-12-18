@@ -1,6 +1,8 @@
 import { Vector3, MathUtils } from 'three'
 import { length, pointAt, station } from '../scene/river/course.js'
 import { pilot, turnFrom, upper, lower, passage, rateAt } from './pilot.js'
+import { transfer } from './transfer.js'
+import { cityEdge, range } from '../scene/globe.js'
 export { pilot, turnFrom, approach, passage } from './pilot.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
@@ -58,11 +60,26 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     leave?.()
     release()
     aim.cancel()
-    s = station(camera.position.x, camera.position.z)
     dir = direction
     time = pan = tilt = 0
     origin.copy(camera.position)
-    join = passage(origin, s, dir, Number(speed.value), anchor)
+    if (range(origin) > cityEdge) {
+      // From the globe begin at the far end so the entire route is ahead.
+      s = dir > 0 ? 0 : length
+      pilot(s, dir, anchor)
+      const trip = transfer(origin, anchor, 92, camera)
+      join = {
+        s, duration: trip.duration,
+        adjust(p, time, mix, view) {
+          if (time >= trip.duration) return
+          trip.at(p, time)
+          view.pitch = lerp(view.pitch, -Math.PI / 2, smoothstep(p.y, 10, 500))
+        },
+      }
+    } else {
+      s = station(camera.position.x, camera.position.z)
+      join = passage(origin, s, dir, Number(speed.value), anchor)
+    }
     s = join.s
     lastYaw = aim.yaw
     turn = turnFrom(lastYaw)

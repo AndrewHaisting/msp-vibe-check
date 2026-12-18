@@ -4,7 +4,7 @@ import { createFlight, axes } from './flight.js'
 // Follow a path in either direction. Latch the heading for each move so
 // turning to watch the river never reverses a held key or stick.
 export function createMotion(camera, world, aim, feedback) {
-  const flight = createFlight(camera, world.constrain, world.metersPerUnit, world.camera)
+  const flight = createFlight(camera, world.constrain, world.metersPerUnit, world.camera, aim)
   const path = world.path
   let walking = false
   let distance = 0, side = 0, facing = 0

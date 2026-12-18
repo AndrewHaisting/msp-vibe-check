@@ -1,4 +1,6 @@
 uniform sampler2D land, cities, weather;
+uniform mat4 geographyFrame;
+uniform float tangent;
 
 vec2 lonLat(vec3 n) {
   vec2 en = eastNorth(n.xz);
@@ -33,11 +35,11 @@ vec3 solarDisc(vec3 d, vec3 sun) {
 }
 
 vec3 geography(vec3 n, float sun, vec3 d) {
-  vec2 en = eastNorth(n.xz);
-  float tangent = length(en);
-  float distance = atan(tangent, n.y) * R;
+  vec3 place = mat3(geographyFrame) * n;
+  vec2 en = eastNorth(place.xz);
+  float distance = atan(length(en), place.y) * R;
   vec2 local = surveyUV(en * R, distance);
-  vec2 global = lonLat(n);
+  vec2 global = lonLat(place);
   float blend = smoothstep(1980000., 3480000., distance);
   vec3 raw = mix(periodic(meridian, local), periodic(land, global), blend);
   float light = 0.;
@@ -61,6 +63,7 @@ vec3 geography(vec3 n, float sun, vec3 d) {
 // A separate cloud shell gives weather its own parallax and lets its
 // shadows fall to the east of the bright side in the afternoon.
 float cloudAt(vec3 n) {
+  n = mat3(geographyFrame) * n;
   vec2 uv = lonLat(n);
   float raw = periodic(weather, uv).r;
   float reach = length(n.xz) * R;
@@ -81,7 +84,7 @@ vec3 earthView(vec3 d, vec3 sky) {
   vec3 disc = solarDisc(d, sun);
   float h = cameraPosition.y;
   float altitude = h / R;
-  vec2 xz = (cameraPosition.xz - column) / R;
+  vec2 xz = (cameraPosition.xz - column) * (tangent / R);
   vec3 eye = vec3(xz.x, 1. + altitude, xz.y);
   float b = dot(eye, d);
   // Don't subtract two Earth-sized squared radii near the river. At

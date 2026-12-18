@@ -1,7 +1,9 @@
 import { climb, fieldOfView, framing, views } from './ascent.js'
+import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
 import { MathUtils, Vector3 } from 'three'
 import { floorHeight } from './river/ground.js'
-import { surfaceLevel, pointAt, station } from './river/course.js'
+import { surfaceLevel } from './river/course.js'
+import data from './river/terrain.json' with { type: 'json' }
 import { edgeZ, inlandZ, walkY, first, last, eyeHeight } from './parkway/profile.js'
 import { bend, grade, origin, outer, skew, start, end } from './alignment.js'
 
@@ -9,12 +11,23 @@ const { clamp } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
-const axis = new Vector3()
 const offset = ({ x, z }) => (x - origin) * cos - z * sin - bend((x - origin) * sin + z * cos)
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function flightFloor(x, z) {
-  return Math.max(surfaceLevel(x, z) + 1, floorHeight(x, z) + eyeHeight)
+  // Respect the stepped pools only where water was actually built. The
+  // upstream gradient must not keep rising across the continent.
+  const edges = data.envelope
+  const first = edges[0][0]
+  const last = edges.at(-1)[0]
+  if (x < first || x > last || Math.abs(z) > 4800)
+    return Math.max(eyeHeight, floorHeight(x, z) + eyeHeight)
+  const segment = Math.min(edges.length - 2, Math.floor((edges.length - 1) * (x - first) / (last - first)))
+  const [a, low, high] = edges[segment], [b, l, h] = edges[segment + 1]
+  const t = (x - a) / (b - a)
+  const gap = Math.max(MathUtils.lerp(low, l, t) - z, z - MathUtils.lerp(high, h, t))
+  const water = MathUtils.lerp(surfaceLevel(x, z) + 1, eyeHeight, MathUtils.smoothstep(gap, 0, 200))
+  return Math.max(water, floorHeight(x, z) + eyeHeight)
 }
 
 // The three shafts at each end of Hennepin stand in the near bank.
@@ -35,17 +48,9 @@ function posts(position) {
 }
 
 export function constrain(position, previous) {
-  pointAt(station(position.x, position.z), axis)
-  const dx = position.x - axis.x,
-    dz = position.z - axis.z
-  const distance = Math.hypot(dx, dz)
-  // Above the city the path from a distant launch to the common flight
-  // column can cross several meanders. Let the visitor take over there
-  // without snapping back to the nearest bend.
-  const radius = 460 + 2600 * MathUtils.smoothstep(position.y, 155, 1750)
-  if (distance > radius) {
-    position.x = axis.x + (radius * dx) / distance
-    position.z = axis.z + (radius * dz) / distance
+  if (range(position) > cityEdge) {
+    position.y = Math.max(position.y, eyeHeight)
+    return
   }
   position.y = Math.max(position.y, flightFloor(position.x, position.z))
   if (position.z < -45 || position.z > 255) return
@@ -78,7 +83,7 @@ export function nearPlane(position) {
   return MathUtils.lerp(0.085, near, MathUtils.smoothstep(distance, 0.6, 5))
 }
 
-export const earthRadius = 6371008.8
+export { earthRadius }
 
 export function farPlane(height) {
   const y = Math.max(0, height)
@@ -86,8 +91,8 @@ export function farPlane(height) {
 }
 
 export const camera = {
-  climb, views,
-  position: new Vector3(13.2, 1.85, 141),
+  climb, views, travelGlobe,
+  position: launch,
   up: new Vector3(0, 1, 0),
   frame(aspect, eye = this.position) {
     const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
