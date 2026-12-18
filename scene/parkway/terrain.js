@@ -1,4 +1,5 @@
 import { MathUtils } from 'three'
+import { ironwork } from './iron.js'
 import { dig, footings } from './footings.js'
 import { paths, cutPaths } from './links.js'
 import { verge } from './verge.js'
@@ -128,6 +129,7 @@ export function parkway(parent, m) {
   for (const strip of [river, coping, walk, grass, bike, street]) strip.finish()
   seat(parent, map, lit)
   const guards = footings(parent, m, floor)
+  ironwork(parent, m, floor)
   const lamps = railing(parent, lit, m.rail.map, guards)
   let phase
   return (night, elapsed) => {
