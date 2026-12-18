@@ -1,17 +1,19 @@
-# River runs
+# Runs
 
-You’re building a full-screen view of the Mississippi in Minneapolis.
-Visitors start over the river in afternoon light. They can jump to the bridge
-or underneath it, switch to night and compare versions from the same position.
+Use a fresh worktree at the scene revision you want. Write the assignment in
+your own words. The first commit of the run adds only that prompt.
 
-- **Desktop** — Drag to look, scroll to zoom, WASD to move, Space to climb.
-- **Touch** — Drag to look, pinch to zoom, slide two fingers to move.
+```sh
+mkdir -p runs/river-night-02/inputs
+# Write runs/river-night-02/inputs/prompt.md in your editor.
+git add runs/river-night-02/inputs/prompt.md
+git commit -m "docs(runs): record river-night-02 prompt" -- runs/river-night-02/inputs/prompt.md
+```
 
-Work in `scene/` (`concepts/river/` on older snapshots). Change `viewer/` when
-the brief calls for work on the host or controls. Otherwise keep it consistent
-across runs. The standalone build has its own controls. The Astra viewer shows
-archived commits, so it won’t show your edits.
+Then tell the agent **Run `runs/river-night-02`.** On a snapshot without
+AGENTS.md, also point it to the [workflow](../journal/README.md) in the tooling checkout.
 
-Check all three views, both lighting modes and fast movement. Say which build
-you tested. Follow your brief for the goal and budget. Journal decisions,
-evidence and rejected ideas as you go.
+The agent reads [the shared project instructions](PROJECT.md) and the committed
+prompt before editing. The CLI records the prompt commit and its parent, the
+starting scene. Later instructions go in `inputs/follow-ups.json`.
+Keep all run inputs safe to publish.

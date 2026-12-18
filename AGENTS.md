@@ -1,16 +1,16 @@
 # River development
 
-Use the [river journal workflow](journal/README.md) only when the user or the
-launch brief explicitly requests a journaled run. Duration alone does not opt in.
-Ordinary edits need no journal, even if another run exists.
+Ordinary edits need no journal. When asked to run `runs/<id>`, work in
+that run's dedicated worktree.
 
-For a journaled run, read the [shared project context](runs/README.md),
-the individual brief and the journal workflow before editing the scene.
-On resume use the run’s saved `context.md` and `prompt.md`. Start the run
-from its baseline or resume its existing ID. Use `begin` and `end` around
-meaningful changes, including rejected trials. Record follow-up prompts and
-substantial research as you work. Cite specific evidence inline.
-Check after each batch. Before reporting completion, run
-`npm run journal -- finish <run-id>` and verify that it succeeded.
-If it fails, resolve the reported gaps or report the run as incomplete.
-Never invent measurements, sources or usage to pass validation.
+1. Read [the project](runs/PROJECT.md), `runs/<id>/inputs/prompt.md` and
+   [the journal workflow](journal/README.md). The first run commit must
+   already contain the assignment. Never rewrite it.
+2. Before editing, run `npm run journal -- start <id> <model>` with the
+   applicable run options. If `run.json` already exists, use `status` and
+   resume with the saved instructions under `inputs/`.
+3. Use `begin` and `end` around meaningful changes, including rejected trials.
+   Record follow-ups and substantial research. Cite evidence inline.
+   Check after each batch. Never invent measurements, sources or usage.
+4. Run `npm run journal -- finish <id>` before reporting completion.
+   Resolve reported gaps or report the run as incomplete.

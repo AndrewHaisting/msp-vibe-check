@@ -16,7 +16,7 @@ const byId = items => new Map(items.map(item => [item.id, item]))
 function example(id = 'example') {
   return {
     run: {
-      id, schemaVersion: 1, model: 'example', baseCommit: 'd215a50ac18e2409fac8334ab8a372977703c2ad',
+      id, schemaVersion: 1, promptCommit: '1'.repeat(40), model: 'example', baseCommit: 'd215a50ac18e2409fac8334ab8a372977703c2ad',
       startedAt: '2026-12-14T23:00:00-06:00', usage: null,
     },
     prompts: [], launch: 'Test the bridge.',
@@ -136,7 +136,6 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   mkdirSync(join(cwd, 'journal'))
   write('journal/components.json', components)
   write('journal/sources.json', [])
-  writeFileSync(join(cwd, 'brief.md'), 'Test the bridge.')
   mkdirSync(join(cwd, 'concepts/river'), { recursive: true })
   write('concepts/river/model.json', 1)
   const commit = () => {
@@ -146,10 +145,19 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   }
   const before = commit()
   ok('check')
-  fails(/pattern/, 'start', '../trial', 'test', 'brief.md')
-  ok('start', 'trial', 'test', 'brief.md')
-  fails(/already exists/, 'start', 'trial', 'test', 'brief.md')
-  assert.equal(readFileSync(join(cwd, dir, 'prompt.md'), 'utf8'), 'Test the bridge.')
+  fails(/pattern/, 'start', '../trial', 'test')
+  const path = join(cwd, dir, 'inputs', 'prompt.md')
+  mkdirSync(join(cwd, dir, 'inputs'), { recursive: true })
+  writeFileSync(path, 'Test the bridge.')
+  fails(/first run commit/, 'start', 'trial', 'test')
+  git('add', path)
+  git('commit', '-qm', 'docs: record trial prompt')
+  writeFileSync(path, 'Changed prompt')
+  fails(/Prompt differs/, 'start', 'trial', 'test')
+  writeFileSync(path, 'Test the bridge.')
+  ok('start', 'trial', 'test')
+  fails(/already exists/, 'start', 'trial', 'test')
+  assert.equal(readFileSync(path, 'utf8'), 'Test the bridge.')
   fails(/at least one decision/, 'finish', 'trial')
   write('concepts/river/model.json', 2)
   fails(/Uncommitted/, 'finish', 'trial')
@@ -176,6 +184,9 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   fails(new RegExp(viewerHash), 'finish', 'trial')
   kept.commits.push(viewerHash)
   write(dir + 'decisions.json', [rejected, kept])
+  writeFileSync(path, 'New direction')
+  fails(/Prompt differs/, 'finish', 'trial')
+  writeFileSync(path, 'Test the bridge.')
   ok('finish', 'trial')
   ok('check')
   assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).endCommit, viewerHash)

@@ -48,13 +48,20 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   git('config', 'commit.gpgsign', 'false')
   git('config', 'core.hooksPath', '/dev/null')
   const base = commit({ batches: 10 })
-  writeFileSync(join(cwd, 'brief.md'), 'Keep the fast flight smooth.')
+  mkdirSync(join(cwd, 'runs/flight/inputs'), { recursive: true })
+  writeFileSync(join(cwd, 'runs/flight/inputs/prompt.md'), 'Keep the fast flight smooth.')
+  git('add', 'runs/flight/inputs/prompt.md')
+  git('commit', '-qm', 'docs: record flight prompt')
+  const promptCommit = git('rev-parse', 'HEAD')
   invoke(['init'])
   invoke(['init'], undefined, /EEXIST/)
   sample(1)
-  const start = ['start', 'flight', 'fixture', 'brief.md', '--budget', '5000000', '--codex', '--base']
+  const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
-  assert.equal(json([...start, base]).tokenBudget, 5000000)
+  const run = json([...start, base])
+  assert.equal(run.tokenBudget, 5000000)
+  assert.equal(run.promptCommit, promptCommit)
+  assert.equal(run.baseCommit, base)
   const part = json(['component', 'add', '-'], { name: 'Flight path', kind: 'system' })
   const source = json(['source', 'add', '-'], {
     title: 'Batching', url: 'https://example.invalid/guide', type: 'documentation',
@@ -97,9 +104,9 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(json(['status', 'flight']).uncachedPlusOutput, 80)
   const plan = json(['plan', 'flight'])
   assert.equal(plan.prompts[0].text, 'Keep every bolt.')
-  assert.equal(readFileSync(join(cwd, plan.brief), 'utf8'), 'Keep the fast flight smooth.')
-  assert.equal(readFileSync(join(cwd, plan.context), 'utf8'),
-    readFileSync(new URL('../runs/README.md', import.meta.url), 'utf8'))
+  assert.equal(readFileSync(join(cwd, plan.prompt), 'utf8'), 'Keep the fast flight smooth.')
+  assert.equal(readFileSync(join(cwd, plan.project), 'utf8'),
+    readFileSync(new URL('../runs/PROJECT.md', import.meta.url), 'utf8'))
   invoke(['begin', 'flight', 'Simplify the mesh'])
   const rejected = json(['end', 'flight', '-'], {
     ...item, outcome: 'rejected', approach: 'Remove bolts.', result: 'Lost detail. Reverted.',
@@ -121,9 +128,9 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['check'])
   cpSync(join(cwd, 'runs/flight'), join(temp, 'archive'), { recursive: true })
   invoke(['check', 'archive'], undefined, undefined, temp)
-  writeFileSync(join(temp, 'archive/context.md'), '')
-  invoke(['check', 'archive'], undefined, /Empty context/, temp)
-  cpSync(join(cwd, plan.context), join(temp, 'archive/context.md'))
+  writeFileSync(join(temp, 'archive/inputs/project.md'), '')
+  invoke(['check', 'archive'], undefined, /Empty instruction/, temp)
+  cpSync(join(cwd, plan.project), join(temp, 'archive/inputs/project.md'))
   writeFileSync(join(temp, 'archive/sources.json'), '[]')
   invoke(['check', 'archive'], undefined, /Unknown source/, temp)
   t.diagnostic('Synthetic 5M budget, 2 decisions, 2 studies, 1 follow-up, 1 frame. Verified detached archive.')

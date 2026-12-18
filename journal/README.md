@@ -14,34 +14,33 @@ Use one dedicated Git worktree per live session. Keep the scene
 and viewer clean at the start. From the **scene worktree root**, invoke
 the CLI by absolute path if that revision predates journaling.
 
-Give each agent the same [project context](../runs/README.md) and a
-[separate brief](../runs/brief-template.md). Use the same tooling revision
-for comparable runs. Older worktrees lack AGENTS.md, so include this handoff
-with the actual paths in the launch message.
+[Commit the prompt](../runs/README.md) before handing off the worktree.
+At startup HEAD must be a single-parent commit adding only
+`runs/<id>/inputs/prompt.md`. The CLI records it as `promptCommit` and its
+parent as `baseCommit`. The optional `--base` checks that parent.
 
-> Journal this run. Read TOOLING/runs/README.md, then BRIEF and
-> TOOLING/journal/README.md. Work from the scene worktree. Use
-> TOOLING/journal/cli.mjs with BRIEF as the prompt file.
+For a snapshot without the tooling, give the agent the tooling checkout path.
+
+> Run `runs/river-night-02`. Read TOOLING/AGENTS.md, TOOLING/runs/PROJECT.md,
+> TOOLING/journal/README.md and the committed prompt in the scene worktree.
+> Invoke TOOLING/journal/cli.mjs from the scene worktree.
 
 ```sh
 J=/absolute/path/to/landing-site-journal/journal/cli.mjs
 node "$J" init  # only in a checkout without a journal directory
-node "$J" start river-night-02 MODEL /path/to/public-brief.md \
-  --base d215a50ac18e2409fac8334ab8a372977703c2ad --budget 5000000 --codex
+node "$J" start river-night-02 MODEL --budget 5000000 --codex
 ```
 
-The example pins the original river snapshot. For another prototype, supply
-its expected revision. `--base` checks HEAD without switching branches.
-`init` copies the component catalog and creates an empty source list. It
-refuses to overwrite an existing journal. In this checkout skip `init` and
-use `npm run journal --` in place of `node "$J"`.
+`init` copies the component catalog and creates an empty source list.
+In this checkout skip `init` and use `npm run journal --` in place of
+`node "$J"`. Use the same tooling revision for comparable runs.
 
 Supply the actual model name. Optional flags include `--effort LEVEL`,
 `--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
 metadata. Configure the actual limit in the agent harness. Start from inside
 the working agent's session for useful counters. The CLI never launches agents.
 
-**Only use publishable material.** The CLI copies the launch brief verbatim.
+**Only use publishable material.** The committed prompt stays in place.
 Review prompts, source URLs and images for secrets and private references.
 Keep credentials, private notes and raw transcripts outside the journal.
 
@@ -96,7 +95,7 @@ when other work will refer to an entry. Serialize writes within one worktree.
   feedback, question or budget) and `text`. Include `tokenBudget` for a revised
   total and `redacted: true` where appropriate. The timestamp defaults to now.
   Only reference prompts that actually motivated a decision or study. Use
-  `launch` for the brief. `plan ID` prints the baseline, brief path, initial
+  `launch` for the brief. `plan ID` prints the baseline, prompt commit and input paths, initial
   budget and follow-ups with elapsed seconds. It doesn't replay them.
 - **Add research** with `research ID file.json` during a decision for a study
   sharing its measurement window. Leave study usage null to avoid double counting.
@@ -105,8 +104,8 @@ when other work will refer to an entry. Serialize writes within one worktree.
 
 ## What belongs in the JSON
 
-[The schema](schema.json) defines required fields and enums. Each top-level
-property maps to a JSON file. See [three decisions](examples/decisions.json),
+[The schema](schema.json) defines required fields and enums. The schema property `prompts` maps to
+`inputs/follow-ups.json`. Other properties use their own names. See [three decisions](examples/decisions.json),
 [two studies](examples/research.json) and [four sources](examples/sources.json)
 adapted from the river work at `5bc9c07`. Examples are excluded from run history.
 
@@ -116,9 +115,10 @@ scene code in `concepts/river/` and no viewer.
 | Run file | Contents |
 | --- | --- |
 | `run.json` | Version, model, baseline, time, usage, optional effort and budget, final revision when closed |
-| `context.md` | Shared project instructions copied from the tooling checkout at start |
-| `prompt.md` | Individual launch brief copied verbatim |
-| `prompts.json` | Chronological follow-ups, initially empty |
+| `inputs/project.md` | Shared project instructions copied at start |
+| `inputs/agent-instructions.md`, `inputs/journal-instructions.md` | Repository and workflow instructions from the tooling checkout |
+| `inputs/prompt.md` | Original assignment committed before handoff |
+| `inputs/follow-ups.json` | Chronological follow-ups, initially empty |
 | `decisions.json` | Chronological decisions including rejected trials |
 | `research.json` | Studies with questions, cited findings, application and outcome |
 | `frames/` | Optional images referenced by filename, role and caption |
@@ -219,7 +219,7 @@ node "$J" check runs/river-night-02
 Check after each batch. Validation covers shape, IDs, chronology, references,
 counters and frame presence. Finish requires a clean scene and viewer, no pending interval,
 at least one decision, and coverage of every commit in
-`git rev-list BASE..HEAD -- scene viewer concepts/river`, including documentation there.
+`git rev-list PROMPT_COMMIT..HEAD -- scene viewer concepts/river`, including documentation there.
 Linked commits must be in range. Retained edits require a commit. Investigations,
 verification and discarded trials can have empty commit arrays. Multiple
 decisions can share a commit. Explicitly link relevant changes outside those

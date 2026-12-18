@@ -6,7 +6,7 @@ import { validateJournal } from './validate.mjs'
 import { sample, delta } from './telemetry.mjs'
 
 const help = `journal init | components | sources | check [archive-directory]
-journal start ID MODEL BRIEF [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex]
+journal start ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex]
 journal component add JSON | source add JSON
 journal prompt ID JSON | research ID JSON | decision ID JSON
 journal begin ID TITLE [--research]
@@ -38,12 +38,21 @@ function payload(file) {
   return data
 }
 
+const instructions = {
+  'project.md': '../runs/PROJECT.md',
+  'agent-instructions.md': '../AGENTS.md',
+  'journal-instructions.md': './README.md',
+}
+
 function loadRun(dir) {
-  if (!readFileSync(join(dir, 'context.md'), 'utf8').trim()) throw Error('Empty context in ' + dir)
-  const launch = readFileSync(join(dir, 'prompt.md'), 'utf8')
+  const inputs = join(dir, 'inputs')
+  for (const name of Object.keys(instructions))
+    if (!readFileSync(join(inputs, name), 'utf8').trim()) throw Error('Empty instruction file ' + name)
+  const launch = readFileSync(join(inputs, 'prompt.md'), 'utf8')
   if (!launch.trim()) throw Error('Empty prompt in ' + dir)
   const entry = { run: read(dir, 'run'), launch, dir }
-  const names = ['decisions', 'research', 'prompts']
+  entry.prompts = read(inputs, 'follow-ups')
+  const names = ['decisions', 'research']
   if (entry.run.endedAt) names.push('components', 'sources', 'imports')
   for (const name of names) entry[name] = read(dir, name)
   return entry
@@ -53,7 +62,12 @@ function load() {
   const runs = new Map()
   if (existsSync(runsDir)) {
     for (const entry of readdirSync(runsDir, { withFileTypes: true })) {
-      if (entry.isDirectory()) runs.set(entry.name, loadRun(join(runsDir, entry.name)))
+      if (!entry.isDirectory()) continue
+      const dir = join(runsDir, entry.name)
+      // A handoff has a prompt but no journal yet.
+      if (!existsSync(join(dir, 'run.json')) && readdirSync(dir).length === 1 &&
+          existsSync(join(dir, 'inputs', 'prompt.md')) && readdirSync(join(dir, 'inputs')).length === 1) continue
+      runs.set(entry.name, loadRun(dir))
     }
   }
   return { components: read(root, 'components'), sources: read(root, 'sources'), runs }
@@ -82,28 +96,40 @@ function history(base, end, ...paths) {
   return git('rev-list', '--reverse', base + '..' + end, '--', ...paths).split('\n').filter(Boolean)
 }
 
-function start(data, id, model, file, flags, stateDir) {
-  if (data.runs.has(id)) throw Error('Run already exists ' + id)
-  const context = readFileSync(new URL('../runs/README.md', import.meta.url), 'utf8')
-  if (!context.trim()) throw Error('Empty project context')
-  const launch = readFileSync(file, 'utf8')
+function verifyPrompt(dir, promptCommit, baseCommit) {
+  const path = join(dir, 'inputs', 'prompt.md')
+  const parent = git('show', '-s', '--format=%P', promptCommit)
+  if (!/^[a-f0-9]{40}$/.test(parent) || (baseCommit && baseCommit !== parent) ||
+      git('diff-tree', '--no-commit-id', '--name-status', '-r', parent, promptCommit) !== 'A\t' + path)
+    throw Error('The first run commit must add only ' + path)
+  const launch = readFileSync(path, 'utf8')
   if (!launch.trim()) throw Error('Empty prompt')
+  if (git('status', '--porcelain', '--', path) ||
+      launch !== execFileSync('git', ['show', promptCommit + ':' + path], { encoding: 'utf8' }))
+    throw Error('Prompt differs from its first commit. Record new instructions as follow-ups.')
+  return { baseCommit: parent, launch }
+}
+
+function start(data, id, model, flags, stateDir) {
+  if (data.runs.has(id)) throw Error('Run already exists ' + id)
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) throw Error('Invalid run ID pattern')
+  const dir = join(runsDir, id)
+  const promptCommit = head()
+  const { baseCommit, launch } = verifyPrompt(dir, promptCommit)
   cleanRunPaths()
   if (!scenePaths.some(path => statSync(path, { throwIfNoEntry: false })?.isDirectory()))
     throw Error('Expected scene/ or concepts/river/')
-  const baseCommit = head()
   if (flags.base && baseCommit !== git('rev-parse', '--verify', '--end-of-options', flags.base + '^{commit}'))
     throw Error('Baseline mismatch at ' + baseCommit)
-  const run = { schemaVersion: 1, id, model, startedAt: now(), baseCommit, usage: null }
+  const run = { schemaVersion: 1, id, model, startedAt: now(), baseCommit, promptCommit, usage: null }
   if (flags.budget !== undefined) {
     if (!/^\d+$/.test(flags.budget) || !Number.isSafeInteger(Number(flags.budget))) throw Error('Invalid budget')
     run.tokenBudget = Number(flags.budget)
   }
   if (flags.effort) run.effort = flags.effort
   if (flags['repeat-of']) run.repeatOf = flags['repeat-of']
-  const dir = join(runsDir, id)
-  const files = { run, research: [], decisions: [], prompts: [] }
-  data.runs.set(id, { ...files, launch, dir })
+  const files = { run, research: [], decisions: [] }
+  data.runs.set(id, { ...files, launch, dir, prompts: [] })
   check(data)
   if ([...data.runs.values()].some(e => e.run !== run && !e.run.endedAt))
     throw Error('Resume the open run or use another worktree')
@@ -114,11 +140,11 @@ function start(data, id, model, file, flags, stateDir) {
     if (!state.initial) console.error('No initial counters. Run usage will be unknown.')
   }
   save(stateDir, id, state)
-  mkdirSync(runsDir, { recursive: true })
-  mkdirSync(dir)
   mkdirSync(join(dir, 'frames'))
-  writeFileSync(join(dir, 'context.md'), context)
-  writeFileSync(join(dir, 'prompt.md'), launch)
+  const inputs = join(dir, 'inputs')
+  for (const [name, source] of Object.entries(instructions))
+    copyFileSync(new URL(source, import.meta.url), join(inputs, name), constants.COPYFILE_EXCL)
+  save(inputs, 'follow-ups', [])
   for (const [key, value] of Object.entries(files)) save(dir, key, value)
   print(run)
 }
@@ -127,14 +153,15 @@ function finish(data, entry, state) {
   if (state.pending) throw Error('End the open interval before finishing')
   cleanRunPaths()
   const { run, decisions, dir } = entry
+  verifyPrompt(dir, run.promptCommit, run.baseCommit)
   const frozen = check(data).get(run.id)
   Object.assign(entry, frozen)
   run.endedAt = now()
   run.endCommit = head()
   if (state.codex) run.usage ??= delta(state.initial, sample())
   check(data)
-  const all = new Set(history(run.baseCommit, run.endCommit))
-  const missing = new Set(history(run.baseCommit, run.endCommit, ...trackedPaths))
+  const all = new Set(history(run.promptCommit, run.endCommit))
+  const missing = new Set(history(run.promptCommit, run.endCommit, ...trackedPaths))
   for (const decision of decisions) {
     for (const hash of decision.commits) {
       if (!all.has(hash)) throw Error(decision.id + ' references a commit outside this run ' + hash)
@@ -165,7 +192,8 @@ function append(data, target, name, item) {
   }
   list.push(item)
   check(data)
-  save(target.dir ?? root, name, list)
+  if (name === 'prompts') save(join(target.dir, 'inputs'), 'follow-ups', list)
+  else save(target.dir ?? root, name, list)
   print(item)
 }
 
@@ -173,8 +201,8 @@ function report(entry, state, plan) {
   const { run, prompts, decisions, research } = entry
   const elapsed = time => (Date.parse(time) - Date.parse(run.startedAt)) / 1000
   if (plan) return print({
-    baseCommit: run.baseCommit, atBaseline: head() === run.baseCommit,
-    context: join(entry.dir, 'context.md'), brief: join(entry.dir, 'prompt.md'), tokenBudget: run.tokenBudget,
+    baseCommit: run.baseCommit, promptCommit: run.promptCommit, atBaseline: head() === run.baseCommit,
+    project: join(entry.dir, 'inputs', 'project.md'), prompt: join(entry.dir, 'inputs', 'prompt.md'), tokenBudget: run.tokenBudget,
     prompts: prompts.map(p => ({ ...p, offsetSeconds: elapsed(p.timestamp) })),
   })
   const usage = run.usage ?? (!run.endedAt && state.codex ? delta(state.initial, sample()) : null)
@@ -195,7 +223,7 @@ function main() {
   } })
   const [command, id, arg, extra, caption] = positionals
   if (!command || values.help) return console.log(help)
-  const counts = { init: 1, components: 1, sources: 1, start: 4, component: 3, source: 3,
+  const counts = { init: 1, components: 1, sources: 1, start: 3, component: 3, source: 3,
     prompt: 3, research: 3, decision: 3, begin: 3, capture: 5, end: 3, status: 2, plan: 2, finish: 2 }
   if (command === 'check' ? positionals.length > 2 : counts[command] !== positionals.length) throw Error(help)
   for (const key of Object.keys(values))
@@ -223,7 +251,7 @@ function main() {
   }
   if (git('rev-parse', '--show-prefix')) throw Error('Run from the repository root')
   const stateDir = git('rev-parse', '--git-path', 'river-journal')
-  if (command === 'start') return start(data, id, arg, extra, values, stateDir)
+  if (command === 'start') return start(data, id, arg, values, stateDir)
   const entry = data.runs.get(id)
   if (!entry) throw Error('Unknown run ' + id)
   const state = existsSync(join(stateDir, id + '.json')) ? read(stateDir, id) : {}
