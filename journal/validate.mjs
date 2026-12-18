@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import Ajv from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
-import { decisionView, resolveCitation } from './citations.mjs'
+import { decisionView, resolveCitation, unknownId } from './citations.mjs'
 
 const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url)))
 const ajv = addFormats(new Ajv({ allErrors: true }))
@@ -41,17 +41,6 @@ function checkUsage({ id, usage }) {
   if (!usage) return
   if (usage.cachedInputTokens > usage.inputTokens || usage.reasoningTokens > usage.outputTokens)
     throw Error(id + ' has inconsistent token counts')
-}
-
-// Suggest a single insertion, deletion, substitution or adjacent swap.
-function closeId(a, b) {
-  if (Math.abs(a.length - b.length) > 1) return false
-  let i = 0
-  while (i < a.length && a[i] === b[i]) i++
-  if (a.length !== b.length) return a.length > b.length
-    ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i)
-  return a.slice(i + 1) === b.slice(i + 1) ||
-    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
 }
 
 function catalog(components, sources) {
@@ -109,11 +98,7 @@ function snapshot(entry, runs, shared) {
   const imports = {}
   function include(kind, id, library) {
     const value = library[kind].get(id)
-    if (!value) {
-      if (kind === 'sources') throw Error('Unknown source ' + id)
-      const match = [...library.components.keys()].find(key => closeId(id, key))
-      throw Error('unknown component ' + id + (match ? '. Did you mean ' + match + '?' : '. See journal components'))
-    }
+    if (!value) throw unknownId(kind, id, library[kind])
     const prior = used[kind].get(id)
     if (prior && !isDeepStrictEqual(prior, value))
       throw Error('Conflicting definitions for ' + id)

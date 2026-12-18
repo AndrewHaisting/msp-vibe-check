@@ -80,13 +80,16 @@ test('an unlinked study preserves uncited sources and rejects unknown or duplica
   study.sourcesConsulted = ['usgs-3dep']
   assert.ok(snapshot().sources.some(s => s.id === 'usgs-3dep'))
   study.sourcesConsulted = ['missing']
-  assert.throws(snapshot, /Unknown source missing/)
+  assert.throws(snapshot, /Unknown source missing.*See journal sources/)
+  study.sourcesConsulted = ['usgs-3de']
+  assert.throws(snapshot, /Did you mean usgs-3dep/)
   study.sourcesConsulted = ['usgs-3dep', 'usgs-3dep']
   assert.throws(snapshot, /sourcesConsulted/)
 })
 
 test('bad links, unknown IDs, unsafe URLs, inconsistent counters and missing fields fail', () => {
   for (const [edit, pattern] of [
+    [d => { d.evidence[1].cite = 'hennepin-enginering#cross-section' }, /Did you mean hennepin-engineering/],
     [d => { d.evidence[1].cite = 'hennepin-engineering#missing' }, /Unknown locator/],
     [d => { d.approach = [{ text: 'missing', cite: 'missing' }] }, /Unknown source/],
     [d => { d.researchRefs = ['other/missing'] }, /Unknown research/],
