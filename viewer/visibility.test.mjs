@@ -31,6 +31,8 @@ function hardware(lit) {
   const focus = fittings(scene, renderer)
   return {
     mesh,
+    camera,
+    scene,
     row,
     place(distance, shadow = false) {
       renderer.shadowMap.needsUpdate = shadow
@@ -68,4 +70,20 @@ test('turning back restores the same bolt count and the static shadow always get
   assert.equal(mesh.layers.mask, 1)
   assert.equal(place(143), count)
   assert.equal(place(1), 24)
+})
+
+test('a deck hidden from the eye can still be visible to a reflection', () => {
+  const { mesh, scene, camera, place } = hardware(14)
+  camera.rotation.y = Math.PI
+  place(9)
+  assert.equal(mesh.layers.mask, 0)
+  const mirror = camera.clone()
+  mirror.rotation.set(0, 0, 0)
+  mirror.updateMatrixWorld()
+  scene.userData.trim(mirror)
+  assert.equal(mesh.layers.mask, 1)
+  scene.userData.trim(camera)
+  assert.equal(mesh.layers.mask, 0)
+  place(9, true)
+  assert.equal(mesh.layers.mask, 1)
 })

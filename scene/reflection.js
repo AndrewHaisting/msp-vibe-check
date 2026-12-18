@@ -38,6 +38,19 @@ export function planes(x, y, z, out) {
   return out.set(down, up, weight * above)
 }
 
+// The other pool costs a whole second scene render. Skip it only
+// when every patch that could sample it lies outside the eye. This
+// includes elevated lock chambers crossing the main river's contours.
+export function seesPool(patches, pools, frustum) {
+  const head = pools.y > pools.x
+  const edge = T.MathUtils.lerp(pools.x, pools.y, 0.33)
+  for (const box of patches) {
+    if (head ? box.max.y < edge : box.min.y > edge) continue
+    if (frustum.intersectsBox(box)) return true
+  }
+  return false
+}
+
 function frame(mirror, eye, clip, viewport, rise, elevation) {
   mirror.position.setFromMatrixPosition(eye.matrixWorld)
   mirror.position.y = 2 * elevation - mirror.position.y
@@ -98,6 +111,8 @@ export function reflection(renderer, time, night) {
   }
   const mirror = new T.PerspectiveCamera()
   mirror.layers.enable(2)
+  const frustum = new T.Frustum()
+  const clipWater = new T.Matrix4()
   const projection = new T.Matrix4()
   const view = new T.Matrix4()
   const size = new T.Vector2()
@@ -130,21 +145,28 @@ export function reflection(renderer, time, night) {
     projection.copy(c.projectionMatrix)
     view.copy(c.matrixWorld)
     target.setSize(width, height)
+    if (pools.z > 0) {
+      frustum.setFromProjectionMatrix(clipWater.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse))
+      if (!seesPool(this.geometry.userData.patches, pools, frustum)) pools.z = 0
+    }
     const dual = pools.z > 0
     uniforms.otherImage.value = dual ? other.texture : target.texture
     uniforms.otherRange.value = dual ? other.depthTexture : target.depthTexture
     const previous = r.getRenderTarget()
     this.visible = false
     try {
+      s.userData.trim(mirror)
       r.setRenderTarget(target)
       r.render(s, mirror)
       if (dual) {
         other.setSize(width, height)
         frame(mirror, c, null, viewport, rise, pools.y)
+        s.userData.trim(mirror)
         r.setRenderTarget(other)
         r.render(s, mirror)
       }
     } finally {
+      s.userData.trim()
       r.setRenderTarget(previous)
       this.visible = true
     }

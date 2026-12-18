@@ -1,5 +1,57 @@
 import { sortParts, partCount } from './footprint.js'
-import { MathUtils } from 'three'
+import { MathUtils, Frustum, Matrix4 } from 'three'
+
+// A long deck can be entirely behind the camera while its bounding
+// sphere still covers half the river. Test the box of each fixed batch
+// separately for the eye and each reflection. Restore layer membership
+// before each pass, even if the water was out of frame last time.
+function bounds(scene) {
+  const list = [],
+    masked = []
+  const matrix = new Matrix4()
+  const frustum = new Frustum()
+  scene.userData.trim = (camera) => {
+    for (const row of masked) row.obj.layers.mask = row.mask
+    masked.length = 0
+    if (!camera) return
+    frustum.setFromProjectionMatrix(
+      matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    )
+    // A box can straddle *both* side planes behind the camera. Check
+    // the other way too. Even with the oblique clip plane, the four
+    // corner directions come from the first two projection rows.
+    const m = camera.matrixWorld.elements
+    const p = camera.projectionMatrix.elements
+    function side(i) {
+      const a = m[i] / p[0],
+        b = m[i + 4] / p[5]
+      const middle = a * p[8] + b * p[9] - m[i + 8]
+      return Math.abs(middle) > Math.abs(a) + Math.abs(b) ? Math.sign(middle) : 0
+    }
+    const sx = side(0),
+      sz = side(2)
+    for (const row of list) {
+      const { obj, box } = row
+      if (!obj.visible || !obj.layers.test(camera.layers)) continue
+      if (
+        !(sx > 0 ? box.max.x < m[12] : sx < 0 && box.min.x > m[12]) &&
+        !(sz > 0 ? box.max.z < m[14] : sz < 0 && box.min.z > m[14]) &&
+        frustum.intersectsBox(box)
+      )
+        continue
+      row.mask = obj.layers.mask
+      obj.layers.disableAll()
+      masked.push(row)
+    }
+  }
+  return (obj) => {
+    if (obj.material.transparent || obj.userData.moving) return
+    const shape = obj.isInstancedMesh ? obj : obj.geometry
+    if (!shape.boundingBox) shape.computeBoundingBox()
+    const box = shape.boundingBox.clone().applyMatrix4(obj.matrixWorld).expandByScalar(1.5)
+    list.push({ obj, box, mask: 0 })
+  }
+}
 
 // Sample once per load so attaching a mouse cannot change geometry mid-flight.
 export const compact = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false
@@ -14,8 +66,10 @@ export function fittings(scene, renderer) {
     sprays = [],
     stems = []
   scene.updateMatrixWorld()
+  const register = bounds(scene)
   scene.traverse((obj) => {
     if (!obj.isMesh || !obj.frustumCulled || obj.layers.mask !== 1) return
+    register(obj)
     if (obj.isInstancedMesh) {
       if (!obj.boundingSphere) obj.computeBoundingSphere()
     } else if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere()
@@ -31,6 +85,7 @@ export function fittings(scene, renderer) {
   })
   const foliage = scene.userData.foliage ?? []
   return (camera) => {
+    scene.userData.trim()
     camera.layers.enable(1)
     const buildingShadows = renderer.shadowMap.needsUpdate
     const lens = Math.abs(camera.projectionMatrix.elements[5])
@@ -88,6 +143,10 @@ export function fittings(scene, renderer) {
         far.layers.set(d > camera.far ? 1 : near.visible ? 2 : 0)
         if (near.visible) near.layers.set(1)
       }
+    }
+    if (!buildingShadows) {
+      camera.updateMatrixWorld()
+      scene.userData.trim(camera)
     }
   }
 }

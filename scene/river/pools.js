@@ -39,5 +39,15 @@ export function pools() {
   geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   geo.setIndex(indices)
   geo.computeVertexNormals()
+  // Each six-index patch is a convex combination of just four
+  // elevations. Keep their bounds for the second mirror test.
+  const patches = []
+  const p = new T.Vector3()
+  for (let i = 0; i < indices.length; i += 6) {
+    const box = new T.Box3()
+    for (let k = 0; k < 6; k++) box.expandByPoint(p.fromArray(vertices, 3 * indices[i + k]))
+    patches.push(box)
+  }
+  geo.userData.patches = patches
   return geo
 }

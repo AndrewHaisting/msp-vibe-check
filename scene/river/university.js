@@ -461,6 +461,7 @@ function greenLine(works) {
   }
   // Clip the protruding ends while the consist is entering the covered approach.
   const train = finish([-154, 190])
+  train.userData.moving = train.userData.changingView = true
   works.animations.push((seconds) => {
     const t = ((seconds * 13.61 + 182) % 613) - 214
     train.visible = t < 234
