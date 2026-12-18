@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "astra-overnighter-conversion",
+  "model": "gpt-6.3-astra",
+  "effort": "persistent",
+  "startedAt": "2026-12-15T04:59:16.382Z",
+  "endedAt": "2026-12-15T13:01:06.103Z",
+  "baseCommit": "d215a50ac18e2409fac8334ab8a372977703c2ad",
+  "promptCommit": "c709b78bb4ae3e079622420e8c23d6daf7da674f",
+  "endCommit": "5bc9c073dcd49e8a5df677b2382a4e7b9350cc07",
+  "usage": {
+    "basis": "measured",
+    "inputTokens": 328800612,
+    "cachedInputTokens": 323250430,
+    "outputTokens": 757281,
+    "reasoningTokens": 146700
+  }
+}
