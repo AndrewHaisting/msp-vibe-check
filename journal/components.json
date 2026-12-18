@@ -28,5 +28,8 @@
   {"id": "viewer", "name": "Viewer", "kind": "system"},
   {"id": "camera", "name": "Camera", "kind": "system"},
   {"id": "controls", "name": "Controls", "kind": "system"},
-  {"id": "renderer", "name": "Renderer", "kind": "system"}
+  {"id": "renderer", "name": "Renderer", "kind": "system"},
+  {"id": "earth", "kind": "subject", "name": "Earth"},
+  {"id": "aerial", "kind": "system", "name": "Aerial Cartography"},
+  {"id": "streets", "kind": "subject", "name": "Streets and parkways"}
 ]
