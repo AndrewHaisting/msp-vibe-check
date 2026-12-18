@@ -1,0 +1,4943 @@
+[
+  {
+    "id": "baseline",
+    "timestamp": "2026-12-14T23:01:00-06:00",
+    "title": "The first walk through the original scene",
+    "components": [
+      "sign",
+      "shoreline",
+      "bridge",
+      "vegetation",
+      "renderer"
+    ],
+    "disciplines": [
+      "composition",
+      "materials",
+      "rendering",
+      "performance"
+    ],
+    "magnitude": "massive",
+    "outcome": "unchanged",
+    "opportunity": "The sign looked printed. The riverbank repeated the same stones.",
+    "evidence": "Walking past a hanger in d215a50 exposed flat letters and repeated leaves. A wall closed the far end of the span. The first Chrome captures also differed slightly from the supplied renders.",
+    "approach": "Compared all six views pixel by pixel in Chrome with motion paused, then repeated the walk with animation on.",
+    "result": "Across six 1920 × 1080 images, 2–19 pixels per image differed by one level. Keep the supplied pixels for comparison. The original submitted about 30 frames/s at rest and 60 moving. Start with the flat sign.",
+    "researchRefs": [],
+    "commits": [
+      "a2d5b57ea0e9dea27c532d42338bbcdcf68c2200"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still",
+      "motion"
+    ],
+    "promptRefs": [
+      "astra-brief"
+    ],
+    "origin": "prompt",
+    "frames": [
+      {
+        "file": "first-walk.webp",
+        "role": "diagnostic",
+        "caption": "Walking · Steep cut and repeated leaf clusters beyond the hanger."
+      },
+      {
+        "file": "first-bays.webp",
+        "role": "diagnostic",
+        "caption": "Underneath · Solid wall at the end of the span."
+      }
+    ]
+  },
+  {
+    "id": "sign",
+    "timestamp": "2026-12-14T23:12:00-06:00",
+    "title": "The folded bottle cap and raised lettering",
+    "components": [
+      "sign",
+      "sign-structure",
+      "enamel",
+      "lettering",
+      "bulbs"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "lighting"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "The cap looked flat from the side. At night one glow hid the bulb rows.",
+    "evidence": [
+      "The ",
+      {
+        "text": "National Register nomination",
+        "cite": "register#size"
+      },
+      " gives a 63 × 52 ft frame and supports 11 ft 6 in deep. The ",
+      {
+        "text": "restoration account",
+        "cite": "tmb"
+      },
+      " and ",
+      {
+        "text": "city proposal",
+        "cite": "proposal"
+      },
+      " distinguish perimeter lighting from letter bulbs."
+    ],
+    "approach": "Fit the 33.8 m frame top to the laser returns. Build a steel trestle behind the folded skirt, then separate the diamond, raised letter walls, sockets and light runs. Inspect the edge from the walk and the bulb rows after dark.",
+    "result": "Highlights now turn across the folds. Editing a letter moves its walls, sockets and bulbs together. The taller frame exceeds the original Close crop. Fold depth and fittings remain estimates.",
+    "researchRefs": [
+      "fabrication"
+    ],
+    "commits": [
+      "b56e0a69be7ac085ae81488ccfc26c432a8155de",
+      "a2d5b57ea0e9dea27c532d42338bbcdcf68c2200"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "promptRefs": [
+      "astra-brief"
+    ],
+    "origin": "prompt",
+    "frames": [
+      {
+        "file": "old-sign.webp",
+        "role": "before",
+        "caption": "Before · Flat artwork and the smaller frame in Close."
+      },
+      {
+        "file": "new-sign.webp",
+        "role": "after",
+        "caption": "Rebuilt · The original Close camera clips the top of the taller frame."
+      },
+      {
+        "file": "old-light.webp",
+        "role": "before",
+        "caption": "Before · The original border and lit graphic."
+      },
+      {
+        "file": "new-light.webp",
+        "role": "after",
+        "caption": "Rebuilt · The skirt and raised letters have separate runs of light."
+      }
+    ]
+  },
+  {
+    "id": "idle-cadence",
+    "timestamp": "2026-12-14T23:18:00-06:00",
+    "title": "Let the current animate at display cadence",
+    "components": [
+      "renderer",
+      "water",
+      "environment"
+    ],
+    "disciplines": [
+      "animation",
+      "rendering",
+      "performance"
+    ],
+    "magnitude": "massive",
+    "outcome": "kept",
+    "opportunity": "The water moved more smoothly while walking than when the visitor stopped to watch.",
+    "evidence": "The original draw loop skipped clean idle frames less than 1000/36 ms apart. On a 60 Hz display that gate normally let through every other callback.",
+    "approach": "Remove the idle throttle in main.js. Keep the reduced-motion check. Compare stationary and moving draws in Close and River.",
+    "result": "Both views reached about 60 FPS at rest and in motion in this early check. Subsequent timing runs isolated visible draws from the extra passes used to make the image.",
+    "researchRefs": [],
+    "commits": [
+      "998314439cfd826130e5a329b113b8cd319945e5",
+      "a2d5b57ea0e9dea27c532d42338bbcdcf68c2200"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "promptRefs": [
+      "astra-brief"
+    ],
+    "origin": "prompt"
+  },
+  {
+    "id": "sky",
+    "timestamp": "2026-12-14T23:22:00-06:00",
+    "title": "One sky for the steel and water",
+    "components": [
+      "sky",
+      "atmosphere",
+      "renderer",
+      "reflections",
+      "environment"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering",
+      "materials",
+      "animation"
+    ],
+    "magnitude": "massive",
+    "outcome": "kept",
+    "opportunity": "The sky looked like midday above an evening river.",
+    "evidence": "The warm metal and its reflection had no corresponding patch of light overhead.",
+    "approach": [
+      "A clear gradient reduced contrast around the sign. Pale clouds vanished at night. A ",
+      {
+        "text": "Poly Haven sky",
+        "cite": "evening"
+      },
+      " supplied both the visible clouds and the light reflected by surfaces."
+    ],
+    "result": "Warm edges and cool gaps survived both modes. A 512 × 256 probe samples the same sky as the drifting cloud layer. The film pass combines surfaces and reflected light before tone mapping. Close still exposed compression blocks.",
+    "researchRefs": [
+      "dome"
+    ],
+    "commits": [
+      "214e7902719fc7656d752f49a6e2a0effb80bd45",
+      "a2d5b57ea0e9dea27c532d42338bbcdcf68c2200"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "promptRefs": [
+      "astra-brief"
+    ],
+    "origin": "prompt",
+    "frames": [
+      {
+        "file": "pale.webp",
+        "role": "trial",
+        "caption": "Early trial · Low contrast between the frame and the sky."
+      },
+      {
+        "file": "cloud-break.webp",
+        "role": "after",
+        "caption": "Selected sky · Scattered clouds and a warmer horizon behind the trees."
+      }
+    ]
+  },
+  {
+    "id": "edge",
+    "timestamp": "2026-12-14T23:24:00-06:00",
+    "title": "The island bank in 28 cross sections",
+    "components": [
+      "shoreline",
+      "island",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry",
+      "materials"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "The shoreline formed a bright, even stripe.",
+    "evidence": [
+      "In local photos and ",
+      {
+        "text": "USGS 3DEP survey",
+        "cite": "usgs-3dep#central-mississippi"
+      },
+      " elevations, the bank is steep under the sign and flatter under the bridge. Leaves hide the slope in plan view."
+    ],
+    "approach": "Compared 28 slices across the shore. Varied the slope, continued it below water and set stones at different depths.",
+    "result": "Rocks and low branches broke up the reflection at the waterline. Too much soil remained visible under the trees.",
+    "researchRefs": [
+      "datum"
+    ],
+    "commits": [
+      "3a9553df02ae8da8131eed6c2fd8828f2f9cfdb7",
+      "cab3dfbab630823ecfe64f390ba17c98de61e00e"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "rim.webp",
+        "role": "before",
+        "caption": "Before · A bright, nearly continuous rim of stones."
+      },
+      {
+        "file": "slope.webp",
+        "role": "after",
+        "caption": "First terrain pass · Exposed soil, irregular rubble and a break at the bridge."
+      }
+    ]
+  },
+  {
+    "id": "crowns",
+    "timestamp": "2026-12-14T23:36:00-06:00",
+    "title": "Tree crowns, understory and wind",
+    "components": [
+      "canopy",
+      "vegetation",
+      "leaves",
+      "branches"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "lighting",
+      "animation"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Leaf clusters looked flat and the lower bank showed through.",
+    "evidence": [
+      "The steeper slope exposed intersecting sheets of leaves. ",
+      {
+        "text": "GPU Gems 3",
+        "cite": "wind"
+      },
+      " separates branch sway from faster leaf movement."
+    ],
+    "approach": [
+      "Bent clusters of ",
+      {
+        "text": "photographic leaves",
+        "cite": "foliage"
+      },
+      " around forked limbs. The first sparse stand left a bright gap between trunks."
+    ],
+    "result": "Four layers filled the gap. A 0.75 m density grid estimates how much sun and skylight penetrate the stand. A slower gust and quicker tip motion break up synchronous sway. River averaged 59.7 FPS moving at 1080p in the denser trial. Some clusters remain visible up close.",
+    "researchRefs": [
+      "wind-layers",
+      "motion-reference"
+    ],
+    "commits": [
+      "39c072b8965a90568f84256b67bf2a454798d8d6",
+      "cab3dfbab630823ecfe64f390ba17c98de61e00e"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Moving draw rate",
+        "value": 59.7,
+        "unit": "FPS",
+        "context": "denser trial · river-afternoon · 1920 × 1080, Chrome on M1 Max, preliminary harness"
+      }
+    ],
+    "frames": [
+      {
+        "file": "park.webp",
+        "role": "trial",
+        "caption": "Sparse stand · A line of sky separates the crowns from the bank."
+      },
+      {
+        "file": "wooded.webp",
+        "role": "after",
+        "caption": "Four layers · Scrub fills the lower strip. Openings remain higher up."
+      }
+    ]
+  },
+  {
+    "id": "reach",
+    "timestamp": "2026-12-14T23:39:00-06:00",
+    "title": "The river beyond the island",
+    "components": [
+      "shoreline",
+      "island",
+      "skyline",
+      "water"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Turning either way revealed empty water.",
+    "evidence": [
+      "The extended survey, ",
+      {
+        "text": "rail crossing record",
+        "cite": "rail"
+      },
+      " and ",
+      {
+        "text": "Third Avenue bridge record",
+        "cite": "third"
+      },
+      " placed a truss upriver and curved arches downstream."
+    ],
+    "approach": "Extended the banks, turned an end diagonal that crossed outside the truss and filled the gap in the tree line.",
+    "result": "Both crossings stay visible in moving reflections. A few distant arches still frame empty sky.",
+    "researchRefs": [
+      "crossings"
+    ],
+    "commits": [
+      "a933da993f29239554c2a9fc1baf3d304c5dd127",
+      "cab3dfbab630823ecfe64f390ba17c98de61e00e"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "empty.webp",
+        "role": "before",
+        "caption": "Before · Open horizon past the island."
+      },
+      {
+        "file": "arches.webp",
+        "role": "after",
+        "caption": "After · The Third Avenue arches in the same view."
+      }
+    ]
+  },
+  {
+    "id": "stands",
+    "timestamp": "2026-12-14T23:49:00-06:00",
+    "title": "Which trees each camera draws",
+    "components": [
+      "vegetation",
+      "branches",
+      "renderer"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "A glimpse of one tree made the renderer draw the entire bank.",
+    "evidence": "The main camera and the reflection camera each treated the bank as one object. Removing distant stems left leaves hanging in midair.",
+    "approach": "Restored simple stems and grouped trees by location, about 42 m across nearby and 138 m farther away.",
+    "result": "Each camera can skip groups beyond its field of view. Distant crowns remain attached. The frame rate gain from this change alone is unknown.",
+    "researchRefs": [
+      "wind-layers"
+    ],
+    "commits": [
+      "a09cfb3cfd65a5ff8854275202a9a02d2df711f6",
+      "cab3dfbab630823ecfe64f390ba17c98de61e00e"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Remove distant stems.",
+        "outcome": "Rejected. Leaves visibly floated above the bank."
+      }
+    ]
+  },
+  {
+    "id": "roofline",
+    "timestamp": "2026-12-14T23:49:00-06:00",
+    "title": "Roof heights and recognizable silhouettes",
+    "components": [
+      "buildings",
+      "skyline",
+      "island"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry",
+      "materials"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "The school and apartment towers ended in flat boxes.",
+    "evidence": [
+      {
+        "text": "Island photographs",
+        "cite": "walk"
+      },
+      " show DeLaSalle’s entrance crest and a sloping roof at Grove Street Flats. Survey returns separate towers from their lower floors."
+    ],
+    "approach": [
+      "Fit ground and roof pairs for 259 of 292 plans. Separate ",
+      {
+        "text": "the Pinnacle",
+        "cite": "pinnacle"
+      },
+      " podium, shaft and crown, then compare the school and flats above the leaves."
+    ],
+    "result": [
+      "The school crest and ",
+      {
+        "text": "the Pinnacle",
+        "cite": "pinnacle"
+      },
+      " remain distinct in motion. Balconies and roof equipment are estimates. The tower windows still repeat."
+    ],
+    "researchRefs": [
+      "roof-fits"
+    ],
+    "commits": [
+      "8b5b3a692e4d0db3d4b822eb2c7b3c192ef83b38",
+      "cab3dfbab630823ecfe64f390ba17c98de61e00e"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "flat-roof.webp",
+        "role": "before",
+        "caption": "Before · A strip of dark wall above the leaves."
+      },
+      {
+        "file": "new-roof.webp",
+        "role": "after",
+        "caption": "After · DeLaSalle’s entrance and dormers farther upriver."
+      }
+    ]
+  },
+  {
+    "id": "handrail",
+    "timestamp": "2026-12-15T00:00:00-06:00",
+    "title": "The crowned sidewalk and rolled iron railing",
+    "components": [
+      "railing",
+      "deck",
+      "bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The handrail looked too smooth and stayed level along the span.",
+    "evidence": [
+      "The ",
+      {
+        "text": "engineers’ section",
+        "cite": "hennepin-engineering#cross-section"
+      },
+      " gives rail heights. ",
+      {
+        "text": "David Denenberg’s photographs",
+        "cite": "denenberg#iron"
+      },
+      " show curled metal strips. The laser profile rises toward midspan, with posts about 8.93 m apart."
+    ],
+    "approach": "Fit the sidewalk crown from elevation slices. Give the curls thickness and compare the first smooth tube with worn paint and a rubbed highlight.",
+    "result": "The rail follows the grade and the scrollwork holds up at arm’s length. The higher rail crosses the original Close sightline. The alternate capture shows the ironwork along the lower edge.",
+    "researchRefs": [
+      "grade"
+    ],
+    "commits": [
+      "c81bfec38ae2be21db09b14ce597324bf13d7e1a",
+      "42a351de5881c82550d6531b4fc3f067f4a603e5"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "smooth-rail.webp",
+        "role": "before",
+        "caption": "First pass · Soft color variation across a very smooth tube."
+      },
+      {
+        "file": "worn-rail.webp",
+        "role": "after",
+        "caption": "Second pass · Nicks in the paint and a narrow rubbed highlight."
+      }
+    ]
+  },
+  {
+    "id": "frames",
+    "timestamp": "2026-12-15T00:05:00-06:00",
+    "title": "The two decks and their connections",
+    "components": [
+      "girders",
+      "deck",
+      "bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Thin bars made the underside look hollow.",
+    "evidence": [
+      "The ",
+      {
+        "text": "view between the girders",
+        "cite": "hennepin-underside"
+      },
+      " shows thick flanges, seams and plates where braces cross. The ",
+      {
+        "text": "engineering section",
+        "cite": "hennepin-engineering#cross-section"
+      },
+      " shows two suspended decks."
+    ],
+    "approach": "Split the deck, added six longitudinal beams per side and placed bolted cross frames every 7.62 m.",
+    "result": "Looking up from the river reveals the connections and the gap at the median. Even lighting still flattened the steel.",
+    "researchRefs": [
+      "bays"
+    ],
+    "commits": [
+      "222209620e0b45626858a6bcee571a06542f8a42",
+      "42a351de5881c82550d6531b4fc3f067f4a603e5"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "bars.webp",
+        "role": "before",
+        "caption": "Before · A single row of narrow cross braces."
+      },
+      {
+        "file": "frames.webp",
+        "role": "after",
+        "caption": "Rebuilt bays · The gap in the median and paired lower flanges catch light."
+      }
+    ]
+  },
+  {
+    "id": "bounce",
+    "timestamp": "2026-12-15T00:08:00-06:00",
+    "title": "River light on the underside",
+    "components": [
+      "girders",
+      "bridge-lighting",
+      "bridge",
+      "water"
+    ],
+    "disciplines": [
+      "lighting",
+      "animation"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Recesses and exposed steel were equally blue.",
+    "evidence": "The supplied Underneath photograph shows light from the water reaching the sides of the girders while deep joints stay dark.",
+    "approach": "Traced openings above and below a repeating bay. Strong moving highlights made dry steel look wet. Colored patches at night had no visible source.",
+    "result": "Weaker reflected light preserved bolt detail. Red and green marker lenses now line up with the colored light on the steel and water.",
+    "researchRefs": [
+      "bays"
+    ],
+    "commits": [
+      "2a9531b08671c19504dd7e7ac04777db3f647fd2",
+      "42a351de5881c82550d6531b4fc3f067f4a603e5"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Amplify the moving return on dry steel.",
+        "outcome": "Rejected. Green streaks hid fasteners and made the steel look wet."
+      }
+    ],
+    "frames": [
+      {
+        "file": "green-fill.webp",
+        "role": "trial",
+        "caption": "Higher intensity · Green streaks obscure fasteners along the crossbeams."
+      },
+      {
+        "file": "lower-fill.webp",
+        "role": "after",
+        "caption": "Reduced bounce · Dark edges at the joints separate the plates from the outer wall."
+      },
+      {
+        "file": "spill.webp",
+        "role": "trial",
+        "caption": "First lights · A green stain appears under the left girder."
+      },
+      {
+        "file": "lenses.webp",
+        "role": "after",
+        "caption": "Added lenses · Individual red and green points and their traces in the water."
+      }
+    ]
+  },
+  {
+    "id": "island-arches",
+    "timestamp": "2026-12-15T00:17:00-06:00",
+    "title": "The passage over West Island Avenue",
+    "components": [
+      "island",
+      "deck",
+      "shoreline",
+      "bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "A solid wall closed off the island end of the bridge.",
+    "evidence": [
+      "An ",
+      {
+        "text": "island-side photograph",
+        "cite": "bank"
+      },
+      " shows tapered piers over ",
+      {
+        "text": "West Island Avenue",
+        "cite": "osm#road"
+      },
+      ". Mapped paths and ground heights locate the stairs."
+    ],
+    "approach": "Opened the arches and paved the slope. From river level, the paving ended in a straight line of identical tiles.",
+    "result": "An uneven wet edge and loose stones broke up the reflection. The stairs stayed visible through the sunlit passage. Individual steps are estimates.",
+    "researchRefs": [
+      "passage"
+    ],
+    "commits": [
+      "cb438fc6d8c44c1814a508a39e1bdc6892b1747e",
+      "42a351de5881c82550d6531b4fc3f067f4a603e5"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "closed.webp",
+        "role": "before",
+        "caption": "Before · A solid band across the end of the span."
+      },
+      {
+        "file": "opened.webp",
+        "role": "after",
+        "caption": "After · Sunlight reaches the steps through the new arch."
+      },
+      {
+        "file": "clean-stone.webp",
+        "role": "trial",
+        "caption": "First bank · Straight rows of blocks run almost uninterrupted into the water."
+      },
+      {
+        "file": "rock-foot.webp",
+        "role": "after",
+        "caption": "At water level · The rock line now breaks up the base of the paving."
+      }
+    ]
+  },
+  {
+    "id": "crowning",
+    "timestamp": "2026-12-15T00:22:00-06:00",
+    "title": "The fluted towers and glass crowns",
+    "components": [
+      "towers",
+      "bridge-lighting",
+      "bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography",
+      "lighting"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Bright points at the top hid the tower shape.",
+    "evidence": [
+      "Laser returns put the tips about 42 m above water. In the ",
+      {
+        "text": "August night view",
+        "cite": "august"
+      },
+      ", the turquoise glass follows each facet and cool light marks the upper arches."
+    ],
+    "approach": "Built tapered shafts and separate panes. A broad wash of light flattened the eleven recesses across each upper span.",
+    "result": "Dimming the recesses kept their edges visible from River. The glass facets preserve the crown silhouette at night.",
+    "researchRefs": [
+      "tower-slices"
+    ],
+    "commits": [
+      "866520460d60ed93b04f6fb2dc0f671b796e878e",
+      "1370e13574f6732c56574b43a16275c4008edcc1"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "dull-tower.webp",
+        "role": "before",
+        "caption": "Before · Low contrast at the tower tops and crosspiece."
+      },
+      {
+        "file": "lit-tower.webp",
+        "role": "after",
+        "caption": "Retained · Turquoise glass on the facets above the arches."
+      },
+      {
+        "file": "hood.webp",
+        "role": "after",
+        "caption": "At the top · The glass facets beside an end hood. Cable fittings are still placeholders."
+      },
+      {
+        "file": "archlight.webp",
+        "role": "after",
+        "caption": "Looking up · Light skims across the recessed slots on both arches."
+      }
+    ]
+  },
+  {
+    "id": "suspension",
+    "timestamp": "2026-12-15T00:28:00-06:00",
+    "title": "Cable profiles, clamps and lamps",
+    "components": [
+      "suspension",
+      "bridge-lighting",
+      "bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography",
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The suspension lights appeared to hang in midair.",
+    "evidence": [
+      "The ",
+      {
+        "text": "MnDOT notes",
+        "cite": "cable"
+      },
+      " describe the wrap. ",
+      {
+        "text": "Clamp photographs",
+        "cite": "denenberg#iron"
+      },
+      " show paired hangers. The fitted cable low point is 15.74 m above the water."
+    ],
+    "approach": "Fit four cable curves. Pair the suspenders and fasten lamps outboard of the clamps. Check the assembly from the river and at the joint.",
+    "result": "Light now falls on the adjacent wrap, revealing where the fixtures attach. The thicker hanger also enters the edge of the original Close sightline.",
+    "researchRefs": [
+      "cable-fit"
+    ],
+    "commits": [
+      "de84a1a0b2d872bf887664e50ba8631a4b8475e1",
+      "1370e13574f6732c56574b43a16275c4008edcc1"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "joint.webp",
+        "role": "after",
+        "caption": "At the clamp · Wrapped main cable, bolt rows and a fork above each hanger."
+      },
+      {
+        "file": "light-chain.webp",
+        "role": "after",
+        "caption": "From the river · The small outboard lamps light the clamps and the adjacent wrap."
+      }
+    ]
+  },
+  {
+    "id": "beyond",
+    "timestamp": "2026-12-15T00:36:00-06:00",
+    "title": "The road across Nicollet Island",
+    "components": [
+      "deck",
+      "island",
+      "bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Turning toward the island exposed a dead end.",
+    "evidence": [
+      "The ",
+      {
+        "text": "East Hennepin",
+        "cite": "osm#hennepin"
+      },
+      " map continues past two bus stops. Survey elevations trace the slope beyond the bridge."
+    ],
+    "approach": "Extend both sides of the road along the mapped curves and fit interior ground from the scan. A height mismatch left a dark seam and interrupted the lane stripes.",
+    "result": "Matching the deck slope and continuing the stripes closed the gap in the approach view. Distant side streets remain simplified.",
+    "researchRefs": [
+      "island-grade"
+    ],
+    "commits": [
+      "69b2e9222a57163d298232a422865aae35dcc9cc",
+      "1370e13574f6732c56574b43a16275c4008edcc1"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "road-break.webp",
+        "role": "trial",
+        "caption": "First extension · A dark transverse gap and missing road stripes at the join."
+      },
+      {
+        "file": "road.webp",
+        "role": "after",
+        "caption": "After alignment · The lane lines curve away past the stop on the left."
+      }
+    ]
+  },
+  {
+    "id": "footlights",
+    "timestamp": "2026-12-15T00:42:00-06:00",
+    "title": "The walkway at night",
+    "components": [
+      "bridge-lighting",
+      "railing",
+      "deck",
+      "bridge"
+    ],
+    "disciplines": [
+      "lighting",
+      "geometry"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Cable lights left the pavement almost black.",
+    "evidence": [
+      "The ",
+      {
+        "text": "August night reference",
+        "cite": "august"
+      },
+      " shows pools of white light beside a warmer road. Survey returns place the high lamps 3.45 m either side of the median."
+    ],
+    "approach": "Compared cable lights alone with warm arched streetlights and cooler lights tucked into the rail posts.",
+    "result": "The shields hide the bulbs from above. The pools reveal joints and wear as the camera moves. Low fixture positions are inferred.",
+    "researchRefs": [
+      "walk-light"
+    ],
+    "commits": [
+      "1659c414ccaa946bdd967501f41defd88a4e5c90",
+      "1370e13574f6732c56574b43a16275c4008edcc1"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "dark-path.webp",
+        "role": "before",
+        "caption": "Fixtures alone · All the light is above the horizon."
+      },
+      {
+        "file": "light-path.webp",
+        "role": "after",
+        "caption": "Light on the walk · A concrete joint and the worn surface show up as the light crosses them."
+      }
+    ]
+  },
+  {
+    "id": "fascia",
+    "timestamp": "2026-12-15T00:43:00-06:00",
+    "title": "Blue paint along the outer girder",
+    "components": [
+      "girders",
+      "bridge"
+    ],
+    "disciplines": [
+      "materials"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "Sunlight turned the girder and curb the same gray.",
+    "evidence": "The supplied River photo shows a strip of blue below a tan parapet.",
+    "approach": "Separated the outer paint from the inner bracing. Saturated cyan pulled attention away from the tower.",
+    "result": "A muted blue with rust at the seams stays distinct from the bright curb in River and green reflected light in Underneath.",
+    "researchRefs": [],
+    "commits": [
+      "3b8b2a8e12272645bf272e0bb2010286b3f2f18c",
+      "1370e13574f6732c56574b43a16275c4008edcc1"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "regression",
+    "frames": [
+      {
+        "file": "pale-box.webp",
+        "role": "before",
+        "caption": "Earlier finish · Similar colors on the curb and outer girder."
+      },
+      {
+        "file": "blue-box.webp",
+        "role": "after",
+        "caption": "Revised finish · Distinct blue girder below the concrete. Cable details also changed."
+      }
+    ]
+  },
+  {
+    "id": "mirror",
+    "timestamp": "2026-12-15T00:50:00-06:00",
+    "title": "Reflections beyond the camera frame",
+    "components": [
+      "reflections",
+      "water",
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering",
+      "animation"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "The sign reflected almost intact, then lights vanished when the camera tilted.",
+    "evidence": "River photos and the motion references show distinct trails of color extending across the water.",
+    "approach": "Expand and offset the mirrored frustum. Read reflected depth to reduce distortion near shore. Refresh the mirror on a view or light change and allow reuse for up to 190 ms at a fixed view while the surface keeps moving.",
+    "result": "The bank stays anchored and lights outside the frame still reflect. River ran at 59.94 FPS moving at night in 1080p. Small highlights still flickered.",
+    "researchRefs": [
+      "motion-reference"
+    ],
+    "commits": [
+      "a13ebc5eb470a85f566325144c5013b67e9a7d2a",
+      "1370e13574f6732c56574b43a16275c4008edcc1"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Distort all reflected depths equally.",
+        "outcome": "Rejected. The bank slid with the ripples."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Moving draw rate",
+        "value": 59.94,
+        "unit": "FPS",
+        "context": "mirror1 trial · river-night · 1920 × 1080, Chrome on M1 Max, preliminary harness"
+      }
+    ],
+    "frames": [
+      {
+        "file": "short-reflection.webp",
+        "role": "before",
+        "caption": "Earlier mirror · The green perimeter and gold cap form an almost complete second sign."
+      },
+      {
+        "file": "long-reflection.webp",
+        "role": "after",
+        "caption": "Extended view · The green and gold run through gaps in the darker water."
+      }
+    ]
+  },
+  {
+    "id": "measure",
+    "timestamp": "2026-12-15T01:09:00-06:00",
+    "title": "A flicker test for camera pans",
+    "components": [
+      "renderer",
+      "reflections",
+      "buildings"
+    ],
+    "disciplines": [
+      "tooling",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Windows blinked even when frame timings looked smooth.",
+    "evidence": "Comparing pixels at the same screen position flagged every moving edge. Following the same line of sight exposed one-frame flashes.",
+    "approach": "At 1920 × 1080, rotate through 27 draws with the environment frozen, then repeat with animation. Track brightness reversals on the same rays. Run separate still and injected-flash controls.",
+    "result": "Frozen repeats scored zero. The positive control located a synthetic flash. Both real passes exposed disappearing triangles in the Pinnacle. Moving water still needs visual review.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "b4d755e4b0e2cf86e8e71e6d1f4f26ad4db2c3a1",
+      "cc9a94276c53acbf4465e9d2359f3bfa4bd01ad6"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still",
+      "motion"
+    ],
+    "promptRefs": [
+      "flicker"
+    ],
+    "origin": "user_feedback",
+    "frames": [
+      {
+        "file": "control.webp",
+        "role": "diagnostic",
+        "caption": "Positive control · One synthetic white square added to the middle readback. It never appears in the world."
+      },
+      {
+        "file": "unstable.webp",
+        "role": "diagnostic",
+        "caption": "Window flicker · Dark triangles interrupt the Pinnacle’s illuminated crown in the middle frame."
+      },
+      {
+        "file": "night-heat.webp",
+        "role": "diagnostic",
+        "caption": "Peak changes · Bright areas mark single-frame brightness reversals in the night pan."
+      },
+      {
+        "file": "live-water.webp",
+        "role": "diagnostic",
+        "caption": "Moving water · A moving wave can produce a similar short flash."
+      }
+    ],
+    "nextIdeas": [
+      "Translate past the rail as well as rotating. The current ray test cannot compensate for parallax."
+    ]
+  },
+  {
+    "id": "window-depth",
+    "timestamp": "2026-12-15T01:15:00-06:00",
+    "title": "Blinking glass on the Pinnacle and Grove Street Flats",
+    "components": [
+      "buildings",
+      "skyline",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Dark triangles crossed the lit windows during a slow pan.",
+    "evidence": [
+      "Nearly 600 m away, the glass and wall could round to the same depth. Moving the nearest visible plane outward ",
+      {
+        "text": "improves distant precision",
+        "cite": "depth"
+      },
+      "."
+    ],
+    "approach": "Sweep the near plane, then isolate changes to window geometry and depth precision in the same frozen River night pan. Inspect the rail from beside the walk as well.",
+    "result": "Recessed the panes and set the near plane to 18 cm on foot, 64 cm over water. Peak flicker fell from 38.4 to 5.1 at the crown and 26.0 to 6.0 at the flats. Animated pans scored 5.1 and 6.1.",
+    "researchRefs": [
+      "depth-range",
+      "pan-protocol"
+    ],
+    "commits": [
+      "6d4c6082b40a952c82ed11672c92dac732e232ae",
+      "cc9a94276c53acbf4465e9d2359f3bfa4bd01ad6"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "promptRefs": [
+      "flicker"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "Sweep near limits from 8 to 125 cm.",
+        "outcome": "A limit of 23 cm still lost triangles. Using 64 cm everywhere cut into the rail."
+      },
+      {
+        "trial": "Compare geometry alone, optics alone and both at the Pinnacle.",
+        "outcome": "Peak RMS at (848, 336) reached 5.47, 5.36 and 5.10 respectively. The combined fit also had to clear the nearby rail."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 38.4,
+        "unit": "RMS",
+        "context": "Legacy 24 trials around 6d4c608 · River night, Pinnacle, frozen pan · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 5.1,
+        "unit": "RMS",
+        "context": "Legacy 24 trials around 6d4c608 · River night, Pinnacle, frozen pan · after"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 26,
+        "unit": "RMS",
+        "context": "Legacy 24 trials around 6d4c608 · Close night, Grove Street Flats, frozen pan · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 6,
+        "unit": "RMS",
+        "context": "Legacy 24 trials around 6d4c608 · Close night, Grove Street Flats, frozen pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "depth-before.webp",
+        "role": "before",
+        "caption": "Before · The lit panels at right disappear in the middle frame."
+      },
+      {
+        "file": "depth-after.webp",
+        "role": "after",
+        "caption": "After · The same three frames with real openings and recessed panes."
+      },
+      {
+        "file": "railing-clip.webp",
+        "role": "trial",
+        "caption": "64 cm trial · An inspection camera using the river setting cuts through the post."
+      },
+      {
+        "file": "railing-safe.webp",
+        "role": "after",
+        "caption": "18 cm on foot · At the same eye position the cap, flanks and both rail ends are solid."
+      }
+    ],
+    "nextIdeas": [
+      "Repeat the frozen night pan if a roof silhouette or the near clipping plane changes."
+    ]
+  },
+  {
+    "id": "stair-light",
+    "timestamp": "2026-12-15T01:22:00-06:00",
+    "title": "A flash in the stair lamp reflection",
+    "components": [
+      "reflections",
+      "bridge-lighting",
+      "renderer",
+      "water"
+    ],
+    "disciplines": [
+      "rendering",
+      "lighting",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "An amber streak appeared for one frame even with the waves frozen.",
+    "evidence": "Switching off the red markers had no effect. Switching off the stair lights removed the streak.",
+    "approach": "Isolate the lamp, then compare blur, a larger reflection target and multisampling before filtering. Query the counts supported by both color and depth buffers.",
+    "result": "Four samples preserved coverage of the partly hidden lamp. Peak patch RMS fell from 18.2 to 6.0. River and Underneath held 59.95–60.06 FPS at 1080p on the M1 Max in this trial.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "5bdb6bfc827bd594ed535107d7f4e7de73b73c02",
+      "f52cf9f6efba65b60c1563ecd68fcedac3a0daa3"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "promptRefs": [
+      "flicker"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "More blur",
+        "outcome": "The flash survived at 18.6 RMS.",
+        "measurements": [
+          {
+            "metric": "Peak patch excursion",
+            "value": 18.5816,
+            "unit": "RMS",
+            "context": "marker/blur · Underneath night, frozen pan at (816, 656)"
+          }
+        ]
+      },
+      {
+        "trial": "Larger reflection",
+        "outcome": "The flash survived at 14.1 RMS.",
+        "measurements": [
+          {
+            "metric": "Peak patch excursion",
+            "value": 14.1352,
+            "unit": "RMS",
+            "context": "marker/res · Underneath night, frozen pan at (816, 656)"
+          }
+        ]
+      },
+      {
+        "trial": "Combine the larger target with four samples.",
+        "outcome": "Peak RMS reached 5.65, only slightly below the standard four-sample target at 5.99. Keep the smaller target."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 18.2,
+        "unit": "RMS",
+        "context": "Legacy 25 trials around 5bdb6bf · Underneath night, stair reflection, frozen pan · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 6,
+        "unit": "RMS",
+        "context": "Legacy 25 trials around 5bdb6bf · Underneath night, stair reflection, frozen pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "amber-channel.webp",
+        "role": "diagnostic",
+        "caption": "Without the markers · The bright streak still appears in the middle frame."
+      },
+      {
+        "file": "amber-stair.webp",
+        "role": "diagnostic",
+        "caption": "Without the approach lamps · Only the red reflection remains at the bottom."
+      },
+      {
+        "file": "amber-before.webp",
+        "role": "before",
+        "caption": "One sample · The amber streak catches light for just one frame."
+      },
+      {
+        "file": "amber-resolve.webp",
+        "role": "after",
+        "caption": "Four samples · Both lights are present. The same patch scored 2.5 on this frame."
+      }
+    ],
+    "nextIdeas": [
+      "Retest the same stair patch after changing how the ripples distribute light."
+    ]
+  },
+  {
+    "id": "shore-flow",
+    "timestamp": "2026-12-15T01:28:00-06:00",
+    "title": "Carry four ripple bands through the island current",
+    "components": [
+      "water-surface",
+      "reflections",
+      "water",
+      "vegetation"
+    ],
+    "disciplines": [
+      "animation",
+      "rendering",
+      "lighting"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "The water looked glassy in the distance and sharp enough to sparkle nearby.",
+    "evidence": [
+      "The ",
+      {
+        "text": "island photograph",
+        "cite": "bank"
+      },
+      " shows smooth patches beside ripples. ",
+      {
+        "text": "Upstream discharge",
+        "cite": "anoka#july"
+      },
+      " informed the estimated 0.45 m/s midstream velocity. The first four-band trial smeared reflected colors."
+    ],
+    "approach": "Steer four wave bands with staggered flow phases. Share the passing gust with the leaves. Compare two and three surface samples and transfer fine, distant slopes into reflection blur.",
+    "result": "Two surface samples preserved distinct colors. In lower River at night the share of large flashes fell from 1.01% to 0.32% live and 0.37% to 0.05% frozen. One path lamp worsened. These samples are separate from reflection multisampling.",
+    "researchRefs": [
+      "wave-bands",
+      "current",
+      "wind-layers"
+    ],
+    "commits": [
+      "0c35acbad751b8423b0f3c8870e0fe8a5709a26e",
+      "cc9a94276c53acbf4465e9d2359f3bfa4bd01ad6",
+      "f68589a781dcf6d2efe8631a198633a63d401629"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Filter the first wave packets heavily and then lightly.",
+        "outcome": "Heavy filtering smeared the shore. Light filtering left one-pixel glints."
+      },
+      {
+        "trial": "Raise numerical precision.",
+        "outcome": "Little visible change. The shoreline needed a different distribution of ripples."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Excursions above 16 levels",
+        "value": 1.01,
+        "unit": "%",
+        "context": "Legacy 26 trials around 0c35acb · River night, lower region, live pan · before"
+      },
+      {
+        "metric": "Excursions above 16 levels",
+        "value": 0.32,
+        "unit": "%",
+        "context": "Legacy 26 trials around 0c35acb · River night, lower region, live pan · after"
+      },
+      {
+        "metric": "Excursions above 16 levels",
+        "value": 0.37,
+        "unit": "%",
+        "context": "Legacy 26 trials around 0c35acb · River night, lower region, frozen pan · before"
+      },
+      {
+        "metric": "Excursions above 16 levels",
+        "value": 0.05,
+        "unit": "%",
+        "context": "Legacy 26 trials around 0c35acb · River night, lower region, frozen pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "soft-water.webp",
+        "role": "trial",
+        "caption": "Heavy filtering · The shore and the far ripples smear into wide bands."
+      },
+      {
+        "file": "sharp-water.webp",
+        "role": "trial",
+        "caption": "Light filtering · Gold, green and red separate again, but many glints are only one pixel deep."
+      },
+      {
+        "file": "too-even.webp",
+        "role": "before",
+        "caption": "First wave packets · Speckled highlights reach right up to the distant bank."
+      },
+      {
+        "file": "pool-bands.webp",
+        "role": "after",
+        "caption": "Along the island · Sheltered patches preserve the trees, then the current breaks up their shapes."
+      },
+      {
+        "file": "night-slick.webp",
+        "role": "trial",
+        "caption": "Quieter trial · A nearly continuous outline of the sign in the reflection."
+      },
+      {
+        "file": "night-wave.webp",
+        "role": "after",
+        "caption": "More wind variation · Small ripples break up the outline while leaving long streaks of gold."
+      }
+    ]
+  },
+  {
+    "id": "amber-return",
+    "timestamp": "2026-12-15T01:29:00-06:00",
+    "title": "Path lamps behind the leaves",
+    "components": [
+      "reflections",
+      "bridge-lighting",
+      "shoreline",
+      "water"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "The amber reflection still flashed as leaves crossed a path lamp.",
+    "evidence": "In the stair patch, peak RMS rose from 5.99 after multisampling to 8.40 with the new waves. Taking out the halo changed nothing. Removing the bright center eliminated the flash.",
+    "approach": "Moving the lamp 90 cm cleared one sightline. The same bright center still appeared through other gaps.",
+    "result": "A softer core and wider halo kept the landing lit. Peak flicker fell from 16.6 to 4.6 in River and 8.4 to 1.7 in Underneath. Both patches have repeatable checks.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "33adf2e95163227602ebe2b6a0e670b543598a52",
+      "f68589a781dcf6d2efe8631a198633a63d401629"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "Move the lamp 90 cm.",
+        "outcome": "Rejected. It cleared one sightline but remained visible through other gaps."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 16.6,
+        "unit": "RMS",
+        "context": "Legacy 27 trials around 33adf2e · River night, path lamp · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 4.6,
+        "unit": "RMS",
+        "context": "Legacy 27 trials around 33adf2e · River night, path lamp · after"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 8.4,
+        "unit": "RMS",
+        "context": "Legacy 27 trials around 33adf2e · Underneath night, path lamp · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 1.7,
+        "unit": "RMS",
+        "context": "Legacy 27 trials around 33adf2e · Underneath night, path lamp · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "gap-light.webp",
+        "role": "before",
+        "caption": "River, frame 11 · A brief amber column appears in the center."
+      },
+      {
+        "file": "gap-frost.webp",
+        "role": "after",
+        "caption": "Frosted globe · Less energy is concentrated in the core. A faint reflection remains."
+      },
+      {
+        "file": "steps-amber.webp",
+        "role": "diagnostic",
+        "caption": "West Island Avenue · Inspection from the river, looking past the pier toward the far staircase."
+      }
+    ]
+  },
+  {
+    "id": "sky-codec",
+    "timestamp": "2026-12-15T01:46:00-06:00",
+    "title": "Color blocks in the clouds",
+    "components": [
+      "sky",
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering",
+      "materials",
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Small squares broke up the sky in Close.",
+    "evidence": "Comparing the same 1030 × 530 crop against a near-lossless render showed color errors along cloud edges.",
+    "approach": "Test maximum-quality WebP, a near-lossless control and ordinary AVIF. Expand color differences before 10-bit encoding and compare the same patch after rendering.",
+    "result": "Color samples off by more than eight levels fell from 1.91% to 0.38%. The page shrank by 64 KB. Chrome loaded the JPEG fallback for both a rejected file and a simulated texture limit.",
+    "researchRefs": [
+      "sky-encoding"
+    ],
+    "commits": [
+      "8a8eb3bbb9eddd7aabc164589c8b3d705877b432",
+      "9948eb4982c1fbd1ff45e2650501419fc3e9ec77"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Keep the near-lossless sky.",
+        "outcome": "Rejected. It added 3.6 MB to the offline file."
+      },
+      {
+        "trial": "Use ordinary AVIF.",
+        "outcome": "Rejected. It softened cloud edges."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Channel errors over eight levels",
+        "value": 1.91,
+        "unit": "%",
+        "context": "Legacy 28 trials around 8a8eb3b · Close afternoon, 1030 × 530 sky crop against near-lossless · before"
+      },
+      {
+        "metric": "Channel errors over eight levels",
+        "value": 0.38,
+        "unit": "%",
+        "context": "Legacy 28 trials around 8a8eb3b · Close afternoon, 1030 × 530 sky crop against near-lossless · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "sky-blocks.webp",
+        "role": "before",
+        "caption": "WebP · Square color changes along the blue gaps between clouds."
+      },
+      {
+        "file": "sky-color.webp",
+        "role": "after",
+        "caption": "AVIF · Same region and exposure with expanded color differences during encoding."
+      }
+    ]
+  },
+  {
+    "id": "sun-angle",
+    "timestamp": "2026-12-15T01:51:00-06:00",
+    "title": "Western light across the river",
+    "components": [
+      "environment",
+      "atmosphere",
+      "vegetation",
+      "bridge",
+      "water"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "massive",
+    "outcome": "kept",
+    "opportunity": "The steel, trees and water looked evenly lit beneath a very wide bridge.",
+    "evidence": "In the Underneath photo, the shadow cuts across the water. The first render showed a continuous brown reflection.",
+    "approach": "Compare eight sun angles. The lower sun missed the braces and a later angle shaded most of the foreground. Shift the bright cloud bank from about 13° toward the selected sun elevation in both the sky and its probe, leaving horizon and zenith fixed.",
+    "result": "At the modeled August 7, 6 PM angle, light reaches the braces and divides the water diagonally. All three moving views averaged about 60 FPS in the augmotion check. The bright stripe still showed speckles.",
+    "researchRefs": [
+      "summer-sun"
+    ],
+    "commits": [
+      "e65f45e351d529ecf8c4237864bdd2b49bb625c8",
+      "b0183735ba197c73d7f9072c0feae33f6951049b"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Moving draw rate",
+        "value": 60.04,
+        "unit": "FPS",
+        "context": "augmotion trial · underneath-afternoon · 1920 × 1080, Chrome on M1 Max, preliminary harness"
+      }
+    ],
+    "frames": [
+      {
+        "file": "august-prior.webp",
+        "role": "trial",
+        "caption": "Low sun · Broad light on the far bank and little separation on the river."
+      },
+      {
+        "file": "august-under.webp",
+        "role": "after",
+        "caption": "Western sun · Light falls across the bracing, pier and river."
+      },
+      {
+        "file": "august-before.webp",
+        "role": "before",
+        "caption": "Previous light · Muted red face and pale sky."
+      },
+      {
+        "file": "august-close.webp",
+        "role": "after",
+        "caption": "Same camera · The raised lettering casts shadows across the enamel."
+      }
+    ]
+  },
+  {
+    "id": "sun-speckle",
+    "timestamp": "2026-12-15T01:59:00-06:00",
+    "title": "Speckles along the sunlit braces",
+    "components": [
+      "girders",
+      "renderer",
+      "bridge"
+    ],
+    "disciplines": [
+      "rendering",
+      "lighting"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "The bright stripe under the bridge broke into shifting dots.",
+    "evidence": "The pan heat map traced the stripe across several bays. The shadow filter rotated its samples at every screen pixel.",
+    "approach": "Compare a reduced radius with two sampling patterns fixed relative to the sun. The reduced radius left stair steps and the wider fixed pattern softened the edge.",
+    "result": "The smaller fixed filter cut peak RMS on a girder patch from 1.44 to 0.80. All three moving views held about 60 FPS in this check. The bottle cap still flickered.",
+    "researchRefs": [
+      "summer-sun",
+      "pan-protocol"
+    ],
+    "commits": [
+      "641c55c00922d14c56796ab51f4ccd53b473d428",
+      "80525c53d5f1e5a4e0e840cbee409464be2a0940"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "regression",
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 1.44,
+        "unit": "RMS",
+        "context": "Legacy 30 trials around 641c55c · Underneath afternoon, girder pan · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 0.8,
+        "unit": "RMS",
+        "context": "Legacy 30 trials around 641c55c · Underneath afternoon, girder pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "sun-speckled.webp",
+        "role": "before",
+        "caption": "Before · Dots along the diagonal mask the metal surface."
+      },
+      {
+        "file": "sun-filtered.webp",
+        "role": "after",
+        "caption": "After · Seams and rust remain visible across the stripe."
+      },
+      {
+        "file": "sun-hot.webp",
+        "role": "before",
+        "caption": "Before the change · Orange marks one-frame changes on the steel."
+      },
+      {
+        "file": "sun-cool.webp",
+        "role": "after",
+        "caption": "Same pan · Residual changes concentrate on the edges."
+      }
+    ]
+  },
+  {
+    "id": "cap-motion",
+    "timestamp": "2026-12-15T02:06:00-06:00",
+    "title": "Shimmer along the painted folds",
+    "components": [
+      "enamel",
+      "sign",
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Fine stripes on the bottle cap flashed during slow pans.",
+    "evidence": "All three daytime heat maps pointed to the lower edge. A thin triangle sometimes covered only the corner of a pixel, leaving the color sample outside the triangle.",
+    "approach": "Hiding the tubes and changing camera depth had little effect. Removing the painted bands helped but erased the design. Tested sampling color and surface direction separately, then together.",
+    "result": "Sampling both inside the visible metal preserved the folds. Peak flicker fell from 13.5 to 7.7 in Close and 14.0 to 7.6 in River. The same patches held with motion enabled. Fine wires still fluctuate.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "d958b67d80b2c122817edddf2a2ab8cb8f118b19",
+      "2c4320cd24755c106dfdca6418c29d501af32d34"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "Remove the painted bands.",
+        "outcome": "Rejected. It reduced shimmer at the cost of the cap design."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 13.5,
+        "unit": "RMS",
+        "context": "Legacy 31 trials around d958b67 · Close afternoon, lower cap pan · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 7.7,
+        "unit": "RMS",
+        "context": "Legacy 31 trials around d958b67 · Close afternoon, lower cap pan · after"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 14,
+        "unit": "RMS",
+        "context": "Legacy 31 trials around d958b67 · River afternoon, lower cap pan · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 7.6,
+        "unit": "RMS",
+        "context": "Legacy 31 trials around d958b67 · River afternoon, lower cap pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "shimmer-before.webp",
+        "role": "before",
+        "caption": "Before · Watch the narrow slivers at the left edge of the cap."
+      },
+      {
+        "file": "shimmer-covered.webp",
+        "role": "after",
+        "caption": "After · The same three frames with samples inside the metal."
+      },
+      {
+        "file": "shimmer-map.webp",
+        "role": "before",
+        "caption": "Before · Bright marks follow several vertical folds."
+      },
+      {
+        "file": "shimmer-held.webp",
+        "role": "after",
+        "caption": "After · The strongest marks on the skirt have faded."
+      }
+    ]
+  },
+  {
+    "id": "cap-alignment",
+    "timestamp": "2026-12-15T02:13:00-06:00",
+    "title": "Tilt and spacing of the bottle cap folds",
+    "components": [
+      "enamel",
+      "sign"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The diamond leaned inside an upright cap. The lower folds looked pinched at both ends.",
+    "evidence": [
+      "Correcting the perspective of a ",
+      {
+        "text": "survey photograph",
+        "cite": "register#face"
+      },
+      " against the 63 × 52 ft frame revealed the shared tilt. A ",
+      {
+        "text": "restoration photo",
+        "cite": "tmb"
+      },
+      " confirmed the eleven curved light patterns."
+    ],
+    "approach": "Deep, evenly spaced ribs made the metal look pleated all the way through. Tested shallower folds with the dark recesses painted in.",
+    "result": "A shared 6.4° tilt and a flared hem fit both views. Close and River held 60 fps in motion. The fold depth is an estimate.",
+    "researchRefs": [
+      "cap-fit"
+    ],
+    "commits": [
+      "2000efb689372ac34c389441bae19b8fb92a0246",
+      "0c597799c8cb901e25e16222024583a69f8c3891"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "rim-first.webp",
+        "role": "before",
+        "caption": "Before · The right edge tucks into the rim."
+      },
+      {
+        "file": "rim-corrected.webp",
+        "role": "after",
+        "caption": "After · The pleats extend beyond the rim on both sides."
+      },
+      {
+        "file": "rim-unlit.webp",
+        "role": "after",
+        "caption": "Detail · Separate sockets hold curved runs above the paint."
+      },
+      {
+        "file": "rim-lit.webp",
+        "role": "trial",
+        "caption": "Night trial · The bends read clearly. Hard bands in the glow remain visible."
+      }
+    ]
+  },
+  {
+    "id": "drawing-buffer",
+    "timestamp": "2026-12-15T02:16:00-06:00",
+    "title": "Keep the drawing buffer independent of the display size",
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "On a phone the scene itself extended past the visible viewport.",
+    "evidence": "Chrome touch emulation measured a 495 px layout on a 390 px screen. The intrinsic 300 px canvas width had been multiplied by the 1.65 render scale.",
+    "approach": "Measure the CSS canvas after rotation. Use those dimensions for aspect and apply the scale only through setDrawingBufferSize, retaining the three-megapixel cap.",
+    "result": "Seven emulated sizes fit after rotation. Desktop Close and River stayed pixel-identical. No physical phone measurement survives.",
+    "researchRefs": [],
+    "commits": [
+      "518b3be7a369da68add3cc4e18d53a19f4444ea8",
+      "41ae159bfe178fb1efc43509cd9d5f9e1decf6d1"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river"
+    ],
+    "conditions": [
+      "still"
+    ],
+    "promptRefs": [
+      "mobile"
+    ],
+    "origin": "user_feedback"
+  },
+  {
+    "id": "baseline-alignment",
+    "timestamp": "2026-12-15T02:49:00-06:00",
+    "title": "Check the raised sign and rail against the original sightlines",
+    "components": [
+      "renderer",
+      "sign",
+      "railing"
+    ],
+    "disciplines": [
+      "tooling",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "unchanged",
+    "opportunity": "The sign moved up in the frame. A camera change could have caused the same effect.",
+    "evidence": "The original Close now cuts off the sign and looks directly through the handrail.",
+    "approach": "Read the rendered camera matrices and compare the supplied pixels with fresh captures of the old build. The first Close afternoon check found 19 changed pixels. The separate capture check found 14. All differed by one color level.",
+    "result": "All six updated views matched the old eyes, rotations and lenses. The increased height and occlusion therefore remain visible in the matched evidence. The six supplied images are the reference.",
+    "researchRefs": [],
+    "commits": [
+      "9b429c112bc0d3e4eb7c9617ccb771e8e29b3dd7"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "promptRefs": [
+      "astra-brief"
+    ],
+    "origin": "prompt"
+  },
+  {
+    "id": "survey-record",
+    "timestamp": "2026-12-15T03:11:35-06:00",
+    "title": "Preserve the survey fits and the evidence behind them",
+    "components": [
+      "island",
+      "renderer",
+      "vegetation",
+      "buildings"
+    ],
+    "disciplines": [
+      "tooling",
+      "geography"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "The same scene combines measured elevations, inferred structure and licensed textures. Reviewers needed a way to tell them apart.",
+    "evidence": "The roof table has 259 fitted pairs for 292 plans. The tree positions in the island interior sample canopy cover. Neither describes every object on the island.",
+    "approach": "Pair the scene comparisons with their reasons and failed tests. Document the coordinate transform, ship the engine license and asset credits, and compare regenerated tables with the stored files.",
+    "result": "The offline survey check reproduces island.json and roofs.json. SURVEY.md separates the 5 m ground grid and 230 estimated crowns from the later near-bank fit.",
+    "researchRefs": [
+      "datum",
+      "roof-fits"
+    ],
+    "commits": [
+      "51a0a9c86143ddb136aeec0723f7996ecb0d0c8a",
+      "a88b1c59d59700a55dc104756d923eba9e572f62",
+      "897819576e0cbf8ecf7d99c6fa3e169ae09a6933",
+      "6bbcf1b375a8cb1e56d87a400fc5a3925dd208e2"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "promptRefs": [
+      "journal",
+      "journal-tone",
+      "four-questions"
+    ],
+    "origin": "user_feedback"
+  },
+  {
+    "id": "first-benchmark",
+    "timestamp": "2026-12-15T03:11:37-06:00",
+    "title": "Count displayed scene draws separately from offscreen passes",
+    "components": [
+      "renderer",
+      "environment"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "massive",
+    "outcome": "unchanged",
+    "opportunity": "The new film and mirror passes made raw render calls an unreliable frame count.",
+    "evidence": "The old build throttled idle animation. A moving-only average would hide that difference.",
+    "approach": "Count default-buffer clears in offline Chrome. Compare the baseline and both sets of views after warm-up. Keep the interval trace as well as the averages.",
+    "result": "The first published table at 388e5c5 has a 36.8 ms gap in stationary matched Underneath afternoon despite a 60.02 FPS average. This was the only updated gap above 1/30 s in that table. Its cause is unknown.",
+    "researchRefs": [],
+    "commits": [
+      "4bfd9aab459024dc447bce5b1e13c60434c62f58",
+      "388e5c5ddc0f8cb32f0c387a901141c5e87ab89f"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "promptRefs": [
+      "astra-brief"
+    ],
+    "origin": "prompt",
+    "measurements": [
+      {
+        "metric": "Longest draw interval",
+        "value": 36.8,
+        "unit": "ms",
+        "context": "388e5c5 · matched Underneath afternoon, idle, bench2, 1920 × 1080"
+      }
+    ]
+  },
+  {
+    "id": "monogram",
+    "timestamp": "2026-12-15T03:22:00-06:00",
+    "title": "The M and the two Rs",
+    "components": [
+      "lettering",
+      "sign"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "The crest had its colors reversed. Both Rs shared one outline.",
+    "evidence": [
+      "Straightening the ",
+      {
+        "text": "front photograph",
+        "cite": "register#face"
+      },
+      " exposed a pale M joined to a pale rim. The R in BEER has a smaller opening."
+    ],
+    "approach": "A scaled alphabet M left gaps at the rim. Redrew the sloping legs and tested a shorter opening for the small R.",
+    "result": "The dark center separates the green tube from the rim at night. Ten alternate text layouts rebuilt without moving the crest.",
+    "researchRefs": [
+      "fabrication"
+    ],
+    "commits": [
+      "ba15117ccbac5d44419da571b5634f0dea532260",
+      "a9ee76ba500997fffbbd65565bd62963423c9abe"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "roundel-old.webp",
+        "role": "before",
+        "caption": "Before · Dark M and identical proportions on both lines."
+      },
+      {
+        "file": "roundel-now.webp",
+        "role": "after",
+        "caption": "After · Pale crest, angled G and a shorter opening in the lower R."
+      }
+    ]
+  },
+  {
+    "id": "socket-rows",
+    "timestamp": "2026-12-15T03:29:00-06:00",
+    "title": "Alternating rows of lamps",
+    "components": [
+      "bulbs",
+      "lettering",
+      "sign"
+    ],
+    "disciplines": [
+      "geometry",
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The square grid was too dense on BEER and flashed when panning.",
+    "evidence": [
+      "The rectified ",
+      {
+        "text": "day sockets",
+        "cite": "register#face"
+      },
+      " and ",
+      {
+        "text": "night peaks",
+        "cite": "highsmith#lamps"
+      },
+      " gave pitches of about 13 cm above and 10 cm below. The ",
+      {
+        "text": "relighting report",
+        "cite": "relit"
+      },
+      " counts 1,100 replacements."
+    ],
+    "approach": "Wider spacing left gaps in narrow strokes. Centering the grid on each vertical stroke kept the rows even.",
+    "result": "Keep 17 staggered rows above and 15 below. Peak flicker in a Close crop fell from 6.6 to 4.9 by day and 4.1 to 3.4 at night. The model fits 1,044 lamps, 56 short of the reported count.",
+    "researchRefs": [
+      "lamp-grid",
+      "pan-protocol"
+    ],
+    "commits": [
+      "ba15117ccbac5d44419da571b5634f0dea532260",
+      "a9ee76ba500997fffbbd65565bd62963423c9abe"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 6.6,
+        "unit": "RMS",
+        "context": "Legacy 42 trials around ba15117 · Close afternoon, socket rows · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 4.9,
+        "unit": "RMS",
+        "context": "Legacy 42 trials around ba15117 · Close afternoon, socket rows · after"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 4.1,
+        "unit": "RMS",
+        "context": "Legacy 42 trials around ba15117 · Close night, socket rows · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 3.4,
+        "unit": "RMS",
+        "context": "Legacy 42 trials around ba15117 · Close night, socket rows · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "grid-start.webp",
+        "role": "before",
+        "caption": "Before · Straight rows crowd the lower letters."
+      },
+      {
+        "file": "grid-break.webp",
+        "role": "after",
+        "caption": "After · Alternate rows shift by half a spacing."
+      },
+      {
+        "file": "row-start.webp",
+        "role": "before",
+        "caption": "Before · Aligned sockets on the three central letters."
+      },
+      {
+        "file": "row-fitted.webp",
+        "role": "after",
+        "caption": "After · The narrowest stroke alternates three and two lamps."
+      }
+    ]
+  },
+  {
+    "id": "lit-enamel",
+    "timestamp": "2026-12-15T03:42:00-06:00",
+    "title": "Light on the sign face",
+    "components": [
+      "enamel",
+      "bulbs",
+      "sign"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Bands of light floated beyond the red corners.",
+    "evidence": "From the island end of the sidewalk the glow separated from its tubes. Two transparent sheets sat in front of the metal.",
+    "approach": "Lower opacity left the offset. Removing the sheets lost the color on the rim.",
+    "result": "Calculate the light from each tube and bulb once at startup. It follows the enamel from the side and reflects with it. The calculation approximates the distance to each surface.",
+    "researchRefs": [
+      "diamond-fit"
+    ],
+    "commits": [
+      "a04c0d05475522bdf2f341462b34dce3a0655185",
+      "606cb5ed9feeaaf211790087629b2b61429762e2"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "night"
+    ],
+    "origin": "regression",
+    "frames": [
+      {
+        "file": "drifting-spill.webp",
+        "role": "trial",
+        "caption": "Trial · The faded overlay still hangs off the left tip."
+      },
+      {
+        "file": "surface-spill.webp",
+        "role": "after",
+        "caption": "After · The color stays on the edges of the metal."
+      }
+    ]
+  },
+  {
+    "id": "tube-diffusion",
+    "timestamp": "2026-12-15T03:45:00-06:00",
+    "title": "Glare around narrow lights",
+    "components": [
+      "renderer",
+      "bulbs",
+      "sign"
+    ],
+    "disciplines": [
+      "rendering",
+      "lighting"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Brighter tubes exposed square patches of glare and a shimmering green edge.",
+    "evidence": "The side view showed the squares above the crest. A 27-frame pan put the strongest changes on the upright tubes.",
+    "approach": "A wide blur filled the diamond with yellow. Heavy smoothing merged the small lamps.",
+    "result": "Filter each glow size separately and soften bright edges by a fraction of a pixel. Close upper-frame flicker fell from 1.07 to 0.76 RMS. The River letters still shimmer.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "ad43dedfc6bcd2e38b11cd6c19161f9efaba48a0",
+      "606cb5ed9feeaaf211790087629b2b61429762e2"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "regression",
+    "measurements": [
+      {
+        "metric": "Upper-frame excursion",
+        "value": 1.07,
+        "unit": "RMS",
+        "context": "Legacy 45 trials around ad43ded · Close night, 27-frame pan · before"
+      },
+      {
+        "metric": "Upper-frame excursion",
+        "value": 0.76,
+        "unit": "RMS",
+        "context": "Legacy 45 trials around ad43ded · Close night, 27-frame pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "boxy-halo.webp",
+        "role": "trial",
+        "caption": "Trial · Square steps above the M and along the rim."
+      },
+      {
+        "file": "diffuse-halo.webp",
+        "role": "after",
+        "caption": "After · A smoother falloff leaves the red pair distinct."
+      },
+      {
+        "file": "heavy-halo.webp",
+        "role": "trial",
+        "caption": "Trial · Heavier blur obscures the bulb rows."
+      },
+      {
+        "file": "tight-halo.webp",
+        "role": "after",
+        "caption": "After · Lighter filtering preserves separate points."
+      }
+    ]
+  },
+  {
+    "id": "lamp-angle",
+    "timestamp": "2026-12-15T03:49:00-06:00",
+    "title": "A streetlamp behind the rail",
+    "components": [
+      "bridge-lighting",
+      "railing",
+      "bridge"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "A point of orange flashed through the railing for one frame.",
+    "evidence": "The River heat map led to frame 15. Hiding just the glass reduced peak flicker in that patch from 6.08 to 3.15 RMS.",
+    "approach": "Dimming the whole lens dulled the light from below. Tested a brighter underside and a shaded edge.",
+    "result": "Keep the directional lens. The same patch measured 3.74 alone and 3.65 with the final filter. The gap still exposes some light.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "aeba41f14e3e4c2660da561e36f442f7e3076e1e",
+      "606cb5ed9feeaaf211790087629b2b61429762e2"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "regression",
+    "frames": [
+      {
+        "file": "through-iron.webp",
+        "role": "before",
+        "caption": "Before · Watch the orange spot in the center frame."
+      },
+      {
+        "file": "aimed-light.webp",
+        "role": "after",
+        "caption": "After · The same gap reveals a dimmer edge."
+      },
+      {
+        "file": "low-road.webp",
+        "role": "trial",
+        "caption": "Trial · Uniform dimming seen from below."
+      },
+      {
+        "file": "lit-road.webp",
+        "role": "after",
+        "caption": "After · The underside stays bright."
+      }
+    ]
+  },
+  {
+    "id": "twin-contours",
+    "timestamp": "2026-12-15T03:51:00-06:00",
+    "title": "Route paired tubes over the letters without hitting sockets",
+    "components": [
+      "sign",
+      "lettering",
+      "bulbs",
+      "enamel"
+    ],
+    "disciplines": [
+      "geometry",
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "One red stripe disappeared behind the G. The pale arcs were too evenly spaced.",
+    "evidence": [
+      "Separated pixels by color in a ",
+      {
+        "text": "night photograph",
+        "cite": "highsmith#lamps"
+      },
+      ". Two red lines cross the letters. The yellow lines diverge near the sides."
+    ],
+    "approach": "Fit the upper and lower arcs independently. Raise paired tubes across the letters and compare each proposed mount with all 1,044 sockets.",
+    "result": "The front view resolves both lines, though they merge at a distance. Skipping occupied sites until centers clear 74 mm fits 128 supports with no socket collisions. The spacing updates with the text.",
+    "researchRefs": [
+      "diamond-fit",
+      "lamp-grid"
+    ],
+    "commits": [
+      "5d89e6cb3eb3f2c57d2f64f46a844257e2872497",
+      "606cb5ed9feeaaf211790087629b2b61429762e2",
+      "1a26514449591031a9520edd10eacbe6937d982d"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Scale one oval around the diamond.",
+        "outcome": "Rejected. It left too little room near the T."
+      },
+      {
+        "trial": "Space supports uniformly.",
+        "outcome": "Five hit sockets, four on one run and one on the other. An oblique look at G confirmed the collision."
+      }
+    ],
+    "frames": [
+      {
+        "file": "single-diamond.webp",
+        "role": "before",
+        "caption": "Before · A single stripe disappears behind the letters."
+      },
+      {
+        "file": "double-diamond.webp",
+        "role": "after",
+        "caption": "After · Raised tubes cross the G and T."
+      },
+      {
+        "file": "socket-clash.webp",
+        "role": "before",
+        "caption": "Before · A support enters the lower left bulb."
+      },
+      {
+        "file": "socket-room.webp",
+        "role": "after",
+        "caption": "After · The support moves into the opening."
+      }
+    ]
+  },
+  {
+    "id": "deck-light",
+    "timestamp": "2026-12-15T04:02:00-06:00",
+    "title": "Two lights visible through small gaps",
+    "components": [
+      "bridge-lighting",
+      "suspension",
+      "deck",
+      "vegetation",
+      "bridge"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "A white speck flashed through the bridge deck. An orange point blinked behind leaves.",
+    "evidence": "Projected the lamps into the flicker map. The white light lined up with a cable fixture 145 m away. The orange one matched a streetlight 271 m away.",
+    "approach": "Removing the halos had little effect. Disabling each group of lamps isolated the two sources.",
+    "result": "Aim the streetlights down and spread the cable light over a larger area. Peak patch RMS fell from 9.49 to 3.80 at the deck and 7.65 to 2.64 in the trees. A faint glint remains.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "97d834e4f842c54383a461f3cdf3c4bbf0b5da5f",
+      "3ec64a8db7022170317efc00610b164a17e9a3b6"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "regression",
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 9.49,
+        "unit": "RMS",
+        "context": "Legacy 48 trials around 97d834e · Underneath night, deck opening · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 3.8,
+        "unit": "RMS",
+        "context": "Legacy 48 trials around 97d834e · Underneath night, deck opening · after"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 7.65,
+        "unit": "RMS",
+        "context": "Legacy 48 trials around 97d834e · River night, foliage gap · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 2.64,
+        "unit": "RMS",
+        "context": "Legacy 48 trials around 97d834e · River night, foliage gap · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "deck-spark.webp",
+        "role": "before",
+        "caption": "Before · The center frame exposes a bright lamp."
+      },
+      {
+        "file": "deck-filtered.webp",
+        "role": "after",
+        "caption": "After · A narrow glint stays in the gap."
+      },
+      {
+        "file": "leaf-spark.webp",
+        "role": "before",
+        "caption": "Before · An orange point shows through the tree."
+      },
+      {
+        "file": "leaf-filtered.webp",
+        "role": "after",
+        "caption": "After · The foliage stays dark throughout the pan."
+      }
+    ]
+  },
+  {
+    "id": "anchored-glare",
+    "timestamp": "2026-12-15T04:05:00-06:00",
+    "title": "Glare at the sidewalk",
+    "components": [
+      "bridge-lighting",
+      "railing",
+      "bridge"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "A dark wedge cut through the streetlamp halo.",
+    "evidence": "A low angle revealed the housing passing through the flat glow. Moving the glow closer to the camera also shifted it sideways near the screen edge.",
+    "approach": "Removing it entirely lost the warm light above the rail. A stronger halo obscured the fixture up close.",
+    "result": "Move the glow along the viewing ray. Reduce it as the lens fills more of the screen. The housing stays legible. River and Underneath held 60 FPS in the night movement check.",
+    "researchRefs": [],
+    "commits": [
+      "97d834e4f842c54383a461f3cdf3c4bbf0b5da5f",
+      "3ec64a8db7022170317efc00610b164a17e9a3b6"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "regression",
+    "frames": [
+      {
+        "file": "hood-clip.webp",
+        "role": "before",
+        "caption": "Before · The front corner clips the glow."
+      },
+      {
+        "file": "hood-clear.webp",
+        "role": "after",
+        "caption": "After · The entire fixture reads as one shape."
+      },
+      {
+        "file": "hood-dim.webp",
+        "role": "trial",
+        "caption": "Trial · The distant orange lamps nearly disappear."
+      },
+      {
+        "file": "hood-wide.webp",
+        "role": "after",
+        "caption": "After · Soft light still marks the road."
+      }
+    ]
+  },
+  {
+    "id": "frosted-bulbs",
+    "timestamp": "2026-12-15T04:14:00-06:00",
+    "title": "Lamp shape and scale",
+    "components": [
+      "bulbs",
+      "sign"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "The unlit bulbs looked like bolt heads.",
+    "evidence": [
+      "The ",
+      {
+        "text": "installation report",
+        "cite": "tmb"
+      },
+      " describes RGBW lamps. The ",
+      {
+        "text": "supplier’s drawing",
+        "cite": "drawing"
+      },
+      " shows a 45 mm globe and a 26 mm neck."
+    ],
+    "approach": [
+      "A tall bulb projected too far past the collar. The ",
+      {
+        "text": "RGBW specifications",
+        "cite": "globe"
+      },
+      " favor a shorter, frosted globe."
+    ],
+    "result": "Fit the round profile to a stepped socket. Side views show the neck and a narrow lip. The exact installed model remains uncertain.",
+    "researchRefs": [
+      "sockets"
+    ],
+    "commits": [
+      "050916d5090c667c96a089939009f20f3212487b",
+      "3fc3249252e868cc1472d9edf811463d6f38d1be"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "faceted-bulbs.webp",
+        "role": "before",
+        "caption": "Before · Flat facets and wide brass collars."
+      },
+      {
+        "file": "short-globes.webp",
+        "role": "after",
+        "caption": "After · Frosted globes and narrower fittings."
+      }
+    ]
+  },
+  {
+    "id": "socket-sun",
+    "timestamp": "2026-12-15T04:17:00-06:00",
+    "title": "Small shadows on the enamel",
+    "components": [
+      "bulbs",
+      "lettering",
+      "sign"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "The bulbs cast no clear shadows in daylight.",
+    "evidence": "One sample of the scene shadow map spans about 73 mm. A globe is only 45 mm across.",
+    "approach": "Painting shadows on the letters left an orange mark behind each bulb at night.",
+    "result": "Project the globe and socket along the sun direction. Apply the shadow to direct light only. The night close-up now shows the light from neighboring bulbs.",
+    "researchRefs": [
+      "sockets",
+      "summer-sun"
+    ],
+    "commits": [
+      "050916d5090c667c96a089939009f20f3212487b",
+      "3fc3249252e868cc1472d9edf811463d6f38d1be"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "sun-at-night.webp",
+        "role": "trial",
+        "caption": "Trial · A daytime shadow remains beside every glowing bulb."
+      },
+      {
+        "file": "light-at-night.webp",
+        "role": "after",
+        "caption": "After · Even falloff on the enamel at night."
+      }
+    ]
+  },
+  {
+    "id": "uneven-output",
+    "timestamp": "2026-12-15T04:22:00-06:00",
+    "title": "Lamp color and brightness",
+    "components": [
+      "bulbs",
+      "lettering",
+      "sign"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "Identical bulbs made the letters look freshly printed.",
+    "evidence": [
+      "Samples around bright points in ",
+      {
+        "text": "Highsmith’s night photo",
+        "cite": "highsmith#lamps"
+      },
+      " showed a few cool and pink lamps among warm ones."
+    ],
+    "approach": "Dimming 67 bulbs left gaps in the lettering. Stronger points increased shimmer.",
+    "result": "Vary output slightly and keep 17 dim bulbs. Peak flicker in the River lettering patch fell from 4.58 to 3.84 RMS over 27 frames. Individual colors and positions are estimates.",
+    "researchRefs": [
+      "sockets",
+      "pan-protocol"
+    ],
+    "commits": [
+      "050916d5090c667c96a089939009f20f3212487b",
+      "3fc3249252e868cc1472d9edf811463d6f38d1be"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 4.58,
+        "unit": "RMS",
+        "context": "Legacy 52 trials around 050916d · River night, letters, 27 frames · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 3.84,
+        "unit": "RMS",
+        "context": "Legacy 52 trials around 050916d · River night, letters, 27 frames · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "many-dim.webp",
+        "role": "trial",
+        "caption": "Trial · Adjacent dim bulbs open dark gaps on the G and A."
+      },
+      {
+        "file": "few-dim.webp",
+        "role": "after",
+        "caption": "After · A few dim or cooler bulbs stand out at close range."
+      }
+    ]
+  },
+  {
+    "id": "panel-pitch",
+    "timestamp": "2026-12-15T04:26:00-06:00",
+    "title": "Joints across the painted cap",
+    "components": [
+      "enamel",
+      "sign"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Panel lines changed direction at the diamond and disappeared below the rim.",
+    "evidence": [
+      "Correcting perspective in the ",
+      {
+        "text": "Register photo",
+        "cite": "register#face"
+      },
+      " revealed five vertical and eleven horizontal lines. Comparing red pixels with their local average made the dark seams visible across paint colors."
+    ],
+    "approach": "A separate grid on each part broke the alignment. Heavy bends made the sheets look inflated.",
+    "result": "Use one grid at roughly 3 × 1.165 m. A bridge close-up shows the center seam continuing through the rim and folds.",
+    "researchRefs": [
+      "sheet-grid"
+    ],
+    "commits": [
+      "930662d3dccafa0acd21f3648f60fb62d74c0d5c",
+      "945e9bc7a52bb0c35e3853544170150e2e414dbb"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "joint-mismatch.webp",
+        "role": "before",
+        "caption": "Before · The center joint stops at the diamond."
+      },
+      {
+        "file": "joint-through.webp",
+        "role": "after",
+        "caption": "After · One seam crosses the red, black and silver paint."
+      }
+    ]
+  },
+  {
+    "id": "sheet-wear",
+    "timestamp": "2026-12-15T04:38:00-06:00",
+    "title": "Glaze and runoff",
+    "components": [
+      "enamel",
+      "sign"
+    ],
+    "disciplines": [
+      "materials"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "Glare turned the diamond peach. The finish looked new.",
+    "evidence": [
+      "The local July bridge photo shows strong red at an angle. The ",
+      {
+        "text": "survey photo",
+        "cite": "register#face"
+      },
+      " shows two rows of marks around BEER and little damage elsewhere."
+    ],
+    "approach": "More gloss washed out the red. The first rain streaks ended in black dashes where the calculation ran a pixel beyond the stain.",
+    "result": "Soften the glare and stop each streak at its assigned length. The streaks follow gravity across the tilted panels. The locations of individual fittings are estimates.",
+    "researchRefs": [
+      "sheet-grid"
+    ],
+    "commits": [
+      "930662d3dccafa0acd21f3648f60fb62d74c0d5c",
+      "945e9bc7a52bb0c35e3853544170150e2e414dbb"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "glaze-test.webp",
+        "role": "trial",
+        "caption": "Trial · Bright bands obscure the red paint."
+      },
+      {
+        "file": "glaze-retained.webp",
+        "role": "after",
+        "caption": "After · Slight differences in gloss separate the sheets."
+      },
+      {
+        "file": "rain-tail.webp",
+        "role": "trial",
+        "caption": "Trial · Hard black lines below the fasteners."
+      },
+      {
+        "file": "rain-stops.webp",
+        "role": "after",
+        "caption": "After · The marks taper into the red."
+      }
+    ]
+  },
+  {
+    "id": "tube-shadows",
+    "timestamp": "2026-12-15T04:49:00-06:00",
+    "title": "Resolve shadows under the tubes without losing the crest",
+    "components": [
+      "sign",
+      "enamel",
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "partially_kept",
+    "opportunity": "The pale tubes looked painted on. A sharper local shadow restored depth in Close but shimmered across the river.",
+    "evidence": "A scene shadow sample spans about 73 mm. The tubes measure 46–52 mm in the model. Resolving them raised peak RMS on the lower folds from 5.37 to 6.75 during a 27-frame River pan.",
+    "approach": "Render a 21 m square around the sign once at startup, about 12 mm per sample. Tune the depth offset and lower contrast where one pixel covers several samples.",
+    "result": "Close kept the gap between tube and metal. River improved to 5.93 RMS but remained above 5.37. Both moving views held about 60 FPS in this check.",
+    "researchRefs": [
+      "summer-sun",
+      "pan-protocol"
+    ],
+    "commits": [
+      "719b565756e228b8f7f12afb1a4a3d205e7f2768",
+      "945e9bc7a52bb0c35e3853544170150e2e414dbb"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "Increase the shadow offset to clear stripes on flat panels.",
+        "outcome": "Too much offset erased small shadows."
+      },
+      {
+        "trial": "Bake the shadows into the paint.",
+        "outcome": "Rejected. The first bake missed the crest and the corrected bake still scored 6.16 RMS."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Peak patch excursion",
+        "value": 5.37,
+        "unit": "RMS",
+        "context": "Legacy 56 trials around 719b565 · River afternoon, lower folds, 27 frames · before"
+      },
+      {
+        "metric": "Peak patch excursion",
+        "value": 5.93,
+        "unit": "RMS",
+        "context": "Legacy 56 trials around 719b565 · River afternoon, lower folds, 27 frames · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "tubes-no-shadow.webp",
+        "role": "before",
+        "caption": "Before · Daylight reaches the paint under the glass."
+      },
+      {
+        "file": "tube-bracket-cast.webp",
+        "role": "after",
+        "caption": "After · The shadows follow both the tubes and their brackets."
+      },
+      {
+        "file": "missing-monogram.webp",
+        "role": "trial",
+        "caption": "Trial · The tube above the M casts no shadow."
+      },
+      {
+        "file": "monogram-shadow.webp",
+        "role": "after",
+        "caption": "After · A clear shadow behind the green tube."
+      },
+      {
+        "file": "metal-bridge-wide.webp",
+        "role": "before",
+        "caption": "Before · Original finish and scene shadows."
+      },
+      {
+        "file": "metal-bridge-result.webp",
+        "role": "after",
+        "caption": "After · Panel joints, deeper red and local shadows."
+      }
+    ]
+  },
+  {
+    "id": "surveyed-crowns",
+    "timestamp": "2026-12-15T05:07:00-06:00",
+    "title": "Grow the near bank through the measured gaps and overhangs",
+    "components": [
+      "branches",
+      "canopy",
+      "vegetation",
+      "island"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry",
+      "animation"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Rows of similar crowns formed a hedge across the school. Little of its brickwork showed through.",
+    "evidence": [
+      "Fitting ten landmarks to the July bridge photo gave a mean error of 3.25 px per coordinate. The ",
+      {
+        "text": "projected scan",
+        "cite": "usgs-3dep#central-mississippi"
+      },
+      " shows the dip at the school, a 21.6 m crown near the sign and separate lobes over water."
+    ],
+    "approach": [
+      "Replace height averages with ",
+      {
+        "text": "competition for nearby occupied cells",
+        "cite": "space-colonization#growth"
+      },
+      ". Compare the opening above the school and the overhangs from Close and River."
+    ],
+    "result": "At 78 cm per cell, 25,727 targets guided 57 trees. Both silhouettes read from the river. Trunks and individual branch paths remain inferred.",
+    "researchRefs": [
+      "crown-fit",
+      "growth-field"
+    ],
+    "commits": [
+      "95e6cfff20c5788f9ee3505a0f9a43d995fdc0e1",
+      "01d55dfbeda5b8e0ad12a3d4e624b3454e0a6bf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Use a coarser grid.",
+        "outcome": "It closed the gaps between lobes."
+      },
+      {
+        "trial": "Use the finest trial grid.",
+        "outcome": "Rejected. River gained 138,000 triangles and holes opened around the sign."
+      }
+    ],
+    "frames": [
+      {
+        "file": "grove-profile.webp",
+        "role": "diagnostic",
+        "caption": "Elevation · Blue points mark the higher crowns. The sign is the orange grid."
+      },
+      {
+        "file": "grove-sightline.webp",
+        "role": "diagnostic",
+        "caption": "Photo angle · The roof shows through the dip left of the blue crown."
+      },
+      {
+        "file": "grove-regular.webp",
+        "role": "before",
+        "caption": "Before · Early branches obscure the school."
+      },
+      {
+        "file": "grove-compete.webp",
+        "role": "after",
+        "caption": "After · The roof and more windows show in the dip."
+      },
+      {
+        "file": "grove-channel-old.webp",
+        "role": "before",
+        "caption": "Before · Evenly spaced crowns across the lower frame."
+      },
+      {
+        "file": "grove-channel-fit.webp",
+        "role": "after",
+        "caption": "After · Separate lower branches lean over the rocks."
+      }
+    ]
+  },
+  {
+    "id": "lower-tube-clearance",
+    "timestamp": "2026-12-15T05:09:00-06:00",
+    "title": "Clearance below the sign",
+    "components": [
+      "canopy",
+      "vegetation",
+      "sign"
+    ],
+    "disciplines": [
+      "geometry",
+      "composition"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "One new crown cut through the bottom green line in River.",
+    "evidence": "In the night photo the green tube runs continuously. A night capture showed the exact overlap.",
+    "approach": "All three branch densities crossed the tube. Shortening one tree above 6 m kept the surrounding canopy intact.",
+    "result": "Compress that upper crown by 10.5%, roughly a meter. Both green runs are visible from River. This deliberately departs from the measured envelope.",
+    "researchRefs": [
+      "crown-fit"
+    ],
+    "commits": [
+      "95e6cfff20c5788f9ee3505a0f9a43d995fdc0e1",
+      "01d55dfbeda5b8e0ad12a3d4e624b3454e0a6bf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "night"
+    ],
+    "origin": "regression",
+    "frames": [
+      {
+        "file": "canopy-over-tube.webp",
+        "role": "before",
+        "caption": "Before · Leaves cover a section of the lower tubes."
+      },
+      {
+        "file": "canopy-clear-tube.webp",
+        "role": "after",
+        "caption": "After · Light runs above the same branch."
+      }
+    ]
+  },
+  {
+    "id": "leaf-edges",
+    "timestamp": "2026-12-15T05:11:00-06:00",
+    "title": "Flicker at the leaf edges",
+    "components": [
+      "leaves",
+      "vegetation",
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "rejected",
+    "opportunity": "Fine leaves shimmered when the view turned.",
+    "evidence": "With wind frozen, a 27-frame pan gave 2.09 RMS in Close and 2.02 in River.",
+    "approach": "Compare four changes to detail and opacity against the frozen control. Correcting partly transparent colors made the greens glow and raised Close to 2.41 RMS.",
+    "result": "Keep the original texture settings. Every River trial increased whole-frame flicker. The subsequent film pass tested diffusion after combining the canopy and sky.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "01d55dfbeda5b8e0ad12a3d4e624b3454e0a6bf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "Correct the color of partly transparent leaves.",
+        "outcome": "Rejected. Greens glowed in the shade and Close rose to 2.41 RMS."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.0236,
+        "unit": "RMS",
+        "context": "leafEdgesMotion/control · River afternoon, frozen 27-frame pan"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.0852,
+        "unit": "RMS",
+        "context": "leafEdgesMotion/neutral · River afternoon, frozen 27-frame pan"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.0982,
+        "unit": "RMS",
+        "context": "leafEdgesMotion/soft · River afternoon, frozen 27-frame pan"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.1617,
+        "unit": "RMS",
+        "context": "leafEdgesMotion/covered · River afternoon, frozen 27-frame pan"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.1845,
+        "unit": "RMS",
+        "context": "leafEdgesMotion/edge · River afternoon, frozen 27-frame pan"
+      }
+    ],
+    "frames": [
+      {
+        "file": "grove-overbright.webp",
+        "role": "trial",
+        "caption": "Rejected · Bright green covers the shaded gaps."
+      },
+      {
+        "file": "grove-slope.webp",
+        "role": "after",
+        "caption": "Retained · Darker gaps still separate overlapping leaves."
+      }
+    ]
+  },
+  {
+    "id": "branch-storage",
+    "timestamp": "2026-12-15T05:20:00-06:00",
+    "title": "Survey data in one offline file",
+    "components": [
+      "branches",
+      "vegetation",
+      "renderer"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The first branch table added 294 KB of text to an offline scene.",
+    "evidence": "The 11,329 points spanned about 235 m along the bank. Each individual branch moved at most 77 cm along any axis.",
+    "approach": "Full coordinates repeated the same digits. Relative offsets fit in three signed bytes at centimeter precision.",
+    "result": "Pack each limb into eight bytes. The trees added about 124 KB to the HTML. An offline rebuild matched every point and all nine Chrome captures matched the full-coordinate version.",
+    "researchRefs": [
+      "growth-field"
+    ],
+    "commits": [
+      "95e6cfff20c5788f9ee3505a0f9a43d995fdc0e1",
+      "01d55dfbeda5b8e0ad12a3d4e624b3454e0a6bf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "still"
+    ],
+    "origin": "agent_observation"
+  },
+  {
+    "id": "canopy-elbows",
+    "timestamp": "2026-12-15T05:21:00-06:00",
+    "title": "Bends between forks",
+    "components": [
+      "branches",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "The nearest limbs looked like black pipes joined at sharp angles.",
+    "evidence": "Looking down from the end of the walk showed each segment narrowing by 37% before widening again.",
+    "approach": "A nearly constant diameter looked tubular. Keeping every fork fixed and smoothing only the points between them removed the abrupt kinks.",
+    "result": "Give each short segment a 14% taper. Check the curve against the bright leaves. The same branch still reaches both forks.",
+    "researchRefs": [
+      "growth-field"
+    ],
+    "commits": [
+      "1a4595f17cf5ed12e17b0eec8e6ed25c634da66d",
+      "01d55dfbeda5b8e0ad12a3d4e624b3454e0a6bf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "crooked-limb.webp",
+        "role": "before",
+        "caption": "Before · A hard angle above the large fork."
+      },
+      {
+        "file": "smooth-limb.webp",
+        "role": "after",
+        "caption": "After · The limb curves into the light."
+      }
+    ]
+  },
+  {
+    "id": "dry-shoots",
+    "timestamp": "2026-12-15T05:24:00-06:00",
+    "title": "Pale trees in front of the school",
+    "components": [
+      "branches",
+      "canopy",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "Two bare trees disappeared into the shade. Brightening them exposed identical Y-shaped forks.",
+    "evidence": "The July photo shows fine pale branches over the brick. In Close, the model’s tips all split at the same point.",
+    "approach": "Denser twigs filled the silhouette but flickered almost as much as the regular forks. Longer twigs rose in spikes.",
+    "result": "Vary where the side shoots begin and let some stop early. Peak flicker near the windows fell from 7.70 to 5.78 RMS in the trial and measured 5.83 after packing.",
+    "researchRefs": [
+      "crown-fit"
+    ],
+    "commits": [
+      "1a4595f17cf5ed12e17b0eec8e6ed25c634da66d",
+      "01d55dfbeda5b8e0ad12a3d4e624b3454e0a6bf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "canopy-fan-tips.webp",
+        "role": "trial",
+        "caption": "Trial · Repeated upright forks against the foliage."
+      },
+      {
+        "file": "canopy-staggered.webp",
+        "role": "after",
+        "caption": "After · Short shoots split partway up the larger branch."
+      }
+    ]
+  },
+  {
+    "id": "daytime-diffusion",
+    "timestamp": "2026-12-15T05:28:00-06:00",
+    "title": "Daylight shimmer and lettering detail",
+    "components": [
+      "renderer",
+      "canopy",
+      "sign"
+    ],
+    "disciplines": [
+      "rendering",
+      "lighting"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "opportunity": "Smoothing the canopy also softened the small bulbs.",
+    "evidence": "Comparing the sign with a one-pixel blur measured fine contrast. The widest filter lost 31%.",
+    "approach": "Test fixed strengths and then weight diffusion by color, contrast or brightness. Compare the same live pan against fine contrast on the sign.",
+    "result": "Soften dark edges more than bright enamel. With wind on, Close fell from 2.13 to 1.82 RMS and River from 2.07 to 1.80. The Close sign lost 18% of fine contrast.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "37acf473ddfebf0f1ef916a240d1aabde1beafe5",
+      "01d55dfbeda5b8e0ad12a3d4e624b3454e0a6bf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "Use the widest fixed blur.",
+        "outcome": "Rejected. The sign lost 31% of its fine contrast."
+      },
+      {
+        "trial": "Compare gentle, shade and tone in orderedTipsMotion.",
+        "outcome": "River afternoon live RMS was 1.881, 1.838 and 1.802 respectively against 2.069 for the control. Brightness weighting kept the folds distinct."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.13,
+        "unit": "RMS",
+        "context": "Legacy 64 trials around 37acf47 · Close afternoon, wind on · before"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 1.82,
+        "unit": "RMS",
+        "context": "Legacy 64 trials around 37acf47 · Close afternoon, wind on · after"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.07,
+        "unit": "RMS",
+        "context": "Legacy 64 trials around 37acf47 · River afternoon, wind on · before"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 1.8,
+        "unit": "RMS",
+        "context": "Legacy 64 trials around 37acf47 · River afternoon, wind on · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "diffusion-heavy.webp",
+        "role": "trial",
+        "caption": "Rejected · Broad diffusion softened the socket rows."
+      },
+      {
+        "file": "diffusion-fine.webp",
+        "role": "after",
+        "caption": "After · The red panel and pale letters keep a firmer edge."
+      }
+    ]
+  },
+  {
+    "id": "folded-sprays",
+    "timestamp": "2026-12-15T05:45:00-06:00",
+    "title": "Folds in the nearest branches",
+    "components": [
+      "leaves",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry",
+      "rendering",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "rejected",
+    "opportunity": "The nearest foliage folded into fans when viewed along the railing.",
+    "evidence": "The crop above the fork shows several sprays converging along the same diagonal. In brushTrial/profile.json, the near view submits 5,917,795 triangles in base and 9,792,867 in bend.",
+    "approach": "Fade card edges, then add subdivisions to bend the surfaces. The first trial opened gaps. The second left the ridges visible.",
+    "result": "Keep the simpler surfaces for distant crowns. Test separate leaves on the branches within sight of the walk.",
+    "researchRefs": [],
+    "commits": [
+      "a621e771aad826ed7f0dd5b8ef991b1db12d521b"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Triangles",
+        "value": 5.92,
+        "unit": "million",
+        "context": "brushTrial/base vs bend · Near fork, subdivisions trial only · before"
+      },
+      {
+        "metric": "Triangles",
+        "value": 9.79,
+        "unit": "million",
+        "context": "brushTrial/base vs bend · Near fork, subdivisions trial only · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "fans-before.webp",
+        "role": "before",
+        "caption": "Before · Several fans meet above the fork."
+      },
+      {
+        "file": "fans-bent.webp",
+        "role": "trial",
+        "caption": "More subdivisions · The ridges still cross the upper right."
+      }
+    ]
+  },
+  {
+    "id": "separate-leaves",
+    "timestamp": "2026-12-15T05:49:00-06:00",
+    "title": "Fitting individual leaves",
+    "components": [
+      "leaves",
+      "branches",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "animation",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "partially_kept",
+    "opportunity": "Leaves on one surface all turned together.",
+    "evidence": "A bright streak followed a whole row of leaves through a slow pan across the fork.",
+    "approach": [
+      "Cut six ",
+      {
+        "text": "photographic leaf shapes",
+        "cite": "foliage#color"
+      },
+      " from an atlas. Compare size, angles and twig density on a close pass beside the fork."
+    ],
+    "result": "Smaller, separately angled leaves cut the live pan score from 2.17 to 1.79 RMS. The worst frame in one 32 × 32 px patch rose from 2.10 to 2.42.",
+    "researchRefs": [
+      "wind-layers"
+    ],
+    "commits": [
+      "e1b80da6ee227aae563bc97069ba0b9763dbdf97",
+      "a621e771aad826ed7f0dd5b8ef991b1db12d521b"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Increase leaf size.",
+        "outcome": "Larger leaves hid the fork."
+      },
+      {
+        "trial": "Add finer twigs.",
+        "outcome": "The 95th-percentile interval rose from 22.2 to 26.7 ms."
+      }
+    ],
+    "frames": [
+      {
+        "file": "blades-large.webp",
+        "role": "trial",
+        "caption": "Larger · Overlapping leaves conceal the main fork."
+      },
+      {
+        "file": "blades-regular.webp",
+        "role": "after",
+        "caption": "Smaller · Gaps separate the fork from the foliage behind it."
+      }
+    ]
+  },
+  {
+    "id": "sightline-detail",
+    "timestamp": "2026-12-15T05:55:00-06:00",
+    "title": "Choosing the visible shoots",
+    "components": [
+      "leaves",
+      "canopy",
+      "renderer",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry",
+      "rendering",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Distance alone gave hidden branches as much detail as those in front.",
+    "evidence": "Coloring shoots by distance revealed gaps through several layers of foliage.",
+    "approach": "Traced sightlines through the canopy grid from three points along the walk. The densest trial added 1.70 million triangles over the lightest with little visible change.",
+    "result": "Choose the exposed shoots once at startup. Their detail stays fixed as the camera moves, including in reflections.",
+    "researchRefs": [
+      "visible-shoots"
+    ],
+    "commits": [
+      "e1b80da6ee227aae563bc97069ba0b9763dbdf97",
+      "a621e771aad826ed7f0dd5b8ef991b1db12d521b"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "sprig-distance.webp",
+        "role": "diagnostic",
+        "caption": "Distance test · Red marks the nearest layer. Cyan, pink and yellow show successive layers."
+      },
+      {
+        "file": "sprig-coverage.webp",
+        "role": "after",
+        "caption": "Sightlines · Individual leaves continue into gaps beneath the sign."
+      }
+    ]
+  },
+  {
+    "id": "leaf-pivots",
+    "timestamp": "2026-12-15T06:04:00-06:00",
+    "title": "Keeping the leaf attached in wind",
+    "components": [
+      "leaves",
+      "branches",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry",
+      "animation"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "opportunity": "Twisting a leaf pulled its base away from the twig.",
+    "evidence": "A geometry check found gaps up to 1.85 mm per meter of shoot across 367 leaves.",
+    "approach": "Pivoting at the pictured stem fixed the swing. The two triangles still placed the base slightly off center.",
+    "result": "Offset the twist and move the base with its pictured stem. The gap fell below 0.001 mm per meter on four shared sprig shapes. Six leaf crops supply the textures. Their stem points are estimates.",
+    "researchRefs": [
+      "visible-shoots"
+    ],
+    "commits": [
+      "e1b80da6ee227aae563bc97069ba0b9763dbdf97",
+      "a621e771aad826ed7f0dd5b8ef991b1db12d521b"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "conditions": [
+      "motion"
+    ],
+    "origin": "regression"
+  },
+  {
+    "id": "sprig-depth",
+    "timestamp": "2026-12-15T06:08:00-06:00",
+    "title": "Clearing the last ridge behind the fork",
+    "components": [
+      "leaves",
+      "branches",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry",
+      "lighting",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "A crease still showed above the fork at high zoom. The wood looked black in daylight.",
+    "evidence": "Coloring only the grouped leaves isolated the crease in the second layer.",
+    "approach": "Fading edges exposed holes. Looking deeper through the canopy covered the crease. More light on the wood gave it an orange cast.",
+    "result": "Keep modest reflected daylight and a second layer of detailed leaves. At 1080p, the walk test reached 60.13 FPS. Live pan RMS fell from 2.17 to 2.02 overall and from 2.10 to 2.07 in the tracked patch. Deeper sprays can still look flat.",
+    "researchRefs": [
+      "visible-shoots",
+      "pan-protocol"
+    ],
+    "commits": [
+      "e1b80da6ee227aae563bc97069ba0b9763dbdf97",
+      "a621e771aad826ed7f0dd5b8ef991b1db12d521b"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.17,
+        "unit": "RMS",
+        "context": "Legacy 72 trials around e1b80da · Walk by the fork, live pan · before"
+      },
+      {
+        "metric": "Whole-frame excursion",
+        "value": 2.02,
+        "unit": "RMS",
+        "context": "Legacy 72 trials around e1b80da · Walk by the fork, live pan · after"
+      },
+      {
+        "metric": "Tracked patch excursion",
+        "value": 2.1,
+        "unit": "RMS",
+        "context": "Legacy 72 trials around e1b80da · Walk by the fork, live pan · before"
+      },
+      {
+        "metric": "Tracked patch excursion",
+        "value": 2.07,
+        "unit": "RMS",
+        "context": "Legacy 72 trials around e1b80da · Walk by the fork, live pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "leaf-layer-map.webp",
+        "role": "diagnostic",
+        "caption": "Diagnostic · Purple and blue mark the simpler surfaces behind the leaves."
+      },
+      {
+        "file": "leaf-layer-after.webp",
+        "role": "after",
+        "caption": "After · Smaller leaves replace the diagonal crease above the branch."
+      },
+      {
+        "file": "walk-branch-before.webp",
+        "role": "before",
+        "caption": "Before · Dark wood and compressed sprays beside the railing."
+      },
+      {
+        "file": "walk-branch-finish.webp",
+        "role": "after",
+        "caption": "After · Reflected daylight reveals the shape of the branch."
+      }
+    ]
+  },
+  {
+    "id": "river-dark-strip",
+    "timestamp": "2026-12-15T06:15:00-06:00",
+    "title": "Recover ripple contrast under the bridge with sloping sunlight",
+    "components": [
+      "water-surface",
+      "water"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "partially_kept",
+    "opportunity": "The water under the deck looked like a flat brown surface.",
+    "evidence": "After subtracting a blurred copy, brightness varied by 0.75 levels on a 0–255 scale in the center. The June photo measured 3.14. Beside the strip the render already had more contrast.",
+    "approach": [
+      "Separate reflection, wave normals, shadow and ",
+      {
+        "text": "scattered light",
+        "cite": "spectral"
+      },
+      ". The ripples survived, but nearly uniform brown light hid them. Vary direct sun by wave slope and height."
+    ],
+    "result": "Slope alone raised local contrast to 1.08 levels. Keep that response and look for a second source of small highlights. The June crop has a different exposure and framing.",
+    "researchRefs": [
+      "sediment"
+    ],
+    "commits": [
+      "57b0772d2f2490ee9c6050bd63e71a66aad4491e",
+      "0c40050fdbc24b51b79336763ea3b3a2e80ee424"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Halve direct light.",
+        "outcome": "Contrast fell to 0.70 levels."
+      },
+      {
+        "trial": "Combine height with slope.",
+        "outcome": "Rejected despite 2.44 levels of contrast. From above the water looked shallow and rocky."
+      }
+    ],
+    "frames": [
+      {
+        "file": "water-split-rays.webp",
+        "role": "diagnostic",
+        "caption": "Reflection alone · The broken stripe at right follows the bridge."
+      },
+      {
+        "file": "water-split-tint.webp",
+        "role": "diagnostic",
+        "caption": "Scattered light · A nearly even brown field fills the same area."
+      },
+      {
+        "file": "sediment-height-off.webp",
+        "role": "before",
+        "caption": "Before · The central band is almost smooth."
+      },
+      {
+        "file": "sediment-height-both.webp",
+        "role": "trial",
+        "caption": "Height and slope · Brown spots resemble stones on a streambed."
+      }
+    ]
+  },
+  {
+    "id": "river-small-flecks",
+    "timestamp": "2026-12-15T06:19:00-06:00",
+    "title": "Spacing the bright breaks",
+    "components": [
+      "water-surface",
+      "water"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "rejected",
+    "opportunity": "Bright areas covered too much water.",
+    "evidence": "In the June photo, fewer than 1% of pixels in the central sample were 12 levels brighter than their local average. The brightest groups were just one to three pixels wide.",
+    "approach": [
+      "Tested ",
+      {
+        "text": "light concentrated by curved waves",
+        "cite": "caustics"
+      },
+      ". Even the finer pattern covered the foreground."
+    ],
+    "result": "Discard the extra curvature texture. Test small groups of flecks that drift downstream. Their material cannot be identified from the photo.",
+    "researchRefs": [
+      "focus"
+    ],
+    "commits": [
+      "0c40050fdbc24b51b79336763ea3b3a2e80ee424"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "frames": [
+      {
+        "file": "bend-dense.webp",
+        "role": "trial",
+        "caption": "Wave curvature · The same fine mottling extends to the bottom."
+      },
+      {
+        "file": "bend-sparse.webp",
+        "role": "trial",
+        "caption": "Brighter crests only · The pattern recedes but still follows every group of waves."
+      }
+    ]
+  },
+  {
+    "id": "drifting-groups",
+    "timestamp": "2026-12-15T06:25:00-06:00",
+    "title": "Give the current sparse groups of drifting flecks",
+    "components": [
+      "water-surface",
+      "water"
+    ],
+    "disciplines": [
+      "animation",
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The viewer had few cues to the speed of the current under the bridge.",
+    "evidence": "Five strips of the supplied June photograph showed a band of bright flecks above a clear foreground.",
+    "approach": "Carry groups downstream in the local flow. Compare their density in daylight and repeat the crops at night. Check a 32 × 32 patch with and without movement.",
+    "result": "Smaller groups reached 2.71 levels of contrast. Five night crops matched their earlier pixels. A 27-frame frozen pan separated the new movement from camera shimmer. The darker tint still made tree reflections flicker.",
+    "researchRefs": [
+      "current",
+      "focus",
+      "pan-protocol"
+    ],
+    "commits": [
+      "57b0772d2f2490ee9c6050bd63e71a66aad4491e",
+      "0c40050fdbc24b51b79336763ea3b3a2e80ee424"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Scale up and brighten the groups.",
+        "outcome": "Rejected. The strongest trial reached 5.03 levels and covered clear patches."
+      },
+      {
+        "trial": "Compare five mixes of filtering, tint and sun with time frozen and running.",
+        "outcome": "A cooler mix changed patch RMS from 0.15 to 0.16 frozen and 0.23 to 0.82 live. Most of the added variation required motion."
+      }
+    ],
+    "frames": [
+      {
+        "file": "drift-dense.webp",
+        "role": "trial",
+        "caption": "Dense · Bright points run to the shadow edge."
+      },
+      {
+        "file": "drift-small.webp",
+        "role": "after",
+        "caption": "Sparse · Irregular bands break up the reflected deck."
+      }
+    ]
+  },
+  {
+    "id": "day-lobe",
+    "timestamp": "2026-12-15T06:27:00-06:00",
+    "title": "The moving edge of the reflected sky",
+    "components": [
+      "reflections",
+      "water"
+    ],
+    "disciplines": [
+      "rendering",
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "A darker river made the boundary between reflections of trees and sky flicker more.",
+    "evidence": "Live pan RMS below the bridge rose from 1.44 to 1.51 even with the new flecks disabled.",
+    "approach": "Broadened the range of angles contributing to each reflection. The widest filter reached 1.19 but blurred the reflection of the tower.",
+    "result": "Use a smaller daylight spread and retain sharper night reflections. The lower 45% of the Underneath frame includes real movement, so a lower score alone could reward excessive blur.",
+    "researchRefs": [
+      "wave-bands",
+      "pan-protocol"
+    ],
+    "commits": [
+      "57b0772d2f2490ee9c6050bd63e71a66aad4491e",
+      "0c40050fdbc24b51b79336763ea3b3a2e80ee424"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "regression",
+    "frames": [
+      {
+        "file": "tower-reflect-wide.webp",
+        "role": "trial",
+        "caption": "Wide filter · The reflection of the left tower leg fades toward the pier."
+      },
+      {
+        "file": "tower-reflect-narrow.webp",
+        "role": "after",
+        "caption": "Selected · Short ripples break up the leg down to the foreground."
+      }
+    ]
+  },
+  {
+    "id": "current-continuity",
+    "timestamp": "2026-12-15T06:31:00-06:00",
+    "title": "Keep the flecks moving through the phase change",
+    "components": [
+      "water-surface",
+      "reflections",
+      "water"
+    ],
+    "disciplines": [
+      "animation",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The flecks briefly faded together.",
+    "evidence": "Project a 1.2 × 4 m patch in the reframed Underneath view onto a regular grid across 57 frames, 0.2 s apart. The brightness pattern lost coherence around ten seconds. Its weakest correlation was 0.48.",
+    "approach": "Vary overlap and compare 768 and 512 px textures. Check all 56 displacements, six trial crops, three night frames at 1080p and the lower area of the live afternoon pan.",
+    "result": "Keep 512 px. The weakest correlation rose to 0.75. All intervals moved downstream at a median 0.49 m/s in the render. All nine image checks matched expectations. Center contrast rose from 0.75 to 2.62 and lower-frame RMS fell from 1.44 to 1.39.",
+    "researchRefs": [
+      "drift",
+      "pan-protocol"
+    ],
+    "commits": [
+      "57b0772d2f2490ee9c6050bd63e71a66aad4491e",
+      "0c40050fdbc24b51b79336763ea3b3a2e80ee424"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Central fine contrast",
+        "value": 0.75,
+        "unit": "levels",
+        "context": "Legacy 80 trials around 57b0772 · Underneath afternoon, daylight composite · before"
+      },
+      {
+        "metric": "Central fine contrast",
+        "value": 2.62,
+        "unit": "levels",
+        "context": "Legacy 80 trials around 57b0772 · Underneath afternoon, daylight composite · after"
+      },
+      {
+        "metric": "Lower-frame excursion",
+        "value": 1.44,
+        "unit": "RMS",
+        "context": "Legacy 80 trials around 57b0772 · Underneath afternoon, live pan · before"
+      },
+      {
+        "metric": "Lower-frame excursion",
+        "value": 1.39,
+        "unit": "RMS",
+        "context": "Legacy 80 trials around 57b0772 · Underneath afternoon, live pan · after"
+      },
+      {
+        "metric": "Minimum tracking correlation",
+        "value": 0.4793,
+        "unit": "correlation",
+        "context": "breadth/air · Underneath afternoon, 56 intervals of 0.2 s, simulated water"
+      },
+      {
+        "metric": "Median downstream velocity",
+        "value": 0.4858,
+        "unit": "m/s",
+        "context": "breadth/air · Underneath afternoon, 56 intervals of 0.2 s, simulated water"
+      },
+      {
+        "metric": "Minimum tracking correlation",
+        "value": 0.7528,
+        "unit": "correlation",
+        "context": "settled/small · Underneath afternoon, 56 intervals of 0.2 s, simulated water"
+      },
+      {
+        "metric": "Median downstream velocity",
+        "value": 0.4857,
+        "unit": "m/s",
+        "context": "settled/small · Underneath afternoon, 56 intervals of 0.2 s, simulated water"
+      }
+    ],
+    "frames": [
+      {
+        "file": "water-track-a.webp",
+        "role": "after",
+        "caption": "10.0 s · Track the pale groups along the bottom."
+      },
+      {
+        "file": "water-track-b.webp",
+        "role": "after",
+        "caption": "10.2 s · Groups on the right have moved about ten centimeters."
+      },
+      {
+        "file": "water-before-last.webp",
+        "role": "before",
+        "caption": "Before · A smooth strip runs from the pier to the foreground."
+      },
+      {
+        "file": "water-after-last.webp",
+        "role": "after",
+        "caption": "After · Small groups pass from sunlight into the deck shadow."
+      }
+    ]
+  },
+  {
+    "id": "restore-passes",
+    "timestamp": "2026-12-15T06:38:00-06:00",
+    "title": "Rebuild the river and both shadow maps after WebGL loss",
+    "components": [
+      "renderer",
+      "reflections",
+      "sign",
+      "bridge"
+    ],
+    "disciplines": [
+      "rendering",
+      "lighting"
+    ],
+    "magnitude": "massive",
+    "outcome": "kept",
+    "opportunity": "A restored graphics context could leave a blank frame while the page reported that the scene was ready.",
+    "evidence": "Forcing context loss in Chrome left the reduced-motion draw count at five. Live frames resumed with missing shadows. Camera matrices were unchanged.",
+    "approach": "Request a new draw even when time is stopped. Invalidate the main shadow, reflected scene and separate sign shadow before showing the restored world. Repeat twice after a drag and zoom.",
+    "result": "All six frozen frames matched. Animated River resumed twice. The recovery check used desktop Chrome with emulated phone layouts. Startup loss still needed a separate test.",
+    "researchRefs": [],
+    "commits": [
+      "fbb171a317105c820cdec6a3c1eb62efb8380648",
+      "a948aa8f9ad8de2caa31f36de3304a993e86edf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "origin": "regression",
+    "attempts": [
+      {
+        "trial": "Request a fresh frame alone.",
+        "outcome": "The bridge looked sunlit underneath and the river was almost black. Cached targets had lost their pixels."
+      },
+      {
+        "trial": "Restore the main shadow, then invalidate the mirror.",
+        "outcome": "The girders and water returned. Close still differed in 42,702 pixels along the letters and cap until the local sign shadow was rebuilt."
+      }
+    ],
+    "frames": [
+      {
+        "file": "reset-redraw.webp",
+        "role": "trial",
+        "caption": "Redraw alone · Direct light reaches the girders. The island has no reflection."
+      },
+      {
+        "file": "reset-recovered.webp",
+        "role": "after",
+        "caption": "Recovered · The deck shades the wall. The tree line continues into the water."
+      },
+      {
+        "file": "reset-sign-flat.webp",
+        "role": "trial",
+        "caption": "Main shadow only · Look below the B and along the inner rim."
+      },
+      {
+        "file": "reset-sign-depth.webp",
+        "role": "after",
+        "caption": "Both shadows · The raised letters and gold trim cast short shadows again."
+      }
+    ]
+  },
+  {
+    "id": "recovery-samples",
+    "timestamp": "2026-12-15T06:43:00-06:00",
+    "title": "Reflections after an interrupted launch",
+    "components": [
+      "reflections",
+      "renderer",
+      "water"
+    ],
+    "disciplines": [
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "Interrupting the initial texture load gave the river rougher highlights.",
+    "evidence": "All 223,954 changed pixels fell below the bank. Chrome returned no supported sample counts while graphics were paused.",
+    "approach": "Disabled multisampling on the reflection alone during a clean launch. The result matched the damaged frame exactly.",
+    "result": "Check sample support on the first draw. Interruptions with 200 ms and 1,800 ms delays both produced the clean opening frame. The recovery test covers startup and later interruptions.",
+    "researchRefs": [
+      "restore-order"
+    ],
+    "commits": [
+      "fbb171a317105c820cdec6a3c1eb62efb8380648",
+      "a948aa8f9ad8de2caa31f36de3304a993e86edf9"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation"
+  },
+  {
+    "id": "bay-contrast",
+    "timestamp": "2026-12-15T06:49:00-06:00",
+    "title": "Separate the decks with light reflected from open water",
+    "components": [
+      "girders",
+      "bridge-lighting",
+      "water",
+      "bridge"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The braces disappeared against the plates behind them. Both decks received nearly the same light from below.",
+    "evidence": "The June 12 photo had roughly 22 levels of variation across the near span against 9 in the render. Exposure differed. Traced return rays put most of the far deck over shaded water.",
+    "approach": "Compare five settings across eleven views. Trace the reflected sun toward the river, mask the deck shadow and favor steel facing the return.",
+    "result": "The near deck separated from the darker span. Bright bands still reached too far toward shore.",
+    "researchRefs": [
+      "reflected-ray"
+    ],
+    "commits": [
+      "f28f1deff57b46c380cc4472b90abf89196d31d0",
+      "1f86b6785fcddc3385323faf993ba23820d99a70"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Reduce ambient light between beams.",
+        "outcome": "Rejected. The near deck lost detail along with the far one."
+      },
+      {
+        "trial": "Use the strongest return.",
+        "outcome": "Rejected. A green stripe crossed the river and the whole near deck turned green."
+      }
+    ],
+    "frames": [
+      {
+        "file": "deck-original-contrast.webp",
+        "role": "before",
+        "caption": "Initial · The nearer diagonals almost disappear."
+      },
+      {
+        "file": "deck-reduce-ambient.webp",
+        "role": "trial",
+        "caption": "Less ambient light · The edges darken with the plates."
+      },
+      {
+        "file": "deck-overfill.webp",
+        "role": "trial",
+        "caption": "Too strong · The green reflection extends across the water."
+      },
+      {
+        "file": "deck-partial-fill.webp",
+        "role": "after",
+        "caption": "Directional light · The two spans separate. The nearer one is still too uniform."
+      }
+    ]
+  },
+  {
+    "id": "moving-return",
+    "timestamp": "2026-12-15T06:52:00-06:00",
+    "title": "Drive the moving light on steel with the river’s broad waves",
+    "components": [
+      "girders",
+      "water-surface",
+      "bridge"
+    ],
+    "disciplines": [
+      "animation",
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "opportunity": "The old moving light came from sliding a steel texture across the beam surfaces.",
+    "evidence": "The pattern slid independently of the river. At the strongest setting small spots jumped by up to 6.86 brightness levels over the first four frames sampled at 60 Hz.",
+    "approach": "Sample two broad wave bands at the reflected ray’s footprint and fade at the mapped bank. Compare four strengths over 13 frames and widths from 30 to 81 cm.",
+    "result": "Kept 49 cm. Maximum change in that patch fell to 4.50 levels. Contrast across the near span rose from 9.1 to 16.7. Light spread is an estimate.",
+    "researchRefs": [
+      "reflected-ray",
+      "wave-bands"
+    ],
+    "commits": [
+      "f28f1deff57b46c380cc4472b90abf89196d31d0",
+      "1f86b6785fcddc3385323faf993ba23820d99a70"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "attempts": [
+      {
+        "trial": "Broaden the minimum footprint to 81 cm.",
+        "outcome": "Rejected. The patches merged into moving pools."
+      },
+      {
+        "trial": "Narrow it to 30 cm.",
+        "outcome": "Small ripples competed with the braces unless the return was weakened."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Near span contrast",
+        "value": 9.1,
+        "unit": "levels",
+        "context": "Legacy 89 trials around f28f1de · Underneath afternoon, steel crop · before"
+      },
+      {
+        "metric": "Near span contrast",
+        "value": 16.7,
+        "unit": "levels",
+        "context": "Legacy 89 trials around f28f1de · Underneath afternoon, steel crop · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "deck-before-light.webp",
+        "role": "before",
+        "caption": "Original · The braces and plates have almost the same value."
+      },
+      {
+        "file": "deck-ripple-hard.webp",
+        "role": "trial",
+        "caption": "Unfiltered · Distinct dark and light spots crowd the painted surface."
+      },
+      {
+        "file": "deck-early-light.webp",
+        "role": "after",
+        "caption": "0 seconds · A light patch crosses the plate behind the brace."
+      },
+      {
+        "file": "deck-later-light.webp",
+        "role": "after",
+        "caption": "0.8 seconds · The light shifts. The joint shadow stays put."
+      }
+    ]
+  },
+  {
+    "id": "steel-night-control",
+    "timestamp": "2026-12-15T06:53:00-06:00",
+    "title": "Checking the other views",
+    "components": [
+      "girders",
+      "reflections",
+      "bridge"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "unchanged",
+    "opportunity": "The same material covers the steel in both lighting modes and in the reflection.",
+    "evidence": "The steel shader also contributes to night reflections. A file comparison failed on the installed detail crop. The key question was how much the decoded colors changed.",
+    "approach": "Compare 19 installed views with the eased trial and six night frames with their predecessors. Run frozen and live 27-frame afternoon pans.",
+    "result": "At most four pixels per trial frame differed by one level. Six night pixels changed by one level. The live pan score rose from 1.57 to 1.60 RMS. Astra accepted the small increase for clearer joints.",
+    "researchRefs": [
+      "pan-protocol"
+    ],
+    "commits": [
+      "f28f1deff57b46c380cc4472b90abf89196d31d0",
+      "1f86b6785fcddc3385323faf993ba23820d99a70"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "underneath",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "origin": "agent_observation",
+    "measurements": [
+      {
+        "metric": "Pan excursion",
+        "value": 1.57,
+        "unit": "RMS",
+        "context": "Legacy 90 trials around f28f1de · Underneath afternoon, live pan · before"
+      },
+      {
+        "metric": "Pan excursion",
+        "value": 1.6,
+        "unit": "RMS",
+        "context": "Legacy 90 trials around f28f1de · Underneath afternoon, live pan · after"
+      }
+    ],
+    "frames": [
+      {
+        "file": "deck-off-axis.webp",
+        "role": "after",
+        "caption": "Off axis · The diagonal members remain distinct from the vertical plates."
+      },
+      {
+        "file": "deck-final-on-axis.webp",
+        "role": "after",
+        "caption": "Underneath · The darker far span frames the path of light on the water."
+      }
+    ],
+    "attempts": [
+      {
+        "trial": "Compare the live Underneath pan again during final verification.",
+        "outcome": "The installed test scored 1.599 RMS. The later reframed pass scored 1.584. Small differences between live passes limit the comparison."
+      }
+    ]
+  },
+  {
+    "id": "final-benchmark",
+    "timestamp": "2026-12-15T06:57:23-06:00",
+    "title": "Recheck draw intervals after the last lighting change",
+    "components": [
+      "renderer",
+      "environment"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "massive",
+    "outcome": "unchanged",
+    "opportunity": "The sign, surveyed trees, leaf geometry and water all added work after the first handoff. The initial benchmark could no longer describe the finished scene.",
+    "evidence": "The committed timing tables identify each offline HTML by SHA-256. The last updated digest matches the surviving standalone build at 5bc9c07.",
+    "approach": "Repeat the 36 samples across original, matched and reframed views. Count visible submissions after two seconds of warm-up, then four seconds stationary and four moving. Inspect the slowest intervals as well as the means.",
+    "result": "The 24 updated means span 59.92–60.07 FPS. The worst gap was 30.2 ms in stationary matched River at night. Startup and file size grew. These local draws cannot establish display delivery or phone performance.",
+    "researchRefs": [],
+    "commits": [
+      "8001a2ba6f74db294a1ef42f30ce73fe82fbef64",
+      "9f88b623d2bb0da8232bbcaba8c49e57acceb961",
+      "51b05a6425fb2f143ee08c238210b98e782da808",
+      "aec434c6643200fe8d50796e67dffdaaa4f3fc58",
+      "52f159be7ed919640823f4646b75d8b926eb20f0",
+      "eeecbc4448fc454b29191e0220a036084d261cd4"
+    ],
+    "usage": null,
+    "reconstructed": true,
+    "viewpoints": [
+      "close",
+      "river",
+      "underneath"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "promptRefs": [
+      "astra-brief",
+      "keep-going",
+      "extended-budget"
+    ],
+    "origin": "prompt",
+    "measurements": [
+      {
+        "metric": "Draw rate",
+        "value": 30.0,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before close afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "First draw",
+        "value": 723,
+        "unit": "ms",
+        "context": "eeecbc4 table · 287b13536a11 · before · local startup · Close afternoon, Chrome 159, M1 Max, 1920 × 1080"
+      },
+      {
+        "metric": "Standalone HTML",
+        "value": 6492222,
+        "unit": "bytes",
+        "context": "eeecbc4 table · 287b13536a11 · before"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before close afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 29.97,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before close night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.03,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before close night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 30.03,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before river afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.02,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before river afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 29.98,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before river night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.02,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before river night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 30.0,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before underneath afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.02,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before underneath afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 30.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before underneath night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.98,
+        "unit": "FPS",
+        "context": "eeecbc4 table · 287b13536a11 · before underneath night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.0,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched close afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "First draw",
+        "value": 1379,
+        "unit": "ms",
+        "context": "eeecbc4 table · bc5b322a6cff · matched · local startup · River afternoon, Chrome 159, M1 Max, 1920 × 1080"
+      },
+      {
+        "metric": "Standalone HTML",
+        "value": 7574673,
+        "unit": "bytes",
+        "context": "eeecbc4 table · bc5b322a6cff · matched"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched close afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched close night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.99,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched close night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.02,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched river afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched river afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.98,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched river night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.96,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched river night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched underneath afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.0,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched underneath afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.97,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched underneath night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.96,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · matched underneath night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.05,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed close afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "First draw",
+        "value": 1354,
+        "unit": "ms",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed · local startup · River afternoon, Chrome 159, M1 Max, 1920 × 1080"
+      },
+      {
+        "metric": "Standalone HTML",
+        "value": 7574673,
+        "unit": "bytes",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.07,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed close afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed close night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.94,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed close night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.05,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed river afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.02,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed river afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.02,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed river night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed river night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 59.92,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed underneath afternoon idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.0,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed underneath afternoon moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.01,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed underneath night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Draw rate",
+        "value": 60.07,
+        "unit": "FPS",
+        "context": "eeecbc4 table · bc5b322a6cff · reframed underneath night moving · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Worst p95 draw interval",
+        "value": 24.0,
+        "unit": "ms",
+        "context": "eeecbc4 table · reframed underneath night idle · 1920 × 1080, Chrome 159, M1 Max"
+      },
+      {
+        "metric": "Longest draw interval",
+        "value": 30.2,
+        "unit": "ms",
+        "context": "eeecbc4 table · matched river night idle · 1920 × 1080, Chrome 159, M1 Max"
+      }
+    ],
+    "nextIdeas": [
+      "Measure delivered frames on a physical phone and in Safari. Desktop Chrome emulation cannot answer either question."
+    ]
+  }
+]
