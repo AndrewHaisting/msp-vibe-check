@@ -1,3 +1,4 @@
+import { parkway } from './parkway/terrain.js'
 import { talus } from './river/talus.js'
 import { eastApproach } from './east-approach.js'
 import { structures } from './river/structures.js'
@@ -10,6 +11,7 @@ import { city } from './city.js'
 export function landscape(scene, m, texture) {
   const { geo } = terrain(scene)
   const works = structures(scene)
+  const promenade = parkway(scene, m)
   const lights = city(scene, m)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
@@ -19,6 +21,7 @@ export function landscape(scene, m, texture) {
   let phase
   return (t, n) => {
     animate(t, n)
+    promenade(n, t)
     for (const advance of works.animations) advance(t)
     if (phase === n) return
     works.setNight(n)

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { surface, seedRandom } from './model.js'
 import { directions, rail, start, end, pitch, firstPost, postSpacing } from './alignment.js'
 import { assembly, cast } from './deck.js'
+import { nearDetail } from './detail.js'
 import { scrollwork } from './ironwork.js'
 import { concrete, railPaint, roadPaint } from './finishes.js'
 
@@ -9,6 +10,8 @@ function pavement(parent, m, castStone, night) {
   const { run, finish } = assembly(parent)
   const paint = roadPaint(m, night)
   const random = seedRandom(1444)
+  for (let j = 32; j < 37; j++)
+    run(castStone, 0, -.365, start + (j + .5) * pitch, 4.19, .256, pitch + .008, 0xb3b4ad)
   for (const side of directions) {
     for (let j = -4; j < 37; j++) {
       const a = start + j * pitch,
@@ -47,7 +50,7 @@ function pavement(parent, m, castStone, night) {
       }
     }
   }
-  finish()
+  finish(mat => mat === castStone)
 }
 
 export function walkway(parent, m, night) {
@@ -57,9 +60,6 @@ export function walkway(parent, m, night) {
   pavement(parent, m, castStone, night)
   const detail = scrollwork(14)
   const distant = scrollwork(2)
-  // At thirty pixels per metre the inner iron has subpixel thickness.
-  detail.userData.proxy = scrollwork(4)
-  detail.userData.focus = 1 / 30
   const pier = cast([
     [-0.25, 0.438, 0.486, 0.042],
     [0.685, 0.438, 0.486, 0.042],
@@ -72,13 +72,15 @@ export function walkway(parent, m, night) {
   const lock = new T.CylinderGeometry(0.013, 0.013, 0.016, 6).rotateX(Math.PI / 2)
   const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6)
   const plate = new T.CylinderGeometry(0.5, 0.5, 1, 14)
-  for (const piece of [plate, bolt, lock]) piece.userData.inspectionRange = 42
+  nearDetail(rubRail, 46, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2))
+  for (const shape of [lock, bolt, plate]) nearDetail(shape, 30)
   const random = seedRandom(3171)
   const barrier = cast([
     [0, 0.345, 1, 0.006],
     [0.655, 0.345, 1, 0.006],
     [0.686, 0.286, 1, 0.006],
   ])
+  const parapet = assembly(parent)
   function section({ run, member }, side, a, b, near) {
     const x = side * rail
     const spacing = b - a
@@ -87,8 +89,8 @@ export function walkway(parent, m, night) {
     const count = 16
     const step = (interval - 0.064) / count
     const tint = new T.Color(0xfffefa).multiplyScalar(0.85 + 0.15 * random())
-    member(pier, castStone, x, 0, a, 1, 1, 1, tint)
-    member(barrier, castStone, x, 0, z, 1, 1, spacing - 0.47, tint)
+    parapet.member(pier, castStone, x, 0, a, 1, 1, 1, tint)
+    parapet.member(barrier, castStone, x, 0, z, 1, 1, spacing - 0.47, tint)
     member(rubRail, enamel, x, 1.424, z, 0.104, 0.104, interval + 0.02)
     run(enamel, x, 1.366, z, 0.075, 0.029, interval + 0.015, 0xb2bec1)
     run(enamel, x, 0.762, z, 0.075, 0.04, interval + 0.02, 0xc8d1cd)
@@ -140,7 +142,7 @@ export function walkway(parent, m, night) {
         const a = firstPost + postSpacing * n
         section(panel, side, a, a + postSpacing, side < 0 && a < 88)
       }
-      panel.finish()
+      panel.finish(() => false)
     }
     const { member, run, finish } = assembly(parent)
     member(pier, castStone, rail * side, 0, firstPost + postSpacing * 20, 1, 1, 1)
@@ -159,6 +161,7 @@ export function walkway(parent, m, night) {
           run(enamel, rail * side, 1.042, p + (t * j) / 16, 0.058, 0.72, 0.048)
       }
     }
-    finish()
+    finish(mat => mat === castStone)
   }
+  parapet.finish()
 }

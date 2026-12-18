@@ -1,18 +1,19 @@
 import { MathUtils, Vector3 } from 'three'
 import { floorHeight } from './river/ground.js'
 import { surfaceLevel, pointAt, station } from './river/course.js'
-import { grade, origin, outer, skew, start, end } from './alignment.js'
+import { edgeZ, inlandZ, walkY, first, last, eyeHeight } from './parkway/profile.js'
+import { bend, grade, origin, outer, skew, start, end } from './alignment.js'
 
 const { clamp, degToRad, radToDeg } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
 const axis = new Vector3()
-const offset = ({ x, z }) => (x - origin) * cos - z * sin
+const offset = ({ x, z }) => (x - origin) * cos - z * sin - bend((x - origin) * sin + z * cos)
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function flightFloor(x, z) {
-  return Math.max(surfaceLevel(x, z) + 1, floorHeight(x, z) + 1.65)
+  return Math.max(surfaceLevel(x, z) + 1, floorHeight(x, z) + eyeHeight)
 }
 
 // The three shafts at each end of Hennepin stand in the near bank.
@@ -60,8 +61,12 @@ export function constrain(position, previous) {
 }
 
 export function nearPlane(position) {
+  if (position.z < -46 || position.z > 264) return 0.64
   const gap = Math.max(Math.abs(offset(position)) - outer, deck(position) - 2.64 - position.y)
-  return MathUtils.lerp(0.18, 0.64, MathUtils.smoothstep(gap, 1, 4))
+  const near = MathUtils.lerp(0.18, 0.64, MathUtils.smoothstep(gap, 1, 4))
+  const { x, y, z } = position
+  const distance = Math.max(first - x, x - last, edgeZ(x) - z, z - inlandZ(x), y - walkY(x) - 3)
+  return MathUtils.lerp(0.085, near, MathUtils.smoothstep(distance, 0.6, 5))
 }
 
 export const camera = {

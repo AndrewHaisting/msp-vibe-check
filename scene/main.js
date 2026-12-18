@@ -1,3 +1,5 @@
+import { path } from './parkway/walk.js'
+import { detailController } from './detail.js'
 import { fittings } from './quality.js'
 import { ImageLoader, Scene, Texture } from 'three'
 import { camera, constrain, nearPlane } from './navigation.js'
@@ -31,13 +33,15 @@ export async function createWorld(renderer) {
   const structure = bridge(scene, m)
   const sign = landmark(scene, m, renderer)
   const land = landscape(scene, m, texture)
-  const [sky] = await Promise.all([atmosphere(scene, renderer), ...pending])
+  const sky = await atmosphere(scene, renderer, Promise.all(pending))
+  const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer)
   let night
   return {
     scene,
     camera,
     metersPerUnit: 1,
+    path,
     constrain,
     update(seconds, nextNight) {
       if (night !== nextNight) {
@@ -55,7 +59,9 @@ export async function createWorld(renderer) {
         eye.near = near
         eye.updateProjectionMatrix()
       }
+      // Restore the shared casters before the fixed park shadow bake.
       detail(eye)
+      close(eye)
       draw(scene, eye, night)
     },
   }

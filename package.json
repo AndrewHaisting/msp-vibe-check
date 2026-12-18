@@ -9,7 +9,8 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "esbuild": "0.28.2",
-    "playwright-core": "1.66.0"
+    "playwright-core": "1.66.0",
+    "three-mesh-bvh": "0.10.1"
   },
   "scripts": {
     "scene": "node scene/build.mjs",

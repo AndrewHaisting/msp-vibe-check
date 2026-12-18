@@ -5,7 +5,6 @@ import * as T from 'three'
 import plan from './plan.json'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
 import cutURL from './assets/cut.webp'
-import gravelURL from './assets/gravel.webp'
 
 const sections = [
   [-348, 32.7, 1.4, 4, 6, 7, 8, 8, 18],
@@ -219,12 +218,10 @@ function riprap(parent, m, map) {
 }
 
 export function banks(scene, m, texture) {
-  const [map, cut] = [gravelURL, cutURL].map(texture)
+  const map = m.gravel
+  const cut = texture(cutURL)
   cut.wrapS = cut.wrapT = T.RepeatWrapping
   scene.userData.cut = cut
-  map.wrapS = map.wrapT = T.RepeatWrapping
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 4
   scene.userData.gravel = map
   const earth = surface(0x373526)
   const island = plan.island.map(([x, z]) => [

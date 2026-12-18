@@ -3,6 +3,7 @@ import { build } from 'esbuild'
 import { Scene, Vector3, Matrix4, Triangle, Box3 } from 'three'
 import { pilot } from '../../viewer/voyage.js'
 import { length, station } from '../river/course.js'
+import { edgeZ, eyeHeight, walkY, walkZ, start, junction } from '../parkway/profile.js'
 import assert from 'node:assert/strict'
 const bundle = await build({
   stdin: {
@@ -60,11 +61,17 @@ for (const { geometry } of grids.children) {
     samples++
   }
   console.log('Near bank faces', samples, 'minimum clearance', min.toFixed(3))
-  assert.ok(samples > 0 && min >= 1.649)
+  assert.ok(samples > 0 && min >= eyeHeight - 0.001)
 }
 assert.ok(flightFloor(-241, 21) > 9.5) // West Island Avenue
 assert.ok(flightFloor(-220, -100) < 10) // open cut under Nicollet Street
-assert.ok(flightFloor(126, 142) > 4.8) // west wall
+assert.ok(flightFloor(126, edgeZ(126)) >= walkY(126) + eyeHeight)
+// Check with every terrain overlay loaded. Stepping off the path into
+// flight must leave the eyes at exactly the same height.
+for (let i = 0; i <= Math.ceil(4 * (junction - start)); ++i) {
+  const x = Math.min(junction, start + i / 4)
+  assert.equal(flightFloor(x, walkZ(x)), walkY(x) + eyeHeight, 'pavement at X ' + x)
+}
 // Regression cases for a bluff crossing at the U, the gorge rim and
 // the foot of Ford's spillway. These use the actual triangulated bank.
 for (const [x, z] of [
@@ -72,7 +79,7 @@ for (const [x, z] of [
   [5915, -2422],
   [9242, -66],
   [-241, 21],
-  [126, 142],
+  [126, edgeZ(126)],
 ]) {
   const origin = new Vector3(x, flightFloor(x, z) + 0.03, z)
   const s = station(x, z)

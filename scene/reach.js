@@ -1,3 +1,5 @@
+import { first, last, edgeZ } from './parkway/profile.js'
+import { parkFloor } from './parkway/grade.js'
 import { overlays } from './river/ground.js'
 import * as T from 'three'
 import plan from './plan.json'
@@ -31,6 +33,7 @@ const west = [
 ]
 
 export function wall(x) {
+  if (x >= first && x <= last) return edgeZ(x) - 0.25
   let i = 1
   while (i < west.length - 1 && west[i][0] < x) i++
   const [a, z] = west[i - 1],
@@ -40,8 +43,9 @@ export function wall(x) {
 
 function riverwalk(scene, m, lamps) {
   // Lift over the coping in the last few metres of the approach.
+  overlays.push(parkFloor)
   overlays.push((x, z) => {
-    if (x < -392 || x > 466 || z < 50 || z > 238) return -Infinity
+    if (x < -392 || x >= first || z < 50 || z > 238) return -Infinity
     const d = z - wall(x)
     return 3.245 - Math.max(0, -d - 0.96, d - 18) * 1.07
   })
@@ -51,7 +55,7 @@ function riverwalk(scene, m, lamps) {
   for (let j = 1; j < west.length; j++) {
     const [x, z] = west[j - 1],
       [u, v] = west[j]
-    if (x < -400 || x > 441) continue
+    if (x < -400 || x >= first) continue
     const width = Math.hypot(v - z, u - x)
     if (width < 0.5) continue
     const angle = Math.atan2(z - v, u - x),

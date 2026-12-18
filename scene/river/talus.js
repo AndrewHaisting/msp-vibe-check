@@ -1,3 +1,4 @@
+import { inPark } from '../parkway/grade.js'
 import { rockGLSL } from './strata.js'
 // Two near-field batches. Large fractured beds are also visible in the
 // mirror. The smallest gravel dissolves into the shared ground texture.
@@ -139,6 +140,7 @@ function deposits(geo) {
     const x = p[3 * a],
       y = p[3 * a + 1],
       z = p[3 * a + 2]
+    if (inPark(x, z, 9)) continue
     if (x < -5660 || x > 9800 || (x > -345 && x < 230 && z > -70 && z < 154)) continue
     const inland = min(field[a * 4 + 1], field[b * 4 + 1], field[c * 4 + 1])
     if (inland > 62) continue

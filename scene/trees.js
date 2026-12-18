@@ -1,3 +1,5 @@
+import { parkTrees } from './parkway/canopy.js'
+import { first } from './parkway/profile.js'
 import { railOffset, roadside } from './river/rail-bed.js'
 import { woodland } from './river/woodland.js'
 import { compact } from './quality.js'
@@ -159,7 +161,7 @@ function plant(tree) {
     const span = Math.hypot(u - a, v - b)
     for (let d = 0; d < span; d += between(5.1, 8.7)) {
       const x = a + ((u - a) * d) / span
-      if (x > 32 && x < 87) continue
+      if (x >= first) continue
       tree(V(x, 2.9, b + ((v - b) * d) / span + 5), between(7.9, 16.7), 0)
     }
   }
@@ -171,7 +173,8 @@ export function riparianForest(scene, texture) {
   const time = { value: 0 },
     night = { value: 0 }
   const stands = new Map()
-  const { tree, finish } = nursery(scene, barkMaterial(bark, time, night), stands)
+  const wood = barkMaterial(bark, time, night)
+  const { tree, finish } = nursery(scene, wood, stands)
   woodland(scene, atlas, bark, time, night)
   plant(tree)
   for (const [x, z, top] of [
@@ -206,5 +209,6 @@ export function riparianForest(scene, texture) {
   }
   interiorTrees(tree)
   finish()
+  foliage(scene, parkTrees(scene, wood, time), atlas, blades, time, night, true)
   return foliage(scene, stands, atlas, blades, time, night)
 }

@@ -133,7 +133,8 @@ export function fittings(scene, renderer) {
       const d = buildingShadows ? 0 : bounds.distanceToPoint(eye)
       if (tips) {
         mirror.visible = d < camera.far
-        const visible = Math.round(count * (1 - MathUtils.smoothstep(d / pixels, 0.026, 0.079)))
+        // Only the spray proxy has a cutout depth material.
+        const visible = buildingShadows ? 0 : Math.round(count * (1 - MathUtils.smoothstep(d / pixels, 0.026, 0.079)))
         near.count = visible
         near.visible = visible > 0
         far.count = count - visible

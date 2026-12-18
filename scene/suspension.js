@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { batch, V, surface } from './model.js'
 import { grade, start, end, pitch, inner, outer, directions, station } from './alignment.js'
+import { nearDetail, reflectedDetail } from './detail.js'
 import { cast } from './deck.js'
 import { jacket, galvanised, banding } from './cable-light.js'
 
@@ -34,15 +35,12 @@ const capRing = new T.LatheGeometry(
 )
 const strap = new T.CylinderGeometry(0.023, 0.021, 0.168, 10).rotateX(Math.PI / 2)
 const ring = new T.CylinderGeometry(0.5, 0.5, 1, 20).rotateX(Math.PI / 2)
-ring.userData.proxy = new T.CylinderGeometry(0.5, 0.5, 1, 7, 1, true).rotateX(Math.PI / 2)
-ring.userData.focus = 0.114
 const swivel = new T.CylinderGeometry(0.5, 0.5, 1, 16).rotateZ(Math.PI / 2)
 const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateZ(Math.PI / 2)
 const taper = new T.CylinderGeometry(0.092, 0.065, 0.194, 14)
 const rounded = new T.CylinderGeometry(0.114, 0.114, 0.051, 14)
 const housing = new T.CylinderGeometry(0.071, 0.107, 0.149, 12)
 const bulb = new T.CylinderGeometry(0.046, 0.063, 0.114, 14)
-for (const part of [strap, swivel, bolt]) part.userData.inspectionRange = 60
 const web = cast([
   [-0.435, 0.143, 0.409, 0.042],
   [-0.395, 0.184, 0.513, 0.052],
@@ -50,6 +48,14 @@ const web = cast([
   [-0.143, 0.246, 0.722, 0.046],
 ])
 const wrapRadius = 0.201
+
+// Fine hardware is below a pixel long before the hangers are.
+for (const shape of [fork, capRing, strap, bolt]) nearDetail(shape, 35)
+for (const shape of [taper, rounded, housing, edge]) nearDetail(shape, 62, null, 55)
+nearDetail(web, 101, null, 62)
+nearDetail(swivel, 27, nearDetail(new T.CylinderGeometry(0.5, 0.5, 1, 5).rotateZ(Math.PI / 2), 82), 55)
+nearDetail(ring, 49, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2), 60)
+nearDetail(bulb, 78, new T.CylinderGeometry(0.046, 0.063, 0.114, 5))
 
 function saddleBand(parts, bulbs, m, x, at, angle, near) {
   const { paint, zinc, iron, oxide } = m
@@ -151,7 +157,12 @@ function anchorage(parts, bulbs, m, x, a, b, c, k) {
   const y = c + k * z
   parts.beam(zinc, [x, y, z], [x, bottom, b], 0.509, true)
   parts.place(ring, paint, V(x, y, z), V(0.729, 0.729, 0.093), q)
-  parts.box(paint, x, bottom - 0.65, b, 0.86, 2.286, 1.78)
+  if (dir < 0) parts.box(paint, x, bottom - 0.65, b, 0.86, 2.286, 1.78)
+  else {
+    const socket = b - .207
+    parts.place(ring, zinc, V(x, c + k * socket, socket), V(.908, .908, .148), q)
+    parts.beam(zinc, [x, bottom, b], [x, bottom + k * .64, b + .64], .506, true)
+  }
 }
 
 export function suspension(parent, m, bulbs, night) {
@@ -168,9 +179,11 @@ export function suspension(parent, m, bulbs, night) {
     oxide: surface(0x6d5338, { metalness: 0.58, roughness: 0.628 }),
     casing: jacket(m, night),
   }
-  const shape = new T.TubeGeometry(new MainCable(), 144, wrapRadius, 18)
-  shape.userData.proxy = new T.TubeGeometry(new MainCable(), 54, wrapRadius, 8)
-  shape.userData.focus = 0.12
+  const curve = new MainCable()
+  const shape = reflectedDetail(
+    new T.TubeGeometry(curve, 144, wrapRadius, 18), 79,
+    new T.TubeGeometry(curve, 48, wrapRadius, 6),
+  )
   for (const x of [-outer, -inner, inner, outer]) {
     parts.place(shape, finish.casing, V(x, 0, 0), size)
     let previous
@@ -195,5 +208,5 @@ export function suspension(parent, m, bulbs, night) {
     anchorage(parts, bulbs, finish, x, start, -63.48, 53.01, 0.68148)
     anchorage(parts, bulbs, finish, x, end, 217.62, 152.86, -0.67375)
   }
-  parts.finish()
+  parts.finish(mat => mat === finish.casing)
 }

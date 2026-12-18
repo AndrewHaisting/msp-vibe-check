@@ -1,3 +1,4 @@
+import { subgrade } from '../parkway/grade.js'
 import { trackBed } from './rail-bed.js'
 import { rockGLSL } from './strata.js'
 import { shadeGLSL } from './shade.js'
@@ -34,6 +35,7 @@ export function terrain(scene) {
     // Leave the hand-fitted Nicollet shore and riverwalk in front.
     if (x >= -348 && x <= 236 && z > shore(x) - 52 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
     if (x > -405 && x < 430 && z > 82 && z < 230) y = Math.min(y, 3)
+    y = subgrade(x, z, y)
     xyz.push(x, trackBed(x, z, y), z)
     const kind = surface[i]
     strata.push(y - water, d, kind === 1 ? 1 : kind === 3 ? 1.35 : 0, kind === 2 ? 1 : 0)

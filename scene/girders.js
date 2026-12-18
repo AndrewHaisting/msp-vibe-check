@@ -1,5 +1,5 @@
-import { compact } from './quality.js'
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { V, seedRandom } from './model.js'
 import { directions, pitch, station, tilt, outer, inner, grade } from './alignment.js'
 import { assembly, cast } from './deck.js'
@@ -9,12 +9,11 @@ const mid = (outer + inner) * 0.5
 const width = outer - inner
 const yAxis = V(0, 1, 0)
 const iron = new T.BoxGeometry()
-const bolt = new T.CylinderGeometry(0.022, 0.026, 0.037, compact ? 3 : 6, 1, compact)
-const horizontal = new T.CylinderGeometry(0.024, 0.026, 0.036, compact ? 3 : 6, 1, compact).rotateZ(
-  Math.PI / 2,
-)
+const bolt = new T.CylinderGeometry(0.022, 0.026, 0.037, 6)
+const horizontal = new T.CylinderGeometry(0.024, 0.026, 0.036, 6).rotateZ(Math.PI / 2)
 
-bolt.userData.inspectionRange = horizontal.userData.inspectionRange = 55
+nearDetail(bolt, 33, null, pitch * 4)
+nearDetail(horizontal, 33, null, pitch * 4)
 
 function connector(depth, span, cut) {
   return cast([
@@ -25,6 +24,9 @@ function connector(depth, span, cut) {
 const node = connector(0.72, 1.08, 0.17)
 const splice = connector(0.79, 1.31, 0.156)
 const crossing = connector(0.405, 0.538, 0.086)
+
+for (const plate of [node, splice, crossing]) nearDetail(plate, 84)
+nearDetail(iron, 165)
 
 function framing(parts, paint, side, j) {
   const { run, member } = parts
@@ -54,7 +56,8 @@ function framing(parts, paint, side, j) {
   }
   member(splice, paint, x, -2.566, a, 1, 1, 1, 0xbdc3ba)
   for (const d of directions)
-    for (let k = -4; k <= 4; k++) member(bolt, paint, x + k * 0.127, -2.603, a + d * 0.257, 1, 1, 1, 0x827b6c)
+    for (let k = -4; k <= 4; k++)
+      member(bolt, paint, x + k * 0.127, -2.603, a + d * 0.257, 1, 1, 1, 0x827b6c)
   for (const wing of directions) {
     const v = side * (mid + wing * (width - 0.9) * 0.25)
     for (const d of directions) {
@@ -127,13 +130,14 @@ export function girders(parent, m, night, time) {
   const random = seedRandom(1182)
   for (const side of directions) {
     const parts = assembly(parent)
+    const underside = assembly(parent, 165)
     for (let j = -4; j < 37; j++) {
       const z = station(j + 0.5)
       if (j >= 0 && j < 25) {
         const tint = new T.Color(0xf5faf9).multiplyScalar(0.905 + random() * 0.108)
         stiffeners(parts, paint, side, j, tint)
-        framing(parts, paint, side, j)
-        service(parts, paint, side, j)
+        framing(underside, paint, side, j)
+        service(underside, paint, side, j)
       } else {
         for (let k = 0; k < 6; k++) {
           const x = side * (2.54 + k * 3.415)
@@ -144,5 +148,6 @@ export function girders(parent, m, night, time) {
       }
     }
     parts.finish()
+    underside.finish(() => false)
   }
 }

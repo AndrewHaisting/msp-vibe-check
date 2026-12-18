@@ -1,18 +1,16 @@
 import { compact } from './quality.js'
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { sprig } from './sprig.js'
 import { gust } from './wind.js'
 import { V, seedRandom } from './model.js'
 import { toSun } from './sky.js'
 import { signCenter } from './sign.js'
 
-function transmittance(stands) {
-  const width = 384,
-    height = 40,
-    depth = 152,
-    step = 0.75
+function transmittance(stands, park) {
+  const [width, height, depth, step] = park ? [405, 26, 152, 1] : [384, 40, 152, 0.75]
   const size = V(width, height, depth)
-  const origin = V(width / 2, 0, depth / 2)
+  const origin = park ? V(36, 0, -67) : V(width / 2, 0, depth / 2)
   const slice = width * height
   const density = new Float32Array(slice * depth)
   const candidates = []
@@ -21,7 +19,7 @@ function transmittance(stands) {
     for (const item of cells) {
       const { matrix } = item
       point.set(0.0, 0.56, 0).applyMatrix4(matrix)
-      const near = point.x > 21 && point.x < 41.25 && point.z > -13.5 && point.z < 18
+      const near = !park && point.x > 21 && point.x < 41.25 && point.z > -13.5 && point.z < 18
       point.divideScalar(step).add(origin)
       const { x, y, z } = point
       if (x < 1 || x >= width - 2 || y < 0 || y >= height - 2 || z < 1 || z >= depth - 2) continue
@@ -93,7 +91,7 @@ function transmittance(stands) {
   }
 }
 
-const wind =
+export const wind =
   gust +
   `
   uniform float time;
@@ -112,6 +110,7 @@ export function barkMaterial(map, time, night) {
   map.colorSpace = T.SRGBColorSpace
   map.wrapS = map.wrapT = T.RepeatWrapping
   const bark = new T.MeshStandardMaterial({ map, roughness: 0.96, color: 0x797369 })
+  bark.userData.dappled = true
   bark.onBeforeCompile = (s) => {
     s.uniforms.night = night
     s.fragmentShader =
@@ -144,6 +143,9 @@ export function barkMaterial(map, time, night) {
 const leafVertex = `
   uniform highp sampler3D shade;
   uniform vec3 voxel,origin,signCenter,toSun;
+  #ifdef PARKWAY
+    attribute float lamplight;
+  #endif
   uniform float night;
   #ifdef INDIVIDUAL
     attribute float tone;
@@ -192,6 +194,10 @@ const leafVertex = `
     vec3 key=vec3(2.16,1.86,1.15)*(1.+forward*1.4)*direct*beam;
     vec3 evening=(key*(1.-shadeDeck)+ambient*(1.-.69*shadeDeck));
 
+    #ifdef PARKWAY
+    vec3 dusk=vec3(.051,.086,.17)*(.33+.67*openSky)*diffuse;
+    dusk+=vec3(1.73,.77,.25)*lamplight*diffuse*(.37+.63*openSky);
+    #else
     vec3 d=p-signCenter;
     float localZ=dot(d.xz,vec2(.315,.949));
     float localX=dot(d.xz,vec2(.949,-.315));
@@ -202,6 +208,7 @@ const leafVertex = `
     vec3 dusk=vec3(.041,.064,.14)*(.26+.74*openSky)*diffuse;
     dusk+=vec3(4.,1.48,.42)*exp(-apron*.198)*spill;
     dusk+=vec3(.09,.64,.6)*exp(-rim*.44)*spill;
+    #endif
     irradiance=instanceColor*mix(evening,dusk,night);
     #ifdef INDIVIDUAL
       vec3 root=instanceMatrix[3].xyz;
@@ -252,6 +259,9 @@ const leafFragment = `
     float angle=abs(dot(normalize(ray),normal));
     vec4 leaf=texture2D(atlas,leafUv,-.42);
     float amount=leaf.a*smoothstep(.025,.35,angle);
+    #if defined(PARKWAY) && defined(INDIVIDUAL)
+      amount*=1.-smoothstep(7.,13.,length(ray));
+    #endif
     if(amount<.22) discard;
     float a=smoothstep(.22,.67,amount);
     float pigment=leaf.g*leaf.g;
@@ -265,26 +275,83 @@ const leafFragment = `
     #include <colorspace_fragment>
   }`
 
-function spray(flat) {
-  const geometry = new T.PlaneGeometry(1, 1, flat ? 1 : 2, flat ? 1 : 2).translate(0, 0.5, 0)
+function spray(steps = 2) {
+  const geometry = new T.PlaneGeometry(1, 1, steps, steps).translate(0, 0.5, 0)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i)
-    p.setXYZ(i, x - 0.09 * y * y, y - 0.32 * x * x, 0.19 * y + 0.17 * Math.sin(y * Math.PI) - x * x * 0.8)
+    p.setXYZ(
+      i,
+      x - 0.09 * y * y,
+      y - 0.32 * x * x,
+      0.19 * y + 0.17 * Math.sin(y * Math.PI) - x * x * 0.8,
+    )
   }
   return geometry
 }
 
-export function foliage(scene, stands, atlas, blades, time, night) {
+// A few large, soft clusters preserve the green silhouette in the water.
+// Project these only in the mirror. The real branches are too fine to resolve.
+function reflectedCrowns(scene, stands, night) {
+  const centers = [], colors = []
+  for (const items of stands.values()) {
+    for (let i = 0; i < items.length; i += 19) {
+      const { matrix, pigment } = items[i]
+      const m = matrix.elements
+      centers.push(
+        m[12] + m[4] * 0.5, m[13] + m[5] * 0.5, m[14] + m[6] * 0.5,
+        Math.hypot(m[4], m[5], m[6]) * 2.85,
+      )
+      colors.push(pigment.r, pigment.g, pigment.b)
+    }
+  }
+  const shape = new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1, 1))
+  shape.setAttribute('centerSize', new T.InstancedBufferAttribute(new Float32Array(centers), 4))
+  shape.setAttribute('hue', new T.InstancedBufferAttribute(new Float32Array(colors), 3))
+  shape.instanceCount = colors.length / 3
+  const canopy = new T.Mesh(shape, new T.ShaderMaterial({
+    uniforms: { night },
+    vertexShader: `
+      attribute vec4 centerSize;
+      attribute vec3 hue;
+      uniform float night;
+      varying vec3 colorAt;
+      varying vec2 offset;
+      void main(){
+        vec4 p=modelViewMatrix*vec4(centerSize.xyz,1.);
+        p.xy+=position.xy*centerSize.w;
+        offset=position.xy;
+        float sun=smoothstep(2.,16.,centerSize.y);
+        colorAt=hue*(.11+.54*sun)*mix(vec3(.9,1.,.75),vec3(.04,.07,.15),night);
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader: `
+      varying vec3 colorAt;
+      varying vec2 offset;
+      void main(){
+        if(dot(offset,offset)>.215)discard;
+        gl_FragColor=vec4(colorAt,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }))
+  canopy.frustumCulled = false
+  canopy.layers.set(2)
+  scene.add(canopy)
+}
+
+export function foliage(scene, stands, atlas, blades, time, night, park = false) {
+  if (park) reflectedCrowns(scene, stands, night)
   const material = new T.ShaderMaterial({
+    defines: park ? { PARKWAY: 1 } : {},
     uniforms: {
       time,
       night,
       atlas: { value: atlas },
       toSun: { value: toSun },
       signCenter: { value: signCenter },
-      ...transmittance(stands),
+      ...transmittance(stands, park),
     },
     side: T.DoubleSide,
     alphaToCoverage: true,
@@ -298,6 +365,8 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     side: T.DoubleSide,
   })
   shadow.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>',
+      'if(diffuseColor.a < .43) discard;')
     s.vertexShader =
       'attribute vec2 cell;\n' +
       s.vertexShader.replace(
@@ -309,7 +378,7 @@ export function foliage(scene, stands, atlas, blades, time, night) {
       )
   }
   const detailed = new T.ShaderMaterial({
-    defines: { INDIVIDUAL: 1 },
+    defines: { ...material.defines, INDIVIDUAL: 1 },
     uniforms: { ...material.uniforms, atlas: { value: blades } },
     side: T.DoubleSide,
     alphaToCoverage: true,
@@ -319,19 +388,28 @@ export function foliage(scene, stands, atlas, blades, time, night) {
   detailed.map = blades
 
   function addMesh(shape, surface, items, depth) {
+    if (park) {
+      const lights = new T.InstancedBufferAttribute(Float32Array.from(items, item => item.light), 1)
+      shape.setAttribute('lamplight', lights)
+    }
     const mesh = new T.InstancedMesh(shape, surface, items.length)
     items.forEach(({ matrix, pigment }, i) => {
       mesh.setMatrixAt(i, matrix)
       mesh.setColorAt(i, pigment)
     })
+    if (park && depth && mesh.instanceMatrix.array[12] > 80) mesh.userData.walkCanopy = true
     if (depth) mesh.customDepthMaterial = depth
-    mesh.castShadow = true
+    mesh.castShadow = !!depth
     mesh.computeBoundingSphere()
     scene.add(mesh)
     return mesh
   }
+
+  const groups = (scene.userData.foliage ??= [])
+  const tips = Array.from({ length: 4 }, () => [])
+  const shuffle = seedRandom(337)
   function sheet(items, flat) {
-    const geometry = spray(flat)
+    const geometry = spray(flat ? 1 : 2)
     const cells = new Float32Array(items.length * 2)
     items.forEach(({ tile }, i) => {
       cells[2 * i] = tile % 4
@@ -340,10 +418,18 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     geometry.setAttribute('cell', new T.InstancedBufferAttribute(cells, 2))
     return geometry
   }
-  const groups = (scene.userData.foliage = [])
-  const tips = Array.from({ length: 4 }, () => [])
-  const shuffle = seedRandom(337)
   for (const items of stands.values()) {
+    if (!items.length) continue
+    if (park) {
+      const close = items.filter(item => item.individual)
+      if (close.length) addMesh(nearDetail(sprig(close[0].tile & 3), 18), detailed, close)
+      const near = sheet(items, false), flat = spray(1)
+      flat.setAttribute('cell', near.attributes.cell)
+      nearDetail(near, 82, flat)
+      addMesh(near, material, items, shadow)
+      flat.setAttribute('lamplight', near.attributes.lamplight)
+      continue
+    }
     let sprays = items
     if (items.some((item) => item.individual)) {
       sprays = []
@@ -367,7 +453,7 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     const near = addMesh(sheet(sprays, compact), material, sprays, shadow)
     near.userData.sprays = true
     if (!compact) {
-      const flat = spray(true)
+      const flat = spray(1)
       flat.setAttribute('cell', near.geometry.attributes.cell)
       // A second draw sharing both large attributes. Only the small
       // template mesh and the camera mask differ.

@@ -1,6 +1,7 @@
 // A small library of branch models, shared by all the trees in one stand.
 // Dimensions are relative to tree height. Draw ranges can stop at any of
 // four tiers. Fade out each successive fork *before* dropping its indices.
+import { inPark } from '../parkway/grade.js'
 import * as T from 'three'
 import { V, seedRandom } from '../model.js'
 import { toSun } from '../sky.js'
@@ -277,6 +278,7 @@ export function woodland(scene, atlas, bark, time, night) {
     rng = seedRandom(46420),
     tint = new T.Color()
   function plant(x, y, z, h, w, exposure, low) {
+    if (inPark(x, z, 6)) return
     const original = z
     const u = railOffset(x, z)
     if (Math.abs(u) < 9) {
