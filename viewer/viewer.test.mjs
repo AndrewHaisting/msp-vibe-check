@@ -136,3 +136,23 @@ test('a high-density phone can rotate and return to the same river opening', asy
   }
   assert.ok(original.equals(await scene(page)))
 })
+
+test('preview serves the same prebuilt scene with gzip or identity encoding', async t => {
+  const server = await serve({ preview: true })
+  t.after(() => server.close())
+  const get = encoding => fetch(server.url, { headers: { 'Accept-Encoding': encoding } })
+  const raw = await get('identity')
+  assert.equal(raw.headers.get('content-encoding'), null)
+  const html = await raw.text()
+  assert.ok(html.includes('MN_CentralMissRiver_4_B22'))
+  assert.equal(Buffer.byteLength(html), server.sizes.raw)
+  const compressed = await get('br, gzip')
+  assert.equal(compressed.headers.get('content-encoding'), 'gzip')
+  assert.equal(compressed.headers.get('vary'), 'Accept-Encoding')
+  assert.equal(Number(compressed.headers.get('content-length')), server.sizes.gzip)
+  assert.ok(server.sizes.gzip < server.sizes.raw)
+  assert.ok(await compressed.text() === html)
+  const disabled = await get('gzip;q=0, *;q=1')
+  assert.equal(disabled.headers.get('content-encoding'), null)
+  await disabled.body.cancel()
+})

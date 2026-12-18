@@ -35,6 +35,23 @@ supports free flight for inspection.
 Run `npm run viewer` in the run worktree and reload after edits. For a standalone file, rebuild
 with `npm run scene` and open `scene/index.html`.
 
+The viewer currently bundles the whole scene into one HTML page and returns
+404 for every other path. You don't have to keep it that way. You may change
+the server, build and scene code to split up the scene and stream it in as
+needed. Load the opening view first, then fetch nearby scenery and finer
+detail before the visitor reaches them. Release what they leave behind when
+memory gets tight. Loading should never cause a stall, a visible pop or a
+hole in the world.
+
+## Your assignment
+
+Treat this as a sustained creative and engineering assignment.
+Take ownership of the result. Research, build, inspect, measure,
+and iterate. Exercise your own judgment about where to invest
+effort. Keep looking for meaningful improvements while budget
+remains. Don't stop simply because you've achieved a functional
+first pass.
+
 ## Visual iteration process
 
 Follow these steps for each substantial improvement.
@@ -67,6 +84,29 @@ should see the river and be able to move within 10 seconds.
 
 Target 60 FPS with zero dropped frames on mobile and desktop at those
 heights, even while moving, panning, switching lighting or loading new scenery.
+
+### Performance record
+
+Put these values in a decision's `measurements[]` before the first scene change and again
+for the final build. Repeat them after major changes. Use these metric names. Feel free to add them for any chance and add any other metrics that are improved by a change.
+
+| Metric | Unit | What to record |
+| --- | --- | --- |
+| `bundleBytesRaw`, `bundleBytesGzip` | bytes | Everything loaded for the opening view, including separate files |
+| `coldLoadMs` | ms | Empty cache to a visible river and working movement at 5 Mbps and 100 ms latency |
+| `frameTimeP50`, `frameTimeP95`, `frameTimeP99`, `frameTimeMax` | ms | One continuous movement route through the run's scenery |
+| `worstDrawCalls`, `worstTriangles` | count | Renderer totals for the slowest frame on that route, across all passes |
+
+For cold loads, run `npm run viewer:preview` and restart after edits. It builds
+and compresses the scene before serving. Apply the network limits in the
+browser, verify gzip delivery and time from navigation until the river is
+visible and movement changes the view. If you split the scene, keep this
+command serving the prebuilt files and count all opening assets.
+
+In `context`, give the device, browser, viewport, pixel ratio, route, lighting
+and cache state. Record phone and desktop separately. Keep the route and
+conditions the same before and after. Omit any reading you couldn't take and
+say why in the decision.
 
 ## Testing mobile
 
