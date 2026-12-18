@@ -8,11 +8,11 @@ import { crossings } from './reach.js'
 import { riparianForest } from './trees.js'
 import { city } from './city.js'
 
-export function landscape(scene, m, texture) {
-  const { geo } = terrain(scene)
+export function landscape(scene, m, texture, maps, shadows, night) {
+  const { geo } = terrain(scene, maps, shadows, night)
   const works = structures(scene)
   const promenade = parkway(scene, m)
-  const lights = city(scene, m)
+  const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
   const animate = riparianForest(scene, texture)

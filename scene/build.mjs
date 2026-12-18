@@ -27,7 +27,12 @@ function textureStream() {
     const order = [...images.keys()].sort()
     // Start decoding the sky early. Its CPU environment probes can also
     // overlap the network transfer of the remaining textures.
-    order.sort((a, b) => Number(b.endsWith('.avif')) - Number(a.endsWith('.avif')))
+    const priority = (id) => {
+      if (id === 'sky.avif') return 0
+      if (!id.endsWith('.avif')) return 1
+      return id === 'meridian.avif' ? 2 : 3
+    }
+    order.sort((a, b) => priority(a) - priority(b))
     const packets = await Promise.all(
       order.map(async (id) => {
         const mime = extname(id) === '.jpg' ? 'jpeg' : extname(id).slice(1)
@@ -50,8 +55,10 @@ export async function buildScene() {
       absWorkingDir: fileURLToPath(viewer),
       entryPoints: ['main.js'],
       bundle: true,
+      target: 'es2022',
       minify: true,
       write: false,
+      loader: { '.bin': 'binary', '.glsl': 'text' },
       plugins: [plugin],
     }),
   ])

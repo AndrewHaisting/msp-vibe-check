@@ -1,3 +1,6 @@
+import cityDepth from './city-depth.glsl'
+import { mapShader } from './earth.js'
+import upstream from './falls.glsl'
 import { shadeGLSL } from './river/shade.js'
 import { whitewater, spray } from './river/rapids.js'
 import { compact } from './quality.js'
@@ -44,6 +47,9 @@ const shading =
   #include <shadowmask_pars_fragment>
 
   ${shadeGLSL}
+  ${mapShader}
+  ${cityDepth}
+  ${upstream}
   ${whitewater}
   vec2 packet(vec2 q, vec2 shear, vec2 clock, vec2 weights, vec2 direction,
               float span, float speed, float footprint){
@@ -180,20 +186,30 @@ const shading =
         *(1.-smoothstep(160.,235.,length(q)));
       sun*=1.-.88*occlusion;
     }
-    #ifdef LIGHT_RIPPLES
-    gl_FragColor=vec4(reflectionAt(p,footprint,sun),1.);
-    #else
-    vec3 delta=hy*0.265;
-    vec3 left=reflectionAt(p-delta,footprint,sun);
-    vec3 right=reflectionAt(p+delta,footprint,sun);
-    gl_FragColor=vec4(.5*(left+right),1.);
-    #endif
-    gl_FragColor.rgb=rapids(gl_FragColor.rgb,p.xz,footprint,sun,p.y);
+    float aerial=smoothstep(98.,215.,max(dist*.115,cameraPosition.y));
+    vec3 color=vec3(0.);
+    if(aerial<1.) {
+      #ifdef LIGHT_RIPPLES
+      color=reflectionAt(p,footprint,sun);
+      #else
+      vec3 delta=hy*0.265;
+      vec3 left=reflectionAt(p-delta,footprint,sun);
+      vec3 right=reflectionAt(p+delta,footprint,sun);
+      color=.5*(left+right);
+      #endif
+    }
+    if(aerial>0.) {
+      sun*=mix(1.,cityLight(p),.74*aerial);
+      color=mix(color,distantWater(p,sun),aerial);
+    }
+    color=rapids(color,p.xz,footprint,sun,p.y);
+    if(aerial>0.) color=mix(color,aerialPerspective(color,p-cameraPosition),aerial);
+    gl_FragColor=vec4(color,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
 
-export function river(scene, renderer, night, time) {
+export function river(scene, renderer, night, time, shadows) {
   const { uniforms, paint } = reflection(renderer, time, night)
   const spans = Array.from({ length: 4 }, () => new T.Vector4())
   const sizes = spans.map(() => new T.Vector2())
@@ -207,6 +223,7 @@ export function river(scene, renderer, night, time) {
       uniforms: {
         ...T.UniformsUtils.clone(T.UniformsLib.lights),
         ...uniforms,
+        ...shadows.uniforms,
         woodlandShade: { value: scene.userData.woodlandShade },
         spans: { value: spans },
         sizes: { value: sizes },
@@ -228,7 +245,7 @@ export function river(scene, renderer, night, time) {
       spans[i].set(b.x, b.z, b.dz, -b.dx)
       sizes[i].set(b.width * 0.5, b.height)
     }
-    paint.call(this, r, s, c)
+    if (c.position.y < 215) paint.call(this, r, s, c)
   }
   water.receiveShadow = true
   water.renderOrder = 1

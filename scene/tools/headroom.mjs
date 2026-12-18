@@ -1,8 +1,20 @@
 // Rebuild after changing a span or building. The detail layer resolves
 // gaps in the open lattice surrounding the tracks on three steel spans.
 import { study, triangles } from './geometry.mjs'
+import { pointAt, length } from '../river/course.js'
 import { gzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
+
+// Guided flights can start anywhere within 460 m of the channel and
+// try lateral escapes extending another 81 m. Keep a margin around that
+// area. Individual window setbacks kilometres inland cannot obstruct it.
+const vicinity = new Set()
+for (let d = 0; d <= length + 12; d += 12) {
+  const { x, z } = pointAt(d)
+  for (let j = -9; j <= 9; j++)
+    for (let i = -9; i <= 9; i++)
+      vicinity.add((Math.floor(z / 64) + j) * 512 + Math.floor(x / 64) + i)
+}
 
 function field(scene, size, pad, fine = false) {
   const columns = new Map()
@@ -10,6 +22,7 @@ function field(scene, size, pad, fine = false) {
   const key = (x, z) => z * 65536 + x
   const index = (x) => Math.floor(x / size)
   function add(x, z, y, h) {
+    if (!vicinity.has(Math.floor(z * size / 64) * 512 + Math.floor(x * size / 64))) return
     const k = key(x, z)
     let arr = columns.get(k)
     if (!arr) columns.set(k, (arr = []))

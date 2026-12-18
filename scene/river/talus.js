@@ -1,3 +1,4 @@
+import { hazeGLSL } from '../haze.js'
 import { inPark } from '../parkway/grade.js'
 import { rockGLSL } from './strata.js'
 // Two near-field batches. Large fractured beds are also visible in the
@@ -64,7 +65,7 @@ const fragmentShader =
     vec3 tint=pigment*occlusion*(.38+.62*dry)*clamp(.78+dust*1.58,.62,1.42);
     tint*=mix(.69+.31*rock.x,rock.x,shelf);
     vec3 air=mix(vec3(.386,.44,.497),vec3(.053,.067,.13),night);
-    float fog=length(cameraPosition-p)*mix(.00096,.00119,night);
+    float fog=length(cameraPosition-p)*${hazeGLSL};
     gl_FragColor=vec4(mix(air,tint*light,exp(-fog*fog)),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

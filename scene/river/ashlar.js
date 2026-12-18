@@ -1,3 +1,4 @@
+import { hazeGLSL } from '../haze.js'
 import * as T from 'three'
 import { waveMap } from '../current.js'
 import { toSun } from '../sky.js'
@@ -72,7 +73,7 @@ void main(){
   vec3 warm=vec3(2.09,1.14,.337)*stone.z*mix(1.,.72+.29*across,float(stone.w==1.));
   vec3 color=lime*erosion*mix(light,moon+warm,night)*(1.-.58*wet);
   vec3 air=mix(vec3(.386,.44,.497),vec3(.053,.067,.13),night);
-  float fog=length(cameraPosition-p)*mix(.00096,.00119,night);
+  float fog=length(cameraPosition-p)*${hazeGLSL};
   gl_FragColor=vec4(mix(air,color,exp(-fog*fog)),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

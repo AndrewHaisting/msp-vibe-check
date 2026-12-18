@@ -63,3 +63,5 @@ a { position: fixed; right: 6px; bottom: 3px; color: white; font-size: 10px; tex
 #voyage option { background:#142638 }
 #voyage button { background:#d5edff; color:#142638 }
 #controls:has(#voyage:not([hidden])) #tips { visibility:hidden }
+
+canvas[aria-busy=true] { visibility: hidden }

@@ -9,7 +9,10 @@ export function axes(keys, input) {
   return { forward, right, rise }
 }
 
-export function createFlight(camera, constrain, metersPerUnit = 1) {
+export function createFlight(camera, constrain, metersPerUnit = 1, opening) {
+  const climb = opening?.climb
+  const home = opening?.position
+  let landed = false
   const velocity = new Vector3()
   const previous = new Vector3()
 
@@ -19,13 +22,31 @@ export function createFlight(camera, constrain, metersPerUnit = 1) {
   function fly(keys, dt) {
     const input = camera.userData.input
     const { forward, right, rise } = axes(keys, input)
-    if (!forward && !right && !rise) return false
+    if (rise >= 0 || forward || right) landed = false
+    if (!forward && !right && (!rise || landed)) return false
     const slow = keys.has('z')
     const speed = slow ? precise : keys.has('f') ? 110 : input?.sprint && forward > 0 ? sprint : walk
     const seconds = Math.min(dt, 0.08)
     const run = speed * seconds / Math.max(1, Math.hypot(forward, right))
     // Vertical speed is independent, so climbing never slows horizontal flight.
-    travel(forward * run, right * run, rise * (slow ? precise : walk) * seconds)
+    let up = rise * (slow ? precise : walk) * seconds
+    if (climb && rise) {
+      const p = camera.position
+      const h = p.dot(camera.up) * metersPerUnit
+      up = climb.height(climb.seconds(h) + up / walk) - h
+      // Catch the starting ripple on a single uninterrupted descent. A
+      // second press can still dip below it when inspecting the water.
+      const landing = home.dot(camera.up) * metersPerUnit
+      if (!forward && !right && h > landing && h + up <= landing + 1e-9) {
+        previous.copy(p).addScaledVector(camera.up, (landing - h) / metersPerUnit)
+        if (previous.distanceToSquared(home) < 1e-14) {
+          p.copy(home)
+          landed = true
+          return true
+        }
+      }
+    }
+    travel(forward * run, right * run, up)
     return true
   }
 
@@ -33,7 +54,12 @@ export function createFlight(camera, constrain, metersPerUnit = 1) {
   function travel(forward, right, up = 0) {
     velocity.set(right, 0, -forward).applyQuaternion(camera.quaternion)
     velocity.addScaledVector(camera.up, up)
-    const steps = Math.ceil(velocity.length() / 0.96)
+    // Only the low, occupied part of the column needs collision substeps.
+    // Never iterate once per metre when crossing the upper atmosphere.
+    const altitude = camera.position.dot(camera.up) * metersPerUnit
+    const clear = climb && altitude + Math.min(0, velocity.dot(camera.up)) > climb.clearAbove
+    const distance = clear ? Math.hypot(forward, right) : velocity.length()
+    const steps = Math.max(1, Math.ceil(distance / 0.96))
     velocity.divideScalar(metersPerUnit)
     const p = camera.position
     for (let i = 0; i < steps; i++) {

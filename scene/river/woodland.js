@@ -1,3 +1,4 @@
+import { hazeGLSL } from '../haze.js'
 // A small library of branch models, shared by all the trees in one stand.
 // Dimensions are relative to tree height. Draw ranges can stop at any of
 // four tiers. Fade out each successive fork *before* dropping its indices.
@@ -233,7 +234,7 @@ const fragment = `
       c*=.75+.43*smoothstep(.54,.88,s.g);
     }
     vec3 air=mix(vec3(.385,.436,.50),vec3(.053,.066,.13),night);
-    float fog=depth*mix(.00096,.00119,night);
+    float fog=depth*${hazeGLSL};
     gl_FragColor=vec4(mix(air,c,exp(-fog*fog)),a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -397,7 +398,7 @@ export function woodland(scene, atlas, bark, time, night) {
   for (const c of cells.values()) c.items = new Float32Array(c.items)
   scene.userData.woodland = (camera, lens) => {
     const eye = camera.position,
-      far = camera.far
+      far = Math.min(1700, camera.far)
     camera.updateMatrixWorld()
     const m = camera.matrixWorld.elements
     const width = 1 / camera.projectionMatrix.elements[0]
@@ -427,6 +428,7 @@ export function woodland(scene, atlas, bark, time, night) {
         let tier = d < r0 ? 3 : d < r1 ? 2 : d < r2 ? 1 : 0
         while (tier > 0 && group[tier].count >= group[tier].capacity) tier--
         const b = group[tier]
+        if (b.count >= b.capacity) continue
         const out = b.data.array,
           at = b.count++ * stride
         for (let k = 0; k < stride; k++) out[at + k] = p[j + k]

@@ -19,9 +19,11 @@ const bundle = await build({
   `,
     resolveDir: import.meta.dirname + '/..',
   },
-  loader: { '.jpg': 'empty', '.avif': 'empty', '.webp': 'empty' },
+  loader: { '.bin': 'binary', '.glsl': 'text', '.jpg': 'empty', '.avif': 'empty', '.webp': 'empty' },
   format: 'esm',
   bundle: true,
+  target: 'node22',
+  platform: 'node',
   write: false,
   minify: true,
 })

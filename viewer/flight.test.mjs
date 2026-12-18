@@ -23,7 +23,7 @@ test('flight follows the lens, normalizes diagonals and respects precision speed
   assert.ok(Math.abs(camera.position.distanceTo(start) - 0.1) < 1e-8)
 })
 
-test('sustained movement stops at the scene limits and both sides of the deck', () => {
+test('sustained movement can climb past 100 m and stops on both sides of the deck', () => {
   const camera = new PerspectiveCamera()
   const { fly } = createFlight(camera, constrain)
   const p = camera.position
@@ -38,8 +38,9 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
   hold('e')
   hold('s')
   hold('d')
-  assert.equal(p.y, 100)
+  assert.ok(p.y > 768 && p.y < 772)
   assert.ok(p.z > 144 && p.x > 88)
+  hold('q')
   hold('q')
   assert.equal(p.y, level(p.x, p.z) + 1)
   p.set(46.9, 1.55, 131)
@@ -121,13 +122,13 @@ test('long touch swipes follow the camera and stop below the deck', () => {
   assert.ok(camera.position.z < 120)
 })
 
-test('Space climbs straight up to the ceiling or bridge underside, even while looking down', () => {
+test('Space climbs straight up in the open and respects the bridge underside while looking down', () => {
   const camera = new PerspectiveCamera()
   camera.rotation.x = -1.2
   const keys = new Set([' '])
   const { fly } = createFlight(camera, constrain)
   for (const [x, ceiling] of [
-    [0, 100],
+    [0, 2 + 120 * 12 * 0.08],
     [47, 9.3118],
   ]) {
     camera.position.set(x, 2, 90)

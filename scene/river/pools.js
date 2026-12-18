@@ -1,6 +1,52 @@
+import data from './terrain.json' with { type: 'json' }
 import * as T from 'three'
 import { upperFaces } from './upper-pools.js'
 import { level, lower, ford, chambers } from './course.js'
+
+// Keep the reflecting surface inside the valley. The original flat
+// reaches run far past their banks. Clip each face to a strip spanning
+// both sides of the actual channel, interpolating Y on the same plane.
+function trim(vertices, indices) {
+  const positions = [], faces = []
+  const point = k => new T.Vector3().fromArray(vertices, indices[k] * 3)
+  function clip(polygon, distance) {
+    if (!polygon.length) return polygon
+    const result = []
+    let a = polygon.at(-1)
+    let from = distance(a)
+    for (const b of polygon) {
+      const to = distance(b)
+      if (from < 0 !== to < 0) result.push(a.clone().lerp(b, from / (from - to)))
+      if (to >= 0) result.push(b)
+      a = b
+      from = to
+    }
+    return result
+  }
+  const { envelope } = data
+  for (let i = 0; i < indices.length; i += 3) {
+    const tri = [point(i), point(i + 1), point(i + 2)]
+    const left = Math.min(tri[0].x, tri[1].x, tri[2].x)
+    const right = Math.max(tri[0].x, tri[1].x, tri[2].x)
+    for (let j = 1; j < envelope.length; ++j) {
+      const [x, a, b] = envelope[j - 1], [u, c, d] = envelope[j]
+      if (x >= right || u <= left) continue
+      let poly = clip(tri, p => p.x - x)
+      poly = clip(poly, p => u - p.x)
+      poly = clip(poly, p => p.z - T.MathUtils.lerp(a, c, (p.x - x) / (u - x)))
+      poly = clip(poly, p => T.MathUtils.lerp(b, d, (p.x - x) / (u - x)) - p.z)
+      if (poly.length < 3) continue
+      const k = positions.length / 3
+      for (const p of poly) positions.push(p.x, p.y, p.z)
+      for (let n = 2; n < poly.length; n++) faces.push(k, k + n - 1, k + n)
+    }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  geo.setIndex(faces)
+  geo.computeVertexNormals()
+  return geo
+}
 
 // Align the narrow rows to the oblique crests. Each reach shares its
 // boundary vertices with the next, including the lock approaches.
@@ -41,10 +87,7 @@ export function pools() {
       indices.push(vertices.length / 3)
       vertices.push(...p)
     }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
+  const geo = trim(vertices, indices)
   // Bounds for the second mirror test. Paired faces in the long reaches,
   // individual triangles in the non-convex pools at Third Avenue.
   const patches = []

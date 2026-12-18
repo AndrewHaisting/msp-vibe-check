@@ -1,3 +1,4 @@
+import { hazeGLSL } from '../haze.js'
 import * as T from 'three'
 import { V, batch } from '../model.js'
 import { toSun } from '../sky.js'
@@ -133,7 +134,7 @@ const fragment = `
       float band=step(.05,min(edge.x,edge.y))*step(r,.738);
       color*=.83+detail*(band*(.124*ray+.083*cos(53.*r))+.065*cos(p.x*78.));
     #endif
-    float fog=distanceToEye*mix(.00094,.00116,night);
+    float fog=distanceToEye*${hazeGLSL};
     gl_FragColor=vec4(mix(air,color,exp(-fog*fog)),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

@@ -59,7 +59,7 @@ export const compact = globalThis.matchMedia?.('(pointer: coarse)').matches ?? f
 // Layer 0 is shared, 1 belongs to the eye, 2 to the filtered reflection.
 // The shadow pass runs once on the eye layers. Keep its casters when a
 // landmark link starts the camera outside the island.
-export function fittings(scene, renderer) {
+export function fittings(scene, renderer, local = scene) {
   const details = [],
     silhouettes = [],
     reflected = [],
@@ -83,7 +83,7 @@ export function fittings(scene, renderer) {
     if (obj.userData.sprays) sprays.push({ obj, sphere, count: obj.count })
     if (twigs) stems.push({ obj, sphere, ends: obj.userData.branchEnds })
   })
-  const foliage = scene.userData.foliage ?? []
+  const foliage = local.userData.foliage ?? []
   return (camera) => {
     scene.userData.trim()
     camera.layers.enable(1)
@@ -92,8 +92,8 @@ export function fittings(scene, renderer) {
     const scale = Math.min(6, lens * 0.42)
     const pixels = renderer.domElement.height * lens * 0.5
     const eye = camera.position
-    scene.userData.woodland?.(camera, lens)
-    scene.userData.talus?.(camera, lens)
+    local.userData.woodland?.(camera, lens)
+    local.userData.talus?.(camera, lens)
     // Swap only the shared outline. All instances and material uniforms
     // stay resident. A longer lens naturally keeps the detailed model.
     for (const { obj, sphere, near, proxy, focus } of silhouettes)

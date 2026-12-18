@@ -22,8 +22,10 @@ export async function study(withViewer = true) {
 `,
     },
     bundle: true,
+    target: 'node22',
+    platform: 'node',
     minify: true,
-    loader: { '.webp': 'empty', '.jpg': 'empty', '.avif': 'empty' },
+    loader: { '.bin': 'binary', '.glsl': 'text', '.webp': 'empty', '.jpg': 'empty', '.avif': 'empty' },
     format: 'esm',
     write: false,
   })
@@ -40,7 +42,8 @@ function model(lib) {
   lib.hillside(other, { stone: { map: null } })
   lib.structures(scene)
   const m = lib.materials(() => new Texture())
-  for (const name of ['bridge', 'crossings', 'city']) {
+  lib.city(scene, m, {}, { cast() {} })
+  for (const name of ['bridge', 'crossings']) {
     lib[name](scene, m)
   }
   // The actual enamel and lights need a renderer. Reserve their entire frame.

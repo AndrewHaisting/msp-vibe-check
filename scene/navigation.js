@@ -1,10 +1,11 @@
+import { climb, fieldOfView, framing, views } from './ascent.js'
 import { MathUtils, Vector3 } from 'three'
 import { floorHeight } from './river/ground.js'
 import { surfaceLevel, pointAt, station } from './river/course.js'
 import { edgeZ, inlandZ, walkY, first, last, eyeHeight } from './parkway/profile.js'
 import { bend, grade, origin, outer, skew, start, end } from './alignment.js'
 
-const { clamp, degToRad, radToDeg } = MathUtils
+const { clamp } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
@@ -42,7 +43,7 @@ export function constrain(position, previous) {
     position.x = axis.x + (460 * dx) / distance
     position.z = axis.z + (460 * dz) / distance
   }
-  position.y = clamp(position.y, flightFloor(position.x, position.z), 100)
+  position.y = Math.max(position.y, flightFloor(position.x, position.z))
   if (position.z < -45 || position.z > 255) return
 
   posts(position)
@@ -61,6 +62,10 @@ export function constrain(position, previous) {
 }
 
 export function nearPlane(position) {
+  if (position.y > 36) {
+    const clearance = position.y - 36
+    return 0.64 + 0.1 * clearance * clearance / (clearance + 180)
+  }
   if (position.z < -46 || position.z > 264) return 0.64
   const gap = Math.max(Math.abs(offset(position)) - outer, deck(position) - 2.64 - position.y)
   const near = MathUtils.lerp(0.18, 0.64, MathUtils.smoothstep(gap, 1, 4))
@@ -69,16 +74,24 @@ export function nearPlane(position) {
   return MathUtils.lerp(0.085, near, MathUtils.smoothstep(distance, 0.6, 5))
 }
 
+export const earthRadius = 6371008.8
+
+export function farPlane(height) {
+  const y = Math.max(0, height)
+  return Math.max(18000, Math.sqrt(y * (2 * earthRadius + y)) + 1500)
+}
+
 export const camera = {
+  climb, views,
   position: new Vector3(13.2, 1.85, 141),
   up: new Vector3(0, 1, 0),
-  frame(aspect) {
+  frame(aspect, eye = this.position) {
     const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
     const tall = clamp((0.79 - aspect) / 0.27, 0, 1)
     const bearing = 0.094 - pan * 0.036
     const pitch = 0.052 - tall * 0.028
-    const slope = Math.tan(degToRad(29.2 * 0.5)) * Math.max(1, 1.08 / aspect)
+    if (eye.y > this.position.y) return framing(aspect, eye.y, [0, bearing, pitch, 29.2])
     const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
-    return { target: direction.add(this.position), fov: radToDeg(2 * Math.atan(slope)) }
+    return { target: direction.add(this.position), fov: fieldOfView(aspect, 29.2) }
   },
 }

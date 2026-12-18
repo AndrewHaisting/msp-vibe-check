@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 import triangle
+from upland import blend, city_survey, envelope, refine
 from rivercodec import delta, pack
 from scipy.spatial import cKDTree
 
@@ -69,13 +70,14 @@ river = s.union_all(
     ]
 )
 (cache / "pools.wkb").write_bytes(river.wkb)
-land = river.buffer(1200, quad_segs=3).simplify(15).difference(river)
+extent = river.buffer(1200, quad_segs=3).simplify(15).union(s.box(-3840, -3840, 3840, 3840))
+land = extent.difference(river)
 s.prepare(land)
 points = []
 edges = []
 for a in s.get_parts(land):
     for ring in [a.exterior, *a.interiors]:
-        p = s.get_coordinates(ring.segmentize(23))[:-1]
+        p = s.get_coordinates(ring.segmentize(80 if ring == a.exterior and a.area > 1e7 else 23))[:-1]
         ix = np.arange(len(p)) + len(points)
         edges.extend(zip(ix, np.roll(ix, -1)))
         points.extend(p)
@@ -143,7 +145,8 @@ shoulders = np.array(
 )
 p = shoulders[s.contains_xy(land, shoulders[:, 0], shoulders[:, 1])]
 points.extend(p[cKDTree(points).query(p)[0] > 1.3])
-points = np.array(points)
+levels = city_survey(cache / "flight" / "city.npy")
+points = refine(np.asarray(points), land, boundary, levels)
 # Avoid coincident segment endpoints in the PSLG.
 points, idx, rev = np.unique(points, axis=0, return_index=True, return_inverse=True)
 mesh = triangle.triangulate(
@@ -164,7 +167,7 @@ def samples(cls):
 
 ground, gy = samples(2)
 dists, neighbors = ground.query(v, 6)
-height = np.median(gy[neighbors], axis=1)
+height = blend(v, np.median(gy[neighbors], axis=1), levels, distance)
 # Avoid pulling distant high ground into the exposed bar below Ford.
 # The sampled ground cloud stops at the old waterline in this area.
 x, z = v.T
@@ -187,7 +190,7 @@ tri = index[tris]
 tri = np.array([np.roll(row, -row.argmin()) for row in tri])
 tri = tri[np.lexsort((tri[:, 1], tri[:, 0]))]
 array = (
-    np.column_stack([v * 4, height * 5, np.minimum(distance, 255), material])
+    np.column_stack([v * 4, height * 5, np.minimum(distance, 1400), material])
     .round()
     .astype(int)[order]
 )
@@ -195,6 +198,7 @@ array[index[rev[: len(border)][onshore]], 3] = 0
 
 
 out = {
+    "envelope": envelope(river),
     "vertices": [pack(delta(row)) for row in array.T],
     "faces": [
         pack(delta(tri[:, 0])),

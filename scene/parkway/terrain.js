@@ -92,6 +92,7 @@ export function parkway(parent, m) {
   const coping = strips(parent, paving(map, stone, 0xb6ae9e))
   const bike = strips(parent, paving(map, trail))
   const street = strips(parent, paving(map, asphalt))
+  for (const strip of [grass, bike, street, walk]) strip.material.userData.survey = true
   for (const strip of [walk, grass, bike, street, coping]) floor(strip.material)
   const bank = stations(first, last, 0.51, bankZ, corners)
 

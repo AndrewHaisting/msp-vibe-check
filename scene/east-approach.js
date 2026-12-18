@@ -71,7 +71,9 @@ export function hillside(parent, m) {
     }
   overlays.push(gridHeight(p, w, h, true))
   geo.computeVertexNormals()
-  mesh(parent, geo, surface(0x85885c, { map: m.stone.map, roughness: 0.93 }))
+  const earth = surface(0x85885c, { map: m.stone.map, roughness: 0.93 })
+  earth.userData.survey = true
+  mesh(parent, geo, earth)
 }
 
 const heads = [

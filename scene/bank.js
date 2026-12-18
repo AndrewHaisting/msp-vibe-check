@@ -2,7 +2,6 @@ import { gridHeight, overlays } from './river/ground.js'
 import { trackBed } from './river/rail-bed.js'
 import { compact } from './quality.js'
 import * as T from 'three'
-import plan from './plan.json'
 import { batch, mesh, surface, V, seedRandom } from './model.js'
 import cutURL from './assets/cut.webp'
 
@@ -76,12 +75,6 @@ export function bed(x, d) {
   return lerp(ground, ramp, extent * (1 - T.MathUtils.smoothstep(inland, 66, 89)))
 }
 
-function foundation(parent, outline, material, depth) {
-  const shape = new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z)))
-  const geo = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false })
-  mesh(parent, geo, material, 0, -2.1, 0).rotation.x = -Math.PI / 2
-}
-
 export function slope(parent, map) {
   const geo = new T.BufferGeometry()
   const positions = [],
@@ -121,7 +114,9 @@ export function slope(parent, map) {
   geo.setIndex(index)
   overlays.push(gridHeight(geo.attributes.position, 584 / step + 1, rows))
   geo.computeVertexNormals()
-  mesh(parent, geo, surface(0xa6c4d5, { map, vertexColors: true, roughness: 0.97 }))
+  const earth = surface(0xa6c4d5, { map, vertexColors: true, roughness: 0.97 })
+  earth.userData.survey = true
+  mesh(parent, geo, earth)
 }
 
 function outcrop(roughness) {
@@ -223,13 +218,6 @@ export function banks(scene, m, texture) {
   cut.wrapS = cut.wrapT = T.RepeatWrapping
   scene.userData.cut = cut
   scene.userData.gravel = map
-  const earth = surface(0x373526)
-  const island = plan.island.map(([x, z]) => [
-    x,
-    z > -75 && x >= -348 && x <= 236 ? Math.min(shore(x) - 12, z) : z,
-  ])
-  foundation(scene, island, earth, 3.51)
-
   slope(scene, map)
   riprap(scene, m, map)
 }

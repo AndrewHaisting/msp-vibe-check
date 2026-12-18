@@ -1,3 +1,4 @@
+import { hazeGLSL } from '../haze.js'
 // One instanced draw per structure. Local Z follows the deck and X its width.
 import * as T from 'three'
 import { waveMap } from '../current.js'
@@ -92,7 +93,7 @@ const fragmentShader = `
       color*=mix(1.,.55+.45*smoothstep(.005,.052,gap),1.-smoothstep(.02,.32,fwidth(site.y/paint.z)));
     }
     vec3 air=mix(vec3(.386,.44,.497),vec3(.053,.067,.13),night);
-    float fog=depth*mix(.00096,.00119,night);
+    float fog=depth*${hazeGLSL};
     gl_FragColor=vec4(mix(air,color,exp(-fog*fog)),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

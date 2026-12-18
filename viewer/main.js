@@ -88,9 +88,16 @@ async function start() {
     aim.update()
     const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
+    const height = camera.position.y
     const moved = walk.move(keys, dt)
     if (moved) {
-      aim.home = false
+      const { x, z } = world.camera.position
+      if (camera.position.x !== x || camera.position.z !== z) aim.home = false
+      if (aim.home && height !== camera.position.y) {
+        const opening = view.resize(camera.aspect)
+        homeFov = opening.fov
+        aim.reframe(opening)
+      }
       route.pause()
     } else route.move(dt)
     if (!dirty && !moved && still.matches) return
@@ -103,26 +110,37 @@ async function start() {
     walk.cancel()
     release()
     aim.cancel()
+    canvas.setAttribute('aria-busy', 'true')
     notice.textContent = 'Graphics paused. Reload if the scene does not return.'
     notice.hidden = false
   }
-  function resume() {
+  let prepared = false
+  function resume(restored) {
+    if (!prepared) return
     release()
     aim.cancel()
-    // Build the fixed sun shadow with every caster, including the island
-    // when opening at a remote stop. Warm the other light in this hidden
-    // frame. The first visible frame then uses the regular camera detail.
-    renderer.shadowMap.needsUpdate = true
-    render(!night)
+    if (restored) {
+      renderer.shadowMap.needsUpdate = true
+      render(!night)
+    }
     last = performance.now()
     dirty = true
     draw(last)
     if (gl.isContextLost()) return
+    canvas.removeAttribute('aria-busy')
     notice.hidden = true
     document.querySelector('#controls').hidden = false
   }
   canvas.addEventListener('webglcontextlost', pause)
   canvas.addEventListener('webglcontextrestored', resume)
+  // Warm the local materials and the sun shadow while the remaining
+  // survey packets are still on their way.
+  if (!gl.isContextLost()) {
+    renderer.shadowMap.needsUpdate = true
+    render(true)
+  }
+  await world.ready()
+  prepared = true
   if (gl.isContextLost()) pause()
   else resume()
   renderer.setAnimationLoop(draw)

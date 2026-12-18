@@ -1,3 +1,8 @@
+import { mapShader } from '../earth.js'
+import { streetsUV } from '../streets.js'
+import cityDepth from '../city-depth.glsl'
+import upland from './upland.glsl'
+import { toSun } from '../sky.js'
 import { subgrade } from '../parkway/grade.js'
 import { trackBed } from './rail-bed.js'
 import { rockGLSL } from './strata.js'
@@ -11,7 +16,85 @@ import { shore } from '../bank.js'
 
 import { unpack } from './encoding.js'
 
-export function terrain(scene) {
+function district(maps, shadows, night) {
+  return {
+    ...shadows.uniforms, toSun: { value: toSun }, night,
+    meridian: maps.meridian, lamps: maps.lamps, streetMap: maps.streetMap,
+  }
+}
+
+const projection = `
+  uniform sampler2D streetMap;
+  uniform float night;
+  uniform vec3 toSun;
+  ${streetsUV}
+  ${mapShader}
+  ${cityDepth}
+  ${upland}
+`
+
+// The island cut, sloping riprap and parkway have their own much finer
+// terrain. Lay the same street survey over those exact faces as the
+// camera climbs. No extra draws or samples at pedestrian height.
+export function surveyPatches(scene, maps, shadows, night) {
+  const amount = { value: 0 }
+  const material = new T.ShaderMaterial({
+    uniforms: {
+      ...T.UniformsUtils.clone(T.UniformsLib.lights),
+      ...district(maps, shadows, night), amount,
+    },
+    lights: true, depthWrite: false, transparent: true,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    vertexShader: `
+      varying vec3 site, slope;
+      #include <common>
+      #include <shadowmap_pars_vertex>
+      void main() {
+        vec4 worldPosition=modelMatrix*vec4(position,1.);
+        site=worldPosition.xyz;
+        slope=mat3(modelMatrix)*normal;
+        vec4 mvPosition=viewMatrix*worldPosition;
+        gl_Position=projectionMatrix*mvPosition;
+        #include <beginnormal_vertex>
+        #include <defaultnormal_vertex>
+        #include <shadowmap_vertex>
+      }`,
+    fragmentShader: `
+      varying vec3 site, slope;
+      uniform float amount;
+      #include <common>
+      #include <packing>
+      #include <bsdfs>
+      #include <lights_pars_begin>
+      #include <shadowmap_pars_fragment>
+      #include <shadowmask_pars_fragment>
+      ${projection}
+      void main(){
+        vec3 c=plateau(site,normalize(slope),getShadowMask());
+        gl_FragColor=vec4(c,amount);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  })
+  const patches = []
+  scene.traverse(obj => {
+    if (obj.material?.userData.survey) patches.push(obj)
+  })
+  const copies = patches.map(source => {
+    const drape = new T.Mesh(source.geometry, material)
+    drape.renderOrder = 20
+    drape.receiveShadow = true
+    drape.layers.set(1)
+    source.add(drape)
+    return drape
+  })
+  return height => {
+    amount.value = T.MathUtils.smoothstep(height, 86, 260)
+    for (const obj of copies) obj.visible = amount.value > 0
+  }
+}
+
+export function terrain(scene, maps, shadows, night) {
   const [xs, zs, ys, dist, surface] = data.vertices.map((t) => unpack(t))
   const [a, b, c] = data.faces.map((t, i) => unpack(t, i === 0))
   const geo = new T.BufferGeometry(),
@@ -25,10 +108,11 @@ export function terrain(scene) {
       z = zs[i] / 4,
       d = dist[i]
     const water = level(x, z)
-    let y = d === 0 ? water - 0.38 : Math.max(water + 0.28, ys[i] / 5)
+    let y = d === 0 ? water - 0.38 : ys[i] / 5
+    if (d && d < 670) y = Math.max(water + 0.28, y)
     // Keep the downstream ends of coarse bank triangles from cutting
     // beneath the steeper curves of the water sheet at the crests.
-    if (d && ((x > 220 && x < 1550) || (x > 9060 && x < 9500))) {
+    if (d && d < 670 && ((x > 220 && x < 1550) || (x > 9060 && x < 9500))) {
       const reach = Math.min(35, 3 + d * 1.5)
       y = Math.max(y, level(x - reach, z - reach) + 0.32, level(x - reach, z + reach) + 0.32)
     }
@@ -62,6 +146,7 @@ export function terrain(scene) {
   geo.computeVertexNormals()
   const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, district(maps, shadows, night))
     s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
     s.uniforms.grit = { value: waveMap }
     s.uniforms.cut = { value: scene.userData.cut }
@@ -80,6 +165,7 @@ export function terrain(scene) {
       vary +
       `
       uniform sampler2D grit, scree;
+      ${projection}
       vec2 grainAt(vec3 p,vec3 w){
         vec2 sampleA=texture2D(grit,p.yz).ba;
         vec2 sampleB=texture2D(grit,p.xz).ba;
@@ -87,7 +173,11 @@ export function terrain(scene) {
         return (sampleA*w.x+sampleB*w.y+sampleC*w.z)*8.-4.;
       }
       ` +
-      s.fragmentShader.replace('#include <color_fragment>', sediment).replace(
+      s.fragmentShader
+        .replace('#include <shadowmap_pars_fragment>',
+          '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+        .replace('#include <fog_fragment>', panorama)
+        .replace('#include <color_fragment>', sediment).replace(
         '#include <normal_fragment_begin>',
         `
           #include <normal_fragment_begin>
@@ -97,9 +187,21 @@ export function terrain(scene) {
       )
   }
   const land = new T.Mesh(geo, mat)
+  land.receiveShadow = true
   scene.add(land)
   return { geo, xyz, surface, dist }
 }
+
+const panorama = `
+  #include <fog_fragment>
+  float inland=smoothstep(28.,118.,soil.y);
+  float high=smoothstep(86.,260.,cameraPosition.y);
+  float approach=max(inland,high);
+  if(approach>0.){
+    vec3 district=plateau(site,n,getShadowMask());
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
+  }
+`
 
 // Heights above each reach's pool, inland distance, sand and mapped cliff.
 // Project the fine grit from three sides so it survives a vertical cut.

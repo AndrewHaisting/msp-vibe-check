@@ -4,7 +4,7 @@ import { river } from './water.js'
 import { stableShadows } from './shadows.js'
 import { canopyLight } from './parkway/dapple.js'
 
-export async function atmosphere(scene, renderer, textures) {
+export function atmosphere(scene, renderer, local, maps, shadows, night) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
   const ambient = new T.HemisphereLight(0xcfe5ff, 0x9b8e7a, 1.7)
   sun.target.position.set(186, 6, 101)
@@ -22,23 +22,21 @@ export async function atmosphere(scene, renderer, textures) {
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
-  const night = { value: 0 },
-    time = { value: 0 }
-  // The one-time leaf projection samples the actual alpha atlas.
-  const [switchSky] = await Promise.all([skyDome(scene, renderer, night, time), textures])
-  canopyLight(scene, renderer, time, night)
-  river(scene, renderer, night, time)
+  const time = { value: 0 }
+  const { focus, light } = skyDome(scene, renderer, night, time, maps)
+  canopyLight(local, renderer, time, night)
+  river(local, renderer, night, time, shadows)
   stableShadows(scene)
   let lighting
   const accent = new T.PointLight(0xff9743, 80, 23)
   accent.position.set(1.5, 16, 5.6)
   scene.add(accent)
-  return (t, n) => {
+  function update(t, n) {
     time.value = t
     if (n === lighting) return
     lighting = n
     night.value = Number(n)
-    switchSky(n)
+    light(n)
     // Keep a single shader variant through both lighting states.
     accent.intensity = n ? 80 : 0
     sun.intensity = n ? 0.115 : 6.46
@@ -47,4 +45,5 @@ export async function atmosphere(scene, renderer, textures) {
     ambient.color.set(n ? 0x96bfff : 0xb5d4ff)
     scene.fog = new T.FogExp2(n ? 0x414965 : 0xa7b1bb, n ? 0.00119 : 0.00096)
   }
+  return { update, focus }
 }
