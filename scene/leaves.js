@@ -6,13 +6,10 @@ import { V } from './model.js'
 import { toSun } from './sky.js'
 import { signCenter } from './sign.js'
 
-function transmittance(stands) {
-  const width = 384,
-    height = 40,
-    depth = 152,
-    step = 0.75
+function transmittance(stands, park) {
+  const [width, height, depth, step] = park ? [405, 26, 152, 1] : [384, 40, 152, 0.75]
   const size = V(width, height, depth)
-  const origin = V(width / 2, 0, depth / 2)
+  const origin = park ? V(36, 0, -67) : V(width / 2, 0, depth / 2)
   const slice = width * height
   const density = new Float32Array(slice * depth)
   const candidates = []
@@ -21,7 +18,7 @@ function transmittance(stands) {
     for (const item of cells) {
       const { matrix } = item
       point.set(0.0, 0.56, 0).applyMatrix4(matrix)
-      const near = point.x > 21 && point.x < 41.25 && point.z > -13.5 && point.z < 18
+      const near = !park && point.x > 21 && point.x < 41.25 && point.z > -13.5 && point.z < 18
       point.divideScalar(step).add(origin)
       const { x, y, z } = point
       if (x < 1 || x >= width - 2 || y < 0 || y >= height - 2 || z < 1 || z >= depth - 2) continue
@@ -144,6 +141,9 @@ export function barkMaterial(map, time, night) {
 const leafVertex = `
   uniform highp sampler3D shade;
   uniform vec3 voxel,origin,signCenter,toSun;
+  #ifdef PARKWAY
+    attribute float lamplight;
+  #endif
   uniform float night;
   #ifdef INDIVIDUAL
     attribute float tone;
@@ -180,6 +180,10 @@ const leafVertex = `
     vec3 key=vec3(2.16,1.86,1.15)*(1.+forward*1.4)*direct*beam;
     vec3 evening=(key*(1.-shadeDeck)+ambient*(1.-.69*shadeDeck));
 
+    #ifdef PARKWAY
+    vec3 dusk=vec3(.051,.086,.17)*(.33+.67*openSky)*diffuse;
+    dusk+=vec3(1.73,.77,.25)*lamplight*diffuse*(.37+.63*openSky);
+    #else
     vec3 d=p-signCenter;
     float localZ=dot(d.xz,vec2(.315,.949));
     float localX=dot(d.xz,vec2(.949,-.315));
@@ -190,6 +194,7 @@ const leafVertex = `
     vec3 dusk=vec3(.041,.064,.14)*(.26+.74*openSky)*diffuse;
     dusk+=vec3(4.,1.48,.42)*exp(-apron*.198)*spill;
     dusk+=vec3(.09,.64,.6)*exp(-rim*.44)*spill;
+    #endif
     irradiance=instanceColor*mix(evening,dusk,night);
     #ifdef INDIVIDUAL
       vec3 root=instanceMatrix[3].xyz;
@@ -240,6 +245,9 @@ const leafFragment = `
     float angle=abs(dot(normalize(ray),normal));
     vec4 leaf=texture2D(atlas,leafUv,-.42);
     float amount=leaf.a*smoothstep(.025,.35,angle);
+    #if defined(PARKWAY) && defined(INDIVIDUAL)
+      amount*=1.-smoothstep(7.,13.,length(ray));
+    #endif
     if(amount<.22) discard;
     float a=smoothstep(.22,.67,amount);
     float pigment=leaf.g*leaf.g;
@@ -319,16 +327,17 @@ function reflectedCrowns(scene, stands, night) {
   scene.add(canopy)
 }
 
-export function foliage(scene, stands, atlas, blades, time, night) {
+export function foliage(scene, stands, atlas, blades, time, night, park = false) {
   reflectedCrowns(scene, stands, night)
   const material = new T.ShaderMaterial({
+    defines: park ? { PARKWAY: 1 } : {},
     uniforms: {
       time,
       night,
       atlas: { value: atlas },
       toSun: { value: toSun },
       signCenter: { value: signCenter },
-      ...transmittance(stands),
+      ...transmittance(stands, park),
     },
     side: T.DoubleSide,
     alphaToCoverage: true,
@@ -342,6 +351,8 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     side: T.DoubleSide,
   })
   shadow.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>',
+      'if(diffuseColor.a < .43) discard;')
     s.vertexShader =
       'attribute vec2 cell;\n' +
       s.vertexShader.replace(
@@ -353,7 +364,7 @@ export function foliage(scene, stands, atlas, blades, time, night) {
       )
   }
   const detailed = new T.ShaderMaterial({
-    defines: { INDIVIDUAL: 1 },
+    defines: { ...material.defines, INDIVIDUAL: 1 },
     uniforms: { ...material.uniforms, atlas: { value: blades } },
     side: T.DoubleSide,
     alphaToCoverage: true,
@@ -363,25 +374,32 @@ export function foliage(scene, stands, atlas, blades, time, night) {
   detailed.map = blades
 
   function addMesh(shape, surface, items, depth) {
+    if (park) {
+      const lights = new T.InstancedBufferAttribute(Float32Array.from(items, item => item.light), 1)
+      shape.setAttribute('lamplight', lights)
+    }
     const mesh = new T.InstancedMesh(shape, surface, items.length)
     items.forEach(({ matrix, pigment }, i) => {
       mesh.setMatrixAt(i, matrix)
       mesh.setColorAt(i, pigment)
     })
     if (depth) mesh.customDepthMaterial = depth
-    mesh.castShadow = true
+    mesh.castShadow = !!depth
     scene.add(mesh)
   }
 
   const tips = Array.from({ length: 4 }, () => [])
   for (const items of stands.values()) {
     // Keep the spray behind each shoot so distant views never lose coverage.
+    const close = []
     for (const item of items) {
       if (!item.individual) continue
       const m = item.matrix.elements
       const variant = (item.tile + Math.floor(m[12] * 93 + m[13] * 19)) & 3
-      tips[variant].push(item)
+      if (park) close.push(item)
+      else tips[variant].push(item)
     }
+    if (close.length) addMesh(nearDetail(sprig(close[0].tile & 3), 18), detailed, close)
     if (!items.length) continue
     const shape = spray()
     const flat = spray(1)
@@ -392,8 +410,9 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     })
     shape.setAttribute('cell', new T.InstancedBufferAttribute(cells, 2))
     flat.setAttribute('cell', shape.attributes.cell)
-    nearDetail(shape, 55, flat)
+    nearDetail(shape, park ? 34 : 55, flat)
     addMesh(shape, material, items, shadow)
+    if (park) flat.setAttribute('lamplight', shape.attributes.lamplight)
   }
   tips.forEach((items, i) => {
     if (items.length) addMesh(nearDetail(sprig(i), 44), detailed, items)

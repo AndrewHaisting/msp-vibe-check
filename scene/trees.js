@@ -3,6 +3,7 @@ import { nearDetail } from './detail.js'
 import { batch, seedRandom, V } from './model.js'
 import { first } from './parkway/profile.js'
 import plan from './plan.json'
+import { parkTrees } from './parkway/canopy.js'
 import { fittedForest } from './grove.js'
 import { interiorTrees } from './east-approach.js'
 import { distantTrees } from './reach.js'
@@ -173,7 +174,8 @@ export async function riparianForest(scene) {
   const time = { value: 0 },
     night = { value: 0 }
   const stands = new Map()
-  const { tree, finish } = nursery(scene, barkMaterial(bark, time, night), stands)
+  const wood = barkMaterial(bark, time, night)
+  const { tree, finish } = nursery(scene, wood, stands)
   plant(tree)
   for (const [x, z, top] of [
     [-161, 12, 24],
@@ -208,5 +210,6 @@ export async function riparianForest(scene) {
   distantTrees(tree)
   interiorTrees(tree)
   finish()
+  foliage(scene, parkTrees(scene, wood), atlas, blades, time, night, true)
   return foliage(scene, stands, atlas, blades, time, night)
 }

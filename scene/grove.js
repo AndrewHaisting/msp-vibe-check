@@ -12,7 +12,7 @@ const colors = {
   bare: [0x777444],
 }
 
-function branches(origin, encoded) {
+export function branches(origin, encoded) {
   const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0))
   const data = new DataView(bytes.buffer)
   const coords = [V(...origin)]
