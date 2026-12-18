@@ -90,7 +90,7 @@ function transmittance(stands, park) {
   }
 }
 
-const wind =
+export const wind =
   gust +
   `
   uniform float time;

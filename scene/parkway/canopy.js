@@ -4,6 +4,7 @@ import { seedRandom, V, batch } from '../model.js'
 import { branches } from '../grove.js'
 import { walkY, edgeZ, inlandZ } from './profile.js'
 import { lights } from './lighting.js'
+import { trunks } from './trunks.js'
 import trees from './allee.json'
 
 const palettes = {
@@ -29,7 +30,8 @@ function lampAt(base) {
 
 // Treat a few metres of the river wall as one stand. This keeps fine
 // twigs and fluttering individual leaves local to the passing walker.
-export function parkTrees(scene, bark) {
+export function parkTrees(scene, bark, time) {
+  const roots = trunks(scene, bark.map, time)
   const wood = new Map(), stands = new Map()
   const far = new T.CylinderGeometry(0.76, 1, 1, 3, 1, true)
   const taper = nearDetail(new T.CylinderGeometry(0.83, 1, 1, 8, 1, true), 32, far)
@@ -52,14 +54,17 @@ export function parkTrees(scene, bark) {
     const tall = form === 'tall'
     const span = tall ? 1.11 : hanging ? 1.06 : 0.89
     const tileGroup = hanging ? 3 : Math.floor(random() * 3)
-    for (const { a, p, radius, density } of branches(origin, data)) {
+    const forks = branches(origin, data)
+    const stem = roots.add(forks, trunk, i)
+    for (const fork of forks) {
+      const { a, p, radius, density } = fork
       const dir = p.clone().sub(a)
       const len = dir.length()
       const q = new T.Quaternion().setFromUnitVectors(up, dir.normalize())
       const mid = a.clone().lerp(p, 0.5)
       const scale = V(radius, len + 0.93 * radius, radius)
       const tint = trunk.clone().multiplyScalar(range(0.8, 1.11))
-      limbs.place(radius < 0.034 ? twig : taper, bark, mid, scale, q, tint)
+      if (!stem.has(fork)) limbs.place(radius < 0.034 ? twig : taper, bark, mid, scale, q, tint)
       const count = Math.floor(random() + density * 0.071)
       const shade = hue.clone().multiplyScalar(range(0.74, 1.24))
       const twist = range(0, 6.28)
@@ -101,5 +106,6 @@ export function parkTrees(scene, bark) {
     }
   })
   for (const section of wood.values()) section.finish(() => false)
+  roots.finish()
   return stands
 }

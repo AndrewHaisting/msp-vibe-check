@@ -210,6 +210,6 @@ export async function riparianForest(scene) {
   distantTrees(tree)
   interiorTrees(tree)
   finish()
-  foliage(scene, parkTrees(scene, wood), atlas, blades, time, night, true)
+  foliage(scene, parkTrees(scene, wood, time), atlas, blades, time, night, true)
   return foliage(scene, stands, atlas, blades, time, night)
 }

@@ -1,3 +1,4 @@
+import { rootMap } from './basins.js'
 import { surface } from '../model.js'
 
 // Anti-aliased tooling and mortar in real units. Preserve a trace of fine
@@ -22,7 +23,12 @@ const grain = `
 export function paving(map, paint, color = 0xffffff) {
   const mat = surface(color, { map, roughness: 0.9 })
   mat.userData.dappled = true
+  const basins = paint === turf ? rootMap() : null
   mat.onBeforeCompile = (shader) => {
+    if (basins) {
+      shader.uniforms.roots = { value: basins }
+      shader.fragmentShader = 'uniform highp sampler2D roots;\n' + shader.fragmentShader
+    }
     shader.vertexShader = 'attribute vec2 margin; varying vec4 vStreet; varying vec3 vLocal;\n' +
       shader.vertexShader.replace('#include <uv_vertex>', `
         #include <uv_vertex>
@@ -109,6 +115,13 @@ export const turf = `
   vec3 lawn=mix(loam,grass,dry*(1.-.94*shade));
   float bed=smoothstep(89.,91.,vLocal.x)*(1.-smoothstep(153.,155.,vLocal.x));
   lawn=mix(lawn,loam,bed*(1.-smoothstep(1.94,2.21,vStreet.z+.26*variation)));
+  vec3 root=texelFetch(roots,ivec2(clamp(floor((xy.x+32.)*4.+.5),0.,4095.),0),0).xyz;
+  vec2 delta=xy-root.xy;
+  float dist=length(delta);
+  float contact=1.-.75*(1.-smoothstep(.05,.81,dist/max(.15,root.z)));
+  float pit=dist+.38*(carpet-.15)+.31*(moss-.15)+.18*(grit-.15);
+  vec3 earth=mix(vec3(.063,.044,.027),vec3(.194,.127,.062),clamp(3.6*moss,0.,1.));
+  lawn=mix(lawn,earth*contact,1.-smoothstep(root.z*.68,root.z*1.16+.01,pit));
   diffuseColor.rgb*=lawn*(.4+1.88*carpet+.65*growth+.6*moss);
 `
 
