@@ -1,10 +1,10 @@
 import * as T from 'three'
-import concrete from './assets/concrete_wall_007_diff.jpg'
-import concreteN from './assets/concrete_wall_007_nor_gl.jpg'
-import brick from './assets/red_brick_03_diff.jpg'
-import brickN from './assets/red_brick_03_nor_gl.jpg'
-import steel from './assets/rusty_metal_02_diff.jpg'
-import steelN from './assets/rusty_metal_02_nor_gl.jpg'
+import concrete from './assets/concrete_wall_007_diff.webp'
+import concreteN from './assets/concrete_wall_007_nor_gl.webp'
+import brick from './assets/red_brick_03_diff.webp'
+import brickN from './assets/red_brick_03_nor_gl.webp'
+import steel from './assets/rusty_metal_02_diff.webp'
+import steelN from './assets/rusty_metal_02_nor_gl.webp'
 
 export const V = (x, y, z) => new T.Vector3(x, y, z)
 export function seedRandom(seed) {

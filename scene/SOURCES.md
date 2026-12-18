@@ -33,3 +33,15 @@ The study used location photos, images and videos as references. The live viewer
 - [Real-Time Underwater Spectral Rendering](https://graphics.unizar.es/projects/EG24Underwater/) informed the separation of direct sunlight from diffuse light in the water. The scene uses a surface approximation. A trial with [focused light](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-2-rendering-water-caustics) made the river look too shallow. The flecks drifting in daylight are procedural, based on the June 12, 2024 bridge photo.
 - The water combines wave slopes, two staggered flow phases and filtered reflections. References include [GPU Gems, chapter 1](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models), [Valve's flow maps](https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf) and [Bruneton, Neyret and Holzschuch on scales of water detail](https://anato-data.inrialpes.fr/Publications/2010/BNH10/article.pdf#page=4).
 - The moving afternoon light on the steel follows two of the same wave bands as the Mississippi. The reflected sun uses the deck shadow, a straight approximation of the downtown bank between map points (30.8, 160.6) and (85.1, 150.1), and the openings between the modeled girders. Its spread and intensity are estimates.
+
+### Flight material variants
+
+The flight uses 512 px WebP variants of the six original concrete, brick and
+steel maps above. This leaves more bytes for the aerial survey. Rebuild these
+files from the repository root with libwebp.
+
+```sh
+for file in scene/assets/*_*.jpg; do
+  cwebp -quiet -m 6 -q 81 -sharp_yuv -resize 512 512 "$file" -o "${file%.jpg}.webp"
+done
+```
