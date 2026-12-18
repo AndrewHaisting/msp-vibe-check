@@ -1,4 +1,5 @@
-import { MathUtils } from 'three'
+import { DataTexture, LinearFilter, MathUtils, RedFormat } from 'three'
+import { toSun } from '../sky.js'
 import { ironwork } from './iron.js'
 import { dig, footings } from './footings.js'
 import { paths, cutPaths } from './links.js'
@@ -11,38 +12,78 @@ import {
   trailEast, roadZ, roadHalf, roadY,
 } from './profile.js'
 import { strips, stations } from './strips.js'
-import { paving, sidewalk, asphalt, stone, lawn, revetment, trail } from './pavement.js'
+import { paving, sidewalk, seatFinish, asphalt, stone, lawn, revetment, trail } from './pavement.js'
 
 const { lerp } = MathUtils
 
 // Add the two sloping corners independently, for a crisp line of light
 // on the top and a shadow in the reveal under it.
-function seat(parent, map, lit) {
-  const seat = strips(parent, lit(paving(map, stone, 0xbcbcb3)), true)
+function seat(parent, map, lit, aggregate) {
+  const seat = strips(parent, lit(paving(map, seatFinish, 0xffffff, { aggregate })), true)
   const line = stations(wallStart, wallEnd, 0.18, inlandZ)
   const shape = [
-    [0.02, -0.055], [0.02, 0.047], [0.012, 0.052], [0.012, 0.37],
-    [0, 0.376], [0, 0.455], [0.019, 0.474], [0.502, 0.474],
-    [0.52, 0.456], [0.52, -0.04],
+    [-.011, -.046], [-.011, .037], [-.014, .046], [-.014, .442],
+    [-.011, .463], [0, .474], [.507, .474], [.52, .461], [.52, -.04],
   ]
-  const part = ({ x, z, s }, [d, h]) => [x, walkY(x) + h, z + d, s, h + d, h]
+  const part = ({ x, z, s }, [d, h]) => [x, walkY(x) + h, z + d, s, h + d, h, d]
   for (let j = 1; j < shape.length; j++) {
     seat.add(line.map(row => [part(row, shape[j - 1]), part(row, shape[j])]))
   }
   for (const end of [line[0], line.at(-1)]) {
-    const cap = [0, 0.518].map(d => [
-      part(end, [d, 0]), part(end, [d, 0.459]),
-    ])
-    seat.add(end === line[0] ? cap.reverse() : cap)
+    // Map the cap across the width. A constant s on the first cap
+    // would put its entire surface in the expansion joint at s = 0.
+    const cap = shape.map(([d, h]) => [end.x, walkY(end.x) + h, end.z + d, d + .3, h, h, d])
+    seat.patch(end === line[0] ? cap.reverse() : cap)
   }
-  seat.finish().castShadow = true
+  seat.finish()
+}
+
+// The river shadow map has ~13 cm pixels. Instead trace the two
+// sunward edges of the seat onto its own strip of paving. The width
+// varies as the wall turns. Antialias in metres from the path margin.
+function seatShade(material) {
+  const data = new Uint8Array(1024)
+  const span = wallEnd - wallStart
+  const dx = -.474 * toSun.x / toSun.y
+  const dz = .474 * toSun.z / toSun.y
+  for (let i = 0; i < data.length; i++) {
+    const x = wallStart + span * (i + .5) / data.length
+    const width = dz + inlandZ(x) - inlandZ(x - dx)
+    data[i] = Math.round(width * 170)
+  }
+  const edge = new DataTexture(data, data.length, 1, RedFormat)
+  edge.minFilter = edge.magFilter = LinearFilter
+  edge.needsUpdate = true
+  const compile = material.onBeforeCompile
+  const key = material.customProgramCacheKey()
+  material.onBeforeCompile = function (shader, renderer) {
+    compile.call(this, shader, renderer)
+    shader.uniforms.penumbra = { value: edge }
+    shader.fragmentShader = 'uniform highp sampler2D penumbra;\n' + shader.fragmentShader
+      .replace('#include <lights_fragment_end>', `
+        #include <lights_fragment_end>
+        float seatX=vLocal.x-${wallStart};
+        if(vStreet.x>160. && seatX>-.12 && seatX<${span}+.75){
+          float t=seatX/${span};
+          float shadeWidth=texture2D(penumbra,vec2(t,.5)).r*1.5;
+          float spread=.017+.029*vStreet.w+.72*aa.y;
+          float drift=min(vStreet.w/shadeWidth,1.)*${dx};
+          float side=min(seatX-drift,${span}-seatX+drift+.18);
+          float shade=smoothstep(-spread,spread,min(side,shadeWidth-vStreet.w));
+          reflectedLight.directDiffuse*=1.-shade;
+          reflectedLight.directSpecular*=1.-shade;
+        }
+      `)
+  }
+  material.customProgramCacheKey = () => key + '|seat shade'
 }
 
 export function parkway(parent, m) {
   const map = m.stone.map
   const { lit, set, night: afterDark } = spillLight()
   const floor = underpass(afterDark)
-  const walk = strips(parent, lit(paving(map, sidewalk)))
+  const walk = strips(parent, lit(paving(map, sidewalk, 0xffffff, { aggregate: m.aggregate })))
+  seatShade(walk.material)
   const grass = strips(parent, lit(lawn(map, m.grass, m.chips, m.gravel)))
   const river = strips(parent, paving(map, revetment), true)
   const coping = strips(parent, paving(map, stone, 0xb6ae9e))
@@ -127,7 +168,7 @@ export function parkway(parent, m) {
   })
   const tick = verge(parent, lit, park)
   for (const strip of [river, coping, walk, grass, bike, street]) strip.finish()
-  seat(parent, map, lit)
+  seat(parent, map, lit, m.aggregate)
   const guards = footings(parent, m, floor)
   ironwork(parent, m, floor)
   const lamps = railing(parent, lit, m.rail.map, guards)

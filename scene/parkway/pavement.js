@@ -43,27 +43,58 @@ export function paving(map, paint, color = 0xffffff, maps = {}) {
       float relief=clamp(.42+1.39*grit+.67*tone,.45,1.58);
       ${paint}
     `)
+    // Work in screen derivatives of the actual sloped surface. A
+    // fraction of a millimetre catches the light on the combed finish.
+    if (maps.aggregate) shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <normal_fragment_maps>', `
+        #include <normal_fragment_maps>
+        vec3 sx=-dFdx(vViewPosition), sy=-dFdy(vViewPosition);
+        vec3 rx=cross(sy,normal), ry=cross(normal,sx);
+        float denom=dot(sx,rx);
+        vec3 surfaceSlope=dFdx(brushHeight)*rx+dFdy(brushHeight)*ry;
+        normal=normalize(normal-sign(denom)*surfaceSlope/max(.000001,abs(denom)));
+      `)
   }
   mat.customProgramCacheKey = () => paint
   return mat
 }
 
+// The walk, the wall cap and the pavers share one near-field sample.
+// Its long lines cross the slabs. The highest frequencies disappear
+// in the mip chain before the pattern reaches the vanishing point.
+const finish = `
+  vec3 sampleBed=texture2D(aggregate,p*vec2(.54,.47)).rgb;
+  float chip=sampleBed.g;
+  float grain=texture2D(aggregate,p*vec2(1.33,.31)).g;
+  float speckle=clamp((chip-.198)*2.77+(grain-.198)*1.47,-.68,.97);
+  float brushHeight=(chip+.26*grain)*.0025;
+`
+
 export const sidewalk = `
+  ${finish}
   float bay=3.045;
   float joint=seam(p.x/bay)*bay;
   float group=floor(p.x/bay);
   float batchTone=rand2(vec2(group,8.));
-  float tooling=groove(joint,.049,aa.x);
-  float gap=groove(joint,.005,aa.x);
-  vec3 stone=vec3(.414,.381,.335)*(.86+.19*batchTone);
+  float nick=.006*smoothstep(.23,.4,chip)+.004*grit;
+  float tooling=groove(joint,.052,aa.x);
+  float gap=groove(joint,.004+nick,aa.x);
+  vec3 stone=vec3(.42,.382,.332)*(.86+.19*batchTone);
   float rim=abs(p.y-.32);
-  stone*=1.+.16*tooling-.66*gap;
-  stone*=1.-.37*groove(rim,.004,aa.y);
+  float rut=groove(rim,.004,aa.y);
+  float bevel=groove(joint,.013,aa.x);
+  float lip=groove(abs(joint-.05),.002,aa.x);
+  float discolor=1.-smoothstep(.009,.087+.19*(tone-.15),joint);
+  stone*=1.+.227*tooling+.14*bevel-.75*gap-.104*lip;
+  stone*=1.-.57*rut-.164*discolor*(.43+grit);
+  float textureAmount=.68-.31*tooling;
+  float depression=.00084*gap+.00043*bevel+.00051*rut;
+  brushHeight-=depression*(1.-smoothstep(.011,.032,aa.x));
   if(p.x>200. && vLocal.x>154.35 && vLocal.x<342. && edge>.13){
     float period=6.11;
     float panel=seam((p.x-.17)/period)*period;
     vec2 row=vec2(.208,.104);
-    vec2 q=p/row;
+    vec2 q=(p+.0017*(grit-.168))/row;
     q.x+=.5*mod(floor(q.y),2.);
     float brick=rand2(floor(q));
     vec2 mortar=abs(fract(q+.5)-.5)*row;
@@ -71,15 +102,39 @@ export const sidewalk = `
     float fade=1.-smoothstep(.034,.14,max(aa.x,aa.y));
     float blend=1.-groove(panel,.086,aa.x);
     vec3 clay=mix(vec3(.151,.084,.064),vec3(.262,.156,.122),mix(.5,brick,fade));
-    clay*=mix(.94,1.-.36*cut,fade);
+    float roundEdge=max(groove(mortar.x,.009,aa.x),groove(mortar.y,.009,aa.y));
+    clay*=mix(.945,1.+.11*roundEdge-.55*cut,fade);
+    brushHeight+=blend*fade*(depression-.00033*cut-.00025*roundEdge);
+    textureAmount=mix(textureAmount,.56,blend);
     clay*=mix(vec3(1.29,1.36,1.35),vec3(1.),1.-groove(panel,1.22,aa.x));
     stone=mix(stone,clay,blend);
   }
   float wear=clamp(1.-edge*1.3,0.,1.);
   float contact=1.-.49*exp(-max(edge,0.)*11.);
   float rain=1.-.14*wear*wear*(1.6-relief);
-  float sweep=texture2D(map,p*vec2(5.,.54)).b;
-  diffuseColor.rgb*=stone*relief*contact*rain*(.927+.36*sweep);
+  float grime=1.-.39*exp(-max(.0,edge)*4.41)*clamp(.41+grit+1.6*grain,.2,1.);
+  vec3 contribution=vec3(sampleBed.r-.279,chip-.2,sampleBed.b-.146);
+  diffuseColor.rgb*=stone*relief*contact*rain*grime*(1.+(speckle+.26*contribution)*textureAmount);
+`
+
+export const seatFinish = `
+  ${finish}
+  float shift=(grit-.19)*.006+sampleBed.g*.002;
+  float joint=seam((p.x+shift)/1.53)*1.53;
+  float notch=smoothstep(.22,.44,chip)*.006;
+  float cut=groove(joint,.004+notch,aa.x);
+  float variant=rand2(vec2(floor(p.x/1.53),11.));
+  float side=1.-smoothstep(.451,.474,vStreet.z);
+  float base=exp(-max(.0,vStreet.z)*11.);
+  float stain=1.-smoothstep(0.,.051+grit*.106,joint);
+  float wash=texture2D(map,p*vec2(2.6,.31)).g;
+  float rim=groove(min(abs(vStreet.w),abs(vStreet.w-.507)),.014,aa.y);
+  float erosion=smoothstep(.166,.328,grit+chip*.17);
+  vec3 rock=vec3(.443,.402,.349)*(.862+.23*variant);
+  rock*=1.-.56*cut-.184*stain*(.67+chip)-.57*base;
+  rock*=1.+.18*rim-.36*rim*erosion+.73*side*(wash-.207);
+  brushHeight-=.00094*cut+.00044*rim*erosion;
+  diffuseColor.rgb*=rock*relief*(1.+.81*speckle);
 `
 
 export const stone = `
