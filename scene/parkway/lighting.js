@@ -24,6 +24,7 @@ export function spillLight() {
   map.needsUpdate = true
   const night = { value: 0 }
   function lit(material) {
+    material.userData.dappled = true
     const compile = material.onBeforeCompile
     const key = material.customProgramCacheKey()
     material.onBeforeCompile = function (shader, renderer) {

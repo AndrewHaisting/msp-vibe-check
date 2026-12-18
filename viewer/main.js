@@ -98,10 +98,10 @@ async function start() {
     notice.textContent = 'Graphics paused. Reload if the scene does not return.'
     notice.hidden = false
   }
-  function resume() {
+  function resume(restored) {
     release()
     aim.cancel()
-    renderer.shadowMap.needsUpdate = true
+    if (restored) renderer.shadowMap.needsUpdate = true
     last = performance.now()
     dirty = true
     draw(last)

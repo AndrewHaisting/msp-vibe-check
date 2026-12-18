@@ -109,6 +109,7 @@ export function barkMaterial(map, time, night) {
   map.colorSpace = T.SRGBColorSpace
   map.wrapS = map.wrapT = T.RepeatWrapping
   const bark = new T.MeshStandardMaterial({ map, roughness: 0.96, color: 0x797369 })
+  bark.userData.dappled = true
   bark.onBeforeCompile = (s) => {
     s.uniforms.night = night
     s.fragmentShader =
@@ -383,6 +384,7 @@ export function foliage(scene, stands, atlas, blades, time, night, park = false)
       mesh.setMatrixAt(i, matrix)
       mesh.setColorAt(i, pigment)
     })
+    if (park && depth && mesh.instanceMatrix.array[12] > 80) mesh.userData.walkCanopy = true
     if (depth) mesh.customDepthMaterial = depth
     mesh.castShadow = !!depth
     scene.add(mesh)

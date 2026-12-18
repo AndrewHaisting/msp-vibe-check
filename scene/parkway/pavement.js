@@ -21,6 +21,7 @@ const grain = `
 
 export function paving(map, paint, color = 0xffffff) {
   const mat = surface(color, { map, roughness: 0.9 })
+  mat.userData.dappled = true
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = 'attribute vec2 margin; varying vec4 vStreet; varying vec3 vLocal;\n' +
       shader.vertexShader.replace('#include <uv_vertex>', `

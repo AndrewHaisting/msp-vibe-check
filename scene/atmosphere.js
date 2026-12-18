@@ -2,6 +2,7 @@ import * as T from 'three'
 import { skyDome, toSun } from './sky.js'
 import { river } from './water.js'
 import { stableShadows } from './shadows.js'
+import { canopyLight } from './parkway/dapple.js'
 
 export async function atmosphere(scene, renderer) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
@@ -9,6 +10,9 @@ export async function atmosphere(scene, renderer) {
   sun.target.position.set(186, 6, 101)
   sun.position.copy(sun.target.position).addScaledVector(toSun, 304)
   sun.castShadow = true
+  // Layer 3 renders just the sun, with both sets of scene casters.
+  sun.layers.enable(3)
+  sun.shadow.camera.layers.enable(1)
   Object.assign(sun.shadow.camera, { left: -232, right: 310, bottom: -121, top: 127, near: 3, far: 637 })
   sun.shadow.mapSize.set(4096, 2048)
   sun.shadow.bias = -0.000085
@@ -20,6 +24,7 @@ export async function atmosphere(scene, renderer) {
   renderer.shadowMap.needsUpdate = true
   const night = { value: 0 },
     time = { value: 0 }
+  canopyLight(scene, renderer, time, night)
   const switchSky = await skyDome(scene, renderer, night, time)
   river(scene, renderer, night, time)
   stableShadows(scene)
