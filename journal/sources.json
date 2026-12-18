@@ -152,5 +152,33 @@
     "url": "https://commons.wikimedia.org/wiki/File:Upper_St._Anthony_Falls_2020-07-11.jpg",
     "publisher": "August Schwerdfeger via Wikimedia Commons",
     "type": "photograph"
+  },
+  {
+    "id": "third-river",
+    "title": "Downtown Minneapolis skyline across the Mississippi River",
+    "url": "https://commons.wikimedia.org/wiki/File:Downtown_Minneapolis_skyline_across_the_Mississippi_River.jpg",
+    "publisher": "Guywelch2000 via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "island-skyline",
+    "title": "Minneapolis skyline from Nicollet Island",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_Skyline_from_Nicollet_Island_(47967304517).jpg",
+    "publisher": "Tony Webster via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "fed-river",
+    "title": "Federal Reserve Bank of Minneapolis from across the river",
+    "url": "https://commons.wikimedia.org/wiki/File:Federal_Reserve_Bank_of_Minneapolis_from_across_river_2.jpg",
+    "publisher": "Innotata via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "arch-skyline",
+    "title": "Minneapolis skyline from Stone Arch Bridge",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_Skyline_from_Stone_Arch_Bridge,_Mill_District,_Minneapolis,_MN_-_51779947927.jpg",
+    "publisher": "w_lemay via Wikimedia Commons",
+    "type": "photograph"
   }
 ]

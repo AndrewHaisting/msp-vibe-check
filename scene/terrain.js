@@ -3,6 +3,7 @@ import meshBytes from './assets/flight/terrain.bin'
 import { islandGrade } from './east-approach.js'
 import { shore, bed } from './bank.js'
 import { decodeTerrain } from './terrain-mesh.js'
+import cityDepth from './city-depth.glsl'
 import { mapShader } from './earth.js'
 import { toSun } from './sky.js'
 
@@ -28,7 +29,7 @@ function inlet(positions, indices) {
   }
 }
 
-export function terrain(parent, maps, night) {
+export function terrain(parent, maps, night, shadows) {
   const { positions, land, pool, falls } = decodeTerrain(meshBytes)
   inlet(positions, land)
   const position = new T.BufferAttribute(positions, 3)
@@ -41,6 +42,7 @@ export function terrain(parent, maps, night) {
     lights: true,
     uniforms: {
       ...T.UniformsUtils.clone(T.UniformsLib.lights),
+      ...shadows.uniforms,
       night,
       toSun: { value: toSun },
       meridian: maps.meridian,
@@ -71,11 +73,12 @@ export function terrain(parent, maps, night) {
       #include <shadowmap_pars_fragment>
       #include <shadowmask_pars_fragment>
       ${mapShader}
+      ${cityDepth}
       void main() {
         vec3 n=normalize(slope);
         vec3 color=surveyGround(p.xz, mix(toSun.y, -.285, night));
         float light=clamp(.43+1.34*dot(n,toSun),.32,1.4);
-        float shadow=.39+.61*getShadowMask();
+        float shadow=.33+.67*min(cityLight(p),getShadowMask());
         float rim=1.-smoothstep(2250.,3650.,length(p.xz));
         float cliff=1.-smoothstep(.22,.78,abs(n.y));
         color=mix(color,vec3(.118,.088,.073)*(1.-.94*night),cliff*.87);

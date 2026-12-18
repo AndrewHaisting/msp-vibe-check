@@ -3,6 +3,7 @@ import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
 import { landmark } from './sign.js'
+import { cityShadows } from './city-shadows.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
 import { atlas } from './earth.js'
@@ -16,8 +17,9 @@ export async function createWorld(renderer) {
   const [m, maps] = await Promise.all([materials(), atlas()])
   const structure = bridge(local, m)
   const sign = landmark(local, m, renderer)
-  const land = await landscape(local, m)
-  const sky = await atmosphere(scene, renderer, local, maps)
+  const shadows = cityShadows(renderer)
+  const land = await landscape(local, m, maps, shadows)
+  const sky = await atmosphere(scene, renderer, local, maps, shadows)
   let night
   return {
     scene,
@@ -35,6 +37,7 @@ export async function createWorld(renderer) {
       sky.update(seconds, night)
     },
     render(eye) {
+      shadows.bake()
       const near = nearPlane(eye.position)
       const far = farPlane(eye.position.y)
       if (eye.near !== near || eye.far !== far) {

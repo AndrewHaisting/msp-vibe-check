@@ -23,6 +23,7 @@ curl -fsSL https://download.geofabrik.de/north-america/us/minnesota-latest.osm.p
 "$py" -B scene/tools/flight/metro.py "$work"
 "$py" -B scene/tools/flight/atlas.py "$work" "$work/flight"
 "$py" -B scene/tools/flight/terrain.py "$work" "$work/flight/terrain.bin"
+"$py" -B scene/tools/flight/buildings.py "$work" "$work/flight/city.bin"
 ```
 
 Compare the output with `scene/assets/flight/`. Pillow needs AVIF support.
@@ -60,6 +61,14 @@ the global maps. The azimuth seam repeats. The radial coordinate clamps.
 - Blue Marble and Black Marble cover the rest of the hemisphere, with
   finer coverage from the northern A1 and B1 tiles. A separate grayscale
   cloud texture provides the large-scale weather pattern.
+- `buildings.py` fits the district on both sides of the river to 3DEP.
+  Perimeter ground samples set the base. Roof fits count both unclassified
+  and high-noise returns inside the polygon, in half-metre bins. The latter
+  include tall towers as well as outliers. Mapped building parts take
+  precedence over their parent footprint. The report in the scratch
+  directory lists the source of each fitted height. Several riverfront
+  buildings have additional tiers in `district.js`. Parapets, materials
+  and window layouts are estimated.
 - Local night light positions are estimates along mapped roads. Outside
   downtown, mapped roads on a 14 m grid provide finer spacing within
   satellite footprints. VIIRS supplies the regional distribution. No single lamp, weather system or property

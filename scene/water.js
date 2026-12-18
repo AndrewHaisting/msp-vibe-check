@@ -1,4 +1,5 @@
 import * as T from 'three'
+import cityDepth from './city-depth.glsl'
 import { mapShader } from './earth.js'
 import falls from './falls.glsl'
 import { reflection } from './reflection.js'
@@ -39,6 +40,7 @@ const shading =
   #include <shadowmask_pars_fragment>
 
   ${mapShader}
+  ${cityDepth}
   ${falls}
 
   vec2 packet(vec2 q, vec2 shear, vec2 clock, vec2 weights, vec2 direction,
@@ -150,7 +152,7 @@ const shading =
     vec3 hy=dFdy(p);
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
-    float sun=getShadowMask();
+    float sun=min(getShadowMask(),cityLight(p));
     float aerial=smoothstep(94.,220.,max(.15*dist,cameraPosition.y));
     if(p.y<-.36 || p.x>1560.) aerial=1.;
     vec3 color=vec3(0.);
@@ -170,7 +172,7 @@ const shading =
     #include <colorspace_fragment>
   }`
 
-export function river(scene, renderer, night, time, geometry) {
+export function river(scene, renderer, night, time, geometry, shadows) {
   const { uniforms, paint } = reflection(renderer, time, night)
   const water = new T.Mesh(
     geometry,
@@ -181,6 +183,7 @@ export function river(scene, renderer, night, time, geometry) {
       uniforms: {
         ...T.UniformsUtils.clone(T.UniformsLib.lights),
         ...uniforms,
+        ...shadows.uniforms,
         time,
         night,
         toSun: { value: toSun },
