@@ -1,13 +1,13 @@
 import { execFileSync } from 'node:child_process'
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { validateJournal } from './validate.mjs'
-import { sample, delta, compactions } from './telemetry.mjs'
+import { sample, delta, runTelemetry, startTelemetry, telemetryOptions } from './telemetry.mjs'
 
 const usage = {
   init: '', components: '', sources: '', check: '[archive-directory]',
-  start: 'ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--codex | --counters FILE]',
+  start: 'ID MODEL [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--counters FILE]',
   component: 'add JSON', source: 'add JSON', locator: 'SOURCE ID JSON',
   prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
   begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
@@ -15,7 +15,8 @@ const usage = {
 }
 const syntax = command => ('journal ' + command + ' ' + usage[command]).trim()
 const help = Object.keys(usage).map(syntax).join('\n') +
-  '\nJSON is a file path or - for stdin. Run from the scene repository root.'
+  '\nJSON is a file path or - for stdin. Run from the scene repository root.' +
+  '\n--counters FILE reads token counts, compaction timestamps or both. See journal/adapters/README.md for local adapters.'
 const root = 'journal'
 const runsDir = 'runs'
 // The original and Astra snapshots predate the scene directory rename.
@@ -163,13 +164,8 @@ function start(data, id, model, flags, stateDir) {
   check(data)
   if ([...data.runs.values()].some(e => e.run !== run && !e.run.endedAt))
     throw Error('Resume the open run or use another worktree')
+  const state = { startedAt: run.startedAt, ...startTelemetry(flags) }
   mkdirSync(stateDir, { recursive: true })
-  const state = { startedAt: run.startedAt, codex: !!flags.codex }
-  if (flags.counters) state.countersFile = resolve(flags.counters)
-  if (state.codex || state.countersFile) {
-    state.initial = sample(state)
-    if (!state.initial) console.error('No initial counters. Run usage will be unknown.')
-  }
   save(stateDir, id, state)
   mkdirSync(join(dir, 'frames'))
   const inputs = join(dir, 'inputs')
@@ -189,11 +185,9 @@ async function finish(data, entry, state) {
   Object.assign(entry, frozen)
   run.endedAt = now()
   run.endCommit = head()
-  if (state.codex && !run.compactions && state.initial?.thread === process.env.CODEX_THREAD_ID) {
-    const times = await compactions(state, run)
-    if (times) run.compactions = times
-  }
-  if (state.initial) run.usage ??= delta(state.initial, sample(state))
+  const { usage, compactions } = await runTelemetry(state, run, { finishing: true })
+  run.usage = usage
+  if (compactions) run.compactions = compactions
   check(data)
   const all = new Set(history(run.promptCommit, run.endCommit))
   const missing = new Set(history(run.promptCommit, run.endCommit, ...trackedPaths))
@@ -246,10 +240,9 @@ async function report(entry, state, plan) {
     project: join(entry.dir, 'inputs', 'project.md'), prompt: join(entry.dir, 'inputs', 'prompt.md'), tokenBudget: run.tokenBudget,
     prompts: prompts.map(p => ({ ...p, offsetSeconds: elapsed(p.timestamp) })),
   })
-  const times = run.compactions ?? (run.endedAt ? null : await compactions(state, run))
-  const usage = run.usage ?? (!run.endedAt && state.initial ? delta(state.initial, sample(state)) : null)
+  const { usage, compactions } = run.endedAt ? run : await runTelemetry(state, run)
   print({
-    ...run, usage, compactionCount: times?.length ?? null, elapsedSeconds: elapsed(run.endedAt ?? now()),
+    ...run, usage, compactionCount: compactions?.length ?? null, elapsedSeconds: elapsed(run.endedAt ?? now()),
     currentBudget: prompts.findLast(p => p.tokenBudget !== undefined)?.tokenBudget ?? run.tokenBudget,
     uncachedPlusOutput: usage ? usage.inputTokens - usage.cachedInputTokens + usage.outputTokens : null,
     decisions: decisions.length, studies: research.length, prompts: prompts.length,
@@ -259,8 +252,8 @@ async function report(entry, state, plan) {
 
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    counters: { type: 'string' }, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
-    'repeat-of': { type: 'string' }, codex: { type: 'boolean' },
+    ...telemetryOptions, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
+    'repeat-of': { type: 'string' },
     research: { type: 'boolean' }, help: { type: 'boolean' },
   } })
   const [command, id, arg, extra, caption] = positionals
@@ -272,8 +265,6 @@ async function main() {
   if (required[0] === 'add' && id !== 'add') throw Error('Expected add. Usage: ' + syntax(command))
   if (args.length < required.length) throw Error('Missing ' + required[args.length] + '. Usage: ' + syntax(command))
   if (args.length > max) throw Error('Unexpected argument ' + args[max] + '. Usage: ' + syntax(command))
-  if (values.codex && values.counters !== undefined) throw Error('Choose either --codex or --counters')
-  if (values.counters !== undefined && !values.counters.trim()) throw Error('Expected a file path for --counters')
   for (const key of Object.keys(values))
     if (command !== (key === 'research' ? 'begin' : 'start')) throw Error('Unexpected option --' + key)
   if (command === 'check' && id) {
@@ -317,9 +308,9 @@ async function main() {
     const { run, dir } = entry
     if (!run.endedAt) throw Error('Expected a finished run')
     if (run.compactions) return print(run)
-    const times = await compactions(state, run)
-    if (!times) throw Error('Original Codex compaction telemetry unavailable')
-    run.compactions = times
+    const { compactions } = await runTelemetry(state, run)
+    if (!compactions) throw Error('Original compaction telemetry unavailable')
+    run.compactions = compactions
     check(data)
     save(dir, 'run', run)
     return print(run)

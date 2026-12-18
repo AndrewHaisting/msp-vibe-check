@@ -1,101 +1,93 @@
-import { createInterface } from 'node:readline'
-import { createReadStream, closeSync, fstatSync, openSync, readSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { readFileSync, statSync } from 'node:fs'
+import { resolve } from 'node:path'
+import addFormats from 'ajv-formats'
+import * as codex from './adapters/codex.mjs'
 
-// Match only the opted-in thread. Never copy conversation text into state.
-function rollout(dir, thread, depth = 0) {
-  const entries = readdirSync(dir, { withFileTypes: true }).reverse()
-  for (const entry of entries) {
-    if (depth === 3 && entry.isFile() && entry.name.startsWith('rollout-') &&
-        entry.name.endsWith('-' + thread + '.jsonl')) return join(dir, entry.name)
-    if (depth < 3 && entry.isDirectory() && /^\d+$/.test(entry.name)) {
-      const path = rollout(join(dir, entry.name), thread, depth + 1)
-      if (path) return path
-    }
-  }
+// Local adapter flags double as keys in existing private worktree state.
+const adapters = { codex }
+export const telemetryOptions = { counters: { type: 'string' } }
+for (const name of Object.keys(adapters)) telemetryOptions[name] = { type: 'boolean' }
+
+export function startTelemetry(flags) {
+  if (flags.counters !== undefined && !flags.counters.trim()) throw Error('Expected a file path for --counters')
+  const selected = Object.keys(telemetryOptions).filter(name => flags[name])
+  if (!selected.length) return {}
+  if (selected.length > 1) throw Error('Choose either --' + selected.join(' or --'))
+  const state = flags.counters ? { countersFile: resolve(flags.counters) } : { [selected[0]]: true }
+  state.initial = sample(state)
+  if (!state.initial) console.error('No initial reading. Run usage and compactions will be unknown.')
+  return state
 }
 
-// Compactions are discrete events. The token reader's tail can miss earlier ones.
-// Require the original counter checkpoint so a missing start cannot look like zero.
-export async function compactions(state, run) {
-  const { thread, response } = state.initial ?? {}
-  if (!state.codex || !thread || !response || !/^[a-f\d-]+$/i.test(thread)) return null
-  const start = Date.parse(run.startedAt)
-  const end = run.endedAt ? Date.parse(run.endedAt) : Date.now()
-  const home = process.env.CODEX_HOME || join(homedir(), '.codex')
+// One snapshot per command keeps usage and compactions on the same reading.
+function source(state) {
+  const { countersFile } = state
+  if (!countersFile) {
+    const name = Object.keys(adapters).find(key => state[key])
+    return adapters[name]
+  }
   try {
-    const file = rollout(join(home, 'sessions'), thread)
-    if (!file) return null
-    const times = []
-    let checkpoint = false
-    const lines = createInterface({ input: createReadStream(file), crlfDelay: Infinity })
-    for await (const line of lines) {
-      const { type, timestamp, payload } = JSON.parse(line)
-      if (type === 'token_usage_record' && payload?.thread_id === thread && payload.response_id === response)
-        checkpoint = true
-      if (type !== 'compacted') continue
-      const time = Date.parse(timestamp)
-      if (typeof timestamp !== 'string' || !Number.isFinite(time)) return null
-      if (time >= start && time <= end) times.push(new Date(time).toISOString())
+    const stat = statSync(countersFile)
+    if (!stat.isFile() || stat.size > 16384) return null
+    const data = JSON.parse(readFileSync(countersFile, 'utf8'))
+    if (typeof data?.thread !== 'string' || !data.thread.trim()) return null
+    return {
+      sample: () => checkpoint(data),
+      compactions: initial => initial.thread === data.thread ? data.compactions : null,
     }
-    return checkpoint ? times.sort() : null
   } catch {
-    // Absent, unreadable or partial logs leave the count unknown.
+    // An incomplete or unavailable snapshot is an unknown reading.
     return null
   }
 }
 
-export function sample({ codex, countersFile }) {
-  if (countersFile) {
-    try {
-      const stat = statSync(countersFile)
-      if (!stat.isFile() || stat.size > 16384) return null
-      const { thread, response, counts } = JSON.parse(readFileSync(countersFile, 'utf8'))
-      if (![thread, response].every(id => typeof id === 'string' && id.trim())) return null
-      const { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } = counts
-      const values = [inputTokens, cachedInputTokens, outputTokens]
-      if (reasoningTokens != null) values.push(reasoningTokens)
-      if (!values.every(n => Number.isSafeInteger(n) && n >= 0) ||
-          cachedInputTokens > inputTokens || reasoningTokens > outputTokens) return null
-      return { thread, response, counts: { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } }
-    } catch {
-      return null
-    }
+// Keep only IDs and measured counters in private checkpoints. A thread alone
+// can identify the source of compactions when token readings are unavailable.
+function checkpoint({ thread, response, counts, compactions }) {
+  const { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } = counts ?? {}
+  const values = [inputTokens, cachedInputTokens, outputTokens]
+  if (reasoningTokens != null) values.push(reasoningTokens)
+  if (typeof response !== 'string' || !response.trim() ||
+      !values.every(n => Number.isSafeInteger(n) && n >= 0) ||
+      cachedInputTokens > inputTokens || reasoningTokens > outputTokens)
+    return Array.isArray(compactions) ? { thread } : null
+  return { thread, response, counts: { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } }
+}
+
+export function sample(state) {
+  return source(state)?.sample() ?? null
+}
+
+const validDateTime = addFormats.get('date-time').validate
+
+function inRun(timestamps, run) {
+  if (!Array.isArray(timestamps)) return null
+  const start = Date.parse(run.startedAt)
+  const end = run.endedAt ? Date.parse(run.endedAt) : Date.now()
+  const times = []
+  for (const timestamp of timestamps) {
+    if (typeof timestamp !== 'string' || !validDateTime(timestamp)) return null
+    const time = Date.parse(timestamp)
+    if (!Number.isFinite(time)) return null
+    if (time >= start && time <= end) times.push(new Date(time).toISOString())
   }
-  if (!codex) return null
-  const thread = process.env.CODEX_THREAD_ID
-  if (!thread || !/^[a-f\d-]+$/i.test(thread)) return null
-  const home = process.env.CODEX_HOME || join(homedir(), '.codex')
-  let fd
-  try {
-    const file = rollout(join(home, 'sessions'), thread)
-    if (!file) return null
-    fd = openSync(file, 'r')
-    const { size } = fstatSync(fd)
-    const tail = Buffer.alloc(Math.min(size, 4 * 1024 * 1024))
-    readSync(fd, tail, 0, tail.length, size - tail.length)
-    for (const line of tail.toString().split('\n').reverse()) {
-      if (!line.includes('token_usage_record')) continue
-      const { type, payload } = JSON.parse(line)
-      if (type !== 'token_usage_record' || payload.thread_id !== thread) continue
-      const t = payload.thread_token_usage
-      if (!t || !payload.response_id) return null
-      return { thread, response: payload.response_id, counts: {
-        inputTokens: t.input_tokens, cachedInputTokens: t.cached_input_tokens,
-        outputTokens: t.output_tokens, reasoningTokens: t.reasoning_output_tokens,
-      } }
-    }
-  } catch {
-    // Missing, partial or unrecognized telemetry leaves the interval unattributed.
-  } finally {
-    if (fd !== undefined) closeSync(fd)
-  }
-  return null
+  return times.sort()
+}
+
+// Backfill only recovers events. It never takes a new token reading.
+export async function runTelemetry(state, run, { finishing = false } = {}) {
+  const { initial } = state
+  const result = { usage: run.usage, compactions: run.compactions ?? null }
+  if (!initial?.thread) return result
+  const reader = source(state)
+  if (!reader) return result
+  if (!run.endedAt || finishing) result.usage ??= delta(initial, reader.sample())
+  result.compactions ??= inRun(await reader.compactions(initial, finishing), run)
+  return result
 }
 
 export function delta(before, after) {
-  if (!before || !after || before.thread !== after.thread || before.response === after.response) return null
+  if (!before?.counts || !after?.counts || before.thread !== after.thread || before.response === after.response) return null
   const usage = { basis: 'measured' }
   for (const key of ['inputTokens', 'cachedInputTokens', 'outputTokens', 'reasoningTokens']) {
     const a = before.counts[key]

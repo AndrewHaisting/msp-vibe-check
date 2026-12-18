@@ -323,47 +323,52 @@ It includes waits and pauses. Entry start times require a measured or estimated
 output includes reasoning. The overnight counter is input minus cached input
 plus output. Run totals include time between decisions.
 
-With `--codex`, the CLI reads the last 4 MiB of the local rollout matching
-`CODEX_THREAD_ID` under `CODEX_HOME/sessions` (default `~/.codex/sessions`).
-It samples cumulative `token_usage_record` counters at boundaries. Counter
-checkpoints store IDs and numeric readings in private Git state. Deltas reflect
-reported responses and can lag tool calls. Missing readings, unchanged response
-IDs, thread switches and resets yield null. Other harnesses can supply a
-schema-valid usage object explicitly. Label estimates and preserve unknowns.
+### Optional telemetry
 
-For another harness, use `start ID MODEL --counters FILE` in place of
-`--codex`. The harness must update a small JSON file (up to 16 KiB) with
-cumulative measured totals before each reading. For example,
+Any agent can report token usage, context compactions or both. Pass
+`--counters FILE` to `start` with a JSON file outside the repository (up
+to 16 KiB). Update it before each reading at `start`, `begin`, `end`,
+`status` and `finish`. A [local adapter](adapters/README.md) can also
+read telemetry directly from a supported session log.
 
 ```json example:counters
-{"thread":"session-1","response":"turn-7","counts":{"inputTokens":420,"cachedInputTokens":300,"outputTokens":78,"reasoningTokens":12}}
+{
+  "thread": "session-1",
+  "response": "turn-7",
+  "counts": { "inputTokens": 420, "cachedInputTokens": 300, "outputTokens": 78, "reasoningTokens": 12 },
+  "compactions": ["2026-12-15T05:10:00.000Z"]
+}
 ```
 
-Keep the file outside the repository. The CLI remembers its absolute path in
-private worktree state and reads it at start, begin, end, status and finish.
-Use a stable thread ID and change the response ID with each new reading.
-If reasoning usage is unknown, omit `reasoningTokens` or set it to `null`.
-Missing or invalid required counters yield null for the whole reading.
-Explicit entry usage takes precedence.
+Use the same `thread` ID for the whole run. The file path, IDs and counter
+checkpoints stay in private worktree state. A missing file or a different
+thread leaves automatic measurements unknown.
+
+For token usage, supply cumulative measured `counts` and change `response`
+with each new reading. Omit `reasoningTokens` or set it to `null` if unknown.
+Missing or invalid counters, unchanged response IDs and counter resets yield
+null usage. You can also provide usage directly on an entry. Explicit usage
+takes precedence. Label estimates and preserve unknowns.
 
 ### Context compactions
 
-For a run started with `--codex`, `status ID` reports `compactionCount`.
-At finish, the CLI saves an optional `compactions` array in `run.json`.
-Its length is the total. An empty array means zero events observed. Missing
-telemetry leaves the field absent and the status count null. Existing archives
-remain valid. Use the updated validator for archives containing this field.
+Supply `compactions` as the full list of observed timestamps for the session,
+including events between decisions. Include a time zone on each timestamp.
+For compactions alone, supply just `thread` and `compactions`. For token
+usage alone, omit `compactions`.
 
-The reader scans the original thread's local rollout for top-level `compacted`
-events from run start through finish, including time between decisions.
-Only UTC timestamps are saved. The reader needs the initial token checkpoint
-in the log. Missing state or unreadable logs leave the count unknown.
-Counts cover the original thread only. If the finishing thread differs,
-automatic collection is skipped.
+`status ID` reports `compactionCount`. At finish, the CLI saves the
+`compactions` array in `run.json`. It keeps only events from run start
+through finish and sorts the timestamps in UTC. An empty list means zero
+observed events.
+Omit the list if coverage is incomplete. A missing or malformed list leaves
+the count null and the field absent without affecting valid token readings.
+Existing archives remain valid. Use the updated validator for archives
+containing the field.
 
-To recover timestamps for an older finished run, use the updated CLI from
-the original run worktree while its private Git state and rollout still exist.
-Confirm the thread covered the full run and keep the worktree until verified.
+To fill a missing list on a finished run, use the original worktree with
+its private state and telemetry source. For `--counters`, supply the full
+history for the original thread at the saved path. Verify coverage first.
 
 ```sh
 node "$J" backfill-compactions river-night-02
@@ -371,8 +376,8 @@ node "$J" check runs/river-night-02
 git diff -- runs/river-night-02/run.json
 ```
 
-This command only fills a missing field on a finished run. It leaves existing
-measurements alone and fails without writing if telemetry is unavailable.
+Backfill preserves existing measurements, including an empty list. It fails
+without writing if the original telemetry is unavailable.
 
 ## Finish and verify
 
@@ -389,10 +394,11 @@ Linked commits must be in range. Multiple decisions can share a commit. Explicit
 directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
-Finished runs accept only the compaction backfill described above. The directory check works outside Git
-with the v1 validator, even without the shared catalogs or other runs. Preserve
-the entire folder including frames. Commit journal data according to the run's
-instructions. No hooks enforce opt-in or prove that the account is truthful.
+Finished runs accept only the compaction backfill described above. The
+directory check works outside Git with the v1 validator, even without the
+shared catalogs or other runs. Preserve the entire folder including frames.
+Commit journal data according to the run's instructions. No hooks enforce
+opt-in or prove that the account is truthful.
 
 ## Start from either scene
 
@@ -416,7 +422,7 @@ For a snapshot without the tooling, give the agent the tooling checkout path.
 ```sh
 J=/absolute/path/to/landing-site-journal/journal/cli.mjs
 node "$J" init  # only in a checkout without a journal directory
-node "$J" start river-night-02 MODEL --budget 5000000 --codex
+node "$J" start river-night-02 MODEL --budget 5000000
 ```
 
 `init` copies the component catalog and creates an empty source list.
@@ -424,6 +430,6 @@ In this checkout skip `init` and use `npm run journal --` in place of
 `node "$J"`. Use the same tooling revision for comparable runs.
 
 Supply the actual model name. Optional flags include `--effort LEVEL`,
-`--repeat-of RUN-ID` and `--codex` for local token sampling. The budget is
-metadata. Configure the actual limit in the agent harness. Start from inside
-the working agent's session for useful counters. The CLI never launches agents.
+`--repeat-of RUN-ID` and [`--counters FILE`](#optional-telemetry) for measured
+usage or compactions. The budget is metadata. Configure the actual limit in
+the agent harness. The CLI never launches agents.
