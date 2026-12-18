@@ -13,24 +13,15 @@ try {
   page.on('response', res => { if (res.status() >= 400) errors.push(res.url()) })
   await page.goto(url.href)
   const { commits } = await page.evaluate(async () => (await fetch('./history.json')).json())
-  const assets = new Set(commits.map(c => c.asset).filter(Boolean))
-  await page.waitForSelector('#controls')
-  await page.click('#before')
-  await page.click('#settings')
-  await page.check('#full-history')
-  assert.ok(await page.locator('#timeline').isVisible())
-  for (let i = 0; i < commits.length; i++) {
-    const { sha, asset } = commits[i]
-    if (asset) {
-      await page.waitForSelector('iframe:not([inert])[style*="visible"][data-sha="' + sha + '"][src*="' + asset + '"]')
-      assert.equal(await page.locator('iframe').count(), 1)
-      assert.ok(await page.locator('#notice').isHidden())
-    } else await page.waitForSelector('#notice.unavailable')
-    assert.equal(await page.locator('#hash').textContent(), sha.slice(0, 7))
-    if (i < commits.length - 1) await page.keyboard.press('ArrowRight')
-  }
+  const latest = commits.at(-1)
+  assert.ok(latest.asset, 'The latest commit must have a built scene')
+  await page.waitForSelector('iframe[style*="visible"][src*="' + latest.asset + '"]')
+  assert.ok(await page.locator('#notice').isHidden())
+  assert.equal(await page.locator('#dock button').count(), 2)
+  await page.click('#dock [data-light=night]')
+  assert.equal(await page.locator('#dock [aria-pressed=true]').getAttribute('data-light'), 'night')
   assert.deepEqual(errors, [])
-  console.log('Verified', commits.length, 'commits,', assets.size, 'live scenes')
+  console.log('Verified the latest scene of', commits.length, 'exported commits')
 } finally {
   await browser.close()
 }

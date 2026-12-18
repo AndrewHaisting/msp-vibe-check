@@ -8,7 +8,7 @@ export const minFov = 5
 // spread to zoom. Choose a mode once per gesture from the latest position of each finger.
 export function gestures(canvas, camera, redraw, travel, restore) {
   const contacts = new Map()
-  const aim = { yaw: 0, pitch: 0, zoom: 1, reset, cancel, update, reframe }
+  const aim = { yaw: 0, pitch: 0, zoom: 1, reset, cancel, update, reframe, turn }
   let origin, pair, pending, tap, adjusted
   function cancel() {
     contacts.clear()
@@ -26,6 +26,11 @@ export function gestures(canvas, camera, redraw, travel, restore) {
     aim.yaw = yaw
     aim.pitch = clamp(pitch, -1.6, 1.5)
     redraw()
+  }
+  // Captured-mouse look: moving right turns right, like a first-person game.
+  function turn(dx, dy) {
+    const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight
+    look(aim.yaw + dx * speed, aim.pitch - dy * speed)
   }
   // The untouched preset adapts to the screen. After looking or zooming,
   // retain the chosen world direction as the preset bearing shifts.

@@ -5,7 +5,7 @@ Run `npm ci` and `npm run scene`, then open `scene/index.html`. Rebuild after ed
 | Directory | Purpose |
 | --- | --- |
 | [scene/](scene/README.md) | The live Three.js world and standalone build |
-| [viewer/](viewer/README.md) | Camera controls, version comparison and the archived Astra report |
+| [viewer/](viewer/README.md) | Lightweight fly-around viewer with a day/night toggle |
 | [runs/](runs/README.md) | [Shared instructions](runs/PROJECT.md) and one folder per run |
 | [journal/](journal/README.md) | Overnight Journal schema, CLI and shared component and source catalogs |
 

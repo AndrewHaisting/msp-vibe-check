@@ -26,17 +26,23 @@ export function constrain(p, previousX) {
   }
 }
 
+// Keys: W/S/A/D travel, Space or E rise, Shift or Q descend, Z for precision.
+// controls.js publishes analog stick, button and sprint state on camera.userData.input.
+const walk = 12, sprint = 30, precise = 2
 export function fly(camera, keys, dt, velocity) {
-  const forward = Number(keys.has('w')) - Number(keys.has('s'))
-  const right = Number(keys.has('d')) - Number(keys.has('a'))
-  const lift = keys.has(' ')
-  const up = lift ? 0 : Number(keys.has('e')) - Number(keys.has('q'))
-  if (!forward && !right && !up && !lift) return false
-  const speed = keys.has('shift') ? 2 : 12
+  const input = camera.userData.input
+  const axis = (plus, minus) => Number(keys.has(plus)) - Number(keys.has(minus))
+  const clamp = value => Math.max(-1, Math.min(1, value))
+  const forward = clamp(axis('w', 's') + (input?.forward ?? 0))
+  const right = clamp(axis('d', 'a') + (input?.right ?? 0))
+  const rise = clamp(Number(keys.has(' ') || keys.has('e')) - Number(keys.has('shift') || keys.has('q')) + (input?.rise ?? 0))
+  if (!forward && !right && !rise) return false
+  const slow = keys.has('z')
+  const speed = slow ? precise : input?.sprint && forward > 0 ? sprint : walk
   const seconds = Math.min(dt, 0.08)
-  const distance = speed * seconds / Math.max(1, Math.hypot(forward, right, up))
-  // Space adds a vertical climb without slowing horizontal movement.
-  travel(camera, velocity, forward * distance, right * distance, lift ? 12 * seconds : up * distance)
+  const run = speed * seconds / Math.max(1, Math.hypot(forward, right))
+  // Vertical speed is independent, so climbing never slows horizontal flight.
+  travel(camera, velocity, forward * run, right * run, rise * (slow ? precise : walk) * seconds)
   return true
 }
 

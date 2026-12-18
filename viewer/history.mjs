@@ -14,6 +14,7 @@ export const branch = 'river/astra-evening'
 export const baseline = 'd215a50'
 const flight = await readFile(new URL('./flight.js', import.meta.url), 'utf8')
 const motion = await readFile(new URL('./motion.js', import.meta.url), 'utf8')
+const controls = await readFile(new URL('./controls.js', import.meta.url), 'utf8')
 const gestures = await readFile(new URL('./gestures.js', import.meta.url), 'utf8')
 const adapter = await readFile(new URL('./camera.js', import.meta.url), 'utf8')
 let cachedHistory
@@ -68,8 +69,8 @@ const revisedPresets = viewsSource.split('export const evening = ')[1].split('\n
 const revisedFrame = frameSource.slice(frameSource.indexOf('function frame()'), frameSource.indexOf('function resize()'))
   .replace('const classic = presets === original', 'const classic = false')
 
-const version = createHash('sha256').update(flight).update(motion).update(adapter).update(gestures)
-  .update(revisedPresets).update(revisedFrame).update('scene-v8').digest('hex').slice(0, 12)
+const version = createHash('sha256').update(flight).update(motion).update(adapter).update(gestures).update(controls)
+  .update(revisedPresets).update(revisedFrame).update('scene-v9').digest('hex').slice(0, 12)
 const cache = join(root, '.overnight-viewer', version)
 
 // Before the scene acquired gestures.js, the canvas tracked a single drag.
@@ -151,7 +152,7 @@ export function instrument(source) {
     if (source.split(hook).length !== 2) throw Error('Camera adapter needs an update for ' + hook)
     source = source.replace(hook, () => replacement)
   }
-  return "import { cameraMotion } from './viewer-motion.js'\nimport { fly, travel } from './viewer-flight.js'\n" + source
+  return "import { cameraMotion } from './viewer-motion.js'\nimport { fly, travel } from './viewer-flight.js'\nimport { controls } from './viewer-controls.js'\n" + source
 }
 
 // Adapt the source before bundling, leaving historical commits untouched.
@@ -191,6 +192,7 @@ async function compile({ tree, files, html }) {
     await unpack
     await writeFile(join(dir, 'viewer-flight.js'), flight)
     await writeFile(join(dir, 'viewer-motion.js'), motion)
+    await writeFile(join(dir, 'viewer-controls.js'), controls)
     for (const file of ['bridge.js', 'landscape.js', 'atmosphere.js', 'water.js', 'reflection.js', 'walkway.js']) {
       if (!files.includes(file)) continue
       const path = join(dir, file)

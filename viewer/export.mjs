@@ -1,5 +1,4 @@
 import sharp from 'sharp'
-import { exportReport, reportFiles } from './report.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -72,9 +71,7 @@ function publicMessage(body) {
 }
 
 try {
-  const decisions = await exportReport(output)
-  for (const name of ['index.html', 'viewer.js', 'viewer.css', 'theme.css',
-    ...Array.from(reportFiles.keys(), file => 'report/' + file)]) {
+  for (const name of ['index.html', 'viewer.js', 'viewer.css', 'theme.css']) {
     await copyFile(new URL('./web/' + name, import.meta.url), join(output, name))
   }
   await mkdir(join(output, 'textures'))
@@ -100,7 +97,7 @@ try {
     entry.asset = asset
   }
   if (!scenes.size) throw Error('No scenes could be built. Keeping the last export.')
-  const snapshot = JSON.stringify({ branch, commits: entries, decisions })
+  const snapshot = JSON.stringify({ branch, commits: entries })
   await writeFile(join(output, 'history.json'), snapshot)
   // Static exports never change during a visit. Avoid a blocking round trip
   // and escape commit text so it cannot close the JSON script element.

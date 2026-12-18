@@ -14,7 +14,7 @@ test('flight follows the lens, normalizes diagonals and respects precision speed
   assert.ok(Math.abs(camera.position.distanceTo(start) - 0.96) < 1e-8)
   assert.ok(camera.position.y > 10 && camera.position.z < 80 && camera.position.x < 0)
   start.copy(camera.position)
-  keys.add('shift')
+  keys.add('z')
   fly(camera, keys, 0.05, velocity)
   assert.ok(Math.abs(camera.position.distanceTo(start) - 0.1) < 1e-8)
 })
@@ -49,6 +49,27 @@ test('sustained movement stops at the scene limits and both sides of the deck', 
   p.set(30, 12, 50)
   hold('d')
   assert.ok(p.x < 39)
+})
+
+test('Shift descends, the stick is analog, and sprint needs forward input', () => {
+  const camera = new PerspectiveCamera()
+  const velocity = new Vector3()
+  camera.position.set(0, 50, 90)
+  for (let i = 0; i < 60; i++) fly(camera, new Set(['shift']), 1 / 60, velocity)
+  assert.ok(Math.abs(camera.position.y - 38) < 1e-8)
+  camera.position.set(0, 50, 90)
+  camera.userData.input = { forward: 0.5, right: 0, rise: 0, sprint: false }
+  fly(camera, new Set(), 0.05, velocity)
+  assert.ok(Math.abs(camera.position.z - (90 - 0.3)) < 1e-8)
+  camera.userData.input = { forward: 1, right: 0, rise: -1, sprint: true }
+  camera.position.set(0, 50, 90)
+  fly(camera, new Set(), 0.05, velocity)
+  assert.ok(Math.abs(camera.position.z - (90 - 1.5)) < 1e-8)
+  assert.ok(Math.abs(camera.position.y - 49.4) < 1e-8)
+  camera.userData.input = { forward: -1, right: 0, rise: 0, sprint: true }
+  camera.position.set(0, 50, 90)
+  fly(camera, new Set(), 0.05, velocity)
+  assert.ok(Math.abs(camera.position.z - 90.6) < 1e-8)
 })
 
 test('both crossings bound the camera across the channel at any altitude', () => {

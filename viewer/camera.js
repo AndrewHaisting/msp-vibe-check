@@ -9,6 +9,7 @@
   const params = new URLSearchParams(location.search)
   const viewNames = ['close', 'river', 'underneath']
   hud.hidden = true
+  controls({ canvas, camera, aim, keys })
   function restore(view, light, saved) {
     const target = viewNames.indexOf(view)
     select(target < 0 ? 1 : target)
@@ -29,6 +30,15 @@
     frame()
   }
   restore(params.get('view'), params.get('light'), JSON.parse(params.get('pose') || 'null'))
+  // Night turns on the lamps and swaps the sky, which builds shaders and
+  // uploads textures on first use. Draw the opposite lighting once now,
+  // before the first visible frame, so switching later never stalls.
+  {
+    const current = night
+    lighting(!current)
+    draw(performance.now())
+    lighting(current)
+  }
   window.riverViewer = {
     read: () => ({
       view: viewNames[index], light: night ? 'night' : 'afternoon',
