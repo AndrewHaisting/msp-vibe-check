@@ -8,7 +8,7 @@ export const minFov = 5
 // spread to zoom. Choose a mode once per gesture from the latest position of each finger.
 export function gestures(canvas, camera, redraw, travel) {
   const contacts = new Map()
-  const aim = { yaw: 0, pitch: 0, zoom: 1, cancel, update, reframe, turn }
+  const aim = { yaw: 0, pitch: 0, zoom: 1, cancel, update, reframe, turn, look, follow }
   let origin, pair, pending, tap, adjusted
   function cancel() {
     contacts.clear()
@@ -25,6 +25,9 @@ export function gestures(canvas, camera, redraw, travel) {
   function turn(dx, dy) {
     const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight
     look(aim.yaw + dx * speed, aim.pitch - dy * speed)
+  }
+  function follow(delta) {
+    if (delta && !contacts.size) look(aim.yaw + delta, aim.pitch)
   }
   function reframe({ yaw, pitch }) {
     if (!adjusted) {

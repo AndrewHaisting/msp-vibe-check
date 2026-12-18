@@ -1,5 +1,14 @@
 import { Vector3 } from 'three'
 
+export function axes(keys, input) {
+  const axis = (plus, minus) => Number(keys.has(plus)) - Number(keys.has(minus))
+  const clamp = value => Math.max(-1, Math.min(1, value))
+  const forward = clamp(axis('w', 's') + (input?.forward ?? 0))
+  const right = clamp(axis('d', 'a') + (input?.right ?? 0))
+  const rise = clamp(Number(keys.has(' ') || keys.has('e')) - Number(keys.has('shift') || keys.has('q')) + (input?.rise ?? 0))
+  return { forward, right, rise }
+}
+
 export function createFlight(camera, constrain, metersPerUnit = 1) {
   const velocity = new Vector3()
   const previous = new Vector3()
@@ -9,11 +18,7 @@ export function createFlight(camera, constrain, metersPerUnit = 1) {
   const walk = 12, sprint = 30, precise = 2
   function fly(keys, dt) {
     const input = camera.userData.input
-    const axis = (plus, minus) => Number(keys.has(plus)) - Number(keys.has(minus))
-    const clamp = value => Math.max(-1, Math.min(1, value))
-    const forward = clamp(axis('w', 's') + (input?.forward ?? 0))
-    const right = clamp(axis('d', 'a') + (input?.right ?? 0))
-    const rise = clamp(Number(keys.has(' ') || keys.has('e')) - Number(keys.has('shift') || keys.has('q')) + (input?.rise ?? 0))
+    const { forward, right, rise } = axes(keys, input)
     if (!forward && !right && !rise) return false
     const slow = keys.has('z')
     const speed = slow ? precise : input?.sprint && forward > 0 ? sprint : walk

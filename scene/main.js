@@ -6,6 +6,7 @@ import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
 import { film } from './film.js'
+import { path } from './parkway/walk.js'
 import { detailController } from './detail.js'
 
 export async function createWorld(renderer) {
@@ -22,6 +23,7 @@ export async function createWorld(renderer) {
     scene,
     camera,
     metersPerUnit: 1,
+    path,
     constrain,
     update(seconds, nextNight) {
       if (night !== nextNight) {

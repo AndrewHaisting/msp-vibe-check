@@ -20,21 +20,29 @@ river is visible and movement changes the view.
 
 ## Controls
 
-The viewer starts over the river in afternoon light. Reload to reset.
+The viewer starts on the lower riverside footway under Hennepin Avenue.
+The default Walk mode follows the path at eye height. Look around while
+you hold forward. Release, face upstream and press forward to head back.
+The turn button (R) faces the other way. Switch to Fly for a closer
+inspection. Walk returns you to the nearest point on the path.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
-| Look | Click to capture the mouse, Esc to release, or drag | Drag |
-| Move | WASD | Left stick or two-finger slide |
-| Rise / descend | Space or E / Shift or Q | Arrow buttons |
-| Sprint | Double-tap W and hold | Push the stick forward to its rim |
+| Look | Drag, or click to capture the mouse and Esc to release | Drag |
+| Walk forward or back | W / S | Left stick or two-finger slide |
+| Sidestep | A / D | Left stick or two-finger slide |
+| Turn around on the path | R or turn arrow | Turn arrow |
+| Walk or fly | F or mode buttons | Mode buttons |
+| Sprint | Double-tap W and hold, or Shift on foot | Push the stick forward to its rim |
+| Rise / descend in flight | Space or E / Shift or Q | Arrow buttons |
 | Slow down | Hold Z | Move the stick slightly |
 | Zoom | Wheel | Pinch |
 | Lighting | Sun or moon | Sun or moon |
 
 The [scene](../scene/README.md#navigation) supplies the opening view, scale,
-up direction and collision rules. The viewer controls flight in meters per
-second. You can pass through smaller objects. Reduced motion freezes the environment.
+path, up direction and collision rules. Space or E also lifts you off the
+path into flight. You can fly through smaller objects. Reduced motion
+freezes the environment. Reload to reset the view.
 
 ## Standalone build and tests
 

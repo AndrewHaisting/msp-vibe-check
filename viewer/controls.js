@@ -2,7 +2,7 @@ const deadzone = 0.14
 const sprintAt = 0.92
 const doubleTap = 300
 
-export function controls({ canvas, camera, aim, keys }) {
+export function controls({ canvas, camera, aim, keys, motion }) {
   const input = camera.userData.input = { forward: 0, right: 0, rise: 0, sprint: false }
   const coarse = window.matchMedia('(pointer: coarse)')
 
@@ -37,7 +37,10 @@ export function controls({ canvas, camera, aim, keys }) {
     if (e.altKey || e.metaKey || e.ctrlKey) return
     if (e.key === ' ' && e.target instanceof HTMLButtonElement) return
     if (e.key === ' ') e.preventDefault()
-    keys.add(e.key.toLowerCase())
+    const key = e.key.toLowerCase()
+    if (!e.repeat && key === 'f') motion.setWalk(!motion.walking)
+    if (!e.repeat && key === 'r') motion.turnAround()
+    keys.add(key)
     if (e.repeat || e.key.toLowerCase() !== 'w') return
     if (e.timeStamp - lastW < doubleTap) sprint('key', true)
     lastW = e.timeStamp

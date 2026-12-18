@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <title>Hennepin Avenue · Minneapolis</title>
+  <title>West River Parkway · Minneapolis</title>
   <link rel="icon" href="data:,">
   <style>/* CSS */</style>
 </head>
 <body>
-  <canvas tabindex="0" aria-label="Hennepin Avenue, Minneapolis" aria-describedby="tips"></canvas>
+  <canvas tabindex="0" aria-label="West River Parkway at Hennepin Avenue, Minneapolis" aria-describedby="tips"></canvas>
   <div id="notice" role="status">Loading the river…</div>
   <div id="controls" hidden>
     <div class="fly-cross"></div>
@@ -19,16 +19,30 @@
       <button aria-label="Descend" data-rise="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div id="tips">
-      <span>Click to look · Esc to release · WASD to fly · Space up · Shift down</span>
-      <span>Drag to look · Stick to fly · Pinch to zoom</span>
+      <span data-desktop>W/S to walk · A/D to sidestep · Drag to look · R to turn around</span>
+      <span data-touch>Stick to walk · Drag to look · Pinch to zoom</span>
     </div>
-    <nav aria-label="Lighting">
-      <button data-light="afternoon" aria-label="Day" aria-pressed="true" title="Day">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1m0 12v1M1 8h1m12 0h1M3 3l.8.8m8.4 8.4.8.8M3 13l.8-.8m8.4-8.4L13 3"/></svg>
-      </button>
-      <button data-light="night" aria-label="Night" aria-pressed="false" title="Night">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.6 9A6.7 6.7 0 1 1 7 1.4 5.5 5.5 0 0 0 14.6 9Z"/></svg>
-      </button>
+    <div id="endpoint" role="status" hidden></div>
+    <nav aria-label="Explore the river">
+      <div id="modes" role="group" aria-label="Movement">
+        <button data-mode="walk" aria-label="Walk" aria-pressed="true" title="Walk the path (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.7" cy="3.8" r="1.6"/><path d="m5 13 2-4 5-2 3.8 4 3.2 1M12 7l-2 7 4.5 2 2 5M10 14l-1.5 4.5L5 21"/></svg>Walk
+        </button>
+        <button data-mode="fly" aria-label="Fly" aria-pressed="false" title="Free flight (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.5 18-3-7.5L3 10Z M10.5 13.5 21 3"/></svg>Fly
+        </button>
+        <button id="reverse" aria-label="Turn around" title="Turn around (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20v-9a6 6 0 0 0-12 0v4m-4-4 4 4 4-4"/></svg>
+        </button>
+      </div>
+      <div role="group" aria-label="Lighting">
+        <button data-light="afternoon" aria-label="Day" aria-pressed="true" title="Day">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1m0 12v1M1 8h1m12 0h1M3 3l.8.8m8.4 8.4.8.8M3 13l.8-.8m8.4-8.4L13 3"/></svg>
+        </button>
+        <button data-light="night" aria-label="Night" aria-pressed="false" title="Night">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.6 9A6.7 6.7 0 1 1 7 1.4 5.5 5.5 0 0 0 14.6 9Z"/></svg>
+        </button>
+      </div>
     </nav>
   </div>
   <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
