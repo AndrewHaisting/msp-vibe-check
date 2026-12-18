@@ -134,7 +134,7 @@ scene code in `concepts/river/` and no viewer.
 
 | Run file | Contents |
 | --- | --- |
-| `run.json` | Version, model, baseline, time, usage, optional effort and budget, final revision when closed |
+| `run.json` | Version, model, baseline, time, usage, optional compactions, effort and budget, final revision when closed |
 | `inputs/project.md` | Shared project instructions copied at start |
 | `inputs/agent-instructions.md`, `inputs/journal-instructions.md` | Repository and workflow instructions from the tooling checkout |
 | `inputs/prompt.md` | Original assignment committed before handoff |
@@ -346,6 +346,34 @@ If reasoning usage is unknown, omit `reasoningTokens` or set it to `null`.
 Missing or invalid required counters yield null for the whole reading.
 Explicit entry usage takes precedence.
 
+### Context compactions
+
+For a run started with `--codex`, `status ID` reports `compactionCount`.
+At finish, the CLI saves an optional `compactions` array in `run.json`.
+Its length is the total. An empty array means zero events observed. Missing
+telemetry leaves the field absent and the status count null. Existing archives
+remain valid. Use the updated validator for archives containing this field.
+
+The reader scans the original thread's local rollout for top-level `compacted`
+events from run start through finish, including time between decisions.
+Only UTC timestamps are saved. The reader needs the initial token checkpoint
+in the log. Missing state or unreadable logs leave the count unknown.
+Counts cover the original thread only. If the finishing thread differs,
+automatic collection is skipped.
+
+To recover timestamps for an older finished run, use the updated CLI from
+the original run worktree while its private Git state and rollout still exist.
+Confirm the thread covered the full run and keep the worktree until verified.
+
+```sh
+node "$J" backfill-compactions river-night-02
+node "$J" check runs/river-night-02
+git diff -- runs/river-night-02/run.json
+```
+
+This command only fills a missing field on a finished run. It leaves existing
+measurements alone and fails without writing if telemetry is unavailable.
+
 ## Finish and verify
 
 ```sh
@@ -361,7 +389,7 @@ Linked commits must be in range. Multiple decisions can share a commit. Explicit
 directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
-The CLI closes the run to further edits. The directory check works outside Git
+Finished runs accept only the compaction backfill described above. The directory check works outside Git
 with the v1 validator, even without the shared catalogs or other runs. Preserve
 the entire folder including frames. Commit journal data according to the run's
 instructions. No hooks enforce opt-in or prove that the account is truthful.

@@ -53,6 +53,13 @@ function timeline({ run, decisions, research, prompts }) {
   const start = Date.parse(run.startedAt)
   const end = run.endedAt ? Date.parse(run.endedAt) : Infinity
   if (run.endedAt && !decisions.length) throw Error('Finished runs require at least one decision')
+  let previous = start
+  for (const timestamp of run.compactions ?? []) {
+    const time = Date.parse(timestamp)
+    if (!Number.isFinite(time) || time < previous || time > end)
+      throw Error('Compaction is out of order or outside the run')
+    previous = time
+  }
   for (const group of [decisions, research, prompts]) {
     let last = start
     for (const item of group) {

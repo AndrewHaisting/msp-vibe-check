@@ -101,6 +101,10 @@
         "baseCommit": { "$ref": "#/$defs/sha" },
         "endCommit": { "$ref": "#/$defs/sha" },
         "tokenBudget": { "$ref": "#/$defs/count" },
+        "compactions": {
+          "description": "Observed context compaction timestamps in chronological order. Omitted when unknown.",
+          "type": "array", "items": { "$ref": "#/$defs/date" }
+        },
         "usage": { "$ref": "#/$defs/usage" }
       }
     },

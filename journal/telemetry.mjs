@@ -1,4 +1,5 @@
-import { closeSync, fstatSync, openSync, readSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { createInterface } from 'node:readline'
+import { createReadStream, closeSync, fstatSync, openSync, readSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -12,6 +13,36 @@ function rollout(dir, thread, depth = 0) {
       const path = rollout(join(dir, entry.name), thread, depth + 1)
       if (path) return path
     }
+  }
+}
+
+// Compactions are discrete events. The token reader's tail can miss earlier ones.
+// Require the original counter checkpoint so a missing start cannot look like zero.
+export async function compactions(state, run) {
+  const { thread, response } = state.initial ?? {}
+  if (!state.codex || !thread || !response || !/^[a-f\d-]+$/i.test(thread)) return null
+  const start = Date.parse(run.startedAt)
+  const end = run.endedAt ? Date.parse(run.endedAt) : Date.now()
+  const home = process.env.CODEX_HOME || join(homedir(), '.codex')
+  try {
+    const file = rollout(join(home, 'sessions'), thread)
+    if (!file) return null
+    const times = []
+    let checkpoint = false
+    const lines = createInterface({ input: createReadStream(file), crlfDelay: Infinity })
+    for await (const line of lines) {
+      const { type, timestamp, payload } = JSON.parse(line)
+      if (type === 'token_usage_record' && payload?.thread_id === thread && payload.response_id === response)
+        checkpoint = true
+      if (type !== 'compacted') continue
+      const time = Date.parse(timestamp)
+      if (typeof timestamp !== 'string' || !Number.isFinite(time)) return null
+      if (time >= start && time <= end) times.push(new Date(time).toISOString())
+    }
+    return checkpoint ? times.sort() : null
+  } catch {
+    // Absent, unreadable or partial logs leave the count unknown.
+    return null
   }
 }
 
