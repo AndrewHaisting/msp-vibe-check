@@ -15,28 +15,13 @@
     <section id="overview" aria-labelledby="overview-heading">
       <h1 class="sr-only" id="overview-heading" tabindex="-1">Run overview</h1>
       <div class="tools">
-        <div id="layout" role="group" aria-label="Overview layout">
-          <button class="icon-button" data-layout="cards" aria-label="Cards" title="Cards"></button>
-          <button class="icon-button" data-layout="list" aria-label="List" title="List"></button>
-        </div>
         <button class="icon-button" id="theme" aria-label="Switch theme"></button>
-      </div>
-      <div id="columns" role="group" aria-label="Sort runs" hidden>
-        <div class="run-sorts">
-          <button data-sort="id">Run</button>
-          <button data-sort="tokens" title="Sort by tokens used">Tokens</button>
-        </div>
-        <button data-sort="activity" title="Latest task start or completion">Activity</button>
-        <span class="kind commit">Commits</span>
-        <span class="kind decision">Decisions</span>
-        <span class="kind study">Studies</span>
-        <button data-sort="frames">Frames</button>
       </div>
       <div id="cards"></div>
     </section>
     <section id="run" hidden aria-labelledby="run-heading">
       <div class="run-title">
-        <a class="back" id="back" href="#/" aria-label="All runs"></a>
+        <a class="back" id="back" href="#/" aria-label="Active runs"></a>
         <h1 id="run-heading" tabindex="-1"></h1>
         <span id="live" role="status"></span>
       </div>

@@ -1,5 +1,6 @@
 // Read-only live view of journaled runs. Usage: npm run dashboard -- [run-id ...]
-// With no ids it shows every run found in a worktree.
+// With no ids the overview shows active runs found in worktrees. Named runs always
+// appear, in the order given, including ended runs archived in this checkout.
 import { execFile } from 'node:child_process'
 import { createReadStream, existsSync, realpathSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -35,7 +36,13 @@ async function worktrees() {
     if (only.length && !only.includes(branch)) continue
     found.push({ id: branch, path, dir: join(path, 'runs', branch) })
   }
-  return found.sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }))
+  for (const id of only) {
+    const dir = join(repo, 'runs', id)
+    if (id !== basename(id) || found.some(r => r.id === id) || !json(join(dir, 'run.json'), null)?.endCommit) continue
+    found.push({ id, path: repo, dir, archived: true })
+  }
+  return found.sort((a, b) => only.length ? only.indexOf(a.id) - only.indexOf(b.id)
+    : b.id.localeCompare(a.id, undefined, { numeric: true }))
 }
 
 function sessionLog(thread) {
@@ -112,7 +119,7 @@ function inputPath(tree, file) {
   if (existsSync(path) && realpathSync(path) === join(realpathSync(tree.path), 'runs', tree.id, 'inputs', file)) return path
 }
 
-async function describe({ id, path, dir }, links) {
+async function describe({ id, path, dir, archived }, links) {
   const info = json(join(dir, 'run.json'), null)
   if (!gitDirs.has(path)) gitDirs.set(path, await git(path, 'rev-parse', '--absolute-git-dir'))
   const state = json(join(gitDirs.get(path), 'journal', id + '.json'), {})
@@ -121,23 +128,28 @@ async function describe({ id, path, dir }, links) {
   lastGood.set(id, { decisions, research })
   const thread = state.pending?.counters?.thread ?? state.initial?.thread
   const usage = tokens(thread)
-  const base = info?.promptCommit
+  // This checkout has moved on since an archived run, so stop at its last commit.
+  const base = archived ? info.baseCommit : info?.promptCommit
+  const end = archived ? info.endCommit : 'HEAD'
   const [log, changed] = await Promise.all([
-    base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..HEAD') : '',
-    git(path, 'status', '--porcelain')])
+    base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..' + end) : '',
+    archived ? '' : git(path, 'status', '--porcelain')])
   const followUps = json(join(dir, 'inputs/follow-ups.json'), [])
   const captioned = new Map(decisions.flatMap(d => d.frames ?? []).map(f => [f.file, f]))
   for (const f of state.pending?.frames ?? []) captioned.set(f.file, f)
+  // Checkout resets file times, so date archived frames by the decision that used them.
+  const usedAt = new Map(archived ? decisions.flatMap(d => (d.frames ?? []).map(f => [f.file, Date.parse(d.timestamp)])) : [])
+  const frameTime = file => archived ? usedAt.get(file) ?? Date.parse(info.endedAt) : mtime(join(dir, 'frames', file))
   let frames = []
   try {
     frames = readdirSync(join(dir, 'frames')).filter(f => /\.(png|jpe?g|webp)$/i.test(f))
-      .map(file => ({ file, at: mtime(join(dir, 'frames', file)), role: captioned.get(file)?.role,
+      .map(file => ({ file, at: frameTime(file), role: captioned.get(file)?.role,
         caption: captioned.get(file)?.caption })).sort((a, b) => b.at - a.at)
   } catch { /* no frames yet */ }
   const c = info?.usage?.inputTokens != null ? info.usage : usage.counts
   return {
     documents: inputs.filter(file => inputPath({ id, path, dir }, file)),
-    id, title: id, model: info?.model, startedAt: info?.startedAt,
+    id, title: id, pinned: only.length > 0, model: info?.model, startedAt: info?.startedAt,
     endedAt: info?.endedAt, active: usage.active || null,
     budget: followUps.findLast(f => f.tokenBudget)?.tokenBudget ?? info?.tokenBudget ?? null,
     tokens: c && { spent: c.inputTokens - c.cachedInputTokens + c.outputTokens,
@@ -146,7 +158,7 @@ async function describe({ id, path, dir }, links) {
     commits: log ? log.split('\n').map(l => { const [hash, at, subject] = l.split('\t'); return { hash, at, subject } }) : [],
     uncommitted: changed ? changed.split('\n').filter(l => !/ (runs|journal)\//.test(l)).length : 0,
     decisions, research, sources: citedSources(path, dir, [decisions, research]),
-    frames, viewers: links.get(path) ?? [],
+    frames, viewers: archived ? [] : links.get(path) ?? [],
   }
 }
 

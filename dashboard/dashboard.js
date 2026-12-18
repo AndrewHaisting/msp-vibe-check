@@ -1,4 +1,4 @@
-import { usageTotal, card, esc, frameUrl, icon, route, runName, updateClocks, words } from './ui.js'
+import { usageTotal, card, esc, frameUrl, icon, route, runName, runSpend, updateClocks, words } from './ui.js'
 import { tokenDetail, detail, entriesFor, item, pager } from './journal.js'
 
 const by = id => document.getElementById(id)
@@ -27,47 +27,10 @@ by('theme').onclick = () => {
   save('riverTheme', mode)
 }
 
-
-let layout = get('riverLayout', 'cards') === 'list' ? 'list' : 'cards'
-let sortKey = 'id', direction = -1
 const byId = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })
 
-function sortValue(r) {
-  if (sortKey === 'activity') {
-    const starts = Date.parse(r.now?.startedAt) || 0
-    const latest = (time, entry) => Math.max(time, Date.parse(entry.timestamp) || 0)
-    const finished = r.research.reduce(latest, r.decisions.reduce(latest, 0))
-    return Math.max(starts, finished || Date.parse(r.commits[0]?.at) || 0) || null
-  }
-  if (sortKey === 'tokens') return r.tokens?.spent
-  return r[sortKey]?.length
-}
-
-function compareRuns(a, b) {
-  if (sortKey === 'id') return direction * byId(a, b)
-  const x = a.error ? null : sortValue(a), y = b.error ? null : sortValue(b)
-  if (x == null || y == null) return Number(x == null) - Number(y == null) || byId(a, b)
-  return direction * (x - y) || byId(a, b)
-}
-
-for (const button of by('layout').children) {
-  button.innerHTML = icon(button.dataset.layout)
-  button.onclick = () => {
-    layout = button.dataset.layout
-    save('riverLayout', layout)
-    render()
-  }
-}
-const sortButtons = by('columns').querySelectorAll('[data-sort]')
-for (const button of sortButtons) {
-  button.onclick = () => {
-    const key = button.dataset.sort
-    direction = key === sortKey ? -direction : -1
-    sortKey = key
-    render()
-  }
-}
-
+// Runs named when starting the server stay visible after they end.
+const visibleRuns = () => data.runs.filter(r => r.pinned || !r.endedAt)
 const cards = new Map()
 let initialized = false
 
@@ -123,16 +86,7 @@ function promote(previous, task) {
 }
 
 function overview() {
-  const list = layout === 'list'
-  const runs = list ? [...data.runs].sort(compareRuns) : [...data.runs].sort((a, b) => byId(b, a))
-  by('overview').classList.toggle('list', list)
-  by('columns').hidden = !list || !runs.length
-  for (const button of by('layout').children) button.ariaPressed = String(layout === button.dataset.layout)
-  for (const button of sortButtons) {
-    const active = button.dataset.sort === sortKey
-    button.dataset.order = active ? (direction === 1 ? 'asc' : 'desc') : ''
-    button.ariaLabel = button.textContent + (active ? (direction === 1 ? ', ascending' : ', descending') : '')
-  }
+  const runs = visibleRuns().sort((a, b) => a.pinned ? 0 : byId(b, a))
   for (const [id, el] of cards) {
     if (runs.some(r => r.id === id)) continue
     el.remove()
@@ -157,11 +111,11 @@ function overview() {
       el.querySelector('.task > .next')?.parentElement
     el.pendingStart = r.now?.startedAt
     el.latest = latest
-    el.classList.toggle('ended', !!r.endedAt)
-    put(el, card(r, el.latest, list))
+    put(el, card(r, el.latest))
     if (r.error) return
     const usage = el.querySelector('.token-usage')
     put(usage, usageTotal(r, usage))
+    put(el.querySelector('.run-spend'), runSpend(r))
     const arrival = previous && promote(previous, el.querySelector('.task'))
     // The first snapshot establishes the baseline. Heartbeats and token ticks
     // must never look like new journal activity.
@@ -403,7 +357,7 @@ const back = by('back')
 back.innerHTML = icon('left')
 function setBackLink(target) {
   back.href = target || '#/'
-  back.ariaLabel = back.title = target ? 'Back to list' : 'All runs'
+  back.ariaLabel = back.title = target ? 'Back to list' : 'Active runs'
 }
 
 const types = { decision: 'Decisions', study: 'Studies', commit: 'Commits', frame: 'Frames' }
@@ -685,9 +639,9 @@ function render() {
   by('live').dataset.finished = String(!!run?.endedAt)
   document.title = run ? runName(run) + ' · journal-gui' : 'journal-gui'
   const message = id && !run ? 'This run is unavailable.' : run?.error
-    || (!data.runs.length ? 'No runs found.' : '')
+    || (!id && !visibleRuns().length ? 'No active runs.' : '')
   by('message').hidden = !message
-  put(by('message'), (id ? '<a href="#/">All runs</a> · ' : '') + esc(message))
+  put(by('message'), (id ? '<a href="#/">Active runs</a> · ' : '') + esc(message))
   if (!id) {
     overview()
   } else if (!$run.hidden) {

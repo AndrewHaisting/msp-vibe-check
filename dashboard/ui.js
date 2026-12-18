@@ -4,8 +4,6 @@ const paths = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
-  cards: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  list: '<path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>',
   tokens: '<path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
   pulse: '<path d="M2 12h5l3-9 4 18 3-9h5"/>',
   decision: '<path d="m12 2 10 10-10 10L2 12Z"/><path d="M9 15v-3a2 2 0 0 1 2-2h5m-3-3 3 3-3 3"/>',
@@ -18,7 +16,6 @@ const paths = {
   left: '<path d="M20 12H4m7-7-7 7 7 7"/>',
   journal: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m3-13h6m-6 4h4"/>',
   frame: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/>',
-  check: '<path d="m5 13 4 4L19 7"/>',
 }
 export const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${paths[name]}</svg>`
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -57,23 +54,15 @@ export function updateClocks(scope) {
 
 const counters = [
   ['Commits', 'commits', 'commit'], ['Decisions', 'decisions', 'decision'],
-  ['Studies', 'research', 'study'], ['Frames', 'frames', 'frame'],
+  ['Studies', 'research', 'study'],
 ]
 
 function counter(r, [label, prop, kind]) {
-  const value = `<strong>${icon(kind)}${r[prop].length}</strong><span>${label}</span>`
-  return kind === 'frame'
-    ? `<a class="counter" data-metric="${prop}" href="${route(r.id, kind)}">${value}</a>`
-    : `<div class="counter" data-metric="${prop}">${value}</div>`
+  return `<div class="counter" data-metric="${prop}"><strong>${icon(kind)}${r[prop].length}</strong><span>${label}</span></div>`
 }
 
 function activity(r) {
-  if (r.endedAt) {
-    const time = `<time class="elapsed" data-ago="${Date.parse(r.endedAt)}" title="${esc(new Date(r.endedAt).toLocaleString())}"></time>`
-    return `<div class="ended-note">
-      <div class="task-label">${icon('check')}<span>Run ended</span>${time}</div>
-    </div>`
-  }
+  if (r.endedAt) return `<div class="task-label">Ended <time data-ago="${Date.parse(r.endedAt)}" title="${esc(new Date(r.endedAt).toLocaleString())}"></time></div>`
   if (!r.now) {
     const status = r.startedAt ? 'Between experiments' : 'Waiting to start'
     return `<div class="task-label">${status}</div>`
@@ -135,26 +124,33 @@ function decisionFrame({ run, d, at }) {
 // Journal totals span requests, so individual context lengths are unknown.
 const astra = { input: 8, cached: 0.40, output: 40 }
 
-function recordCost(usage) {
-  if (!usage) return '<span>Usage unavailable</span>'
-  const { inputTokens, cachedInputTokens: cached, outputTokens: output } = usage
-  const fresh = inputTokens - cached
+function spend({ fresh, cached, output }, showTokens = true) {
   const tokens = fresh + output
   const cost = (fresh * astra.input + cached * astra.cached + output * astra.output) / 1e6
   const dollars = cost > 0 && cost < 0.01 ? '&lt;$0.01' : `$${cost.toFixed(2)}`
   const breakdown = `${fresh.toLocaleString()} fresh input + ${output.toLocaleString()} output tokens. ` +
     `GPT-6.3 Astra estimate also includes ${cached.toLocaleString()} cached input tokens.`
-  return `<span title="${esc(breakdown)}">${dollars} · ${quantity(tokens)} ${icon('tokens')}<span class="sr-only">${tokens === 1 ? 'token' : 'tokens'}</span></span>`
+  const count = ` · ${quantity(tokens)} ${icon('tokens')}<span class="sr-only">${tokens === 1 ? 'token' : 'tokens'}</span>`
+  return `<span title="${esc(breakdown)}">${dollars}${showTokens ? count : ''}</span>`
 }
 
-function finished(entry, list) {
+function recordCost(usage) {
+  if (!usage) return '<span>Usage unavailable</span>'
+  const { inputTokens, cachedInputTokens: cached, outputTokens: output } = usage
+  return spend({ fresh: inputTokens - cached, cached, output })
+}
+
+// Without a budget, the usage row below the headline already shows the token count.
+export const runSpend = r => r.tokens ? spend(r.tokens, r.budget > 0) : ''
+
+function finished(entry) {
   if (!entry) return ''
   const { run, kind, id, at, title, d } = entry
   const label = kind === 'study' ? 'Research' : words(kind)
   const hash = kind === 'decision' && d.commits?.at(-1)
   const commit = hash ? `<code title="${esc(hash)}">(${esc(hash.slice(0, 7))})</code>` : ''
   const time = at ? `<time data-ago="${Date.parse(at)}" title="${esc(new Date(at).toLocaleString())}"></time>` : ''
-  const preview = list ? '' : kind === 'decision' ? decisionFrame(entry) : kind === 'study' ? studySources(entry) : ''
+  const preview = kind === 'decision' ? decisionFrame(entry) : kind === 'study' ? studySources(entry) : ''
   return `<div class="result ${kind}">
     <a class="finished" aria-haspopup="dialog" aria-controls="preview" href="${route(run.id, kind, id)}">
       <div class="task-label">${icon(kind)}<span class="sr-only">${label}</span><span>${run.endedAt ? 'Last finished' : 'Just finished'}</span>${commit}</div>
@@ -164,21 +160,18 @@ function finished(entry, list) {
   </div>`
 }
 
-export function card(r, latest, list) {
+export function card(r, latest) {
   if (r.error) return `<h2>${esc(runName(r))}</h2><p class="error">Unable to read this run</p>`
-  const metrics = list ? counters : counters.filter(([, prop]) => prop !== 'frames')
-  const counts = `<div class="counters">${metrics.map(metric => counter(r, metric)).join('')}</div>`
-  const tasks = `<div class="task">${finished(latest, list)}${activity(r)}</div>`
-  const status = r.endedAt
-    ? `<span class="run-state ended" title="${esc('Ended ' + new Date(r.endedAt).toLocaleString())}">Ended</span>` : ''
+  const counts = `<div class="counters">${counters.map(metric => counter(r, metric)).join('')}</div>`
+  const tasks = `<div class="task">${finished(latest)}${activity(r)}</div>`
   return `<div class="identity">
-    <div class="identity-head">
+    <div class="headline">
       <h2><a href="${route(r.id)}">${esc(runName(r))}</a></h2>
-      ${status}
+      <span class="run-spend"></span>
     </div>
     <a class="token-usage" href="${route(r.id, 'tokens')}"></a>
   </div>
-  ${list ? tasks + counts : counts + tasks}`
+  ${counts + tasks}`
 }
 
 export function usageTotal(r, link) {
