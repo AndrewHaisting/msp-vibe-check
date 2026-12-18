@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { V, seedRandom } from './model.js'
 import { directions, pitch, station, tilt, outer, inner, grade } from './alignment.js'
 import { assembly, cast } from './deck.js'
@@ -10,6 +11,9 @@ const yAxis = V(0, 1, 0)
 const iron = new T.BoxGeometry()
 const bolt = new T.CylinderGeometry(0.022, 0.026, 0.037, 6)
 const horizontal = new T.CylinderGeometry(0.024, 0.026, 0.036, 6).rotateZ(Math.PI / 2)
+
+nearDetail(bolt, 33, null, pitch * 4)
+nearDetail(horizontal, 33, null, pitch * 4)
 
 function connector(depth, span, cut) {
   return cast([

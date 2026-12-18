@@ -14,6 +14,8 @@
 | Bank and buildings | Gravel color, concrete and brick color and normal maps | [Rocky Gravel](https://polyhaven.com/a/rocky_gravel), [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), [Red Brick 03](https://polyhaven.com/a/red_brick_03), [Poly Haven CC0](https://polyhaven.com/license). |
 | Metal | Wear and normal detail on painted steel | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Poly Haven CC0](https://polyhaven.com/license). |
 
+The walk uses WebP derivatives of the six original concrete, metal and brick JPEGs. With `cwebp -m 6` the square sizes and quality settings are 1024/83 and 768/80 for concrete, 768/80 and 640/82 for steel, and 512/80 and 384/81 for brick (color then normal map). The original files remain available as inputs. The browser only fetches the embedded versions.
+
 The sky contains no buildings, land or water. To prepare it from the original 8K Radiance file, run `node scene/tools/sky.mjs path/to/sky.hdr new-output-directory` with FFmpeg and libsvtav1. Preparation is optional. The build uses local assets.
 
 The foreground leaf atlas uses the 1K [leaf color](https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg) and [opacity](https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_alpha_1k.jpg) maps from Island Tree 01. To reproduce it in Chrome, run `node scene/tools/blades.mjs color.jpg alpha.jpg new-blades.webp`. The six stem positions in `sprig.js` refer to these crops. The branching and wind are procedural.

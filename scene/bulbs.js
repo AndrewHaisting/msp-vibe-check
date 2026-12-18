@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { seedRandom, V } from './model.js'
 import { signFinish } from './enamel.js'
 import { toSun } from './sky.js'
@@ -90,13 +91,14 @@ function sockets() {
 }
 
 export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
-  const collar = sockets()
+  const collar = nearDetail(sockets(), 37)
   const seat = signFinish(0xffffff, { roughness: 0.49, metalness: 0.26, vertexColors: true })
   const frost = signFinish(0xf4f4f2, { roughness: 0.36 })
   seat.userData.fitting = frost.userData.fitting = true
   const radius = 0.0226,
     arc = Math.PI - Math.asin(0.013 / radius)
   const dome = new T.SphereGeometry(radius, 9, 5, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
+  nearDetail(dome, 46, new T.OctahedronGeometry(radius * 1.12))
   const height = 0.0185 - Math.cos(arc) * radius
   const one = V(1, 1, 1)
   const covered = frost.onBeforeCompile

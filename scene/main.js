@@ -6,6 +6,7 @@ import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
 import { film } from './film.js'
+import { detailController } from './detail.js'
 
 export async function createWorld(renderer) {
   const scene = new Scene()
@@ -15,6 +16,7 @@ export async function createWorld(renderer) {
   const sign = landmark(scene, m, renderer)
   const land = await landscape(scene, m)
   const sky = await atmosphere(scene, renderer)
+  const setDetail = detailController(scene)
   let night
   return {
     scene,
@@ -37,6 +39,7 @@ export async function createWorld(renderer) {
         eye.near = near
         eye.updateProjectionMatrix()
       }
+      setDetail(eye)
       draw(scene, eye, night)
     },
   }

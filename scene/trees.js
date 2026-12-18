@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { batch, seedRandom, V } from './model.js'
 import plan from './plan.json'
 import { fittedForest } from './grove.js'
@@ -19,6 +20,10 @@ function nursery(scene, bark, stands) {
   const between = (min, max) => min + (max - min) * random()
   const taper = new T.CylinderGeometry(0.63, 1, 1, 6, 1, true)
   const leader = new T.CylinderGeometry(0.86, 1, 1, 6, 1, true)
+  const twigs = nearDetail(taper.clone(), 46)
+  const distantWood = new T.CylinderGeometry(0.73, 1, 1, 3, 1, true)
+  nearDetail(taper, 55, distantWood)
+  nearDetail(leader, 55, distantWood)
   const limbs = new Map()
   let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
@@ -26,7 +31,7 @@ function nursery(scene, bark, stands) {
     const axis = b.clone().sub(a)
     const size = V(radius, axis.length() + radius * 0.91, radius)
     const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
-    current.place(fitted ? leader : taper, bark, a.clone().lerp(b, 0.5), size, q, tint)
+    current.place(radius < 0.037 ? twigs : fitted ? leader : taper, bark, a.clone().lerp(b, 0.5), size, q, tint)
   }
 
   const distant = (x, z) => x < -130 || x > 141 || Math.abs(z) > 92

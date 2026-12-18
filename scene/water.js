@@ -110,10 +110,8 @@ const shading =
     float span=min(.62*eye.y,.67*spread)*damp;
     vec2 smear=vec2(.0,frustumScale.y*span);
     float lod=clamp(log2(.01+float(textureSize(image,0).y)*length(smear)*0.33),.65,5.1);
-    vec3 mirror=.26*textureLod(image,at,lod).rgb;
-    mirror+=.22*(textureLod(image,at+smear*.55,lod).rgb+textureLod(image,at-smear*.55,lod).rgb);
-    mirror+=.115*(textureLod(image,at+smear*1.22,lod).rgb+textureLod(image,at-smear*1.22,lod).rgb);
-    mirror+=.035*(textureLod(image,at+smear*2.02,lod).rgb+textureLod(image,at-smear*2.02,lod).rgb);
+    vec3 mirror=.46*textureLod(image,at,lod).rgb;
+    mirror+=.27*(textureLod(image,at+smear*.87,lod).rgb+textureLod(image,at-smear*.87,lod).rgb);
     float spanX=abs((p.x-60.73-p.z*.00455));
     float shade=(atan((spanX+21.8)*.103)-atan((spanX-21.8)*.103))*.3183;
     float cloud=texture2D(ripple,(p.xz-vec2(.45,-.067)*time)/361.).a;
@@ -140,10 +138,7 @@ const shading =
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
     float sun=getShadowMask();
-    vec3 delta=hy*0.265;
-    vec3 left=reflectionAt(p-delta,footprint,sun);
-    vec3 right=reflectionAt(p+delta,footprint,sun);
-    gl_FragColor=vec4(.5*(left+right),1.);
+    gl_FragColor=vec4(reflectionAt(p,footprint,sun),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`

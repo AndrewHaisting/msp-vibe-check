@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { sprig } from './sprig.js'
 import { gust } from './wind.js'
 import { V } from './model.js'
@@ -252,8 +253,8 @@ const leafFragment = `
     #include <colorspace_fragment>
   }`
 
-function spray() {
-  const geometry = new T.PlaneGeometry(1, 1, 2, 2).translate(0, 0.5, 0)
+function spray(steps = 2) {
+  const geometry = new T.PlaneGeometry(1, 1, steps, steps).translate(0, 0.5, 0)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
@@ -268,7 +269,58 @@ function spray() {
   return geometry
 }
 
+// A few large, soft clusters preserve the green silhouette in the water.
+// Project these only in the mirror. The real branches are too fine to resolve.
+function reflectedCrowns(scene, stands, night) {
+  const centers = [], colors = []
+  for (const items of stands.values()) {
+    for (let i = 0; i < items.length; i += 7) {
+      const { matrix, pigment } = items[i]
+      const m = matrix.elements
+      centers.push(
+        m[12] + m[4] * 0.5, m[13] + m[5] * 0.5, m[14] + m[6] * 0.5,
+        Math.hypot(m[4], m[5], m[6]) * 1.9,
+      )
+      colors.push(pigment.r, pigment.g, pigment.b)
+    }
+  }
+  const shape = new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1, 1))
+  shape.setAttribute('centerSize', new T.InstancedBufferAttribute(new Float32Array(centers), 4))
+  shape.setAttribute('hue', new T.InstancedBufferAttribute(new Float32Array(colors), 3))
+  shape.instanceCount = colors.length / 3
+  const canopy = new T.Mesh(shape, new T.ShaderMaterial({
+    uniforms: { night },
+    vertexShader: `
+      attribute vec4 centerSize;
+      attribute vec3 hue;
+      uniform float night;
+      varying vec3 colorAt;
+      varying vec2 offset;
+      void main(){
+        vec4 p=modelViewMatrix*vec4(centerSize.xyz,1.);
+        p.xy+=position.xy*centerSize.w;
+        offset=position.xy;
+        float sun=smoothstep(2.,16.,centerSize.y);
+        colorAt=hue*(.11+.54*sun)*mix(vec3(.9,1.,.75),vec3(.04,.07,.15),night);
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader: `
+      varying vec3 colorAt;
+      varying vec2 offset;
+      void main(){
+        if(dot(offset,offset)>.215)discard;
+        gl_FragColor=vec4(colorAt,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }))
+  canopy.frustumCulled = false
+  canopy.layers.set(2)
+  scene.add(canopy)
+}
+
 export function foliage(scene, stands, atlas, blades, time, night) {
+  reflectedCrowns(scene, stands, night)
   const material = new T.ShaderMaterial({
     uniforms: {
       time,
@@ -323,31 +375,28 @@ export function foliage(scene, stands, atlas, blades, time, night) {
 
   const tips = Array.from({ length: 4 }, () => [])
   for (const items of stands.values()) {
-    let sprays = items
-    if (items.some((item) => item.individual)) {
-      sprays = []
-      for (const item of items) {
-        if (!item.individual) {
-          sprays.push(item)
-          continue
-        }
-        const m = item.matrix.elements
-        const variant = (item.tile + Math.floor(m[12] * 93 + m[13] * 19)) & 3
-        tips[variant].push(item)
-      }
+    // Keep the spray behind each shoot so distant views never lose coverage.
+    for (const item of items) {
+      if (!item.individual) continue
+      const m = item.matrix.elements
+      const variant = (item.tile + Math.floor(m[12] * 93 + m[13] * 19)) & 3
+      tips[variant].push(item)
     }
-    if (!sprays.length) continue
+    if (!items.length) continue
     const shape = spray()
-    const cells = new Float32Array(sprays.length * 2)
-    sprays.forEach(({ tile }, i) => {
+    const flat = spray(1)
+    const cells = new Float32Array(items.length * 2)
+    items.forEach(({ tile }, i) => {
       cells[2 * i] = tile % 4
       cells[2 * i + 1] = Math.floor(tile / 4)
     })
     shape.setAttribute('cell', new T.InstancedBufferAttribute(cells, 2))
-    addMesh(shape, material, sprays, shadow)
+    flat.setAttribute('cell', shape.attributes.cell)
+    nearDetail(shape, 55, flat)
+    addMesh(shape, material, items, shadow)
   }
   tips.forEach((items, i) => {
-    if (items.length) addMesh(sprig(i), detailed, items)
+    if (items.length) addMesh(nearDetail(sprig(i), 44), detailed, items)
   })
   return (elapsed, n) => {
     time.value = elapsed

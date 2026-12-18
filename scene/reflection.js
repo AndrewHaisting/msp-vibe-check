@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { samples } from './film.js'
 
 function frame(mirror, eye, clip, viewport, rise) {
   mirror.position.setFromMatrixPosition(eye.matrixWorld)
@@ -54,6 +53,7 @@ export function reflection(renderer, time, night) {
     maxRise: rise,
   }
   const mirror = new T.PerspectiveCamera()
+  mirror.layers.enable(2)
   const projection = new T.Matrix4()
   const view = new T.Matrix4()
   const size = new T.Vector2()
@@ -65,8 +65,8 @@ export function reflection(renderer, time, night) {
   function paint(r, s, c) {
     if (c === mirror) return
     renderer.getDrawingBufferSize(size)
-    const width = Math.round(T.MathUtils.clamp(0.61 * size.x + 66, 320, 1440))
-    const height = Math.round(T.MathUtils.clamp(0.52 * size.y + 96, 320, 960))
+    const width = Math.round(T.MathUtils.clamp(0.39 * size.x + 64, 256, 864))
+    const height = Math.round(T.MathUtils.clamp(0.34 * size.y + 64, 224, 624))
     if (
       width === target.width &&
       height === target.height &&
@@ -78,7 +78,6 @@ export function reflection(renderer, time, night) {
     )
       return
     if (!frame(mirror, c, clip, viewport, rise)) return
-    if (stamp < 0) target.samples = samples(renderer, hdr)
     light = night.value
     stamp = time.value
     projection.copy(c.projectionMatrix)
