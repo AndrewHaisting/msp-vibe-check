@@ -1,4 +1,4 @@
-// Minecraft-style creative flight, installed into every historical scene.
+// Minecraft-style creative flight, installed into the scene.
 // Desktop: click to capture the mouse, move to look, double-tap W to sprint.
 // Touch: a left thumb stick moves, a right thumb drags to look, and two
 // buttons rise and descend. Everything feeds camera.userData.input, which

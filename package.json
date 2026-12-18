@@ -9,7 +9,6 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "esbuild": "0.28.2",
-    "marked": "15.0.12",
     "playwright-core": "1.66.0",
     "sharp": "0.35.6"
   },

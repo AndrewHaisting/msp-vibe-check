@@ -12,16 +12,13 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', res => { if (res.status() >= 400) errors.push(res.url()) })
   await page.goto(url.href)
-  const { commits } = await page.evaluate(async () => (await fetch('./history.json')).json())
-  const latest = commits.at(-1)
-  assert.ok(latest.asset, 'The latest commit must have a built scene')
-  await page.waitForSelector('iframe[style*="visible"][src*="' + latest.asset + '"]')
+  await page.waitForSelector('iframe[style*="visible"]')
   assert.ok(await page.locator('#notice').isHidden())
   assert.equal(await page.locator('#dock button').count(), 2)
   await page.click('#dock [data-light=night]')
   assert.equal(await page.locator('#dock [aria-pressed=true]').getAttribute('data-light'), 'night')
   assert.deepEqual(errors, [])
-  console.log('Verified the latest scene of', commits.length, 'exported commits')
+  console.log('Verified the exported scene')
 } finally {
   await browser.close()
 }

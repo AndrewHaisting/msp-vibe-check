@@ -1,48 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
-import { history, isDocsCommit, branch, instrument, buildScene, baseline } from './history.mjs'
+import { buildScene, instrument } from './scene.mjs'
 import { serve } from './server.mjs'
 
-const commits = await history()
-const [first, second] = commits
-const latest = commits.at(-1)
-
-test('history excludes docs and keeps the other commits in branch order', async () => {
-  assert.equal(latest.sha, '5bc9c073dcd49e8a5df677b2382a4e7b9350cc07')
-  assert.ok(first.sha.startsWith(baseline))
-  const range = execFileSync('git', ['log', '--format=%H %s', '--reverse', '--topo-order',
-    baseline + '^..' + latest.sha], { encoding: 'utf8' })
-  const expected = range.trim().split('\n').filter(line => !line.includes(' docs(river):')).map(line => line.slice(0, 40))
-  assert.deepEqual(commits.map(c => c.sha), expected)
-  assert.equal(await history(commits), commits)
-  assert.ok(isDocsCommit('docs: update the journal'))
-  assert.ok(isDocsCommit('docs(river): add an example'))
-  assert.ok(!isDocsCommit('feat(river): add docs links'))
-  assert.ok(commits.every(c => c.time && c.subject && c.author))
-  assert.ok(branch.startsWith('river/'))
+test('the scene builds once and rejects source it does not recognize', async () => {
+  const [a, b] = await Promise.all([buildScene(), buildScene()])
+  assert.equal(a, b)
   assert.throws(() => instrument('new render path'), /adapter needs an update/)
 })
 
-test('identical scenes share the same build', async () => {
-  assert.equal(await buildScene('a2d5b57'), await buildScene('a13ebc5'))
-})
-
-test('local endpoint accepts only commits from its history and recognized lighting', async t => {
-  const server = await serve({ getHistory: async () => [first] })
+test('the server offers only the page and its one scene', async t => {
+  const server = await serve()
   t.after(() => server.close())
   const status = async path => (await fetch(server.url + path)).status
-  assert.equal(await status('/scene/' + second.sha), 404)
-  assert.equal(await status('/scene/' + first.sha + '?light=invalid'), 400)
-  assert.equal(await status('/.git/config'), 404)
-  assert.equal(await status('/scene/' + first.sha), 200)
+  assert.equal(await status('/'), 200)
+  assert.equal(await status('/scene/'), 200)
+  for (const path of ['/scene/5bc9c073dcd49e8a5df677b2382a4e7b9350cc07', '/history.json', '/report/', '/.git/config'])
+    assert.equal(await status(path), 404)
 })
 
-test('the lightweight viewer opens the latest scene at the river with only a day/night toggle', async t => {
-  const server = await serve({ getHistory: async () => commits })
+test('the lightweight viewer opens at the river with only a day/night toggle', async t => {
+  const server = await serve()
   t.after(() => server.close())
-  assert.equal((await fetch(server.url + '/report/')).status, 404)
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
@@ -79,7 +59,7 @@ test('the lightweight viewer opens the latest scene at the river with only a day
 })
 
 test('touch devices get a thumb stick and rise/descend buttons', async t => {
-  const server = await serve({ getHistory: async () => commits })
+  const server = await serve()
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
@@ -109,8 +89,8 @@ test('touch devices get a thumb stick and rise/descend buttons', async t => {
   assert.equal(await frame.locator('.fly-lift button').count(), 2)
 })
 
-async function open(t, options = {}, hash = '') {
-  const server = await serve({ getHistory: async () => commits })
+async function open(t, options = {}) {
+  const server = await serve()
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
@@ -118,7 +98,7 @@ async function open(t, options = {}, hash = '') {
   page.setDefaultTimeout(60_000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto(server.url + hash)
+  await page.goto(server.url)
   const frame = await (await page.waitForSelector('iframe[style*="visible"]')).contentFrame()
   return { page, frame, errors, read: () => frame.evaluate(() => window.riverViewer.read()) }
 }
@@ -132,14 +112,14 @@ test('touch controls stay hidden on desktop until the first touch', async t => {
   assert.deepEqual(await visible(), [true, true])
 })
 
-test('number keys leave the camera where the user flew', async t => {
+test("the scene's old shortcuts leave the camera where the user flew", async t => {
   const { page, read } = await open(t)
   await page.keyboard.down('w')
   await page.waitForTimeout(300)
   await page.keyboard.up('w')
   await page.waitForTimeout(100)
   const { position } = await read()
-  for (const key of ['1', '2', '3']) {
+  for (const key of ['1', '2', '3', 'f', 'Escape']) {
     await page.keyboard.press(key)
     assert.deepEqual((await read()).position, position)
   }
@@ -191,22 +171,4 @@ test('keyboard and stick sprint independently', async t => {
   await stick('pointerup')
   assert.ok(await speed() > 18, 'releasing the stick keeps the W sprint')
   await key('keyup')
-})
-
-test('direct links load every generation of injected scene', async t => {
-  const source = sha => execFileSync('git', ['show', sha + ':concepts/river/main.js'], { encoding: 'utf8' })
-  const resumes = text => text.includes('function resume() {')
-  const middle = commits.find(c => {
-    const text = source(c.sha)
-    return !text.includes('canvas.onpointerdown') && !resumes(text)
-  })
-  assert.ok(source(first.sha).includes('canvas.onpointerdown') && middle && resumes(source(latest.sha)))
-  for (const { sha } of [first, middle, latest]) {
-    const { page, errors, read } = await open(t, {}, '/#' + sha)
-    assert.ok((await page.locator('iframe').getAttribute('src')).includes(sha))
-    await page.click('#dock [data-light=night]')
-    assert.equal((await read()).light, 'night')
-    assert.deepEqual((await read()).position, [13.2, 1.85, 141])
-    assert.deepEqual(errors, [])
-  }
 })

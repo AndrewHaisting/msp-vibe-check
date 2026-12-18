@@ -1,14 +1,14 @@
 # Astra Overnighter
 
-A lightweight viewer for the river scene. It opens the latest revision from Git
-history at the river and has one control: day or night. Generated snapshots and
-build caches stay local. Use Node 20.9+, Git, tar and a browser with WebGL 2.
+A lightweight viewer for the finished river scene. It opens at the river and has
+one control: day or night. The scene is built from a commit pinned in
+`scene.mjs`, so edits to `scene/` don't appear here. Build caches stay local. Use Node 20.9+, Git, tar and a browser with WebGL 2.
 
 ## Run it
 
-Run all commands from the repository root. If your clone lacks the snapshot,
-fetch the tag and its history first: `git fetch origin tag astra-overnighter`.
-Use a trusted full clone because the viewer runs historical build scripts.
+Run all commands from the repository root. If your clone lacks the pinned
+commit, fetch it first: `git fetch origin tag astra-overnighter`. Use a trusted
+clone because the viewer runs that commit's build script.
 
 ```sh
 npm ci
@@ -17,8 +17,7 @@ npm run viewer
 
 On macOS you can also open `Open Overnight Viewer.command`. Keep the terminal
 open while flying around. Ctrl+C stops the server. Use `npm run viewer -- --no-open`
-to print the URL without opening a browser. A link such as `/#<sha>` opens that
-revision instead of the latest.
+to print the URL without opening a browser.
 
 ## Controls
 
@@ -40,10 +39,8 @@ the riverbanks. Smaller objects such as trees and cables can still clip.
 ## Static export
 
 `npm run viewer:export` builds a self-contained site in
-`dist/public/astra-overnighter/` with the live scenes, shared textures and a
-commit manifest. It excludes the raw journal, author fields, and co-author and
-model trailers. Review commit messages before publishing. Broken revisions are
-marked unavailable and listed in the terminal.
+`dist/public/astra-overnighter/` with the live scene and its textures. If the
+scene fails to build, the previous export stays in place.
 
 At widths up to 900 CSS pixels the export uses smaller WebP textures (made with
 Sharp), and mobile scenes request them while the scene code downloads. During
@@ -65,5 +62,5 @@ cp -R dist/public/astra-overnighter/. ../vibe-check/public/astra-overnighter/
 
 With desktop Chrome installed, run `npm run viewer:test`. With a local Vibe Check
 preview running, `node viewer/check-export.mjs http://127.0.0.1:8787/astra-overnighter/`
-checks that the latest exported scene loads and the toggle works. Use the port
+checks that the exported scene loads and the toggle works. Use the port
 Wrangler prints.

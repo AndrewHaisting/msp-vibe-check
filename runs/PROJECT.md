@@ -10,7 +10,7 @@ or underneath it, switch to night and compare versions from the same position.
 Work in `scene/` (`concepts/river/` on older snapshots). Change `viewer/` when
 the brief calls for work on the host or controls. Otherwise keep it consistent
 across runs. The standalone build has its own controls. The Astra viewer shows
-archived commits, so it won’t show your edits.
+an archived commit, so it won’t show your edits.
 
 Check all three views, both lighting modes and fast movement. Say which build
 you tested. Follow your brief for the goal and budget. Journal decisions,

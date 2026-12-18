@@ -1,5 +1,5 @@
-// A small shell around one live scene: load the latest commit at the river
-// and offer a single day/night toggle.
+// A small shell around one live scene: start at the river and offer a
+// single day/night toggle.
 const $ = selector => document.querySelector(selector)
 const stage = $('#stage')
 let light = 'afternoon', frame
@@ -20,23 +20,7 @@ function setLight(next) {
   scene()?.lighting(light === 'night')
 }
 
-// Historical scenes bind a few keys of their own (reset, menu, HUD, night).
-// Keep them from changing the light or moving the camera.
-function keyboard(event) {
-  if (event.altKey || event.metaKey || event.ctrlKey) return
-  const key = event.key.toLowerCase()
-  if (event.currentTarget !== window && ['escape', 'm', 'h', 'n'].includes(key)) event.stopImmediatePropagation()
-}
-
-async function history() {
-  const snapshot = $('#snapshot')
-  if (snapshot) return JSON.parse(snapshot.textContent)
-  const response = await fetch('./history.json', { cache: 'no-store' })
-  if (!response.ok) throw Error(await response.text())
-  return response.json()
-}
-
-function load(commit) {
+function load() {
   notice('Loading live scene…')
   const el = document.createElement('iframe')
   el.title = 'Live 3D scene'
@@ -44,7 +28,7 @@ function load(commit) {
   const failed = reason => {
     clearTimeout(timeout)
     el.remove()
-    notice(reason, () => load(commit))
+    notice(reason, load)
   }
   el.onload = () => {
     const win = el.contentWindow
@@ -55,8 +39,6 @@ function load(commit) {
       if (!win.riverViewer) return failed('Camera controls unavailable.')
       clearTimeout(timeout)
       doc.getElementById('hud').style.display = 'none'
-      win.addEventListener('keydown', keyboard, true)
-      frame?.remove()
       frame = el
       $('#controls').hidden = false
       el.style.visibility = 'visible'
@@ -66,31 +48,16 @@ function load(commit) {
     }
     if (/could not|error/i.test(status.textContent)) failed(status.textContent)
     else if (status.hidden) ready()
-    // Some revisions start their animation loop just after dispatching river-ready.
+    // The animation loop starts just after the scene dispatches river-ready.
     else win.addEventListener('river-ready', () => queueMicrotask(ready), { once: true })
   }
-  const params = new URLSearchParams({ light, camera: 'evening', hud: 'off' })
   el.style.visibility = 'hidden'
-  el.src = (commit.asset ? './scenes/' + commit.asset + '/' : './scene/' + commit.sha) + '?' + params
+  el.src = './scene/'
   stage.append(el)
-}
-
-async function start() {
-  try {
-    const { commits } = await history()
-    // A link such as /#<sha> opens that revision. Otherwise show the latest.
-    const wanted = location.hash.slice(1)
-    const commit = commits.find(c => c.sha === wanted) ?? commits.at(-1)
-    if (!commit) throw Error('No commits to show.')
-    if (commit.unavailable) return notice('Unable to render this commit.')
-    load(commit)
-  } catch (error) {
-    notice('Cannot read history. ' + error.message, start)
-  }
 }
 
 for (const button of document.querySelectorAll('[data-light]')) button.onclick = () => {
   setLight(button.dataset.light)
   frame?.contentWindow.focus()
 }
-start()
+load()

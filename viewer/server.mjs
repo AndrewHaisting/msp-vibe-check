@@ -2,8 +2,7 @@ import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
-import { branch, buildScene, history } from './history.mjs'
-const lights = ['afternoon', 'night']
+import { buildScene } from './scene.mjs'
 
 const staticFiles = new Map([
   ['/theme.css', ['theme.css', 'text/css']],
@@ -12,14 +11,12 @@ const staticFiles = new Map([
   ['/viewer.js', ['viewer.js', 'text/javascript']],
 ])
 
-export async function serve({ getHistory = history, port = 0 } = {}) {
-  let commits = await getHistory()
-  let refreshing
+export async function serve({ port = 0 } = {}) {
   const server = createServer(async (request, response) => {
-    function send(status, body, type = 'text/plain', cache = false) {
+    function send(status, body, type = 'text/plain') {
       response.writeHead(status, {
         'Content-Type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''),
-        'Cache-Control': cache ? 'private, max-age=86400, immutable' : 'no-store',
+        'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
         'Cross-Origin-Resource-Policy': 'same-origin',
         'X-Frame-Options': 'SAMEORIGIN',
@@ -30,21 +27,13 @@ export async function serve({ getHistory = history, port = 0 } = {}) {
       if (request.headers.host !== '127.0.0.1:' + server.address().port ||
           request.headers['sec-fetch-site'] === 'cross-site') return send(403, 'Local viewer only')
       if (request.method !== 'GET') return send(405, 'GET only')
-      const { pathname, searchParams } = new URL(request.url, 'http://127.0.0.1')
+      const { pathname } = new URL(request.url, 'http://127.0.0.1')
       if (staticFiles.has(pathname)) {
         const [filename, mime] = staticFiles.get(pathname)
         return send(200, await readFile(new URL('./web/' + filename, import.meta.url)), mime)
       }
-      const light = searchParams.get('light') || 'afternoon'
-      if (!lights.includes(light)) return send(400, 'Unknown lighting')
-      if (pathname === '/history.json') {
-        refreshing ??= getHistory(commits).finally(() => { refreshing = null })
-        commits = await refreshing
-        return send(200, JSON.stringify({ commits, branch }), 'application/json')
-      }
-      const match = /^\/scene\/([a-f0-9]{40})$/.exec(pathname)
-      if (!match || !commits.some(c => c.sha === match[1])) return send(404, 'Unknown commit')
-      return send(200, await readFile(await buildScene(match[1])), 'text/html', true)
+      if (pathname === '/scene/') return send(200, await readFile(await buildScene()), 'text/html')
+      return send(404, 'Not found')
     } catch (error) {
       send(500, error.message)
     }

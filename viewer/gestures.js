@@ -1,7 +1,7 @@
 import { MathUtils } from 'three'
 const { clamp, degToRad, radToDeg } = MathUtils
 
-// Shared by all viewer builds, adapted from the final river scene.
+// Adapted from the river scene.
 export const minFov = 5
 
 // A single pointer looks around. Two fingers either travel together or
