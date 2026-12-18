@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -90,7 +90,11 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(decision.timeBasis, 'measured')
   assert.equal(decision.usage.reasoningTokens, 4)
   assert.equal(json(['status', 'flight']).uncachedPlusOutput, 80)
-  assert.equal(json(['plan', 'flight']).prompts[0].text, 'Keep every bolt.')
+  const plan = json(['plan', 'flight'])
+  assert.equal(plan.prompts[0].text, 'Keep every bolt.')
+  assert.equal(readFileSync(join(cwd, plan.brief), 'utf8'), 'Keep the fast flight smooth.')
+  assert.equal(readFileSync(join(cwd, plan.context), 'utf8'),
+    readFileSync(new URL('../experiments/README.md', import.meta.url), 'utf8'))
   invoke(['begin', 'flight', 'Simplify the mesh'])
   const rejected = json(['end', 'flight', '-'], {
     ...item, outcome: 'rejected', approach: 'Remove bolts.', result: 'Lost detail. Reverted.',
@@ -112,6 +116,9 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['check'])
   cpSync(join(cwd, 'journal/runs/flight'), join(temp, 'archive'), { recursive: true })
   invoke(['check', 'archive'], undefined, undefined, temp)
+  writeFileSync(join(temp, 'archive/context.md'), '')
+  invoke(['check', 'archive'], undefined, /Empty context/, temp)
+  cpSync(join(cwd, plan.context), join(temp, 'archive/context.md'))
   writeFileSync(join(temp, 'archive/sources.json'), '[]')
   invoke(['check', 'archive'], undefined, /Unknown source/, temp)
   t.diagnostic('Synthetic 5M budget, 2 decisions, 2 studies, 1 follow-up, 1 frame. Verified detached archive.')

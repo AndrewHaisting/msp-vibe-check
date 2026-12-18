@@ -12,9 +12,16 @@ counters and a synthetic scene. `npm run journal:test` includes that rehearsal.
 
 Use one dedicated Git worktree per live session. Keep the scene in
 `concepts/river` clean at the start. From the **scene worktree root**, invoke
-the CLI by absolute path if that revision predates journaling. Put this file's
-path and the journal requirement in the agent's launch instructions in that
-case. Older checkouts won't have the new AGENTS.md.
+the CLI by absolute path if that revision predates journaling.
+
+Give each agent the same [project context](../experiments/README.md) and a
+[separate brief](../experiments/brief-template.md). Use the same tooling revision
+for comparable runs. Older worktrees lack AGENTS.md, so include this handoff
+with the actual paths in the launch message.
+
+> Journal this run. Read TOOLING/experiments/README.md, then BRIEF and
+> TOOLING/journal/README.md. Work from the scene worktree. Use
+> TOOLING/journal/cli.mjs with BRIEF as the prompt file.
 
 ```sh
 J=/absolute/path/to/landing-site-journal/journal/cli.mjs
@@ -106,7 +113,8 @@ adapted from the river work at `5bc9c07`. Examples are excluded from run history
 | Run file | Contents |
 | --- | --- |
 | `run.json` | Version, model, baseline, time, usage, optional effort and budget, final revision when closed |
-| `prompt.md` | Launch brief |
+| `context.md` | Shared project instructions copied from the tooling checkout at start |
+| `prompt.md` | Individual launch brief copied verbatim |
 | `prompts.json` | Chronological follow-ups, initially empty |
 | `decisions.json` | Chronological decisions including rejected trials |
 | `research.json` | Studies with questions, cited findings, application and outcome |

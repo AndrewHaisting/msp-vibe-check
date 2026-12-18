@@ -36,6 +36,7 @@ function payload(file) {
 }
 
 function loadRun(dir) {
+  if (!readFileSync(join(dir, 'context.md'), 'utf8').trim()) throw Error('Empty context in ' + dir)
   const launch = readFileSync(join(dir, 'prompt.md'), 'utf8')
   if (!launch.trim()) throw Error('Empty prompt in ' + dir)
   const entry = { run: read(dir, 'run'), launch, dir }
@@ -80,6 +81,8 @@ function history(base, end, ...paths) {
 
 function start(data, id, model, file, flags, stateDir) {
   if (data.runs.has(id)) throw Error('Run already exists ' + id)
+  const context = readFileSync(new URL('../experiments/README.md', import.meta.url), 'utf8')
+  if (!context.trim()) throw Error('Empty project context')
   const launch = readFileSync(file, 'utf8')
   if (!launch.trim()) throw Error('Empty prompt')
   cleanScene()
@@ -110,6 +113,7 @@ function start(data, id, model, file, flags, stateDir) {
   mkdirSync(runsDir, { recursive: true })
   mkdirSync(dir)
   mkdirSync(join(dir, 'frames'))
+  writeFileSync(join(dir, 'context.md'), context)
   writeFileSync(join(dir, 'prompt.md'), launch)
   for (const [key, value] of Object.entries(files)) save(dir, key, value)
   print(run)
@@ -166,7 +170,7 @@ function report(entry, state, plan) {
   const elapsed = time => (Date.parse(time) - Date.parse(run.startedAt)) / 1000
   if (plan) return print({
     baseCommit: run.baseCommit, atBaseline: head() === run.baseCommit,
-    brief: join(entry.dir, 'prompt.md'), tokenBudget: run.tokenBudget,
+    context: join(entry.dir, 'context.md'), brief: join(entry.dir, 'prompt.md'), tokenBudget: run.tokenBudget,
     prompts: prompts.map(p => ({ ...p, offsetSeconds: elapsed(p.timestamp) })),
   })
   const usage = run.usage ?? (!run.endedAt && state.codex ? delta(state.initial, sample()) : null)

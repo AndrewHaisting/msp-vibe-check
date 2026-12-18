@@ -2,7 +2,8 @@ This is my landing site.
 
 ## Experiments
 
-- [Astra Overnighter](viewer/README.md)
+- [River experiments](experiments/README.md) · [Individual brief template](experiments/brief-template.md)
+- [Astra Overnighter](viewer/README.md) (archived viewer)
 
 ## River journal
 
