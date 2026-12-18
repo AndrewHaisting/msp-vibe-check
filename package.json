@@ -14,6 +14,7 @@
     "sharp": "0.35.6"
   },
   "scripts": {
+    "scene": "node scene/build.mjs",
     "viewer": "node viewer/server.mjs",
     "viewer:test": "node --test viewer/*.test.mjs",
     "viewer:export": "node viewer/export.mjs",

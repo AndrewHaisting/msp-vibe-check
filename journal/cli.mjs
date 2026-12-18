@@ -15,7 +15,10 @@ journal end ID JSON
 journal status ID | plan ID | finish ID
 JSON is a file path or - for stdin. Run from the scene repository root.`
 const root = 'journal'
-const runsDir = join(root, 'runs')
+const runsDir = 'runs'
+// The original and Astra snapshots predate the scene directory rename.
+const scenePaths = ['scene', 'concepts/river']
+const trackedPaths = [...scenePaths, 'viewer']
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const now = () => new Date().toISOString()
 const head = () => git('rev-parse', 'HEAD')
@@ -69,9 +72,9 @@ function check({ components, sources, runs }) {
   return archives
 }
 
-function cleanScene() {
-  if (git('status', '--porcelain', '--', 'concepts/river'))
-    throw Error('Uncommitted changes under concepts/river')
+function cleanRunPaths() {
+  if (git('status', '--porcelain', '--', ...trackedPaths))
+    throw Error('Uncommitted changes to the scene or viewer')
 }
 
 function history(base, end, ...paths) {
@@ -81,12 +84,13 @@ function history(base, end, ...paths) {
 
 function start(data, id, model, file, flags, stateDir) {
   if (data.runs.has(id)) throw Error('Run already exists ' + id)
-  const context = readFileSync(new URL('../experiments/README.md', import.meta.url), 'utf8')
+  const context = readFileSync(new URL('../runs/README.md', import.meta.url), 'utf8')
   if (!context.trim()) throw Error('Empty project context')
   const launch = readFileSync(file, 'utf8')
   if (!launch.trim()) throw Error('Empty prompt')
-  cleanScene()
-  if (!existsSync('concepts/river')) throw Error('Missing scene directory concepts/river')
+  cleanRunPaths()
+  if (!scenePaths.some(path => statSync(path, { throwIfNoEntry: false })?.isDirectory()))
+    throw Error('Expected scene/ or concepts/river/')
   const baseCommit = head()
   if (flags.base && baseCommit !== git('rev-parse', '--verify', '--end-of-options', flags.base + '^{commit}'))
     throw Error('Baseline mismatch at ' + baseCommit)
@@ -121,7 +125,7 @@ function start(data, id, model, file, flags, stateDir) {
 
 function finish(data, entry, state) {
   if (state.pending) throw Error('End the open interval before finishing')
-  cleanScene()
+  cleanRunPaths()
   const { run, decisions, dir } = entry
   const frozen = check(data).get(run.id)
   Object.assign(entry, frozen)
@@ -130,14 +134,14 @@ function finish(data, entry, state) {
   if (state.codex) run.usage ??= delta(state.initial, sample())
   check(data)
   const all = new Set(history(run.baseCommit, run.endCommit))
-  const missing = new Set(history(run.baseCommit, run.endCommit, 'concepts/river'))
+  const missing = new Set(history(run.baseCommit, run.endCommit, ...trackedPaths))
   for (const decision of decisions) {
     for (const hash of decision.commits) {
       if (!all.has(hash)) throw Error(decision.id + ' references a commit outside this run ' + hash)
       missing.delete(hash)
     }
   }
-  if (missing.size) throw Error('Scene commits missing decisions\n' + [...missing].join('\n'))
+  if (missing.size) throw Error('Scene or viewer commits missing decisions\n' + [...missing].join('\n'))
   for (const [key, value] of Object.entries(frozen)) save(dir, key, value)
   save(dir, 'run', run)
   print(run)
@@ -230,7 +234,7 @@ function main() {
   const pending = state.pending
   if (command === 'begin') {
     if (pending) throw Error('Already recording ' + pending.title)
-    cleanScene()
+    cleanRunPaths()
     state.pending = { title: arg, research: !!values.research, startedAt: now(),
       base: head(), counters: state.codex ? sample() : null, frames: [] }
   } else if (command === 'capture') {
@@ -243,7 +247,7 @@ function main() {
     pending.frames.push({ file, role: extra, caption })
   } else if (command === 'end') {
     if (!pending) throw Error('No open interval')
-    cleanScene()
+    cleanRunPaths()
     const item = payload(arg)
     item.startedAt = pending.startedAt
     item.timestamp = now()
@@ -252,7 +256,7 @@ function main() {
     if (pending.research) item.question ??= pending.title
     else {
       item.title ??= pending.title
-      item.commits ??= history(pending.base, head(), 'concepts/river')
+      item.commits ??= history(pending.base, head(), ...trackedPaths)
       if (pending.frames.length) item.frames = [...pending.frames, ...(item.frames ?? [])]
     }
     append(data, entry, pending.research ? 'research' : 'decisions', item)

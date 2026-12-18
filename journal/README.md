@@ -10,16 +10,16 @@ Install dependencies once with `npm ci` in the tooling checkout (Node 22+).
 Run `npm run journal:dry-run` there for a disposable Git rehearsal with synthetic
 counters and a synthetic scene. `npm run journal:test` includes that rehearsal.
 
-Use one dedicated Git worktree per live session. Keep the scene in
-`concepts/river` clean at the start. From the **scene worktree root**, invoke
+Use one dedicated Git worktree per live session. Keep the scene
+and viewer clean at the start. From the **scene worktree root**, invoke
 the CLI by absolute path if that revision predates journaling.
 
-Give each agent the same [project context](../experiments/README.md) and a
-[separate brief](../experiments/brief-template.md). Use the same tooling revision
+Give each agent the same [project context](../runs/README.md) and a
+[separate brief](../runs/brief-template.md). Use the same tooling revision
 for comparable runs. Older worktrees lack AGENTS.md, so include this handoff
 with the actual paths in the launch message.
 
-> Journal this run. Read TOOLING/experiments/README.md, then BRIEF and
+> Journal this run. Read TOOLING/runs/README.md, then BRIEF and
 > TOOLING/journal/README.md. Work from the scene worktree. Use
 > TOOLING/journal/cli.mjs with BRIEF as the prompt file.
 
@@ -84,8 +84,8 @@ entry. IDs default to slugs with collision suffixes. Use explicit stable IDs
 when other work will refer to an entry. Serialize writes within one worktree.
 
 - **Begin and end** bracket one decision. The CLI supplies title, times, available
-  counter deltas and intervening scene commits. Both boundaries require a clean
-  scene. An invalid end leaves the interval open for correction. Use
+  counter deltas and intervening scene and viewer commits. Both boundaries require a clean
+  scene and viewer. An invalid end leaves the interval open for correction. Use
   `begin ID 'Question?' --research` and `end ID study.json` for a timed study.
 - **Resume** with `status ID` in the same worktree. One interval can be open.
   Pending state and counter checkpoints live under Git's per-worktree
@@ -109,6 +109,9 @@ when other work will refer to an entry. Serialize writes within one worktree.
 property maps to a JSON file. See [three decisions](examples/decisions.json),
 [two studies](examples/research.json) and [four sources](examples/sources.json)
 adapted from the river work at `5bc9c07`. Examples are excluded from run history.
+
+Each run lives in `runs/<run-id>/`. The CLI also supports older snapshots with
+scene code in `concepts/river/` and no viewer.
 
 | Run file | Contents |
 | --- | --- |
@@ -210,17 +213,17 @@ schema-valid usage object explicitly. Label estimates and preserve unknowns.
 
 ```sh
 node "$J" finish river-night-02
-node "$J" check journal/runs/river-night-02
+node "$J" check runs/river-night-02
 ```
 
 Check after each batch. Validation covers shape, IDs, chronology, references,
-counters and frame presence. Finish requires a clean scene, no pending interval,
+counters and frame presence. Finish requires a clean scene and viewer, no pending interval,
 at least one decision, and coverage of every commit in
-`git rev-list BASE..HEAD -- concepts/river`, including documentation there.
+`git rev-list BASE..HEAD -- scene viewer concepts/river`, including documentation there.
 Linked commits must be in range. Retained edits require a commit. Investigations,
 verification and discarded trials can have empty commit arrays. Multiple
-decisions can share a commit. Explicitly link relevant changes outside the scene
-directory. Resolve reported gaps and retry before declaring completion.
+decisions can share a commit. Explicitly link relevant changes outside those
+directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
 The CLI closes the run to further edits. The directory check works outside Git

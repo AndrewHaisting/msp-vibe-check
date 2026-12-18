@@ -1,12 +1,13 @@
-This is my landing site.
+# Minneapolis river landing page
 
-## Experiments
+Run `npm ci` and `npm run scene`, then open `scene/index.html`. Rebuild after edits.
 
-- [River experiments](experiments/README.md) · [Individual brief template](experiments/brief-template.md)
-- [Astra Overnighter](viewer/README.md) (archived viewer)
+| Directory | Purpose |
+| --- | --- |
+| [scene/](scene/README.md) | The live Three.js world and standalone build |
+| [viewer/](viewer/README.md) | Camera controls, version comparison and the archived Astra report |
+| [runs/](runs/README.md) | Shared instructions, [brief template](runs/brief-template.md) and one folder per run |
+| [journal/](journal/README.md) | Schema, CLI and shared component and source catalogs |
 
-## River journal
-
-For an explicitly journaled run, follow the [river journal workflow](journal/README.md).
-Run `npm run journal:dry-run` to rehearse the workflow in a disposable repository.
+Use a separate worktree per run. Rehearse with `npm run journal:dry-run`.
 Ordinary edits require no journal.

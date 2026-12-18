@@ -36,12 +36,12 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const json = (args, input) => JSON.parse(invoke(args, input))
   const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
   const commit = value => {
-    writeFileSync(join(cwd, 'concepts/river/scene.json'), JSON.stringify(value))
-    git('add', 'concepts/river')
+    writeFileSync(join(cwd, 'scene/scene.json'), JSON.stringify(value))
+    git('add', 'scene')
     git('commit', '-qm', 'test: update disposable scene')
     return git('rev-parse', 'HEAD')
   }
-  mkdirSync(join(cwd, 'concepts/river'), { recursive: true })
+  mkdirSync(join(cwd, 'scene'), { recursive: true })
   git('init', '-q')
   git('config', 'user.name', 'Journal dry run')
   git('config', 'user.email', 'test@example.invalid')
@@ -70,6 +70,11 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
       citations: [{ cite: source.id, via: 'agent' }] }],
   })
   const hash = commit({ batches: 1 })
+  mkdirSync(join(cwd, 'viewer'))
+  writeFileSync(join(cwd, 'viewer/controls.js'), 'export const speed = 12')
+  git('add', 'viewer')
+  git('commit', '-qm', 'test: update disposable viewer')
+  const viewerHash = git('rev-parse', 'HEAD')
   writeFileSync(join(cwd, 'trial.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'))
   invoke(['capture', 'flight', 'trial.png', 'after', 'Synthetic fixture'])
   const item = {
@@ -85,7 +90,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['end', 'flight', '-'], { ...item, magnitude: 'huge' }, /magnitude/)
   invoke(['end', 'flight', '-'], { ...item, promptRefs: ['missing'] }, /unknown or later prompt/)
   const decision = json(['end', 'flight', '-'], item)
-  assert.deepEqual(decision.commits, [hash])
+  assert.deepEqual(decision.commits, [hash, viewerHash])
   assert.equal(decision.frames[0].file, 'trial.png')
   assert.equal(decision.timeBasis, 'measured')
   assert.equal(decision.usage.reasoningTokens, 4)
@@ -94,7 +99,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(plan.prompts[0].text, 'Keep every bolt.')
   assert.equal(readFileSync(join(cwd, plan.brief), 'utf8'), 'Keep the fast flight smooth.')
   assert.equal(readFileSync(join(cwd, plan.context), 'utf8'),
-    readFileSync(new URL('../experiments/README.md', import.meta.url), 'utf8'))
+    readFileSync(new URL('../runs/README.md', import.meta.url), 'utf8'))
   invoke(['begin', 'flight', 'Simplify the mesh'])
   const rejected = json(['end', 'flight', '-'], {
     ...item, outcome: 'rejected', approach: 'Remove bolts.', result: 'Lost detail. Reverted.',
@@ -114,7 +119,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['begin', 'flight', 'late'], undefined, /already finished/)
   for (const name of ['components', 'sources']) writeFileSync(join(cwd, 'journal', name + '.json'), '[]')
   invoke(['check'])
-  cpSync(join(cwd, 'journal/runs/flight'), join(temp, 'archive'), { recursive: true })
+  cpSync(join(cwd, 'runs/flight'), join(temp, 'archive'), { recursive: true })
   invoke(['check', 'archive'], undefined, undefined, temp)
   writeFileSync(join(temp, 'archive/context.md'), '')
   invoke(['check', 'archive'], undefined, /Empty context/, temp)

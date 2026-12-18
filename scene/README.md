@@ -1,6 +1,6 @@
 # Hennepin Avenue camera study
 
-An independent Three.js scene for comparing three views of the Grain Belt sign. Use the root project's installed dependencies. From the repository root, run `node concepts/river/build.mjs`, then open `concepts/river/index.html` in a WebGL 2 browser. The build inlines the scripts, styles and textures in one standalone HTML file. No server or external API is needed. Edit `template.html` for markup. Rebuild after changing the template, styles, scripts, textures or geometry data.
+An independent Three.js scene for comparing three views of the Grain Belt sign. Use the root project's installed dependencies. From the repository root, run `node scene/build.mjs`, then open `scene/index.html` in a WebGL 2 browser. The build inlines the scripts, styles and textures in one standalone HTML file. No server or external API is needed. Edit `template.html` for markup. Rebuild after changing the template, styles, scripts, textures or geometry data.
 
 ## Controls
 

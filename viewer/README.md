@@ -8,7 +8,7 @@ stay local. Use Node 20.9+, Git, tar and a browser with WebGL 2.
 Run all commands from the repository root.
 
 The report and viewer live in `viewer/` on main. The original experiment is
-archived under the `astra-overnighter` tag. Editing `concepts/river/` on main
+archived under the `astra-overnighter` tag. Editing `scene/`
 leaves the report and historical scenes unchanged.
 
 Use a trusted full clone because the viewer runs historical build scripts.

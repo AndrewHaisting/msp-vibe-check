@@ -3,6 +3,9 @@
 ## Starting point
 [Run ID and exact scene commit. Include any references specific to this run.]
 
+## Scope
+[Scene only by default. Specify any viewer changes this run should make.]
+
 ## Goal
 [What should visitors notice? What must stay the same?]
 

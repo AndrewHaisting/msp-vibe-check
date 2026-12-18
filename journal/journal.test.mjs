@@ -127,7 +127,7 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
     assert.match(result.stderr, pattern)
   }
   const write = (file, data) => writeFileSync(join(cwd, file), JSON.stringify(data))
-  const dir = 'journal/runs/trial/'
+  const dir = 'runs/trial/'
   git('init', '-q')
   git('config', 'user.name', 'Journal test')
   git('config', 'user.email', 'journal@example.invalid')
@@ -154,6 +154,12 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   write('concepts/river/model.json', 2)
   fails(/Uncommitted/, 'finish', 'trial')
   const hash = commit()
+  mkdirSync(join(cwd, 'viewer'))
+  write('viewer/config.json', {})
+  fails(/Uncommitted/, 'finish', 'trial')
+  git('add', 'viewer')
+  git('commit', '-qm', 'test: add viewer')
+  const viewerHash = git('rev-parse', 'HEAD')
   const rejected = { ...example().decisions[2], timestamp: new Date().toISOString() }
   const kept = { ...rejected, id: 'kept', outcome: 'kept', commits: [before] }
   write(dir + 'decisions.json', [rejected])
@@ -167,9 +173,12 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   fails(/Missing frame/, 'check')
   kept.frames = []
   write(dir + 'decisions.json', [rejected, kept])
+  fails(new RegExp(viewerHash), 'finish', 'trial')
+  kept.commits.push(viewerHash)
+  write(dir + 'decisions.json', [rejected, kept])
   ok('finish', 'trial')
   ok('check')
-  assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).endCommit, hash)
+  assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'run.json'))).endCommit, viewerHash)
   fails(/already finished/, 'finish', 'trial')
 })
 
