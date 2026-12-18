@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Minneapolis river journal v2",
+  "title": "Minneapolis river journal v1",
   "description": "Each property maps to a matching JSON file except prompts, stored in inputs/follow-ups.json.",
   "type": "object",
   "additionalProperties": false,
@@ -90,7 +90,7 @@
       "required": ["schemaVersion", "id", "model", "startedAt", "baseCommit", "promptCommit", "usage"],
       "dependentRequired": { "endedAt": ["endCommit"], "endCommit": ["endedAt"] },
       "properties": {
-        "schemaVersion": { "const": 2 },
+        "schemaVersion": { "const": 1 },
         "id": { "$ref": "#/$defs/id" },
         "repeatOf": { "$ref": "#/$defs/id" },
         "model": { "$ref": "#/$defs/text" },

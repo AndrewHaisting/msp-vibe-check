@@ -63,13 +63,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const start = ['start', 'flight', 'fixture', '--budget', '5000000', '--codex', '--base']
   invoke([...start, 'a'.repeat(40)], undefined, /Baseline mismatch|commit|revision/)
   const run = json([...start, base])
-  const runFile = join(cwd, 'runs/flight/run.json')
-  writeFileSync(runFile, JSON.stringify({ ...run, schemaVersion: 1 }))
-  invoke(['status', 'flight'])
-  invoke(['plan', 'flight'])
-  invoke(['begin', 'flight', 'Legacy edit'], undefined, /read-only/)
-  invoke(['finish', 'flight'], undefined, /read-only/)
-  writeFileSync(runFile, JSON.stringify(run))
+  assert.equal(run.schemaVersion, 1)
   assert.equal(run.tokenBudget, 5000000)
   assert.equal(run.promptCommit, promptCommit)
   assert.equal(run.baseCommit, base)
@@ -171,24 +165,11 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['check', 'archive'], undefined, undefined, temp)
   const file = join(temp, 'archive/decisions.json')
   const saved = JSON.parse(readFileSync(file, 'utf8'))
-  const metadata = join(temp, 'archive/run.json')
-  const archived = JSON.parse(readFileSync(metadata, 'utf8'))
-  assert.equal(archived.schemaVersion, 2)
   saved[0].type = 'optimization'
   writeFileSync(file, JSON.stringify(saved))
   invoke(['check', 'archive'], undefined, /unexpected property type/, temp)
-  writeFileSync(metadata, JSON.stringify({ ...archived, schemaVersion: 1 }))
-  saved[1].type = 'verification'
-  saved[1].outcome = 'kept'
-  saved[0].components = ['girders', part.id]
-  saved[0].scope = ['girders', 'bridge', 'viewer']
-  writeFileSync(file, JSON.stringify(saved))
-  invoke(['check', 'archive'], undefined, undefined, temp)
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), saved)
-  saved[0].scope = ['missing']
-  writeFileSync(file, JSON.stringify(saved))
-  invoke(['check', 'archive'], undefined, /unknown component/, temp)
-  saved[0].scope = ['bridge', 'viewer']
+  delete saved[0].type
   writeFileSync(file, JSON.stringify(saved))
   writeFileSync(join(temp, 'archive/inputs/project.md'), '')
   invoke(['check', 'archive'], undefined, /Empty instruction/, temp)

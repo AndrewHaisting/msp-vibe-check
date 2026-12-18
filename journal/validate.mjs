@@ -23,24 +23,8 @@ function describeErrors(errors) {
   return [...messages].join('\n')
 }
 
-// Validate v1 records in place, retaining their original classifications.
-const legacy = structuredClone(schema)
-legacy.$defs.run.properties.schemaVersion.const = 1
-legacy.$defs.study.required.push('directions')
-legacy.$defs.study.properties.findings.minItems = 1
-legacy.$defs.finding.required.push('citations')
-legacy.$defs.finding.properties.citations.minItems = 1
-legacy.$defs.finding.properties.citations.items.required.push('via')
-legacy.$defs.decision.required.push('type')
-legacy.$defs.decision.properties.type = {
-  enum: ['addition', 'refinement', 'fix', 'optimization', 'investigation', 'verification'],
-}
-for (const kind of ['decision', 'study'])
-  legacy.$defs[kind].properties.scope = { $ref: '#/$defs/components' }
-ajv.addSchema(legacy, 'legacy')
-
-function validateFile(name, value, version = 2) {
-  const validate = ajv.getSchema((version === 1 ? 'legacy' : 'journal') + '#/properties/' + name)
+function validateFile(name, value) {
+  const validate = ajv.getSchema('journal#/properties/' + name)
   if (!validate(value)) throw Error((name === 'prompts' ? 'inputs/follow-ups' : name) + '.json ' + describeErrors(validate.errors))
 }
 
@@ -98,10 +82,7 @@ function imported(ref, runs) {
   if (!study || !entry.run.endedAt) throw Error('Unknown research ' + ref)
   const refs = study.promptRefs ?? []
   const prompts = entry.prompts.filter(p => refs.includes(p.id))
-  // Imported v1 studies must fit the destination's single component list.
-  const { scope, ...current } = study
-  if (scope) current.components = [...new Set([...study.components, ...scope])]
-  const copy = { study: current, prompts }
+  const copy = { study, prompts }
   if (refs.includes('launch')) copy.launch = entry.launch
   return copy
 }
@@ -139,7 +120,7 @@ function snapshot(entry, runs, shared) {
   }
   function subjects(item, library) {
     checkUsage(item)
-    for (const id of [...item.components, ...(item.scope ?? [])]) include('components', id, library)
+    for (const id of item.components) include('components', id, library)
   }
   function findings(study, library) {
     subjects(study, library)
@@ -155,10 +136,9 @@ function snapshot(entry, runs, shared) {
     promptLinks(study, messages, true)
     findings(study, local)
   }
-  if (run.endedAt) validateFile('imports', entry.imports, run.schemaVersion)
+  if (run.endedAt) validateFile('imports', entry.imports)
   for (const decision of decisions) {
-    const legacyCheck = run.schemaVersion === 1 && ['verification', 'investigation'].includes(decision.type)
-    if (!legacyCheck && ['kept', 'partially_kept'].includes(decision.outcome) && !decision.commits.length)
+    if (['kept', 'partially_kept'].includes(decision.outcome) && !decision.commits.length)
       throw Error(decision.id + ' needs a commit for a retained change. Without an edit, use unchanged, rejected or inconclusive.')
     promptLinks(decision, messages, true)
     subjects(decision, local)
@@ -195,7 +175,7 @@ export function validateJournal(components, sources, runs) {
   for (const [id, entry] of runs) {
     for (const name of ['run', 'decisions', 'research', 'prompts']) {
       try {
-        validateFile(name, entry[name], entry.run.schemaVersion)
+        validateFile(name, entry[name])
       } catch (error) {
         throw Error(id + ' — ' + error.message)
       }

@@ -1,4 +1,4 @@
-# River journal v2
+# River journal v1
 
 Opt in for a persistent run by saying “Journal this run as `river-night-02`.”
 Ordinary edits require no journal. Record one decision per meaningful experiment.
@@ -232,10 +232,6 @@ change or `["camera", "viewer", "bridge"]` for a viewer camera adjustment
 specific to the bridge. No Three.js object is required. The first ID is the primary
 component for reporting. Other IDs are searchable together.
 
-Version 2 reads v1 journals without rewriting their classifications or outcomes.
-Use the original v1 CLI to continue an open v1 run. When a new run imports
-an older study, the copy includes its `scope` IDs in `components`.
-
 For example, register a new subject with `component add`.
 
 ```json example:component
@@ -366,7 +362,7 @@ directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
 The CLI closes the run to further edits. The directory check works outside Git
-with the v2 validator, even without the shared catalogs or other runs. Preserve
+with the v1 validator, even without the shared catalogs or other runs. Preserve
 the entire folder including frames. Commit journal data according to the run's
 instructions. No hooks enforce opt-in or prove that the account is truthful.
 The existing Astra viewer still consumes its original snapshot.

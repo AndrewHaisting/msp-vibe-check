@@ -151,7 +151,7 @@ function start(data, id, model, flags, stateDir) {
     throw Error('Expected scene/ or concepts/river/')
   if (flags.base && baseCommit !== git('rev-parse', '--verify', '--end-of-options', flags.base + '^{commit}'))
     throw Error('Baseline mismatch at ' + baseCommit)
-  const run = { schemaVersion: 2, id, model, startedAt: now(), baseCommit, promptCommit, usage: null }
+  const run = { schemaVersion: 1, id, model, startedAt: now(), baseCommit, promptCommit, usage: null }
   if (flags.budget !== undefined) {
     if (!/^\d+$/.test(flags.budget) || !Number.isSafeInteger(Number(flags.budget))) throw Error('Invalid budget')
     run.tokenBudget = Number(flags.budget)
@@ -308,8 +308,6 @@ function main() {
   let state = existsSync(join(stateDir, id + '.json')) ? read(stateDir, id) : {}
   if (state.startedAt !== entry.run.startedAt) state = {}
   if (command === 'status' || command === 'plan') return report(entry, state, command === 'plan')
-  if (entry.run.schemaVersion === 1)
-    throw Error('Run ' + id + ' is read-only here. Use the original v1 CLI to resume it or start a new run.')
   if (entry.run.endedAt) throw Error('Run already finished ' + id)
   if (command === 'finish') return finish(data, entry, state)
   const pending = state.pending
