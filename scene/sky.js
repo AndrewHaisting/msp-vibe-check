@@ -1,8 +1,6 @@
 import * as T from 'three'
 import { earthShader } from './earth.js'
 import { V } from './model.js'
-import skyURL from './assets/sky.avif'
-import smallSkyURL from './assets/sky.jpg'
 
 export const toSun = V(-0.44534, 0.43101, 0.78475).normalize()
 const sunU = Math.atan2(toSun.x, -toSun.z) / (2 * Math.PI)
@@ -15,24 +13,30 @@ export const cloudProjection = {
   CLOUD_STRETCH: shift.toFixed(7),
 }
 
-function cloudRow(x, y, w, half) {
+const w = 512,
+  h = 256,
+  half = h / 2
+
+function cloudRow(x, y) {
   const theta = ((x + 0.5) / w - 0.5) * 2 * Math.PI
-  const facing = (toSun.x * Math.cos(theta) + toSun.z * Math.sin(theta)) / Math.hypot(toSun.x, toSun.z)
+  const facing =
+    (toSun.x * Math.cos(theta) + toSun.z * Math.sin(theta)) / Math.hypot(toSun.x, toSun.z)
   const v = (y - half + 0.5) / half
   const k = shift * T.MathUtils.smoothstep(facing, 0, 1)
   return half - 1 - Math.floor((half * v) / (1 + k * (1 - v)))
 }
 
-function skyProbe(texture, index) {
-  const w = 512,
-    h = 256,
-    half = h / 2
+function probesFor(texture) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = half
   const ctx = canvas.getContext('2d')
   ctx.drawImage(texture.image, 0, 0, w, half)
   const encoded = ctx.getImageData(0, 0, w, half).data
+  return [skyProbe(encoded, 0), skyProbe(encoded, 1)]
+}
+
+function skyProbe(encoded, index) {
   const probe = new Uint16Array(w * h * 4)
   const ground = [0.153, 0.137, 0.109]
   const tint = index ? [0.44, 0.6, 0.98] : [1, 0.985, 0.96]
@@ -40,16 +44,19 @@ function skyProbe(texture, index) {
     for (let x = 0; x < w; x++) {
       const dst = (y * w + x) * 4
       const u = (x + Math.floor(w * (0.75 + offsets[index]))) % w
-      const row = index || y < half ? h - 1 - y : cloudRow(x, y, w, half)
+      const row = index || y < half ? h - 1 - y : cloudRow(x, y)
       const src = (row * w + u) * 4
       const lum =
         y < half
           ? 0
           : (0.2126 * encoded[src] + 0.7152 * encoded[src + 1] + 0.0722 * encoded[src + 2]) / 255
       for (let k = 0; k < 3; k++) {
-        const v = y < half ? 0 : Math.min(1, (lum - 0.158) * 1.25 + (encoded[src + k] / 255 - lum) / 3)
+        const v =
+          y < half ? 0 : Math.min(1, (lum - 0.158) * 1.25 + (encoded[src + k] / 255 - lum) / 3)
         const radiance =
-          y < half ? ground[k] * (0.55 + (0.45 * y) / half) : Math.min(5, (2 * v * v) / (1.001 - v * v))
+          y < half
+            ? ground[k] * (0.55 + (0.45 * y) / half)
+            : Math.min(5, (2 * v * v) / (1.001 - v * v))
         probe[dst + k] = T.DataUtils.toHalfFloat(tint[k] * radiance)
       }
       probe[dst + 3] = T.DataUtils.toHalfFloat(1)
@@ -61,18 +68,9 @@ function skyProbe(texture, index) {
   return map
 }
 
-export async function skyDome(scene, renderer, night, time, maps) {
-  const loader = new T.TextureLoader()
-  const fallback = () => loader.loadAsync(smallSkyURL)
-  const sky =
-    renderer.capabilities.maxTextureSize < 6144
-      ? await fallback()
-      : await loader.loadAsync(skyURL).catch(fallback)
-  sky.wrapS = T.RepeatWrapping
-  maps.cloudField.value = sky
-  const probes = renderer.extensions.has('EXT_color_buffer_float')
-    ? [skyProbe(sky, 0), skyProbe(sky, 1)]
-    : [null, null]
+export function skyDome(scene, renderer, night, time, maps) {
+  const sky = maps.cloudField.value
+  const probes = renderer.extensions.has('EXT_color_buffer_float') ? probesFor(sky) : [null, null]
   const uniforms = {
     ...maps,
     metres: { value: 0 },
@@ -107,6 +105,7 @@ export async function skyDome(scene, renderer, night, time, maps) {
         vec2 uv=vec2(atan(dir.x,-dir.z)/6.283185+offset,asin(max(0.,dir.y))*.63662);
         float facing=dot(normalize(dir.xz+vec2(1e-6)),normalize(toSun.xz));
         uv.y/=1.+${shift.toFixed(6)}*(1.-uv.y)*smoothstep(0.,1.,facing)*(1.-night);
+        uv.y=1.-uv.y;
         vec2 dx=dFdx(uv),dy=dFdy(uv);
         dx.x-=round(dx.x);dy.x-=round(dy.x);
         vec3 raw=textureGrad(sky,uv,dx,dy).rgb;
@@ -144,22 +143,26 @@ export async function skyDome(scene, renderer, night, time, maps) {
   // surrounding ground. The inverse depth test restricts this to samples
   // occupied by local geometry. At the horizon each pixel covers more
   // terrain. A long lens keeps the actual buildings in view much longer.
-  const filter = new T.Mesh(dome.geometry, new T.ShaderMaterial({
-    vertexShader: dome.material.vertexShader,
-    fragmentShader: dome.material.fragmentShader,
-    uniforms,
-    side: T.BackSide,
-    depthWrite: false,
-    transparent: true,
-    depthFunc: T.GreaterDepth,
-  }))
+  const filter = new T.Mesh(
+    dome.geometry,
+    new T.ShaderMaterial({
+      vertexShader: dome.material.vertexShader,
+      fragmentShader: dome.material.fragmentShader,
+      uniforms,
+      side: T.BackSide,
+      depthWrite: false,
+      transparent: true,
+      depthFunc: T.GreaterDepth,
+    }),
+  )
   filter.frustumCulled = false
   filter.renderOrder = 30
   scene.add(dome, filter)
   function focus(eye) {
-    const metres = 2 * eye.position.y / (eye.projectionMatrix.elements[5] * renderer.domElement.height)
+    const metres =
+      (2 * eye.position.y) / (eye.projectionMatrix.elements[5] * renderer.domElement.height)
     uniforms.metres.value = metres
-    filter.visible = metres > .77 && metres < 11
+    filter.visible = metres > 0.77 && metres < 11
     return metres < 11
   }
   function light(isNight) {

@@ -1,6 +1,7 @@
-// File order in the self-contained HTML. Leaf and gravel textures arrive
-// during geometry construction, the atlas during the first lighting pass.
+// File order in the self-contained HTML. Start the sky during geometry
+// construction so the light probes and shadows overlap the large maps.
 export const charts = {
+  cloudField: 'sky.avif',
   sprays: 'sprays.webp',
   gravel: 'gravel.webp',
   meridian: 'flight/meridian.avif',

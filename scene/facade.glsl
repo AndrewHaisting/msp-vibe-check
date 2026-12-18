@@ -54,7 +54,7 @@ vec3 cloudLight(vec3 ray, float forward) {
   vec2 uv=vec2(atan(ray.x,-ray.z)/turn+CLOUD_OFFSET,asin(h)*.63662);
   float facing=dot(normalize(ray.xz+vec2(1.e-6)),normalize(toSun.xz));
   uv.y/=1.+CLOUD_STRETCH*(1.-uv.y)*smoothstep(0.,1.,facing);
-  vec3 raw=textureLod(cloudField,uv,3.5).rgb;
+  vec3 raw=textureLod(cloudField,vec2(uv.x,1.-uv.y),3.5).rgb;
   float value=dot(raw,vec3(.2126,.7152,.0722));
   float blue=smoothstep(-.01,.095,raw.b-raw.r);
   vec3 color=mix(vec3(1.25,.937,.751),vec3(.33,.655,1.21),blue);

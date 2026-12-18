@@ -15,12 +15,13 @@ export async function createWorld(renderer) {
   const local = new Group()
   scene.add(local)
   const m = await materials()
-  const { maps, local: textures, ready } = atlas(renderer)
+  const { maps, skyReady, local: textures, ready } = atlas(renderer)
   const structure = bridge(local, m)
   const sign = landmark(local, m, renderer)
   const shadows = cityShadows(renderer)
   const land = await landscape(local, m, maps, shadows)
-  const sky = await atmosphere(scene, renderer, local, maps, shadows)
+  await skyReady
+  const sky = atmosphere(scene, renderer, local, maps, shadows)
   await Promise.all(textures)
   let night
   return {

@@ -45,9 +45,20 @@ test('the river can prepare during transfer but waits for the complete flight', 
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     const gl = WebGL2RenderingContext.prototype
+    // Simulate the older GPUs which cannot take the 6144-wide sky.
+    const parameter = gl.getParameter
+    gl.getParameter = function (key) {
+      return key === this.MAX_TEXTURE_SIZE ? 4096 : parameter.call(this, key)
+    }
+    const upload = gl.texSubImage2D
+    gl.texSubImage2D = function (...args) {
+      const image = args.at(-1)
+      if (image?.naturalWidth === 1536 && image.naturalHeight === 384) window.smallSky = true
+      return upload.apply(this, args)
+    }
     const draw = gl.drawElements
     gl.drawElements = function (...args) {
-      window.drew = true
+      if (window.smallSky) window.drew = true
       return draw.apply(this, args)
     }
   })

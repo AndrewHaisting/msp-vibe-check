@@ -1,5 +1,6 @@
 import { RepeatWrapping, SRGBColorSpace, Texture } from 'three'
 import { charts } from './charts.js'
+import smallSkyURL from './assets/sky.jpg'
 
 // The document parser is the loader. Start preparing each image as soon
 // as its tag arrives, including when opened directly from disk. Keep the
@@ -8,6 +9,7 @@ function sheet(name) {
   const texture = new Texture()
   texture.name = name
   texture.anisotropy = name === 'meridian' || name === 'gravel' ? 4 : 2
+  if (name === 'cloudField') texture.anisotropy = 1
   if (name !== 'sprays') texture.wrapS = RepeatWrapping
   if (name === 'weather' || name === 'gravel') texture.wrapT = RepeatWrapping
   if (name === 'gravel') texture.colorSpace = SRGBColorSpace
@@ -16,7 +18,7 @@ function sheet(name) {
 }
 
 export function atlas(renderer) {
-  const maps = { cloudField: { value: null } }
+  const maps = {}
   const pending = new Set(Object.keys(charts))
   const images = {}
   const observer = new MutationObserver(collect)
@@ -41,9 +43,21 @@ export function atlas(renderer) {
     loading[name] = prepare(texture, name)
   }
   async function prepare(texture, name) {
-    const image = await new Promise(resolve => { images[name] = resolve })
+    let image = await new Promise((resolve) => {
+      images[name] = resolve
+    })
     if (!image) throw Error('Missing ' + name + ' chart.')
-    await image.decode()
+    // Only the sky ships with a smaller alternative. Three can resize
+    // the remaining charts if they exceed the device's texture limit.
+    if (name === 'cloudField') {
+      const fits = renderer.capabilities.maxTextureSize >= 6144
+      const decoded = fits && (await image.decode().then(() => true, () => false))
+      if (!decoded) {
+        image = new Image()
+        image.src = smallSkyURL
+        await image.decode()
+      }
+    } else await image.decode()
     texture.image = image
     texture.needsUpdate = true
     if (!renderer.getContext().isContextLost()) renderer.initTexture(texture)
@@ -59,5 +73,5 @@ export function atlas(renderer) {
       if (result.status === 'rejected') throw result.reason
     }
   }
-  return { maps, ready, local: [loading.sprays, loading.gravel] }
+  return { maps, ready, skyReady: loading.cloudField, local: [loading.sprays, loading.gravel] }
 }

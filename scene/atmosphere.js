@@ -5,7 +5,7 @@ import { river } from './water.js'
 import { handheld } from './quality.js'
 import { stableShadows } from './shadows.js'
 
-export async function atmosphere(scene, renderer, local, maps, shadows) {
+export function atmosphere(scene, renderer, local, maps, shadows) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
   const ambient = new T.HemisphereLight(0xcfe5ff, 0x9b8e7a, 1.7)
   sun.target.position.set(18, 6, 45)
@@ -22,7 +22,7 @@ export async function atmosphere(scene, renderer, local, maps, shadows) {
   renderer.shadowMap.needsUpdate = true
   const night = { value: 0 },
     time = { value: 0 }
-  const { focus, light } = await skyDome(scene, renderer, night, time, maps)
+  const { focus, light } = skyDome(scene, renderer, night, time, maps)
   river(local, renderer, night, time, terrain(local, maps, night, shadows), shadows)
   stableShadows(scene)
   let lighting
