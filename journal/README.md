@@ -1,4 +1,4 @@
-# River journal v1
+# River journal v2
 
 Opt in for a persistent run by saying “Journal this run as `river-night-02`.”
 Ordinary edits require no journal. Record one decision per meaningful experiment.
@@ -87,7 +87,9 @@ when other work will refer to an entry. Serialize writes within one worktree.
 
 - **Begin and end** bracket one decision. The CLI supplies title, times, available
   counter deltas and intervening scene and viewer commits. Both boundaries require a clean
-  scene and viewer. An invalid end leaves the interval open for correction. Use
+  scene and viewer. An invalid end leaves the interval open for correction.
+  If interrupted after saving, retry `end` to recover the saved entry.
+  Retry an interrupted `finish` to rebuild the snapshot. Use
   `begin ID 'Question?' --research` and `end ID study.json` for a timed study.
 - **Cancel** an accidental decision or study with `cancel ID`. This clears the
   open interval and prints its title and frame metadata. Captures stay in
@@ -154,7 +156,7 @@ tells a reader more than “Performance pass”.
 | `promptRefs` | Optional | Link only prompts that motivated this work. Use launch for the brief or a follow-up ID. |
 | `disciplines` | Required | Which areas of work did the change or trial involve? `geometry`, `lighting`, `materials`, `animation`, `rendering`, `composition`, `interaction`, `performance`, `geography`, `tooling` |
 | `magnitude` | Required | How broadly the change or trial affects the scene or its behavior, independent of effort, token use or lines changed. `tiny`, `small`, `medium`, `large`, `massive` |
-| `outcome` | Required | What survived the trial? Kept and partially kept edits require a commit. `kept`, `rejected`, `partially_kept`, `inconclusive`, `unchanged` |
+| `outcome` | Required | What survived the trial? Kept and partially kept edits require a commit. Use unchanged for a completed check, rejected for a discarded trial or inconclusive for an unresolved question. `kept`, `rejected`, `partially_kept`, `inconclusive`, `unchanged` |
 | `origin` | Optional | Choose the main trigger if clear. Explain why it mattered in opportunity. `prompt`, `agent_observation`, `regression`, `user_feedback` |
 | `nextIdeas` | Optional | Suggest a specific untried check and what it could resolve. |
 | `opportunity` | Required | Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice. |
@@ -222,8 +224,12 @@ in a bridge search. IDs have no implicit parents.
 
 Subjects and systems can appear together. Use `["viewer"]` for a viewer-only
 change or `["camera", "viewer", "bridge"]` for a viewer camera adjustment
-specific to the bridge. No Three.js object is required. The CLI folds older
-saved `scope` IDs into `components` when reading a run.
+specific to the bridge. No Three.js object is required. The first ID is the primary
+component for reporting. Other IDs are searchable together.
+
+Version 2 reads v1 journals without rewriting their classifications or outcomes.
+Use the original v1 CLI to continue an open v1 run. When a new run imports
+an older study, the copy includes its `scope` IDs in `components`.
 
 For example, register a new subject with `component add`.
 
@@ -356,7 +362,7 @@ directories. Resolve reported gaps and retry before declaring completion.
 
 Finish freezes used definitions, imported studies and their referenced prompts.
 The CLI closes the run to further edits. The directory check works outside Git
-with the v1 validator, even without the shared catalogs or other runs. Preserve
+with the v2 validator, even without the shared catalogs or other runs. Preserve
 the entire folder including frames. Commit journal data according to the run's
 instructions. No hooks enforce opt-in or prove that the account is truthful.
 The existing Astra viewer still consumes its original snapshot.

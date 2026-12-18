@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Minneapolis river journal v1",
+  "title": "Minneapolis river journal v2",
   "description": "Each property maps to a matching JSON file except prompts, stored in inputs/follow-ups.json.",
   "type": "object",
   "additionalProperties": false,
@@ -89,7 +89,7 @@
       "required": ["schemaVersion", "id", "model", "startedAt", "baseCommit", "promptCommit", "usage"],
       "dependentRequired": { "endedAt": ["endCommit"], "endCommit": ["endedAt"] },
       "properties": {
-        "schemaVersion": { "const": 1 },
+        "schemaVersion": { "const": 2 },
         "id": { "$ref": "#/$defs/id" },
         "repeatOf": { "$ref": "#/$defs/id" },
         "model": { "$ref": "#/$defs/text" },
@@ -233,7 +233,7 @@
           "description": "How broadly the change or trial affects the scene or its behavior, independent of effort, token use or lines changed.",
           "enum": ["tiny", "small", "medium", "large", "massive"]
         },
-        "outcome": { "description": "What survived the trial? Kept and partially kept edits require a commit.", "enum": ["kept", "rejected", "partially_kept", "inconclusive", "unchanged"] },
+        "outcome": { "description": "What survived the trial? Kept and partially kept edits require a commit. Use unchanged for a completed check, rejected for a discarded trial or inconclusive for an unresolved question.", "enum": ["kept", "rejected", "partially_kept", "inconclusive", "unchanged"] },
         "origin": { "description": "Choose the main trigger if clear. Explain why it mattered in opportunity.", "enum": ["prompt", "agent_observation", "regression", "user_feedback"] },
         "measurements": { "$ref": "#/$defs/measurements" },
         "nextIdeas": { "description": "Suggest a specific untried check and what it could resolve.", "type": "array", "items": { "$ref": "#/$defs/text" } },

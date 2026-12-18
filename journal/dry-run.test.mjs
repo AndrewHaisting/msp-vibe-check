@@ -147,7 +147,13 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   invoke(['check', 'archive'], undefined, undefined, temp)
   const file = join(temp, 'archive/decisions.json')
   const saved = JSON.parse(readFileSync(file, 'utf8'))
+  const metadata = join(temp, 'archive/run.json')
+  const archived = JSON.parse(readFileSync(metadata, 'utf8'))
+  assert.equal(archived.schemaVersion, 2)
   saved[0].type = 'optimization'
+  writeFileSync(file, JSON.stringify(saved))
+  invoke(['check', 'archive'], undefined, /unexpected property type/, temp)
+  writeFileSync(metadata, JSON.stringify({ ...archived, schemaVersion: 1 }))
   saved[1].type = 'verification'
   saved[1].outcome = 'kept'
   saved[0].components = ['girders', part.id]

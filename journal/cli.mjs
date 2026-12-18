@@ -46,17 +46,6 @@ const instructions = {
   'journal-instructions.md': './README.md',
 }
 
-// Normalize early v1 files on read only. New payloads use the current schema.
-function mergeLegacyScope(item) {
-  if (!Object.hasOwn(item, 'scope')) return
-  for (const ids of [item.components, item.scope]) {
-    if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length)
-      throw Error('Expected nonempty, unique component IDs in components and scope')
-  }
-  item.components = [...new Set([...item.components, ...item.scope])]
-  delete item.scope
-}
-
 function loadRun(dir) {
   const inputs = join(dir, 'inputs')
   for (const name of Object.keys(instructions))
@@ -68,16 +57,8 @@ function loadRun(dir) {
   const names = ['decisions', 'research']
   if (entry.run.endedAt) names.push('components', 'sources', 'imports')
   for (const name of names) entry[name] = read(dir, name)
-  for (const item of entry.decisions) {
-    mergeLegacyScope(item)
-    // Early checks could be marked kept without retaining an edit.
-    if (['verification', 'investigation'].includes(item.type) &&
-        ['kept', 'partially_kept'].includes(item.outcome) && item.commits?.length === 0)
-      item.outcome = 'unchanged'
-    delete item.type
-  }
-  for (const item of entry.research) mergeLegacyScope(item)
-  for (const copy of Object.values(entry.imports ?? {})) mergeLegacyScope(copy.study)
+  if (!entry.run.endedAt && ['components', 'sources', 'imports'].some(name => existsSync(join(dir, name + '.json'))))
+    console.error('Incomplete snapshot in ' + dir + '. Retry finish to rebuild it.')
   return entry
 }
 
@@ -144,7 +125,7 @@ function start(data, id, model, flags, stateDir) {
     throw Error('Expected scene/ or concepts/river/')
   if (flags.base && baseCommit !== git('rev-parse', '--verify', '--end-of-options', flags.base + '^{commit}'))
     throw Error('Baseline mismatch at ' + baseCommit)
-  const run = { schemaVersion: 1, id, model, startedAt: now(), baseCommit, promptCommit, usage: null }
+  const run = { schemaVersion: 2, id, model, startedAt: now(), baseCommit, promptCommit, usage: null }
   if (flags.budget !== undefined) {
     if (!/^\d+$/.test(flags.budget) || !Number.isSafeInteger(Number(flags.budget))) throw Error('Invalid budget')
     run.tokenBudget = Number(flags.budget)
@@ -292,6 +273,8 @@ function main() {
   let state = existsSync(join(stateDir, id + '.json')) ? read(stateDir, id) : {}
   if (state.startedAt !== entry.run.startedAt) state = {}
   if (command === 'status' || command === 'plan') return report(entry, state, command === 'plan')
+  if (entry.run.schemaVersion === 1)
+    throw Error('Run ' + id + ' is read-only here. Use the original v1 CLI to resume it or start a new run.')
   if (entry.run.endedAt) throw Error('Run already finished ' + id)
   if (command === 'finish') return finish(data, entry, state)
   const pending = state.pending
@@ -314,6 +297,15 @@ function main() {
   } else if (command === 'end') {
     if (!pending) throw Error('No open interval')
     cleanRunPaths()
+    // A crash after saving the entry can leave the private interval open.
+    const list = pending.research ? entry.research : entry.decisions
+    const saved = list.find(item => item.startedAt === pending.startedAt && item.timeBasis === 'measured')
+    if (saved) {
+      delete state.pending
+      save(stateDir, id, state)
+      console.error('Recovered previously saved interval ' + saved.id)
+      return print(saved)
+    }
     const item = payload(arg)
     item.startedAt = pending.startedAt
     item.timestamp = now()

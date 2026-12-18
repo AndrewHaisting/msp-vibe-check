@@ -17,7 +17,7 @@ const byId = items => new Map(items.map(item => [item.id, item]))
 function example(id = 'example') {
   return {
     run: {
-      id, schemaVersion: 1, promptCommit: '1'.repeat(40), model: 'example', baseCommit: 'd215a50ac18e2409fac8334ab8a372977703c2ad',
+      id, schemaVersion: 2, promptCommit: '1'.repeat(40), model: 'example', baseCommit: 'd215a50ac18e2409fac8334ab8a372977703c2ad',
       startedAt: '2026-12-14T23:00:00-06:00', usage: null,
     },
     prompts: [], launch: 'Test the bridge.',
@@ -69,6 +69,32 @@ test('inline links work independently of a research entry', () => {
   const [decision] = example().decisions
   decision.researchRefs = []
   assert.equal(decisionView(decision, byId(sources), new Map()).sources.length, 2)
+})
+
+test('v1 preserves classifications and validates them before importing studies into v2', () => {
+  const first = example()
+  first.run.schemaVersion = 1
+  for (const item of first.decisions) item.type = 'verification'
+  first.decisions[0].commits = []
+  first.research[0].scope = ['bridge', 'viewer']
+  const runs = new Map([['example', first]])
+  const check = () => validateJournal(components, sources, runs)
+  const before = structuredClone(first)
+  Object.assign(first, check().get('example'))
+  assert.deepEqual(first.decisions, before.decisions)
+  assert.deepEqual(first.research, before.research)
+  first.run.endedAt = '2026-12-15T06:00:00-06:00'
+  first.run.endCommit = first.run.baseCommit
+  const next = example('next')
+  next.decisions[0].researchRefs = ['example/under-the-deck']
+  runs.set('next', next)
+  const imported = check().get('next').imports['example/under-the-deck'].study
+  assert.deepEqual(imported.components, ['deck', 'girders', 'bridge', 'viewer'])
+  assert.ok(!('scope' in imported))
+  first.decisions[0].type = 'banana'
+  assert.throws(check, /example .*decisions.json .*type/)
+  first.run.schemaVersion = 3
+  assert.throws(check, /schemaVersion/)
 })
 
 test('earlier research is addressable by run ID', () => {
@@ -220,8 +246,16 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   ok('begin', 'trial', 'Reduce stalls under the bridge')
   write('concepts/river/model.json', 2)
   const hash = commit()
+  const stateFile = '.git/river-journal/trial.json'
+  const pending = JSON.parse(readFileSync(join(cwd, stateFile)))
   write('end.json', JSON.parse(examples[0][1]))
   ok('end', 'trial', 'end.json')
+  write(stateFile, pending)
+  ok('end', 'trial', 'end.json')
+  assert.equal(JSON.parse(readFileSync(join(cwd, dir, 'decisions.json'))).length, 1)
+  assert.equal(JSON.parse(invoke('status', 'trial').stdout).pending, null)
+  write(dir + 'sources.json', [])
+  assert.match(invoke('check').stderr, /Incomplete snapshot.*Retry finish/)
   mkdirSync(join(cwd, 'viewer'))
   write('viewer/config.json', {})
   fails(/Uncommitted/, 'finish', 'trial')
