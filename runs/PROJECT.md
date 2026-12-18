@@ -43,8 +43,7 @@ Run `npm run viewer` and check frame pacing during fast movement.
 ## Cleanup
 
 For each completed experiment, preserve the full implementation in a Git
-tag and open a draft PR containing only its journal. Andrew decides separately
-which changes to bring into the landing page. Leave the PR open for review.
+tag and open a draft PR containing only its journal.
 
 ### Tag the experiment
 
@@ -74,9 +73,8 @@ which changes to bring into the landing page. Leave the PR open for review.
 3. Check `git diff --name-status origin/main...HEAD`. Every change must be
    an addition under `runs/<id>/`. Verify `git diff --exit-code refs/tags/runs/<id> HEAD -- runs/<id>/`
    shows no differences. Keep the implementation and shared catalogs out of the PR.
-4. Push `journal/<id>` and use `gh-ahaisting-agent-session pr create --draft`
-   with `--base main --head journal/<id>`. Link the tagged implementation
-   and journal. Summarize results, measurements, rejected ideas and limitations.
+4. Push `journal/<id>` and open a draft PR against `main`.
+   Summarize results, measurements, rejected ideas and limitations.
    Include representative frames when available. On retry, reuse the existing
    branch and PR after verifying their contents.
 
