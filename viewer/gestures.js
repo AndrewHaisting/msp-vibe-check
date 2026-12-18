@@ -18,7 +18,7 @@ export function gestures(canvas, camera, redraw, travel) {
   function look(yaw, pitch) {
     adjusted = true
     aim.yaw = yaw
-    aim.pitch = clamp(pitch, -1.6, 1.5)
+    aim.pitch = clamp(pitch, -1.52, 1.52)
     redraw()
   }
   // Captured-mouse look: moving right turns right, like a first-person game.
@@ -26,11 +26,12 @@ export function gestures(canvas, camera, redraw, travel) {
     const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight
     look(aim.yaw + dx * speed, aim.pitch - dy * speed)
   }
-  // The untouched starting view adapts to the screen. After looking or zooming,
-  // retain the chosen world direction as its bearing shifts.
-  function reframe({ bearing, pitch }) {
-    if (adjusted) look(-camera.rotation.y - bearing, camera.rotation.x - pitch)
-    else redraw()
+  function reframe({ yaw, pitch }) {
+    if (!adjusted) {
+      aim.yaw = yaw
+      aim.pitch = clamp(pitch, -1.52, 1.52)
+    }
+    redraw()
   }
   function single(e) {
     origin = { x: e.clientX, y: e.clientY, yaw: aim.yaw, pitch: aim.pitch }
@@ -56,7 +57,7 @@ export function gestures(canvas, camera, redraw, travel) {
     const start = midpoint()
     const slope = Math.tan(degToRad(camera.fov * 0.5))
     const { u, v } = ray(start, slope)
-    const p = camera.rotation.x
+    const p = aim.pitch
     pair = {
       start,
       last: start,
@@ -64,7 +65,6 @@ export function gestures(canvas, camera, redraw, travel) {
       fov: camera.fov,
       zoom: aim.zoom,
       bearing: aim.yaw + azimuth(u, v, p),
-      basePitch: p - aim.pitch,
       altitude: (v * Math.cos(p) + Math.sin(p)) / Math.hypot(u, v, 1),
     }
   }
@@ -77,7 +77,7 @@ export function gestures(canvas, camera, redraw, travel) {
     const { u, v } = ray(at, Math.tan(degToRad(0.5 * normal * aim.zoom)))
     const s = (pair.altitude * Math.hypot(u, v, 1)) / Math.hypot(v, 1)
     const p = Math.asin(clamp(s, -1, 1)) - Math.atan(v)
-    look(pair.bearing - azimuth(u, v, p), p - pair.basePitch)
+    look(pair.bearing - azimuth(u, v, p), p)
   }
   // Coalesce pointer events so a parallel slide cannot look like a pinch
   // merely because the browser delivered one finger before the other.

@@ -5,15 +5,22 @@ edits. For an offline copy, run `npm run scene` and open `scene/index.html`.
 See the [viewer guide](../viewer/README.md) for controls.
 
 `main.js` builds the Three.js world and updates it for elapsed time and lighting.
-The viewer owns the camera, input, page and render loop.
+The viewer operates the camera and owns input, page and render loop.
 
 ## Navigation
 
-Keep the [shared coordinates and opening view](../runs/PROJECT.md) across runs.
-Return `{ scene, update, constrain }` from `createWorld(renderer)`. The viewer
-calls `constrain(position, previous)` after each movement step of at most
-0.96 m. Adjust the proposed position in place. Treat the previous position
-as read-only. Both vectors are reused.
+Choose the origin, axes and scale for this scene. Match the [opening composition](../runs/PROJECT.md)
+on wide and narrow screens. Return these fields from `createWorld(renderer)`.
+
+- `scene` and `update(seconds, night)` supply and animate the world.
+- `metersPerUnit` is the positive number of meters per scene unit.
+- `camera.position` and `camera.up` are Three.js vectors in scene coordinates.
+  `camera.frame(aspect)` returns a world-space `target` vector and vertical
+  `fov` in degrees. Resizing adapts the opening view until the visitor looks
+  around or zooms. It never resets their position.
+- `constrain(position, previous)` runs after each movement step of at most
+  0.96 m. Adjust the proposed position in scene units in place. Treat the
+  previous position as read-only. Both vectors are reused.
 
 Edit `navigation.js` for flight limits and collision rules. The current deck
 spans the entire flight area along Z. Its collision envelope uses the same

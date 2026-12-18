@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 
-export function createFlight(camera, constrain) {
+export function createFlight(camera, constrain, metersPerUnit = 1) {
   const velocity = new Vector3()
   const previous = new Vector3()
 
@@ -27,8 +27,9 @@ export function createFlight(camera, constrain) {
   // Both keyboard and two-finger travel use the live camera orientation.
   function travel(forward, right, up = 0) {
     velocity.set(right, 0, -forward).applyQuaternion(camera.quaternion)
-    velocity.y += up
+    velocity.addScaledVector(camera.up, up)
     const steps = Math.ceil(velocity.length() / 0.96)
+    velocity.divideScalar(metersPerUnit)
     const p = camera.position
     for (let i = 0; i < steps; i++) {
       previous.copy(p)

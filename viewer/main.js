@@ -1,7 +1,8 @@
-import { MathUtils, PerspectiveCamera, WebGLRenderer } from 'three'
+import { MathUtils, WebGLRenderer } from 'three'
 import { createWorld } from '../scene/main.js'
 import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
+import { createCamera } from './camera.js'
 import { createFlight } from './flight.js'
 
 const notice = document.querySelector('#notice')
@@ -9,13 +10,12 @@ async function start() {
   const canvas = document.querySelector('canvas')
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   const world = await createWorld(renderer)
-  const camera = new PerspectiveCamera(24, 1, 0.08, 1700)
-  camera.position.set(4, 2.8, 139)
-  const { fly, travel } = createFlight(camera, world.constrain)
+  const view = createCamera(world)
+  const { camera } = view
+  const { fly, travel } = createFlight(camera, world.constrain, world.metersPerUnit)
   const keys = new Set()
   const still = matchMedia('(prefers-reduced-motion: reduce)')
-  let dirty = true, night = false, elapsed = 0, bearing, fov
-  const pitch = 0.057
+  let dirty = true, night = false, elapsed = 0, fov
   const aim = gestures(canvas, camera, frame, (forward, right) => {
     travel(forward * 24, right * 24)
     dirty = true
@@ -24,20 +24,15 @@ async function start() {
 
   function frame() {
     aim.zoom = MathUtils.clamp(aim.zoom, minFov / fov, 96 / fov)
-    camera.fov = fov * aim.zoom
-    camera.rotation.set(MathUtils.clamp(pitch + aim.pitch, -1.52, 1.52), -bearing - aim.yaw, 0, 'YXZ')
-    camera.updateProjectionMatrix()
+    view.look(aim.yaw, aim.pitch, fov * aim.zoom)
     dirty = true
   }
   function resize() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, Math.sqrt(3000000 / (innerWidth * innerHeight))))
     renderer.setSize(innerWidth, innerHeight)
-    camera.aspect = innerWidth / innerHeight
-    // Preserve the original River framing on wide and portrait screens.
-    const portrait = Math.max(0, 1 - camera.aspect / 1.6)
-    bearing = 0.157 + portrait * 0.046
-    fov = 24 * (1 + portrait * 3.45)
-    aim.reframe({ bearing, pitch })
+    const opening = view.resize(innerWidth / innerHeight)
+    fov = opening.fov
+    aim.reframe(opening)
   }
   addEventListener('resize', resize)
   resize()

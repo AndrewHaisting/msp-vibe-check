@@ -1,4 +1,4 @@
-import { constrain } from './navigation.js'
+import { camera, constrain } from './navigation.js'
 import { Scene } from 'three'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
@@ -16,6 +16,8 @@ export async function createWorld(renderer) {
   let night
   return {
     scene,
+    camera,
+    metersPerUnit: 1,
     constrain,
     update(seconds, nextNight) {
       if (night !== nextNight) {

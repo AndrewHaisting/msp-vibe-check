@@ -22,9 +22,9 @@ The viewer starts over the river in afternoon light. Reload to reset.
 | Zoom | Wheel | Pinch |
 | Lighting | Sun or moon | Sun or moon |
 
-The viewer sets the opening camera and flight speeds. The [scene](../scene/README.md#navigation)
-limits travel to the river study and keeps the camera clear of the bridge
-deck. You can pass through smaller objects. Reduced motion freezes the environment.
+The [scene](../scene/README.md#navigation) supplies the opening view, scale,
+up direction and collision rules. The viewer controls flight in meters per
+second. You can pass through smaller objects. Reduced motion freezes the environment.
 
 ## Standalone build and tests
 
