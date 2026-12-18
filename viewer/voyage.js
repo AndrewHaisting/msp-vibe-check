@@ -24,6 +24,7 @@ export const stops = [
   ['camden', 'Camden Bridge', 0],
   ['lowry', 'Lowry Avenue', station(-3230, -883)],
   ['boom', 'Boom Island', station(-1480, 150)],
+  ['rail', 'Nicollet railway', station(-278, 75), 1, [-278, 1.9, 75, 1.846, 0.16, 1]],
   ['home', 'Grain Belt', null],
   ['hennepin', 'Under Hennepin', station(59, 83)],
   ['falls', 'St. Anthony Falls', upper + 190, -1],

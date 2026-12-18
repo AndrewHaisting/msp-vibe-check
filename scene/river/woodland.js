@@ -5,6 +5,7 @@ import * as T from 'three'
 import { V, seedRandom } from '../model.js'
 import { toSun } from '../sky.js'
 import { gust } from '../wind.js'
+import { railOffset, roadside } from './rail-bed.js'
 import { compact } from '../quality.js'
 import { unpack } from './encoding.js'
 import { ground } from './ground.js'
@@ -276,6 +277,14 @@ export function woodland(scene, atlas, bark, time, night) {
     rng = seedRandom(46420),
     tint = new T.Color()
   function plant(x, y, z, h, w, exposure, low) {
+    const original = z
+    const u = railOffset(x, z)
+    if (Math.abs(u) < 9) {
+      x += (u < 0 ? -1 : 1) * (9 - Math.abs(u)) * 0.98
+      z += (u < 0 ? -1 : 1) * (9 - Math.abs(u)) * 0.204
+    }
+    z = roadside(x, z)
+    if (z !== original) y = ground(x, z)
     const key = floor(x / 133) * 64 + floor(z / 133)
     if (!cells.has(key))
       cells.set(key, {

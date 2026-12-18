@@ -1,3 +1,4 @@
+import { trackBed } from './river/rail-bed.js'
 import { compact } from './quality.js'
 import * as T from 'three'
 import plan from './plan.json'
@@ -67,7 +68,7 @@ export function bed(x, d) {
     0.055 * Math.sin(x * 5.12 + d)
   const ground = cross + bump * Math.min(1, d * 1.35)
   const extent = landing(x)
-  if (!extent) return ground
+  if (!extent) return trackBed(x, shore(x) - d, ground)
   const inland = d - shore(x)
   const front = d < 6.55 ? d * 0.285 : 1.87 + clamp(inland - 5, 0, 19) * 0.024
   const rear = 2.32 + clamp(inland - 38.5, 0, 10) * 0.298 + clamp(inland - 51, 0, 14) * 0.293
@@ -88,12 +89,12 @@ function slope(parent, map) {
     uv = [],
     index = []
   const across = [
-    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22,
-    29, 33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
+    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22, 29,
+    33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
   ]
   const rows = across.length
   const step = compact ? 1 : 0.5
-  for (let i = 0; i <= 584/step; i++) {
+  for (let i = 0; i <= 584 / step; i++) {
     const x = i * step - 348
     for (const [j, d] of across.entries()) {
       const z = shore(x) - d

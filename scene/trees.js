@@ -1,3 +1,4 @@
+import { railOffset, roadside } from './river/rail-bed.js'
 import { woodland } from './river/woodland.js'
 import { compact } from './quality.js'
 import * as T from 'three'
@@ -43,6 +44,13 @@ function nursery(scene, bark, stands) {
   }
 
   function tree(root, height, tier) {
+    const u = railOffset(root.x, root.z)
+    if (Math.abs(u) < 11) {
+      const dx = (u < 0 ? -1 : 1) * (11 - Math.abs(u))
+      root.x += dx * 0.979
+      root.z += dx * 0.204
+    }
+    root.z = roadside(root.x, root.z)
     const { x, z } = root
     const far = distant(x, z)
     const leaves = newStand(x, z)

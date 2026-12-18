@@ -11,11 +11,20 @@ const vertexShader = `
   #endif
   varying vec3 site,face,tint;
   varying vec4 paint;
+  #ifdef RIVETED
+    varying vec4 plate;
+  #endif
   varying float depth;
   void main() {
     #ifdef USE_INSTANCING
       mat4 transform=modelMatrix*instanceMatrix;
       tint=instanceColor;
+      #ifdef RIVETED
+        // Distances along and across this particular plate in metres.
+        vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+        vec3 uvw=(position+.5)*size;
+        plate=abs(normal.x)>.5?vec4(uvw.zy,size.zy):abs(normal.y)>.5?vec4(uvw.zx,size.zx):vec4(uvw.xy,size.xy);
+      #endif
     #else
       mat4 transform=modelMatrix;
       tint=coating;
@@ -30,6 +39,9 @@ const vertexShader = `
 const fragmentShader = `
   varying vec3 site,face,tint;
   varying vec4 paint;
+  #ifdef RIVETED
+    varying vec4 plate;
+  #endif
   varying float depth;
   uniform sampler2D noiseMap;
   uniform vec3 sun;
@@ -49,6 +61,26 @@ const fragmentShader = `
     vec3 dusk=vec3(.034,.058,.122)*sky+vec3(.03,.041,.069)*direct;
     float patina=.65+grain.z*.28+dust*.26+streak*.16;
     vec3 color=tint*mix(day,dusk,night)*light*patina*mix(.35,1.,dry);
+    #ifdef RIVETED
+      if(paint.z<0.){
+        vec2 edge=min(plate.xy, plate.zw-plate.xy);
+        vec2 spacing=fract((plate.xy+.057)/.127)-.5;
+        vec2 bolt=edge.x<edge.y?vec2(edge.x-.058,spacing.y*.127):vec2(edge.y-.058,spacing.x*.127);
+        float dist=length(bolt);
+        float aa=max(.001,.4*length(fwidth(plate.xy)));
+        float close=1.-smoothstep(.011,.05,aa);
+        float rim=smoothstep(.021-aa,.031+aa,dist);
+        float stud=1.-smoothstep(.014-aa,.019+aa,dist);
+        float shade=dot(bolt,vec2(-32.,18.))+.64;
+        color*=mix(1.,.58+.42*rim+shade*stud,close);
+        float seam=min(edge.x,edge.y);
+        vec3 oxide=texture2D(noiseMap,st/vec2(1.1,3.6)).gba;
+        float wear=oxide.r*.52+oxide.g*.27+oxide.b*.21+grain.x*.31+streak*.26;
+        float stain=smoothstep(.884,1.035,wear+.182*(1.-smoothstep(.003,.106,seam)));
+        color*=mix(vec3(.97,.992,1.),vec3(.64,.273,.136),stain);
+        color*=.68+.47*smoothstep(.0,.14,seam)+.29*(dust-.51);
+      }
+    #endif
     vec3 accent=paint.x<0.?vec3(.022,.152,1.):vec3(1.);
     float grazing=paint.x<0.?mix(1.,.082,abs(face.y)):1.;
     color+=accent*tint*abs(paint.x)*night*grazing;
@@ -79,6 +111,12 @@ export function workshop(scene) {
     fragmentShader,
     uniforms: { sun: { value: toSun }, noiseMap: { value: waveMap }, night },
   })
+  const riveted = new T.ShaderMaterial({
+    defines: { RIVETED: 1 },
+    uniforms: material.uniforms,
+    vertexShader,
+    fragmentShader,
+  })
   const shadows = []
   function site(name, x, z, dx = 0, dz = 1) {
     const length = Math.hypot(dx, dz)
@@ -88,10 +126,12 @@ export function workshop(scene) {
     const matrices = [],
       colors = [],
       finishes = []
+    let hasPlates = false
     function save(tint, light = 1, glow = 0, stone = 0) {
       matrices.push(...matrix.elements)
       color.set(tint)
       colors.push(color.r, color.g, color.b)
+      if (stone < 0) hasPlates = true
       finishes.push(glow, light, stone, water)
     }
     function box(tint, u, y, t, w, h, d, light, glow, stone) {
@@ -166,7 +206,9 @@ export function workshop(scene) {
         `,
             ),
           })
-        : material
+        : hasPlates
+          ? riveted
+          : material
       const object = new T.InstancedMesh(geo, surface, colors.length / 3)
       object.instanceMatrix.array.set(matrices)
       object.instanceColor = new T.InstancedBufferAttribute(new Float32Array(colors), 3)

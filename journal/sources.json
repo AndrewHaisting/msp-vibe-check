@@ -424,5 +424,35 @@
     "title": "esbuild plugins, onLoad",
     "url": "https://esbuild.github.io/plugins/#on-load",
     "type": "documentation"
+  },
+  {
+    "id": "jm46",
+    "title": "John Marvig · BNSF Mississippi River Bridge (Nicollet Island), spans and photographs 12906, 12929, 12930, 46490, 46495, 47537",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=46",
+    "type": "engineering_document"
+  },
+  {
+    "id": "jm24",
+    "title": "John Marvig · BNSF East Channel Bridge, descriptions and photographs 33147, 33153, 37301",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=24",
+    "type": "engineering_document"
+  },
+  {
+    "id": "rr-portal",
+    "title": "John Marvig · Portal bracing seen from track level, April 2015",
+    "url": "https://johnmarvigbridges.org/Bridges/MN/Hennepin/Minneapolis/Downtown/Nicollet%20Island%20Railroad%20Bridge/46495.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "rr-side",
+    "title": "John Marvig · Main truss and guide wall from the bank",
+    "url": "https://johnmarvigbridges.org/Bridges/MN/Hennepin/Minneapolis/Downtown/Nicollet%20Island%20Railroad%20Bridge/12929.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "isle-walk",
+    "title": "Walking all the streets of Nicollet Island · Max Hailperin, Streets.mn",
+    "url": "https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/",
+    "type": "photograph"
   }
 ]

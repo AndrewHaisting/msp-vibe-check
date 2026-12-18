@@ -131,6 +131,18 @@ for margin, step in [
     p = s.get_coordinates(band.segmentize(step))
     p = p[s.contains_xy(land, p[:, 0], p[:, 1])]
     points.extend(p[cKDTree(points).query(p)[0] > min(margin * 0.48, step * 0.42)])
+# Keep the two rails in their cut. Longer triangles otherwise bridge
+# the trench below the Nicollet Street overpass.
+shoulders = np.array(
+    [
+        (-246.02 + 0.979 * u - 0.204 * t, 42.2 + 0.204 * u + 0.979 * t)
+        for u in (-14, -6, 6, 14)
+        for a, b in ((-452, -371), (-304, -9), (160, 264))
+        for t in np.linspace(a, b, 1 + int((b - a) / 9))
+    ]
+)
+p = shoulders[s.contains_xy(land, shoulders[:, 0], shoulders[:, 1])]
+points.extend(p[cKDTree(points).query(p)[0] > 1.3])
 points = np.array(points)
 # Avoid coincident segment endpoints in the PSLG.
 points, idx, rev = np.unique(points, axis=0, return_index=True, return_inverse=True)

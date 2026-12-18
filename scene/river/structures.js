@@ -1,3 +1,4 @@
+import { nicollet } from './nicollet.js'
 import { gorge } from './gorge.js'
 import { university } from './university.js'
 import { stone } from './stone.js'
@@ -8,6 +9,7 @@ import { north } from './north.js'
 export function structures(scene) {
   const works = workshop(scene)
   north(works)
+  nicollet(works)
   locks(works)
   stone(scene, works)
   university(works)

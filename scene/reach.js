@@ -1,6 +1,6 @@
 import * as T from 'three'
 import plan from './plan.json'
-import { V, batch, surface, seedRandom } from './model.js'
+import { batch, surface, seedRandom } from './model.js'
 
 export const west = [
   [-1420, 319],
@@ -28,56 +28,6 @@ export const west = [
   [882, -137],
   [1050, -187],
 ]
-
-function railroad(scene, m) {
-  const group = new T.Group()
-  group.position.set(-245.5, 0, 42)
-  group.rotation.y = -0.207
-  scene.add(group)
-  const { box, beam, finish } = batch(group)
-  const iron = surface(0x392f29),
-    steel = surface(0x4f4138)
-  const lengths = [10.67, 52.12, 30.48, 22.25, 24.99, 13.4, 13.4]
-  const rail = 7.43
-  const span = lengths[1],
-    pitch = span / 7
-  for (const x of [-5.52, 5.52]) {
-    for (let i = 0; i <= 7; i++) {
-      const z = i * pitch
-      if (i > 0 && i < 7) {
-        box(iron, x, 12, z, 0.44, 9.86, 0.43)
-        box(iron, 0, 16.76, z, 11.52, 0.4, 0.34)
-        box(iron, x, 11.98, z, 0.64, 0.54, 0.6)
-      }
-      if (i === 7) continue
-      const base = i === 0 || (i > 3 && i < 6) ? rail : 16.8,
-        direction = 24.23 - base
-      beam(iron, [x, base, z], [x, direction, z + pitch], 0.37)
-      if (i > 0 && i < 6) {
-        beam(steel, [x, rail, z + 0.5 * pitch], [x, 12.13, z + 0.5 * pitch], 0.19)
-        beam(steel, [x, rail, z + (base === rail ? pitch : 0)], [x, 12.13, z + 0.5 * pitch], 0.21)
-        if (i === 3) beam(steel, [x, direction, z], [x, base, z + pitch], 0.25)
-        beam(iron, [x, 16.8, z], [-x, 16.8, z + pitch], 0.2)
-      }
-      box(iron, x, 7.22, z + pitch * 0.5, 0.76, 0.89, pitch)
-    }
-    box(iron, x, 16.82, span * 0.5, 0.64, 0.68, span - 2 * pitch)
-  }
-  let z = -lengths[0]
-  for (const [i, length] of lengths.entries()) {
-    const mid = z + length / 2
-    box(steel, 0, rail - 0.36, mid, 11.2, 0.57, length)
-    box(m.mortar, 0, 2.48, z, 13.28, 6.66, 2.48, 0x827564)
-    box(m.stone, 0, 5.59, z, 13.51, 0.66, 2.85, 0x988771)
-    for (const x of [-5, -1.5, 1.5, 5]) box(iron, x, 6.41, mid, 0.49, i === 1 ? 0.8 : 1.97, length)
-    for (const side of [-1, 1]) {
-      box(steel, side * 5.69, 7.93, mid, 0.15, 0.107, length)
-      for (let d = 0; d < length; d += 2.1) box(steel, side * 5.69, 7.44, z + d, 0.095, 1.08, 0.095)
-    }
-    z += length
-  }
-  finish()
-}
 
 function arches(scene, m, lamps) {
   const piers = [
@@ -195,7 +145,6 @@ function riverwalk(scene, m, lamps) {
 export function crossings(scene, m) {
   const lamps = surface(0xbaad87)
   riverwalk(scene, m, lamps)
-  railroad(scene, m)
   arches(scene, m, lamps)
   return (night) => lamps.emissive.set(night ? 0xffdc98 : 0).multiplyScalar(3.6)
 }
