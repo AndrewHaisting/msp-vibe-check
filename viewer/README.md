@@ -8,6 +8,16 @@ Use `npm run viewer -- --no-open` to print the local URL without opening a
 browser. Ctrl+C stops the server. On macOS, double-clicking
 `Open Overnight Viewer.command` also starts it.
 
+## Cold-load tests
+
+Run `npm run viewer:preview`. It builds once, prints raw and gzip byte counts
+and serves that snapshot at the printed URL. Restart after edits. Browsers
+that accept gzip get the precompressed page. The server disables HTTP caching.
+
+Set 5 Mbps download and 100 ms latency in the browser before navigating.
+The server does no throttling. Start timing at navigation and stop when the
+river is visible and movement changes the view.
+
 ## Controls
 
 The viewer starts over the river in afternoon light. Reload to reset.

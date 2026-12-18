@@ -14,6 +14,7 @@
   "scripts": {
     "scene": "node scene/build.mjs",
     "viewer": "node viewer/server.mjs",
+    "viewer:preview": "node viewer/server.mjs --preview --no-open",
     "viewer:test": "node --test viewer/*.test.mjs",
     "viewer:export": "node scene/build.mjs --export",
     "journal": "node journal/cli.mjs",

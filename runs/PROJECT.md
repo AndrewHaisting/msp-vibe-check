@@ -97,6 +97,12 @@ for the final build. Repeat them after major changes. Use these metric names. Fe
 | `frameTimeP50`, `frameTimeP95`, `frameTimeP99`, `frameTimeMax` | ms | One continuous movement route through the run's scenery |
 | `worstDrawCalls`, `worstTriangles` | count | Renderer totals for the slowest frame on that route, across all passes |
 
+For cold loads, run `npm run viewer:preview` and restart after edits. It builds
+and compresses the scene before serving. Apply the network limits in the
+browser, verify gzip delivery and time from navigation until the river is
+visible and movement changes the view. If you split the scene, keep this
+command serving the prebuilt files and count all opening assets.
+
 In `context`, give the device, browser, viewport, pixel ratio, route, lighting
 and cache state. Record phone and desktop separately. Keep the route and
 conditions the same before and after. Omit any reading you couldn't take and
