@@ -20,14 +20,13 @@ const grain = `
   }
 `
 
-export function paving(map, paint, color = 0xffffff) {
+export function paving(map, paint, color = 0xffffff, maps = {}) {
   const mat = surface(color, { map, roughness: 0.9 })
   mat.userData.dappled = true
-  const basins = paint === turf ? rootMap() : null
   mat.onBeforeCompile = (shader) => {
-    if (basins) {
-      shader.uniforms.roots = { value: basins }
-      shader.fragmentShader = 'uniform highp sampler2D roots;\n' + shader.fragmentShader
+    for (const [name, texture] of Object.entries(maps)) {
+      shader.uniforms[name] = { value: texture }
+      shader.fragmentShader = 'uniform highp sampler2D ' + name + ';\n' + shader.fragmentShader
     }
     shader.vertexShader = 'attribute vec2 margin; varying vec4 vStreet; varying vec3 vLocal;\n' +
       shader.vertexShader.replace('#include <uv_vertex>', `
@@ -102,27 +101,39 @@ export const revetment = `
   diffuseColor.rgb*=limestone*relief*(1.-.6*gap)*(.32+.68*damp);
 `
 
-export const turf = `
+export function lawn(map, sward, chips) {
+  return paving(map, turf, 0xffffff, { sward, chips, roots: rootMap() })
+}
+
+const turf = `
   vec2 xy=vLocal.xz;
-  float carpet=texture2D(map,xy*.54).g;
-  float moss=texture2D(map,xy*3.82).b;
-  float growth=texture2D(map,xy*.112).r;
-  float variation=clamp(.6*carpet+1.9*growth+1.6*moss-.65,0.,1.);
-  float shade=1.-smoothstep(16.,26.,abs(vLocal.x-61.));
-  float dry=smoothstep(0.,.24,edge+.18*variation-.055);
-  vec3 grass=mix(vec3(.058,.083,.021),vec3(.192,.203,.059),variation);
-  vec3 loam=vec3(.15,.092,.049)*(.44+2.3*moss);
-  vec3 lawn=mix(loam,grass,dry*(1.-.94*shade));
+  vec2 field=mat2(.47,.18,-.18,.47)*xy;
+  vec3 growth=texture2D(sward,field).rgb;
+  vec3 broad=texture2D(sward,mat2(.083,.026,-.026,.083)*xy).rgb;
+  vec3 splinter=texture2D(chips,xy*.48).rgb;
+  float variation=clamp(.6+2.95*broad.g-2.2*broad.r+1.69*(grit-.19),0.,1.);
+  float clover=clamp(.46+4.8*(growth.g-.236)+.32*variation,0.,1.);
+  vec3 grass=mix(vec3(.031,.061,.014),vec3(.132,.179,.033),clover);
+  grass+=vec3(.084,.039,.016)*smoothstep(.094,.31,growth.r-growth.g);
+  grass*=.67+.61*variation;
+  vec3 earth=splinter*vec3(.69,.77,.74);
+  vec3 wood=splinter*vec3(.98,1.21,1.47);
+  float moisture=2.81*broad.g+1.32*grit;
+  float wear=edge+.082*(clover-.45)+.067*(variation-.4);
+  float dry=smoothstep(.017,.166,wear);
+  float shade=1.-smoothstep(16.,26.,abs(vLocal.x-61.)-1.76*variation);
   float bed=smoothstep(89.,91.,vLocal.x)*(1.-smoothstep(153.,155.,vLocal.x));
-  lawn=mix(lawn,loam,bed*(1.-smoothstep(1.94,2.21,vStreet.z+.26*variation)));
+  float strip=bed*(1.-smoothstep(1.82,2.17,vStreet.z+.32*clover-.16));
+  vec3 lawn=mix(earth,grass,dry*(1.-.98*shade));
+  float curb=1.-smoothstep(.38,.74,vStreet.z);
+  lawn=mix(lawn,wood*(1.-.53*curb),strip);
   vec3 root=texelFetch(roots,ivec2(clamp(floor((xy.x+32.)*4.+.5),0.,4095.),0),0).xyz;
-  vec2 delta=xy-root.xy;
-  float dist=length(delta);
-  float contact=1.-.75*(1.-smoothstep(.05,.81,dist/max(.15,root.z)));
-  float pit=dist+.38*(carpet-.15)+.31*(moss-.15)+.18*(grit-.15);
-  vec3 earth=mix(vec3(.063,.044,.027),vec3(.194,.127,.062),clamp(3.6*moss,0.,1.));
-  lawn=mix(lawn,earth*contact,1.-smoothstep(root.z*.68,root.z*1.16+.01,pit));
-  diffuseColor.rgb*=lawn*(.4+1.88*carpet+.65*growth+.6*moss);
+  float dist=length(xy-root.xy);
+  float contact=1.-.77*(1.-smoothstep(.06,.94,dist/max(.15,root.z)));
+  float pit=dist+.39*(growth.r-.32)+.28*(splinter.g-.11)+.29*(grit-.16);
+  float bare=1.-smoothstep(root.z*.60,root.z*1.13+.01,pit);
+  lawn=mix(lawn,mix(earth,wood,strip)*contact,bare);
+  diffuseColor.rgb*=lawn*clamp(.6+.47*moisture+.31*(clover-.5),.42,1.47);
 `
 
 export const asphalt = `

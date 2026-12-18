@@ -14,8 +14,8 @@ export async function landscape(scene, m) {
   let phase
   return (t, n) => {
     animate(t, n)
+    promenade(n, t)
     if (phase === n) return
-    promenade(n)
     lights(n)
     lanterns(n)
     inland(n)

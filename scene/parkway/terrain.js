@@ -1,4 +1,5 @@
 import { MathUtils } from 'three'
+import { verge } from './verge.js'
 import { railing } from './railing.js'
 import { spillLight } from './lighting.js'
 import {
@@ -6,7 +7,7 @@ import {
   trailEast, trailZ, trailY, roadZ, roadHalf, roadY,
 } from './profile.js'
 import { strips, stations } from './strips.js'
-import { paving, sidewalk, asphalt, stone, turf, revetment, trail } from './pavement.js'
+import { paving, sidewalk, asphalt, stone, lawn, revetment, trail } from './pavement.js'
 
 const { lerp } = MathUtils
 
@@ -36,12 +37,14 @@ function seat(parent, map, lit) {
 // The diagonal path bends toward the stairs. Sample both edges and the
 // middle so the paving follows the rise of the ground underneath.
 function connectors(path) {
+  const crossings = []
   function link(points, halfWidth, lift = 0.018) {
     const rows = []
     let station = 0
     for (let i = 1; i < points.length; i++) {
       const [ax, az] = points[i - 1], [bx, bz] = points[i]
       const dx = bx - ax, dz = bz - az
+      crossings.push({ ax, az, dx, dz, radius: halfWidth + 0.018 })
       const len = Math.hypot(dx, dz)
       const count = Math.ceil(len / 0.36)
       for (let j = i === 1 ? 0 : 1; j <= count; j++) {
@@ -68,13 +71,14 @@ function connectors(path) {
     link([[x, inlandZ(x) - 0.31], [x + 1.3, trailWest(x + 1.3) + 0.1]], 1.21)
     link([[x + 2.06, trailEast(x + 2.06) - 0.1], [x + 2.97, roadZ(x + 2.97) - roadHalf(x + 2.97)]], 1.09)
   }
+  return crossings
 }
 
 export function parkway(parent, m) {
   const map = m.stone.map
   const { lit, set } = spillLight()
   const walk = strips(parent, lit(paving(map, sidewalk)))
-  const grass = strips(parent, lit(paving(map, turf)))
+  const grass = strips(parent, lit(lawn(map, m.grass, m.chips)))
   const river = strips(parent, paving(map, revetment), true)
   const coping = strips(parent, paving(map, stone, 0xb6ae9e), true)
   const bike = strips(parent, paving(map, trail))
@@ -141,11 +145,15 @@ export function parkway(parent, m) {
     return [[x, roadY(x) + 0.22, back, s, 0, 9], [x, 3.1, back + 46, s, 46, 9],
       [x, 3.1, 327, s, 100, 9]]
   })
-  connectors(walk)
+  const tick = verge(parent, lit, connectors(walk))
   for (const strip of [river, coping, walk, grass, bike, street]) strip.finish()
   seat(parent, map, lit)
   const lamps = railing(parent, lit, m.rail.map)
-  return (night) => {
+  let phase
+  return (night, elapsed) => {
+    tick(elapsed)
+    if (phase === night) return
+    phase = night
     set(night)
     lamps(night)
   }

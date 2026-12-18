@@ -6,6 +6,8 @@ import brick from './assets/red_brick_03_diff.webp'
 import brickN from './assets/red_brick_03_nor_gl.webp'
 import steel from './assets/rusty_metal_02_diff.webp'
 import steelN from './assets/rusty_metal_02_nor_gl.webp'
+import grassURL from './assets/leafy_grass.webp'
+import chipsURL from './assets/wood_chip_path.webp'
 
 export const V = (x, y, z) => new T.Vector3(x, y, z)
 export function seedRandom(seed) {
@@ -39,10 +41,10 @@ export function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
 
 export async function materials() {
   const loader = new T.TextureLoader()
-  const [cement, cementN, red, redN, iron, ironN] = await Promise.all(
-    [concrete, concreteN, brick, brickN, steel, steelN].map(async (url, i) => {
+  const [cement, cementN, red, redN, iron, ironN, grass, chips] = await Promise.all(
+    [concrete, concreteN, brick, brickN, steel, steelN, grassURL, chipsURL].map(async url => {
       const t = await loader.loadAsync(url)
-      if (!(i % 2)) t.colorSpace = T.SRGBColorSpace
+      if (url !== concreteN && url !== steelN && url !== brickN) t.colorSpace = T.SRGBColorSpace
       t.wrapS = t.wrapT = T.RepeatWrapping
       t.anisotropy = 4
       return t
@@ -81,6 +83,7 @@ export async function materials() {
     return mat
   }
   return {
+    grass, chips,
     stone: textured(0xffeccf, cement, cementN, 5),
     mortar: textured(0xb9bec0, cement, cementN, 5),
     brick: textured(0xf2dfce, red, redN, 2.6),
