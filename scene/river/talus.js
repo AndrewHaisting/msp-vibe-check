@@ -5,6 +5,7 @@ import { rockGLSL } from './strata.js'
 // mirror. The smallest gravel dissolves into the shared ground texture.
 import * as T from 'three'
 import { seedRandom } from '../model.js'
+import { FloatRows } from '../records.js'
 import { compact } from '../quality.js'
 import { toSun } from '../sky.js'
 import { shadeGLSL } from './shade.js'
@@ -124,15 +125,27 @@ function deposits(geo) {
       cells.set(key, {
         x: (floor(x / cellSize) + 0.5) * cellSize,
         z: (floor(z / cellSize) + 0.5) * cellSize,
-        ledges: [],
-        stones: [],
+        ledges: new FloatRows(stride, 64),
+        stones: new FloatRows(stride, 64),
         radius: 0,
       })
     const c = cells.get(key)
     const range = min(495, 38 + w * (shelf ? 103 : 169))
     c.radius = max(c.radius, range)
     const row = shelf ? c.ledges : c.stones
-    row.push(x, y, z, level(x, z), w, h, d, range, cos(angle), sin(angle), rng(), shelf ? 1 : 0)
+    const i = row.next(), data = row.block
+    data[i] = x
+    data[i + 1] = y
+    data[i + 2] = z
+    data[i + 3] = level(x, z)
+    data[i + 4] = w
+    data[i + 5] = h
+    data[i + 6] = d
+    data[i + 7] = range
+    data[i + 8] = cos(angle)
+    data[i + 9] = sin(angle)
+    data[i + 10] = rng()
+    data[i + 11] = shelf ? 1 : 0
   }
   for (let i = 0; i < ix.length; i += 3) {
     const a = ix[i],
@@ -217,10 +230,10 @@ function deposits(geo) {
     }
   }
   for (const c of cells.values()) {
-    c.ledges = new Float32Array(c.ledges)
-    c.stones = new Float32Array(c.stones)
+    c.ledges = c.ledges.pack()
+    c.stones = c.stones.pack()
   }
-  return cells
+  return Array.from(cells.values())
 }
 
 export function talus(scene, geo) {
@@ -249,7 +262,7 @@ export function talus(scene, geo) {
       edge = width + 0.086 * (1 + width)
     const scale = (focus.value = min(3.35, lens * (compact ? 0.239 : 0.412)))
     slabs.count = chips.count = 0
-    for (const c of cells.values()) {
+    for (const c of cells) {
       const cx = c.x - eye.x,
         cz = c.z - eye.z
       if (cx * cx + cz * cz > (c.radius * scale + 69) ** 2) continue

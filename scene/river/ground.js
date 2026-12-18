@@ -1,14 +1,51 @@
 import { level } from './course.js'
 export const cell = (i, j) => i * 1024 + j
-export const bins = new Map()
-export const xyz = []
-export function ground(x, z) {
-  const ids = bins.get(cell(Math.floor(x / 48), Math.floor(z / 48)))
-  if (ids)
-    for (let i = 0; i < ids.length; i += 3) {
-      const a = ids[i],
-        b = ids[i + 1],
-        c = ids[i + 2]
+const belowPool = (x, z) => level(x, z) - 1
+export let ground = belowPool
+
+// A contiguous list of triangle offsets for each 48 m cell. Index the
+// same faces as the renderer, keeping full precision for height queries.
+export function indexGround(xyz, faces) {
+  const bin = n => Math.floor(n / 48)
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
+  for (let i = 0; i < xyz.length; i += 3) {
+    const x = bin(xyz[i]), z = bin(xyz[i + 2])
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, z)
+    bottom = Math.max(bottom, z)
+  }
+  const width = right - left + 1
+  const start = new Uint32Array(width * (bottom - top + 1) + 1)
+  function collect(ids) {
+    for (let i = faces.length - 3; i >= 0; i -= 3) {
+      const a = faces[i] * 3, b = faces[i + 1] * 3, c = faces[i + 2] * 3
+      const x0 = bin(Math.min(xyz[a], xyz[b], xyz[c]))
+      const x1 = bin(Math.max(xyz[a], xyz[b], xyz[c]))
+      const z0 = bin(Math.min(xyz[a + 2], xyz[b + 2], xyz[c + 2]))
+      const z1 = bin(Math.max(xyz[a + 2], xyz[b + 2], xyz[c + 2]))
+      for (let z = z0; z <= z1; z++)
+        for (let x = x0; x <= x1; x++) {
+          const k = (z - top) * width + x - left
+          if (ids) ids[--start[k]] = i
+          else start[k]++
+        }
+    }
+  }
+  // Count, sum to end offsets, then fill backwards to retain face order.
+  collect()
+  for (let k = 1; k < start.length; k++) start[k] += start[k - 1]
+  const ids = new Uint32Array(start.at(-1))
+  collect(ids)
+  ground = (x, z) => {
+    const col = bin(x), row = bin(z)
+    if (col < left || col > right || row < top || row > bottom) return belowPool(x, z)
+    const k = (row - top) * width + col - left
+    for (let i = start[k]; i < start[k + 1]; i++) {
+      const p = ids[i]
+      const a = 3 * faces[p],
+        b = 3 * faces[p + 1],
+        c = 3 * faces[p + 2]
       const dx = x - xyz[a],
         dz = z - xyz[a + 2]
       const bx = xyz[b] - xyz[a],
@@ -20,7 +57,8 @@ export function ground(x, z) {
         v = (dz * bx - dx * bz) * inv
       if (u >= 0 && v >= 0 && u + v <= 1) return xyz[a + 1] * (1 - u - v) + xyz[b + 1] * u + xyz[c + 1] * v
     }
-  return level(x, z) - 1
+    return belowPool(x, z)
+  }
 }
 
 // Detailed ground inside the opening shot replaces portions of the

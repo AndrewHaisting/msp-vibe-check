@@ -13,9 +13,11 @@ import chipsURL from './assets/wood_chip_path.webp'
 
 export const V = (x, y, z) => new T.Vector3(x, y, z)
 export function seedRandom(seed) {
+  // Keep the 32-bit state unboxed even when sampling millions of texels.
+  const state = new Uint32Array([seed])
   return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    return seed / 4294967296
+    state[0] = Math.imul(state[0], 1664525) + 1013904223
+    return state[0] / 4294967296
   }
 }
 export const rand = seedRandom(41923)

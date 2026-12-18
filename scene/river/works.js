@@ -2,6 +2,7 @@ import { hazeGLSL } from '../haze.js'
 // One instanced draw per structure. Local Z follows the deck and X its width.
 import * as T from 'three'
 import { waveMap } from '../current.js'
+import { FloatRows } from '../records.js'
 import { toSun } from '../sky.js'
 import { level } from './course.js'
 
@@ -124,16 +125,19 @@ export function workshop(scene) {
     dx /= length
     dz /= length
     const water = level(x, z)
-    const matrices = [],
-      colors = [],
-      finishes = []
+    const matrices = new FloatRows(16),
+      colors = new FloatRows(3),
+      finishes = new FloatRows(4)
     let hasPlates = false
     function save(tint, light = 1, glow = 0, stone = 0) {
-      matrices.push(...matrix.elements)
-      color.set(tint)
-      colors.push(color.r, color.g, color.b)
+      const a = matrices.next(), b = colors.next(), c = finishes.next()
+      matrix.toArray(matrices.block, a)
+      color.set(tint).toArray(colors.block, b)
       if (stone < 0) hasPlates = true
-      finishes.push(glow, light, stone, water)
+      finishes.block[c] = glow
+      finishes.block[c + 1] = light
+      finishes.block[c + 2] = stone
+      finishes.block[c + 3] = water
     }
     function box(tint, u, y, t, w, h, d, light, glow, stone) {
       matrix.makeScale(w, h, d).setPosition(u, y, t)
@@ -155,48 +159,64 @@ export function workshop(scene) {
       box(tint, u, y, t, size, size * 0.68, size, 0.76, gain)
     }
     // Sweep rectangular sections through a tapered or skewed span or pier.
-    const verts = [],
-      faces = [],
-      coats = [],
-      paint = []
+    const verts = new FloatRows(13, 4096)
+    const winding = []
     const normal = new T.Vector3(),
       d1 = new T.Vector3(),
-      d2 = new T.Vector3()
+      d2 = new T.Vector3(),
+      center = new T.Vector3()
+    let a = Array.from({ length: 4 }, () => new T.Vector3())
+    let b = a.map(() => new T.Vector3())
     function loft(tint, sections, light = 1, glow = 0, stone = 0) {
+      if (sections.length < 2) return
       color.set(tint)
-      function face(a, b, c, d, center, brightness, far = brightness) {
+      function vertex(v, glow) {
+        const i = verts.next()
+        const block = verts.block
+        v.toArray(block, i)
+        normal.toArray(block, i + 3)
+        color.toArray(block, i + 6)
+        block[i + 9] = glow
+        block[i + 10] = light
+        block[i + 11] = stone
+        block[i + 12] = water
+      }
+      function face(a, b, c, d, brightness, far = brightness) {
         normal.crossVectors(d1.subVectors(b, a), d2.subVectors(c, a)).normalize()
         const reverse = normal.dot(d1.subVectors(a, center)) < 0
         if (reverse) normal.negate()
-        for (const v of reverse ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) {
-          verts.push(v.x, v.y, v.z)
-          faces.push(normal.x, normal.y, normal.z)
-          coats.push(color.r, color.g, color.b)
-          paint.push(v === a || v === b ? brightness : far, light, stone, water)
-        }
+        winding.push(reverse)
+        vertex(a, brightness)
+        vertex(b, brightness)
+        vertex(c, far)
+        vertex(d, far)
       }
-      const rows = sections.map((row) => row.map((v) => new T.Vector3(...v)))
-      const center = new T.Vector3()
-      for (let i = 1; i < rows.length; i++) {
-        const a = rows[i - 1],
-          b = rows[i]
+      for (let j = 0; j < 4; j++) a[j].fromArray(sections[0][j])
+      const last = sections.length - 1
+      for (let i = 1; i <= last; i++) {
         center.set(0, 0, 0)
-        for (let j = 0; j < 4; j++) center.add(a[j]).add(b[j])
+        for (let j = 0; j < 4; j++) {
+          b[j].fromArray(sections[i][j])
+          center.add(a[j]).add(b[j])
+        }
         center.multiplyScalar(0.125)
         // Interpolate downlight pools along each face, including the last seam.
-        const intensity = typeof glow === 'function' ? glow((i - 1) / (rows.length - 1)) : glow
-        const next = typeof glow === 'function' ? glow(i / (rows.length - 1)) : glow
-        if (i === 1) face(...a, center, intensity)
-        if (i === rows.length - 1) face(...b, center, next)
+        const intensity = typeof glow === 'function' ? glow((i - 1) / last) : glow
+        const next = typeof glow === 'function' ? glow(i / last) : glow
+        if (i === 1) face(...a, intensity)
+        if (i === last) face(...b, next)
         for (let j = 0; j < 4; j++) {
           const k = (j + 1) % 4
-          face(a[j], a[k], b[k], b[j], center, intensity, next)
+          face(a[j], a[k], b[k], b[j], intensity, next)
         }
+        const previous = a
+        a = b
+        b = previous
       }
     }
     function finish(clip) {
       const geo = new T.BoxGeometry()
-      geo.setAttribute('finish', new T.InstancedBufferAttribute(new Float32Array(finishes), 4))
+      geo.setAttribute('finish', new T.InstancedBufferAttribute(finishes.pack(), 4))
       const surface = clip
         ? new T.ShaderMaterial({
             uniforms: material.uniforms,
@@ -212,20 +232,34 @@ export function workshop(scene) {
         : hasPlates
           ? riveted
           : material
-      const object = new T.InstancedMesh(geo, surface, colors.length / 3)
-      object.instanceMatrix.array.set(matrices)
-      object.instanceColor = new T.InstancedBufferAttribute(new Float32Array(colors), 3)
+      const object = new T.InstancedMesh(geo, surface, colors.count)
+      matrices.pack(object.instanceMatrix.array)
+      object.instanceColor = new T.InstancedBufferAttribute(colors.pack(), 3)
       object.name = name
       object.position.set(x, 0, z)
       object.rotation.y = Math.atan2(dx, dz)
       object.computeBoundingSphere()
-      if (colors.length) scene.add(object)
-      if (verts.length) {
+      if (colors.count) scene.add(object)
+      if (verts.count) {
         const geometry = new T.BufferGeometry()
-        geometry.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
-        geometry.setAttribute('normal', new T.Float32BufferAttribute(faces, 3))
-        geometry.setAttribute('coating', new T.Float32BufferAttribute(coats, 3))
-        geometry.setAttribute('finish', new T.Float32BufferAttribute(paint, 4))
+        const buffer = new T.InterleavedBuffer(verts.pack(), verts.width)
+        geometry.setAttribute('position', new T.InterleavedBufferAttribute(buffer, 3, 0))
+        geometry.setAttribute('normal', new T.InterleavedBufferAttribute(buffer, 3, 3))
+        geometry.setAttribute('coating', new T.InterleavedBufferAttribute(buffer, 3, 6))
+        geometry.setAttribute('finish', new T.InterleavedBufferAttribute(buffer, 4, 9))
+        // Corners coincide across faces but only the two triangles of
+        // a single face share both their normal and downlight values.
+        const Index = verts.count > 65535 ? Uint32Array : Uint16Array
+        const indices = new Index(winding.length * 6)
+        for (let i = 0; i < winding.length; i++) {
+          const k = i * 4, j = i * 6, reverse = winding[i]
+          indices[j] = indices[j + 3] = k
+          indices[j + 1] = k + (reverse ? 2 : 1)
+          indices[j + 2] = k + (reverse ? 1 : 2)
+          indices[j + 4] = k + (reverse ? 3 : 2)
+          indices[j + 5] = k + (reverse ? 2 : 3)
+        }
+        geometry.setIndex(new T.BufferAttribute(indices, 1))
         const body = new T.Mesh(geometry, material)
         body.name = name + ' · profiles'
         body.position.copy(object.position)

@@ -5,6 +5,7 @@ import { hazeGLSL } from '../haze.js'
 import { inPark } from '../parkway/grade.js'
 import * as T from 'three'
 import { V, seedRandom } from '../model.js'
+import { FloatRows } from '../records.js'
 import { toSun } from '../sky.js'
 import { gust } from '../wind.js'
 import { railOffset, roadside } from './rail-bed.js'
@@ -293,26 +294,23 @@ export function woodland(scene, atlas, bark, time, night) {
       cells.set(key, {
         x: (floor(x / 133) + 0.5) * 133,
         z: (floor(z / 133) + 0.5) * 133,
-        items: [],
+        items: new FloatRows(stride, 64),
         types: [],
       })
     const cell = cells.get(key)
     const a = rng() * 6.28
     tint.set(greens[floor(rng() * greens.length)]).multiplyScalar(0.62 + 0.61 * rng())
-    cell.items.push(
-      x,
-      y,
-      z,
-      h,
-      w,
-      rng() * (low ? 0.58 : 0.36) - 0.15,
-      cos(a),
-      sin(a),
-      tint.r,
-      tint.g,
-      tint.b,
-      exposure,
-    )
+    const i = cell.items.next(), data = cell.items.block
+    data[i] = x
+    data[i + 1] = y
+    data[i + 2] = z
+    data[i + 3] = h
+    data[i + 4] = w
+    data[i + 5] = rng() * (low ? 0.58 : 0.36) - 0.15
+    data[i + 6] = cos(a)
+    data[i + 7] = sin(a)
+    tint.toArray(data, i + 8)
+    data[i + 11] = exposure
     cell.types.push(low ? 3 : floor(3 * rng()))
     shadow.tree(x, z, h, w)
   }
@@ -395,7 +393,11 @@ export function woodland(scene, atlas, bark, time, night) {
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),
   )
   const all = groups.flat()
-  for (const c of cells.values()) c.items = new Float32Array(c.items)
+  const stands = Array.from(cells.values())
+  for (const c of stands) {
+    c.items = c.items.pack()
+    c.types = new Uint8Array(c.types)
+  }
   scene.userData.woodland = (camera, lens) => {
     const eye = camera.position,
       far = Math.min(1700, camera.far)
@@ -410,7 +412,7 @@ export function woodland(scene, atlas, bark, time, night) {
       r2 = (375 * scale) ** 2
     const reach = (far + 112) ** 2
     for (const b of all) b.count = 0
-    for (const cell of cells.values()) {
+    for (const cell of stands) {
       if ((cell.x - eye.x) ** 2 + (cell.z - eye.z) ** 2 > reach) continue
       const p = cell.items
       for (let j = 0; j < p.length; j += stride) {

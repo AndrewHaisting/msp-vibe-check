@@ -7,7 +7,7 @@ import { subgrade } from '../parkway/grade.js'
 import { trackBed } from './rail-bed.js'
 import { rockGLSL } from './strata.js'
 import { shadeGLSL } from './shade.js'
-import { bins, cell, xyz, overlays } from './ground.js'
+import { indexGround, overlays } from './ground.js'
 import * as T from 'three'
 import data from './terrain.json' with { type: 'json' }
 import { level } from './course.js'
@@ -97,11 +97,11 @@ export function surveyPatches(scene, maps, shadows, night) {
 export function terrain(scene, maps, shadows, night) {
   const [xs, zs, ys, dist, surface] = data.vertices.map((t) => unpack(t))
   const [a, b, c] = data.faces.map((t, i) => unpack(t, i === 0))
+  const Index = xs.length > 65535 ? Uint32Array : Uint16Array
   const geo = new T.BufferGeometry(),
-    strata = [],
-    index = []
-  xyz.length = 0
-  bins.clear()
+    xyz = new Float64Array(xs.length * 3),
+    strata = new Float32Array(xs.length * 4),
+    index = new Index(a.length * 3)
   overlays.length = 0
   for (let i = 0; i < xs.length; i++) {
     const x = xs[i] / 4,
@@ -120,29 +120,24 @@ export function terrain(scene, maps, shadows, night) {
     if (x >= -348 && x <= 236 && z > shore(x) - 52 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
     if (x > -405 && x < 430 && z > 82 && z < 230) y = Math.min(y, 3)
     y = subgrade(x, z, y)
-    xyz.push(x, trackBed(x, z, y), z)
+    xyz[i * 3] = x
+    xyz[i * 3 + 1] = trackBed(x, z, y)
+    xyz[i * 3 + 2] = z
     const kind = surface[i]
-    strata.push(y - water, d, kind === 1 ? 1 : kind === 3 ? 1.35 : 0, kind === 2 ? 1 : 0)
+    strata[i * 4] = y - water
+    strata[i * 4 + 1] = d
+    strata[i * 4 + 2] = kind === 1 ? 1 : kind === 3 ? 1.35 : 0
+    strata[i * 4 + 3] = kind === 2 ? 1 : 0
   }
   for (let i = 0; i < a.length; i++) {
-    const p = a[i],
-      q = p + c[i],
-      r = p + b[i]
-    index.push(p, q, r)
-    const x0 = Math.floor(Math.min(xs[p], xs[q], xs[r]) / 192),
-      x1 = Math.floor(Math.max(xs[p], xs[q], xs[r]) / 192)
-    const z0 = Math.floor(Math.min(zs[p], zs[q], zs[r]) / 192),
-      z1 = Math.floor(Math.max(zs[p], zs[q], zs[r]) / 192)
-    for (let j = x0; j <= x1; j++)
-      for (let k = z0; k <= z1; k++) {
-        const key = cell(j, k)
-        if (!bins.has(key)) bins.set(key, [])
-        bins.get(key).push(3 * p, 3 * q, 3 * r)
-      }
+    index[i * 3] = a[i]
+    index[i * 3 + 1] = a[i] + c[i]
+    index[i * 3 + 2] = a[i] + b[i]
   }
+  indexGround(xyz, index)
   geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  geo.setAttribute('strata', new T.Float32BufferAttribute(strata, 4))
-  geo.setIndex(index)
+  geo.setAttribute('strata', new T.BufferAttribute(strata, 4))
+  geo.setIndex(new T.BufferAttribute(index, 1))
   geo.computeVertexNormals()
   const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {

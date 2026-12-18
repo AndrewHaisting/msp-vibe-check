@@ -28,9 +28,15 @@ function trim(vertices, indices) {
     const tri = [point(i), point(i + 1), point(i + 2)]
     const left = Math.min(tri[0].x, tri[1].x, tri[2].x)
     const right = Math.max(tri[0].x, tri[1].x, tri[2].x)
-    for (let j = 1; j < envelope.length; ++j) {
+    // Strip edges increase downstream. Most triangles overlap just one.
+    let first = 1, end = envelope.length
+    while (first < end) {
+      const mid = (first + end) >> 1
+      if (envelope[mid][0] <= left) first = mid + 1
+      else end = mid
+    }
+    for (let j = first; j < envelope.length && envelope[j - 1][0] < right; ++j) {
       const [x, a, b] = envelope[j - 1], [u, c, d] = envelope[j]
-      if (x >= right || u <= left) continue
       let poly = clip(tri, p => p.x - x)
       poly = clip(poly, p => u - p.x)
       poly = clip(poly, p => p.z - T.MathUtils.lerp(a, c, (p.x - x) / (u - x)))
