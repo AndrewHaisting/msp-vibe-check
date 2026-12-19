@@ -5,7 +5,7 @@ import { paths, cutPaths } from '../scene/parkway/links.js'
 import { constrain, camera, nearPlane } from '../scene/navigation.js'
 import {
   start, junction, walkY, walkZ, edgeZ, inlandZ, trailWest, trailEast,
-  roadHalf, roadZ, landY, eyeHeight,
+  roadHalf, roadZ, landY, eyeHeight, median, quayEnd, basinZ, shelfY, last,
 } from '../scene/parkway/profile.js'
 
 test('the west approach changes grade continuously and clears the parkway', () => {
@@ -63,6 +63,29 @@ test('the verge, asphalt and promenade share a level wherever they meet', () => 
       const gap = landY(x, z - 1e-5) - landY(x, z + 1e-5)
       assert.ok(Math.abs(gap) < 0.0001, 'step at ' + x + ', ' + z)
     }
+  }
+})
+
+test('the four Third Avenue columns fit inside the raised median', () => {
+  for (const span of [-9, -3, 3, 9]) {
+    for (const a of [-.92, .92]) for (const b of [-.92, .92]) {
+      const x = 426.1 + (span + a - .085 * b) / Math.hypot(1, .085)
+      const z = 114.43 - (.085 * (span + a) + b) / Math.hypot(1, .085)
+      assert.ok(Math.abs(z - roadZ(x)) + .14 < median(x))
+      assert.ok(roadHalf(x) - median(x) >= 3.75)
+    }
+  }
+})
+
+test('below the wall the grass shelf runs down from the pavement to the upper pool', () => {
+  for (let x = quayEnd; x < last; x += .25) {
+    const lip = edgeZ(x) - .308, rim = basinZ(x)
+    assert.ok(lip > rim + 3)
+    assert.equal(shelfY(x, lip), walkY(x))
+    assert.ok(Math.abs(shelfY(x, rim)) < 1e-6)
+    assert.ok(shelfY(x, rim - .5) < 0)
+    assert.ok(shelfY(x, rim + .5) > 0)
+    assert.ok(trailEast(x) + 1 < roadZ(x) - roadHalf(x))
   }
 })
 

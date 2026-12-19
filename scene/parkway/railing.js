@@ -3,12 +3,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { nearDetail } from '../detail.js'
 import { lamps } from '../lamps.js'
 import { V, surface } from '../model.js'
-import { first, corners, edgeZ, walkY, bankZ, slopeAt } from './profile.js'
+import { first, corners, edgeZ, walkY, bankZ, slopeAt, quayEnd as end } from './profile.js'
 import { contacts } from './contact.js'
 import { lights } from './lighting.js'
 
 const panel = 1.61
-const end = 466.84
 
 // Build one decorative panel in the XY plane. Each section shares these
 // buffers. At walking distance the open circles and plate fixings are
@@ -88,7 +87,7 @@ function fence(parent, lit, map, shade, guards) {
   const material = iron(lit, map, { vertexColors: true })
   const geometry = nearDetail(railingSection(0), 14, nearDetail(railingSection(1), 47,
     nearDetail(railingSection(2), 249, null)))
-  const breaks = [...new Set([first, ...lights.map(p => p.x), ...corners, end])].sort((a, b) => a - b)
+  const breaks = [...new Set([first, ...lights.map(p => p.x).filter(x => x < end), ...corners, end])].sort((a, b) => a - b)
   let matrices = []
   function run(a, b, ground = true) {
     const count = Math.max(1, Math.round(a.distanceTo(b) / panel))

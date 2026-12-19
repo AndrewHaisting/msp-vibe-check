@@ -2,9 +2,10 @@ import { MathUtils } from 'three'
 
 const { clamp, lerp, smoothstep } = MathUtils
 export const first = -75.8
-export const last = 568
+export const last = 618
 export const start = 61
 export const junction = 523.8
+export const quayEnd = 466.84
 export const eyeHeight = 1.64
 
 // Shape-preserving cubic interpolation. A slope changes sign only at a
@@ -54,7 +55,8 @@ const sections = [
   [439.3, 91.85, 1.98, 93.5], [462.7, 86.68, 1.9, 88.15],
   [470.8, 84.13, 1.84, 85.6], [508.9, 72.4, 1.81, 73.9],
   [518, 70.5, 1.8, 71.9], [junction, 70, 1.81, 72],
-  [538.5, 62.45, 1.76, 64.5], [last, 46.308, 1.74, 48.95],
+  [538.5, 62.45, 1.76, 64.5], [568, 46.308, 1.74, 48.95],
+  [584.9, 39.66, 1.79, 41.7], [604.6, 35.55, 1.96, 37.6], [last, 36.31, 2.14, 38.4],
 ]
 export const bankZ = profile(sections)
 export const walkY = profile(sections, 2)
@@ -99,7 +101,7 @@ const width = profile([
   [130.8, 2.66], [133, 2.73], [136, 3.34], [139.62, 3.9],
   [145, 3.21], [148.5, 2.72], [151, 2.89], [154.35, 3.26], [158.2, 3.25], [174, 3.1], [188, 4.23], [236, 4.17], [284.1, 4.11],
   [308, 4.19], [338, 4.28], [369, 3.7], [403, 3.9], [428, 3.56],
-  [444, 3.15], [467, 2.93], [509, 2.87], [524, 4.65], [last, 4.41],
+  [444, 3.15], [467, 2.93], [509, 2.87], [524, 4.65], [568, 4.41], [last, 4.23],
 ])
 export const inlandZ = x => bankZ(x) + width(x) - (x > 230 ? 1.16 * apron(x) : 0)
 
@@ -116,20 +118,42 @@ const parkway = [
   [222, 135.8, 150.15, 2.96], [266.8, 126.4, 140.76, 2.79],
   [284.1, 122.7, 137.15, 2.69], [323.6, 114.9, 128.92, 2.49],
   [352.6, 109.7, 122.8, 2.36], [365.9, 106.2, 120, 2.24],
-  [382.3, 105.5, 114.6, 2.14], [412.2, 103.95, 111.4, 1.99],
-  [438.7, 102.95, 110.5, 1.81], [463.6, 100, 107.8, 1.7],
+  [375.9, 105.83, 118.5, 2.18], [382.3, 105.5, 117.85, 2.14],
+  [412.2, 103.95, 114.75, 1.99], [438.7, 102.95, 114.02, 1.81],
+  [453.8, 102.12, 112.23, 1.72], [463.6, 100, 110, 1.7],
   [474.4, 97.7, 106.5, 1.72], [492.1, 88.8, 97.3, 1.77],
   [514.6, 76.7, 85.9, 1.8], [junction, 72, 81.16, 1.81],
-  [544.1, 61.4, 70.8, 1.79], [last, 48.3, 58.8, 1.74],
+  [544.1, 61.4, 70.8, 1.79], [568, 48.3, 58.8, 1.74],
+  [584.9, 41.7, 51.1, 1.79], [594.2, 39.6, 47.7, 1.87],
+  [604.6, 37.6, 46.2, 1.96], [last, 38.4, 46, 2.14],
 ]
 export const trailZ = profile(parkway)
 export const roadZ = profile(parkway, 2)
 export const trailY = profile(parkway, 3)
 export const trailWest = x => Math.max(inlandZ(x), trailZ(x) - 2.06)
-export const trailEast = x => Math.max(trailWest(x), trailZ(x) + 2.06)
+export const trailEast = x => x >= junction ? inlandZ(x) : Math.max(trailWest(x), trailZ(x) + 2.06)
 export const roadY = x => trailY(x) - 0.21
-export const roadHalf = x => 3.76 + 1.49 * smoothstep(x, 109, 146) * (1 - smoothstep(x, 303, 351)) +
-  0.82 * smoothstep(x, 473, 510)
+// The centre line follows the midpoint of the two one-way roads
+// through the Third Avenue underpass (ways 1208333933 and 1208333935).
+export const median = x => 1.78 * smoothstep(x, 376, 388) * (1 - smoothstep(x, 455, 469))
+export const roadHalf = x => 3.76 + median(x) +
+  1.49 * smoothstep(x, 109, 146) * (1 - smoothstep(x, 303, 351)) +
+  0.82 * smoothstep(x, 473, 510) * (1 - smoothstep(x, 573, 590))
+
+// After the last iron post the wall turns toward the river. A shelf
+// of grass and loose rock follows the basin instead (OSM 95773171).
+export const basinZ = profile([
+  [quayEnd, 78.08], [479.2, 73.9], [495.9, 68.2], [513.1, 62.4], [525.4, 58.2],
+  [544.3, 50.5], [555.6, 45.9], [576.5, 37.3], [586.6, 30.8], [595.9, 24.8],
+  [607.9, 15], [613.4, 13.2], [last, 14.4],
+])
+
+export function shelfY(x, z) {
+  const edge = edgeZ(x) - .308, d = Math.max(0, edge - z)
+  const fall = Math.max(0, (d / (edge - basinZ(x)) - .18) / .82)
+  const soil = Math.min(.19, d * .05)
+  return (walkY(x) - soil) * (1 - fall * (.56 + .44 * fall))
+}
 
 // Metres above the river in the hollow between the bridge footings
 // and the shared trail. Columns are distances inland from the walk.

@@ -12,7 +12,7 @@ import { underpass } from './underpass.js'
 import { spillLight } from './lighting.js'
 import {
   first, last, edgeZ, bankZ, corners, inlandZ, walkY, wallStart, wallEnd, landY, trailWest,
-  trailEast, roadZ, roadHalf, roadY,
+  trailEast, roadZ, roadHalf, roadY, median, quayEnd, basinZ, shelfY,
 } from './profile.js'
 import { strips, stations } from './strips.js'
 import { paving, sidewalk, seatFinish, asphalt, stone, lawn, revetment, trail } from './pavement.js'
@@ -90,22 +90,36 @@ export function parkway(parent, m) {
   const grass = strips(parent, lit(lawn(map, m.grass, m.chips, m.gravel)))
   const river = strips(parent, paving(map, revetment), true)
   const coping = strips(parent, paving(map, stone, 0xb6ae9e))
-  const bike = strips(parent, paving(map, trail))
+  const bike = strips(parent, lit(paving(map, trail)))
   const street = strips(parent, paving(map, asphalt))
   for (const strip of [grass, bike, street, walk]) strip.material.userData.survey = true
   for (const strip of [walk, grass, bike, street, coping]) floor(strip.material)
-  const bank = stations(first, last, 0.51, bankZ, corners)
+  const bank = stations(first, last, 0.51, bankZ, [...corners, quayEnd, 376, 469])
 
   const { park, street: crossings } = paths()
-  function top(target, section, cuts) {
-    target.add(bank.map(({ x, s }) => section(x, edgeZ(x), s, walkY(x))), cuts)
+  function top(target, section, cuts, line = bank) {
+    target.add(line.map(({ x, s }) => section(x, edgeZ(x), s, walkY(x))), cuts)
   }
+  const quay = bank.filter(row => row.x <= quayEnd)
   top(river, (x, z, s, y) => [
     [x, -1.5, z - 0.249, s, -1.5], [x, y - 0.206, z - 0.249, s, y - 0.206],
-  ])
+  ], null, quay)
   top(coping, (x, z, s, y) => [
     [x, y - 0.22, z - 0.308, s, -0.22], [x, y, z - 0.308, s, 0],
-  ])
+  ], null, quay)
+  // The wall returns at the end of the rail. Use identical stations
+  // on the two cut faces of the sloping riverbank to close both ends.
+  const shelf = bank.filter(row => row.x >= quayEnd).map(({ x, s }) => {
+    const edge = edgeZ(x) - .308, rim = basinZ(x)
+    return [1.31, 1, .9, .8, .63, .4, .18, .07, .016, 0].map(t => {
+      const z = lerp(edge, rim, t)
+      return [x, shelfY(x, z), z, s, edge - z, edge - z, 9]
+    })
+  })
+  grass.add(shelf)
+  for (const face of [shelf[0], shelf.at(-1).slice().reverse()]) {
+    river.add(face.map(([x, y, z]) => [[x, y, z, z, y], [x, -1.6, z, z, -1.6]]))
+  }
   top(walk, (x, z, s, y) => {
     const w = inlandZ(x) - z
     const outset = z - bankZ(x)
@@ -152,11 +166,22 @@ export function parkway(parent, m) {
       return side < 0 ? row.reverse() : row
     })
   }
-  top(street, (x, z, s) => {
-    const w = roadHalf(x), y = roadY(x), center = roadZ(x)
-    return [[x, y, center - w, s, -w, 0, 2 * w], [x, y + 0.065, center, s, 0, w, w],
-      [x, y, center + w, s, w, 2 * w, 0]]
-  })
+  // Widen the centre of the road around the four columns. Both lanes
+  // share their crown at the noses of the raised island.
+  for (const side of [-1, 1]) {
+    top(street, (x, z, s) => {
+      const h = median(x), w = roadHalf(x) - h, y = roadY(x), center = roadZ(x) + side * h
+      const lane = [[x, y + .065, center, s, 0, w, w], [x, y, center + side * w, s, w, 0, 2 * w]]
+      return side < 0 ? lane.reverse() : lane
+    })
+  }
+  top(coping, (x, z, s) => {
+    const h = median(x), y = roadY(x) + .065, center = roadZ(x)
+    const curb = Math.min(1, h / .4)
+    const at = (d, k) => [x, y + k * curb, center + d, s, d, k]
+    return [at(-h, 0), at(-h, .116), at(-h + .06 * curb, .15),
+      at(h - .06 * curb, .15), at(h, .116), at(h, 0)]
+  }, null, bank.filter(({ x }) => x >= 376 && x <= 469))
   top(coping, (x, z, s) => {
     const curb = roadZ(x) + roadHalf(x) + 0.14, y = roadY(x)
     return [[x, y + 0.11, curb, s, 0], [x, y + 0.22, curb + 5, s, 5]]

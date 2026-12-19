@@ -76,6 +76,13 @@ const finish = `
   float brushHeight=(chip+.26*grain)*.0025;
 `
 
+// Both branches use the same aggregate in plan at the fork, where
+// paving coordinates along the two paths no longer line up.
+const macadam = `
+  vec3 tar=vec3(.112,.104,.097)*(.58+1.67*texture2D(map,vLocal.xz*1.8).g
+    +.67*texture2D(map,vLocal.xz*.32).g);
+`
+
 export const sidewalk = `
   ${finish}
   float bay=3.045;
@@ -96,7 +103,7 @@ export const sidewalk = `
   float textureAmount=.68-.31*tooling;
   float depression=.00084*gap+.00043*bevel+.00051*rut;
   brushHeight-=depression*(1.-smoothstep(.011,.032,aa.x));
-  if(p.x>200. && vLocal.x>154.35 && vLocal.x<342. && edge>.13){
+  if(p.x>200. && vLocal.x>154.35 && vLocal.x<466.84 && edge>.13){
     float period=6.11;
     float panel=seam((p.x-.17)/period)*period;
     vec2 row=vec2(.208,.104);
@@ -120,7 +127,18 @@ export const sidewalk = `
   float rain=1.-.14*wear*wear*(1.6-relief);
   float grime=1.-.39*exp(-max(.0,edge)*4.41)*clamp(.41+grit+1.6*grain,.2,1.);
   vec3 contribution=vec3(sampleBed.r-.279,chip-.2,sampleBed.b-.146);
-  diffuseColor.rgb*=stone*relief*contact*rain*grime*(1.+(speckle+.26*contribution)*textureAmount);
+  // At the return in the wall, the promenade becomes a narrow asphalt
+  // footpath. The dashed centre line starts again after the two paths join.
+  ${macadam}
+  if(vLocal.x>=466.84){
+    float shared=smoothstep(525.,527.,vLocal.x);
+    float line=groove(abs(vStreet.z-vStreet.w)*.5,.043,aa.y);
+    float dash=step(.46,fract(.29*p.x));
+    float lip=1.-.24*exp(-max(edge,0.)*13.)*(1.-smoothstep(513.,515.,vLocal.x)* (1.-shared));
+    diffuseColor.rgb*=mix(tar,vec3(.53,.41,.17),line*shared*dash)*lip;
+  }else{
+    diffuseColor.rgb*=stone*relief*contact*rain*grime*(1.+(speckle+.26*contribution)*textureAmount);
+  }
 `
 
 export const seatFinish = `
@@ -223,8 +241,9 @@ export const asphalt = `
 `
 
 export const trail = `
-  float dash=step(.46,fract(.29*p.x))*smoothstep(1.8,2.8,vStreet.z+vStreet.w);
+  float dash=step(.46,fract(.29*p.x))*smoothstep(1.8,2.8,vStreet.z+vStreet.w)
+    *(1.-smoothstep(512.,517.,vLocal.x));
   float line=groove(abs(p.y),.043,aa.y)*dash;
-  vec3 tar=vec3(.115,.1,.091);
-  diffuseColor.rgb*=mix(tar,vec3(.53,.41,.17),.86*line)*relief;
+  ${macadam}
+  diffuseColor.rgb*=mix(tar,vec3(.53,.41,.17),.86*line);
 `

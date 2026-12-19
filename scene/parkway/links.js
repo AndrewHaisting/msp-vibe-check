@@ -73,6 +73,8 @@ export function paths() {
     path(park, [[x - 0.2, inlandZ(x) - 1], [x + 1.51, trailWest(x + 1.3) + 1]], 1.21)
     path(street, [[x + 1.84, trailEast(x + 2.06) - 1], [x + 3.17, roadZ(x + 2.97) - roadHalf(x + 2.97) + 1]], 1.09)
   }
+  path(park, [[470.8, 85.6], [474.4, 97.7]], 1.37)
+  path(street, [[584.9, 41.7], [587.1, 50.2]], 2.27)
   return { park, street }
 }
 
