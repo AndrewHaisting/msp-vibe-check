@@ -1,0 +1,102 @@
+[
+  {
+    "id": "shoreline",
+    "name": "Shoreline",
+    "kind": "subject"
+  },
+  {
+    "id": "camera",
+    "name": "Camera",
+    "kind": "system"
+  },
+  {
+    "id": "renderer",
+    "name": "Renderer",
+    "kind": "system"
+  },
+  {
+    "id": "controls",
+    "name": "Controls",
+    "kind": "system"
+  },
+  {
+    "id": "bridge",
+    "name": "Bridge",
+    "kind": "subject"
+  },
+  {
+    "id": "environment",
+    "name": "Environment",
+    "kind": "subject"
+  },
+  {
+    "id": "water",
+    "name": "Water",
+    "kind": "subject"
+  },
+  {
+    "id": "sky",
+    "name": "Sky",
+    "kind": "subject"
+  },
+  {
+    "id": "buildings",
+    "name": "Buildings",
+    "kind": "subject"
+  },
+  {
+    "id": "reflections",
+    "name": "Reflections",
+    "kind": "subject"
+  },
+  {
+    "id": "traffic",
+    "name": "Street traffic",
+    "kind": "subject"
+  },
+  {
+    "id": "deck",
+    "name": "Deck",
+    "kind": "subject"
+  },
+  {
+    "id": "island",
+    "name": "Island",
+    "kind": "subject"
+  },
+  {
+    "id": "parkway",
+    "kind": "subject",
+    "name": "West River Parkway"
+  },
+  {
+    "id": "water-works",
+    "kind": "subject",
+    "name": "Water Works at Mill Ruins Park"
+  },
+  {
+    "id": "canopy",
+    "name": "Canopy",
+    "kind": "subject"
+  },
+  {
+    "id": "every-bridge",
+    "name": "Every Bridge Loop",
+    "kind": "subject"
+  },
+  {
+    "id": "viewer",
+    "name": "Viewer",
+    "kind": "system"
+  },
+  {
+    "id": "atmosphere",
+    "name": "Atmosphere",
+    "kind": "subject"
+  },
+  {
+    "id": "vegetation",
+    "name": "Vegetation",
+    "kind": "subject"
+  }
+]

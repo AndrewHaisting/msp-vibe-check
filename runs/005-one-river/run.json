@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "id": "005-one-river",
+  "model": "GPT-6",
+  "purpose": "Combine river flight, the parkway walk and the climb to Earth into one continuous scene while preserving detail and performance.",
+  "startedAt": "2026-12-18T20:44:00.660Z",
+  "baseCommit": "751ac49d7a604197deacd16b366b7b564c0cd81b",
+  "promptCommit": "70f5d9cbbe41199b7098209ed16f797eeb4bf056",
+  "usage": {
+    "basis": "measured",
+    "inputTokens": 194360861,
+    "cachedInputTokens": 192262963,
+    "outputTokens": 399129,
+    "reasoningTokens": 96287
+  },
+  "tokenBudget": 2500000,
+  "endedAt": "2026-12-19T05:58:54.647Z",
+  "endCommit": "e785f7ee62b750ec4af60d1d7b1e05ccdab36d25",
+  "compactions": [
+    "2026-12-18T20:57:15.209Z",
+    "2026-12-18T21:22:36.196Z",
+    "2026-12-18T21:55:36.388Z",
+    "2026-12-18T23:14:42.294Z",
+    "2026-12-18T23:38:03.887Z",
+    "2026-12-19T00:00:21.470Z",
+    "2026-12-19T05:19:46.260Z",
+    "2026-12-19T05:56:26.749Z"
+  ]
+}
