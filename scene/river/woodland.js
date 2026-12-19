@@ -1,3 +1,4 @@
+import { onStrip } from '../trails/lines.js'
 import { hazeGLSL } from '../haze.js'
 // A small library of branch models, shared by all the trees in one stand.
 // Dimensions are relative to tree height. Draw ranges can stop at any of
@@ -292,6 +293,11 @@ export function woodland(scene, atlas, bark, time, night) {
     const clear = avenueVerge(x, z)
     if (z !== original || x !== clear) y = ground(clear, z)
     x = clear
+    if (onStrip(x, z)) {
+      // Consume the same samples so unrelated crowns retain their shape.
+      for (let i = 0; i < (low ? 4 : 5); i++) rng()
+      return
+    }
     const key = floor(x / 133) * 64 + floor(z / 133)
     if (!cells.has(key))
       cells.set(key, {

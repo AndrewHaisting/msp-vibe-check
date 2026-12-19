@@ -2,6 +2,7 @@ import { level } from './course.js'
 export const cell = (i, j) => i * 1024 + j
 const belowPool = (x, z) => level(x, z) - 1
 export let ground = belowPool
+export let nearbyFaces
 
 // A contiguous list of triangle offsets for each 48 m cell. Index the
 // same faces as the renderer, keeping full precision for height queries.
@@ -37,6 +38,26 @@ export function indexGround(xyz, faces) {
   for (let k = 1; k < start.length; k++) start[k] += start[k - 1]
   const ids = new Uint32Array(start.at(-1))
   collect(ids)
+  // Visit a face only in the first of the queried bins that contains
+  // it. A long street or a large triangle can span many grid cells.
+  nearbyFaces = (x0, z0, x1, z1, visit) => {
+    const col = Math.max(left, bin(x0)), row = Math.max(top, bin(z0))
+    for (let z = row; z <= Math.min(bottom, bin(z1)); z++) {
+      for (let x = col; x <= Math.min(right, bin(x1)); x++) {
+        const k = (z - top) * width + x - left
+        for (let i = start[k]; i < start[k + 1]; i++) {
+          const p = ids[i]
+          const a = 3 * faces[p], b = 3 * faces[p + 1], c = 3 * faces[p + 2]
+          const u = Math.min(xyz[a], xyz[b], xyz[c])
+          const v = Math.min(xyz[a + 2], xyz[b + 2], xyz[c + 2])
+          if ((x > col && u < x * 48) || (z > row && v < z * 48)) continue
+          if (u > x1 || v > z1 || Math.max(xyz[a], xyz[b], xyz[c]) < x0 ||
+              Math.max(xyz[a + 2], xyz[b + 2], xyz[c + 2]) < z0) continue
+          visit(xyz, a, b, c)
+        }
+      }
+    }
+  }
   ground = (x, z) => {
     const col = bin(x), row = bin(z)
     if (col < left || col > right || row < top || row > bottom) return belowPool(x, z)

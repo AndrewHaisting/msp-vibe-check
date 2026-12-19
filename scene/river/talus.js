@@ -1,3 +1,4 @@
+import { onStrip } from '../trails/lines.js'
 import { hazeGLSL } from '../haze.js'
 import { inPark } from '../parkway/grade.js'
 import { rockGLSL } from './strata.js'
@@ -120,6 +121,7 @@ function deposits(geo) {
   const rng = seedRandom(3717)
   const cells = new Map()
   function lay(x, y, z, w, h, d, angle, shelf) {
+    if (onStrip(x, z)) return
     const key = cell(floor(x / cellSize), floor(z / cellSize))
     if (!cells.has(key))
       cells.set(key, {

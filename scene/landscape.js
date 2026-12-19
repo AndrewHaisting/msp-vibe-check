@@ -1,3 +1,4 @@
+import { streets } from './trails/streets.js'
 import { parkway } from './parkway/terrain.js'
 import { talus } from './river/talus.js'
 import { eastApproach } from './east-approach.js'
@@ -10,6 +11,7 @@ import { city } from './city.js'
 
 export function landscape(scene, m, texture, maps, shadows, night) {
   const { geo } = terrain(scene, maps, shadows, night)
+  const addPaving = streets(scene, night)
   const works = structures(scene)
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
@@ -18,6 +20,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const animate = riparianForest(scene, texture)
   banks(scene, m, texture)
   const stones = talus(scene, geo)
+  addPaving()
   let phase
   return (t, n) => {
     animate(t, n)

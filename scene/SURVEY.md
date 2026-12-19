@@ -177,3 +177,41 @@ stairs and small openings under the approaches are omitted. Railing
 panels and the paired lanterns are simplified from
 [the reopened deck](https://www.mprnews.org/story/2023/10/27/third-avenue-bridge-reopens-after-two-years)
 and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge/).
+
+### Paths on both banks
+
+The route and pavement extracts in `scene/trails` contain data from
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+Run `python scene/tools/loop.py --extract` after the street and terrain
+surveys with the same Minnesota PBF used for `river-map.py`. Run
+`python scene/tools/terrain.py` again to cut the shoulders. Omit
+`--extract` to reuse the local way and bicycle relation cache.
+
+`network.json` gives two north to south itineraries, anchored to relations
+2175906 and 3365974. The east itinerary leaves the marked construction
+at the University for the parkway. The western route uses Washington
+and 2nd north of 26th. Each crossing record has a west to east deck
+and two approaches, both **from deck to bank**. For a west to east
+crossing reverse the west approach, including its individual node lists.
+Join by node ID. Never connect two ways by proximity alone.
+
+Each node holds the OSM ID followed by local X, Y and Z in metres. Use
+the change in Y over horizontal distance for grade. Ground estimates use
+the 3DEP class 2 points with smoothing by distance. Short overpasses
+interpolate between landings, main decks use the model profiles, and
+the bank itineraries limit steep changes to about 8%. Approaches can
+be much steeper. The `width` field is metres across the tagged facility,
+which can include pedestrian space. `widthSource` distinguishes tagged
+values from inferred widths. Direction tags follow OSM order. Check
+`reversed` before interpreting them. The search uses either direction to
+find physical connections, including sidewalks. It makes no determination
+about present conditions, riding rights, traffic or wheelchair access.
+
+`paving.json` carries just the geometry and appearance classes for the
+viewer. Nearby walks, cross streets and parallel roads are drawn for
+context. The coarser models already supply the principal bridge decks,
+and the detailed Hennepin walk retains its own surfaces. Where both
+models meet, a connected OSM line can still cross curbs, abutments or
+an abrupt change of grade. Stripe patterns, slab joints, lane divisions
+and the treatment of unmarked crossings are illustrative.

@@ -8,6 +8,7 @@ import shapely as s
 import triangle
 from upland import blend, city_survey, envelope, refine
 from rivercodec import delta, pack
+from shoulders import grade_paths
 from scipy.spatial import cKDTree
 
 cache = Path(".overnight-viewer")
@@ -147,6 +148,7 @@ p = shoulders[s.contains_xy(land, shoulders[:, 0], shoulders[:, 1])]
 points.extend(p[cKDTree(points).query(p)[0] > 1.3])
 levels = city_survey(cache / "flight" / "city.npy")
 points = refine(np.asarray(points), land, boundary, levels)
+points, bench = grade_paths(points, land, boundary)
 # Avoid coincident segment endpoints in the PSLG.
 points, idx, rev = np.unique(points, axis=0, return_index=True, return_inverse=True)
 mesh = triangle.triangulate(
@@ -168,6 +170,7 @@ def samples(cls):
 ground, gy = samples(2)
 dists, neighbors = ground.query(v, 6)
 height = blend(v, np.median(gy[neighbors], axis=1), levels, distance)
+height = bench(v, height, distance)
 # Avoid pulling distant high ground into the exposed bar below Ford.
 # The sampled ground cloud stops at the old waterline in this area.
 x, z = v.T
