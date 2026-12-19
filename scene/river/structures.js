@@ -1,3 +1,4 @@
+import { trailBridges, olson } from '../trails/crossings.js'
 import { nicollet } from './nicollet.js'
 import { gorge } from './gorge.js'
 import { university } from './university.js'
@@ -16,6 +17,8 @@ export function structures(scene) {
   stone(scene, works)
   university(works)
   gorge(works)
+  trailBridges(works)
+  olson(works)
   scene.userData.spans = works.shadows
   return works
 }

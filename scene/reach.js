@@ -47,7 +47,8 @@ function riverwalk(scene, m, lamps) {
   overlays.push((x, z) => {
     if (x < -392 || x >= first || z < 50 || z > 238) return -Infinity
     const d = z - wall(x)
-    return 3.245 - Math.max(0, -d - 0.96, d - 18) * 1.07
+    // The path drops down under the railroad behind this wall.
+    return 3.245 - Math.max(0, -d - 0.96, d - 0.58) * 1.07
   })
   const { box, finish } = batch(scene)
   const random = seedRandom(802)

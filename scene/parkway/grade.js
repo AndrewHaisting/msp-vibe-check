@@ -9,6 +9,8 @@ export const backZ = x => roadZ(x) + roadHalf(x) + 5.14
 // The bank projects into the channel at the two overlooks.
 export function subgrade(x, z, base) {
   if (x < first - 12 || x > last + 12 || z < 10 || z > 286) return base
+  if (x < first && z > 186) return x >= first - .25 ? walkY(first) + .58 : base
+  if (x >= last && z > 35) return x === last ? walkY(last) : base
   const d = z - edgeZ(x)
   if (d < (x < quayEnd ? -18 : -31)) return base
   const back = z - backZ(x)

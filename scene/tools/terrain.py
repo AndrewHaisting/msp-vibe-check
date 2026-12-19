@@ -148,7 +148,7 @@ p = shoulders[s.contains_xy(land, shoulders[:, 0], shoulders[:, 1])]
 points.extend(p[cKDTree(points).query(p)[0] > 1.3])
 levels = city_survey(cache / "flight" / "city.npy")
 points = refine(np.asarray(points), land, boundary, levels)
-points, bench = grade_paths(points, land, boundary)
+points, bench = grade_paths(points, land, boundary, features)
 # Avoid coincident segment endpoints in the PSLG.
 points, idx, rev = np.unique(points, axis=0, return_index=True, return_inverse=True)
 mesh = triangle.triangulate(

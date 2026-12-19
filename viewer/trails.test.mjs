@@ -52,8 +52,9 @@ test('both tips of 22 mapped deck paths connect by shared node ID to the correct
 })
 
 test('paving retains separate small decks and clears trees along bends', () => {
-  let spans = 0, count = 0
-  strips((type, half, line) => {
+  let spans = 0, count = 0, bankSpans = 0
+  strips((type, half, line, bankSpan) => {
+    if (bankSpan) bankSpans++
     if (line[0].y !== null) spans++
     assert.ok(half > 0 && type >= 0 && type < 9)
     for (let i = 1; i < line.length; i++) {
@@ -62,6 +63,7 @@ test('paving retains separate small decks and clears trees along bends', () => {
     }
   })
   assert.ok(count > 9000 && spans >= 9)
+  assert.equal(bankSpans, 9)
   markStrip({x:-80, z:-80}, {x:80, z:80}, 2)
   assert.ok(onStrip(-24, -25) && onStrip(0, 0))
   assert.ok(!onStrip(0, 4) && !onStrip(83, 83))

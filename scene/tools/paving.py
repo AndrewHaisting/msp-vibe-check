@@ -35,7 +35,7 @@ def paving(folder, network, ways, category, parse_width, avoid):
             code = 5
         surfaces.append((code, round(10 * min(18, max(width, 1))), points, raised))
 
-    def emit(row):
+    def emit(row, bank=False):
         k = row["way"]
         line = [(x, z, y) for _, x, y, z in row["nodes"]]
         # Clipped spurs often converge on the same short sidewalk.
@@ -44,7 +44,7 @@ def paving(folder, network, ways, category, parse_width, avoid):
             edge = (k, min(start[0], end[0]), max(start[0], end[0]))
             if edge in used:
                 if chain:
-                    add(row, row["kind"], row["width"], chain, "bridge" in row)
+                    add(row, row["kind"], row["width"], chain, (2 if bank else 1) if "bridge" in row else 0)
                     chain = []
                 continue
             used.add(edge)
@@ -52,11 +52,11 @@ def paving(folder, network, ways, category, parse_width, avoid):
                 chain.append((start[1], start[3], start[2]))
             chain.append((end[1], end[3], end[2]))
         if chain:
-            add(row, row["kind"], row["width"], chain, "bridge" in row)
+            add(row, row["kind"], row["width"], chain, (2 if bank else 1) if "bridge" in row else 0)
         guide.append(s.LineString([(x, z) for x, z, y in line]))
 
     for row in network["west"] + network["east"]:
-        emit(row)
+        emit(row, True)
     for crossing in network["crossings"]:
         for row in crossing["west"] + crossing["east"]:
             emit(row)
@@ -110,7 +110,7 @@ def paving(folder, network, ways, category, parse_width, avoid):
         pts = pts[np.r_[True, np.any(np.diff(pts[:, :2], axis=0), axis=1)]]
         if len(pts) < 2:
             continue
-        out.extend([code, width, -len(pts) if raised else len(pts)])
+        out.extend([code + (16 if raised == 2 else 0), width, -len(pts) if raised else len(pts)])
         for p in pts:
             out.extend([p[0] - x, p[1] - z])
             if raised:
