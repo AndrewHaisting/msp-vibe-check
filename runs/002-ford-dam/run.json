@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "id": "002-ford-dam",
+  "model": "GPT-6",
+  "startedAt": "2026-12-18T06:32:45.750Z",
+  "baseCommit": "2b3a6d56108253d79e342d90551ebaca34947e08",
+  "promptCommit": "bd106b8e6d4adf7b496958d4c2739e109597eba9",
+  "usage": {
+    "basis": "measured",
+    "inputTokens": 189655172,
+    "cachedInputTokens": 187604043,
+    "outputTokens": 398074,
+    "reasoningTokens": 83840
+  },
+  "tokenBudget": 5000000,
+  "purpose": "Let people fly the Mississippi in both directions from the Grain Belt sign to Camden Bridge and Ford Dam, exploring recognizable crossings, falls and wooded bluffs at water level by day and night on phones and desktops.",
+  "endedAt": "2026-12-18T20:42:26.680Z",
+  "endCommit": "d6d76d4514b9445bbe88d69dc801a91a2227e097",
+  "compactions": [
+    "2026-12-18T07:00:39.922Z",
+    "2026-12-18T07:26:36.017Z",
+    "2026-12-18T07:52:03.047Z",
+    "2026-12-18T08:15:22.461Z",
+    "2026-12-18T08:41:55.792Z",
+    "2026-12-18T09:09:24.741Z",
+    "2026-12-18T09:38:20.850Z"
+  ]
+}

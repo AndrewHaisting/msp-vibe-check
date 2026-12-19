@@ -1,0 +1,663 @@
+[
+  {
+    "id": "shared-datum",
+    "components": [
+      "shoreline",
+      "camera",
+      "renderer"
+    ],
+    "directions": [
+      "implementation",
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The three tagged scene/SURVEY.md files and viewer cameras use local metres around the same sign. The 002 river/course.js uses negative Y below the drops. The 004 navigation.js clamps to 1 m and to a small box, and its farPlane takes a square root of height. The 002 camera caps height at 100 m."
+      },
+      {
+        "basis": "measured",
+        "text": "I built the 002 terrain in Node and compared river/ground.js to 003 parkway/profile.js at quarter metre X steps from 61 up to 523.8. At 589 of 1,852 positions the ground rose above the clear walking line. The largest intrusion was 0.192 m at X 245. The old reach.js wall was 1.8 m riverward of the walk railing at X 61."
+      },
+      {
+        "basis": "observed",
+        "text": "The 003 verified003-desktop-return frame shows approach arches hanging over the roadway. The 002 finale-hennepin and finale-falls frames show the fitted replacement in river/third.js. The 004 release4-mac-100 and release4views-h1900 frames add the street grid and textured ground missing in the base 100 m view."
+      },
+      {
+        "basis": "observed",
+        "text": "The 002 quality.js and 003 detail.js both use layer 1 for the eye and 2 for reflections. The 004 atmosphere.js instead gives layer 1 to the mirror. The 002 woodland.js uses camera.far to collect tree instances and the 004 flight extends that plane beyond the entire river."
+      }
+    ],
+    "application": "Start with the continuous 002 route and pools. Give 003 the parkway strip, Hennepin approach and post office. Keep a single layer convention. Use the sky, atlas and district from 004, confine the forest workload separately from the horizon and guard negative heights. Use one camera for all guides.",
+    "limitations": "The quarter metre check samples only the path center. Inspect curbs, the west approach, shade and pavement joints separately.",
+    "outcome": "applied",
+    "startedAt": "2026-12-18T20:48:03.177Z",
+    "timestamp": "2026-12-18T20:49:48.896Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2361804,
+      "cachedInputTokens": 2251838,
+      "outputTokens": 3755,
+      "reasoningTokens": 678
+    },
+    "question": "How can one camera and one set of banks support the three routes?"
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "implementation"
+    ],
+    "id": "handoffs",
+    "components": [
+      "camera",
+      "controls",
+      "bridge",
+      "shoreline"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The 003 motion.js returns to the nearest pavement in plan in one step. The 004 journey.js crosses to the sign at 24 m/s before climbing. In 002 the straight-line distance from the Ford end of the route to the opening is about 9.5 km, nearly seven minutes at that speed. All three viewers assign different actions to F."
+      },
+      {
+        "basis": "measured",
+        "text": "I sampled 1,889 equally spaced positions on the 003 line against the rebuilt 002 clearance columns. None is inside solid geometry at eye height. At 208 positions there is structure overhead. The columns cover spans and buildings and omit foliage and park fixtures."
+      },
+      {
+        "basis": "measured",
+        "text": "At 301 samples from the opening to the Hennepin walk start, a straight path stayed clear of the deck but cut into the park flight floor near its end. A 1.5 m sinusoidal lift along the chord cleared both the floor and a conservative 1.18 m railing by the wall. The latter gap was at least 0.61 m within 16 cm of the wall line."
+      }
+    ],
+    "application": "Use a low eased arc for the opening landing and route around overhead structures from other starts. Keep the path controls and the pilot on one camera. Reserve F for fast flight and give each guide its own button. Exploit the height of the climb for long transfers instead of crossing the entire valley at walking altitude.",
+    "limitations": "The clearance field bounds crossings conservatively. Test the landing from several directions and sample the route against the real geometry, including lamps.",
+    "startedAt": "2026-12-18T21:03:05.199Z",
+    "timestamp": "2026-12-18T21:03:54.344Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 639532,
+      "cachedInputTokens": 619407,
+      "outputTokens": 1984,
+      "reasoningTokens": 649
+    },
+    "question": "How can the three guides share the camera without a jump at the riverbank?"
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "id": "valley-seams",
+    "components": [
+      "environment",
+      "shoreline",
+      "water",
+      "sky",
+      "buildings",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Decoded the two tags' land tables. 002 has 29,059 vertices in a 1.2 km band around the channel. Of 26,926 distinct indexed land vertices from 004, 5,410 lie over 1.2 km from the nearest 002 shore sample. The median horizontal gap to the closest 002 vertex between 500 and 1,100 m inland was 64.4 m. Median absolute height difference there was 1.1 m."
+      },
+      {
+        "basis": "observed",
+        "text": "The 002 river/pools.js sheets span X −8,500 to 12,500, Z −5,100 to 2,100, far outside the surveyed bank at many bends. The 004 terrain stops at ±3,840 m and tapers everything beyond 2,780 m toward a sphere. Tapering the gorge in that way would put the floor above the lower pool."
+      },
+      {
+        "basis": "observed",
+        "text": "The 004 sky.js measures metres per pixel to reduce local geometry into a spherical survey. Both that sky and its terrain use survey.glsl, the opening below the sign as the column and a common sun direction. The 004 build sends the local textures before the large maps and warms the scene during transfer."
+      }
+    ],
+    "application": "Use the 002 near-bank elevations throughout, sample the 004 city inland and extend the far edge to the sphere away from the entire channel. Bound the excess pool surface. Keep the 004 atlas projection, signed horizon calculation, street and shadow maps. Warm the local scene during transfer and hold the reveal until all maps are ready.",
+    "limitations": "Comparing nearest vertices tests coverage. The two meshes sample different points, so the height difference includes the effect of relief.",
+    "startedAt": "2026-12-18T21:09:02.865Z",
+    "timestamp": "2026-12-18T21:11:52.409Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2852443,
+      "cachedInputTokens": 2811723,
+      "outputTokens": 6383,
+      "reasoningTokens": 3660
+    },
+    "question": "Where should the measured river give way to the aerial maps during the climb?"
+  },
+  {
+    "promptRefs": [
+      "prompt-3",
+      "launch"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "implementation"
+    ],
+    "id": "world-axis",
+    "components": [
+      "camera",
+      "controls",
+      "environment",
+      "sky",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Tested constrain with a point 120 km from the sign at 50 km altitude. It snapped to X 12,590 m. At 400 m up and 2.3 km inland the eye moved by more than 1.4 km. The longest radius among the decoded terrain vertices is 12,188 m."
+      },
+      {
+        "basis": "derived",
+        "text": "With the planet shader’s radius 6,371,008.8 m, travelling tangent to the globe adds sqrt(R²+x²)−R in height. That is 11.66 m at the edge of the local mesh and 78 km after 1,000 km. At 12 m/s one lap of the equator would take 38.6 days."
+      },
+      {
+        "basis": "observed",
+        "text": "The current camera projects the view into a local tangent plane, and planet.glsl only uses longitude and latitude for geography and weather samples. This allows the same stable sphere intersection if those samples follow a moving frame. The mapped Earth is already available offline."
+      },
+      {
+        "basis": "derived",
+        "text": "The global 4,096 × 2,048 day image in tools/flight/atlas.py gives about 9.77 km per texel at the equator. The local chart uses 4,096 radial steps from 20 m to 3,500 km, about 29 m per radial step at Ford. Both are too coarse for street detail away from the modeled survey."
+      }
+    ],
+    "application": "Keep native metres inside the survey. Carry a tangent frame around the sphere and transform the sample directions for geography and clouds. Scale steering with height. Use spherical arcs for distant arrivals, saving the launch position and orientation for the return. Expose the river route, lift off, free flight and walk in the same controls.",
+    "limitations": "The reference surface is a sphere. The globe texture supports navigation but cannot provide accurate local scenery away from Minneapolis.",
+    "startedAt": "2026-12-18T21:37:19.213Z",
+    "timestamp": "2026-12-18T21:40:05.548Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1411957,
+      "cachedInputTokens": 1386586,
+      "outputTokens": 7528,
+      "reasoningTokens": 5984
+    },
+    "question": "How can a visitor cross Earth at any height, then rejoin either guided route without a cut?"
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-3"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "implementation"
+    ],
+    "id": "heap-trace",
+    "components": [
+      "renderer",
+      "reflections",
+      "camera"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Two Pixel climbs each had a single interval above 20 ms at frame index 2,364. Delaying departure and preallocating the sample buffer moved the slowest interval to about 275 km. Rendering then used just 8 draws and 2,215 triangles."
+      },
+      {
+        "basis": "measured",
+        "text": "In a third diagnostic climb, a 33.3 ms interval at 39.613 s coincided with a drop of 113.65 MiB in used JS heap and 15.56 MiB of backing storage between Chrome samples 129 ms apart. The preceding callback began 36 ms late and ran for 1.1 ms."
+      },
+      {
+        "basis": "inferred",
+        "text": "A major collection is a more plausible source of the late callback than a change in the level of detail at 200 km. The shader and visible scene do not switch at that height."
+      },
+      {
+        "basis": "measured",
+        "text": "In the instrumented Pixel climb I counted 678 objects, one flagged as moving. Full matrix updates took 0.535 ms per frame below 100 m and 0.501 ms above 3 km, even though the local group was hidden from space."
+      },
+      {
+        "basis": "estimated",
+        "text": "Chrome sampling on desktop attributed about 1,664 MiB of cumulative allocations to startup. During 280 turning frames about 39 of 111 MiB of allocations came from WebGL program parameter lookup. These estimates include transient allocations."
+      },
+      {
+        "basis": "observed",
+        "text": "In the installed Three.js WebGLRenderer a nested render selects a different render state, and a lighting state version change triggers a program lookup. The mirror ran inside the water draw, sharing lit materials with the main view."
+      },
+      {
+        "basis": "measured",
+        "text": "An in-browser trial with fixed transforms and the mirror before the main pass cut material cache-key requests from 30,730 to 3,721 on M1 Max and 27,559 to 3,249 on Pixel over the 12 s turn, including warmup. Timed callback p99 fell from 6.4 to 4.1 ms and 12.9 to 10.4 ms respectively."
+      },
+      {
+        "basis": "measured",
+        "text": "After joining all four travel choices, cold movement under the project network limits took 7.915 s on desktop and 8.242 s on Pixel. The Pixel test leaves about 1.76 s to the ten-second target on this visit."
+      }
+    ],
+    "application": "Try the mirror as a separate pass, retain fixed world matrices and update moving objects explicitly. Measure the actual implementation and compare images with a frozen clock. Reduce construction and frame allocations before spending the remaining download margin on detail.",
+    "limitations": "Profiling and heap polling alter timing. The repeated coincidence suggests a cause without proving every stall has the same cause. There is no guarantee that a particular garbage collection will occur at the same time on another visit.",
+    "startedAt": "2026-12-18T22:56:05.570Z",
+    "timestamp": "2026-12-18T23:04:32.284Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 10068703,
+      "cachedInputTokens": 10020465,
+      "outputTokens": 12205,
+      "reasoningTokens": 3476
+    },
+    "question": "What happens near 200 km on the phone and how much load and frame time remain for more scenery?"
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "implementation"
+    ],
+    "id": "quad-cost",
+    "components": [
+      "bridge",
+      "renderer",
+      "water"
+    ],
+    "findings": [
+      {
+        "basis": "estimated",
+        "text": "An initial Chrome allocation sample put about 155 MiB in the bridge workshop’s loft face function. It appended four separate arrays, expanding each four-corner face into six vertices. Array growth and the final typed copies overlap while building a crossing."
+      },
+      {
+        "basis": "measured",
+        "text": "The 17 bridge profile meshes store 566,028 vertices in 29,433,456 bytes. Their largest mesh alone has 122,880 vertices. The corresponding boxes, beams and lamps use 44,655 instances in 28 draws. I saved the ordered float values of all profiles and instances for exact comparison."
+      },
+      {
+        "basis": "observed",
+        "text": "Coating, normal and lighting agree at shared corners within a face, but can differ across the next face. The same material serves both instanced and non-instanced shapes. The installed renderer checks for changes in instancing on every draw."
+      },
+      {
+        "basis": "observed",
+        "text": "The river mesh tested every face against all 145 strips of the bank envelope. Their X coordinates increase, so a short face can find the first intersecting strip and stop at the opposite edge."
+      }
+    ],
+    "application": "Use four records and six indices within each face, with independent records across edges. Replace expanding lists of numbers with blocks of floats. Compare the full triangle stream, the clearance field and the frozen frames. Profile the remaining loops before changing them.",
+    "startedAt": "2026-12-18T23:09:14.541Z",
+    "timestamp": "2026-12-18T23:11:13.420Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2274552,
+      "cachedInputTokens": 2248241,
+      "outputTokens": 4135,
+      "reasoningTokens": 2622
+    },
+    "question": "Which construction buffers and loops can shrink without changing the scene?"
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "scene",
+      "art_direction"
+    ],
+    "id": "at-the-railing",
+    "components": [
+      "traffic",
+      "deck",
+      "bridge",
+      "island"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "Hennepin County estimated 26,500 vehicles, 2,500 pedestrians, 400 people cycling and 13 transit routes per day for the 2024 funding request. The 2026 project notice closes one lane for monitoring.",
+        "citations": [
+          {
+            "cite": "county-2024#crossing",
+            "via": "agent"
+          },
+          {
+            "cite": "hennepin-preservation#work",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The county photograph shows the pair of one-way approaches fanning out on the island. At eye height the expansion joint continues across the sidewalk. The rails fall away to the park stairs before the tower. Cars show above the low median and the pale concrete is darker in the wheel paths.",
+        "citations": [
+          {
+            "cite": "hennepin-preservation#aerial",
+            "via": "agent"
+          },
+          {
+            "cite": "crossing-photo-1",
+            "via": "agent"
+          },
+          {
+            "cite": "crossing-photo-2",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "In the Minnesota extract both one-way decks have three lanes and a 30 mph tag. The positive-X side runs from the bluff to the sign. The two centre lines bend toward increasing X downtown, reaching approximately X 84 and 99 at 1st Street. Southbound widens for turning.",
+        "citations": [
+          {
+            "cite": "river005-mn#south",
+            "via": "previous_run"
+          },
+          {
+            "cite": "river005-mn#north",
+            "via": "previous_run"
+          },
+          {
+            "cite": "river005-mn#bend",
+            "via": "previous_run"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "I took medians of ground returns within 3 m across and 4 m along the downtown road. Near the median, local Y rises from 10.2 at Z 261 to 10.4 at 353 and 11.0 at 475. Some sections of the coarse mesh cover the lane markings in the render.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi",
+            "via": "previous_run"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The fleet sheet lists 514 diesel buses of 40 feet. The illustrated vehicle has a white and blue body with yellow trim.",
+        "citations": [
+          {
+            "cite": "metro-fleet#bus",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Model a summer without temporary diversions. Fit a continuous road and send irregular groups across in the mapped directions. Put a 12.2 m local bus among smaller vehicles. Use a typical afternoon flow above the all-day average of roughly one vehicle every 3.3 seconds across both carriageways.",
+    "limitations": "Traffic timing, vehicles and lane widths are estimates. The photos and counts describe different years. The mapped speed is a reference for scale. This is a visual model of the through lanes, with simplified turns, bus service and junctions.",
+    "startedAt": "2026-12-18T23:20:37.253Z",
+    "timestamp": "2026-12-18T23:24:15.169Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4373705,
+      "cachedInputTokens": 4310983,
+      "outputTokens": 6498,
+      "reasoningTokens": 1219
+    },
+    "question": "Which vehicles use the suspension bridge, how do the lanes line up and what can we see from the railing?"
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-6"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "scene",
+      "art_direction"
+    ],
+    "id": "above-the-lock",
+    "components": [
+      "parkway",
+      "water-works",
+      "shoreline",
+      "bridge",
+      "canopy"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The unlit last stretch in bank0-n420 and the view back in bank0-u523 lack an edge above the basin, a connection between the two paths or any sense of arrival. From the side the bridge columns stand in the street."
+      },
+      {
+        "basis": "documented",
+        "text": "The paver walk connects across the lawn to the two-way bicycle path by a short asphalt link at the end of the railing. The following asphalt paths converge at a common trail.",
+        "citations": [
+          {
+            "cite": "river005-mn#westbank",
+            "via": "agent"
+          },
+          {
+            "cite": "hennepin-2018#downstream",
+            "via": "previous_run"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "In local metres the basin makes a sudden 7 to 8 m step away from the footway at X 466. The aerial shows a line parallel to shore within this new strip and the later oblique shows trees growing between the path and the water.",
+        "citations": [
+          {
+            "cite": "river005-mn#basin",
+            "via": "agent"
+          },
+          {
+            "cite": "hennepin-2018#downstream",
+            "via": "previous_run"
+          },
+          {
+            "cite": "phase-two#west",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "In the 003 survey window I took the 98th percentile of class 1 points above Y −1 in 10 m squares. At X,Z 375,100 the top is 9.62 m above water. At 465,83, 488,75 and 518,80 the estimates are 11.43, 10.98 and 13.01 m. These locate stands, not individual species.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi",
+            "via": "previous_run"
+          },
+          {
+            "cite": "hennepin-2018#third-avenue",
+            "via": "previous_run"
+          },
+          {
+            "cite": "phase-two#west",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "The one-way approaches around the land pier split near X 376 and rejoin near 469. By the bridge they run about 7 m apart, with the inland lane beside the park.",
+        "citations": [
+          {
+            "cite": "river005-mn#divided",
+            "via": "agent"
+          },
+          {
+            "cite": "hennepin-2018#third-avenue",
+            "via": "previous_run"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Across the street the new park rises behind pale paving and a permeable metal rail. Wood-topped seats follow stepped concrete strips, with grasses, flowers and limestone above them. A canopy frames the playground near the upstream ramp.",
+        "citations": [
+          {
+            "cite": "water-works-park#steps",
+            "via": "agent"
+          },
+          {
+            "cite": "water-works-park#rail",
+            "via": "agent"
+          },
+          {
+            "cite": "water-works-park#planting",
+            "via": "agent"
+          },
+          {
+            "cite": "phase-two#current",
+            "via": "agent"
+          },
+          {
+            "cite": "river005-mn#mezzanine",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Median ground elevations in 4 m squares at local X,Z 531,94 then 537,105 then 538,112 rise from 3.26 to 4.84 to 6.29 m above pool.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi",
+            "via": "previous_run"
+          }
+        ]
+      }
+    ],
+    "application": "Keep the walking line. Rebuild the fork, vegetated slope and barrier, then pass the pier on separate carriageways. Give the elevated park a visible face, young street trees and the layered order of lawn, seating, garden and stone.",
+    "limitations": "The orthophoto predates the park and the 3DEP returns include bridge construction. I used them for alignment and scale and the park board images for the finished landscape. Fence pattern, lane widths, fixtures and exact planting are interpretations.",
+    "startedAt": "2026-12-19T00:00:47.581Z",
+    "timestamp": "2026-12-19T00:04:01.191Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2858129,
+      "cachedInputTokens": 2782230,
+      "outputTokens": 6315,
+      "reasoningTokens": 855
+    },
+    "question": "What lines the west bank footway between the post office, Third Avenue Bridge and the Water Works trail split?"
+  },
+  {
+    "promptRefs": [
+      "prompt-7"
+    ],
+    "outcome": "applied",
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "id": "loop-plan",
+    "components": [
+      "every-bridge",
+      "parkway",
+      "shoreline",
+      "bridge"
+    ],
+    "findings": [
+      {
+        "basis": "documented",
+        "text": "The Metro Mississippi guide distinguishes the two gorge trails, connects them by the Ford ramps and takes the east route inland through Southeast 5th and 14th. Saint Paul identifies its east bluff path as a shared bicycle and pedestrian trail.",
+        "citations": [
+          {
+            "cite": "metro-mississippi#ford",
+            "via": "agent"
+          },
+          {
+            "cite": "gorge-park#bluff",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "North of downtown there is a new connection between 26th and Ole Olson Park below the BNSF crossing. At Upper Harbor the announcement describes future extensions. In the extract, the west route uses Washington and 2nd, the east route Marshall.",
+        "citations": [
+          {
+            "cite": "olson#bnsf",
+            "via": "agent"
+          },
+          {
+            "cite": "upper-harbor#entrance",
+            "via": "agent"
+          },
+          {
+            "cite": "river005-mn#westloop",
+            "via": "agent"
+          },
+          {
+            "cite": "river005-mn#eastloop",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The view from Ole Olson shows separate swaths of pale and dark paving, a strip of grass and a curved light standard beside the water.",
+        "citations": [
+          {
+            "cite": "olson#promenade",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "At campus ways 704086795 and 704086796 are tagged construction in the extract. The park board describes slope failure and a stabilization project nearby. Neither establishes present bicycle access.",
+        "citations": [
+          {
+            "cite": "river005-mn#campus",
+            "via": "agent"
+          },
+          {
+            "cite": "campus-slope#crossing",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Shortest paths weighted toward the two route relations, with main river crossings and the construction paths excluded, connect node 13738639916 to 5131133742 in 17,582 m and 1750619979 to 248125717 in 18,959 m. I used shared node IDs from the PBF. The earlier rounded coordinates alone cannot distinguish grade separation.",
+        "citations": [
+          {
+            "cite": "river005-mn#westloop",
+            "via": "agent"
+          },
+          {
+            "cite": "river005-mn#eastloop",
+            "via": "agent"
+          },
+          {
+            "cite": "river005-mn#gorgeends",
+            "via": "agent"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "I found path, footway or cycleway records across 13 main river bridges, including sidewalks on Broadway and Lake. Some deck ends run far inland before the first accessible connection in the graph. A plan crossing alone cannot serve as a ramp.",
+        "citations": [
+          {
+            "cite": "river005-mn#spans",
+            "via": "agent"
+          },
+          {
+            "cite": "river005-mn#eastloop",
+            "via": "agent"
+          },
+          {
+            "cite": "river005-mn#westloop",
+            "via": "agent"
+          }
+        ]
+      }
+    ],
+    "application": "Keep two continuous longitudinal itineraries. Route around the mapped construction on East River Parkway. Preserve directed chains and the original nodes on side connections and crossing choices for future inspection. Retain the detailed central walk surface and the hand-built decks.",
+    "limitations": "A connected drawing is not a riding permission or a clearance survey. The choices can include sidewalks, on-street sections and one-way facilities. The campus bypass, slopes, widths and bridge interfaces need field checks.",
+    "startedAt": "2026-12-19T05:11:41.509Z",
+    "timestamp": "2026-12-19T05:16:30.897Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7419609,
+      "cachedInputTokens": 7373742,
+      "outputTokens": 9514,
+      "reasoningTokens": 2044
+    },
+    "question": "Which paths, detours and bridge landings form a continuous route on each side of the Mississippi?"
+  }
+]

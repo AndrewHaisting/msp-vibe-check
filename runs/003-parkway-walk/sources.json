@@ -1,0 +1,437 @@
+[
+  {
+    "id": "west-river-osm",
+    "title": "Downtown Minneapolis and the west riverfront",
+    "type": "map",
+    "publisher": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/#map=17/44.983/-93.264",
+    "license": "ODbL 1.0",
+    "locators": {
+      "extract": {
+        "label": "OSM XML bounding box around Hennepin and Third Avenue",
+        "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-93.2687,44.9796,-93.2520,44.9875"
+      },
+      "way-6026443": {
+        "label": "Diagonal footpath",
+        "url": "https://www.openstreetmap.org/way/6026443"
+      },
+      "way-81049499": {
+        "label": "Shared asphalt trail at Hennepin",
+        "url": "https://www.openstreetmap.org/way/81049499"
+      },
+      "way-129778222": {
+        "label": "Shared trail by post office",
+        "url": "https://www.openstreetmap.org/way/129778222"
+      },
+      "way-151368629": {
+        "label": "Bridge stairs",
+        "url": "https://www.openstreetmap.org/way/151368629"
+      },
+      "way-151368636": {
+        "label": "Riverside promenade",
+        "url": "https://www.openstreetmap.org/way/151368636"
+      },
+      "way-794151797": {
+        "label": "West River Parkway",
+        "url": "https://www.openstreetmap.org/way/794151797"
+      },
+      "way-900530990": {
+        "label": "Second link to parkway",
+        "url": "https://www.openstreetmap.org/way/900530990"
+      },
+      "way-900530992": {
+        "label": "First link to parkway",
+        "url": "https://www.openstreetmap.org/way/900530992"
+      },
+      "way-1507996534": {
+        "label": "Connecting footway",
+        "url": "https://www.openstreetmap.org/way/1507996534"
+      },
+      "way-151368634": {
+        "label": "Branch to the shared trail",
+        "url": "https://www.openstreetmap.org/way/151368634"
+      },
+      "way-117219841": {
+        "label": "James I Rice Parkway Trail by the steps",
+        "url": "https://www.openstreetmap.org/way/117219841"
+      },
+      "way-151368643": {
+        "label": "Projecting stair landing",
+        "url": "https://www.openstreetmap.org/way/151368643"
+      },
+      "way-220958516": {
+        "label": "Upper stair upstream of Hennepin Avenue",
+        "url": "https://www.openstreetmap.org/way/220958516"
+      },
+      "way-1507996530": {
+        "label": "Middle flight upstream of Hennepin Avenue",
+        "url": "https://www.openstreetmap.org/way/1507996530"
+      },
+      "way-1507996528": {
+        "label": "Lower return flight upstream of Hennepin Avenue",
+        "url": "https://www.openstreetmap.org/way/1507996528"
+      },
+      "way-424129526": {
+        "label": "Bridge outline and abutments",
+        "url": "https://www.openstreetmap.org/way/424129526"
+      },
+      "way-1383334797": {
+        "label": "Upper switchback at the downtown end",
+        "url": "https://www.openstreetmap.org/way/1383334797"
+      },
+      "way-129778221": {
+        "label": "Lower ramp to West River Parkway",
+        "url": "https://www.openstreetmap.org/way/129778221"
+      },
+      "way-23125944": {
+        "label": "Martin Olav Sabo Post Office, main footprint",
+        "url": "https://www.openstreetmap.org/way/23125944"
+      },
+      "way-146806743": {
+        "label": "Post office service wing",
+        "url": "https://www.openstreetmap.org/way/146806743"
+      },
+      "way-1429607785": {
+        "label": "Post office link",
+        "url": "https://www.openstreetmap.org/way/1429607785"
+      }
+    }
+  },
+  {
+    "id": "pitz-first-bridge",
+    "title": "First Bridge Park",
+    "type": "photograph",
+    "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html",
+    "publisher": "Marjorie Pitz",
+    "locators": {
+      "photo-0": {
+        "label": "River edge looking toward Third Avenue",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#0"
+      },
+      "photo-1": {
+        "label": "Wall, paving and lighting",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#1"
+      },
+      "photo-2": {
+        "label": "Bronzes on the wall",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#2"
+      },
+      "photo-3": {
+        "label": "Turtles and trails",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#3"
+      },
+      "photo-4": {
+        "label": "Frogs",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#4"
+      },
+      "photo-5": {
+        "label": "Worm and turtle",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#5"
+      },
+      "photo-6": {
+        "label": "Animal tracks",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#6"
+      },
+      "photo-7": {
+        "label": "Spirit Island Split",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#7"
+      },
+      "photo-8": {
+        "label": "Bridge footings",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#8"
+      },
+      "photo-9": {
+        "label": "1855 pavement panel",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#9"
+      },
+      "photo-10": {
+        "label": "Etched panel",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#10"
+      }
+    }
+  },
+  {
+    "id": "kochmann-walk",
+    "title": "Riverfront Walkway Approaching Hennepin Avenue Bridge",
+    "publisher": "Federal Highway Administration, America’s Byways",
+    "attribution": "Chuck Kochmann, October 2004",
+    "type": "photograph",
+    "url": "https://fhwaapps.fhwa.dot.gov/bywaysp/photos/56169"
+  },
+  {
+    "id": "heritage-trail-photos",
+    "title": "St. Anthony Falls Heritage Trail Photos",
+    "type": "photograph",
+    "publisher": "TrailLink",
+    "url": "https://www.traillink.com/trail-gallery/st-anthony-falls-heritage-trail/",
+    "locators": {
+      "sign": {
+        "label": "Under the Hennepin Avenue Bridge, 22035",
+        "url": "https://cloudfront.traillink.com/photos/st-anthony-falls-heritage-trail_22035_sc.jpg"
+      },
+      "park": {
+        "label": "First Bridge Park, 22038",
+        "url": "https://cloudfront.traillink.com/photos/st-anthony-falls-heritage-trail_22038_sc.jpg"
+      },
+      "trail": {
+        "label": "First Bridge Park looking out over the shared trail, 22036",
+        "url": "https://cloudfront.traillink.com/photos/st-anthony-falls-heritage-trail_22036_sc.jpg"
+      }
+    }
+  },
+  {
+    "id": "usgs-3dep",
+    "title": "USGS 3DEP LiDAR Point Clouds",
+    "type": "geospatial_dataset",
+    "url": "https://registry.opendata.aws/usgs-lidar/",
+    "publisher": "US Geological Survey",
+    "locators": {
+      "central-mississippi": {
+        "label": "MN_CentralMissRiver_4_B22",
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json"
+      }
+    }
+  },
+  {
+    "id": "west-downtown-walk",
+    "title": "Downtown West, Day 4",
+    "type": "photograph",
+    "publisher": "Streets.mn",
+    "url": "https://streets.mn/2018/02/09/downtown-west-day-4/",
+    "locators": {
+      "photo-3": {
+        "label": "Suspension tower",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/03-4-1024x576.jpg"
+      },
+      "photo-4": {
+        "label": "Main Post Office from the bridge",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/04-4-1024x576.jpg"
+      },
+      "photo-5": {
+        "label": "Large bronze turtle",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/05-4-1024x576.jpg"
+      },
+      "photo-6": {
+        "label": "Small bronze turtle",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/06-4-1024x576.jpg"
+      },
+      "photo-7": {
+        "label": "Three bronze toads",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/07-4-1024x576.jpg"
+      }
+    }
+  },
+  {
+    "id": "mprb-first-bridge",
+    "title": "First Bridge Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/first_bridge_park/"
+  },
+  {
+    "id": "hennepin-2018",
+    "title": "High Resolution Orthoimagery, Hennepin County, Minnesota, Spring 2018",
+    "type": "geospatial_dataset",
+    "publisher": "Minnesota Geospatial Information Office",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/1126f25f82da4a43bf3eac6a9b492aa1/info/metadata/metadata.xml?format=default&output=html",
+    "locators": {
+      "first-bridge": {
+        "label": "First Bridge Park, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479045.89,4981182.46,479217.61,4981381.29&WIDTH=1789&HEIGHT=2071&FORMAT=image/jpeg"
+      },
+      "post-office": {
+        "label": "Main Post Office, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479138.74,4981086.73,479310.45,4981285.56&WIDTH=1789&HEIGHT=2071&FORMAT=image/jpeg"
+      },
+      "third-avenue": {
+        "label": "Third Avenue west approach, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479230.60,4980973.51,479404.20,4981174.56&WIDTH=1808&HEIGHT=2094&FORMAT=image/jpeg"
+      },
+      "downstream": {
+        "label": "Below Third Avenue, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479317.43,4980885.97,479490.84,4981083.11&WIDTH=1806&HEIGHT=2053&FORMAT=image/jpeg"
+      }
+    }
+  },
+  {
+    "id": "streets-urban-nature",
+    "title": "Urban Nature: Discovering the Idiosyncratic Greenery of Downtown Minneapolis",
+    "publisher": "Streets.mn",
+    "type": "photograph",
+    "attribution": "Bryan Formhals, 2024",
+    "url": "https://streets.mn/2024/08/19/urban-nature-in-downtown-minneapolis/",
+    "locators": {
+      "first-bridge": {
+        "label": "First Bridge Park viewed from Third Avenue Bridge, May 2024",
+        "url": "https://media.streets.mn/wp-content/uploads/2024/08/May-18-2024-5-1024x768.jpg"
+      }
+    }
+  },
+  {
+    "id": "mprb-park-trees",
+    "title": "Park Trees, msvcMPRB_ParkTrees_PROD",
+    "type": "geospatial_dataset",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://services.arcgis.com/afSMGVsC7QlRK1kZ/ArcGIS/rest/services/msvcMPRB_ParkTrees_PROD/FeatureServer"
+  },
+  {
+    "id": "falls-guidelines",
+    "title": "St. Anthony Falls Historic District Design Guidelines (2012)",
+    "type": "government_record",
+    "publisher": "City of Minneapolis",
+    "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/St.-Anthony-Falls-District-Design-Guidelines.pdf",
+    "locators": {
+      "corridor": {
+        "label": "Page 145, Rail Corridor River Edge and promenade photo",
+        "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/St.-Anthony-Falls-District-Design-Guidelines.pdf#page=151"
+      },
+      "linear": {
+        "label": "Page 146, objectives and site guidelines",
+        "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/St.-Anthony-Falls-District-Design-Guidelines.pdf#page=152"
+      }
+    }
+  },
+  {
+    "id": "haven-leafy-grass",
+    "title": "Leafy Grass",
+    "type": "asset",
+    "publisher": "Poly Haven",
+    "url": "https://polyhaven.com/a/leafy_grass",
+    "license": "CC0 1.0",
+    "attribution": "Charlotte Baglioni"
+  },
+  {
+    "id": "haven-sparse-grass",
+    "title": "Sparse Grass",
+    "type": "asset",
+    "publisher": "Poly Haven",
+    "url": "https://polyhaven.com/a/sparse_grass",
+    "license": "CC0 1.0"
+  },
+  {
+    "id": "haven-wood-chip-path",
+    "title": "Wood Chip Path",
+    "type": "asset",
+    "publisher": "Poly Haven",
+    "url": "https://polyhaven.com/a/wood_chip_path",
+    "license": "CC0 1.0",
+    "attribution": "Dimitrios Savva"
+  },
+  {
+    "id": "hughes-anchorage",
+    "title": "The Design of a Suspension Bridge Anchorage System, William R. Hughes",
+    "publisher": "Civil Engineering Practice, Spring/Summer 1993",
+    "type": "engineering_document",
+    "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1-04.pdf",
+    "locators": {
+      "plan": {
+        "label": "Figure 1, general plan and elevation, p. 42",
+        "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1-04.pdf#page=2"
+      },
+      "housing": {
+        "label": "Figures 2 and 3, section and isometric, pp. 44–45",
+        "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1-04.pdf#page=4"
+      }
+    }
+  },
+  {
+    "id": "mndot-27636",
+    "title": "Father Louis Hennepin Bridge, Bridge 27636",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.dot.state.mn.us/historicbridges/27636.html",
+    "type": "government_record"
+  },
+  {
+    "id": "hennepin-under-2010",
+    "title": "Underneath the Hennepin Avenue Bridge",
+    "publisher": "Wikimedia Commons",
+    "type": "photograph",
+    "url": "https://commons.wikimedia.org/wiki/File:Underneath_the_Hennepin_Avenue_Bridge.jpg",
+    "locators": {
+      "west": {
+        "label": "Looking inland from First Bridge Park",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Underneath_the_Hennepin_Avenue_Bridge.jpg"
+      }
+    }
+  },
+  {
+    "id": "drew-hennepin",
+    "title": "Hennepin Reflections",
+    "type": "photograph",
+    "publisher": "William Drew Photography",
+    "url": "https://www.williamdrewphotography.com/store/art_print_products/us-mn-minneapolis-hennepin-reflections"
+  },
+  {
+    "id": "mnhs-anfinson",
+    "type": "historical_record",
+    "title": "Unearthing the Invisible. Archaeology at the Riverfront, Scott F. Anfinson",
+    "publisher": "Minnesota History, Spring/Summer 2003",
+    "url": "https://storage.googleapis.com/mnhs-org-support/mn_history_articles/58/v58i05-06p320-331.pdf",
+    "locators": {
+      "towers": {
+        "label": "Page 324, 1876 tower photograph and finds",
+        "url": "https://storage.googleapis.com/mnhs-org-support/mn_history_articles/58/v58i05-06p320-331.pdf#page=5"
+      },
+      "anchors": {
+        "label": "Page 325, anchors and link bars in the park",
+        "url": "https://storage.googleapis.com/mnhs-org-support/mn_history_articles/58/v58i05-06p320-331.pdf#page=6"
+      },
+      "tour": {
+        "label": "Page 326, stop 1 on the walking tour",
+        "url": "https://storage.googleapis.com/mnhs-org-support/mn_history_articles/58/v58i05-06p320-331.pdf#page=7"
+      }
+    }
+  },
+  {
+    "id": "polyhaven-concrete-floor-03",
+    "title": "Concrete Floor 03",
+    "publisher": "Poly Haven, Matterfield and Rob Tuytel",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/concrete_floor_03",
+    "locators": {
+      "diffuse": {
+        "label": "1K diffuse JPEG",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_03/concrete_floor_03_diff_1k.jpg"
+      }
+    }
+  },
+  {
+    "id": "polyhaven-concrete-floor",
+    "title": "Concrete Floor",
+    "publisher": "Poly Haven, eye-candy.xyz",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/concrete_floor",
+    "locators": {
+      "diffuse": {
+        "label": "1K diffuse JPEG",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor/concrete_floor_diff_1k.jpg"
+      }
+    }
+  },
+  {
+    "id": "polyhaven-gravel-embedded-concrete-02",
+    "title": "Gravel Embedded Concrete 02",
+    "publisher": "Poly Haven, Charlotte Baglioni",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/gravel_embedded_concrete_02",
+    "locators": {
+      "diffuse": {
+        "label": "1K diffuse JPEG",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_embedded_concrete_02/gravel_embedded_concrete_02_diff_1k.jpg"
+      }
+    }
+  },
+  {
+    "id": "dmna-post-office",
+    "type": "historical_record",
+    "url": "https://www.thedmna.org/wp-content/uploads/2022/09/Mpls-Post-Office-long-hx-re-edited-7-17-22.pdf",
+    "title": "Minneapolis Post Office",
+    "publisher": "Downtown Minneapolis Neighborhood Association",
+    "locators": {
+      "addition": {
+        "label": "Page 3, riverfront addition and Tony Webster photograph",
+        "url": "https://www.thedmna.org/wp-content/uploads/2022/09/Mpls-Post-Office-long-hx-re-edited-7-17-22.pdf#page=3"
+      }
+    }
+  }
+]

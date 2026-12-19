@@ -1,0 +1,142 @@
+[
+  {
+    "id": "promenade",
+    "name": "First Bridge Park promenade",
+    "kind": "subject"
+  },
+  {
+    "id": "parkway",
+    "name": "West River Parkway",
+    "kind": "subject"
+  },
+  {
+    "id": "first-bridge",
+    "name": "First Bridge Park",
+    "kind": "subject"
+  },
+  {
+    "id": "camera",
+    "name": "Camera",
+    "kind": "system"
+  },
+  {
+    "id": "shoreline",
+    "name": "Shoreline",
+    "kind": "subject"
+  },
+  {
+    "id": "seat-wall",
+    "name": "Serpentine seat wall",
+    "kind": "subject"
+  },
+  {
+    "id": "railing",
+    "name": "Railing",
+    "kind": "subject"
+  },
+  {
+    "id": "trail-lighting",
+    "name": "Promenade lighting",
+    "kind": "subject"
+  },
+  {
+    "id": "canopy",
+    "name": "Canopy",
+    "kind": "subject"
+  },
+  {
+    "id": "vegetation",
+    "name": "Vegetation",
+    "kind": "subject"
+  },
+  {
+    "id": "bridge",
+    "name": "Bridge",
+    "kind": "subject"
+  },
+  {
+    "id": "deck",
+    "name": "Deck",
+    "kind": "subject"
+  },
+  {
+    "id": "girders",
+    "name": "Girders",
+    "kind": "subject"
+  },
+  {
+    "id": "suspension",
+    "name": "Suspension",
+    "kind": "subject"
+  },
+  {
+    "id": "bridge-lighting",
+    "name": "Bridge Lighting",
+    "kind": "subject"
+  },
+  {
+    "id": "public-art",
+    "name": "Riverfront public art",
+    "kind": "subject"
+  },
+  {
+    "id": "main-post-office",
+    "name": "Minneapolis Main Post Office",
+    "kind": "subject"
+  },
+  {
+    "id": "buildings",
+    "name": "Buildings",
+    "kind": "subject"
+  },
+  {
+    "id": "renderer",
+    "name": "Renderer",
+    "kind": "system"
+  },
+  {
+    "id": "viewer",
+    "name": "Viewer",
+    "kind": "system"
+  },
+  {
+    "id": "reflections",
+    "name": "Reflections",
+    "kind": "subject"
+  },
+  {
+    "id": "leaves",
+    "name": "Leaves",
+    "kind": "subject"
+  },
+  {
+    "id": "island",
+    "name": "Island",
+    "kind": "subject"
+  },
+  {
+    "id": "sign",
+    "name": "Sign",
+    "kind": "subject"
+  },
+  {
+    "id": "controls",
+    "name": "Controls",
+    "kind": "system"
+  },
+  {
+    "id": "branches",
+    "name": "Branches",
+    "kind": "subject"
+  },
+  {
+    "id": "water-surface",
+    "name": "Water Surface",
+    "kind": "subject"
+  },
+  {
+    "id": "sky",
+    "name": "Sky",
+    "kind": "subject"
+  }
+]
