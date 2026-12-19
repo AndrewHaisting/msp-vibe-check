@@ -1,10 +1,16 @@
 import { deck, approaches, pier, signals, sides } from './spans.js'
+import { landing, lowryWalk } from '../trails/landings.js'
+
+// The western decks descend to the surveyed path rather than ending
+// above the bluff on the short generic approach.
+const eastOnly = sign => sign > 0 ? [0, 0] : undefined
 
 function camden(site) {
   const { box, beam, shadow, finish } = site
   const y = 13.23,
     width = 21.34
-  deck(site, -171, 227, y, width, { paint: 0x98afba, depth: 2.3, lamps: 36 })
+  deck(site, -171, 227, y, width, { paint: 0x98afba, depth: 2.3, lamps: 36, lampInset: 0, ramp: eastOnly })
+  landing(site, true, y, width, 2.2)
   for (const t of [-153, -94, -35, 39, 99, 160, 220]) {
     for (const x of [-6, 0, 6]) {
       box(0xaea08b, x, 6.29, t, 1.87, 9.6, 2.1)
@@ -83,8 +89,19 @@ function rail(site, through) {
     box(iron, 0, rail - 0.54, t, width - 0.7, 0.45, length)
     if (through && !channel) box(iron, 0, rail - 1.75, t, width - 1.28, 1.46, length, 0.42)
   }
-  const a = spans[0] - 18,
-    b = spans.at(-1) + 18
+  // At Camden Place a separate rail span carries the tracks over
+  // St Anthony Parkway and its path before the fill begins.
+  const a = spans[0] - (through ? 18 : 58)
+  const b = spans.at(-1) + 18
+  if (!through) {
+    const length = spans[0] - a, t = a + length / 2
+    for (const u of [-2.9, -1.1, 1.1, 2.9]) {
+      box(iron, u, rail - .91, t, .16, 1.33, length, .66)
+      box(iron, u, rail - 1.56, t, .42, .11, length, .73)
+    }
+    for (let v = a; v < spans[0]; v += 3.6)
+      box(iron, 0, rail - .75, v, width - .9, .76, .16)
+  }
   approaches(site, a, b, rail, width)
   for (let t = a; t < b; t += 0.68) box(0x4e3930, 0, rail - 0.19, t, width - 0.3, 0.22, 0.32)
   for (const side of sides) {
@@ -104,7 +121,10 @@ function lowry(site) {
     w = 31.6,
     r = 68.58
   const blue = 0x2869ab
-  deck(site, -162, 168, y, w, { count: 8, depth: 2.36, paint: 0x96a4ae, bulb: 0xd7eaff })
+  deck(site, -162, 168, y, w, {
+    count: 8, depth: 2.36, paint: 0x96a4ae, walk: 4.3, promenade: lowryWalk, ramp: eastOnly,
+  })
+  landing(site, false, y, w, 4.3)
   for (const side of sides) {
     const t = r * side
     box(0x998776, 0, water + 0.41, t, 35, 2.09, 6.3)
@@ -184,7 +204,7 @@ function avenues(site, plymouth) {
 export function north({ site }) {
   camden(site('Camden', -5185, -1358, -0.211, 0.978))
   rail(site('Camden Place', -4850, -1273, -0.522, 0.853), false)
-  lowry(site('Lowry', -3019, -812, -0.52, 0.854))
+  lowry(site('Lowry', -3013.5, -808.7, -0.497, 0.868))
   rail(site('BNSF North', -2169, -342, -0.52, 0.854), true)
   avenues(site('Broadway', -1694, 45, -0.59, 0.807), false)
   avenues(site('Plymouth', -1053, 263, -0.121, 0.993), true)

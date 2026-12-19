@@ -230,6 +230,12 @@ def section(key, nodes):
 def deck_grade(name, xz):
     # Same deck datums and profile approximations as the span models.
     x, z = xz.T
+    if name == "Camden":
+        t = -.211 * (x + 5185) + .978 * (z + 1358)
+        return 13.39 - 7.45 * np.clip((t - 227) / 171, 0, 1)
+    if name == "Lowry":
+        t = -.497 * (x + 3013.5) + .868 * (z + 808.7)
+        return 13.03 - 8.04 * np.clip((t - 168) / 178, 0, 1)
     if name == "Hennepin":
         d = np.maximum(z - 186, 0)
         k = np.minimum(d, 28)
@@ -247,7 +253,7 @@ def deck_grade(name, xz):
         t = (x - 9018)*-.515 + (z + 230)*.857
         return 6.99 + .00268*t - .000056*t*t
     return np.full(len(x), {
-        "Camden": 13.39, "Lowry": 13.03, "Broadway": 10.91, "Plymouth": 11.42,
+        "Broadway": 10.91, "Plymouth": 11.42,
         "Stone Arch": 1.18, "Tenth Avenue": 11.53, "Bridge No. 9": 3.74,
         "Washington Avenue": 10,
     }[name])
@@ -285,6 +291,9 @@ def fit(paths, links):
             # the lower level and spread the climb out onto both banks.
             if bank == 1:
                 y = np.maximum(y, np.interp(u, [9300, 9310, 9410, 9420], [-100, 10.1, 10, -100]))
+                # The campus bypass runs under the lower Washington
+                # Avenue girders. Cut the model bed for head clearance.
+                y = np.minimum(y, np.interp(u, [10028, 10043, 10077, 10091], [30, -5.45, -5.45, 30]))
             if bank == 0:
                 y = np.minimum(y, np.interp(u, [3651, 3656, 3668, 3673], [100, 2.83, 2.83, 100]))
             # Limit the estimated grade to about 8% between survey anchors.
@@ -319,8 +328,16 @@ def build(paths, links):
     def route_data(parts):
         return [section(k, ns) for k, ns in parts]
 
-    crossings = [dict(name=name, deck=section(*deck), west=route_data(west), east=route_data(east))
-                 for name, deck, west, east in links]
+    crossings = []
+    for name, deck, west, east in links:
+        row = section(*deck)
+        # Many deck ways have just two or three nodes. A straight chord
+        # between heights can run through the crown of a long bridge.
+        # Give the model profile its own distance axis, preserving IDs.
+        xz, _, s = sampled(position(deck[1]), 5)
+        y = deck_grade(name, xz)
+        row["profile"] = [[round(float(t), 3), round(float(h), 3)] for t, h in zip(s, y)]
+        crossings.append(dict(name=name, deck=row, west=route_data(west), east=route_data(east)))
     data = dict(source="© OpenStreetMap contributors, ODbL 1.0", columns=["node", "x", "y", "z"],
                 west=route_data(paths[0]), east=route_data(paths[1]), crossings=crossings)
     paving(folder, data, ways, category, parse_width, avoid)

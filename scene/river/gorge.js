@@ -41,6 +41,7 @@ function roadway(
     offset = 0,
     crib = 4.84,
     flare = () => 0,
+    ramp,
   } = {},
 ) {
   const { loft, box, beam } = site
@@ -93,7 +94,7 @@ function roadway(
       lantern(site, u + offset + adjust(t), height(t), t, bulb, pair)
     }
   }
-  approaches(site, a, b, height, width, () => offset)
+  approaches(site, a, b, height, width, () => offset, ramp)
   site.shadow(width, height((a + b) / 2))
 }
 
@@ -477,6 +478,9 @@ function franklin(site) {
   const height = (t) => 9.18 - 0.0307 * (Math.sqrt((t - 12) ** 2 + 27 ** 2) - 27) + 0.0043 * (t - 12)
   const axes = [-143, -110.52, -49, 83.56, 144.58, 179]
   roadway(site, -143, 179, height, 20.26, {
+    // Meet the east trail at the marked crossing. Keeping a long
+    // parapet on the ramp here would run it directly across the path.
+    ramp: side => side < 0 ? [15.5, 1.12] : undefined,
     walk: 4.4,
     bulb: 0xffdc9b,
     crib: 3.55,

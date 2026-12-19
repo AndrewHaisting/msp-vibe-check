@@ -432,6 +432,12 @@ function tags({ beam }, start) {
 }
 function crossing({ box, beam }, at, skew) {
   const y = grade(at)
+  // Rubber infill below the joints between panels. The panels and
+  // flangeways stand proud of it at both crossing angles.
+  for (let i = -2; i <= 2; i++) {
+    const u = i * 1.85
+    box(0x443d35, u, y - .066, at + u * skew, 1.86, .134, 11.89)
+  }
   // Separate concrete panels between the rails, with flangeways.
   const point = (u, h, t = 0) => [u, y + h, at + u * skew + t]
   for (const s of sides) {

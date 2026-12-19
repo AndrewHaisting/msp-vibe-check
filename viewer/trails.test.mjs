@@ -44,7 +44,14 @@ test('both tips of 22 mapped deck paths connect by shared node ID to the correct
   assert.equal(new Set(crossings.map(c => c.name)).size, 13)
   assert.equal(new Set(crossings.map(c => c.deck.way)).size, 22)
   for (const c of crossings) {
-    const end = inspect([c.deck]).last
+    const { last: end, length } = inspect([c.deck])
+    const { profile } = c.deck
+    assert.ok(Math.abs(profile.at(-1)[0] - length) < .001)
+    assert.equal(profile[0][0], 0)
+    for (let i = 1; i < profile.length; i++) {
+      const ds = profile[i][0] - profile[i-1][0]
+      assert.ok(ds > 0 && ds <= 5.001 && Number.isFinite(profile[i][1]))
+    }
     const left = inspect(c.west, c.deck.nodes[0])
     const right = inspect(c.east, end)
     assert.ok(a.ids.has(left.last[0]) && b.ids.has(right.last[0]), c.name)

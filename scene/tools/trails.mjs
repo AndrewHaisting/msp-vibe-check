@@ -1,6 +1,7 @@
 // Compare the mapped centre lines to the actual scene. A clear centre ray
 // is a necessary but insufficient condition for a bicycle to fit. No test
 // of lateral clearance, moving traffic, foliage, stairs or legal direction.
+import assert from 'node:assert/strict'
 import { study, triangles } from './geometry.mjs'
 import { MeshBVH } from 'three-mesh-bvh'
 import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide, Scene } from 'three'
@@ -53,7 +54,9 @@ function report(label, parts, longitudinal) {
     if (prev && prev.reason === reason && s <= prev.end + .01) prev.end = s + ds
     else faults.push({reason, s, end:s+ds, at:[x,y,z].map(v=>+v.toFixed(2))})
   }
-  for (const { nodes, bridge } of parts) {
+  for (const { nodes, bridge, profile } of parts) {
+    const start = s
+    let index = 1
     for (let j = 1; j < nodes.length; j++) {
       const [,a,b,c] = nodes[j-1], [,d,e,f] = nodes[j]
       const distance = Math.hypot(d-a,f-c), steps = Math.ceil(distance)
@@ -66,7 +69,13 @@ function report(label, parts, longitudinal) {
         // Bank itineraries use actual rendered ground, plus any walk
         // replacement or independent deck. Compare bridge paths and
         // their approach grades to the stored route estimate.
-        const modeled = b + t*(e-b)
+        let modeled = b + t*(e-b)
+        if (profile) {
+          const station = s + .5*ds - start
+          while (index < profile.length-1 && profile[index][0] < station) index++
+          const [u, lo] = profile[index-1], [v, hi] = profile[index]
+          modeled = lo + (station-u)/(v-u)*(hi-lo)
+        }
         const y = longitudinal ? Math.max(ground, walk, bridge ? modeled : -Infinity) : modeled
         const reach = longitudinal ? .18 : .45
         ray.origin.set(x,y+reach,z)
@@ -91,6 +100,10 @@ function report(label, parts, longitudinal) {
   }
   const name = label.padEnd(28)
   console.log(name, ...[s,missing,blocked,steep].map(v=>v.toFixed(1).padStart(8)))
+  if (longitudinal && process.argv.includes('--check')) {
+    assert.equal(missing, 0, label + ' support')
+    assert.equal(blocked, 0, label + ' centre ray')
+  }
   if (process.env.DETAIL && label.includes(process.env.DETAIL)) {
     for (const p of faults)
       console.log(' ', p.s.toFixed(1), p.end.toFixed(1), p.reason, p.at.join(' '))

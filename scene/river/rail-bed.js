@@ -44,14 +44,22 @@ export function streetGrade(t) {
 // the cut under Nicollet Street must remain flyable at low altitude.
 export function railGround(x, z) {
   if (x < -364 || x > -118 || z < -409 || z > 299) return -Infinity
-  const u = Math.abs(railOffset(x, z))
+  const signed = railOffset(x, z)
+  const u = Math.abs(signed)
   const t = -(x + 246.02) * 0.204 + (z - 42.2) * 0.979
   let height = -Infinity
   if (u < 6.8 && ((t >= -440 && t <= -365.7) || (t >= -297.12 && t <= -10.67) || (t >= 156.66 && t <= 251))) {
     height = railHeight(t) + 0.093 - Math.max(0, u - 4.59) * 1.27
   }
   for (const v of [-20.22, -268.95]) {
-    if (u < 26 && Math.abs(t - v) < 7) height = Math.max(height, railHeight(v) + 0.072)
+    // Follow the skew and fall of the crossing panels and their ramps,
+    // rather than holding the railhead datum a full 26 m from the tracks.
+    const skew = v === -268.95 ? -.105 : -.193
+    const off = Math.abs(t - v - signed * skew)
+    if (u >= 26 || off > 6.3) continue
+    const drop = Math.max(0, u - 4.53) * .298 / (26 - 4.53)
+    const panel = u <= 4.55 ? .072 : off < 4.68 ? .07 : .19
+    height = Math.max(height, railHeight(v) + panel - drop)
   }
   const dx = x + 216
   const d = Math.abs(z + 102.56 - 0.006 * dx)
