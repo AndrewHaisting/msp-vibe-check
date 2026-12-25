@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { deckGLSL } from './alignment.js'
 import { surface } from './model.js'
 
 export function finishMaterial(base, color, options) {
@@ -7,11 +8,13 @@ export function finishMaterial(base, color, options) {
     roughness,
     metalness = 0,
     strength = 0.35,
+    vertex = '',
     coating = '',
     shading = '',
     uniforms = {},
     pipe = false,
   } = options
+  const extra = vertex ? 'varying float finishMask;\n' : ''
   const mat = surface(color, {
     map: base.map,
     normalMap: base.normalMap,
@@ -21,7 +24,7 @@ export function finishMaterial(base, color, options) {
   })
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms)
-    s.vertexShader =
+    s.vertexShader = extra +
       'varying vec3 stationP;\n' +
       s.vertexShader.replace(
         '#include <uv_vertex>',
@@ -35,9 +38,10 @@ export function finishMaterial(base, color, options) {
   ${pipe ? 'sheet=vec2(stationP.z,stationP.x*.72-stationP.y);' : ''}
   vMapUv=sheet/${scale.toFixed(4)}+instanceMatrix[3].zx*.143;
   vNormalMapUv=vMapUv;
+  ${vertex}
   `,
       )
-    s.fragmentShader =
+    s.fragmentShader = deckGLSL + extra +
       'varying vec3 stationP;\n' +
       Object.keys(uniforms)
         .map(
@@ -56,12 +60,12 @@ export function finishMaterial(base, color, options) {
         .replace('#include <map_fragment>', coating)
         .replace('#include <opaque_fragment>', shading + '\n#include <opaque_fragment>')
   }
-  mat.customProgramCacheKey = () => [scale, pipe, coating, shading].join('|')
+  mat.customProgramCacheKey = () => [scale, pipe, vertex, coating, shading].join('|')
   return mat
 }
 
 const street = `
-   float roadX=abs(stationP.x);
+   float roadX=abs(deckX(stationP));
    float across=sign(stationP.x);
    float z=stationP.z;
    float offset=mod(z-2.32+24.,48.)-24.;
@@ -119,21 +123,36 @@ export function concrete(m, night) {
    vec3 stone=texture2D(map,vMapUv).rgb;
    vec3 grain=texture2D(map,vMapUv.yx*5.83).rgb;
    vec3 wash=texture2D(map,vMapUv*vec2(5.6,.67)+.31).rgb;
-   float above=stationP.y-(12.744-.000131*(stationP.z-74.25)*(stationP.z-74.25));
-   float edge=abs(abs(stationP.x)-20.05);
+   float above=stationP.y-deckHeight(stationP.z);
+   float edge=abs(abs(deckX(stationP))-20.05);
    float under=1.-smoothstep(-.44,-.28,above);
    diffuseColor.rgb*=1.-under*.81;
+   // Wheel paths, transverse pours and the aggregate exposed in the
+   // gutter. Leave the vertical edge of the deck in its original finish.
+   float roadway=abs(deckX(stationP));
+   if (above>-.253 && above<-.221 && roadway>2.61 && roadway<15.9) {
+     float x=roadway-4.69;
+     x+=.12*sin(stationP.z*.078)+.11*(wash.r-.38);
+     float track=abs(abs(x-3.70*round(x/3.70))-.792);
+     float wear=1.-smoothstep(.05,.57,track+.105*(stone.r-.38));
+     float seam=abs(mod(stationP.z+21.+1.905,3.81)-1.905);
+     float joint=1.-smoothstep(.006,.033,seam+.016*(grain.g-.41));
+     float gutter=1.-smoothstep(0.,.44,min(roadway-2.53,15.85-roadway));
+     vec3 cement=mix(vec3(.87,.881,.926),vec3(.59,.572,.572),.41*wear+.51*gutter);
+     diffuseColor.rgb*=cement*(.379+.58*stone.r+.49*grain.r-.16*joint);
+   } else {
    float zone=1.-smoothstep(.015,.26,edge);
    float contact=1.-zone*.58*(1.-smoothstep(.001,.155,abs(above)));
    float panel=mod(stationP.z+15.08,8.933)-4.4665;
    float foot=abs(panel-2.09875*round(panel/2.09875));
-   float footDist=length(vec2(foot,abs(stationP.x)-20.21));
+   float footDist=length(vec2(foot,abs(deckX(stationP))-20.21));
    float runoff=(1.-smoothstep(.017,.105,abs(foot+wash.r*.27-.07)))*smoothstep(.14,.71,above+grain.r*.46)*step(above,.691);
    float rust=runoff*smoothstep(.32,.90,fract(floor((stationP.z+10.)*.48)*.618));
    float damp=1.-.63*(1.-smoothstep(.047,.19,footDist))*smoothstep(.65,.686,above);
    vec3 tone=mix(stone,vec3(stone.r),.42)*(.31+1.83*grain.r+1.93*wash.r);
    diffuseColor.rgb*=tone*contact*damp*mix(vec3(1.),vec3(.51,.28,.16),rust);
    diffuseColor.rgb*=.69+.31*smoothstep(.0,.095,abs(abs(panel)-4.227));
+   }
   `,
   })
 }
@@ -150,7 +169,7 @@ export function railPaint(m, night) {
    vec3 stain=texture2D(map,vMapUv).rgb;
    vec3 grain=texture2D(map,vMapUv.yx*vec2(3.85,2.27)+.23).rgb;
    vec3 scuff=texture2D(map,vMapUv*vec2(.59,10.)).rgb;
-   float h=stationP.y-12.744+.000131*(stationP.z-74.25)*(stationP.z-74.25);
+   float h=stationP.y-deckHeight(stationP.z);
    float joint=min(abs(h-.766),abs(h-1.367));
    float worn=1.-smoothstep(.003,.036,joint);
    float pits=smoothstep(.319,.355,(stain.r-stain.b)*.52+(grain.r-grain.b)*.32+.021*worn);

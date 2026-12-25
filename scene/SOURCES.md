@@ -12,7 +12,14 @@
 | Sky | Radiance-compressed upper hemisphere and smaller JPEG fallback | [Evening Road 01 Pure Sky](https://polyhaven.com/a/evening_road_01_puresky), [Poly Haven CC0](https://polyhaven.com/license). |
 | Foliage | Diffuse and alpha samples for curved sprays and six individual leaf shapes, plus bark | [Island Tree 01](https://polyhaven.com/a/island_tree_01), [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark), [Poly Haven CC0](https://polyhaven.com/license). |
 | Bank and buildings | Gravel color, concrete and brick color and normal maps | [Rocky Gravel](https://polyhaven.com/a/rocky_gravel), [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), [Red Brick 03](https://polyhaven.com/a/red_brick_03), [Poly Haven CC0](https://polyhaven.com/license). |
+| Bluff faces | Packed stone tone and surface normal, tinted to the gorge | [Cliff Side](https://polyhaven.com/a/cliff_side), Dario Barresi, James Ray Cock and Jenelle van Heerden, [Poly Haven CC0](https://polyhaven.com/license). |
+| Promenade planting beds | Diffuse samples for fine turf, bare soil and the bed behind the seat | [Leafy Grass](https://polyhaven.com/a/leafy_grass) by Charlotte Baglioni and [Wood Chip Path](https://polyhaven.com/a/wood_chip_path) by Dimitrios Savva, [Poly Haven CC0](https://polyhaven.com/license). Both use the 1K diffuse JPEG encoded with `cwebp -m 6 -q 78 -resize 512 512`. |
+| Walk and seat | Exposed aggregate and fine brush lines | [Concrete Floor 03](https://polyhaven.com/a/concrete_floor_03), photographed by Matterfield and processed by Rob Tuytel, [Poly Haven CC0](https://polyhaven.com/license). The [1K diffuse JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_03/concrete_floor_03_diff_1k.jpg) was encoded with `cwebp -m 6 -q 77 -resize 640 640`. |
 | Metal | Wear and normal detail on painted steel | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Poly Haven CC0](https://polyhaven.com/license). |
+
+The walk uses WebP derivatives of the six original concrete, metal and brick JPEGs. With `cwebp -m 6` the square sizes and quality settings are 1024/83 and 768/80 for concrete, 768/80 and 640/82 for steel, and 512/80 and 384/81 for brick (color then normal map). The original files remain available as inputs. The browser only fetches the embedded versions.
+
+For `cut.webp`, pack the green channel from the 1K Cliff Side diffuse JPEG and the Y and X channels of the 1K OpenGL normal JPEG into R, G and B respectively. Encode the packed image with `cwebp -m 6 -q 64 -resize 512 512`. This material supplies fractures and bedding detail. Treat the colours and scale as an interpretation of the local stone.
 
 The sky contains no buildings, land or water. To prepare it from the original 8K Radiance file, run `node scene/tools/sky.mjs path/to/sky.hdr new-output-directory` with FFmpeg and libsvtav1. Preparation is optional. The build uses local assets.
 
@@ -33,3 +40,18 @@ The study used location photos, images and videos as references. The live viewer
 - [Real-Time Underwater Spectral Rendering](https://graphics.unizar.es/projects/EG24Underwater/) informed the separation of direct sunlight from diffuse light in the water. The scene uses a surface approximation. A trial with [focused light](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-2-rendering-water-caustics) made the river look too shallow. The flecks drifting in daylight are procedural, based on the June 12, 2024 bridge photo.
 - The water combines wave slopes, two staggered flow phases and filtered reflections. References include [GPU Gems, chapter 1](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models), [Valve's flow maps](https://steamcdn-a.akamaihd.net/apps/valve/2011/gdc_2011_grimes_nonstandard_textures.pdf) and [Bruneton, Neyret and Holzschuch on scales of water detail](https://anato-data.inrialpes.fr/Publications/2010/BNH10/article.pdf#page=4).
 - The moving afternoon light on the steel follows two of the same wave bands as the Mississippi. The reflected sun uses the deck shadow, a straight approximation of the downtown bank between map points (30.8, 160.6) and (85.1, 150.1), and the openings between the modeled girders. Its spread and intensity are estimates.
+
+### Minneapolis to orbit
+
+| Data | Application |
+| --- | --- |
+| [USDA NAIP, Minnesota 2023](https://mn.gov/mngeo/gis-data-and-maps/info-by-topic/air-photos/compare.jsp) via [MnGeo WMS](https://imageserver.gisdata.mn.gov/cgi-bin/wms?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetCapabilities) | Summer natural color, layer `fsa2023`, in NAD83 UTM zone 15N |
+| [USGS Landsat](https://www.usgs.gov/landsat-missions/landsat-data-access) via [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) | Landsat 8 and 9 Collection 2 Level 2 surface reflectance, RGB and near infrared. [Conversion](https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products) and [scene IDs](tools/flight/fetch.py) |
+| [NASA Earth Observatory, Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/) | August composite with shaded terrain, global and A1/B1 tiles |
+| [NASA Earth Observatory, Black Marble](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) | 2016 VIIRS global night color and A1/B1 grayscale intensities |
+| [NASA Earth Observatory, Blue Marble 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/) | Reto Stöckli and Robert Simmon, global cloud mosaic |
+| [Minnesota extract](https://download.geofabrik.de/north-america/us/minnesota.html) courtesy of Geofabrik, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Building and road geometry, river polygons and derived map data under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| [USGS 3DEP](https://registry.opendata.aws/usgs-lidar/) | Wider sample from the original survey project, public domain |
+
+[Rebuild the flight survey](tools/flight/README.md). The maps are resampled
+and color adjusted. Lighting, weather and perspective effects are simulated.

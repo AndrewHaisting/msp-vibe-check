@@ -5,6 +5,7 @@ import { directions, grade, outer, station } from './alignment.js'
 export function lamps(parent) {
   const details = batch(parent)
   const lens = new T.MeshStandardMaterial({ color: 0xbfc3c2, roughness: 0.2, metalness: 0.16 })
+  lens.userData.keepLights = true
   const plate = lens.clone()
   plate.emissive = lens.emissive
   plate.onBeforeCompile = (s) => {
@@ -58,7 +59,7 @@ export function lamps(parent) {
     )
   }
   function finish() {
-    details.finish()
+    details.finish(mat => mat === glow || mat.emissive === lens.emissive)
     const auras = parent.children.filter((o) => o.material === glow)
     for (const obj of auras) obj.castShadow = obj.receiveShadow = false
     return (dark) => {

@@ -1,27 +1,12 @@
+import { gridHeight, overlays } from './river/ground.js'
 import * as T from 'three'
 import { V, batch, mesh, surface } from './model.js'
 import { lamps } from './lamps.js'
 import island from './island.json'
 
-const road = [
-  [-51.28, 51.51, 10.44, 69.47, 10.44],
-  [-59.8, 51.29, 9.98, 69.39, 9.96],
-  [-67, 51.22, 9.75, 69.32, 9.72],
-  [-82.5, 51, 9.18, 69.2, 9.18],
-  [-95.3, 50.84, 8.79, 69.1, 8.81],
-  [-108, 50.6, 8.47, 69.84, 8.42],
-  [-126.4, 50.27, 8.18, 70.9, 8.09],
-  [-145, 49, 8.1, 72.54, 7.95],
-  [-163, 46.8, 8.31, 74.12, 8.04],
-  [-182, 42.58, 8.81, 75.78, 8.19],
-  [-195.5, 39.9, 9.11, 77, 8.28],
-  [-208, 35.19, 9.42, 78.19, 8.26],
-  [-242, 22.46, 9.71, 81.36, 8.07],
-  [-278, 8.99, 9.53, 84.71, 7.84],
-  [-320, -6.76, 9.3, 88.64, 7.6],
-  [-336, -13.21, 9.13, 90, 7.5],
-  [-397, -38.4, 9.05, 95.8, 7.54],
-]
+import { island as road, roadway } from './avenue/road.js'
+import { bluff } from './avenue/bluff.js'
+
 const { lerp, clamp } = T.MathUtils
 const {
   datum: [x0, z0, step],
@@ -55,7 +40,7 @@ export function interiorTrees(tree) {
   }
 }
 
-function hillside(parent, m) {
+export function hillside(parent, m) {
   const w = levels[0].length,
     h = levels.length
   const geo = new T.PlaneGeometry((w - 1) * step, (h - 1) * step, w - 1, h - 1)
@@ -68,8 +53,11 @@ function hillside(parent, m) {
       p.setXYZ(k, x, ground(x, z), z)
       uv.setXY(k, x * 0.093, z * 0.093)
     }
+  overlays.push(gridHeight(p, w, h, true))
   geo.computeVertexNormals()
-  mesh(parent, geo, surface(0x85885c, { map: m.stone.map, roughness: 0.93 }))
+  const earth = surface(0x85885c, { map: m.stone.map, roughness: 0.93 })
+  earth.userData.survey = true
+  mesh(parent, geo, earth)
 }
 
 const heads = [
@@ -94,31 +82,45 @@ function asphalt(m, night) {
   road.onBeforeCompile = (s) => {
     s.uniforms.isDark = night
     s.vertexShader =
-      'varying vec2 where;\n' +
+      'attribute float lateral; varying float lane; varying vec2 where;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
    #include <begin_vertex>
    where=position.xz;
+   lane=lateral;
   `,
       )
     const lamps = [...heads, [57.03, 20.87, -43.79], [63.98, 20.87, -43.79]]
-    const spill = lamps
-      .map(([x, , z]) => 'pool(vec2(' + x.toFixed(2) + ',' + z.toFixed(2) + '))')
-      .join('+')
+    const spill = lamps.map(([x, , z]) => 'pool(vec2(' + x.toFixed(2) + ',' + z.toFixed(2) + '))').join('+')
     s.fragmentShader =
       `
     varying vec2 where;
+    varying float lane;
     uniform float isDark;
     float pool(vec2 lamp){
      vec2 p=(where-lamp)*vec2(.067,.059);
      return exp(-dot(p,p));
     }
   ` +
-      s.fragmentShader.replace(
+      s.fragmentShader.replace('#include <map_fragment>', `
+    vec3 rock=texture2D(map,vMapUv).rgb;
+    vec3 grit=texture2D(map,vMapUv.yx*5.3+.2).rgb;
+    float shift=lane+.6+.081*sin(where.y*.078);
+    float track=abs(abs(shift-3.7*round(shift/3.7))-.79);
+    float wheel=(1.-smoothstep(.03,.57,track))*step(abs(lane),5.7);
+    float edge=1.-smoothstep(.01,.4,abs(abs(lane)-6.9));
+    diffuseColor.rgb*=(.487+.59*rock+.42*grit)*(.98-.127*wheel-.27*edge);
+   `).replace(
         '#include <opaque_fragment>',
         `
-    float area=${spill};
+    float area;
+    if(where.y<0.) area=${spill};
+    else {
+      float v=mod(where.y-2.32+24.,48.)-24.;
+      float u=abs(where.x-(69.54+.248*(where.y-260.94)))-6.;
+      area=.27+1.27*exp(-v*v*.00405-u*u*.0062);
+    }
     outgoingLight+=isDark*diffuseColor.rgb*vec3(1.,.51,.201)*(.057+.316*area);
     #include <opaque_fragment>
   `,
@@ -131,6 +133,7 @@ function streets(parent, m, parts, night) {
   const pos = [],
     cols = [],
     uv = [],
+    lateral = [],
     idx = []
   function ribbon(col, l, r, y0, y1, from, to, tint) {
     const color = new T.Color(tint)
@@ -144,6 +147,7 @@ function streets(parent, m, parts, night) {
         [r, y1],
       ]) {
         pos.push(x + off, y + dy, z)
+        lateral.push(off * (col === 1 ? -1 : 1))
         cols.push(...color.toArray())
         uv.push((x + off) * 0.179, z * 0.179)
       }
@@ -220,13 +224,36 @@ function streets(parent, m, parts, night) {
       }
     }
   }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(cols, 3))
-  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geo.setIndex(idx)
-  geo.computeVertexNormals()
-  mesh(parent, geo, asphalt(m, night))
+  const mat = asphalt(m, night)
+  function finish(name) {
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    geo.setAttribute('color', new T.Float32BufferAttribute(cols, 3))
+    geo.setAttribute('lateral', new T.Float32BufferAttribute(lateral, 1))
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    geo.setIndex(idx)
+    geo.computeVertexNormals()
+    const roadbed = mesh(parent, geo, mat)
+    roadbed.name = name
+    roadbed.castShadow = false
+    pos.length = cols.length = uv.length = lateral.length = idx.length = 0
+  }
+  finish('East Hennepin and First Avenue')
+  const color = new T.Color()
+  const at = new T.Vector3()
+  bluff((a, b, c, d, tint) => {
+    const k = pos.length / 3
+    color.set(tint)
+    for (const [x, y, z] of [a, b, c, d]) {
+      pos.push(x, y, z)
+      const side = x > 69.54 + .25 * (z - 261) ? 1 : -1
+      lateral.push((x - roadway(side, z, at).x) * side)
+      cols.push(color.r, color.g, color.b)
+      uv.push(x * .179, z * .179)
+    }
+    idx.push(k, k + 1, k + 2, k, k + 2, k + 3)
+  })
+  finish('Hennepin toward 1st Street')
 }
 
 function furniture(parts, fixtures, m) {

@@ -38,11 +38,14 @@ The four red edges each show two runs. Separating red pixels and fitting paralle
 | Cables | Four fitted runs with midpoint height about 15.74 m and curvature coefficient 0.002564 m⁻¹. Estimated wrapped diameter 0.402 m. See [MnDOT bridge details](https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136). The clamps, suspender pairs and lamp mounts are simplified. |
 | Railing | Returns along the sidewalk show a repeated post interval near 8.93 m. The modeled handrail center is 20.21 m from the median. Curled iron, seams, post lights and abrasion follow photographs. |
 | Approach | [West Island Avenue](https://www.openstreetmap.org/way/908585608) crosses at Z ≈ −32 m, about 2.35 m above water. The [west](https://www.openstreetmap.org/way/157652961) and [east](https://www.openstreetmap.org/way/157652959) stair alignments are mapped. Step sizes, lighting and hidden surfaces are inferred. |
-| East channel | The [island road extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.2641,44.9850,-93.2581,44.9886) supplies centerlines and stops. The two road profiles in `east-approach.js` combine these with nearby deck returns. |
+| East channel | The [island road extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.2641,44.9850,-93.2581,44.9886) supplies centerlines and stops. The two road profiles in `avenue/road.js` combine these with nearby deck returns. |
+| Hennepin downtown | The streets follow the [mapped bend](https://www.openstreetmap.org/way/139633886) on a grade estimated from USGS ground returns. At Z 261, 353 and 475 the medians near the centre of the road reached approximately Y 10.2, 10.4 and 11.0 m. The through lanes continue beyond 1st Street with simplified junctions and turns. |
+| Traffic | The [county funding request, printed p. 670](https://mn.gov/mmb-stat/documents/budget/capital-budget/final-capital-budget/2024/local-government.pdf#page=682) estimates 26,500 vehicles per day. The model sends uneven groups both ways at about 11–13 m/s on the [inbound](https://www.openstreetmap.org/way/23113477) and [outbound](https://www.openstreetmap.org/way/23113479) roads. This represents a summer with all six lanes open. The [current preservation project](https://www.hennepincounty.gov/services/roads-bridges/construction-projects/hennepin-avenue-bridge-preservation) includes temporary closures. |
+| At the railing | [Two](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_1.jpg) [views](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_2.jpg) by Innotata guided the eye height, expansion joint and relation of cars to the median. The 12.19 m bus uses a [40 ft Metro Transit bus](https://www.lrl.mn.gov/docs/2024/other/240707.pdf#page=2) for scale. The five vehicle models, liveries, traffic density and schedule are illustrative. The vehicles follow the grade on a loop with projected shadows and beams, without responding to controls, visitors or each other. |
 | Bank | `bank.js` uses 28 cross sections. Columns give the waterline, six inland elevations and a canopy envelope. Ground and water classes separate the rock line from overhanging foliage. Individual rocks and driftwood are placed procedurally. The closest trees use a separate fit below. |
 | Island interior | `island.json` stores a 79 × 45 elevation grid at 5 m spacing. Each sample uses the median of nine nearby ground returns, with edge corrections at the channel. The 230 crown positions sample higher, irregular returns on a jittered grid with exclusions for roads and buildings. They are estimates of canopy cover. |
 | Buildings | Of 292 mapped plans, 259 yielded a ground and roof pair in `roofs.json`. Perimeter ground returns set the base. A smoothed 0.5 m height histogram chooses a roof peak with at least 27% support within 1.1 m. Other heights use levels or estimates. Stepped towers, facades and rooftops are simplified individually or by building type. |
-| Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) use approximate span rhythms and elevations for distant views. |
+| Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) initially used approximate span rhythms. The flight build replaces both models. |
 
 ## Riverbank crowns
 
@@ -79,3 +82,136 @@ python3 -m venv "$work/env"
 ```
 
 The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.0 and lazrs 0.8.2. Changes in the upstream tiles, the plan or numerical libraries may affect the comparison.
+
+## Camden to Ford
+
+The corridor uses the same tangent plane as the original opening. The
+[Geofabrik Minnesota extract](https://download.geofabrik.de/north-america/us/minnesota.html)
+of OpenStreetMap, dated 2026-12-17, supplies water relations 20617924,
+20617788, 21481972 and 104592, crossing alignments and the river centreline.
+The upper apron is connected by hand between the Horseshoe Dam and spillway.
+The course offsets the centreline to follow the main channel around islands.
+Small pier cutouts below 180 m² are suppressed. The mapped data and derived
+terrain are © OpenStreetMap contributors, distributed under ODbL 1.0.
+
+The regional 3DEP selection uses the project above through depth 7. Of 5,707,393
+returns in the retained window, 1,678,435 were class 2 ground and 76,506
+were class 9 water. Ground is a six-neighbour median. Bands sampled around
+the waterline thin toward the plateau. Narrow slopes, retaining walls and
+shore fill are estimates. The local hand-fit takes precedence at Nicollet.
+The terrain encoding uses 0.25 m horizontal and 0.2 m vertical steps, unrelated
+to the underlying survey accuracy.
+
+Water follows a smoothed fit in metres relative to the 244.53 m opening.
+At Camden the river is roughly 1.5 m higher. The upper apron and spillway
+take it down to −15.93 m, Lower St. Anthony to −21.03 m, and the gentle
+pool gradient reaches −22.03 m at Ford. Tailwater is near −30.53 m.
+These are visual fits to the scan, with a local horizontal approximation
+for mirror reflections. They differ from design levels in the
+[Upper Falls study, figure 1-2](https://www.mvp.usace.army.mil/Portals/57/docs/Civil%20Works/Projects/MplsLocksDisposition/2020_DraftTSP_PublicNotice/UpperStAnthonyFalls_Draft_DispositionStudyReport_January2021.pdf#page=17)
+and [Lock 1 manual](https://water.usace.army.mil/cda/documents/wc/2303/LD1_WC_Manual_PIIRemoved.pdf#page=11).
+No historic vertical datum conversion or flow simulation is implied.
+
+For an optional rebuild, put the Minnesota .osm.pbf in
+`.overnight-viewer/mn.osm.pbf`. Install the survey packages above plus
+osmium, shapely and triangle in a Python environment. From the root run
+`python scene/tools/river-map.py` and `python scene/tools/river-scan.py`.
+For the upland samples, run the [flight survey](tools/flight/README.md#rebuild)
+through `features.py` using the same map extract. Create
+`.overnight-viewer/flight/` and copy its `city.npy` there.
+Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
+Review the diff before using newer data. Relation IDs and banks can change.
+
+`tools/upland.py` inserts selected ground samples into the river triangulation
+and fits the heights to a nine-neighbour median beyond the shoreline.
+The weight rises from 44 to 106 m inland and falls off near the edge of the
+city survey. The distant plateau blends into the spherical ground. Low
+pools keep their own levels all the way to Ford. The parkway and Hennepin
+approaches grade the terrain locally when the scene is assembled.
+
+### Cliffs and sand flats
+
+The relief mesh samples both sides of 36 mapped cliff lines and the edges
+of seven sand and beach outlines. One additional line follows the visible
+cut beside the Ford powerhouse. The shader applies the same bedding detail
+to the ground and projecting shelves. Stones in the waterline band and
+the shelf geometry are procedural. The [gorge geology overview](https://fmr.org/geology-and-natural-history-mississippi-river-gorge)
+and its sand flats photo informed the palette.
+
+Class 2 returns are missing on the bar below Ford. The viewer uses the
+mapped low-water outline with a top roughly a metre above the tail,
+and approximates a grove around high class 1 returns about 240–350 m
+downstream. Small thickets fill the edges of the survey exclusions
+at Ford and upper St. Anthony. [Summer conditions](https://www.mprnews.org/story/2018/07/16/future-of-mississippi-dams-in-the-twin-cities-under-review)
+vary considerably. The exposed area and exact tree positions are estimates.
+
+### Forest along the corridor
+
+Run `python scene/tools/woodland.py` after the terrain export to rebuild
+`scene/river/wood.json`. In each 4 m cell the highest unclassified
+return is compared with nearby ground and the heights of its neighbours.
+Buildings, roads, bridges and areas with their own tree models are masked
+before selecting local peaks. Wider spacing inland keeps the river-facing
+edge more detailed. These 34,199 candidates estimate canopy cover. Even
+after filtering, some may represent structures. The file stores half-metre
+root coordinates, metre heights, afternoon light exposure estimated from
+nearby high returns, and a flag for the first 29 m from shore.
+
+The renderer plants roots on the triangulated ground. The branching,
+wind response and layer of low shrubs are interpretations informed by
+[the park board’s gorge inventory](https://www.minneapolisparks.org/wp-content/uploads/2019/06/mgrp_2_park_conditions_analysis_and_opportunities.pdf)
+and the [North Mississippi plan](https://www.minneapolisparks.org/wp-content/uploads/2025/03/NorthMississppi_CAC-Meeting-01-Accessible.pdf#page=10).
+It projects broad crowns onto a horizontal plane for ground darkening
+and river shadows. Steep slopes can move those shadows out of register.
+
+### Third Avenue above the falls
+
+[Bridge 2440, pp. 5–7 and 21](https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination_tcm36-619721.pdf#page=5)
+gives the arrangement of the five ribbed arches, two barrel arches and
+three wider piers with projecting overlooks. The centreline follows
+the two mapped road segments and the flares on OSM way 424132920.
+Intermediate pier positions and the 13–16 m road grade are estimates
+from the span lengths and the 3DEP profile during rehabilitation.
+Pier cavities, suspended utilities, column reinforcement, the east
+stairs and small openings under the approaches are omitted. Railing
+panels and the paired lanterns are simplified from
+[the reopened deck](https://www.mprnews.org/story/2023/10/27/third-avenue-bridge-reopens-after-two-years)
+and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge/).
+
+### Paths on both banks
+
+The route and pavement extracts in `scene/trails` contain data from
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+Run `python scene/tools/loop.py --extract` after the street and terrain
+surveys with the same Minnesota PBF used for `river-map.py`. Run
+`python scene/tools/terrain.py` again to cut the shoulders. Omit
+`--extract` to reuse the local way and bicycle relation cache.
+
+`network.json` gives two north to south itineraries, anchored to relations
+2175906 and 3365974. The east itinerary leaves the marked construction
+at the University for the parkway. The western route uses Washington
+and 2nd north of 26th. Each crossing record has a west to east deck
+and two approaches, both **from deck to bank**. For a west to east
+crossing reverse the west approach, including its individual node lists.
+Join by node ID. Never connect two ways by proximity alone.
+
+Each node holds the OSM ID followed by local X, Y and Z in metres. Use
+the change in Y over horizontal distance for grade. Ground estimates use
+the 3DEP class 2 points with smoothing by distance. Short overpasses
+interpolate between landings, main decks use the model profiles, and
+the bank itineraries limit steep changes to about 8%. Approaches can
+be much steeper. The `width` field is metres across the tagged facility,
+which can include pedestrian space. `widthSource` distinguishes tagged
+values from inferred widths. Direction tags follow OSM order. Check
+`reversed` before interpreting them. The search uses either direction to
+find physical connections, including sidewalks. It makes no determination
+about present conditions, riding rights, traffic or wheelchair access.
+
+`paving.json` carries just the geometry and appearance classes for the
+viewer. Nearby walks, cross streets and parallel roads are drawn for
+context. The coarser models already supply the principal bridge decks,
+and the detailed Hennepin walk retains its own surfaces. Where both
+models meet, a connected OSM line can still cross curbs, abutments or
+an abrupt change of grade. Stripe patterns, slab joints, lane divisions
+and the treatment of unmarked crossings are illustrative.

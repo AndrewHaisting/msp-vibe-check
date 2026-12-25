@@ -1,91 +1,37 @@
 import * as T from 'three'
-import { toSun } from './sky.js'
+import { compact } from './quality.js'
+import { toSun, cloudProjection } from './sky.js'
+import { mapShader } from './earth.js'
+import cityDepth from './city-depth.glsl'
+import { finishes } from './skyline.js'
+import facade from './facade.glsl'
 
 const vertex = `
   attribute vec3 front;
   attribute vec3 paint;
   varying vec2 room;
-  varying vec3 base, facade, outside;
-  varying float depth;
+  varying vec3 base, facade, outside, world;
   void main() {
     room=uv;
+    world=position;
     base=paint;
     facade=front;
     outside=normal;
     vec4 eye=modelViewMatrix*vec4(position,1.);
-    depth=-eye.z;
     gl_Position=projectionMatrix*eye;
   }
 `
-const fragment = `
-  uniform float night;
-  uniform vec3 sun;
-  varying vec2 room;
-  varying vec3 base, facade, outside;
-  varying float depth;
-  float hash(vec2 v){
-    vec3 h=fract(vec3(v.xyx)*vec3(.1031,.1030,.0973));
-    h+=dot(h,h.yzx+33.33);
-    return fract((h.x+h.y)*h.z);
-  }
-  float bar(vec2 p, vec2 r, vec2 aa){
-    vec2 edge=1.-smoothstep(r-aa,r+aa,abs(p));
-    return edge.x*edge.y;
-  }
-  void main(){
-    vec2 aa=clamp(fwidth(room)*.55,vec2(.006),vec2(.35));
-    float kind=facade.x, seed=facade.y;
-    bool tall=kind>1.5;
-    bool modern=kind>2.5;
-    vec2 id=floor(room);
-    vec2 p=fract(room)-.5;
-    vec2 panel=id+seed;
-    float n=hash(panel);
-    float band=hash(vec2(id.x,seed));
-    vec2 radius=modern?vec2(.421,.388):(tall?vec2(.309,.303):vec2(.292,.32));
-    if(kind>.5&&kind<1.5) radius.x=.389;
-    float windows=kind<0.?0.:bar(p,radius,aa);
-    float lintel=kind<0.?0.:bar(p-vec2(0.,.022),radius+vec2(.038,.032),aa);
-    float trim=bar(p,vec2(.018,.5),aa);
-    float panelLine=1.-smoothstep(.0,aa.x+.019,.5-abs(p.x));
-    float ledge=smoothstep(.402-aa.y,.487+aa.y,p.y);
-    float level=facade.z;
-    float key=max(0.,dot(outside,sun));
-    vec3 paint=base;
-    if(kind>=0.){
-      paint*=.81+.26*band;
-      if(modern){
-        float endBay=step(.52,fract((id.x+.5)/18.));
-        paint*=mix(1.,.12,abs(endBay-step(.69,level)));
-        paint*=1.-.14*panelLine;
-      }
-      paint*=(1.-.29*ledge)*(1.-.58*lintel);
-    }
-    float ao=mix(.27,1.,smoothstep(.07,.66,level));
-    vec3 light=vec3(.35,.41,.48)+vec3(1.93,1.15,.56)*key;
-    vec3 wall=paint*mix(light,vec3(.051,.069,.122)+key*.011,night)*ao;
-    float shade=step(.73,n);
-    vec3 glass=mix(vec3(.027,.041,.057),vec3(.097,.116,.124),band);
-    glass*=.56+.49*n;
-    glass+=shade*vec3(.13,.096,.071);
-    glass*=.79+.3*level;
-    glass+=vec3(.18,.097,.044)*key*key;
-    glass*=mix(1.,.059,night)*ao;
-    float unit=hash(vec2(floor(id.x*.5),id.y)+seed);
-    float occupied=step(.694,unit*.68+n*.32);
-    vec3 tungsten=mix(vec3(1.,.54,.21),vec3(.64,.78,1.),smoothstep(.52,.985,hash(panel+22.1)));
-    glass+=night*tungsten*(.083+1.37*pow(n,2.75))*occupied;
-    glass*=1.-.63*trim;
-    glass*=1.-.37*smoothstep(.05,.38,p.y)*step(.46,hash(panel+4.9));
-    vec3 color=mix(wall,glass,windows);
-    float fog=depth*mix(.00068,.00084,night);
-    vec3 air=mix(vec3(.487,.507,.553),vec3(.036,.043,.083),night);
-    gl_FragColor=vec4(mix(air,color,exp(-fog*fog)),1.);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }`
+const bays = {
+  3: 2.03,
+  [finishes.IDS]: 1.53,
+  [finishes.CAPELLA]: 1.83,
+  [finishes.LIMESTONE]: 2.24,
+  [finishes.SLAB]: 5.48,
+  [finishes.CONDO]: 2.46,
+}
+const plain = new Set([finishes.METAL, finishes.GRILLE, finishes.DOTS, finishes.LIT])
 
-export function cityBlocks(scene) {
+export function cityBlocks(scene, maps, shadows) {
   const pos = [],
     normals = [],
     uv = [],
@@ -99,17 +45,45 @@ export function cityBlocks(scene) {
     paint.push(color.r, color.g, color.b)
     front.push(kind, seed, level)
   }
-  function block(path, base, top, floors, tint, kind = 0) {
+  function block(path, base, top, floors, tint, kind = 0, raised = false) {
     if (path.length < 3) return
     const contour = path.map(([x, z]) => new T.Vector2(x, z))
     if (!T.ShapeUtils.isClockWise(contour)) contour.reverse()
     const color = new T.Color(tint)
-    const roof = color.clone().multiplyScalar(0.53)
-    const first = pos.length / 3
-    for (const [a, b, c] of T.ShapeUtils.triangulateShape(contour, [])) {
-      index.push(first + a, first + c, first + b)
+    let dx = 1,
+      dz = 0,
+      longest = 0
+    for (let i = 0; i < contour.length; i++) {
+      const a = contour[i],
+        b = contour[(i + 1) % contour.length]
+      const d = a.distanceTo(b)
+      if (d > longest) {
+        longest = d
+        dx = (b.x - a.x) / d
+        dz = (b.y - a.y) / d
+      }
     }
-    for (const pt of contour) vertexAt(pt.x, top, pt.y, [0, 1, 0], 0, 0, -1, 0, 1, roof)
+    const salt = Math.abs(contour[0].x * 0.87 + contour[0].y * 0.521)
+    const roof = color.clone().multiplyScalar(0.4)
+    const cap = plain.has(kind) ? (kind === finishes.LIT ? kind : finishes.METAL) : -2
+    const first = pos.length / 3
+    const triangles = T.ShapeUtils.triangulateShape(contour, [])
+    for (const [a, b, c] of triangles) index.push(first + a, first + c, first + b)
+    for (const p of contour) {
+      const u = dx * p.x + dz * p.y,
+        v = dx * p.y - dz * p.x
+      vertexAt(p.x, top, p.y, [0, 1, 0], u, v, cap, salt, 1, cap === -2 ? roof : color)
+    }
+    // Raised pieces, in particular the Capella canopy and the balconies,
+    // can be seen from below. Keep the illuminated undersides in the batch.
+    if (raised) {
+      const start = pos.length / 3
+      const soffit = kind === finishes.LIT ? kind : finishes.METAL
+      for (const [a, b, c] of triangles) index.push(start + a, start + b, start + c)
+      for (const p of contour) {
+        vertexAt(p.x, base, p.y, [0, -1, 0], 0, 0, soffit, salt, 0, color)
+      }
+    }
     for (let i = 0; i < contour.length; i++) {
       const a = contour[i],
         b = contour[(i + 1) % contour.length]
@@ -117,15 +91,15 @@ export function cityBlocks(scene) {
       if (width < 0.01) continue
       const n = [(a.y - b.y) / width, 0, (b.x - a.x) / width]
       const seed = Math.abs(a.x * 0.773 - a.y * 0.252)
-      const rooms = Math.max(1, Math.round(width / (kind === 3 ? 2.58 : 3.43)))
-      const face = width < 1.85 ? -1 : kind
+      const rooms = Math.max(1, Math.round(width / (bays[kind] ?? 3.25)))
+      const face = width < 1.85 && kind < 5 ? -1 : kind
       const j = pos.length / 3
       index.push(j, j + 1, j + 2, j, j + 2, j + 3)
       vertexAt(a.x, base, a.y, n, 0, 0, face, seed, 0, color)
       vertexAt(b.x, base, b.y, n, rooms, 0, face, seed, 0, color)
       vertexAt(b.x, top, b.y, n, rooms, floors, face, seed, 1, color)
       vertexAt(a.x, top, a.y, n, 0, floors, face, seed, 1, color)
-      if (base > 3) {
+      if (base > 3 && !raised) {
         const k = j + 4
         index.push(k, k + 1, k + 2, k, k + 2, k + 3)
         vertexAt(a.x, 1, a.y, n, 0, 0, -1, seed, 0, roof)
@@ -136,7 +110,7 @@ export function cityBlocks(scene) {
     }
   }
   const night = { value: 0 }
-  function finish() {
+  function finish(shadowOnly = false) {
     const geo = new T.BufferGeometry()
     for (const [name, data, n] of [
       ['position', pos, 3],
@@ -148,10 +122,26 @@ export function cityBlocks(scene) {
       geo.setAttribute(name, new T.Float32BufferAttribute(data, n))
     }
     geo.setIndex(index)
+    shadows.cast(geo)
+    if (shadowOnly) return
     const mat = new T.ShaderMaterial({
-      uniforms: { night, sun: { value: toSun } },
+      defines: {
+        ...Object.fromEntries(Object.entries(finishes).map(([k, v]) => [k, v.toFixed(1)])),
+        ...cloudProjection,
+        REFLECTION_STEPS: compact ? 7 : 14,
+        REFLECTION_SPACING: compact ? 1.48 : 1.21,
+        FIRST_STEP: compact ? 9.8 : 6.7,
+      },
+      uniforms: {
+        ...shadows.uniforms,
+        night,
+        meridian: maps.meridian,
+        toSun: { value: toSun },
+        heights: shadows.roofs,
+        cloudField: maps.cloudField,
+      },
       vertexShader: vertex,
-      fragmentShader: fragment,
+      fragmentShader: 'uniform float night; uniform vec3 toSun;\n' + mapShader + cityDepth + facade,
     })
     scene.add(new T.Mesh(geo, mat))
     return (value) => (night.value = Number(value))

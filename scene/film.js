@@ -1,3 +1,4 @@
+import { compact } from './quality.js'
 import * as T from 'three'
 
 const vertexShader = `
@@ -79,10 +80,35 @@ export function samples(renderer, hdr) {
 }
 
 export function film(renderer) {
+  // A driver's first draw can still link a pipeline and upload textures
+  // after compile(). Exercise one example per material in the hidden
+  // frame, without submitting every span of the river.
+  let warm = false
+  renderer.domElement.addEventListener('webglcontextrestored', () => { warm = false })
+  function paint(scene, camera) {
+    if (warm) return renderer.render(scene, camera)
+    renderer.compile(scene, camera)
+    const forced = []
+    const seen = [new Set(), new Set()]
+    scene.traverseVisible((obj) => {
+      if (!obj.isMesh || !obj.frustumCulled || !obj.layers.test(camera.layers)) return
+      const materials = seen[obj.isInstancedMesh ? 1 : 0]
+      if (materials.has(obj.material)) return
+      materials.add(obj.material)
+      forced.push(obj)
+      obj.frustumCulled = false
+    })
+    try {
+      renderer.render(scene, camera)
+      warm = true
+    } finally {
+      for (const obj of forced) obj.frustumCulled = true
+    }
+  }
   const capable = renderer.extensions.has('EXT_color_buffer_float')
   if (!capable) {
     renderer.toneMapping = T.ACESFilmicToneMapping
-    return (scene, camera) => renderer.render(scene, camera)
+    return paint
   }
   const quad = new T.BufferGeometry()
   quad.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
@@ -101,11 +127,15 @@ export function film(renderer) {
   }
   const target = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
-    samples: samples(renderer, capable),
+    samples: compact ? 0 : samples(renderer, capable),
     resolveDepthBuffer: false,
   })
   const scratch = () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
-  const levels = [2, 6, 18].map((divisor) => ({ divisor, raw: scratch(), buffer: scratch() }))
+  const levels = (compact ? [3, 9, 21] : [2, 6, 18]).map((divisor) => ({
+    divisor,
+    raw: scratch(),
+    buffer: scratch(),
+  }))
   const source = { value: null },
     texel = { value: new T.Vector2() }
   const blur = pass(diffuse, { image: source, texel })
@@ -128,7 +158,7 @@ export function film(renderer) {
     target.setSize(size.x, size.y)
     night.value = Number(isNight)
     renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
+    paint(scene, camera)
     let input = target
     for (const { divisor, raw, buffer } of levels) {
       buffer.setSize(Math.ceil(size.x / divisor), Math.ceil(size.y / divisor))

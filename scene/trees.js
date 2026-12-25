@@ -1,9 +1,13 @@
+import { parkTrees } from './parkway/canopy.js'
+import { first } from './parkway/profile.js'
+import { railOffset, roadside } from './river/rail-bed.js'
+import { woodland } from './river/woodland.js'
+import { compact } from './quality.js'
 import * as T from 'three'
 import { batch, seedRandom, V } from './model.js'
 import plan from './plan.json'
 import { fittedForest } from './grove.js'
 import { interiorTrees } from './east-approach.js'
-import { distantTrees } from './reach.js'
 import { shore, canopy, bed } from './bank.js'
 import { foliage, barkMaterial } from './leaves.js'
 import spraysURL from './assets/sprays.webp'
@@ -17,12 +21,14 @@ const colorRange = [0x596938, 0x536b35, 0x546140, 0x697f42, 0x5c7046, 0x506746, 
 function nursery(scene, bark, stands) {
   const random = seedRandom(5926)
   const between = (min, max) => min + (max - min) * random()
-  const taper = new T.CylinderGeometry(0.63, 1, 1, 6, 1, true)
-  const leader = new T.CylinderGeometry(0.86, 1, 1, 6, 1, true)
+  const taper = new T.CylinderGeometry(0.63, 1, 1, compact ? 3 : 6, 1, true)
+  const leader = new T.CylinderGeometry(0.86, 1, 1, compact ? 3 : 6, 1, true)
+  taper.userData.twigs = leader.userData.twigs = true
   const limbs = new Map()
   let current
   const along = (angle, reach, rise) => V(cos(angle) * reach, rise, sin(angle) * reach)
   function stem(a, b, radius, tint, fitted) {
+    if (compact && radius < 0.044) return
     const axis = b.clone().sub(a)
     const size = V(radius, axis.length() + radius * 0.91, radius)
     const q = new T.Quaternion().setFromUnitVectors(up, axis.normalize())
@@ -40,6 +46,13 @@ function nursery(scene, bark, stands) {
   }
 
   function tree(root, height, tier) {
+    const u = railOffset(root.x, root.z)
+    if (Math.abs(u) < 11) {
+      const dx = (u < 0 ? -1 : 1) * (11 - Math.abs(u))
+      root.x += dx * 0.979
+      root.z += dx * 0.204
+    }
+    root.z = roadside(root.x, root.z)
     const { x, z } = root
     const far = distant(x, z)
     const leaves = newStand(x, z)
@@ -83,9 +96,7 @@ function nursery(scene, bark, stands) {
       for (let j = 0; j < forks; j++) {
         const side = angle + (j % 2 === 0 ? -1 : 1) * between(0.21, 1.45)
         const from = j === 0 ? end : (tier < 2 ? joint.clone() : hub.clone()).lerp(end, random())
-        const bud = from
-          .clone()
-          .add(along(side, reach * between(0.08, 0.62), length * between(-0.53, 0.62)))
+        const bud = from.clone().add(along(side, reach * between(0.08, 0.62), length * between(-0.53, 0.62)))
         stem(from, bud, radius * (far ? 0.25 : 0.14))
         const sprays = far ? 4 : tier === 0 ? 7 : tier === 1 ? 6 : 4
         for (let k = 0; k < sprays; k++) {
@@ -97,8 +108,7 @@ function nursery(scene, bark, stands) {
           const l = length * between(0.68, 1.24)
           const w = l * between(0.68, 1.05) * (willow ? 0.91 : 1.19)
           const tile =
-            (willow ? 3 : Math.floor(random() * 3)) +
-            (random() < 0.15 ? 0 : 4 + 4 * Math.floor(random() * 3))
+            (willow ? 3 : Math.floor(random() * 3)) + (random() < 0.15 ? 0 : 4 + 4 * Math.floor(random() * 3))
           const matrix = new T.Matrix4().compose(bud, axis, V(w, l, l * 0.75))
           const pigment = tint.clone().multiplyScalar(between(0.77, 1.19))
           leaves.push({ matrix, pigment, tile })
@@ -143,8 +153,7 @@ function plant(tree) {
     if ((x > 29 && x < 85) || (x > -101 && x < -29)) continue
     const d = between(13, 21)
     const y = bed(x, d)
-    if (!fitted(x))
-      tree(V(x, y - 0.25, shore(x) - d), Math.max(4, canopy(x) - y + between(-6.3, -0.6)), 1)
+    if (!fitted(x)) tree(V(x, y - 0.25, shore(x) - d), Math.max(4, canopy(x) - y + between(-6.3, -0.6)), 1)
   }
   for (let j = 1; j < plan.west.length; j++) {
     const [a, b] = plan.west[j - 1],
@@ -152,22 +161,21 @@ function plant(tree) {
     const span = Math.hypot(u - a, v - b)
     for (let d = 0; d < span; d += between(5.1, 8.7)) {
       const x = a + ((u - a) * d) / span
-      if (x > 32 && x < 87) continue
+      if (x >= first) continue
       tree(V(x, 2.9, b + ((v - b) * d) / span + 5), between(7.9, 16.7), 0)
     }
   }
 }
 
-export async function riparianForest(scene) {
-  const loader = new T.TextureLoader()
-  const [atlas, bark, blades] = await Promise.all(
-    [spraysURL, barkURL, bladesURL].map((url) => loader.loadAsync(url)),
-  )
+export function riparianForest(scene, texture) {
+  const [atlas, bark, blades] = [spraysURL, barkURL, bladesURL].map(texture)
   atlas.anisotropy = 2
   const time = { value: 0 },
     night = { value: 0 }
   const stands = new Map()
-  const { tree, finish } = nursery(scene, barkMaterial(bark, time, night), stands)
+  const wood = barkMaterial(bark, time, night)
+  const { tree, finish } = nursery(scene, wood, stands)
+  woodland(scene, atlas, bark, time, night)
   plant(tree)
   for (const [x, z, top] of [
     [-161, 12, 24],
@@ -199,8 +207,8 @@ export async function riparianForest(scene) {
   ]) {
     tree(V(x, bed(x, shore(x) - z) - 0.16, z), h, 2)
   }
-  distantTrees(tree)
   interiorTrees(tree)
   finish()
+  foliage(scene, parkTrees(scene, wood, time), atlas, blades, time, night, true)
   return foliage(scene, stands, atlas, blades, time, night)
 }

@@ -1,1 +1,260 @@
-[]
+[
+  {
+    "id": "hennepin-preservation",
+    "title": "Hennepin Avenue bridge preservation",
+    "type": "government_record",
+    "publisher": "Hennepin County",
+    "url": "https://www.hennepincounty.gov/services/roads-bridges/construction-projects/hennepin-avenue-bridge-preservation",
+    "locators": {
+      "aerial": {
+        "label": "Aerial looking across the island toward Main Street",
+        "url": "https://www.hennepincounty.gov/-/media/Hennepin-Headless/Hennepin-Gov/services/roads-bridges/construction-projects/hennepin-avenue-bridge-preservation/hennepin-avenue-bridge.jpg"
+      },
+      "work": {
+        "label": "Project information, 2026–28"
+      }
+    }
+  },
+  {
+    "id": "county-2024",
+    "title": "Local Government 2024 Final Capital Budget Requests and Governor’s Recommendations",
+    "type": "government_record",
+    "publisher": "State of Minnesota",
+    "url": "https://mn.gov/mmb-stat/documents/budget/capital-budget/final-capital-budget/2024/local-government.pdf",
+    "locators": {
+      "crossing": {
+        "label": "Hennepin Avenue Suspension Bridge, Hennepin County project narrative, project rationale, printed p. 670",
+        "url": "https://mn.gov/mmb-stat/documents/budget/capital-budget/final-capital-budget/2024/local-government.pdf#page=682"
+      }
+    }
+  },
+  {
+    "id": "crossing-photo-1",
+    "title": "Crossing Hennepin Avenue Bridge 1",
+    "type": "photograph",
+    "attribution": "Innotata, 29 August 2010",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_1.jpg"
+  },
+  {
+    "id": "crossing-photo-2",
+    "title": "Crossing Hennepin Avenue Bridge 2",
+    "type": "photograph",
+    "attribution": "Innotata, 29 August 2010",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_2.jpg"
+  },
+  {
+    "id": "metro-fleet",
+    "title": "Metro Transit System Statistics",
+    "type": "government_record",
+    "publisher": "Metro Transit",
+    "url": "https://www.lrl.mn.gov/docs/2024/other/240707.pdf",
+    "locators": {
+      "bus": {
+        "label": "Bus Fleet, 40-foot diesel buses, second page",
+        "url": "https://www.lrl.mn.gov/docs/2024/other/240707.pdf#page=2"
+      }
+    }
+  },
+  {
+    "id": "river005-mn",
+    "title": "OpenStreetMap Minnesota extract",
+    "type": "geospatial_dataset",
+    "publisher": "Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/minnesota.html",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "locators": {
+      "south": {
+        "label": "Way 23113477, Hennepin toward downtown",
+        "url": "https://www.openstreetmap.org/way/23113477"
+      },
+      "north": {
+        "label": "Way 23113479, Hennepin toward Nicollet Island",
+        "url": "https://www.openstreetmap.org/way/23113479"
+      },
+      "bend": {
+        "label": "Ways 422269549, 1079695303, 422269548, 139633886 and 1024879838 at 1st Street",
+        "url": "https://www.openstreetmap.org/way/139633886"
+      },
+      "westbank": {
+        "label": "Promenade, cross-link and forks. Ways 151368636, 1008655656, 1507996506, 1507996545 and 1539514895",
+        "url": "https://www.openstreetmap.org/way/1008655656"
+      },
+      "basin": {
+        "label": "Top of basin and guide wall, closed way 95773171",
+        "url": "https://www.openstreetmap.org/way/95773171"
+      },
+      "divided": {
+        "label": "Opposing lanes at Third Avenue, ways 1208333935 and 1208333933",
+        "url": "https://www.openstreetmap.org/way/1208333933"
+      },
+      "mezzanine": {
+        "label": "Park switchback, lawn, City Steps, play area and pavilion. Ways 890882264, 1247368437, 1247368438, 1219088553, 1219088554, 1247368436 and 324307572",
+        "url": "https://www.openstreetmap.org/way/890882264"
+      },
+      "westloop": {
+        "label": "Mississippi River Trail in Minnesota, west bank from Camden, including Washington Avenue, 2nd Street and West River Parkway",
+        "url": "https://www.openstreetmap.org/relation/2175906"
+      },
+      "eastloop": {
+        "label": "Minnesota alternate, Marshall Street, East Bank Trail, Nicollet Island, campus and Saint Paul",
+        "url": "https://www.openstreetmap.org/relation/3365974"
+      },
+      "campus": {
+        "label": "Paths 704086795 and 704086796, parallel East River Parkway ways 704086793 and 704086794",
+        "url": "https://www.openstreetmap.org/way/704086796"
+      },
+      "gorgeends": {
+        "label": "Ways 180909312, 1104335719 and 23014299, approaches to Lock and Dam No. 1",
+        "url": "https://www.openstreetmap.org/way/1104335719"
+      },
+      "spans": {
+        "label": "Main channel bridges from Camden to Intercity, including the separate path ways. The loop build recipe lists IDs.",
+        "url": "https://www.openstreetmap.org/way/161610198"
+      }
+    }
+  },
+  {
+    "id": "river005-3dep",
+    "title": "USGS 3DEP LiDAR Point Clouds",
+    "type": "geospatial_dataset",
+    "url": "https://registry.opendata.aws/usgs-lidar/",
+    "publisher": "US Geological Survey",
+    "locators": {
+      "mississippi": {
+        "label": "MN_CentralMissRiver_4_B22, ground samples in the bridge coordinate frame",
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json"
+      }
+    }
+  },
+  {
+    "id": "hennepin-2018",
+    "title": "High Resolution Orthoimagery, Hennepin County, Minnesota, Spring 2018",
+    "type": "geospatial_dataset",
+    "publisher": "Minnesota Geospatial Information Office",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/1126f25f82da4a43bf3eac6a9b492aa1/info/metadata/metadata.xml?format=default&output=html",
+    "locators": {
+      "first-bridge": {
+        "label": "First Bridge Park, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479045.89,4981182.46,479217.61,4981381.29&WIDTH=1789&HEIGHT=2071&FORMAT=image/jpeg"
+      },
+      "post-office": {
+        "label": "Main Post Office, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479138.74,4981086.73,479310.45,4981285.56&WIDTH=1789&HEIGHT=2071&FORMAT=image/jpeg"
+      },
+      "third-avenue": {
+        "label": "Third Avenue west approach, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479230.60,4980973.51,479404.20,4981174.56&WIDTH=1808&HEIGHT=2094&FORMAT=image/jpeg"
+      },
+      "downstream": {
+        "label": "Below Third Avenue, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479317.43,4980885.97,479490.84,4981083.11&WIDTH=1806&HEIGHT=2053&FORMAT=image/jpeg"
+      }
+    }
+  },
+  {
+    "id": "phase-two",
+    "title": "Waterworks Phase 2 Openhouse, March 26, 2026",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2026/04/260326_MPRB-Openhouse_.pdf",
+    "locators": {
+      "current": {
+        "label": "Existing Condition, p. 8",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2026/04/260326_MPRB-Openhouse_.pdf#page=8"
+      },
+      "west": {
+        "label": "Oblique aerial of the west bank, p. 20",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2026/04/260326_MPRB-Openhouse_.pdf#page=20"
+      }
+    }
+  },
+  {
+    "id": "water-works-park",
+    "title": "Water Works at Mill Ruins Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/water-works-at-mill-ruins-park/",
+    "locators": {
+      "planting": {
+        "label": "Site features and history, first phase completed summer 2021"
+      },
+      "steps": {
+        "label": "View upstream from City Steps to Third Avenue, 15 July 2021",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/07/Water-Works-_7-15-21_L02.jpg"
+      },
+      "rail": {
+        "label": "Open railing at lawn edge, 12 May 2021",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/05/Water-Works_5-12-21_L13.jpg"
+      }
+    }
+  },
+  {
+    "id": "metro-mississippi",
+    "title": "USBR 45 & 45A / MRT panel maps, Metro Mississippi",
+    "type": "map",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://edocs-public.dot.state.mn.us/edocs_public/DMResultSet/download?docId=37168575",
+    "locators": {
+      "ford": {
+        "label": "PDF p. 6, gorge distances and directions at the Ford ramps",
+        "url": "https://edocs-public.dot.state.mn.us/edocs_public/DMResultSet/download?docId=37168575#page=6"
+      }
+    }
+  },
+  {
+    "id": "olson",
+    "title": "New north Minneapolis riverfront trail connection is open!",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://content.govdelivery.com/accounts/MNPARKREC/bulletins/4193459",
+    "locators": {
+      "bnsf": {
+        "label": "26th Avenue North to Ole Olson Park beneath the railroad",
+        "url": "https://content.govdelivery.com/attachments/fancy_images/MNPARKREC/2026/05/13761401/6917582/north-minneapolis-trail-connection-aerial-05-26-26-_crop.jpg"
+      },
+      "promenade": {
+        "label": "May 26, 2026, two paths at Ole Olson Park",
+        "url": "https://content.govdelivery.com/attachments/fancy_images/MNPARKREC/2026/05/13761284/6917581/ole-olson-park-5-26-2026-h8_crop.jpg"
+      }
+    }
+  },
+  {
+    "id": "upper-harbor",
+    "title": "Grand opening of Upper Harbor Park",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "type": "government_record",
+    "url": "https://www.minneapolisparks.org/news/2026/09/14/join-us-at-the-grand-opening-of-upper-harbor-park-on-saturday-september-19/",
+    "locators": {
+      "entrance": {
+        "label": "Access at Dowling Avenue and planned extensions"
+      }
+    }
+  },
+  {
+    "id": "gorge-park",
+    "title": "Mississippi River Gorge Regional Park",
+    "publisher": "City of Saint Paul",
+    "type": "government_record",
+    "url": "https://www.stpaul.gov/facilities/mississippi-river-gorge-regional-park",
+    "locators": {
+      "bluff": {
+        "label": "Bike and pedestrian trail along Mississippi River Boulevard"
+      }
+    }
+  },
+  {
+    "id": "campus-slope",
+    "title": "East River Parkway Slope Failure Assessment and Stabilization",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/park-care-improvements/park-projects/current_projects/east-river-parkway-slope-failure-assessment-and-stabilization/",
+    "locators": {
+      "crossing": {
+        "label": "Project location near Arlington Street and proposed stabilization north of Washington Avenue"
+      }
+    }
+  }
+]

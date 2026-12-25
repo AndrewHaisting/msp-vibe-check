@@ -23,8 +23,8 @@ export function steelFinish(m, night, time) {
    float oxidation=smoothstep(.355,.408,(stain.r-stain.b)*.52+(grit.r-grit.b)*.45);
    vec3 baseCoat=diffuseColor.rgb*(.81+.42*stain.b+.33*streak.g+.24*grit.g);
    diffuseColor.rgb=mix(baseCoat,vec3(.066,.025,.013),oxidation*.94);
-   float x=abs(stationP.x), z=stationP.z;
-   float depth=12.744-.000131*(z-74.25)*(z-74.25)-stationP.y;
+   float x=abs(deckX(stationP)), z=stationP.z;
+   float depth=deckHeight(z)-stationP.y;
    float outer=smoothstep(20.695,20.801,x);
    vec3 paint=mix(vec3(1.),vec3(.383,.772,1.184),outer*(1.-.453*isDark));
    diffuseColor.rgb*=paint;
@@ -97,6 +97,16 @@ export function steelFinish(m, night, time) {
    nightFill+=bank;
    fill*=.76+.26*smoothstep(61.,128.,z);
    outgoingLight+=diffuseColor.rgb*mix(fill*.697*(1.-fascia),nightFill,isDark);
+   if(z>132.){
+     float wash=smoothstep(132.,154.,z)*(.34+.66*below)*(.51+.49*skylight);
+     vec3 park=vec3(.106,.11,.101);
+     if(isDark>.5){
+       float run=z<171.6?162.4:(z<188.35?180.8:(z<201.6?195.9:(z<219.?207.3:230.7)));
+       vec2 delta=vec2(min(abs(x-6.46),abs(x-15.77)),z-run);
+       park=vec3(.41,.63,.594)*14./(5.+dot(delta,delta));
+     }
+     outgoingLight+=wash*diffuseColor.rgb*park;
+   }
   `,
   })
 }

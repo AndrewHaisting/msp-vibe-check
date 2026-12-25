@@ -1,5 +1,8 @@
 import * as T from 'three'
 import { batch, seedRandom, surface, mesh } from './model.js'
+import { postOffice } from './parkway/post-office.js'
+import buildings from './assets/flight/city.bin'
+import { district } from './district.js'
 import { cityBlocks } from './blocks.js'
 import { school } from './school.js'
 import plan from './plan.json'
@@ -213,8 +216,8 @@ function highRises(scene, m, block, details) {
   return (n) => crownWindow.emissive.set(n ? 0xffcd75 : 0).multiplyScalar(1.33)
 }
 
-export function city(scene, m) {
-  const city = cityBlocks(scene)
+export function city(scene, m, maps, shadows) {
+  const city = cityBlocks(scene, maps, shadows)
   const random = seedRandom(9392)
   const details = batch(scene)
   const tints = [0xad907b, 0x9b8776, 0x965f44, 0xa6977f, 0xb29b80, 0x876557, 0x957465, 0xcebc9c]
@@ -233,8 +236,15 @@ export function city(scene, m) {
       ? Math.round((top - base) / 3.54)
       : Number(levels) || Math.max(1, Math.round((top - base) / 3.49))
     const hue = tints[Math.floor(random() * tints.length)]
-    city.block(outline, base, top, floors, hue, random() > 0.4 ? 0 : 1)
+    const kind = random() > 0.4 ? 0 : 1
+    if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
   }
+  // Keep the detailed arcade and limestone facing along the walk. The
+  // district survey supplies just its silhouette for shadows and glass.
+  const occluders = cityBlocks(scene, maps, shadows)
+  district(buildings, city.block, occluders.block)
+  occluders.finish(true)
+  const mail = postOffice(scene, m.stone.map)
   const wing = school(scene, m)
   const crowns = highRises(scene, m, city.block, details)
   details.finish()
@@ -243,5 +253,6 @@ export function city(scene, m) {
     lights(n)
     crowns(n)
     wing(n)
+    mail(n)
   }
 }

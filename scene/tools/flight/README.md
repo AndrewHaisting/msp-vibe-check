@@ -1,0 +1,88 @@
+# From the river to the horizon
+
+The flight uses precomputed data. Nothing in this directory runs in the browser.
+The following recipe rebuilds the data in a scratch directory from public
+sources. Allow a few GB of free space and memory. Network access, upstream
+catalogs and the precise imagery returned by the state service can change.
+
+## Rebuild
+
+Run from the repository root with Python 3.12, curl and the dependencies below.
+The map extract used here had a replication time of 2026-12-17 21:20:51 UTC
+and SHA-256 `c052ef0f8081b022023069bc324e3be5a91ee4667544741a592769b95ab1e203`.
+Today's extract can differ. Keep the original if reproducing a fit.
+
+```sh
+work=$(mktemp -d)
+python3 -m venv "$work/env"
+py="$work/env/bin/python"
+"$py" -m pip install numpy scipy pyproj rasterio pillow requests osmium 'laspy[lazrs]' shapely
+curl -fsSL https://download.geofabrik.de/north-america/us/minnesota-latest.osm.pbf -o "$work/minnesota.osm.pbf"
+"$py" -B scene/tools/flight/features.py "$work"
+"$py" -B scene/tools/flight/fetch.py "$work"
+"$py" -B scene/tools/flight/metro.py "$work"
+"$py" -B scene/tools/flight/atlas.py "$work" "$work/flight"
+"$py" -B scene/tools/flight/buildings.py "$work" "$work/flight/city.bin"
+"$py" -B scene/tools/flight/streets.py "$work" "$work/flight/streets.bin"
+```
+
+Compare the output with `scene/assets/flight/`. Pillow needs AVIF support.
+Retain `$work/city.npy` from `features.py` for the
+[combined terrain](../../SURVEY.md#camden-to-ford). The standalone flight
+terrain generator in this directory describes the earlier 004 mesh. The
+integrated scene reads the river mesh with the city survey folded into it.
+The local build used NumPy 2.5.5, SciPy 1.18.1, PROJ via pyproj 3.8.0,
+rasterio 1.5.2, osmium 4.4.0 and Pillow 13.0.0. The raster script
+can reuse the uncompressed working arrays with `--encode-only`.
+
+## One projection along the flight
+
+The camera starts at (13.2, 1.85, 141) in [survey coordinates](../../SURVEY.md).
+This puts the point below it near 44.985378° N, 93.264884° W. All the detail
+is centered there. Horizontal texture coordinates sweep clockwise from south
+through west, north, east and back to south. Vertical coordinates run from
+20 m to 3,500 km in equal steps of **log distance**. This gives similar
+sampling density per visual degree at many altitudes. The innermost circle
+lies in the modeled river.
+
+Near the city the sampler undoes the original local linearization. From 4
+to 25 km it converges on a spherical direct geodesic with mean radius
+6,371,008.8 m. At continental scale, the atlas and the equirectangular map
+both use that sphere. Each image is sampled at pixel centers. North is up in
+the global maps. The azimuth seam repeats. The radial coordinate clamps.
+
+## What is measured
+
+- The Minnesota WMS supplies natural color on 0.5, 2 and 8 m grids around
+  the sign. These are request spacings, independent of the source resolution.
+  Additional resampling and lossy compression reduce effective detail.
+- `fetch.py` lists each Landsat Collection 2 identifier. The central
+  scene is path 027 row 029 on August 19, 2023. Eleven neighboring summer
+  or early September scenes supply 4× overview samples. `atlas.py` uses
+  surface reflectance and near infrared to separate water and vegetation.
+  Border and brightness weights soften scene edges. Haze, seasonal color
+  differences and isolated clouds can remain.
+- Blue Marble and Black Marble cover the rest of the hemisphere, with
+  finer coverage from the northern A1 and B1 tiles. A separate grayscale
+  cloud texture provides the large-scale weather pattern.
+- `buildings.py` fits the district on both sides of the river to 3DEP.
+  Perimeter ground samples set the base. Roof fits count both unclassified
+  and high-noise returns inside the polygon, in half-metre bins. The latter
+  include tall towers as well as outliers. Mapped building parts take
+  precedence over their parent footprint. The report in the scratch
+  directory lists the source of each fitted height. Several riverfront
+  buildings have additional tiers in `district.js`. Parapets, materials
+  and window layouts are estimated.
+- `streets.py` joins like sections of the street and trail network. The
+  derived `streets.bin` carries the same ODbL license as the map extract.
+  The renderer paints the centre lines, margins, markings and pools of
+  light in one pass after load or context restoration. The ground shader
+  reads the map on the same irregular mesh as the local photography.
+  Widths, sidewalk coverage and markings are approximate. Bridges have
+  their own surfaces.
+- Local night light positions are estimates along mapped roads. Outside
+  downtown, mapped roads on a 14 m grid provide finer spacing within
+  satellite footprints. VIIRS supplies the regional distribution. No single lamp, weather system or property
+  color represents a particular date.
+
+See the [credits](../../SOURCES.md) for provenance and licenses.

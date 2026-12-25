@@ -14,7 +14,8 @@ export function controls({ canvas, camera, aim, keys }) {
     if (e.pointerType !== 'mouse' || !down) return
     const click = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5
     down = null
-    if (click && !locked()) canvas.requestPointerLock?.()?.catch?.(() => {})
+    if (click && !locked() && !document.querySelector('#controls').hidden)
+      canvas.requestPointerLock?.()?.catch?.(() => {})
   })
   document.addEventListener('pointerlockchange', () => {
     document.body.classList.toggle('fly-locked', locked())
@@ -34,6 +35,7 @@ export function controls({ canvas, camera, aim, keys }) {
   }
   let lastW = -Infinity
   window.addEventListener('keydown', e => {
+    if (e.target instanceof HTMLSelectElement) return
     if (e.altKey || e.metaKey || e.ctrlKey) return
     if (e.key === ' ' && e.target instanceof HTMLButtonElement) return
     if (e.key === ' ') e.preventDefault()

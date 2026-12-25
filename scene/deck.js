@@ -1,12 +1,16 @@
 import * as T from 'three'
+import { nearDetail } from './detail.js'
 import { batch, V } from './model.js'
-import { grade, tilt } from './alignment.js'
+import { grade, tilt, bend, drift } from './alignment.js'
 
-export function assembly(parent) {
+export function assembly(parent, range) {
   const parts = batch(parent)
   const cube = new T.BoxGeometry()
+  if (range) nearDetail(cube, range)
   function member(shape, mat, x, y, z, w, h, d, tint, rotation = tilt(z)) {
-    parts.place(shape, mat, V(x, grade(z) + y, z), V(w, h, d), rotation, tint)
+    // Keep transverse joints together on the bend. A yaw would pull
+    // adjacent lanes apart as their centrelines start to diverge.
+    parts.place(shape, mat, V(x + bend(z), grade(z) + y, z), V(w, h, d), rotation, tint, drift(z))
   }
   function run(mat, x, y, z, w, h, d, tint) {
     member(cube, mat, x, y, z, w, h, d, tint)

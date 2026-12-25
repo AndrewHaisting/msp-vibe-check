@@ -124,12 +124,13 @@ def normalize(v):
     return v / np.maximum(1e-6, np.linalg.norm(v, axis=-1, keepdims=True))
 
 
-def grow(target, weights, length=.68):
+def grow(target, weights, length=.68, plantings=None):
     rng = np.random.default_rng(191)
     nodes, trees, parents, visible = [], [], [], []
-    for i, (u, d, x, y, z, form) in enumerate(SEEDS):
-        start = root(u, d)
-        delta = np.array([x, y, z]) - start
+    if plantings is None:
+        plantings = [(root(u, d), [x, y, z], form) for u, d, x, y, z, form in SEEDS]
+    for i, (start, top, form) in enumerate(plantings):
+        delta = np.array(top) - start
         n = max(3, round(np.linalg.norm(delta) / length))
         leader = {'tall': .91, 'arch': .70, 'trail': .65, 'fan': .61, 'bare': .72}[form]
         phase = rng.random() * 6.
@@ -144,7 +145,7 @@ def grow(target, weights, length=.68):
     nodes, trees, parents, visible = map(np.array, (nodes, trees, parents, visible))
     for _ in range(42):
         dist, closest = cKDTree(nodes[visible]).query(target)
-        keep = dist > 1.11
+        keep = dist > 1.11 * (length / .68)
         target, weights = target[keep], weights[keep]
         near = dist[keep] < 4.
         if not near.any():
@@ -200,6 +201,10 @@ def shape(nodes, parents, trees):
             base, amount = (5, .026) if form == 'bare' else adjust[x]
             nodes[trees == i, 1] += np.maximum(nodes[trees == i, 1] - base, 0) * amount
 
+    straighten(nodes, parents)
+
+
+def straighten(nodes, parents):
     child = parents >= 0
     counts = np.bincount(parents[child], minlength=len(nodes))
     mid = np.flatnonzero(child & (counts == 1))
@@ -211,12 +216,12 @@ def shape(nodes, parents, trees):
         nodes[mid[use]] += .58 * (.5 * (a[use] + b[use]) - nodes[mid[use]])
 
 
-def pack(nodes, parents, trees, radius, leaves):
+def pack(nodes, parents, trees, radius, leaves, seeds=SEEDS):
     positions = np.rint(nodes * 100).astype(int)
     sections = np.rint(radius * 1000).astype(int)
     density = np.rint(leaves * 100).astype(int)
     out = []
-    for i, seed in enumerate(SEEDS):
+    for i, seed in enumerate(seeds):
         subset = np.flatnonzero(trees == i)
         order = {key: j for j, key in enumerate(subset)}
         body = bytearray()

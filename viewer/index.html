@@ -9,7 +9,7 @@
   <style>/* CSS */</style>
 </head>
 <body>
-  <canvas tabindex="0" aria-label="Hennepin Avenue, Minneapolis" aria-describedby="tips"></canvas>
+  <canvas aria-busy="true" tabindex="0" aria-label="Hennepin Avenue, Minneapolis" aria-describedby="tips"></canvas>
   <div id="notice" role="status">Loading the river…</div>
   <div id="controls" hidden>
     <div class="fly-cross"></div>
@@ -19,15 +19,81 @@
       <button aria-label="Descend" data-rise="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div id="tips">
-      <span>Click to look · Esc to release · WASD to fly · Space up · Shift down</span>
-      <span>Drag to look · Stick to fly · Pinch to zoom</span>
+      <span class="desktop flying">WASD to fly · Drag to look · Space up · Shift down · F fast</span>
+      <span class="desktop walking">WASD to walk · Shift run · R turn · Space to fly</span>
+      <span class="touch flying">Drag to look · Stick to fly · Pinch to zoom</span>
+      <span class="touch walking">Stick to walk · Drag to look · Pinch to zoom</span>
+      <span class="landing">Landing on West River Parkway</span>
+      <span id="place" role="status"></span>
     </div>
-    <nav aria-label="Lighting">
+    <div id="heading">
+      <div id="instruments">
+        <button id="altitude" title="Scenic stops · Height above the upper pool" aria-expanded="false" aria-controls="stops"><span>1.85 m</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+      </div>
+      <div id="actions">
+        <button id="stop" hidden>Pause</button>
+        <button id="river" title="Return to your launch or the Grain Belt sign (B)" hidden>Back</button>
+        <button id="follow" title="Rejoin the camera (V)" hidden>Follow</button>
+        <button id="turn" hidden title="Turn around (R)" aria-label="Turn around">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M4 9h11a6 6 0 010 12h-2"/></svg>Turn
+        </button>
+      </div>
+    </div>
+    <div id="lights" role="group" aria-label="Light">
       <button data-light="afternoon" aria-label="Day" aria-pressed="true" title="Day">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1m0 12v1M1 8h1m12 0h1M3 3l.8.8m8.4 8.4.8.8M3 13l.8-.8m8.4-8.4L13 3"/></svg>
       </button>
       <button data-light="night" aria-label="Night" aria-pressed="false" title="Night">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.6 9A6.7 6.7 0 1 1 7 1.4 5.5 5.5 0 0 0 14.6 9Z"/></svg>
+      </button>
+    </div>
+    <button id="help" aria-label="Controls" aria-expanded="false" aria-controls="instructions" title="Controls (?)">?</button>
+    <div id="locator" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 16-6-3-6 3z"/></svg>
+      <span></span>
+    </div>
+    <div id="instructions" class="sheet" hidden>
+      <h1>Explore from Minneapolis</h1>
+      <p>Choose <b>Free flight</b> to take control at your current position. Drag to look. Above the city, steer in any direction around Earth.</p>
+      <p><b>River</b> follows the Mississippi toward Camden or Ford Dam. Pick a landmark to jump there.</p>
+      <p><b>Lift off</b> climbs to Earth. Choose a height for a scenic stop or keep climbing after 18,000 km. Back retraces the flight. Follow restores the view.</p>
+      <p><b>Walk</b> lands on West River Parkway. Turn to go the other way or rise to fly.</p>
+      <div class="shortcuts">
+        <p>WASD to move · Space or E up · Shift or Q down · F fast · Z slow · Shift to run on foot</p>
+        <p>X free flight · [ ] cruise · U lift off · P pause · V follow · B back · G walk · R turn · Home opening · H hide</p>
+      </div>
+      <div class="phone-guide">
+        <p>Drag the stick to move. Push to the rim for speed. Use the arrows to rise and descend. Pinch to zoom.</p>
+      </div>
+      <p>Heights use the water at the sign as zero. Tap the view to restore hidden controls.</p>
+      <div><button id="hide">Hide controls</button><button id="dismiss">Done</button></div>
+    </div>
+    <div id="stops" class="sheet" role="group" aria-label="Scenic stops" hidden></div>
+    <div id="voyage" hidden>
+      <select aria-label="Visit a landmark" id="places"><option value="" disabled selected>Visit a landmark…</option></select>
+      <select id="speed" aria-label="Cruise speed">
+        <option value="16">Slow · 16 m/s</option><option value="92" selected>Cruise · 92 m/s</option><option value="170">Fast · 170 m/s</option>
+      </select>
+      <button id="upstream">↑ Camden</button><button id="downstream">↓ Ford Dam</button>
+    </div>
+    <nav aria-label="Travel">
+      <button id="free" title="Free flight (X)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l18-7-7 18-2.6-8.4L3 10Zm8.4 2.6L21 3"/></svg>
+        Free flight
+      </button>
+      <button id="routes" title="Choose a river route or landmark" aria-expanded="false" aria-controls="voyage" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h10c7 0 7-7 0-7H9c-6 0-6-7 0-7h9M15 2l3 3-3 3"/></svg>
+        River
+      </button>
+      <button id="play" title="Lift off, pause or resume (U)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M7 14c-6 1-6 6 5 6s11-5 5-6"/></svg>
+        <span>Lift off</span>
+      </button>
+      <button id="walk" title="Walk or fly (G)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.2" cy="3.6" r="1.8"/><path d="m5 13 1-4 6-2 4 5 4 1m-8-6-2 7 5 2 2 6M9 17l-5 5"/></svg>
+        Walk
       </button>
     </nav>
   </div>
@@ -36,6 +102,9 @@
 Map data © OpenStreetMap contributors, ODbL 1.0
 https://www.openstreetmap.org/copyright
 Topography derived from USGS 3DEP, MN_CentralMissRiver_4_B22
+Aerial imagery via Minnesota Geospatial Information Office
+Landsat Collection 2 surface reflectance courtesy of the USGS
+Blue Marble, Black Marble and cloud mosaic courtesy of NASA Earth Observatory
 Surface and sky textures adapted from Poly Haven, CC0
 https://polyhaven.com/license
 

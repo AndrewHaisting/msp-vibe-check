@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { batch, seedRandom, V, surface } from './model.js'
 import { directions } from './alignment.js'
+import { nearDetail } from './detail.js'
 import { cast } from './deck.js'
 
 const flights = [
@@ -57,6 +58,7 @@ function paving(parts, stone) {
     [0.092, 1, 1, 0.041],
     [0.117, 0.972, 0.958, 0.045],
   ])
+  nearDetail(slab, 72, new T.BoxGeometry(1, 0.231, 1))
   function bank(extent, z0, h0, run, slope, bearing) {
     const turn = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), bearing)
     const tilt = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.atan(slope))
@@ -132,5 +134,5 @@ export function approach(parent, m, stone, bulbs) {
   paving(parts, stone)
   avenue(parts, m, stone, rail)
   lighting(bulbs, m)
-  parts.finish()
+  parts.finish(mat => mat === stone)
 }
