@@ -198,6 +198,7 @@
         "timestamp": { "$ref": "#/$defs/date" },
         "reconstructed": { "type": "boolean" },
         "question": { "description": "What uncertainty prompted the study? Name the object, behavior or constraint.", "$ref": "#/$defs/text" },
+        "conclusion": { "description": "Answer the question in one or two sentences that make sense without the findings. State the overall takeaway instead of listing evidence. If inconclusive, say what remains unknown and what would settle it.", "$ref": "#/$defs/text" },
         "directions": {
           "description": "What aspect of the work did you study?",
           "type": "array", "minItems": 1, "uniqueItems": true,
@@ -212,10 +213,10 @@
           "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
         },
         "findings": {
-          "description": "Record one conclusion per finding. Only inconclusive studies may use an empty list.",
+          "description": "Record one claim per finding. Only inconclusive studies may use an empty list.",
           "type": "array", "items": { "$ref": "#/$defs/finding" }
         },
-        "application": { "description": "How did the answer affect the work? If you deferred or rejected the idea, explain why. If it only provided context, say what you learned.", "$ref": "#/$defs/text" },
+        "application": { "description": "What happens next, and why? Connect the conclusion to a change, a follow-up or a decision to leave the work alone. If you deferred or rejected the idea, explain why.", "$ref": "#/$defs/text" },
         "limitations": { "description": "When relevant, explain what remains uncertain and how that limits the conclusion.", "$ref": "#/$defs/text" },
         "outcome": { "description": "How much of the research did you use?", "enum": ["applied", "partially_applied", "rejected", "deferred", "inconclusive", "informational"] },
         "usage": { "$ref": "#/$defs/usage" }

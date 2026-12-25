@@ -116,6 +116,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   const prompt = json(['prompt', 'flight', '-'], { kind: 'feedback', text: 'Keep every bolt.' })
   const findings = {
     directions: ['implementation'],
+    conclusion: 'Yes. Identical parts can share one mesh.',
     components: ['girders'], outcome: 'applied', application: 'Batch matching materials.',
     findings: [{ text: 'Instances share a mesh.', basis: 'documented',
       citations: [{ cite: source.id, via: 'agent' }] }],
@@ -133,7 +134,10 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   sample(4)
   const stateFile = join(cwd, '.git/journal/flight.json')
   const pending = readFileSync(stateFile)
+  invoke(['end', 'flight', '-'], { ...findings, conclusion: undefined }, /Missing conclusion/)
+  invoke(['end', 'flight', '-'], { ...findings, conclusion: ' ' }, /conclusion/)
   const study = json(['end', 'flight', '-'], findings)
+  assert.equal(study.conclusion, findings.conclusion)
   assert.equal(study.question, question)
   assert.deepEqual(study.usage, { basis: 'measured', inputTokens: 50, cachedInputTokens: 35,
     outputTokens: 5, reasoningTokens: 2 })
@@ -209,6 +213,7 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   sample(9)
   const followup = json(['end', 'flight', '-'], {
     components: study.components, directions: study.directions, findings: study.findings,
+    conclusion: 'Still unknown. Measurements from more views would settle it.',
     outcome: 'inconclusive', application: 'Measure more views before expanding.',
   })
   assert.equal(followup.usage.inputTokens, 50)

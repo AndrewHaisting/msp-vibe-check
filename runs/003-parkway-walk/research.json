@@ -1,0 +1,1242 @@
+[
+  {
+    "id": "riverside-or-inland",
+    "question": "Which footway under Hennepin continues downstream at water’s edge, and at what height?",
+    "components": [
+      "promenade",
+      "parkway",
+      "first-bridge",
+      "camera"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "findings": [
+      {
+        "basis": "derived",
+        "text": "Rotating the OSM nodes into the sign frame puts way 151368636 at Z 158.25 near X 61. It runs all the way under Third Avenue and past X 470. Way 6026443 crosses near Z 175 and bends inland to meet the shared trail. The two meet via a short link near X 83.",
+        "citations": [
+          {
+            "cite": "west-river-osm#way-151368636",
+            "via": "prompt"
+          },
+          {
+            "cite": "west-river-osm#way-6026443",
+            "via": "prompt"
+          },
+          {
+            "cite": "west-river-osm#way-1507996534"
+          },
+          {
+            "cite": "west-river-osm#way-81049499"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Both the elevated view downriver and the reverse view show a clear water edge, metal rail, wide light paving, box lanterns and a curving seat wall on the land side. The shared trail is across a strip of grass.",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-0"
+          },
+          {
+            "cite": "kochmann-walk"
+          },
+          {
+            "cite": "heritage-trail-photos#park"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "141 3DEP tiles yielded 5,144,022 points in the local crop. With 244.53 m as zero, median elevations of nine nearest class 2 returns along the footway were about +2.6 m at X 61, +2.8 at 100, +3.3 at 150, +2.9 at 220, +2.6 at 285 and +2.1 at 380.",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The long building behind the trees has a pale top, very dark full-height vertical window slots and a dark grey plinth. The original scene shows regular horizontal tiers of windows here.",
+        "citations": [
+          {
+            "cite": "west-downtown-walk#photo-4"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The park at the bridge preserves historic footings. Small bronze river animals line the seat wall. These offer different rewards for looking inland and looking down.",
+        "citations": [
+          {
+            "cite": "mprb-first-bridge"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-8"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-3"
+          },
+          {
+            "cite": "west-downtown-walk#photo-7"
+          }
+        ]
+      }
+    ],
+    "application": "Follow the uninterrupted waterside promenade. Test a 1.64 m eye at about (61, 4.22, 158.25). Keep the view through to the bridge arches, with lamps out of the walking line.",
+    "limitations": "The scan loses the ground under parts of both decks. Interpolate across those gaps. OSM labels the path paving stones, while reference views show broad pale panels. Joints and edge materials need visual interpretation. Photographs show different years.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:43:32.445Z",
+    "usage": null
+  },
+  {
+    "id": "west-bank-profile",
+    "question": "Where should each surface start and end across the downtown bank?",
+    "directions": [
+      "scene"
+    ],
+    "components": [
+      "promenade",
+      "shoreline",
+      "parkway",
+      "seat-wall"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "The county’s 2018 spring aerial has 3-inch pixels. Registering it in the sign frame shows the wavy inland edge from about X 90 to 154. A light connector crosses the grass near X 158 and another near 221. Farther on, the paving changes to reddish bays with pale bands.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "hennepin-2018#first-bridge"
+          },
+          {
+            "cite": "hennepin-2018#post-office"
+          },
+          {
+            "cite": "west-river-osm#way-900530992"
+          },
+          {
+            "cite": "west-river-osm#way-900530990"
+          }
+        ]
+      },
+      {
+        "text": "The two trails run parallel past the post office, then converge onto a common paved strip around X 340. The narrow waterside line curves past the west end of Third Avenue. A separate wall extends out into the water.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "hennepin-2018#third-avenue"
+          },
+          {
+            "cite": "hennepin-2018#downstream"
+          },
+          {
+            "cite": "west-river-osm#way-151368636"
+          },
+          {
+            "cite": "west-river-osm#way-129778222"
+          }
+        ]
+      },
+      {
+        "text": "Near X 82, 106 and 140 the thin row of elevated returns lies near Z 153, 148 and 141, about 1 m above the local path. The inland ridge rises 0.46–0.51 m above the pavement and undulates about once per 17–18 m. These heights are relative to a fitted centre profile.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The water edge appears to use dark balusters with a circular band, matching the detail visible by the stone sculpture. The shadow of the curled wall falls across broad panels.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-7"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-1"
+          },
+          {
+            "cite": "kochmann-walk"
+          }
+        ]
+      },
+      {
+        "text": "The bridge shadows leave a gap in the airborne returns. The two visible rail ends imply a line around Z 156.5 at X 61. A few higher returns in the deck slot are ambiguous.",
+        "basis": "estimated",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          },
+          {
+            "cite": "hennepin-2018#first-bridge"
+          }
+        ]
+      }
+    ],
+    "application": "Use a shared elevation and alignment for camera, walls and paving. Interpolate the edge below Hennepin from both ends. Leave room along the inland edge for the stair landing and adjacent shared trail.",
+    "limitations": "Mixed survey dates, occluded ground and modest registration discrepancies between the map and imagery. The survey near Third Avenue includes construction conditions. Treat curb heights, panel sizes and the exact lengths of connections as estimates.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T06:54:54.830Z",
+    "usage": null
+  },
+  {
+    "id": "overlooks-and-box-lamps",
+    "question": "Where does the railing turn, and which of the tall returns along it are lights?",
+    "components": [
+      "railing",
+      "trail-lighting",
+      "promenade"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "At 0.72–1.21 m above the path the 3DEP points form a line. It steps out by about 1.3 m between X 154 and 181 and again between X 262 and 288. Both sections coincide with wider brick bays in the spring aerial.",
+        "basis": "derived",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          },
+          {
+            "cite": "hennepin-2018#post-office"
+          }
+        ]
+      },
+      {
+        "text": "At X 100.9 and 127.6 two isolated clusters over the line top out 4.02 and 4.05 m above the walk, each about 0.6 m wide. At 332.5, 347.6, 362.8, 393.3 and 408.4 the tops are about 3.7 m above the path and repeat at 15.2 m intervals, with a gap near trees.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The lamps in First Bridge Park have a dark square hood and a small luminous core inside a tall transparent case. Daylight passes through the row of circles in the narrow railing. The historic footings have a closely related design.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-7"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-8"
+          },
+          {
+            "cite": "kochmann-walk"
+          },
+          {
+            "cite": "heritage-trail-photos#trail"
+          }
+        ]
+      },
+      {
+        "text": "The planted edge runs just below the railing. From the bridge, tufts of vegetation break the straight line of the retaining wall.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-0"
+          },
+          {
+            "cite": "west-downtown-walk#photo-4"
+          }
+        ]
+      }
+    ],
+    "application": "Use the wider bays and separate lamp pitches. Follow the observed rail height with open pickets, a band of circles and a rounded handrail. Keep the walking line inside the surveyed and photographed clear area.",
+    "limitations": "Interpret the railing section and post spacing from perspective photos. Trees mask several lamps around the post office. Use estimated positions where the scan is ambiguous. Night output is an artistic estimate.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:26:09.571Z",
+    "usage": null
+  },
+  {
+    "id": "opening-in-the-canopy",
+    "question": "Where is the walker in open sun and where do the trees interrupt the view?",
+    "components": [
+      "canopy",
+      "vegetation",
+      "first-bridge",
+      "promenade"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "The corners of the brick bays, line of full deciduous crowns along the post office and isolated shrubs on the lower river wall can be read together in the 2024 view looking upstream. There is a long open lawn behind the seat in the earlier views.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "streets-urban-nature#first-bridge"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-0"
+          },
+          {
+            "cite": "kochmann-walk"
+          }
+        ]
+      },
+      {
+        "text": "The inventory service returned zero trees from all six layers in the downtown bounding box. I confirmed the service has records elsewhere and also queried layer 5 in EPSG 26851 around the bridge. It cannot support species claims here.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "mprb-park-trees"
+          }
+        ]
+      },
+      {
+        "text": "I projected class 1 returns onto the fitted wall, subtracted walk elevation and checked vertical extent. At X 91–95 the river side reaches about 5.2 m over the path and the inland crown 6.9 m. A second low spray around X 98–100 tops out near 2.7 m. There is a long open reach past the first light and a stronger cluster at X 148–152 up to 5.8 m above the path.",
+        "basis": "derived",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The seat has spaced plantings behind it. There is an inward overhang at X 109–112, small clumps by the wall at 125 and 132, and dense high crowns at X 177–220 and 224–255. The view inland under the latter is fairly open below 4 m.",
+        "basis": "derived",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          },
+          {
+            "cite": "hennepin-2018#first-bridge"
+          },
+          {
+            "cite": "hennepin-2018#post-office"
+          },
+          {
+            "cite": "west-downtown-walk#photo-4"
+          }
+        ]
+      }
+    ],
+    "application": "Fit branches and canopy envelopes to the returns. Keep the view under the bridge clear. Test the first reveal heading out around X 100 and looking back into the sun.",
+    "limitations": "The point cloud includes fixtures and spans different sampling densities. Positions of stems are estimated, especially on the river wall. Tree form, leaf type and summer fullness are artistic choices.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T07:43:53.151Z",
+    "usage": null
+  },
+  {
+    "id": "rail-corridor-edge",
+    "question": "Where should the grass, mulch and trees break the hard lines by the water?",
+    "components": [
+      "vegetation",
+      "shoreline",
+      "promenade",
+      "first-bridge"
+    ],
+    "directions": [
+      "scene",
+      "art_direction"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "The city describes the change from rail yards to promenade. It identifies surviving stone retaining walls and emphasizes retaining the linear character of the paths.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "falls-guidelines#corridor"
+          },
+          {
+            "cite": "falls-guidelines#linear"
+          }
+        ]
+      },
+      {
+        "text": "The view upstream shows dark planting beds meeting pale bands around brick panels, trunks with pronounced flared bases, steps inland and multiple lamp housings at a projecting bay.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "falls-guidelines#corridor"
+          }
+        ]
+      },
+      {
+        "text": "In First Bridge Park, a narrow bed of coarse tan and brown chips follows the curve behind the seat. On the river side clusters of vegetation hang well below the rail, with long exposed lengths of wall between them.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-1"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-0"
+          },
+          {
+            "cite": "streets-urban-nature#first-bridge"
+          },
+          {
+            "cite": "west-downtown-walk#photo-4"
+          }
+        ]
+      },
+      {
+        "text": "All 18 water-side bases in the new fit end at Y 0.18. After subtracting their radii I still measure 0.11–0.36 m of air along Z to the wall. The inland trunk closest to a crossing has about 0.28 m to spare at X 157.27.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Carry roots down to water and back into the wall in isolated pockets. Keep the crossing clear. Follow the continuous planting strip at the seat and the clear edge around it. Revisit the paired lights, shade trees and stair runs by the overlooks.",
+    "limitations": "The survey does not resolve growth at the water surface. Root shapes, individual stones and the composition of the ground cover are estimates.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:03:43.946Z",
+    "usage": null
+  },
+  {
+    "id": "planting-bed-materials",
+    "question": "Can small downloaded samples and local geometry give the grass an edge in both light and shade?",
+    "components": [
+      "vegetation",
+      "seat-wall",
+      "promenade"
+    ],
+    "directions": [
+      "art_direction",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "The field behind the curved seat reads as short, continuous turf, with brighter chips across the planting bed and very little vegetation inside it.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "kochmann-walk"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-1"
+          }
+        ]
+      },
+      {
+        "text": "The 1K Leafy Grass sample has small leaves, stems and patches of earth over a 2 m tile. The Sparse Grass sample has much more exposed soil. The 2.1 m Wood Chip Path sample includes a mix of sizes, light fragments and dark stems.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "haven-leafy-grass"
+          },
+          {
+            "cite": "haven-sparse-grass"
+          },
+          {
+            "cite": "haven-wood-chip-path"
+          }
+        ]
+      },
+      {
+        "text": "The first pair of 512 px encodes used 73,688 bytes for Leafy Grass and 55,510 bytes for Wood Chip Path. In the first browser test the edges still looked cut with a knife.",
+        "basis": "measured"
+      }
+    ],
+    "application": "Use the green channel and difference between red and green to pick out foliage, vary the shade over several metres and add tufts and fragments to the edge closest to the walking line.",
+    "limitations": "The textures are generic. Patch shape, degree of wear and species mix are inferred from photographs made at a distance.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:12:59.678Z",
+    "usage": null
+  },
+  {
+    "id": "foot-of-the-steps",
+    "question": "How does the diagonal footway cross the hollow and reach the river walk and bridge stairs?",
+    "components": [
+      "first-bridge",
+      "promenade",
+      "parkway",
+      "bridge"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "A short path connects the two footways at X 83. The diagonal meets the steps around X 104.55, Z 165.95. The path divides there, reaching two points of the shared trail. A small spur by the trail is apparent in plan.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "west-river-osm#way-6026443"
+          },
+          {
+            "cite": "west-river-osm#way-1507996534"
+          },
+          {
+            "cite": "west-river-osm#way-151368634"
+          },
+          {
+            "cite": "west-river-osm#way-117219841"
+          },
+          {
+            "cite": "hennepin-2018#first-bridge"
+          }
+        ]
+      },
+      {
+        "text": "The ground returns at Z 160 climb gradually from roughly 2.6 m above water at X 82 to 2.8 at 88, 3.1 at 92 and 3.5 at 102. Behind the stone seat the rise occurs much sooner. Below the stair is a hollow as low as about 2.4 m.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          },
+          {
+            "cite": "hennepin-2018#first-bridge"
+          }
+        ]
+      },
+      {
+        "text": "Across two legs of the stair, dense returns align near 11.49, 10.40, 9.46 and 6.66 m above water, reaching the concrete near 3.68 m. Both the orthophoto and the OSM sidewalk show the projecting landing over the diagonal.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          },
+          {
+            "cite": "west-river-osm#way-151368629"
+          },
+          {
+            "cite": "west-river-osm#way-151368643"
+          },
+          {
+            "cite": "hennepin-2018#first-bridge"
+          }
+        ]
+      }
+    ],
+    "application": "Grade the foot of the stairs separately from the lip of the seat. Cut the crossing pavement into the same surface and use these height breaks to seat the lower flight.",
+    "limitations": "Heights are medians or clusters of nearby returns, rounded relative to the scene water plane. Ground coverage beneath the deck is sparse. The flight slopes and the outline of the small turnout need interpretation.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:37:29.976Z",
+    "usage": null
+  },
+  {
+    "id": "two-different-descents",
+    "question": "Does the other stair by the west riverbank mirror the one by the post office?",
+    "components": [
+      "bridge",
+      "first-bridge",
+      "parkway"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "Both sets of steps descend diagonally out and away from the river, then take a right angle. The post office side continues to the river path junction. Upstream the last flight turns inland a second time to meet the higher cross path.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "west-river-osm#way-151368629"
+          },
+          {
+            "cite": "west-river-osm#way-151368643"
+          },
+          {
+            "cite": "west-river-osm#way-220958516"
+          },
+          {
+            "cite": "west-river-osm#way-1507996530"
+          },
+          {
+            "cite": "west-river-osm#way-1507996528"
+          },
+          {
+            "cite": "hennepin-2018#first-bridge"
+          }
+        ]
+      },
+      {
+        "text": "Upstream sections across the centre of each leg repeat the levels of the downstream stair. Tops cluster near 11.5, 10.4, 9.47, 6.67 and 3.70 m. The two broad landings project well beyond the steps. The ground between the columns sinks to about 2.35 m.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "Pale inclined slabs have a dark lip underneath and sit on sand-coloured, coursed freestanding supports. Railings on the flights are green-blue.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-8"
+          },
+          {
+            "cite": "heritage-trail-photos#trail"
+          }
+        ]
+      }
+    ],
+    "application": "Open both bridge parapets, set intermediate landings on their own supports, change the direction of the bottom run and bring the upstream turnout up to the last step.",
+    "limitations": "Approximate the round landings with bevelled octagons. Infer riser counts and rail construction from height and visible outline. Map centrelines and the returns differ by up to a metre in plan near the lower turns.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:49:47.254Z",
+    "usage": null
+  },
+  {
+    "id": "back-span-and-anchors",
+    "question": "What holds up the steel and cables above West River Parkway?",
+    "components": [
+      "bridge",
+      "deck",
+      "girders",
+      "suspension",
+      "first-bridge",
+      "parkway"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "The design shows a 145 ft west back span and a distinct approach beyond it. The record describes five spans and a crossing over West River Parkway. From the west tower, that gives a support at about Z 213.7 m.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "hughes-anchorage#plan"
+          },
+          {
+            "cite": "mndot-27636"
+          }
+        ]
+      },
+      {
+        "text": "Looking inland there are two low arch openings per half, chamfered pale masonry pillars, a darker wall beyond and a gap where two centre cables drop into a broad concrete housing. Small lamps hang from the steel. The end faces of the west housings have recessed outlines.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "hennepin-under-2010#west"
+          },
+          {
+            "cite": "hughes-anchorage#housing"
+          }
+        ]
+      },
+      {
+        "text": "In sections 20 to 23 m off the median the sidewalk levels off at about 10.6 m above the river by station 214. Under it, the supports cluster near 214 and 237 m. Behind the first supports, three wedge-shaped roofs crest near 7.05 m at 218.5–219 m, descending to grade near 223.5 m.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "Between stations 210 and 255 the two carriageways curve downstream. The sidewalk on that side connects to a switchback ramp and the parkway crossing.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "west-river-osm#way-424129526"
+          },
+          {
+            "cite": "west-river-osm#way-1383334797"
+          },
+          {
+            "cite": "west-river-osm#way-129778221"
+          },
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Level the deck, ground the cable ends in concrete, support each half with two arch bays and carry the road into the bluff. Leave space for the ramp.",
+    "limitations": "The lidar sees the pavement and outer edge clearly, with scattered returns under the bridge. The second support and retaining wall use photo proportions and inferred ground levels. The original paper describes the design.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T08:58:16.362Z",
+    "usage": null
+  },
+  {
+    "id": "the-light-under-hennepin",
+    "question": "Which surfaces stand out in the shadow at each time of day?",
+    "components": [
+      "bridge-lighting",
+      "bridge",
+      "girders",
+      "first-bridge",
+      "parkway"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "Under the west end the piers are made of small, individually legible warm blocks. A smoother, darker arch spans each pair. Rectangular lamps hang on short brackets just off the lower girder flanges.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "hennepin-under-2010#west"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-8"
+          }
+        ]
+      },
+      {
+        "text": "The view across the river at night shows cool white lights just below the outer metalwork. The two arches and pale stone piers remain legible. A ribbon of brighter blue-green traces the stair runs. The tower is warmer.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "drew-hennepin"
+          }
+        ]
+      },
+      {
+        "text": "The mapped middle and lower flights have handrails and are marked lit.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "west-river-osm#way-1507996530"
+          },
+          {
+            "cite": "west-river-osm#way-1507996528"
+          }
+        ]
+      }
+    ],
+    "application": "Use the pier outlines to add joints and ground contact. Place lamps on the flanges, add lit handrails to the steps and soften the light falling on the park floor.",
+    "limitations": "The photograph across the river has a long exposure and strong colour. Intensity, exact fixture counts, heights and locations away from the outer edge are estimates.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:05:10.917Z",
+    "usage": null
+  },
+  {
+    "id": "footings",
+    "question": "What should interrupt the view through the two low arches from the lower path?",
+    "components": [
+      "first-bridge",
+      "bridge",
+      "parkway"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "The park exposes the footings of the three earliest bridges here.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "mprb-first-bridge"
+          }
+        ]
+      },
+      {
+        "text": "In the median opening, a section at X 57–66 drops from 2.8 to 1.3 m above water. Returns at fence height step from Z 183.3 to 184.8 to 181.4 on the near side. Beyond the deck at X 78–83 the railing curves back to the trail. A roughly 1.5 m wide object rises to 4.16 at X 64.3 Z 192.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The low walls read as a continuous hollow from under the arch. Two ribbed iron assemblies lean towards it from a concrete pad on the trail side. Upright blue posts frame little gates. The slope behind is covered in pale rocks.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "hennepin-under-2010#west"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-8"
+          }
+        ]
+      },
+      {
+        "text": "There are large etchings set into the pavement, bands of stone leading to the modern piers, a narrow crossing with a dark metal floor and gravel in the excavation.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-9"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-10"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-8"
+          }
+        ]
+      }
+    ],
+    "application": "Cut the ground at the survey depths, continue the guard and walls through the gaps under the two decks and give the iron pieces their own concrete pads.",
+    "limitations": "The deck masks most of the pit from above. The obscured ends, wall courses, gate placement and which old foundation belongs to which bridge are uncertain.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:13:51.580Z",
+    "usage": null
+  },
+  {
+    "id": "link-bars",
+    "question": "What are the two rusted objects in First Bridge Park and how do they sit on the slabs?",
+    "components": [
+      "first-bridge",
+      "parkway"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "Archaeologist Scott Anfinson describes the two anchors on display. They came from the second suspension bridge. The 1876 towers had light masonry shafts with a high crosspiece.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "mnhs-anfinson#towers"
+          },
+          {
+            "cite": "mnhs-anfinson#tour"
+          }
+        ]
+      },
+      {
+        "text": "The longer anchor retains a fan of flat, parallel link bars with eyes at the ends. A second, shorter assembly slopes to the next pad. A series of thin ribs continues around the castings.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "mnhs-anfinson#anchors"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-8"
+          }
+        ]
+      },
+      {
+        "text": "Through the median the shorter piece occupies X 63.39–65.10. Its top rises from around Y 2.95 near Z 191 to 4.16 at Z 192.2 and falls again by Z 192.9.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The pale slabs have dark engravings of timber towers for 1855 and masonry towers for 1876–1891. The years here are those printed on the paving.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-9"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-10"
+          }
+        ]
+      }
+    ],
+    "application": "Draw two original, weathered bridge vignettes on the concrete and construct ribbed anchors of different lengths.",
+    "limitations": "The deck hides the upstream anchor from lidar. Bar count, section, angles, colours, slab sizes and exact panel locations are approximations.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:20:30.648Z",
+    "usage": null
+  },
+  {
+    "id": "aggregate",
+    "question": "What breaks up the concrete at a walker’s feet?",
+    "directions": [
+      "scene",
+      "art_direction"
+    ],
+    "components": [
+      "promenade",
+      "seat-wall",
+      "first-bridge"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "There are thin, pale tooled margins at the transverse joints and the occasional arc across a panel. On the seat the finish is rougher, with fine lines running across its top and down the face.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-1"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-2"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-6"
+          }
+        ]
+      },
+      {
+        "text": "More recent close-ups show a granular grey-beige surface with dark pores, light stones and a vertical wash down the sides. There are small broken areas at the bevel and lighter patches where the bronzes touch it.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "west-downtown-walk#photo-5"
+          },
+          {
+            "cite": "west-downtown-walk#photo-6"
+          },
+          {
+            "cite": "west-downtown-walk#photo-7"
+          }
+        ]
+      },
+      {
+        "text": "Compared three CC0 diffuse samples at matching pixel widths. Concrete Floor 03 has both the fine speckle and the parallel combing. Concrete Floor has larger discoloured spots. Gravel Embedded Concrete 02 reads as much rougher stone.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "polyhaven-concrete-floor-03#diffuse"
+          },
+          {
+            "cite": "polyhaven-concrete-floor#diffuse"
+          },
+          {
+            "cite": "polyhaven-gravel-embedded-concrete-02#diffuse"
+          }
+        ]
+      },
+      {
+        "text": "The 1K sample for Concrete Floor 03 encoded at 512 px with quality 81, 640 at 77 and 768 at 76 produced 77,428, 92,664 and 126,808 bytes respectively.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "polyhaven-concrete-floor-03#diffuse"
+          }
+        ]
+      }
+    ],
+    "application": "Keep one shared 640 px sample for path and wall. Mix it with lower frequency stain and use the existing panel distances to vary wear, grain and depth.",
+    "limitations": "The surface is an approximation from public photographs. Colour and the spacing of marks vary with exposure and age.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:27:01.519Z",
+    "usage": null
+  },
+  {
+    "id": "inside-of-the-curve",
+    "question": "Where is the paving-side face of the wavy seat relative to the mapped footway?",
+    "components": [
+      "seat-wall",
+      "promenade",
+      "camera",
+      "first-bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "findings": [
+      {
+        "text": "A section across the bend at X 130 placed the earlier wall in the planting bed. The elevated points I used for the first width fit include mulch and soil on the shoulder.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "At 25 cm stations from X 89.5 through 154, I bracketed the riser with the three outermost pavement points under 16 cm and three innermost points at 29–61 cm. The median offset from the previous inland edge was 0.94 m towards the river. The middle 80% fell between 0.84 and 1.15 m.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The raised line at 0.7–1.17 m puts the railing typically about 0.1 m farther out than modelled. That leaves approximately 2.7 m of clear walk at the crests and 3.9 m at the broad parts of the path.",
+        "basis": "derived",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The mapped line runs closer to the wall near a crest than is comfortable for a two-way view. The elevated photo shows a walker closer to the middle of the clear width.",
+        "basis": "inferred",
+        "citations": [
+          {
+            "cite": "west-river-osm#way-151368636"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-1"
+          }
+        ]
+      }
+    ],
+    "application": "Fit the face and grade from both sides of the step, preserve the rail clearance and smooth the walking line through the narrow spots. Keep the timing route fixed to compare GPU cost.",
+    "limitations": "The scanner crosses the wall at oblique angles. The return spread and changing grade limit agreement to roughly a decimetre. Small bronze shapes cannot reliably be distinguished here.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:32:21.930Z",
+    "usage": null
+  },
+  {
+    "id": "bronze-river-creatures",
+    "question": "Which details of the seat sculptures would repay a close look on the return walk?",
+    "components": [
+      "public-art",
+      "seat-wall",
+      "first-bridge"
+    ],
+    "directions": [
+      "scene",
+      "art_direction"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "The Park Board describes the serpentine seat and small bronze water creatures on this stretch.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "mprb-first-bridge"
+          }
+        ]
+      },
+      {
+        "text": "A line of upright frogs crosses one of the first bends. Seven are visible in the ground-level photograph.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-1"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-4"
+          }
+        ]
+      },
+      {
+        "text": "There are at least three little turtles with curling marks behind them and a larger one with a small coil in front of its face. The forefeet turn back. Angular plates rise above a thinner rim.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-2"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-3"
+          },
+          {
+            "cite": "pitz-first-bridge#photo-5"
+          }
+        ]
+      },
+      {
+        "text": "Other finds include a sinuous salamander crossing a joint and a tight group of three squat toads.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-6"
+          },
+          {
+            "cite": "west-downtown-walk#photo-7"
+          }
+        ]
+      },
+      {
+        "text": "The small shell plates have concentric grooves. Their high points and the brows are brown with smoother reflections. The sheltered areas are noticeably greener.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "west-downtown-walk#photo-5"
+          },
+          {
+            "cite": "west-downtown-walk#photo-6"
+          }
+        ]
+      },
+      {
+        "text": "Using the seat width for scale suggests about 0.12–0.16 m for the small turtles, some 0.4 m overall for the large one.",
+        "basis": "estimated",
+        "citations": [
+          {
+            "cite": "pitz-first-bridge#photo-3"
+          },
+          {
+            "cite": "west-downtown-walk#photo-5"
+          }
+        ]
+      }
+    ],
+    "application": "Build the little groups as relief and silhouettes, with a directional shadow and shallow lines in the cap. Place the frog file near the bridge and the turtle family on another bend, heading back towards it.",
+    "limitations": "I can infer groupings and proportions from these photographs. Exact stations, current inventory, viewing direction in some pictures and the cause of the wear remain uncertain. Use original sculpted approximations.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:37:40.104Z",
+    "usage": null
+  },
+  {
+    "id": "post-office-elevations",
+    "question": "What actually makes the parkway side of the main post office recognizable from the riverside?",
+    "components": [
+      "main-post-office",
+      "buildings",
+      "parkway"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "text": "A history of the building describes a late-1980s riverside addition for postal trucks. It repeats the deep vertical pilasters of the First Street elevation.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dmna-post-office#addition"
+          }
+        ]
+      },
+      {
+        "text": "The dark slots above the gray base are continuous through several storeys. The stone caps carry shallow ornament. There are round fixtures on the projecting piers, a dark horizontal grille and arched openings below.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "west-downtown-walk#photo-4"
+          },
+          {
+            "cite": "dmna-post-office#addition"
+          }
+        ]
+      },
+      {
+        "text": "With origin (167,170) and slope −0.202, a section through the 3DEP points between Y 12.5 and 23.5 puts the faces at 2.25 m inland. Gaps between long runs of stone repeat at 5.08 m, from station 1 through about 107.8. This gives 22 tall openings.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          },
+          {
+            "cite": "hennepin-2018#post-office"
+          }
+        ]
+      },
+      {
+        "text": "There is a second line about 5 m in front of the window wall. It has about twice the bay spacing. Above water, the terraces cluster near 8.6, 25.0 and 30.6 m and the taller rear mass near 35.2 m. Some rooftop rooms reach 41 m.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The main block follows a different alignment from the pilasters. The city-side corners fit an axis 0.478 radians off X. The service wing farther downstream has a curved edge and a short link to the main building.",
+        "basis": "derived",
+        "citations": [
+          {
+            "cite": "west-river-osm#way-23125944"
+          },
+          {
+            "cite": "west-river-osm#way-146806743"
+          },
+          {
+            "cite": "west-river-osm#way-1429607785"
+          },
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "A cylindrical chimney rises clear of the service wing. The survey puts the top of that stack around 42 m above the river at X 331.4, Z 147.3.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          },
+          {
+            "cite": "streets-urban-nature#first-bridge"
+          }
+        ]
+      }
+    ],
+    "application": "Build the long arcade in road coordinates. Fit the paired towers and roof rooms on the older angle. Give the downstream wing its own curve and chimney.",
+    "limitations": "Point coverage through the archways and dark glazing is poor. Approximate the grille, relief, lamps and trim from photographs. Interior lighting, concealed service areas and the street side are interpretations.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:47:40.517Z",
+    "usage": null
+  },
+  {
+    "id": "end-walls",
+    "question": "Why does the post office still seem blank from the entrance to First Bridge Park?",
+    "components": [
+      "main-post-office",
+      "buildings"
+    ],
+    "directions": [
+      "scene"
+    ],
+    "findings": [
+      {
+        "text": "From the first bend the west gable and the corner of the base occupy much of the right-hand view. They were continuous rectangles in the first render.",
+        "basis": "observed"
+      },
+      {
+        "text": "In a section normal to the older grid, four conspicuous gaps in the west elevation run from about 11.5 to 28.6 m. The first centre is about 16.5 m along the wall. The east elevation has another group beginning about 52 m along.",
+        "basis": "measured",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "Two inclined bands at the west corner connect street level at 3.4 m to a 6.65 m landing and the 8.63 m terrace. The narrower parallel strip of higher returns suggests a parapet.",
+        "basis": "derived",
+        "citations": [
+          {
+            "cite": "usgs-3dep#central-mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The oblique Hennepin photograph shows several narrow vertical rebates on this side and much more glass along the river than my first view.",
+        "basis": "observed",
+        "citations": [
+          {
+            "cite": "west-downtown-walk#photo-4"
+          }
+        ]
+      }
+    ],
+    "application": "Return the pilasters and dark bands around the corner, build two flights to the terrace and bring the glazing forward within the uncertainty of the dark returns.",
+    "limitations": "The scan is sparse around the recesses. Stair count, handrails and closed panels are approximations. The corner stair belongs to the post office and is outside the walking route.",
+    "outcome": "applied",
+    "timestamp": "2026-12-18T09:53:09.743Z",
+    "usage": null
+  }
+]

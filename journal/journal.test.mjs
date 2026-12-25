@@ -185,6 +185,15 @@ test('only documented findings require citations and only inconclusive studies c
   check()
 })
 
+test('studies saved before conclusions were added remain valid', () => {
+  const entry = example()
+  const check = () => validateJournal(components, sources, new Map([['example', entry]]))
+  delete entry.research[0].conclusion
+  check()
+  entry.research[0].conclusion = ' '
+  assert.throws(check, /conclusion/)
+})
+
 test('an unlinked study preserves uncited sources and rejects unknown or duplicate IDs', () => {
   const entry = example()
   entry.decisions = []
@@ -406,7 +415,8 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   counters(4)
   ok('begin', 'trial', 'Is the deck visible?', '--research')
   counters(7)
-  const study = { components: ['bridge'], findings: [], outcome: 'inconclusive', application: 'Retry later.' }
+  const study = { components: ['bridge'], findings: [], outcome: 'inconclusive',
+    conclusion: 'Still unknown. Another angle would settle it.', application: 'Retry later.' }
   write('study.json', study)
   ok('end', 'trial', 'study.json')
   counters(6)
