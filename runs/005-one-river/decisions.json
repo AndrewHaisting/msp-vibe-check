@@ -1,0 +1,4136 @@
+[
+  {
+    "components": [
+      "renderer",
+      "camera",
+      "viewer",
+      "water"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering",
+      "composition"
+    ],
+    "magnitude": "massive",
+    "outcome": "unchanged",
+    "promptRefs": [
+      "launch"
+    ],
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "opportunity": "The opening must survive the full river, walk and climb. Establish the cost and scale of the existing view before importing any of them.",
+    "evidence": "The base frames keep the Grain Belt face left of the tower. The aerial frame shows sparse island ground. The 5.31 MB gzip transfer alone took over 8.6 seconds through response end on all three loads. The phone had 83 intervals over 20 ms while both desktop viewports had none.",
+    "approach": "In Chrome, disable the cache and throttle the prebuilt viewer. Sample four pixels at controls reveal and after pressing E. In the live viewer, wait 1.5 s, then turn 360 degrees while rising to 100 m and back over 12 s. Sample animation timestamps with renderer counters reset once per frame across all passes.",
+    "result": "Both physical devices miss the 10 second goal. The Pixel took 14.41 s to move and submitted 6.1 million triangles on a 99.9 ms interval. Desktop touch emulation misses these stalls. Prioritize reducing the opening payload and limiting the work submitted per view.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7566706,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 5314150,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 10357.4,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 552,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 6675199,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7566706,
+        "unit": "bytes",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 5314150,
+        "unit": "bytes",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 10379.2,
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 500,
+        "unit": "count",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 6054519,
+        "unit": "count",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (679×1353), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7566706,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 5314150,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 14410.5,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 25,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 58.3,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 99.9,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 482,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 6103343,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (739×1470), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      }
+    ],
+    "startedAt": "2026-12-18T20:44:00.937Z",
+    "timestamp": "2026-12-18T20:47:59.107Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1561655,
+      "cachedInputTokens": 1522192,
+      "outputTokens": 4888,
+      "reasoningTokens": 352
+    },
+    "nestedStudyIds": [],
+    "title": "Measure the opening flight before integration",
+    "commits": [],
+    "frames": [
+      {
+        "file": "base-mac-start.jpg",
+        "role": "before",
+        "caption": "The sign, open water and blue girder establish the composition to protect."
+      },
+      {
+        "file": "base-mac-100.jpg",
+        "role": "before",
+        "caption": "At 100 m there is a uniform lawn around the island buildings and a hard edge beyond Third Avenue."
+      },
+      {
+        "file": "base-touch-start.jpg",
+        "role": "before",
+        "caption": "Portrait framing keeps the sign and one stone tower in view above the thumb controls."
+      },
+      {
+        "file": "base-phone-start.jpg",
+        "role": "before",
+        "caption": "On the Pixel the chain of reflections sits between the flight controls with the full sign visible."
+      }
+    ],
+    "id": "measure-the-opening-flight-before-integration",
+    "researchRefs": []
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "massive",
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "river-base",
+    "components": [
+      "shoreline",
+      "renderer",
+      "water",
+      "viewer"
+    ],
+    "disciplines": [
+      "geography",
+      "rendering",
+      "performance",
+      "interaction"
+    ],
+    "researchRefs": [
+      "shared-datum"
+    ],
+    "opportunity": "The longest flight has to work below the upper water level. Start from the only camera and reflection system already following all the pools.",
+    "evidence": "The shared-datum study identified a 100 m ceiling but complete river coverage. The saved 100 m frame shows connected shores on both sides of Third Avenue and empty roofs and lawns around the school.",
+    "approach": "Restored just scene and viewer from the tag runs/002-ford-dam at 07be062. Verified their Git trees match the source, then repeated the same cold E probe and warm turning ascent on both devices.",
+    "result": "The river and sign keep their framing and both devices move within ten seconds. The Pixel drops to two intervals over 20 ms. Its drawing buffer is smaller than the original. Keep this as the reference for the channel and bridge clearances.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4451921,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2579325,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 5480.5,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 491,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 3306435,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4451921,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2579325,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 7829.4,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 41.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 407,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1792027,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      }
+    ],
+    "startedAt": "2026-12-18T20:49:49.403Z",
+    "timestamp": "2026-12-18T20:52:12.685Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3015640,
+      "cachedInputTokens": 2998085,
+      "outputTokens": 3416,
+      "reasoningTokens": 289
+    },
+    "nestedStudyIds": [],
+    "title": "Set the Camden to Ford flight as the continuous ground scene",
+    "commits": [
+      "162d1cf55f4ae33d51c74f5606bcf25817cdb6f9"
+    ],
+    "frames": [
+      {
+        "file": "ground-mac-start.jpg",
+        "role": "after",
+        "caption": "The route and its flight controls are back with the whole sign visible."
+      },
+      {
+        "file": "ground-mac-100.jpg",
+        "role": "after",
+        "caption": "The far banks are present but the red rooftop and plain ground still stand out."
+      },
+      {
+        "file": "ground-phone-start.jpg",
+        "role": "after",
+        "caption": "Check the crown silhouette, rail line and ripples at the phone buffer resolution."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "viewpoints": [
+      "river",
+      "underneath",
+      "close",
+      "custom"
+    ],
+    "id": "promenade",
+    "components": [
+      "shoreline",
+      "bridge",
+      "buildings",
+      "canopy",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "rendering",
+      "lighting",
+      "geography",
+      "performance"
+    ],
+    "researchRefs": [
+      "shared-datum"
+    ],
+    "opportunity": "The 002 bank under Hennepin had a level shelf in place of the walk. It took the river all the way to Ford but had no room for the 003 paving, trees or stairs at their measured heights.",
+    "evidence": "The profile check in shared-datum found 589 points on the walking line under the old ground. Compare the prewalk frames at Hennepin and Third. The profile turns and descends almost a metre between the two crossings.",
+    "approach": "Lowered the channel mesh under the 003 parkway, fitted the curved bridge approach, retained the 002 river crossings and shared the leaf atlas. The park controls its own trim and shade. Restored the 002 development dependency for clearance tests. Rebuilt headroom and checked the actual loaded terrain every quarter metre along the path.",
+    "attempts": [
+      {
+        "trial": "Project the leaves as soon as the sky is ready.",
+        "outcome": "Lost the moving shade across the brick landing on first load.",
+        "reason": "The atlas can still be decoding. Waiting for texture readiness before the projection brought the fine shadow back."
+      }
+    ],
+    "result": "Kept the fitted bank. Eye heights agree to the end of the walk. The route clears 33,489 terrain samples and all 3,888 open-ray launches, with 30 hits from enclosed starts. The path below Third now has a supported bridge but still leads into sparse ground. Desktop reached 16.8 ms maximum. Pixel moved in 8.064 s but stalled seven times above 20 ms on the first turn, up to 183.3 ms. Test a warm render of the park materials next.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4524490,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2586933,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 5173.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 439,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 3015850,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4524490,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2586933,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8064,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 33.4,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 183.3,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 255,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1402898,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      }
+    ],
+    "startedAt": "2026-12-18T20:52:31.278Z",
+    "timestamp": "2026-12-18T21:00:36.068Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7908999,
+      "cachedInputTokens": 7779417,
+      "outputTokens": 16847,
+      "reasoningTokens": 2087
+    },
+    "nestedStudyIds": [],
+    "title": "Fit First Bridge Park and its trees between the river and the post office",
+    "commits": [
+      "a001cb9d8b68b14ef30da3d2dc2f24acf0de85f6"
+    ],
+    "frames": [
+      {
+        "file": "prewalk-walk.jpg",
+        "role": "before",
+        "caption": "At the path start the old bank slopes straight through the wall under Hennepin."
+      },
+      {
+        "file": "prewalk-return.jpg",
+        "role": "before",
+        "caption": "Looking back from the bricks would put the walker inside the old crown."
+      },
+      {
+        "file": "prewalk-third.jpg",
+        "role": "before",
+        "caption": "Grass reaches the bottom of the Third Avenue approach with no trail or sidewalk."
+      },
+      {
+        "file": "park2-walk.jpg",
+        "role": "after",
+        "caption": "A single underpass now frames the stone piers of Third Avenue, the stairs and the post office."
+      },
+      {
+        "file": "park1-return.jpg",
+        "role": "trial",
+        "caption": "The sun reaches the brick landing through an opaque patch of sky where the trees should cast shade."
+      },
+      {
+        "file": "park2-return.jpg",
+        "role": "after",
+        "caption": "The brick landing in late sunlight. Fine shadows cross the paving and follow the bench."
+      },
+      {
+        "file": "park2-night.jpg",
+        "role": "after",
+        "caption": "The same turn after dark with the amber park lamps and turquoise tower lights."
+      },
+      {
+        "file": "park2-third.jpg",
+        "role": "after",
+        "caption": "The arches now have supports. The street and trail beyond the crossing still need work."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "medium",
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "warm-bank",
+    "components": [
+      "renderer",
+      "viewer"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "origin": "regression",
+    "opportunity": "The first turn toward the park stalled for nearly a fifth of a second on the Pixel. Getting this under control matters before adding the much larger city.",
+    "evidence": "At camera heights 21 to 56 m, seven intervals exceeded 20 ms despite lower triangle counts than at launch. The west bank first enters view during that turn. The 003 film.js warmed all visible meshes with culling disabled.",
+    "approach": "In the hidden render, compile the scene and submit one example per material for each of ordinary and instanced meshes. Keep the rest of the corridor culled. Repeat on context restore. Compared first turns, verified the opening and added a separate 400 m park pass with lighting changes.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4524877,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2586897,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 4896.6,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 439,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 3023734,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4524877,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2586897,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 7091.1,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 328,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1223432,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 32 s eye level walk at 25 m/s, 400 m downstream from Hennepin and back, panning both ways, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 32 s eye level walk at 25 m/s, 400 m downstream from Hennepin and back, panning both ways, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 32 s eye level walk at 25 m/s, 400 m downstream from Hennepin and back, panning both ways, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 32 s eye level walk at 25 m/s, 400 m downstream from Hennepin and back, panning both ways, all passes",
+        "value": 25.1
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 32 s eye level walk at 25 m/s, 400 m downstream from Hennepin and back, panning both ways, all passes",
+        "value": 280
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 32 s eye level walk at 25 m/s, 400 m downstream from Hennepin and back, panning both ways, all passes",
+        "value": 1335648
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 32 s eye level walk at 25 m/s, 400 m downstream from Hennepin and back, panning both ways, all passes",
+        "value": 1
+      }
+    ],
+    "result": "Kept the warm pass. Both turn tests peaked at 16.8 ms. Cold movement was 4.897 s desktop and 7.091 s Pixel. Driver caching may also affect repeat runs. On the 32 s Pixel walk with light changes the sole interval over 20 ms was 25.1 ms on the initial jump to the path. Test an actual landing next.",
+    "startedAt": "2026-12-18T21:00:42.816Z",
+    "timestamp": "2026-12-18T21:02:59.326Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1632784,
+      "cachedInputTokens": 1622677,
+      "outputTokens": 4225,
+      "reasoningTokens": 656
+    },
+    "nestedStudyIds": [],
+    "title": "Warm the west bank before the first turn on the Pixel",
+    "commits": [
+      "76cec91008382530910f9575f9f164457eba81a4"
+    ],
+    "frames": [
+      {
+        "file": "park-mac-start.jpg",
+        "role": "before",
+        "caption": "The new fixtures behind the camera are never seen in the first render toward the island."
+      },
+      {
+        "file": "heat1-mac-start.jpg",
+        "role": "after",
+        "caption": "Grain Belt and the shaded deck still start in daylight after the hidden draw."
+      },
+      {
+        "file": "heat1-phone-walklights.jpg",
+        "role": "diagnostic",
+        "caption": "Under the deck facing upstream at the end of the fast eye-level lighting test."
+      }
+    ],
+    "researchRefs": []
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "id": "landing",
+    "components": [
+      "controls",
+      "camera",
+      "viewer",
+      "shoreline"
+    ],
+    "disciplines": [
+      "interaction",
+      "animation",
+      "performance"
+    ],
+    "researchRefs": [
+      "handoffs"
+    ],
+    "opportunity": "Walking should feel like arriving at the park from the water. The visitor needs to be able to step off the path, turn upstream and join the river flight without resetting the lights or looking away.",
+    "evidence": "The nearest point to the opening is under the west approach, about 51 m away. The 003 direct placement would skip the view along the wall. The handoffs study found clear space under the deck for a lifted approach.",
+    "approach": "Combined the 003 walking line, direction latch and stride speeds with the 002 controls. Walk or G glides to the closest point. Try a low pass first, then a pair of escapes under any overhead spans. Blend heading and lens and preserve manual panning. Tested turns, an interrupted tour, returning to the path, manual lift and several arrivals from both sides of a deck.",
+    "measurements": [
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 300,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1811877,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "landingDuration",
+        "value": 3866.4,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 271,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1257524,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 0,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      },
+      {
+        "metric": "landingDuration",
+        "value": 3867,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon Walk from the opening to the path under Hennepin, timed from first moving frame through landing, all passes"
+      }
+    ],
+    "result": "The original walk starts at (61, 4.22, 158.25) after 3.87 s. Both devices peaked at 16.8 ms when measured without screenshot requests. All 50 tests passed, including exact reduced-motion image comparisons at night. This still uses the low route for distant landings. Use a higher arc once the horizon is available.",
+    "startedAt": "2026-12-18T21:04:00.204Z",
+    "timestamp": "2026-12-18T21:08:56.295Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4126614,
+      "cachedInputTokens": 4098499,
+      "outputTokens": 10874,
+      "reasoningTokens": 2854
+    },
+    "nestedStudyIds": [],
+    "title": "Glide onto the parkway and hand the camera back to the visitor",
+    "commits": [
+      "a178298045831ad83ff080f40755e21b6921374a"
+    ],
+    "frames": [
+      {
+        "file": "heat1-phone-start.jpg",
+        "role": "before",
+        "caption": "Route and lighting are the only controls over the water. The walk is unreachable from this panel."
+      },
+      {
+        "file": "entry1-mac-home-1200.jpg",
+        "role": "after",
+        "caption": "Turning downstream from Grain Belt reveals Third Avenue through the girders."
+      },
+      {
+        "file": "entry1-mac-home-2700.jpg",
+        "role": "after",
+        "caption": "Closing in under the deck. The approach lifts the eye over the iron railing."
+      },
+      {
+        "file": "entry2-phone-home-after.jpg",
+        "role": "after",
+        "caption": "The landing on the Pixel. Fly leaves the path, the arrow turns back, and the stick follows the bend."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "massive",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "one-valley",
+    "components": [
+      "environment",
+      "shoreline",
+      "buildings",
+      "sky",
+      "atmosphere",
+      "water",
+      "renderer",
+      "camera"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry",
+      "rendering",
+      "performance",
+      "lighting"
+    ],
+    "researchRefs": [
+      "shared-datum",
+      "valley-seams"
+    ],
+    "opportunity": "The walk and voyage stopped at 100 m. The climb from 004 needs the same Hennepin, island and falls in the foreground as the city recedes and the river becomes part of the atlas.",
+    "evidence": "A radial fade around the sign would erase the banks at Ford. The two surveys also overlapped on the island and by the walk. From 520 m that left bare brown patches on streets and nearly white crowns. Unbounded water reached beyond the edge of the survey.",
+    "approach": "Keep the detailed banks. Insert upland samples from the city survey, taper around the whole reach and clip the pools. Drape the same street and shadow maps over near and far ground. Carry height into local fog, water, sky and the small-scale atlas. Keep close detail for the eye and load the planet during warmup. Integrate the vertical flight curve and camera planes.",
+    "result": "Kept. Cold movement fell inside ten seconds on both devices and neither 12 s circuit missed a frame. The city and Earth are reachable by hand from the same water. Road edges still show through at the bridge approaches. The guided climb is next. All 55 tests passed. The river pilot cleared all 3,876 open launches, with 28 hits from enclosed starts.",
+    "attempts": [
+      {
+        "trial": "Used the ground fog, island fill and survey together.",
+        "outcome": "Replaced the overlapping fill and matched local foliage to altitude haze. The island streets and roofs read more clearly at 520 m."
+      },
+      {
+        "trial": "Saved clearance columns for the whole city.",
+        "outcome": "Cut the compressed table from 488,794 to 267,024 bytes by limiting the added buildings to the flight corridor."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7855876,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4813638,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 7902.6,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 437,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 3379975,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7855876,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4813638,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8676.6,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 318,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1420813,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      }
+    ],
+    "startedAt": "2026-12-18T21:12:08.775Z",
+    "timestamp": "2026-12-18T21:23:50.411Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 11369862,
+      "cachedInputTokens": 11238291,
+      "outputTokens": 26428,
+      "reasoningTokens": 5860
+    },
+    "nestedStudyIds": [],
+    "title": "Carry the river banks into the city survey and out to Earth",
+    "commits": [
+      "ffd4e76fea897e81e4a8dcd9017a6cc03fb9587c"
+    ],
+    "frames": [
+      {
+        "file": "heat1-mac-100.jpg",
+        "role": "before",
+        "caption": "The existing ceiling above the opening. Look for bare inland slopes and the abrupt horizon behind the blocks."
+      },
+      {
+        "file": "park2-shade.jpg",
+        "role": "before",
+        "caption": "Light and canopy at the closest end of the river walk before changing the surrounding city."
+      },
+      {
+        "file": "world1-h520.jpg",
+        "role": "trial",
+        "caption": "Bare brown polygons interrupt the streets across Nicollet Island. The west park ends at a sharp rectangle."
+      },
+      {
+        "file": "world2-h520.jpg",
+        "role": "after",
+        "caption": "The street survey now follows the park, sloping banks and interior of Nicollet Island. Check the west abutment next."
+      },
+      {
+        "file": "world2-n520.jpg",
+        "role": "after",
+        "caption": "At night, street lighting crosses both banks, with the tower caps and sign in the same lighting state."
+      },
+      {
+        "file": "world2-h95.jpg",
+        "role": "after",
+        "caption": "The multiple pools, Third Avenue arches, lock and the fall line below downtown at 95 m."
+      },
+      {
+        "file": "world2-h1900.jpg",
+        "role": "after",
+        "caption": "The street grid follows the river. The local bridges and falls still have relief and cast shadows."
+      },
+      {
+        "file": "world1-h18000000.jpg",
+        "role": "after",
+        "caption": "From the same camera above the opening, looking through scattered cloud fields to the continent."
+      },
+      {
+        "file": "joined-phone-start.jpg",
+        "role": "after",
+        "caption": "Pixel opening with the city behind Nicollet Island and the local surface still reflecting the sign"
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "id": "retracing",
+    "components": [
+      "camera",
+      "controls",
+      "viewer",
+      "bridge"
+    ],
+    "disciplines": [
+      "interaction",
+      "animation",
+      "composition",
+      "performance"
+    ],
+    "researchRefs": [
+      "handoffs"
+    ],
+    "opportunity": "To bring visitors home from Earth, a climb must remember where they left the water or footway, even under a bridge. Leaving the view to explore and changing the light should both work in the middle of the trip.",
+    "evidence": "From Ford a straight flight to the common column over Nicollet lost the river. Switching to manual control there could move the eye by 349 m. At Hennepin a departure 2.5 m past the deck showed almost nothing but the girder. The 004 climb kept the sign and both towers in the frame at the opening.",
+    "approach": "Reuse the 004 composition over the sign. Elsewhere remember the launch, follow the river into the same climb and reverse the escape below the deck. Save the walking line and sidestep. Give long transfers an altitude-aware arc. Added scenic stops, free look, Follow, Back and shortcuts. Sampled an ascent at every metre of the trail and exercised pause, steering, lighting and return in Chrome.",
+    "result": "Kept. Desktop climbed to 18,000 km and back in 51.8 and 40.6 s with a 16.8 ms maximum. Pixel climbed in 52.2 s with a single 33.3 ms interval at 187 km. The return ran with free look and landed at the same position facing away, so repeat the untouched trip. Reduced-motion browser checks reproduced the opening and the step under Hennepin pixel for pixel. All 70 tests passed.",
+    "attempts": [
+      {
+        "trial": "A straight chord high above the gorge.",
+        "outcome": "Followed the measured bends instead. The river stays in view through the transition, including the launch at Ford. Moving to free flight at 60 Hz samples introduced no position corrections above 100 m on the tested climbs."
+      },
+      {
+        "trial": "Tested a 20 s minimum duration for long arrivals.",
+        "outcome": "A clear descent from 3,300 m took 18.6 s. Replaced the arbitrary minimum with a lower bound from the flight curve, keeping speed and collision checks."
+      },
+      {
+        "trial": "Take the next Fly up label as the end of a timed flight.",
+        "outcome": "Discarded a false finish before the touch took effect. Required a running trip and checked the exact final altitude."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 8
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 2215
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 0
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 437
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 3380455
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 0
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 33.3
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 8
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 2215
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 1
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m with free look, all passes including the button press and stop",
+        "value": 16.6
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m with free look, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m with free look, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m with free look, all passes including the button press and stop",
+        "value": 16.9
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m with free look, all passes including the button press and stop",
+        "value": 350
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m with free look, all passes including the button press and stop",
+        "value": 1208388
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m with free look, all passes including the button press and stop",
+        "value": 0
+      }
+    ],
+    "startedAt": "2026-12-18T21:24:05.288Z",
+    "timestamp": "2026-12-18T21:37:16.165Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 14320121,
+      "cachedInputTokens": 14229868,
+      "outputTokens": 29586,
+      "reasoningTokens": 9641
+    },
+    "nestedStudyIds": [],
+    "title": "Bring a guided climb back to its exact starting view on foot or in flight",
+    "commits": [
+      "1c30e37379c8ee010033dabce4acea8f05deeb3e"
+    ],
+    "frames": [
+      {
+        "file": "joined-mac-start.jpg",
+        "role": "before",
+        "caption": "The desktop opening offers river and walk controls and manual ascent only"
+      },
+      {
+        "file": "hop1-touch-pick.jpg",
+        "role": "after",
+        "caption": "Scenic stops on a tall touch screen. The same height control follows the trip."
+      },
+      {
+        "file": "ascent1-mac-up.jpg",
+        "role": "trial",
+        "caption": "At Earth the keyboard hint nearly touches the globe, so the final controls hide it above 40 m."
+      },
+      {
+        "file": "ascent1-phone-up.jpg",
+        "role": "trial",
+        "caption": "18,000 km above the Grain Belt sign in Chrome on Pixel. One more press resumes the climb."
+      },
+      {
+        "file": "lift1-ford520.jpg",
+        "role": "trial",
+        "caption": "The straight path cut across the bluff by Ford and lost the river."
+      },
+      {
+        "file": "lift2-ford520.jpg",
+        "role": "after",
+        "caption": "The revised departure from Ford stays over the channel. The upland texture is too soft at this distance from the sign."
+      },
+      {
+        "file": "lift2-walk11.jpg",
+        "role": "after",
+        "caption": "The deck stays in view as the camera rises from First Bridge Park."
+      },
+      {
+        "file": "ascent1-mac-back.jpg",
+        "role": "after",
+        "caption": "M1 Max after returning from Earth, at the exact original position and lens."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "prompt-3",
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "massive",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "whole-earth",
+    "components": [
+      "camera",
+      "environment",
+      "sky",
+      "controls",
+      "viewer"
+    ],
+    "disciplines": [
+      "interaction",
+      "geography",
+      "rendering",
+      "animation",
+      "performance"
+    ],
+    "researchRefs": [
+      "world-axis"
+    ],
+    "opportunity": "The eye could climb beyond Earth but hit an invisible side wall near the river. The new instruction calls for unrestricted exploration and getting back onto either route from anywhere.",
+    "evidence": "With the old limit, a 120 km test point snapped to within about 12.6 km of downtown. Simply removing the clamp would have made a long sideways flight diverge from the planet by tens of kilometres. The Earth map already covers the sphere, including a night image.",
+    "approach": "Use the survey in the valley and parallel transport a tangent frame on the globe. Rotate the geography and cloud samples under the same afternoon or night light. Blend from motion along the lens to level steering as the eye climbs. Cross distant arcs above the Earth to join either direction of the river or land on the walk. A remote ascent saves the local frame for Back.",
+    "attempts": [
+      {
+        "trial": "Reused the old out-and-back navigation assertion.",
+        "outcome": "It relied on being pushed against the corridor wall. Now it requires the two 768 m legs to reach their full extent and the return to recover X and Z."
+      },
+      {
+        "trial": "Let an eased short transfer calculate the endpoint by interpolation.",
+        "outcome": "A 1.85 m arrival differed by a floating point rounding step. The path now copies the endpoint exactly."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 8
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 2215
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 0
+      },
+      {
+        "metric": "orbitalLap",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon, W key at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 19765.9
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 8
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 2215
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 0
+      },
+      {
+        "metric": "orbitalLap",
+        "unit": "ms",
+        "context": "M1 Max touch emulation HeadlessChrome/159.0.0.0 412×820 DPR 2.625 (515×1025), warm viewer, afternoon, forward stick input at 18,000 km until within 50 km of the opening meridian and latitude after a lap, all passes",
+        "value": 19765.9
+      }
+    ],
+    "result": "Kept. A lap at 18,000 km took 19.77 s to come within 50 km of the launch point, with 16.8 ms max on the M1 Max in desktop and touch emulation. Both tests initialized the eye at orbital height and used the movement controls. All 78 tests passed. The mapped globe is smooth at ground level and looks blurred at low heights. Next expose the travel choices and test actual touch transitions.",
+    "startedAt": "2026-12-18T21:40:08.674Z",
+    "timestamp": "2026-12-18T21:49:58.340Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 12642309,
+      "cachedInputTokens": 12599849,
+      "outputTokens": 22639,
+      "reasoningTokens": 9042
+    },
+    "nestedStudyIds": [],
+    "title": "Take free flight beyond the river and around the whole Earth",
+    "commits": [
+      "f54aa6c236fec877cbc8513785c132de897fc4ec"
+    ],
+    "frames": [
+      {
+        "file": "ascent1-phone-begin.jpg",
+        "role": "before",
+        "caption": "The phone offered Route and Fly up, with free flight left implicit."
+      },
+      {
+        "file": "globe1-oz18000000.jpg",
+        "role": "after",
+        "caption": "Free flight above Australia in the original afternoon light."
+      },
+      {
+        "file": "globe1-europen2000000.jpg",
+        "role": "after",
+        "caption": "Night over Europe at 2,000 km. The glow follows the rotated texture."
+      },
+      {
+        "file": "globe1-north18000000.jpg",
+        "role": "after",
+        "caption": "The same globe from the north pole."
+      },
+      {
+        "file": "globe1-europe350.jpg",
+        "role": "after",
+        "caption": "Low levelling pass over the Alps. Away from the survey the old orbital imagery becomes blurred."
+      },
+      {
+        "file": "world1-mac-lap-back.jpg",
+        "role": "after",
+        "caption": "W held at 18,000 km to within 50 km of the starting location on the far side of a full turn."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "prompt-3",
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "choices",
+    "origin": "user_feedback",
+    "components": [
+      "controls",
+      "camera",
+      "viewer"
+    ],
+    "disciplines": [
+      "interaction",
+      "composition",
+      "animation",
+      "performance"
+    ],
+    "researchRefs": [
+      "handoffs",
+      "world-axis"
+    ],
+    "opportunity": "A new visitor needs to see the river route, climb and free flight at once, know which one is steering and regain control without resetting the view. Keep the parkway in reach on a narrow screen too.",
+    "evidence": "In the old portrait view the travel buttons competed with the light switch for a single row. Free flight was implicit. The old scenic menu could still name Minneapolis landmarks after steering away from the launch column.",
+    "approach": "Put four labeled choices together, pair a compass and coordinates with free flight and show only the relevant route actions. Free flight or X releases all guides. Check camera position, aim, lens, selected state and lighting after real clicks, key presses and touch events. A new #earth link starts at 18,000 km for repeatable tests.",
+    "attempts": [
+      {
+        "trial": "Check that the wrapper for the active mode became visible in Chrome.",
+        "outcome": "It has no height because the controls are fixed. The tests now check that the correct travel button is visible and pressed."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "steeringHeight",
+        "value": 1245694.598,
+        "unit": "m",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon cruise and lift, free steering for 95 frames with D, climb to 18,000 km, switch to night and return"
+      },
+      {
+        "metric": "distanceOnGlobe",
+        "value": 709259.063,
+        "unit": "m",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon cruise and lift, free steering for 95 frames with D, climb to 18,000 km, switch to night and return"
+      },
+      {
+        "metric": "returnError",
+        "value": 0,
+        "unit": "m",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon cruise and lift, free steering for 95 frames with D, climb to 18,000 km, switch to night and return"
+      },
+      {
+        "metric": "returnHeadingError",
+        "value": 0,
+        "unit": "radians",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon cruise and lift, free steering for 95 frames with D, climb to 18,000 km, switch to night and return"
+      },
+      {
+        "metric": "steeringHeight",
+        "value": 1242304.29,
+        "unit": "m",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon cruise and lift, free steering for 95 frames with the touch stick, climb to 18,000 km, switch to night and return"
+      },
+      {
+        "metric": "distanceOnGlobe",
+        "value": 469135.804,
+        "unit": "m",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon cruise and lift, free steering for 95 frames with the touch stick, climb to 18,000 km, switch to night and return"
+      },
+      {
+        "metric": "returnError",
+        "value": 0,
+        "unit": "m",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon cruise and lift, free steering for 95 frames with the touch stick, climb to 18,000 km, switch to night and return"
+      },
+      {
+        "metric": "returnHeadingError",
+        "value": 0,
+        "unit": "radians",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon cruise and lift, free steering for 95 frames with the touch stick, climb to 18,000 km, switch to night and return"
+      }
+    ],
+    "result": "Kept all four choices. All 80 tests passed. On M1 Max and Pixel 8 Pro I left the river, lifted off, switched to free flight at about 1,240 km and steered 709 and 469 km respectively. A new climb reached 18,000 km and Back restored the remote position, heading, pitch and lens exactly at night. Picking Camden flew back to Ford and joined the pilot. I could also interrupt the landing, turn on foot, take off and rejoin the river.",
+    "startedAt": "2026-12-18T21:50:03.418Z",
+    "timestamp": "2026-12-18T22:55:52.915Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 14290975,
+      "cachedInputTokens": 14015796,
+      "outputTokens": 33022,
+      "reasoningTokens": 9573
+    },
+    "nestedStudyIds": [],
+    "title": "Offer Free flight, River, Lift off and Walk together and switch from anywhere",
+    "commits": [
+      "e7ce8c82bb52065e80d17f831cb90db66b402170"
+    ],
+    "frames": [
+      {
+        "file": "world1-touch-lap-back.jpg",
+        "role": "before",
+        "caption": "At the end of the orbit there was no visible Free flight choice and the main controls did not say which mode was running."
+      },
+      {
+        "file": "switch2-mac-switch-start.jpg",
+        "role": "after",
+        "caption": "Afternoon opening with a single row of four travel choices."
+      },
+      {
+        "file": "switch2-mac-switch-distant.jpg",
+        "role": "after",
+        "caption": "Back restores the free view over the Great Lakes. Night stays on."
+      },
+      {
+        "file": "switch2-mac-switch-ford.jpg",
+        "role": "after",
+        "caption": "After returning from orbit on the Camden route, Free flight stops below Ford Dam."
+      },
+      {
+        "file": "switch2-phone-switch-start.jpg",
+        "role": "after",
+        "caption": "Portrait opening on the Pixel. Day and night are above the sign, separate from travel and the stick."
+      },
+      {
+        "file": "switch2-phone-switch-cruiseFree.jpg",
+        "role": "after",
+        "caption": "Free flight stops the river pilot under the deck without moving the eye."
+      },
+      {
+        "file": "switch2-phone-switch-away.jpg",
+        "role": "after",
+        "caption": "The touch stick carried the eye 469 km at a constant height of 1,242 km. The arrow points north."
+      },
+      {
+        "file": "switch2-phone-switch-earth.jpg",
+        "role": "after",
+        "caption": "Lift off above that point stops at 18,000 km. Look for the highlighted travel choice."
+      },
+      {
+        "file": "switch2-phone-switch-park.jpg",
+        "role": "after",
+        "caption": "Walk restores Turn and the walking controls beneath Hennepin."
+      },
+      {
+        "file": "switch2-phone-switch-river.jpg",
+        "role": "after",
+        "caption": "After leaving the walk and the climb, a tap on Ford Dam starts the pilot downstream."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-3"
+    ],
+    "outcome": "unchanged",
+    "magnitude": "medium",
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "headroom",
+    "components": [
+      "renderer",
+      "reflections",
+      "camera"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "researchRefs": [
+      "heap-trace"
+    ],
+    "opportunity": "The combined scene needs to keep working at ground level before adding scenery. I also needed an untouched Pixel descent because the previous return included a change of aim.",
+    "evidence": "Both devices reached the river in under 8.3 seconds. One interval during the 12 s desktop turn took 50.1 ms. Its repeat and the Pixel turn peaked at 16.8 ms. On ascent the Pixel again lost a frame around 200 km.",
+    "approach": "Measure cold navigation, repeat the warm turn, verify the whole ascent and return on the phone, then profile callback delay, memory and material lookups separately. The attached ascent timings are from the untouched flight, collected during the preceding switch tests. No timing probes are part of the shipped scene.",
+    "attempts": [
+      {
+        "trial": "Repeat the identical desktop turn after the 50.1 ms interval at 87 m.",
+        "outcome": "720 intervals with a 16.8 ms maximum. I could not reproduce the original stall.",
+        "measurements": [
+          {
+            "metric": "frameTimeP50",
+            "value": 16.7,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+          },
+          {
+            "metric": "frameTimeP95",
+            "value": 16.7,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+          },
+          {
+            "metric": "frameTimeP99",
+            "value": 16.8,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+          },
+          {
+            "metric": "frameTimeMax",
+            "value": 16.8,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+          },
+          {
+            "metric": "worstDrawCalls",
+            "value": 437,
+            "unit": "count",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+          },
+          {
+            "metric": "worstTriangles",
+            "value": 3379975,
+            "unit": "count",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+          }
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7877738,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4820856,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 7915.3,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 50.1,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 292,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1412334,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7877738,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4820856,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8242.1,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 329,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1466863,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 41.7
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 8
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 2215
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Fly up from the opening at 1.85 m to Earth at 18,000 km, all passes including the button press and stop",
+        "value": 1
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 16.9
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 8
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 2215
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, guided Back from 18,000 km to the opening at 1.85 m, all passes including the button press and stop",
+        "value": 0
+      }
+    ],
+    "result": "The Pixel restored the opening view exactly after a 51.9 s ascent and 40.7 s descent. There was one 41.7 ms interval going up, none over 20 ms coming back. In a separate probe the delay coincided with a sharp heap drop. A trial with a separate mirror and fixed transforms saved CPU time on both devices. I will carry that trial into the renderer and test for image changes.",
+    "startedAt": "2026-12-18T22:55:59.198Z",
+    "timestamp": "2026-12-18T23:04:47.748Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 10406117,
+      "cachedInputTokens": 10357117,
+      "outputTokens": 12780,
+      "reasoningTokens": 3580
+    },
+    "nestedStudyIds": [
+      "heap-trace"
+    ],
+    "title": "Measure the room left for new scenery after all four travel choices work",
+    "commits": []
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "night",
+      "still",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "id": "early-mirror",
+    "components": [
+      "reflections",
+      "renderer",
+      "water"
+    ],
+    "disciplines": [
+      "rendering",
+      "performance",
+      "animation"
+    ],
+    "researchRefs": [
+      "heap-trace"
+    ],
+    "opportunity": "Every visible material on both sides of the water kept changing lighting state. Save CPU time before adding moving detail, while keeping both reflections at each spillway.",
+    "evidence": "The earlier allocation samples traced much of the churn to lighting and program setup in the nested mirror pass. Recalculating all 678 transforms also cost about half a millisecond per Pixel frame.",
+    "approach": "Move reflections ahead of the eye at the same render depth and restore its visibility mask. Freeze the world matrices and advance the train explicitly. Compare 19 desktop views at 20.5 s, counting pixel differences and submission totals. Profile the same turn separately with callback and program counters.",
+    "attempts": [
+      {
+        "trial": "Profile the nested mirror in the original viewer.",
+        "outcome": "Material cache keys were requested 30,730 times on desktop and 27,559 on Pixel.",
+        "measurements": [
+          {
+            "metric": "materialCacheKeyCalls",
+            "value": 30730,
+            "unit": "count",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, includes 1.5 s stationary lead"
+          },
+          {
+            "metric": "callbackTimeP50",
+            "value": 2.8,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP95",
+            "value": 4.3,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP99",
+            "value": 6.4,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, callback entry to microtask after draw"
+          },
+          {
+            "metric": "profiledMaxFrameInterval",
+            "value": 16.8,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before"
+          },
+          {
+            "metric": "materialCacheKeyCalls",
+            "value": 27559,
+            "unit": "count",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, includes 1.5 s stationary lead"
+          },
+          {
+            "metric": "callbackTimeP50",
+            "value": 6.9,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP95",
+            "value": 10.7,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP99",
+            "value": 12.9,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before, callback entry to microtask after draw"
+          },
+          {
+            "metric": "profiledMaxFrameInterval",
+            "value": 16.8,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, before"
+          }
+        ]
+      },
+      {
+        "trial": "Try an early reflection pass and fixed transforms with temporary browser instrumentation.",
+        "outcome": "The change kept the same peak triangle count on desktop and reduced CPU time on both devices.",
+        "measurements": [
+          {
+            "metric": "materialCacheKeyCalls",
+            "value": 3721,
+            "unit": "count",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, includes 1.5 s stationary lead"
+          },
+          {
+            "metric": "callbackTimeP50",
+            "value": 2.5,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP95",
+            "value": 3.6,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP99",
+            "value": 4.1,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, callback entry to microtask after draw"
+          },
+          {
+            "metric": "profiledMaxFrameInterval",
+            "value": 16.8,
+            "unit": "ms",
+            "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial"
+          },
+          {
+            "metric": "materialCacheKeyCalls",
+            "value": 3249,
+            "unit": "count",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, includes 1.5 s stationary lead"
+          },
+          {
+            "metric": "callbackTimeP50",
+            "value": 5.7,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP95",
+            "value": 8.4,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, callback entry to microtask after draw"
+          },
+          {
+            "metric": "callbackTimeP99",
+            "value": 10.4,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial, callback entry to microtask after draw"
+          },
+          {
+            "metric": "profiledMaxFrameInterval",
+            "value": 16.9,
+            "unit": "ms",
+            "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, in-browser trial"
+          }
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 364,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2992587,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 333,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1483685,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "materialCacheKeyCalls",
+        "value": 3726,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, includes 1.5 s stationary lead"
+      },
+      {
+        "metric": "callbackTimeP50",
+        "value": 2.5,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, callback entry to microtask after draw"
+      },
+      {
+        "metric": "callbackTimeP95",
+        "value": 4.1,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, callback entry to microtask after draw"
+      },
+      {
+        "metric": "callbackTimeP99",
+        "value": 5.2,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, callback entry to microtask after draw"
+      },
+      {
+        "metric": "profiledMaxFrameInterval",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after"
+      },
+      {
+        "metric": "materialCacheKeyCalls",
+        "value": 3253,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, includes 1.5 s stationary lead"
+      },
+      {
+        "metric": "callbackTimeP50",
+        "value": 5.5,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, callback entry to microtask after draw"
+      },
+      {
+        "metric": "callbackTimeP95",
+        "value": 8.4,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, callback entry to microtask after draw"
+      },
+      {
+        "metric": "callbackTimeP99",
+        "value": 10.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after, callback entry to microtask after draw"
+      },
+      {
+        "metric": "profiledMaxFrameInterval",
+        "value": 22.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon 12 s turn 1.85 to 100 m and back with draw and key counters, after"
+      }
+    ],
+    "result": "Kept. Callback p99 dropped from 6.4 to 5.2 ms on desktop and 12.9 to 10.7 ms on Pixel. A profiled phone pass had one 22.8 ms interval. Ordinary turns peaked at 16.8 ms on both. All 19 views kept the same draws and triangles. One of 17.51 million pixels differed by more than five RGB levels, with a maximum change of six. An unchanged repeat varied by up to five. The 68 unit tests passed.",
+    "startedAt": "2026-12-18T23:04:56.052Z",
+    "timestamp": "2026-12-18T23:09:04.487Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6567527,
+      "cachedInputTokens": 6547429,
+      "outputTokens": 6441,
+      "reasoningTokens": 1809
+    },
+    "nestedStudyIds": [],
+    "title": "Draw the mirror before the main view and leave fixed scenery in place",
+    "commits": [
+      "9216ecfc622f3ff7f31ab8b89066fed527e5935f"
+    ],
+    "frames": [
+      {
+        "file": "draw1-west.png",
+        "role": "before",
+        "caption": "Look for the line of steel in the water and the silhouette of the towers at the end of the deck."
+      },
+      {
+        "file": "draw2-west.png",
+        "role": "after",
+        "caption": "The same tower and truss still reflect after moving the mirror pass."
+      },
+      {
+        "file": "draw2-stopfalls.png",
+        "role": "after",
+        "caption": "Both pools remain in view at St. Anthony Falls."
+      },
+      {
+        "file": "draw2-stopcampus.png",
+        "role": "after",
+        "caption": "The train crosses Washington Avenue at the same 20.5 second mark."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "motion",
+      "night",
+      "still"
+    ],
+    "viewpoints": [
+      "river",
+      "custom",
+      "close"
+    ],
+    "id": "packed-banks",
+    "components": [
+      "renderer",
+      "bridge",
+      "vegetation",
+      "shoreline",
+      "water"
+    ],
+    "disciplines": [
+      "performance",
+      "geometry",
+      "rendering"
+    ],
+    "researchRefs": [
+      "heap-trace",
+      "quad-cost"
+    ],
+    "origin": "agent_observation",
+    "opportunity": "On one climb the phone lost a frame when the JavaScript heap contracted by 114 MiB. Reduce disposable startup storage before giving the river more moving parts.",
+    "evidence": "Desktop allocation samples put 155 MiB in a single function for bridge profiles. Each face supplied six full records despite having just four corners. The valley also built over 40,000 arrays of repeated triangle indices for ground queries.",
+    "approach": "Build indexed faces in float blocks. Use blocks for trees and rocks, two flat arrays for the ground lookup, typed state for texture noise and a binary search for water strips. Compare expanded vertices, collision checks, fixed frames, sampling profiles and the warm turn.",
+    "attempts": [
+      {
+        "trial": "Keep instanced and solid crossing materials separate to reduce program changes.",
+        "outcome": "Reordering draws changed 390 pixels by more than five RGB levels across 19 frames, mostly at far railings. Restoring the shared material left eight such pixels in 17.51 million, all in the 45 m view.",
+        "reason": "Keep original ordering and depth ties. The split had no compelling performance advantage."
+      },
+      {
+        "trial": "Profile startup allocations and watch the phone heap in the trial with separate materials.",
+        "outcome": "Desktop allocation samples including collected objects fell from 1,664 to 1,196 MiB. On Pixel, initial used JavaScript heap fell from 143 to 113 MB across both renderer changes. The dip near 39.5 s shrank to 68 MiB. One 33.3 ms interval remained in each instrumented flight.",
+        "reason": "These are sampled estimates and include diagnostic overhead. The flight comparison also includes the earlier change to reflections."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7879650,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4822020,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 7939.5,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 33.3,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 426,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 3465701,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7879650,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4822020,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8779.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 275,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1340911,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "profileGeometryBytes",
+        "value": 21000120,
+        "unit": "bytes",
+        "context": "17 crossing bodies, actual CPU-side float and index buffers, down from 29,433,456 bytes. Full ordered stream compared at all 566,028 triangle corners."
+      }
+    ],
+    "result": "Kept. Profile storage fell from 29.4 to 21.0 MB, with an exact 33,541,716-byte match across expanded faces and instances. All draws and triangle counts, clearance field and 3,876 clear launches matched. All 70 unit tests passed. First motion took 7.94 s on M1 Max and 8.78 s on Pixel. The warm turn peaked at 16.8 ms on Pixel and 33.3 ms on desktop with one long interval near the end.",
+    "startedAt": "2026-12-18T23:09:14.267Z",
+    "timestamp": "2026-12-18T23:20:28.492Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 9170329,
+      "cachedInputTokens": 9027881,
+      "outputTokens": 22833,
+      "reasoningTokens": 4384
+    },
+    "nestedStudyIds": [
+      "quad-cost"
+    ],
+    "title": "Reduce the temporary geometry and texture allocations left behind at launch",
+    "commits": [
+      "57bd06dc2ca49f77bf1743a849a33dd8fafc2ffd"
+    ],
+    "frames": [
+      {
+        "file": "draw-repeat-stopfalls.png",
+        "role": "before",
+        "caption": "The curved decks over the two reflecting surfaces are a test of both profile and water geometry."
+      },
+      {
+        "file": "packed3-stopfalls.png",
+        "role": "after",
+        "caption": "At upper St Anthony Falls, the repeating railings and arc of the bridge sit above the curtain of spray."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "motion",
+      "night",
+      "still"
+    ],
+    "viewpoints": [
+      "close",
+      "custom",
+      "river"
+    ],
+    "id": "avenue",
+    "components": [
+      "traffic",
+      "deck",
+      "bridge",
+      "island",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "animation",
+      "lighting",
+      "materials",
+      "geography",
+      "performance"
+    ],
+    "origin": "agent_observation",
+    "researchRefs": [
+      "at-the-railing"
+    ],
+    "opportunity": "At 45 m the first lift reveals six completely empty lanes between the sign and the city. The street is at the centre of that view. Moving traffic can give scale and a sense of time to both the bridge and the walk.",
+    "evidence": "Compare avenue0-look with the eye-level photos in the railing study. The county reports about 26,500 vehicles daily. At the downtown end the terrain climbed through the road. On the island the two halves turn away from one another.",
+    "approach": "Carry both roads onto fitted approaches. Send five vehicle styles along six curves with axle-based pitch, rotating hubs, sky reflections, cabin silhouettes, shadows and headlight pools. Inspect from the railing and above. Check the road at 40 cm intervals, follow each car over two loops and fly the sidewalk with light changes.",
+    "result": "Kept for 12,094 extra gzip bytes. The bus is readable from the curb and the changing line of light is visible from the climb. No pavement obstructions remained in the grid. All 74 unit tests passed. All 3,876 clear launch rays stayed clear. The turn peaked at 16.8 ms on both devices. The Pixel had one 25 ms interval over the sidewalk. The traffic loops without signalling or reacting to the visitor.",
+    "attempts": [
+      {
+        "trial": "Cut the coarser ground under the new pavement.",
+        "outcome": "The first cut still left 1,164 sampled intersections toward downtown. Extending the cut past the road edges reduced that count to 73 and then zero.",
+        "reason": "A triangle can span the curb even with its nearest vertex outside the carriageway."
+      },
+      {
+        "trial": "Inspect close wheel wells and windows, then compare detailed and simplified vehicles in the same railing view.",
+        "outcome": "Liners stopped daylight showing through wheel arches. Uneven seating broke up repeated silhouettes at night. Using simpler bodies at distance took the railing frame from 3,319,903 to 3,180,607 triangles.",
+        "reason": "Keep the fine wheel and grille detail for passing vehicles."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7908315,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4834114,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 7934.6,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 212,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2445487,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7908315,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4834114,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 9040,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 267,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1331435,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 219
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 1072006
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 0
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 25
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 197
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 930097
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s over the upstream sidewalk from Z 148 to 4 and back, 1.77 m above the deck, turning by the island, all passes",
+        "value": 1
+      }
+    ],
+    "startedAt": "2026-12-18T23:20:36.748Z",
+    "timestamp": "2026-12-18T23:48:29.302Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 20388850,
+      "cachedInputTokens": 20111377,
+      "outputTokens": 61111,
+      "reasoningTokens": 10923
+    },
+    "nestedStudyIds": [
+      "at-the-railing"
+    ],
+    "title": "Put afternoon traffic on Hennepin Avenue and carry it across both approaches",
+    "commits": [
+      "f49bfe28b1a26fe23515342c770c66eeba7e04d0",
+      "027bb65d165f2a42eb3b622d2e8699bf0676d61e"
+    ],
+    "frames": [
+      {
+        "file": "packed3-h45.png",
+        "role": "before",
+        "caption": "At 45 m, the closest boulevard is completely empty all the way to Nicollet Island."
+      },
+      {
+        "file": "avenue0-next.png",
+        "role": "before",
+        "caption": "Nicollet Island, where the coarse terrain obscures the middle of both streets."
+      },
+      {
+        "file": "avenue0-look.png",
+        "role": "before",
+        "caption": "From the western sidewalk looking toward the sign. The pavement is empty and the road paint is fresh across the full width."
+      },
+      {
+        "file": "avenue4-h45.png",
+        "role": "after",
+        "caption": "Two streams flank the sign on the first leg of the climb."
+      },
+      {
+        "file": "avenue4-d45.png",
+        "role": "after",
+        "caption": "Headlights and tail lamps follow the crown and the island bend."
+      },
+      {
+        "file": "avenue4-look.png",
+        "role": "after",
+        "caption": "From the curb, compare the median and cars with the views in the railing study."
+      },
+      {
+        "file": "avenue4-next.png",
+        "role": "after",
+        "caption": "The traffic separates toward the two island approaches."
+      },
+      {
+        "file": "detail4-bus.png",
+        "role": "after",
+        "caption": "Roof units, folded rack and amber destination board on the inbound bus."
+      },
+      {
+        "file": "avenue4-lights.png",
+        "role": "after",
+        "caption": "Streetlights and moving beams overlap as a pickup passes."
+      },
+      {
+        "file": "buses-phone-decklights.jpg",
+        "role": "after",
+        "caption": "Looking toward downtown on the return along the sidewalk."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-3",
+      "prompt-5",
+      "prompt-6"
+    ],
+    "outcome": "kept",
+    "magnitude": "small",
+    "conditions": [
+      "motion",
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "viewpoints": [
+      "river",
+      "underneath",
+      "custom"
+    ],
+    "id": "through-trips",
+    "components": [
+      "viewer",
+      "controls",
+      "camera",
+      "renderer",
+      "shoreline"
+    ],
+    "disciplines": [
+      "interaction",
+      "performance",
+      "tooling"
+    ],
+    "opportunity": "Check the entire walk on the physical phone, the fast cruise and the desktop and touch controls before deciding where to invest the remaining time. Leave a current guide to the navigation limits and survey rebuild.",
+    "evidence": "The earlier 32 s test turned back 72 m short of the end. The 003 and 004 instructions also described separate terrain meshes, leaving a missing input for the unified rebuild. A full flight needs the city sample and the river banks.",
+    "approach": "Measure the Pixel from the first touch on the stick to the return to Hennepin, with Turn at Water Works. Separately pan at 25 m/s with lighting changes. Check the fast downstream trip, the browser suite including high flight, the build and the survey instructions. Repeat the opening and longer device checks after new detail.",
+    "result": "88 tests passed. The Pixel covered 943.885 m in 163.214 s and ended exactly where it began. Two intervals exceeded 20 ms, one at Turn and one near X 466. Fast Camden to Ford took 102.54 s with one 25 ms interval. Keep the corrections to the guide. Defer fresh desktop long routes and the high-altitude timings to the final build. The bare trail near Third Avenue needs another pass.",
+    "attempts": [
+      {
+        "trial": "Rotate a paused Short Line view to landscape and back with reduced motion.",
+        "outcome": "The first suite had one portrait screenshot mismatch. Ten repeated rotations matched pixel for pixel, then the unchanged suite passed all 88 tests in 69.28 seconds.",
+        "reason": "The cause is uncertain. Keep the exact comparison."
+      },
+      {
+        "trial": "Compare jumping onto the full path at 25 m/s with entering through Walk and holding the touch stick at its rim at 5.8 m/s.",
+        "outcome": "The jump had one 66.7 ms interval at the very first frame. On the continuous walk with the stick the longest intervals were 25.1 ms on the way out and 49.9 ms coming back."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "walkElapsedMs",
+        "value": 163214.1,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 49.9,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 587,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2324519,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 2,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 66.7
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 311
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 1824209
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 1
+      },
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s under Hennepin out and back with a full turn, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s under Hennepin out and back with a full turn, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s under Hennepin out and back with a full turn, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s under Hennepin out and back with a full turn, all passes",
+        "value": 16.9
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s under Hennepin out and back with a full turn, all passes",
+        "value": 250
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s under Hennepin out and back with a full turn, all passes",
+        "value": 1102795
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, day and night switches every 0.8 s, 14.7 s under Hennepin out and back with a full turn, all passes",
+        "value": 0
+      },
+      {
+        "metric": "riverCruiseTime",
+        "value": 102544.9,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 25,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 31,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 496984,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 1,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "intervalsOver18ms",
+        "value": 1,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      }
+    ],
+    "startedAt": "2026-12-18T23:48:44.942Z",
+    "timestamp": "2026-12-18T23:58:00.186Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 10812292,
+      "cachedInputTokens": 10729852,
+      "outputTokens": 13866,
+      "reasoningTokens": 2391
+    },
+    "nestedStudyIds": [],
+    "title": "Verify movement on both devices from the full parkway to Earth and from Camden to Ford",
+    "commits": [
+      "11aee995c343d7a8c6c1979627967e9fac242e47"
+    ],
+    "frames": [
+      {
+        "file": "checked-phone-walk-start.jpg",
+        "role": "after",
+        "caption": "Touch controls after the flight onto the footway."
+      },
+      {
+        "file": "checked-phone-walk-end.jpg",
+        "role": "after",
+        "caption": "At Hennepin after turning around at Water Works and returning all the way on foot."
+      },
+      {
+        "file": "checked-phone-river-camden.jpg",
+        "role": "after",
+        "caption": "The route starts above the upper pool at Camden."
+      },
+      {
+        "file": "checked-phone-river-ford.jpg",
+        "role": "after",
+        "caption": "Below the dam after the full 16.74 km downstream flight."
+      }
+    ],
+    "researchRefs": []
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-6",
+      "prompt-7"
+    ],
+    "outcome": "partially_kept",
+    "magnitude": "medium",
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "viewpoints": [
+      "custom",
+      "underneath",
+      "river"
+    ],
+    "id": "quay",
+    "components": [
+      "parkway",
+      "water-works",
+      "shoreline",
+      "bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography",
+      "materials",
+      "lighting"
+    ],
+    "researchRefs": [
+      "above-the-lock"
+    ],
+    "opportunity": "The second half of the walk was an empty concrete strip without an actual junction where the visitor turns back. Every rider here would also have to cross the row of supports at Third Avenue.",
+    "evidence": "Compare bank0-d478 with the 2018 aerial in the study. The vertical river edge should have turned already. In bank0-d401 the carriageway ran through the columns, and bank0-n420 showed no lights beyond.",
+    "approach": "Split the road around a raised median and check all four column footprints. Continue the brick surface to the ironwork end, build the slope and pave a cut through the grass. Add lanterns, rerun geometry, render again and time both directions.",
+    "attempts": [
+      {
+        "trial": "Join the two paths with separate asphalt coordinates.",
+        "outcome": "A dark diagonal crossed the fork when looking back at Third.",
+        "reason": "I switched both to the same position-based aggregate and faded out the edge at the join."
+      }
+    ],
+    "result": "Kept the connected fork, lit walk and road split. The accelerated full desktop walk peaked at 16.8 ms, 76 unit tests passed and 3,876 launches with open sightlines stayed clear. The changes added 938 gzip bytes. I deferred the Water Works terraces, barrier and planting when the owner prioritized the full bicycle corridor. Pixel retest follows with that network.",
+    "measurements": [
+      {
+        "metric": "frameTimeP50",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP95",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 16.7
+      },
+      {
+        "metric": "frameTimeP99",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "frameTimeMax",
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 16.8
+      },
+      {
+        "metric": "worstDrawCalls",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 349
+      },
+      {
+        "metric": "worstTriangles",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 2156539
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), warm viewer, day and night switches every 0.8 s, full 471.94 m walk both ways, X 61 to 523.8, 25 m/s with pan and 1.6 s turn, all passes",
+        "value": 0
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "unit": "bytes",
+        "context": "00d6ed3 viewer:preview, single HTML file",
+        "value": 7910515
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "unit": "bytes",
+        "context": "00d6ed3 viewer:preview, single HTML file",
+        "value": 4835052
+      }
+    ],
+    "startedAt": "2026-12-18T23:58:10.619Z",
+    "timestamp": "2026-12-19T05:11:38.184Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 11688895,
+      "cachedInputTokens": 11490415,
+      "outputTokens": 25216,
+      "reasoningTokens": 4213
+    },
+    "nestedStudyIds": [
+      "above-the-lock"
+    ],
+    "title": "Carry the parkway from the last post office trees through Third Avenue to the Water Works junction",
+    "commits": [
+      "00d6ed3502c08ef09c3e7785a35a49fc4dfd9f8a"
+    ],
+    "frames": [
+      {
+        "file": "bank0-d319.jpg",
+        "role": "before",
+        "caption": "The canopy fades out beside the post office."
+      },
+      {
+        "file": "bank0-d401.jpg",
+        "role": "before",
+        "caption": "Only bare concrete ahead, including the bridge supports."
+      },
+      {
+        "file": "bank0-d478.jpg",
+        "role": "before",
+        "caption": "No river edge or sense of the way forward."
+      },
+      {
+        "file": "bank0-d523.jpg",
+        "role": "before",
+        "caption": "The bike route ends and the pedestrian path continues straight through the junction."
+      },
+      {
+        "file": "bank0-u523.jpg",
+        "role": "before",
+        "caption": "Facing back toward Third Avenue across a bare path."
+      },
+      {
+        "file": "bank0-n420.jpg",
+        "role": "before",
+        "caption": "The lights stop just short of the bridge."
+      },
+      {
+        "file": "bank0-park.jpg",
+        "role": "before",
+        "caption": "Aerial view of the empty apron and slope."
+      },
+      {
+        "file": "bank2-d382.jpg",
+        "role": "after",
+        "caption": "Brick apron, asphalt strip and a divided parkway at Third."
+      },
+      {
+        "file": "bank2-d459.jpg",
+        "role": "after",
+        "caption": "End of railing, sloped shoreline, and cross-path to the cycleway."
+      },
+      {
+        "file": "bank2-u523.jpg",
+        "role": "after",
+        "caption": "A common asphalt texture now covers the two paths at the fork."
+      },
+      {
+        "file": "bank2-n494.jpg",
+        "role": "after",
+        "caption": "The line of lanterns continues downstream."
+      },
+      {
+        "file": "bank2-park.jpg",
+        "role": "after",
+        "caption": "Aerial view of the new turn in the wall and trail links. The lawn across the road is still sparse."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "prompt-7",
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "both-banks",
+    "components": [
+      "every-bridge",
+      "parkway",
+      "bridge",
+      "shoreline",
+      "renderer"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry",
+      "performance",
+      "rendering",
+      "materials",
+      "tooling"
+    ],
+    "researchRefs": [
+      "loop-plan"
+    ],
+    "opportunity": "A future rider needs connected centre lines, credible grades and a way to distinguish a bridge crossing from a turn under it. The gorge often showed grass where the road and trail should have been.",
+    "evidence": "I traced 17.58 and 18.96 km by shared OSM node ID and sampled the rendered ground roughly every two metres. Over 1.6 km west and 1 km east exceeded a 10% slope before the shelves. At Ole Olson the track bed cut across the hill.",
+    "approach": "Preserve two itineraries, both legs of 22 deck paths, widths, tags and model elevations. Cut in shoulders, clip the pavement to the actual faces, clear trunks and paint asphalt, marked lanes, concrete and separate short decks. Exclude the high detail walk and main decks from redrawing.",
+    "result": "80 unit tests pass. The Pixel reached movement in 9.136 s and the turn stayed within 16.8 ms. All 44 approaches connect by node ID. Underlying ground still jumps at the ends of the detailed park and some ramps. These are visual paths with estimated widths and grades. No bicycle controls or legal routing.",
+    "attempts": [
+      {
+        "trial": "Project the mapped route onto the unchanged survey mesh.",
+        "outcome": "rejected",
+        "reason": "The riverwalk ends, valley sides, and short water crossings have breaks or grades too steep even for the camera."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 8083824,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4938081,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 9135.9,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 339,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1555413,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      }
+    ],
+    "startedAt": "2026-12-19T05:11:41.239Z",
+    "timestamp": "2026-12-19T05:29:05.681Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 15394437,
+      "cachedInputTokens": 15204665,
+      "outputTokens": 39039,
+      "reasoningTokens": 5705
+    },
+    "nestedStudyIds": [
+      "loop-plan"
+    ],
+    "title": "Trace both banks from Camden to Ford and lay the paths onto the surveyed ground",
+    "commits": [
+      "5a96a0ccf7b450f630b7957c2f0facb2f8e15002"
+    ],
+    "frames": [
+      {
+        "file": "trail0-w3660.jpg",
+        "role": "before",
+        "caption": "Southbound on the west bank at 3.66 km. No trail visible against the wall and hill."
+      },
+      {
+        "file": "trail0-w12770.jpg",
+        "role": "before",
+        "caption": "Above the gorge at 12.77 km, the parkway is a grassy clearing."
+      },
+      {
+        "file": "trail0-e14300.jpg",
+        "role": "before",
+        "caption": "At 14.30 km on the east, the rider faces the crossing over grass and shrubs."
+      },
+      {
+        "file": "trail0-e3168.jpg",
+        "role": "before",
+        "caption": "Marshall Street on the east bank has no legible roadway at eye height."
+      },
+      {
+        "file": "trail1-w3660.jpg",
+        "role": "after",
+        "caption": "A low ride beside the rail pier reveals a rough footway on the side slope."
+      },
+      {
+        "file": "trail1-w12770.jpg",
+        "role": "after",
+        "caption": "West River Parkway, with the parallel route to the right at 12.77 km."
+      },
+      {
+        "file": "trail1-e14300.jpg",
+        "role": "after",
+        "caption": "On the east bluff road and trail toward Lake Street."
+      },
+      {
+        "file": "trail1-e3168.jpg",
+        "role": "after",
+        "caption": "Marshall Street now has asphalt and parallel sidewalks."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "prompt-7",
+      "launch"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "underpass",
+    "components": [
+      "every-bridge",
+      "parkway",
+      "bridge",
+      "shoreline"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry",
+      "tooling",
+      "rendering"
+    ],
+    "researchRefs": [
+      "loop-plan"
+    ],
+    "opportunity": "The height samples at the ends of the Hennepin trail dropped 1–3 m onto the coarse bank. The shared opening under BNSF split into two pavements on a steep side slope. The short decks were thin sheets.",
+    "evidence": "Inspecting from the trail exposed a floating edge near Franklin and a 177.5 m mismatch along the west bank. The crossing check was hitting an 18 m wide invisible floor behind the masonry wall.",
+    "approach": "Fit terrain sections to the two ends. Carry the upper trail past the older coping constraint, level the split under BNSF and plant curved standards. Nine small spans gain understructure and rails. Check the centre of every metre or shorter interval for hard surfaces and obstructions.",
+    "result": "The west chain returned no missing or blocked samples. The east still has a discrepancy of 15.5 m by the rails and 9.6 m of obstacles at Camden Place, Washington and Franklin. All 80 unit checks passed. The lights, deck treatments and intervening grades are estimates.",
+    "attempts": [
+      {
+        "trial": "Add grade ties at both trail ends and reuse the existing park exclusion.",
+        "outcome": "rejected",
+        "reason": "The park exclusion trimmed the ties themselves. A sharp drop remained at the downstream end until the exclusion matched the actual last cross section."
+      }
+    ],
+    "startedAt": "2026-12-19T05:29:17.646Z",
+    "timestamp": "2026-12-19T05:37:15.812Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 8405949,
+      "cachedInputTokens": 8352219,
+      "outputTokens": 15596,
+      "reasoningTokens": 4062
+    },
+    "nestedStudyIds": [],
+    "title": "Fit the parkway ends and detail the trail under the BNSF span at rider height",
+    "commits": [
+      "97ae9d36a22c9a2e67c931fa06a92ae65aef50f0"
+    ],
+    "frames": [
+      {
+        "file": "trail1-w3460.jpg",
+        "role": "before",
+        "caption": "The north bank turn into Ole Olson before adding railings and trail lamps."
+      },
+      {
+        "file": "trail1-w4160.jpg",
+        "role": "before",
+        "caption": "On the trail toward Broadway, no fixtures at eye height."
+      },
+      {
+        "file": "trail3-w3580.jpg",
+        "role": "after",
+        "caption": "Both trails on the contoured bank. The truss and curved standards lead into the underpass."
+      },
+      {
+        "file": "trail3-darkw3580.jpg",
+        "role": "after",
+        "caption": "After dark beside the BNSF rail crossing."
+      },
+      {
+        "file": "trail3-w3653.jpg",
+        "role": "after",
+        "caption": "Shared opening and the separate walk on the far side."
+      },
+      {
+        "file": "trail3-e5497.jpg",
+        "role": "after",
+        "caption": "The short channel crossing on the east itinerary."
+      },
+      {
+        "file": "trail3-e11771.jpg",
+        "role": "after",
+        "caption": "A clear deck north of Franklin where earth used to cover the riding surface."
+      },
+      {
+        "file": "trail3-w7032.jpg",
+        "role": "after",
+        "caption": "Pavement joins a separate terrain mesh beyond the end of the short walk."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-7"
+    ],
+    "outcome": "kept",
+    "magnitude": "large",
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "deck-ends",
+    "components": [
+      "every-bridge",
+      "bridge",
+      "shoreline",
+      "renderer"
+    ],
+    "disciplines": [
+      "geography",
+      "geometry",
+      "performance",
+      "tooling"
+    ],
+    "researchRefs": [
+      "loop-plan"
+    ],
+    "opportunity": "A line can connect in the map while a parapet or wall blocks it in the scene. Check the longitudinal routes and carry the northern walkways inland where the earlier models end in midair.",
+    "evidence": "At rider height the camera hit the Camden Place railway fill, Washington girders and the parapet at Franklin. The western ends of Camden and Lowry had only grass at the deck height. At the island crossing the horizontal flight limit missed the skew of the panels.",
+    "approach": "Extend the rail span, lower the model road bed, end the parapet before the crossing and align the panel limit. Follow the curved west end of Camden and sweep the Lowry walks around the arch feet. Store grade profiles independent of sparse deck nodes and rerun the triangle checks.",
+    "result": "Both bank centrelines and four northern deck lines pass the 1 m support and headroom samples. Many spurs still disagree with the model grade or intersect furniture. See PATHS.md. This does not prove a rideable loop. The opening turn stayed within 16.8 ms on both devices. 80 unit checks passed.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 8108331,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4949717,
+        "unit": "bytes",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8142.2,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 464,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 3517944,
+        "unit": "count",
+        "context": "M1 Max HeadlessChrome/159.0.0.0 1280×720 DPR 1 (1280×720), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 8108331,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4949717,
+        "unit": "bytes",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8491,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, empty cache, gzip preview at 5 Mbps and 100 ms, first changed pixels after E"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 331,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1519920,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), afternoon, warm viewer, 12 s full turn from 1.85 m above the river to 100 m and back, pitching down and widening the lens on ascent, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "westBankLength",
+        "unit": "m",
+        "value": 17582.3,
+        "context": "Mapped plan length, node 13738639916 to 5131133742"
+      },
+      {
+        "metric": "eastBankLength",
+        "unit": "m",
+        "value": 18959.445,
+        "context": "Mapped plan length, node 1750619979 to 248125717"
+      },
+      {
+        "metric": "bankSupportGaps",
+        "unit": "m",
+        "value": 0,
+        "context": "Both longitudinal paths, samples at most 1 m apart, support tolerance 18 cm, static geometry"
+      },
+      {
+        "metric": "bankCentreObstacles",
+        "unit": "m",
+        "value": 0,
+        "context": "Both longitudinal paths, fixed geometry in the centre ray from 0.18 to 1.9 m, samples at most 1 m apart"
+      }
+    ],
+    "startedAt": "2026-12-19T05:37:27.869Z",
+    "timestamp": "2026-12-19T05:47:55.666Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 13149994,
+      "cachedInputTokens": 13102794,
+      "outputTokens": 18709,
+      "reasoningTokens": 4806
+    },
+    "nestedStudyIds": [],
+    "title": "Remove the obstructions found on the east itinerary and reconnect the northern approaches",
+    "commits": [
+      "e785f7ee62b750ec4af60d1d7b1e05ccdab36d25"
+    ],
+    "frames": [
+      {
+        "file": "trail3-peek500.jpg",
+        "role": "before",
+        "caption": "Camden Place embankment crosses the cycleway and road."
+      },
+      {
+        "file": "trail3-peek10051.jpg",
+        "role": "before",
+        "caption": "Washington Avenue girder at rider eye level above East River Parkway."
+      },
+      {
+        "file": "trail3-peek11810.jpg",
+        "role": "before",
+        "caption": "A continuous bridge parapet crosses the east trail at Franklin."
+      },
+      {
+        "file": "trail2-c0w.jpg",
+        "role": "before",
+        "caption": "Camden approach as seen from the western end of the mapped path."
+      },
+      {
+        "file": "trail2-c3w.jpg",
+        "role": "before",
+        "caption": "The Lowry path stops short of the western sidewalk."
+      },
+      {
+        "file": "trail4-peek500.jpg",
+        "role": "after",
+        "caption": "The rail bridge spans the parkway and bike path at Camden Place."
+      },
+      {
+        "file": "trail4-peek10051.jpg",
+        "role": "after",
+        "caption": "A cut under Washington Avenue clears the model girders along the campus detour."
+      },
+      {
+        "file": "trail4-peek11810.jpg",
+        "role": "after",
+        "caption": "The east trail now crosses the end of Franklin without cutting through the parapet."
+      },
+      {
+        "file": "trail4-c0w.jpg",
+        "role": "after",
+        "caption": "Curved Camden approach from the western end of the mapped path."
+      },
+      {
+        "file": "trail4-c3w.jpg",
+        "role": "after",
+        "caption": "Lowry sidewalk runs to the blue arch from the western approach."
+      },
+      {
+        "file": "trail4-camair.jpg",
+        "role": "after",
+        "caption": "Camden from above the west bank."
+      },
+      {
+        "file": "trail4-lowair.jpg",
+        "role": "after",
+        "caption": "Sidewalk curves and the longer approach to Lowry."
+      },
+      {
+        "file": "last005-phone-cold.jpg",
+        "role": "after",
+        "caption": "Cold Pixel view after the first movement on the combined page."
+      },
+      {
+        "file": "last005-mac-start.jpg",
+        "role": "after",
+        "caption": "The opening view on desktop after both bank itineraries."
+      }
+    ]
+  },
+  {
+    "promptRefs": [
+      "launch",
+      "prompt-3",
+      "prompt-5",
+      "prompt-7"
+    ],
+    "outcome": "unchanged",
+    "magnitude": "medium",
+    "conditions": [
+      "afternoon",
+      "motion"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "id": "final-check",
+    "components": [
+      "every-bridge",
+      "bridge",
+      "renderer",
+      "parkway"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "opportunity": "Check final pacing and repeat the entire walk on the Pixel.",
+    "evidence": "Earlier long runs predate the two bank networks and the new bridge approaches.",
+    "approach": "Use touch controls to reach both path limits with a turn at Water Works and follow the Fast river route from Camden through Ford. Run the complete browser and unit suite and isolate a context restoration mismatch.",
+    "result": "94/94 passed unchanged in 71.04 s. Two of eight isolated restore checks differed by one channel level on one or two pixels. Pixel walk returned to the exact start in 163.82 s with 11 intervals over 20 ms, worst 83.3 ms. Fast river took 102.54 s with three over 20 ms, worst 50 ms. Both p99 16.8 ms. No final repeat of desktop long routes or separate lift, descent and lighting passes within budget.",
+    "measurements": [
+      {
+        "metric": "walkElapsedMs",
+        "value": 163819.9,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 83.3,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 561,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2324299,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 11,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm viewer, afternoon, Walk, full 471.94 m from Hennepin to Water Works, Turn, full walk back with touch stick at rim at 5.8 m/s, including input and turn"
+      },
+      {
+        "metric": "riverCruiseTime",
+        "value": 102537.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.7,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 50,
+        "unit": "ms",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 37,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 534644,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops, all passes in last tied slowest frame"
+      },
+      {
+        "metric": "intervalsOver20ms",
+        "value": 3,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      },
+      {
+        "metric": "intervalsOver18ms",
+        "value": 3,
+        "unit": "count",
+        "context": "Pixel 8 Pro Chrome/159.0.0.0 448×891 DPR 2.25 (560×1113), warm live viewer, afternoon, Camden to Ford Dam, 170 m/s cruise with automatic slowdowns over the drops"
+      }
+    ],
+    "startedAt": "2026-12-19T05:48:05.063Z",
+    "timestamp": "2026-12-19T05:58:47.116Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6665614,
+      "cachedInputTokens": 6602537,
+      "outputTokens": 7897,
+      "reasoningTokens": 1267
+    },
+    "nestedStudyIds": [],
+    "title": "Verify the tagged candidate on desktop and physical touch across all travel modes",
+    "commits": [],
+    "researchRefs": []
+  }
+]

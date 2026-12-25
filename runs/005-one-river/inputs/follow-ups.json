@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "instruction",
+    "text": "keep going",
+    "id": "prompt",
+    "timestamp": "2026-12-18T20:47:27.107Z"
+  },
+  {
+    "kind": "instruction",
+    "text": "ope keep going",
+    "id": "prompt-2",
+    "timestamp": "2026-12-18T20:47:58.547Z"
+  },
+  {
+    "kind": "instruction",
+    "text": "add a requirement to the prompt for 005: the user should be able to take either premade route (river, lift off), or fly around the world wherever they want.",
+    "id": "prompt-3",
+    "timestamp": "2026-12-18T21:36:29.516Z"
+  },
+  {
+    "kind": "instruction",
+    "text": "continue",
+    "id": "prompt-4",
+    "timestamp": "2026-12-18T23:09:14.001Z"
+  },
+  {
+    "kind": "instruction",
+    "text": "Great progress. Two notes, no reply needed. 1) Pixel cold load is now 9.04 s against the 10 s target, so keep further detail small or load it after the opening view. 2) In your final numbers include the full parkway walk out and back on the Pixel, and the complete npm run viewer:test result. Weekly quota leaves roughly 4 points before I ask you to wrap up.",
+    "id": "prompt-5",
+    "timestamp": "2026-12-18T23:48:44.604Z"
+  },
+  {
+    "kind": "budget",
+    "text": "Before you run finish: check your token usage with status, using this session's counters. The weekly quota still has about 4 points before wrap-up, roughly 0.9M tokens. The owner asked for leftover budget to go into more detail wherever the world needs it most, so if your 2,500,000 budget also has room, don't finish or tag yet. My load-time note wasn't a stop sign: detail that loads after the opening view, or replaces something of similar size, is welcome as long as the Pixel stays under 10 s to movement and frame pacing holds. Finish your current measurement first, then pick the weakest view a visitor is likely to see and improve it. Keep about 250k tokens for final tests, measurements and wrap-up. If your budget is nearly spent, finish as planned. Either way, send me your token total and what you chose.",
+    "id": "prompt-6",
+    "timestamp": "2026-12-18T23:56:15.523Z"
+  },
+  {
+    "kind": "instruction",
+    "text": "tell the agent to focus on one portion of detail for its remaining tokens:\n\nthe sidewalks, streets, and bike paths along the missippi from the camden bridge to the ford dam on both sides of the river. eventually I want to turn this into a bicycle simulator that can traverse every bridge from both sides of the river, so detail along the bike paths is paramount. make as much progress as possible, and leave a 200 word brief describing what a 5 million token run would do to improve this loop of trails and bridges. the every bridge loop.",
+    "id": "prompt-7",
+    "timestamp": "2026-12-19T05:10:30.324Z"
+  }
+]

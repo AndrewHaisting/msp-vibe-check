@@ -1,0 +1,317 @@
+[
+  {
+    "id": "earth-explorer",
+    "title": "EarthExplorer data search",
+    "url": "https://earthexplorer.usgs.gov/",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "landsat-access",
+    "title": "Landsat Data Access",
+    "url": "https://www.usgs.gov/landsat-missions/landsat-data-access",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "mn-naip",
+    "title": "Minnesota growing-season imagery comparison",
+    "url": "https://mn.gov/mngeo/gis-data-and-maps/info-by-topic/air-photos/compare.jsp",
+    "publisher": "Minnesota Geospatial Information Office",
+    "type": "documentation"
+  },
+  {
+    "id": "mn-wms",
+    "title": "MnGeo WMS aerial photography, fsa2023",
+    "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetCapabilities",
+    "publisher": "USDA Farm Service Agency via MnGeo",
+    "type": "geospatial_dataset",
+    "locators": {
+      "island": {
+        "label": "2.048 km around the Grain Belt sign, 2023 natural color",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=fsa2023&STYLES=&FORMAT=image/jpeg&CRS=EPSG:26915&BBOX=478207.57,4980420.33,480255.57,4982468.33&WIDTH=1024&HEIGHT=1024"
+      }
+    }
+  },
+  {
+    "id": "mn-poster",
+    "title": "Minnesota Landsat 8 state mosaic",
+    "url": "https://eros.usgs.gov/media-gallery/state-mosaics/minnesota",
+    "publisher": "USGS EROS",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "landsat-august",
+    "title": "Landsat 9 Collection 2 Level 2, path 027 row 029, 19 August 2023",
+    "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_027029_20230819_02_T1",
+    "publisher": "USGS via Microsoft Planetary Computer",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "landsat-scale",
+    "title": "Collection 2 surface reflectance scale and offset",
+    "url": "https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "blue-marble",
+    "title": "Blue Marble Next Generation with Topography, August",
+    "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/",
+    "publisher": "NASA Earth Observatory",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "black-marble",
+    "title": "Earth at Night, Black Marble 2016 color and grayscale",
+    "url": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+    "publisher": "NASA Earth Observatory",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "blue-clouds",
+    "title": "Blue Marble 2002 global cloud mosaic",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/",
+    "publisher": "NASA Earth Observatory",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "usgs-3dep",
+    "title": "3DEP Entwine point tiles, MN Central Mississippi River 4 B22",
+    "url": "https://registry.opendata.aws/usgs-lidar/",
+    "publisher": "USGS",
+    "type": "geospatial_dataset",
+    "locators": {
+      "central": {
+        "label": "MN_CentralMissRiver_4_B22",
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json"
+      }
+    }
+  },
+  {
+    "id": "mn-osm",
+    "title": "Minnesota OpenStreetMap extract",
+    "url": "https://download.geofabrik.de/north-america/us/minnesota.html",
+    "publisher": "OpenStreetMap contributors via Geofabrik",
+    "type": "geospatial_dataset",
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  {
+    "id": "lidar-classes",
+    "title": "Lidar Base Specification, table 5",
+    "url": "https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-tables",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "ids-tower",
+    "title": "IDS Tower façade access case study",
+    "url": "https://www.manntech.com/wp-content/uploads/2021/09/Manntech-Case-Study-IDS-Tower.pdf#page=1",
+    "publisher": "Manntech",
+    "type": "engineering_document"
+  },
+  {
+    "id": "landsat-c2",
+    "title": "Landsat Collection 2 Level 2 catalog and imagery",
+    "url": "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2",
+    "publisher": "USGS via Microsoft Planetary Computer",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "iss-limb",
+    "title": "Sunset from the International Space Station",
+    "url": "https://science.nasa.gov/earth/earth-observatory/sunset-from-the-international-space-station-44267/",
+    "publisher": "NASA Earth Observatory",
+    "type": "photograph"
+  },
+  {
+    "id": "iss-twilight",
+    "title": "Planet Earth at Twilight",
+    "url": "https://science.nasa.gov/image-article/apod-2024-december-27-planet-earth-at-twilight/",
+    "publisher": "NASA Astronomy Picture of the Day",
+    "type": "photograph"
+  },
+  {
+    "id": "bruneton-air",
+    "title": "Precomputed Atmospheric Scattering, reference Earth parameters",
+    "url": "https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/demo/demo.cc.html",
+    "publisher": "Eric Bruneton",
+    "type": "source_code"
+  },
+  {
+    "id": "upper-lock",
+    "title": "Upper St. Anthony Falls Lock & Dam",
+    "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Upper-St-Anthony-Falls/",
+    "publisher": "U.S. Army Corps of Engineers, St. Paul District",
+    "type": "government_record"
+  },
+  {
+    "id": "falls-summer",
+    "title": "Aerial view of Upper St. Anthony Falls, July 11, 2020",
+    "url": "https://commons.wikimedia.org/wiki/File:Upper_St._Anthony_Falls_2020-07-11.jpg",
+    "publisher": "August Schwerdfeger via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "third-river",
+    "title": "Downtown Minneapolis skyline across the Mississippi River",
+    "url": "https://commons.wikimedia.org/wiki/File:Downtown_Minneapolis_skyline_across_the_Mississippi_River.jpg",
+    "publisher": "Guywelch2000 via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "fed-river",
+    "title": "Federal Reserve Bank of Minneapolis from across the river",
+    "url": "https://commons.wikimedia.org/wiki/File:Federal_Reserve_Bank_of_Minneapolis_from_across_river_2.jpg",
+    "publisher": "Innotata via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "island-skyline",
+    "title": "Minneapolis skyline from Nicollet Island",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_Skyline_from_Nicollet_Island_(47967304517).jpg",
+    "publisher": "Tony Webster via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "arch-skyline",
+    "title": "Minneapolis skyline from Stone Arch Bridge",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_Skyline_from_Stone_Arch_Bridge,_Mill_District,_Minneapolis,_MN_-_51779947927.jpg",
+    "publisher": "w_lemay via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "wells-sah",
+    "title": "Wells Fargo Center, Minneapolis",
+    "url": "https://sah-archipedia.org/buildings/MN-01-053-0039",
+    "publisher": "Society of Architectural Historians",
+    "type": "documentation"
+  },
+  {
+    "id": "wells-night",
+    "title": "Wells Fargo Center at night",
+    "url": "https://commons.wikimedia.org/wiki/File:Wells_Fargo_Center_Minneapolis_night_1.jpg",
+    "publisher": "AlexiusHoratius via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "wells-foshay",
+    "title": "Wells Fargo Center from Foshay",
+    "url": "https://commons.wikimedia.org/wiki/File:Wells_Fargo_Center_from_Foshay.jpg",
+    "publisher": "Mulad via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "ids-height",
+    "title": "IDS Center heights",
+    "url": "https://www.skyscrapercenter.com/building/ids-center/968",
+    "publisher": "Council on Vertical Urbanism",
+    "type": "documentation"
+  },
+  {
+    "id": "highest-roof",
+    "title": "Is the IDS Center Minnesota’s tallest building?",
+    "url": "https://www.startribune.com/ids-center-capella-tower-minneapolis-skyline-tallest/601235917",
+    "publisher": "Minnesota Star Tribune",
+    "type": "documentation"
+  },
+  {
+    "id": "ids-top",
+    "title": "Antennas on top of the IDS Center",
+    "url": "https://chaddavis.photography/antennas-on-top-of-the-ids-center-in-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "night-crowns",
+    "title": "Capella, IDS and Wells Fargo in Minneapolis",
+    "url": "https://chaddavis.photography/capella-ids-and-wells-fargo-center-in-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "twin-crowns",
+    "title": "Wells Fargo Center and IDS Center rooftops",
+    "url": "https://chaddavis.photography/ids-center-and-wells-fargo-tower-downtown-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "capella-wall",
+    "title": "Capella Tower facade construction",
+    "url": "https://enclos.com/project/capella-tower/",
+    "publisher": "Enclos",
+    "type": "engineering_document"
+  },
+  {
+    "id": "capella-top",
+    "title": "Aerial view of the Capella Tower fan deck and crown",
+    "url": "https://www.banksphotos.com/work",
+    "publisher": "BanksPhotos",
+    "type": "photograph"
+  },
+  {
+    "id": "capella-lights",
+    "title": "Tower crown lights, including the green crown photograph",
+    "url": "https://www.capellatowerat225.com/amenities",
+    "publisher": "Capella Tower",
+    "type": "documentation"
+  },
+  {
+    "id": "carlyle-opus",
+    "title": "The Carlyle and its limestone-colored precast facade",
+    "url": "https://www.opus-group.com/Projects/The-Carlyle",
+    "publisher": "Opus",
+    "type": "documentation"
+  },
+  {
+    "id": "stone-plan",
+    "title": "Bridge 27004 · Historic Bridge Management Plan, pp. II-1 to III-7",
+    "url": "https://edocs-public.dot.state.mn.us/edocs_public/DMResultSet/download?docId=22699296",
+    "publisher": "Minnesota Department of Transportation",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lock-sections",
+    "title": "Water Control Manual, Upper and Lower St. Anthony Falls Locks and Dams · plates 2-2 to 2-4",
+    "url": "https://water.usace.army.mil/cda/documents/wc/3013/ULSAF%20Manual%202021_PII%20Removed.pdf#page=140",
+    "publisher": "US Army Corps of Engineers, St. Paul District",
+    "type": "engineering_document"
+  },
+  {
+    "id": "third-ave",
+    "title": "Bridge 2440 · Third Avenue Bridge nomination, Section 7 pp. 4–7",
+    "url": "https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination_tcm36-619721.pdf",
+    "publisher": "Minnesota State Historic Preservation Office",
+    "type": "government_record"
+  },
+  {
+    "id": "third-photos",
+    "title": "Third Avenue Bridge · nomination photographs, especially 3, 8, 10 and 12",
+    "url": "https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination%20photos_tcm36-619722.pdf",
+    "publisher": "Minnesota State Historic Preservation Office",
+    "type": "photograph"
+  },
+  {
+    "id": "central-river",
+    "title": "Central Mississippi Riverfront Regional Park Master Plan · circulation, pp. 40–46 of PDF",
+    "url": "https://www.minneapolisparks.org/_asset/d6kv9t/central_riverfront_masterplan_approved.pdf#page=42",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "type": "government_record"
+  },
+  {
+    "id": "hennepin-anchors",
+    "title": "Design of a Suspension Bridge Anchorage System · figure 1, printed pp. 41–42",
+    "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=44",
+    "publisher": "Civil Engineering Practice, Boston Society of Civil Engineers Section",
+    "type": "engineering_document"
+  },
+  {
+    "id": "first-park",
+    "title": "First Bridge Park · river walk, seating wall, sculpture and old anchors",
+    "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html",
+    "publisher": "Marjorie Pitz, Landscape Architecture",
+    "type": "photograph"
+  }
+]
