@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "marked": "^15.0.12",
     "three": "0.187.0"
   },
   "devDependencies": {
@@ -18,6 +19,7 @@
     "viewer:preview": "node viewer/server.mjs --preview --no-open",
     "viewer:test": "node --test viewer/*.test.mjs",
     "viewer:export": "node scene/build.mjs --export",
+    "dashboard": "node dashboard/server.mjs",
     "journal": "node journal/cli.mjs",
     "journal:docs": "node journal/readme.mjs --write",
     "journal:test": "node --test journal/*.test.mjs",
