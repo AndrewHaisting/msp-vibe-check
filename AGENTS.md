@@ -1,6 +1,6 @@
 # River development
 
-Use the [project terminology](README.md) when describing the showcase world and runs.
+Use the terminology in the root README for the showcase world and runs.
 
 ## Code comments
 
