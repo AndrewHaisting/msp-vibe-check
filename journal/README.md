@@ -4,7 +4,7 @@ This README documents the journal CLI and JSON format.
 
 ## Start a journal
 
-Follow [Runs](../runs/README.md) to prepare the worktree. `HEAD` must add
+[Create a run](../runs/PROJECT.md#create-a-run) to prepare the worktree. `HEAD` must add
 only `runs/<id>/inputs/prompt.md`. The CLI saves its hash as `promptCommit`
 and its single parent as `baseCommit`. Use `--base REV` to check the parent.
 
@@ -464,4 +464,4 @@ catalogs or other runs.
 
 `finish` freezes definitions, imported studies, and their referenced prompts.
 Only compaction backfill can modify a finished journal.
-Follow the [archive procedure](../runs/README.md#archive).
+Follow the [archive procedure](../runs/PROJECT.md#archive-a-run).
