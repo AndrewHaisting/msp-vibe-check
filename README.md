@@ -11,8 +11,9 @@ Connect this GitHub repository to [Cloudflare Workers Builds](https://developers
 | Worker name | `msp-vibe-check` |
 | Root directory | Repository root |
 | Production branch | `main` |
-| Preview branch builds | Disabled |
+| Preview branch builds | Enabled |
+| Preview command | `npx wrangler preview` |
 | Build command | `npm run viewer:export` |
 | Deploy command | `npx wrangler deploy` |
 
-Every push to `main`, including a merge, triggers a production build. Wrangler serves the exported viewer at `/` on the Worker's `workers.dev` URL. Only `dist/viewer/` is published.
+Every push to `main`, including a merge, triggers a production build. Pushes to other branches create or update a separate preview for each branch. Both serve only the exported viewer from `dist/viewer/` at `/`.
