@@ -1,51 +1,38 @@
-import { coordinates, north, range } from '../scene/globe.js'
+import { coordinates, north } from '../scene/globe.js'
+import { elevation } from './elevation.js'
 
-function degrees(value, positive, negative) {
-  return Math.abs(value).toFixed(2) + '°' + (value < 0 ? negative : positive)
+const refreshInterval = 100
+const aloftHeight = 40
+const streetScaleHeight = 1000
+
+function degrees(value, positive, negative, digits) {
+  return Math.abs(value).toFixed(digits) + '°' + (value < 0 ? negative : positive)
 }
 
-export function instruments({ canvas, camera, aim, trip, walk, route, release }) {
-  const controls = document.querySelector('#controls')
-  const locator = document.querySelector('#locator')
-  const point = locator.querySelector('span')
-  const arrow = locator.querySelector('svg')
-  const buttons = {
-    free: document.querySelector('#free'), river: document.querySelector('#routes'),
-    lift: document.querySelector('#play'), walk: document.querySelector('#walk'),
-  }
-  let previous, last = -Infinity, bearing
-  function free() {
-    route.pause()
-    route.close()
-    walk.takeOff()
-    trip.cancel(false)
-    release()
-    aim.cancel()
-    canvas.focus({ preventScroll: true })
-  }
-  buttons.free.onclick = free
-  addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat ||
-        e.target instanceof HTMLSelectElement || canvas.hasAttribute('aria-busy')) return
-    if (e.key.toLowerCase() === 'x') free()
-  })
+export function location(p) {
+  const { lat, lon } = coordinates(p)
+  const digits = p.y < streetScaleHeight ? 5 : 2
+  return degrees(lat, 'N', 'S', digits) + '  ' + degrees(lon, 'E', 'W', digits)
+}
 
-  return now => {
-    const mode = route.active ? 'river' : walk.active ? 'walk' : trip.active ? 'lift' : 'free'
-    if (previous !== mode) {
-      controls.dataset.mode = mode
-      for (const [key, button] of Object.entries(buttons)) button.setAttribute('aria-pressed', mode === key)
-      previous = mode
-    }
-    if (now - last < 100) return
+export function instruments({ camera, aim }) {
+  const controls = document.querySelector('#controls')
+  const altitude = document.querySelector('#altitude span')
+  const point = document.querySelector('#locator span')
+  const arrow = document.querySelector('#locator svg')
+  let last = -Infinity, bearing
+
+  function write(element, text) {
+    if (element.textContent !== text) element.textContent = text
+  }
+
+  return (now, moved) => {
+    if (moved && now - last < refreshInterval) return
     last = now
     const p = camera.position
-    const show = mode === 'free' && (p.y > 100 || range(p) > 2100)
-    if (locator.hidden === show) locator.hidden = !show
-    if (!show) return
-    const { lat, lon } = coordinates(p)
-    const position = degrees(lat, 'N', 'S') + '  ' + degrees(lon, 'E', 'W')
-    if (point.textContent !== position) point.textContent = position
+    controls.toggleAttribute('data-aloft', p.y > aloftHeight)
+    write(altitude, elevation(p.y))
+    write(point, location(p))
     const angle = Math.round((north(camera) - aim.yaw) * 180 / Math.PI)
     if (angle !== bearing) {
       arrow.style.transform = 'rotate(' + angle + 'deg)'

@@ -8,9 +8,9 @@ export function createCamera({ camera: opening, metersPerUnit }) {
   const basis = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), camera.up)
   const inverse = basis.clone().invert()
 
-  function resize(aspect) {
+  function resize(aspect, eye = camera.position) {
     camera.aspect = aspect
-    const frame = opening.frame(aspect, camera.position)
+    const frame = opening.frame(aspect, eye)
     if (!frame.target) return frame
     const { target, fov } = frame
     const direction = target.clone().sub(opening.position).normalize().applyQuaternion(inverse)
