@@ -1,32 +1,42 @@
 # Overnight Journal
 
-Opt in for a persistent run by saying “Journal this run as `river-night-02`.”
-Ordinary edits require no journal. A journal is made of entries. Each entry is
-a decision or a study. Record one decision per meaningful experiment.
-Group minor variations under `attempts`. Spend the rest of the time building.
+This README documents the journal CLI and JSON format.
 
-**Only use publishable material.** The committed prompt stays in place.
-Review prompts, source URLs and images for secrets and private references.
-Keep credentials, private notes and raw transcripts outside the journal.
+## Start a journal
 
-## Agent workflow
+Follow [Runs](../runs/README.md) to prepare the worktree. `HEAD` must add
+only `runs/<id>/inputs/prompt.md`. The CLI saves its hash as `promptCommit`
+and its single parent as `baseCommit`. Use `--base REV` to check the parent.
 
-Start with a clean scene and viewer. Use `status ID` to resume, `begin` and
-`end` around each experiment, `check` after each batch and `finish ID` at the
-end. Put quick checks in the decision's `evidence`. For a substantial
-investigation, use `begin ID 'Question?' --research` even if a decision is open.
-Save the study with `end ID study.json` to resume the decision.
-For a new run see [setup](#start-from-either-scene). Local commands use
-`npm run journal --`. In a snapshot without tooling use `node "$J"` with the
-absolute path to the tooling checkout’s `journal/cli.mjs`.
+Run commands from the scene worktree. Set `J` to the CLI path.
+Use the run ID from the worktree in place of `river-night-02`.
 
-## Build and record
+```sh
+J=/absolute/path/to/msp-vibe-check/journal/cli.mjs
+[ -d journal ] || node "$J" init
+node "$J" start river-night-02 MODEL --purpose "$PURPOSE" --budget 5000000
+```
 
-Write for someone who can see the result but missed the session. Explain
-why you picked this work and what convinced you to keep or undo it.
-See [Writing a decision](#writing-a-decision) for a rejected example.
-The readings below are synthetic. Replace them with real measurements or omit
-`measurements` entirely.
+`init` copies the component catalog and creates an empty source list.
+For local tooling, replace `node "$J"` with `npm run journal --`.
+
+Replace `MODEL` with the model name. Set `PURPOSE` to the [run purpose](#run-purpose).
+
+| Option | Value |
+| --- | --- |
+| `--effort LEVEL` | Reasoning effort |
+| `--budget N` | Recorded token budget. Set the limit in the harness. |
+| `--repeat-of RUN-ID` | Previous run ID |
+| [`--counters FILE`](#optional-telemetry) | Token counts or compactions |
+
+## Record a decision
+
+1. Start with a clean scene and viewer. Run `begin`.
+2. Test the change. Commit it or revert the trial.
+3. Run `end` with the decision JSON. Include quick checks in `evidence`.
+4. Run `check` after each batch. Use `status ID` to resume.
+
+Replace the synthetic measurements below or omit `measurements`.
 
 ```sh
 node "$J" begin river-night-02 'Reduce stalls under the bridge'
@@ -59,47 +69,37 @@ and after conditions. For fast flight, document hardware, viewport, pixel ratio,
 route and cache state. Record load time, slow frames and visual checks separately.
 A high average frame rate can hide a stall.
 
+## Command reference
+
 All commands taking JSON accept a file or `-` for stdin. They print the saved
 entry. IDs default to slugs with collision suffixes. Use explicit stable IDs
 when other work will refer to an entry. Serialize writes within one worktree.
 
-- **Begin and end** bracket one decision. The CLI supplies title, times, available
-  counter deltas and intervening scene and viewer commits. Both boundaries require a clean
-  scene and viewer. An invalid end leaves the interval open for correction.
-  If interrupted after saving, retry `end` to recover the saved entry.
-  Recovery ignores the new payload.
-  `check` fails on a partial snapshot.
-  Retry `finish` to rebuild it.
-- **Time each study** with `begin ID 'Question?' --research` and `end ID study.json`.
-  A study can stand alone or interrupt a decision, including while scene edits
-  are uncommitted. Only standalone studies require a clean scene and viewer
-  at both boundaries. Finish one study before starting the next. The decision
-  keeps its original start, captures and commit history. The CLI records
-  the study in `nestedStudyIds`. Include its ID in `researchRefs` if the
-  findings informed the decision.
-- **Cancel** an accidental decision or study with `cancel ID`. This clears the
-  active interval and prints its title and frame metadata. Cancelling a nested
-  study resumes the decision and leaves the work in its usage. Captures stay in
-  `frames/`. Reuse the returned `frames` array in a later decision. Changes and
-  commits remain in place and finish still checks coverage. Record actual
-  rejected trials with `end`.
-- **Resume** with `status ID` in the same worktree. `pending` names the active
-  interval. During a nested study, `parentDecision` names the decision to resume.
-  Pending state and counter checkpoints live under Git's per-worktree
-  `journal` path. They don't travel with a clone. For missed intervals use
-  `decision ID file.json` with a title and explicit commit hashes. Mark retrospective
-  entries `reconstructed: true` and supply known timestamps. Avoid guessing.
-- **Record a follow-up** with `prompt ID file.json`. Supply `kind` (instruction,
-  feedback, question or budget) and `text`. Preserve the user’s wording where safe. Include `tokenBudget` for a revised
-  total and `redacted: true` where appropriate. The timestamp defaults to now.
-  `plan ID` prints the baseline, prompt commit and input paths, initial
-  budget and follow-ups with elapsed seconds. It doesn't replay them.
-  `atBaseline` means HEAD is the prompt commit, regardless of uncommitted edits.
-- **Recover untimed research** with `research ID file.json` if you missed the
-  start. During a decision this leaves the study's usage unknown and the work
-  in the decision total. Mark retrospective entries `reconstructed: true`.
-  Use `sources`, `source add file.json`, `components` and `component add file.json`
-  to consult and extend the catalogs.
+| Command | Behavior |
+| --- | --- |
+| `begin ID TITLE`, `end ID JSON` | Record a decision. Start and end with a clean scene and viewer. The CLI records timing, counter deltas, and intervening scene and viewer commits. |
+| `begin ID QUESTION --research`, `end ID JSON` | Record a study. Standalone studies require clean boundaries. A nested study pauses the decision and permits uncommitted edits. |
+| `cancel ID` | Clear an accidental interval. Keep commits, edits, and frames. Use `end` for rejected trials. |
+| `status ID` | Read `pending` and, during a nested study, `parentDecision`. Resume in the same worktree. Pending state and counters are local to Git. |
+| `prompt ID JSON` | Record a follow-up. Supply `text` and `kind` (instruction, feedback, question, or budget). Use `tokenBudget` for a revised total and `redacted: true` for redactions. Time defaults to now. |
+| `plan ID` | List the baseline, prompt commit, inputs, initial budget, and timed follow-ups. `atBaseline` compares HEAD to the prompt commit and ignores uncommitted edits. |
+| `sources`, `components` | List catalog entries. Use `source add JSON` or `component add JSON` to add one. |
+
+Finish one study before starting another. Ending a nested study resumes
+the decision and adds the study to `nestedStudyIds`. Include its ID in
+`researchRefs` if it informed the decision. Cancelling a nested study
+resumes the decision and retains its usage. Reuse the returned `frames`
+array to attach saved captures.
+
+### Recovery
+
+- Correct invalid input and retry `end`. If saving was interrupted, retry
+  `end` to recover the saved entry. Recovery ignores the new payload.
+- If `check` reports a partial snapshot, rerun `finish`.
+- For missed intervals, use `decision ID JSON` with a title and commit hashes
+  or `research ID JSON`. Set `reconstructed: true`. Supply only known times.
+  Untimed research during a decision leaves study usage unknown and counts
+  the work toward the decision.
 
 ### Short examples
 
@@ -374,8 +374,7 @@ plus output. Run totals include time between decisions.
 Any agent can report token usage, context compactions or both. Pass
 `--counters FILE` to `start` with a JSON file outside the repository (up
 to 16 KiB). Update it before each reading at `start`, `begin`, `end`,
-`status` and `finish`. A [local adapter](adapters/README.md) can also
-read telemetry directly from a supported session log.
+`status` and `finish`. For Codex, use the [session adapter](#codex-session-adapter) instead.
 
 ```json example:counters
 {
@@ -395,6 +394,22 @@ with each new reading. Omit `reasoningTokens` or set it to `null` if unknown.
 Missing or invalid counters, unchanged response IDs and counter resets yield
 null usage. You can also provide usage directly on an entry. Explicit usage
 takes precedence. Label estimates and preserve unknowns.
+
+#### Codex session adapter
+
+1. Start the journal in the working session. Pass `--codex` instead of `--counters FILE`.
+2. Finish in the same thread. Verify log coverage before backfilling.
+
+The adapter locates the rollout for `CODEX_THREAD_ID` under
+`CODEX_HOME/sessions` (default `~/.codex/sessions`). For usage it samples
+cumulative `token_usage_record` counters from the last 4 MiB of the log.
+Reported responses can lag tool calls.
+
+For compactions it scans the full launch thread for top-level `compacted`
+events. The log must contain the initial token checkpoint. A missing checkpoint,
+an unreadable log or a different thread at finish leaves the measurement
+unknown. Status and explicit backfill can read the original thread from
+another session.
 
 ### Context compactions
 
@@ -432,51 +447,21 @@ node "$J" finish river-night-02
 node "$J" check runs/river-night-02
 ```
 
-Check after each batch. Validation covers shape, IDs, chronology, references,
-counters and frame presence. Finish requires a clean scene and viewer, no pending interval,
-at least one decision, and coverage of every commit in
-`git rev-list PROMPT_COMMIT..HEAD -- scene viewer concepts/river`, including documentation there.
-Linked commits must be in range. Multiple decisions can share a commit. Explicitly link relevant changes outside those
-directories. Resolve reported gaps and retry before declaring completion.
-
-Finish freezes used definitions, imported studies and their referenced prompts.
-Finished runs accept only the compaction backfill described above. The
-directory check works outside Git with the journal validator, even without the
-shared catalogs or other runs. Preserve the entire folder including frames.
-Commit journal data according to the run's instructions. No hooks enforce
-opt-in or prove that the account is truthful.
-
-## Start from either scene
-
-Install dependencies once with `npm ci` in the tooling checkout (Node 22+).
-Run `npm run journal:dry-run` there for a disposable Git rehearsal with synthetic
-counters and a synthetic scene. `npm run journal:test` includes that rehearsal.
-
-Use one dedicated Git worktree per live session. Run commands from the scene worktree root.
-
-[Commit the prompt](../runs/README.md) before handing off the worktree.
-At startup HEAD must be a single-parent commit adding only
-`runs/<id>/inputs/prompt.md`. The CLI records it as `promptCommit` and its
-parent as `baseCommit`. The optional `--base` checks that parent.
-
-For a snapshot without the tooling, give the agent the tooling checkout path.
-
-> Run `runs/river-night-02`. Read TOOLING/AGENTS.md, TOOLING/runs/PROJECT.md,
-> TOOLING/journal/README.md and the committed prompt in the scene worktree.
-> Invoke TOOLING/journal/cli.mjs from the scene worktree.
+`finish` requires a clean scene and viewer, no open interval, and at least
+one decision. Cover every commit listed by the following command, including
+documentation changes.
 
 ```sh
-J=/absolute/path/to/landing-site-journal/journal/cli.mjs
-node "$J" init  # only in a checkout without a journal directory
-node "$J" start river-night-02 MODEL --purpose "$PURPOSE" --budget 5000000
+git rev-list PROMPT_COMMIT..HEAD -- scene viewer concepts/river
 ```
 
-`init` copies the component catalog and creates an empty source list.
-In this checkout skip `init` and use `npm run journal --` in place of
-`node "$J"`. Use the same tooling revision for comparable runs.
+Link relevant changes outside those paths explicitly. Multiple decisions
+can reference the same commit. Keep all commit references in range.
 
-Supply the actual model name and set `PURPOSE` to the [run purpose](#run-purpose).
-Optional flags include `--effort LEVEL`,
-`--repeat-of RUN-ID` and [`--counters FILE`](#optional-telemetry) for measured
-usage or compactions. The budget is metadata. Configure the actual limit in
-the agent harness. The CLI never launches agents.
+`check` validates structure, IDs, chronology, references, counters, and frames.
+Resolve gaps and retry. Directory checks also work outside Git without shared
+catalogs or other runs.
+
+`finish` freezes definitions, imported studies, and their referenced prompts.
+Only compaction backfill can modify a finished journal.
+Follow the [archive procedure](../runs/README.md#archive).
