@@ -67,7 +67,7 @@ export async function buildScene() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dir = new URL(
-    process.argv.includes('--export') ? '../dist/public/astra-overnighter/' : './',
+    process.argv.includes('--export') ? '../dist/viewer/' : './',
     import.meta.url,
   )
   const html = await buildScene()
