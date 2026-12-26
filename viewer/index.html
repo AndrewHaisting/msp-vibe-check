@@ -19,26 +19,18 @@
       <button aria-label="Descend" data-rise="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div id="tips">
-      <span class="desktop flying">WASD to fly · Drag to look · Space up · Shift down · F fast</span>
-      <span class="desktop walking">WASD to walk · Shift run · R turn · Space to fly</span>
-      <span class="touch flying">Drag to look · Stick to fly · Pinch to zoom</span>
-      <span class="touch walking">Stick to walk · Drag to look · Pinch to zoom</span>
-      <span class="landing">Landing on West River Parkway</span>
-      <span id="place" role="status"></span>
+      <span class="desktop">WASD to fly · Drag to look · Space up · Shift down · F fast · T teleport</span>
+      <span class="touch">Drag to look · Stick to fly · Pinch to zoom</span>
     </div>
     <div id="heading">
       <div id="instruments">
-        <button id="altitude" title="Scenic stops · Height above the upper pool" aria-expanded="false" aria-controls="stops"><span>1.85 m</span>
+        <button id="altitude" title="Teleport (T) · Height above the upper pool" aria-expanded="false" aria-controls="teleport"><span>1.85 m</span>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
         </button>
       </div>
-      <div id="actions">
-        <button id="stop" hidden>Pause</button>
-        <button id="river" title="Return to your launch or the Grain Belt sign (B)" hidden>Back</button>
-        <button id="follow" title="Rejoin the camera (V)" hidden>Follow</button>
-        <button id="turn" hidden title="Turn around (R)" aria-label="Turn around">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M4 9h11a6 6 0 010 12h-2"/></svg>Turn
-        </button>
+      <div id="locator">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 16-6-3-6 3z"/></svg>
+        <span></span>
       </div>
     </div>
     <div id="lights" role="group" aria-label="Light">
@@ -50,19 +42,13 @@
       </button>
     </div>
     <button id="help" aria-label="Controls" aria-expanded="false" aria-controls="instructions" title="Controls (?)">?</button>
-    <div id="locator" hidden>
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 16-6-3-6 3z"/></svg>
-      <span></span>
-    </div>
     <div id="instructions" class="sheet" hidden>
       <h1>Explore from Minneapolis</h1>
-      <p>Choose <b>Free flight</b> to take control at your current position. Drag to look. Above the city, steer in any direction around Earth.</p>
-      <p><b>River</b> follows the Mississippi toward Camden or Ford Dam. Pick a landmark to jump there.</p>
-      <p><b>Lift off</b> climbs to Earth. Choose a height for a scenic stop or keep climbing after 18,000 km. Back retraces the flight. Follow restores the view.</p>
-      <p><b>Walk</b> lands on West River Parkway. Turn to go the other way or rise to fly.</p>
+      <p>Fly anywhere. Drag to look, then steer in any direction. Climb high enough and you can circle Earth.</p>
+      <p>Open the altimeter to teleport. The arrow beside your coordinates points north.</p>
       <div class="shortcuts">
-        <p>WASD to move · Space or E up · Shift or Q down · F fast · Z slow · Shift to run on foot</p>
-        <p>X free flight · [ ] cruise · U lift off · P pause · V follow · B back · G walk · R turn · Home opening · H hide</p>
+        <p>WASD to move · Space or E up · Shift or Q down · F fast · Z slow · Click to capture the mouse</p>
+        <p>T teleport · Home opening · H hide · ? controls</p>
       </div>
       <div class="phone-guide">
         <p>Drag the stick to move. Push to the rim for speed. Use the arrows to rise and descend. Pinch to zoom.</p>
@@ -70,32 +56,10 @@
       <p>Heights use the water at the sign as zero. Tap the view to restore hidden controls.</p>
       <div><button id="hide">Hide controls</button><button id="dismiss">Done</button></div>
     </div>
-    <div id="stops" class="sheet" role="group" aria-label="Scenic stops" hidden></div>
-    <div id="voyage" hidden>
-      <select aria-label="Visit a landmark" id="places"><option value="" disabled selected>Visit a landmark…</option></select>
-      <select id="speed" aria-label="Cruise speed">
-        <option value="16">Slow · 16 m/s</option><option value="92" selected>Cruise · 92 m/s</option><option value="170">Fast · 170 m/s</option>
-      </select>
-      <button id="upstream">↑ Camden</button><button id="downstream">↓ Ford Dam</button>
+    <div id="teleport" class="sheet" role="group" aria-labelledby="teleport-title" hidden>
+      <h2 id="teleport-title">Teleport to</h2>
+      <div id="places"></div>
     </div>
-    <nav aria-label="Travel">
-      <button id="free" title="Free flight (X)" aria-pressed="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l18-7-7 18-2.6-8.4L3 10Zm8.4 2.6L21 3"/></svg>
-        Free flight
-      </button>
-      <button id="routes" title="Choose a river route or landmark" aria-expanded="false" aria-controls="voyage" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h10c7 0 7-7 0-7H9c-6 0-6-7 0-7h9M15 2l3 3-3 3"/></svg>
-        River
-      </button>
-      <button id="play" title="Lift off, pause or resume (U)" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M7 14c-6 1-6 6 5 6s11-5 5-6"/></svg>
-        <span>Lift off</span>
-      </button>
-      <button id="walk" title="Walk or fly (G)" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.2" cy="3.6" r="1.8"/><path d="m5 13 1-4 6-2 4 5 4 1m-8-6-2 7 5 2 2 6M9 17l-5 5"/></svg>
-        Walk
-      </button>
-    </nav>
   </div>
   <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   <script type="text/plain" id="credits">
