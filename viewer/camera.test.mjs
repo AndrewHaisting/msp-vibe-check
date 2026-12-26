@@ -69,8 +69,6 @@ test('the guide keeps the sign in frame to 45 m and shows both towers from above
       assert.ok(Math.abs(point.z) < 1)
     }
   }
-  // Check the measured frame plane and the outside corners of the two
-  // tower envelopes in scene/SURVEY.md, including phones and square windows.
   for (const aspect of [0.38, 390 / 844, 9 / 16, 0.8, 1, 1.08, 4 / 3, 16 / 9, 2.2]) {
     for (const h of [1.85, 5, 10, 17, 25, 35, 40, 45]) {
       const visible = project(aspect, h)

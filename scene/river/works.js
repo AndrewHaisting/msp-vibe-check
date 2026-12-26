@@ -1,5 +1,4 @@
 import { hazeGLSL } from '../haze.js'
-// One instanced draw per structure. Local Z follows the deck and X its width.
 import * as T from 'three'
 import { waveMap } from '../current.js'
 import { FloatRows } from '../records.js'
@@ -22,7 +21,6 @@ const vertexShader = `
       mat4 transform=modelMatrix*instanceMatrix;
       tint=instanceColor;
       #ifdef RIVETED
-        // Distances along and across this particular plate in metres.
         vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vec3 uvw=(position+.5)*size;
         plate=abs(normal.x)>.5?vec4(uvw.zy,size.zy):abs(normal.y)>.5?vec4(uvw.zx,size.zx):vec4(uvw.xy,size.xy);
@@ -158,7 +156,6 @@ export function workshop(scene) {
     function lamp(u, y, t, tint = 0xffbd70, size = 0.38, gain = 9) {
       box(tint, u, y, t, size, size * 0.68, size, 0.76, gain)
     }
-    // Sweep rectangular sections through a tapered or skewed span or pier.
     const verts = new FloatRows(13, 4096)
     const winding = []
     const normal = new T.Vector3(),
@@ -200,7 +197,6 @@ export function workshop(scene) {
           center.add(a[j]).add(b[j])
         }
         center.multiplyScalar(0.125)
-        // Interpolate downlight pools along each face, including the last seam.
         const intensity = typeof glow === 'function' ? glow((i - 1) / last) : glow
         const next = typeof glow === 'function' ? glow(i / last) : glow
         if (i === 1) face(...a, intensity)
@@ -247,8 +243,6 @@ export function workshop(scene) {
         geometry.setAttribute('normal', new T.InterleavedBufferAttribute(buffer, 3, 3))
         geometry.setAttribute('coating', new T.InterleavedBufferAttribute(buffer, 3, 6))
         geometry.setAttribute('finish', new T.InterleavedBufferAttribute(buffer, 4, 9))
-        // Corners coincide across faces but only the two triangles of
-        // a single face share both their normal and downlight values.
         const Index = verts.count > 65535 ? Uint32Array : Uint16Array
         const indices = new Index(winding.length * 6)
         for (let i = 0; i < winding.length; i++) {

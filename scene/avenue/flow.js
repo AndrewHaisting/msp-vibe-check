@@ -1,8 +1,6 @@
 import { MathUtils, Vector3 } from 'three'
 import { offsets, roadway } from './road.js'
 
-// Metres. Local +Z points through the windscreen. The axle stations
-// locate both the wheel wells and the two contact points used for pitch.
 export const fleet = {
   sedan:   { length: 4.74, width: 1.83, height: 1.46, radius: .321, back: -1.33, front: 1.47 },
   utility: { length: 4.53, width: 1.86, height: 1.69, radius: .354, back: -1.37, front: 1.36 },
@@ -12,8 +10,6 @@ export const fleet = {
 }
 
 const lanes = [
-  // Direction, lane from median, free speed, positions in the first frame.
-  // Stagger the groups arriving from either end. Wider gaps behind the bus.
   [ 1, 0, 13.15, [-330, -178, -133, 14, 85, 248, 288, 377, 433]],
   [ 1, 1, 12.26, [-282, -251, -120, -72, 47, 127, 271, 346, 404]],
   [ 1, 2, 11.28, [-328, -197, -98, 26, 73, 181, 348, 434]],
@@ -33,8 +29,6 @@ const styles = [
   'utility', 'pickup', 'sedan', 'utility', 'pickup', 'sedan', 'utility',
 ]
 
-// Tabulate arc length, so speed through the two bends and the rate of
-// rotation at the hubs both follow actual distance along the pavement.
 function track(side, lane) {
   const start = side < 0 ? -390 : 504
   const offset = offsets[lane]
@@ -83,8 +77,6 @@ export function trafficPlan() {
 }
 
 const front = new Vector3(), back = new Vector3()
-// All poses are functions of time alone. Pausing, warming shaders and
-// taking a reflection never advance the simulation an extra step.
 export function follow(car, time, position, forward) {
   const { path, phase, speed, shape } = car
   const travel = car.distance + speed * time + 2.4 * Math.sin(.29 * time + phase)

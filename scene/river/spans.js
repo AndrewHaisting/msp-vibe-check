@@ -4,8 +4,6 @@ const road = 0x605e59,
   rail = 0x6a716e
 export const sides = [-1, 1]
 
-// Pairs of flanges, cross frames and drip edges keep a readable silhouette
-// from below. The skinny top rail separates the footway from the parapet.
 export function deck(
   site,
   a,

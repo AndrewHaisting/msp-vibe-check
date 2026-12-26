@@ -74,8 +74,6 @@ export function cityBlocks(scene, maps, shadows) {
         v = dx * p.y - dz * p.x
       vertexAt(p.x, top, p.y, [0, 1, 0], u, v, cap, salt, 1, cap === -2 ? roof : color)
     }
-    // Raised pieces, in particular the Capella canopy and the balconies,
-    // can be seen from below. Keep the illuminated undersides in the batch.
     if (raised) {
       const start = pos.length / 3
       const soffit = kind === finishes.LIT ? kind : finishes.METAL

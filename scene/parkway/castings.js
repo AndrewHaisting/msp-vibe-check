@@ -2,8 +2,6 @@ import * as T from 'three'
 import { nearDetail } from '../detail.js'
 import { V, seedRandom } from '../model.js'
 
-// Small, original interpretations of the castings on the seat.
-// Local +X points towards the snout. One unit is about a body length.
 const skin = 0x66847a, recess = 0x364b47, worn = 0x946c49
 const edge = 0x80ac9e, dark = 0x182420, brow = 0x755d46
 const sides = [-1, 1]
@@ -21,8 +19,6 @@ function casting(model, detail) {
     colors.push(paint.r, paint.g, paint.b)
   }
 
-  // Stitch successive closed contours, either around a limb or along
-  // the concentric ridges of an individual shield on the turtle's back.
   function connect(n) {
     const start = positions.length / 3 - 2 * n
     for (let j = 0; j < n; j++) {
@@ -72,8 +68,6 @@ function casting(model, detail) {
   return shape
 }
 
-// Sweep rows of adjoining kites over a rounded rectangle. The rim
-// droops below the outer plates, with a small notch at the tail.
 function shell({ fine, far, point, connect, oval }) {
   oval(-.056, .142, 0, .367, .118, .293, recess, 0, fine ? 20 : 9)
   if (far) {
@@ -107,7 +101,6 @@ function shell({ fine, far, point, connect, oval }) {
       if (i) connect(n)
     }
   }
-  // Increasing X, then decreasing Z, for upward-facing normals.
   const dx = .36
   for (let i = 0; i < 5; i++) {
     const a = -.9 + i * dx, b = a + dx, mid = a + dx * .5
@@ -139,7 +132,6 @@ function turtle(tools) {
     [.442, .127, 0, .075, .102, brow], [.51, .142, 0, .069, .086, brow],
     [.562, .145, 0, .04, .049, worn], [.572, .151, 0, 0]])
   for (const k of sides) {
-    // Folded hind foot, elbow and broad paddle sweeping back.
     oval(-.274, .066, k * .19, .117, .078, .103, skin)
     oval(.206, .084, k * .157, .106, .077, .106, skin)
     tube([[.24, .09, k * .164, .02], [.232, .086, k * .23, .072],

@@ -28,14 +28,10 @@ def shorelines(folder):
     pool, tail, lower = [parts[rid].intersection(boundary).simplify(.55)
                           for rid in (20617924, 20617788, 21481972)]
 
-    # Fold the upper pool under bank.js, whose fine profile follows the
-    # laser returns more closely than the island polygon at the sign.
     pool = pool.union(shp.Polygon([(-345,26),(-310,27),(-220,30),(-144,22),(-83,17),
                                    (-42,7),(-10,-3),(45,-8),(100,-15),(154,-39),
                                    (197,-63),(230,-83),(230,55),(-345,65)]))
 
-    # The dry cartographic gap downstream of the horseshoe weir contains
-    # the smaller pool above the chute. Tie its limits to the three ways.
     index = {i: p for i, _, p in json.loads((folder / "ways.json").read_text())
              if i in (39943955, 163772545, 1388389017)}
     dam, chord, lip = (index[k] for k in (39943955, 163772545, 1388389017))
@@ -47,7 +43,6 @@ def shorelines(folder):
 
 
 def samples(shapes):
-    # Sample every bend, and add rows inland to catch embankments.
     points = []
     for p in shapes:
         for inset in [0, 7, 21]:
@@ -70,18 +65,14 @@ def levels(folder, xz):
     _, idx = tree.query(xz, k=9)
     y = np.median(ground[idx,1], axis=1) - WATER
     x, z = xz.T
-    # The west wall and walkway slab are already modeled with a known grade.
     plan = json.loads((Path(__file__).parents[2]/"plan.json").read_text())
     u, v = np.asarray(plan["west"]).T
     setback = z - np.interp(x, u, v)
     walk = (x > u[0]) & (x < u[-1]) & (setback > -1) & (setback < 10)
     y[walk] = 3.05 + setback[walk] * .017
-    # The two sides of the Hennepin abutment are only metres apart.
-    # A bare-earth interpolation across them carries through the deck.
     approach = (x >= 46) & (x <= 93)
     y[approach & (z > 237) & (z <= 257)] = 4.3
     y[approach & (z >= 261) & (z <= 275)] = 10.2
-    # Join the tangent-plane survey to the sphere at the outer edge.
     r = np.linalg.norm(xz - [13.2,141], axis=1)
     t = np.clip((np.max(abs(xz), axis=1)-2780)/(BOUND-2780), 0., 1.)
     t = t*t*(3-2*t)
@@ -94,7 +85,6 @@ def terrain(folder, water):
     axis = np.round((5.5*steps + .00162*steps**3)*4)/4
     x, z = np.meshgrid(axis, axis)
     grid = np.stack((x.ravel(), z.ravel()), axis=1)
-    # The fit criterion grows with distance to the one flight column.
     radius = np.linalg.norm(grid - [13.2,141], axis=1)
     pool = unary_union(water)
     shp.prepare(pool)
@@ -124,8 +114,6 @@ def terrain(folder, water):
     return xz, y, faces, kind
 
 def assemble(xz, y, faces, kind):
-    # Height differences within the main pool are small compared with the
-    # uncertainty at its shore. Give the reflecting section a single plane.
     x, z = xz.T
     drop = np.clip((xz-CREST) @ FALL / 32., 0, 1)
     rim = np.clip((np.maximum(abs(x),abs(z))-2780)/(BOUND-2780), 0., 1.)
@@ -134,9 +122,6 @@ def assemble(xz, y, faces, kind):
     levels = [0., -15.8, -21., -1.43, -2.48, -2.48-13.32*drop]
     heights = [y]+[np.round(((1-rim)*v + rim*curve)*10)/10 for v in levels]
 
-    # Resolve each shoreline to a pair of edges. River triangles can share
-    # a horizontal edge with land or the pool above them. Connect mismatched
-    # heights without opening cracks under the retaining wall or the falls.
     edges = {}
     for k, (i, j, l) in zip(kind, faces):
         if not k:
@@ -146,8 +131,6 @@ def assemble(xz, y, faces, kind):
                 del edges[b,a]
             else:
                 edges[a,b] = k
-    # Most natural banks roll down to the water. Retain the vertical
-    # profile of the riverwalk and steeper lock walls.
     for (a,b), k in edges.items():
         if (b,a) in edges:
             continue
@@ -175,8 +158,6 @@ def assemble(xz, y, faces, kind):
             continue
         a,b,c,d = vertex(i,k),vertex(j,k),vertex(j,other),vertex(i,other)
         buffers[0].extend(((a,c,b), (a,d,c)))
-    # Keep neighbours close in the byte stream so the index and coordinate
-    # differences are small even after duplicating waterline vertices.
     vertices = np.array(vertices)
     x, y, z = vertices.T
     order = np.lexsort((y, x, z, np.floor(x/72), np.floor(z/72)))
@@ -184,8 +165,6 @@ def assemble(xz, y, faces, kind):
     return vertices[order], [inverse[buf] for buf in buffers]
 
 
-# Byte format shared with terrain.js. Quarter metres horizontally and
-# tenths vertically. Store small signed differences as zigzag varints.
 def pack(vertices, buffers, output):
     data = bytearray()
 

@@ -38,7 +38,6 @@ def paving(folder, network, ways, category, parse_width, avoid):
     def emit(row, bank=False):
         k = row["way"]
         line = [(x, z, y) for _, x, y, z in row["nodes"]]
-        # Clipped spurs often converge on the same short sidewalk.
         chain = []
         for start, end in pairwise(row["nodes"]):
             edge = (k, min(start[0], end[0]), max(start[0], end[0]))
@@ -61,8 +60,6 @@ def paving(folder, network, ways, category, parse_width, avoid):
         for row in crossing["west"] + crossing["east"]:
             emit(row)
     print(len(surfaces), "route sections")
-    # Include nearby parallel sidewalks, trails and streets, with enough
-    # of each intersecting street to understand the corners at eye height.
     tree = cKDTree(s.get_coordinates(s.segmentize(guide, 5)))
     for key, (tags, line, nodes) in ways.items():
         if key in avoid or "bridge" in tags or "tunnel" in tags or tags.get("area") == "yes":
@@ -79,7 +76,6 @@ def paving(folder, network, ways, category, parse_width, avoid):
         kind, width = category(tags)
         width = parse_width(tags.get("width")) or width
         margin = 27 if kind == "walk" else 42 if kind == "cycle" else 54
-        # Reject distant streets before asking for the nearest path.
         xz = np.asarray(line)
         if (xz[:, 0].max() < -5500 or xz[:, 0].min() > 9600 or
                 xz[:, 1].max() < -2410 or xz[:, 1].min() > 660):
@@ -100,8 +96,6 @@ def paving(folder, network, ways, category, parse_width, avoid):
         if chain:
             add(tags, kind, width, chain)
 
-    # Delta positions in decimetres, and centimetre heights only on small
-    # overpasses. The main bridge decks already have their own geometry.
     out = []
     x = z = 0
     counts = Counter()

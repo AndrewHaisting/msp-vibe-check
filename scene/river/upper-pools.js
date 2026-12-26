@@ -1,6 +1,3 @@
-// OSM ways 39943955, 163772545 and 1388389017. The horseshoe
-// encloses TWO pools. The upper roll connects the arms of the dam,
-// leaving the lock approach and the north side of the island high.
 import { MathUtils, ShapeUtils, Vector2 } from 'three'
 
 const first = -2.08,
@@ -33,8 +30,6 @@ export const rolls = [
   [f, g, 0, second, 7.2],
 ]
 
-// The very same triangulation drives water, shore heights and camera
-// limits. Faces use one winding even at the ends of skewed drop lines.
 export const upperFaces = []
 function face(p, q, r) {
   const cross = (q[0] - p[0]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[0] - p[0])
@@ -69,8 +64,6 @@ fill(G, A, B, C)
 ribbon([G, C], [GG, CC])
 ribbon([c, d], [CC, D])
 ribbon([f, g], [F, GG])
-// Complete the small wedges where slopes meet. Match every vertex of
-// the curved boundaries rather than covering cracks with extra surfaces.
 function fan(p, l, r) {
   const outline = []
   for (let j = 0; j < l.length - 1; j++)
@@ -95,9 +88,6 @@ fill(GG, CC, D, E, lock, lab, F)
 fan(north, [f, F], lab)
 fill(e, E, lock, south)
 
-// Across the island the side channel feeds a small, slightly lower
-// forebay. Hide the transitions to the tail under the powerhouse and
-// the east end of the laboratory. The lock has its own flat overlay.
 const east = [
   [615, 0, -5100],
   [620, 0, -555],

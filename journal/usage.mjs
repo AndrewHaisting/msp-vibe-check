@@ -1,4 +1,3 @@
-// Input includes cache hits and output includes reasoning.
 export function validCounts(counts) {
   if (!counts) return false
   const { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } = counts
@@ -8,8 +7,6 @@ export function validCounts(counts) {
     cachedInputTokens <= inputTokens && (reasoningTokens == null || reasoningTokens <= outputTokens)
 }
 
-// Old journals have no record of which studies shared the decision's interval.
-// A citation alone says nothing about when the work happened.
 export function exclusiveUsage({ usage, nestedStudyIds }, studies) {
   if (!nestedStudyIds || !validCounts(usage)) return null
   const remaining = { ...usage }

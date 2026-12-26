@@ -127,8 +127,6 @@ export function concrete(m, night) {
    float edge=abs(abs(deckX(stationP))-20.05);
    float under=1.-smoothstep(-.44,-.28,above);
    diffuseColor.rgb*=1.-under*.81;
-   // Wheel paths, transverse pours and the aggregate exposed in the
-   // gutter. Leave the vertical edge of the deck in its original finish.
    float roadway=abs(deckX(stationP));
    if (above>-.253 && above<-.221 && roadway>2.61 && roadway<15.9) {
      float x=roadway-4.69;

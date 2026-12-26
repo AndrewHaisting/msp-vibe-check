@@ -1,6 +1,3 @@
-// Heights occupied by fixed spans and city blocks. Multiple intervals
-// per cell preserve the gap between a deck and a high cable. A second
-// layer replaces cells around the open railway trusses.
 import data from '../scene/river/clearance.json' with { type: 'json' }
 import { unpack } from '../scene/river/encoding.js'
 const key = (x, z) => (z >> 5) * 2048 + (x >> 5)

@@ -4,8 +4,6 @@ import { cast } from '../deck.js'
 import { arch } from '../supports.js'
 import { bend, directions, drift, end, grade, outer, station } from '../alignment.js'
 
-// Section along the cable. The paired inner sockets share a single
-// concrete housing. The exposed ends of the outer pair are recessed.
 function cover(width, inset) {
   const shape = new T.Shape()
   const outline = [[216.9, 3.34], [216.9, 5.02], [218.26, 7.04],
@@ -60,8 +58,6 @@ export function backSpans(parent, m, stone) {
   place(cover(4.91, false), stone, V(0, 0, 220), unit, undefined, 0xd3c9b9)
   box(stone, 0, 3.825, 220.04, 5.18, 1.28, 6.84, 0x8c8171)
 
-  // Seat the deck on the bluff. The cap stops under the last girder,
-  // with a higher return against the exposed face of the concrete slab.
   const x = bend(253)
   const slope = drift(253)
   const block = new T.BoxGeometry()
@@ -70,7 +66,6 @@ export function backSpans(parent, m, stone) {
   wall(0, 5.397, 254.7, 41.32, 4.67, 14.3, 0xa59d8a)
   wall(0, 7.673, 247.44, 41.69, .425, .67, 0xafa99d)
   wall(0, 8.763, 255.12, 41.16, 2.265, 12.21, 0xb5b1a5)
-  // The sloping continuation of the street starts over this fill.
   wall(0, 6.54, station(37) + 7, 41.12, 6.78, 14.2, 0xa29785)
   finish(() => false)
 }

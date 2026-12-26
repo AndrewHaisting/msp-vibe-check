@@ -1,13 +1,8 @@
-// Static indirect and directional transmittance. At four metres per texel
-// this catches whole stands and their edges. The sign grove keeps its
-// own voxel light volume and the opening's much finer projected shadow.
 import * as T from 'three'
 const width = 4096,
   height = 1024
 export function shadowField() {
   const pixels = new Uint8Array(2 * width * height).fill(255)
-  // Crown projected onto the floodplain. Approximate the longer afternoon
-  // shadow by stretching the footprint in the direction away from the sun.
   function stamp(i, j, r, stretch, density, channel) {
     const reach = r * stretch
     const x0 = Math.max(0, Math.ceil(i - reach)),

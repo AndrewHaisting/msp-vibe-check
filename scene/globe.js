@@ -1,8 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from 'three'
 
-// At the sign the world axes are X downstream, Y up, Z toward downtown.
-// The sphere's +Y pole in this coordinate system lies at the launch site.
-// Keep the launch in metres, even when the rendered map has wrapped.
 export const earthRadius = 6371008.8
 export const launch = new Vector3(13.2, 1.85, 141)
 export const cityEdge = 12500
@@ -16,9 +13,6 @@ export function range(p) {
   return Math.hypot(p.x - launch.x, p.z - launch.z)
 }
 
-// Within the survey this is an ordinary tangent plane. Beyond it XZ
-// give distance and initial bearing from the sign, a useful address for
-// the river pilot. Do not integrate motion in that chart at the antipode.
 export function basisAt(p, into = new Quaternion(), weight = 1) {
   const x = p.x - launch.x, z = p.z - launch.z
   const d = Math.hypot(x, z)
@@ -50,9 +44,6 @@ export function setBasis(camera, frame) {
   chart.z = z
 }
 
-// Parallel transport the entire frame. A held key follows a great circle,
-// including straight across either geographic pole. Absorb the accumulated
-// heading into the camera when hands pass back to the city coordinate grid.
 const moving = new Quaternion()
 export function travelGlobe(camera, x, z) {
   const d = Math.hypot(x, z)
@@ -76,9 +67,6 @@ export function travelGlobe(camera, x, z) {
   return -2 * Math.atan2(yaw.y, yaw.w)
 }
 
-// Rotate sample directions, leaving the eye near (0, 1, 0) in sphere
-// units. Carry the last metres of the tangent offset through the overlap.
-// That preserves the small signed ray clearance on mobile GPUs.
 export function globeView(camera, matrix) {
   const d = range(camera.position)
   const weight = MathUtils.smoothstep(d, cityEdge, globeEdge)
@@ -91,7 +79,6 @@ export function globeView(camera, matrix) {
   return 1 - weight
 }
 
-// Rotate the local axes into the same east, north and up as planet.glsl.
 const azimuth = Math.atan2(.8543, .5197)
 const east = Math.cos(azimuth)
 const south = Math.sin(azimuth)

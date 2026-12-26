@@ -83,7 +83,6 @@ export function traffic(parent, maps, shadows, night) {
     const cars = plan.filter(car => car.style === style)
     const near = vehicles(parent,material,style,cars.length,false)
     draws.push(near)
-    // One coach and two vans can keep the same detail all the way.
     const far = cars.length < 3 ? near : vehicles(parent,material,style,cars.length,true)
     if (near !== far) draws.push(far)
     for (const car of cars) {

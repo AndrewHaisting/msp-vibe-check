@@ -4,7 +4,6 @@ uniform float tangent;
 
 vec2 lonLat(vec3 n) {
   vec2 en = eastNorth(n.xz);
-  // Reference latitude 44.985378 N, longitude 93.264884 W.
   const vec2 pole = vec2(.7069263, .7072872);
   float lat = asin(clamp(dot(vec2(n.y, en.y), pole), -1., 1.));
   float lon = atan(en.x, n.y * pole.y - en.y * pole.x);
@@ -50,8 +49,6 @@ vec3 geography(vec3 n, float sun, vec3 d) {
   }
   vec3 albedo = surfaceColor(raw);
   vec3 ground = groundLight(albedo, light, sun);
-  // Blue Marble's oceans and the NIR mask in the Landsat mosaic have a
-  // distinct blue floor. Retain sunglint at shallow view angles.
   float water = smoothstep(.02, .105, raw.b - raw.r) * (1. - smoothstep(.22, .5, raw.r));
   water *= smoothstep(32000., 170000., distance);
   ground += water * smoothstep(-.2, .2, sun) * vec3(.004, .023, .056);
@@ -60,15 +57,11 @@ vec3 geography(vec3 n, float sun, vec3 d) {
   return ground;
 }
 
-// A separate cloud shell gives weather its own parallax and lets its
-// shadows fall to the east of the bright side in the afternoon.
 float cloudAt(vec3 n) {
   n = mat3(geographyFrame) * n;
   vec2 uv = lonLat(n);
   float raw = periodic(weather, uv).r;
   float reach = length(n.xz) * R;
-  // Break up 20 km weather samples in the part of the cloud deck
-  // visible at low orbit. Rotate a finer octave to avoid latitudinal bands.
   vec2 p = n.xz;
   float detail = texture2D(weather, p * vec2(1.1, 2.2) + vec2(.23, .46)).r;
   vec2 q = mat2(2.4, -6.4, 3.2, 4.8) * p;
@@ -87,20 +80,14 @@ vec3 earthView(vec3 d, vec3 sky) {
   vec2 xz = (cameraPosition.xz - column) * (tangent / R);
   vec3 eye = vec3(xz.x, 1. + altitude, xz.y);
   float b = dot(eye, d);
-  // Don't subtract two Earth-sized squared radii near the river. At
-  // orbital distances the cross product resolves a small distant globe.
   float c = altitude * (2. + altitude) + dot(xz, xz);
   vec3 normal = cross(eye, d);
-  // Positive clearance is a miss. Keep its sign until after computing
-  // the footprint and tangent height, even when the incidence is zero.
   float clearance = h < 50000. ? c - b * b : dot(normal, normal) - 1.;
   float edge = max(1e-11, fwidth(clearance) * .52);
   float incidence = sqrt(max(0., -clearance));
   float ground = b < 0. ? 1. - smoothstep(-edge, edge, clearance) : 0.;
   float forward = dot(d, sun);
   if (h < 0.) return sky + disc;
-  // The last few visible kilometres of land and the lowest sky share
-  // the same illuminated haze. As the camera rises the horizon dips.
   float dip = sqrt(c) / (1. + altitude);
   float belt = (1. - smoothstep(.0, .137, d.y + dip)) * (1. - smoothstep(850., 3750., h));
   sky = mix(sky, mist(d), belt * smoothstep(4., 35., h));

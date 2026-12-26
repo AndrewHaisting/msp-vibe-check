@@ -1,5 +1,3 @@
-// Integrate the unresolved ripples into a broad specular lobe.
-// Use the measured crests and plumes for both near and aerial water.
 vec3 distantWater(vec3 p, float shadow) {
   vec3 eye=normalize(cameraPosition-p);
   vec2 flow=vec2(.85,-.528);

@@ -5,9 +5,6 @@ import { climb } from '../scene/ascent.js'
 const Y = new Vector3(0, 1, 0)
 const { smoothstep } = MathUtils
 
-// Carry an oriented tangent grid between two positions along the short
-// great circle. Resolve the remaining twist around the vertical separately
-// so an arrival has the original heading even after circling a pole.
 export function greatCircle(from, to) {
   const a = Y.clone().applyQuaternion(from)
   const b = Y.clone().applyQuaternion(to)
@@ -30,9 +27,6 @@ export function greatCircle(from, to) {
   }
 }
 
-// For a distant return climb until the journey fits in the view. Traverse
-// at altitude, then descend toward the destination. Cost depends on arc
-// length in radians, even when the eye starts thousands of km away.
 export function crossEarth(camera, a, b, target = basisAt(b)) {
   const from = camera ? basis(camera) : basisAt(a)
   const circle = greatCircle(from, target)
@@ -46,8 +40,6 @@ export function crossEarth(camera, a, b, target = basisAt(b)) {
   const fall = down * .53
   const sweep = Math.max(.35, Math.abs(circle.twist) * 1.12,
     distance * 1.6 * (1 / crest + 1 / earthRadius))
-  // Finish climbing before traversing the long central arc. Overlap
-  // the shoulders a little to avoid a long pause at the summit.
   const start = rise - Math.min(rise, 1.35, .28 * sweep)
   const end = start + sweep
   const descend = end - Math.min(fall, 1.35, .28 * sweep)

@@ -3,8 +3,6 @@ import { start, junction, walkY, walkZ, bankZ, overlooks, inlandZ, eyeHeight } f
 
 const { clamp, lerp } = MathUtils
 
-// Use metres along the pavement as the travel coordinate. Keep distance
-// independent of frame time, travel direction, grade and the lens pitch.
 const steps = Math.ceil((junction - start) * 4)
 const xs = new Float64Array(steps + 1)
 const lengths = new Float64Array(steps + 1)
@@ -27,7 +25,6 @@ function abscissa(distance) {
   return lerp(xs[lo], xs[hi], (distance - lengths[lo]) / (lengths[hi] - lengths[lo]))
 }
 
-// Return from flight to the closest point on the footway in plan.
 function nearest({ x, z }) {
   let best = Infinity, distance = 0
   let za = walkZ(start)
@@ -47,8 +44,6 @@ function nearest({ x, z }) {
 
 function place(position, distance, offset) {
   const x = abscissa(distance), z = walkZ(x)
-  // Start moving back inside the line of the bank a few steps before
-  // the short returns. A literal clamp to the ironwork here would lurch.
   let outer = bankZ(x)
   for (const [a, b, d] of overlooks) {
     outer -= d * MathUtils.smoothstep(Math.min(x - a, b - x), 0.48, 5.6)
@@ -58,8 +53,6 @@ function place(position, distance, offset) {
   return side
 }
 
-// Average over a few strides so the sightline takes wider turns than
-// the feet. In particular, avoid steering at individual rail returns.
 function bearing(distance) {
   const a = abscissa(distance - 8), b = abscissa(distance + 8)
   return Math.atan2(b - a, walkZ(a) - walkZ(b))

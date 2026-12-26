@@ -65,7 +65,6 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     time = pan = tilt = 0
     origin.copy(camera.position)
     if (range(origin) > cityEdge) {
-      // From the globe begin at the far end so the entire route is ahead.
       s = dir > 0 ? 0 : length
       pilot(s, dir, anchor)
       const trip = transfer(origin, anchor, 92, camera)
@@ -93,7 +92,6 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     canvas.focus()
   }
   function visit(id) {
-    // A shareable start for free flight at the top of the guided climb.
     const earth = id === 'earth'
     const stop = stops.find((row) => row[0] === (earth ? 'home' : id))
     if (!stop) return
@@ -174,8 +172,6 @@ export function voyage({ camera, aim, frame, opening, canvas, release, leave, re
     const view = pilot(s, dir, p)
     if (cruise < 1) join.adjust(p, time, mix, view)
     const { yaw, pitch } = view
-    // Apply only the lens change since the last frame. Keep any
-    // additional manual zoom even during the first part of the turn.
     const zoom = lerp(startZoom, 1, mix)
     aim.zoom *= zoom / lastZoom
     lastZoom = zoom

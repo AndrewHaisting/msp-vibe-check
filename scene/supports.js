@@ -29,8 +29,6 @@ function limestone(m, night, time) {
     strength: 0.78,
     roughness: 0.84,
     uniforms: { isDark: night, seconds: time },
-    // Apply the stone courses to the individual shafts, leaving the
-    // adjoining arches, slab edges and cantilevers as smooth concrete.
     vertex: `
       vec3 center=instanceMatrix[3].xyz;
       float x=abs(center.x);

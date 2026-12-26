@@ -4,7 +4,6 @@ import sys
 import xml.etree.ElementTree as ET
 
 def project(node):
-    # Local tangent plane at the Grain Belt sign, rotated into the bridge axes.
     east = (float(node.get('lon')) + 93.2634441) * 78865
     north = (float(node.get('lat')) - 44.9861386) * 111130
     return [round(.5197*east - .8543*north, 1), round(-.8543*east - .5197*north, 1)]

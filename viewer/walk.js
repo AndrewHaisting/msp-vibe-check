@@ -38,8 +38,6 @@ export function promenade({ canvas, camera, world, aim, frame, release, leave })
     const d = instant || range(origin) > cityEdge ? 0 : path.nearest(origin)
     const end = origin.clone()
     path.place(end, d, 0)
-    // Arrive looking along the path. Give someone arriving from the
-    // downstream end a useful forward direction too.
     const heading = path.bearing(d) + (d > path.length * .66 ? Math.PI : 0)
     const toward = Math.atan2(end.x - origin.x, origin.z - end.z)
     const extent = Math.hypot(end.x - origin.x, end.z - origin.z)

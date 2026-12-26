@@ -4,8 +4,6 @@ import { waveMap } from '../current.js'
 import { seedRandom } from '../model.js'
 import { compact } from '../quality.js'
 
-// Feed the shader the same six edges as the geometry. Choose a spill
-// line locally so streaks run perpendicular to it around every corner.
 const jets = rolls
   .map(([a, b, high, low, run]) => {
     const dx = b[0] - a[0],
@@ -41,8 +39,6 @@ const horseshoe = `
     float d=line.y,fall=line.z;
     float over=line.x-d;
     float tail=d-line.w;
-    // Two independent scales move down the sheet, not diagonally
-    // across it. Blend to disordered horizontal patches in the jump.
     vec2 sheet=vec2(d*1.36-time*4.68,p.x*.801+p.y*.532);
     vec2 current=textureLod(ripple,sheet/vec2(31.,9.3),scale).ba*8.-4.;
     float thread=textureLod(ripple,sheet/vec2(17.,3.6),scale).r*8.-4.;
@@ -65,8 +61,6 @@ const horseshoe = `
   }
 `
 
-// The sheets, hydraulic jumps and downstream foam travel at different
-// velocities. Work in metres from the lip so the texture follows each weir.
 export const whitewater =
   horseshoe +
   `

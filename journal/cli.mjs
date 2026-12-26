@@ -20,7 +20,6 @@ const help = Object.keys(usage).map(syntax).join('\n') +
   '\n--counters FILE reads token counts, compaction timestamps or both. For Codex session logs, see journal/README.md#codex-session-adapter.'
 const root = 'journal'
 const runsDir = 'runs'
-// The original and Astra snapshots predate the scene directory rename.
 const scenePaths = ['scene', 'concepts/river']
 const trackedPaths = [...scenePaths, 'viewer']
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -73,7 +72,6 @@ function load(command, id) {
     if (!dirs.has(name) || runs.has(name)) return
     const dir = join(runsDir, name)
     const inputs = join(dir, 'inputs')
-    // A handoff has a prompt but no journal yet.
     if (!existsSync(join(dir, 'run.json')) && visible(dir).length === 1 &&
         existsSync(join(inputs, 'prompt.md')) && visible(inputs).length === 1) return
     try {
@@ -224,7 +222,6 @@ function append(data, target, name, item) {
   }
   list.push(item)
   check(data)
-  // Optional in the schema so studies saved before this field still validate.
   if (name === 'research' && item.conclusion === undefined)
     throw Error('Missing conclusion. Answer the study question in one or two sentences.')
   if (name === 'prompts') save(join(target.dir, 'inputs'), 'follow-ups', list)
@@ -329,13 +326,9 @@ async function main() {
     if (!arg.trim()) throw Error('Expected a nonblank title or research question')
     if (pending && (pending.research || !values.research)) throw Error('Already recording ' + pending.title)
     if (pending && savedInterval(entry, pending)) throw Error('Interval already saved. Retry end to recover it.')
-    // A nested study can investigate work in progress. Only the outer
-    // interval owns the scene and viewer commit boundaries.
     if (!pending) cleanRunPaths()
     state.pending = { title: arg, research: !!values.research, startedAt: now(),
       base: head(), counters: checkpoint(state), frames: [], parent: pending }
-    // Research is append-only. Remember the boundary so retrying a saved
-    // study cannot lose or duplicate its link to the open decision.
     if (!values.research) state.pending.researchStart = entry.research.length
   } else if (command === 'cancel') {
     if (!pending) throw Error('No open interval')
@@ -353,7 +346,6 @@ async function main() {
   } else if (command === 'end') {
     if (!pending) throw Error('No open interval')
     if (!pending.parent) cleanRunPaths()
-    // A crash after saving the entry can leave the private interval open.
     const saved = savedInterval(entry, pending)
     if (saved) {
       closeInterval(state)
@@ -380,7 +372,6 @@ async function main() {
       if (pending.frames.length && Array.isArray(item.frames ?? []))
         item.frames = [...pending.frames, ...(item.frames ?? [])]
     }
-    // Keep the final study checkpoint if interrupted after writing research.json.
     if (pending.parent) save(stateDir, id, state)
     append(data, entry, pending.research ? 'research' : 'decisions', item)
     closeInterval(state)

@@ -1,6 +1,3 @@
-// Exercise the actual guide in both directions against the model triangles.
-// Default: fixed stations and Fast. RNG=7200 SPEED=92 adds a seeded stress
-// set in place of the station grid, including starts below roofs and in fill.
 import { study, triangles } from './geometry.mjs'
 import { MeshBVH } from 'three-mesh-bvh'
 import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide } from 'three'
@@ -27,7 +24,6 @@ mesh.setAttribute('position', new BufferAttribute(count.subarray(0, n), 3))
 console.time('BVH')
 const bvh = new MeshBVH(mesh, { maxLeafSize: 10, maxDepth: 60 })
 console.timeEnd('BVH')
-// Only the guide controls are needed to replay the first few seconds.
 const el = {}
 globalThis.document = { querySelector: (k) => (el[k] ??= { add: () => {}, setAttribute: () => {} }) }
 globalThis.HTMLSelectElement = class {}
@@ -108,10 +104,6 @@ function add(start, id) {
     (sky?.face.normal.y > 0.15 || bvh.closestPointToPoint(start, {}, 0, 0.74)?.distance < 0.74)
   )
     return
-  // Artificial starts can lie inside an abutment. Keep them in the
-  // results and separately count origins with a clear upward ray or
-  // at least one clear 120 m horizontal ray. This is a diagnostic,
-  // not a test that the origin is accessible from the river.
   const s = station(start.x, start.z)
   let openRay = !sky
   if (!openRay) {

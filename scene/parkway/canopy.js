@@ -16,8 +16,6 @@ const palettes = {
 
 const up = V(0, 1, 0)
 
-// Only the nearest lamp contributes to a shoot. Bake the relative
-// intensity once and retain a cool shadow inside the crown.
 function lampAt(base) {
   for (const { x, y, z, height } of lights) {
     const dx = x - base.x
@@ -28,8 +26,6 @@ function lampAt(base) {
   return 0
 }
 
-// Treat a few metres of the river wall as one stand. This keeps fine
-// twigs and fluttering individual leaves local to the passing walker.
 export function parkTrees(scene, bark, time) {
   const roots = trunks(scene, bark.map, time)
   const wood = new Map(), stands = new Map()
@@ -77,7 +73,6 @@ export function parkTrees(scene, bark, time) {
         const x = base.x, y = base.y - walkY(x)
         const river = edgeZ(x) - base.z
         const land = base.z - inlandZ(x)
-        // Prune only the lower tips that would grow across a walking face.
         if (y < 3.25 && Math.max(river, land) < 1.08) {
           if (y < 2.36 && river < 0.5 && land < 0.41) continue
           if (river > land && out.z > 0) out.z *= 0.24

@@ -15,8 +15,6 @@ export const directions = [-1, 1]
 export const station = (panel) => start + panel * pitch
 
 const mid = (start + end) / 2
-// The suspended deck is crowned. Through the last 28 m of the back
-// span the approaches flatten out, then turn toward downtown.
 const approach = z => Math.max(0, z - 186)
 function lift(z) {
   const d = approach(z), k = Math.min(d, 28)

@@ -1,8 +1,6 @@
 import { build } from 'esbuild'
 import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
 
-// Generate the clearance field and verify flights against the very same
-// meshes. Leave image data out of Node and omit the map when rebuilding it.
 export async function study(withViewer = true) {
   const script = await build({
     stdin: {
@@ -49,7 +47,6 @@ function model(lib) {
   for (const name of ['bridge', 'crossings']) {
     lib[name](scene, m)
   }
-  // The actual enamel and lights need a renderer. Reserve their entire frame.
   const sign = new Mesh(new BoxGeometry(19.5, 30, 4))
   sign.position.set(0.36, 20, 2.78)
   sign.rotation.y = 0.32

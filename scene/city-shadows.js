@@ -2,10 +2,6 @@ import * as T from 'three'
 import { compact } from './quality.js'
 import { toSun } from './sky.js'
 
-// The bridge needs centimetres. Keep its existing shadow map. The shadows
-// in the surrounding streets need metres and only change with the geometry.
-// Write the far walls of the closed footprints to place the contact edge at
-// street level without a large receiver bias on shallow western sunlight.
 export function cityShadows(renderer) {
   const width = Math.min(renderer.capabilities.maxTextureSize, compact ? 2048 : 4096)
   const height = (width * 9) / 16
@@ -21,9 +17,6 @@ export function cityShadows(renderer) {
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
   const casters = new T.Scene()
   const depth = new T.MeshBasicMaterial({ colorWrite: false, side: T.BackSide })
-  // A second, vertical look records the height and average colour of the
-  // nearest roof. The glass shader can then follow a reflected ray through
-  // the district without a render pass per building.
   const size = compact ? 1024 : 1536
   const roofs = new T.WebGLRenderTarget(size, size, {
     minFilter: T.NearestFilter,

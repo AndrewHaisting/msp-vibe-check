@@ -19,8 +19,6 @@ import { paving, sidewalk, seatFinish, asphalt, stone, lawn, revetment, trail } 
 
 const { lerp } = MathUtils
 
-// Add the two sloping corners independently, for a crisp line of light
-// on the top and a shadow in the reveal under it.
 function seat(parent, map, lit, aggregate, impressions) {
   const seat = strips(parent, lit(paving(map, seatFinish, 0xffffff, { aggregate, impressions })), true)
   const line = stations(wallStart, wallEnd, 0.18, inlandZ)
@@ -33,17 +31,12 @@ function seat(parent, map, lit, aggregate, impressions) {
     seat.add(line.map(row => [part(row, shape[j - 1]), part(row, shape[j])]))
   }
   for (const end of [line[0], line.at(-1)]) {
-    // Map the cap across the width. A constant s on the first cap
-    // would put its entire surface in the expansion joint at s = 0.
     const cap = shape.map(([d, h]) => [end.x, walkY(end.x) + h, end.z + d, d + .3, h, h, d])
     seat.patch(end === line[0] ? cap.reverse() : cap)
   }
   seat.finish()
 }
 
-// The river shadow map has ~13 cm pixels. Instead trace the two
-// sunward edges of the seat onto its own strip of paving. The width
-// varies as the wall turns. Antialias in metres from the path margin.
 function seatShade(material) {
   const data = new Uint8Array(1024)
   const span = wallEnd - wallStart
@@ -107,8 +100,6 @@ export function parkway(parent, m) {
   top(coping, (x, z, s, y) => [
     [x, y - 0.22, z - 0.308, s, -0.22], [x, y, z - 0.308, s, 0],
   ], null, quay)
-  // The wall returns at the end of the rail. Use identical stations
-  // on the two cut faces of the sloping riverbank to close both ends.
   const shelf = bank.filter(row => row.x >= quayEnd).map(({ x, s }) => {
     const edge = edgeZ(x) - .308, rim = basinZ(x)
     return [1.31, 1, .9, .8, .63, .4, .18, .07, .016, 0].map(t => {
@@ -166,8 +157,6 @@ export function parkway(parent, m) {
       return side < 0 ? row.reverse() : row
     })
   }
-  // Widen the centre of the road around the four columns. Both lanes
-  // share their crown at the noses of the raised island.
   for (const side of [-1, 1]) {
     top(street, (x, z, s) => {
       const h = median(x), w = roadHalf(x) - h, y = roadY(x), center = roadZ(x) + side * h
@@ -187,8 +176,6 @@ export function parkway(parent, m) {
     return [[x, y + 0.11, curb, s, 0], [x, y + 0.22, curb + 5, s, 5]]
   })
   top(grass, (x, z, s) => {
-    // Return to the surveyed bank behind the inland sidewalk. Keep the
-    // outer edge buried, including along the steep post office frontage.
     const back = backZ(x), y = roadY(x) + 0.22
     return [0, 4, 12, 22, 32, 40].map(d => {
       const z = back + d
@@ -196,7 +183,6 @@ export function parkway(parent, m) {
       return [x, h, z, s, d, 9]
     })
   })
-  // Close the two ends where the detailed bank meets the wider mesh.
   for (const x of [first, last]) {
     const line = [edgeZ(x) - .25, inlandZ(x), trailWest(x), trailEast(x),
       roadZ(x) - roadHalf(x), roadZ(x) + roadHalf(x), backZ(x), backZ(x) + 10]

@@ -4,8 +4,6 @@ const belowPool = (x, z) => level(x, z) - 1
 export let ground = belowPool
 export let nearbyFaces
 
-// A contiguous list of triangle offsets for each 48 m cell. Index the
-// same faces as the renderer, keeping full precision for height queries.
 export function indexGround(xyz, faces) {
   const bin = n => Math.floor(n / 48)
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
@@ -33,13 +31,10 @@ export function indexGround(xyz, faces) {
         }
     }
   }
-  // Count, sum to end offsets, then fill backwards to retain face order.
   collect()
   for (let k = 1; k < start.length; k++) start[k] += start[k - 1]
   const ids = new Uint32Array(start.at(-1))
   collect(ids)
-  // Visit a face only in the first of the queried bins that contains
-  // it. A long street or a large triangle can span many grid cells.
   nearbyFaces = (x0, z0, x1, z1, visit) => {
     const col = Math.max(left, bin(x0)), row = Math.max(top, bin(z0))
     for (let z = row; z <= Math.min(bottom, bin(z1)); z++) {
@@ -82,9 +77,6 @@ export function indexGround(xyz, faces) {
   }
 }
 
-// Detailed ground inside the opening shot replaces portions of the
-// coarser corridor mesh. Keep references to the actual vertex arrays:
-// the shore and even its X spacing can vary with the quality setting.
 export const overlays = []
 export function floorHeight(x, z) {
   let top = ground(x, z)
@@ -92,8 +84,6 @@ export function floorHeight(x, z) {
   return top
 }
 
-// X advances at a fixed step, Z decreases down a column. Each row
-// can follow a different curve. The diagonal goes from (0,0) to (1,1).
 export function gridHeight(position, columns, rows, rowMajor = false) {
   const p = position.array
   const col = rowMajor ? 3 : 3 * rows

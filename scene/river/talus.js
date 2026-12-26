@@ -2,8 +2,6 @@ import { onStrip } from '../trails/lines.js'
 import { hazeGLSL } from '../haze.js'
 import { inPark } from '../parkway/grade.js'
 import { rockGLSL } from './strata.js'
-// Two near-field batches. Large fractured beds are also visible in the
-// mirror. The smallest gravel dissolves into the shared ground texture.
 import * as T from 'three'
 import { seedRandom } from '../model.js'
 import { FloatRows } from '../records.js'
@@ -188,7 +186,6 @@ function deposits(geo) {
         const [l, r, s] = wet.map((k) => k * 3)
         const span = Math.hypot(p[l] - p[r], p[l + 2] - p[r + 2])
         const depth = (area * 2) / max(span, 0.1)
-        // Vary the size of the stone and the width of the band together.
         const patch = 0.74 + 0.3 * sin(0.061 * x + 0.083 * z) + 0.25 * cos(0.52 * x - 0.38 * z)
         const density = (sand > 0.25 ? 0.13 : 1.11 + patch) * span
         for (let k = 0; k < density; k++) {

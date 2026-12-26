@@ -1,5 +1,3 @@
-// Paint, windshield, brightwork and lamps. Sample the same cloud field
-// and roof plan used for the reflective glass on the surrounding blocks.
 uniform vec3 toSun;
 uniform float night;
 uniform sampler2D cloudField, heights;
@@ -32,7 +30,6 @@ vec3 mirrorLight(vec3 ray, float roughness) {
       }
       reach*=1.84;
     }
-    // The nearest cables slip across the windshield before the horizon.
     if (site.z>-57. && site.z<244.) {
       vec2 wall=vec2(39.45,82.07)+site.z*.00455;
       vec2 t=(wall-site.x)/max(.08,abs(ray.x))*sign(ray.x);
@@ -47,8 +44,6 @@ vec3 mirrorLight(vec3 ray, float roughness) {
   return mix(street,sky,edge);
 }
 
-// Reflections are strongest at the grazing angles. Under them the
-// closest row of seats moves past a lighter window on the far side.
 vec3 inside(vec3 v, bool bus){
   vec3 x=normalize(vec3(forward.z,0.,-forward.x));
   vec3 eye=vec3(dot(v,x),dot(v,cross(forward,x)),dot(v,forward));

@@ -1,8 +1,6 @@
 import * as T from 'three'
 import { fleet } from './flow.js'
 
-// One draw per body style. The fourth channel selects the finish in
-// headlights.glsl. Negative space below the arches is real geometry.
 const paint = [0xffffff, 1]
 const glass = [0x182026, 2]
 const metal = [0xb9c2c8, 3]
@@ -37,8 +35,6 @@ function bodywork() {
       index.push(j, j + 2, j + 3)
     }
   }
-  // Each ribbon has its own normals at the two long edges, but shared
-  // normals across the short seams. This gives the hood a rolling glint.
   function sweep(rows, materials) {
     for (let col = 0; col < materials.length; col++) {
       let j = p.length / 3
@@ -81,7 +77,6 @@ function wheels(build, size, details, distant) {
   const x = width / 2 - .046
   const segments = distant ? 8 : 24
   for (const z of [front, back]) for (const s of sides) {
-    // The tire is rotationally symmetric. Rotate just the spokes.
     const point = (a, t, dx) => [s * (x + dx), r * (1 + cos(a) * t), z + r * t * sin(a)]
     if (!details) {
       const ring = []
@@ -124,8 +119,6 @@ function automobile(build, style, size, distant) {
   const roofStart = hinge - (van ? .58 : truck ? .457 : .73)
   const shoulder = .931 * w
   const frame = van ? .907 * w : tall ? .875 * w : .78 * w
-  // Roll in at both bumpers. Fit the fender opening to a pair of
-  // half-circles with a short straight down to the rocker.
   const stations = [[-l, sill+.079]]
   if (!distant) stations.push([-l+.048, sill+.052], [-l+.124, sill+.023])
   stations.push([-l+.23,sill])
@@ -164,12 +157,8 @@ function automobile(build, style, size, distant) {
     } else sweep(stations.map(row => shell(s, row)), [black, archPaint, archPaint, paint, paint, paint, paint, paint])
     for (const z of [back,front]) {
       const x = s*(w-.29)
-      // Recess the dark liner behind the tire. Otherwise you can see
-      // across the inside of the car from the opposite pavement.
       box(vinyl,x,(r+arch+sill)/2,z,.024,r+arch-sill+.045,2*arch+.046)
     }
-    // The door glass sits inboard of the bright trim. Small differences
-    // in roof rake and pillar positions distinguish each body style.
     const body = (base, top) => [
       [s * shoulder, belt+.012, base], [s * shoulder,belt+.043,base],
       [s * (shoulder-.012),belt+.058,base],
@@ -184,7 +173,6 @@ function automobile(build, style, size, distant) {
     sideGlass(body(bPost-.065,bTop-.065), body(rear+.246,roofEnd+.158), van ? paint : glass)
     sideGlass(body(rear+.246,roofEnd+.158), body(rear,roofEnd), paint)
     if (van) {
-      // The rear cargo doors leave a gap in the rounded corners at the sill.
       panel(paint,[s*shoulder,belt+.012,rear],[s*shoulder,belt+.016,rear+.2],
         [s*(w-.058),belt-.095,rear+.2],[s*(width(rear)-.05),belt-.095,rear])
     }
@@ -197,8 +185,6 @@ function automobile(build, style, size, distant) {
   }
   const top = (z, y, width, bow = 0) => [[-width,y,z],[-width*.76,y+.018,z+.69*bow],
     [0,y+.039,z+bow], [width*.76,y+.018,z+.69*bow],[width,y,z]]
-  // Windshield and roof. The lower rim sits above the base of each
-  // fender, with a thin black rubber seal across the glass.
   const roof = (z, y = h-.012) => top(z, y, frame-.048)
   const sheet = (rows, mat) => sweep(rows, [mat,mat,mat,mat])
   sheet([roof(roofEnd),roof(roofEnd+.13,h+.013),roof((roofEnd+roofStart)/2,h+.026),
@@ -291,7 +277,6 @@ function automobile(build, style, size, distant) {
     for (const s of sides) box(paint,s*.923,belt+.033,-1.862,.131,.099,1.77)
   }
   return () => {
-    // Door fittings and grille bars are only on the close model.
     for (const s of sides) {
       const x = s*(w+.004)
       const bPost = van ? .27 : truck ? .1 : -.20
@@ -361,7 +346,6 @@ function coach(build, size) {
     }
     box(vinyl,x,2.4,0,.026,.051,11.941)
     box(white,x,1.977,-5.574,.034,1.43,.99)
-    // Vent and livery kick up behind the rear axle.
     for (let j = 0; j < 9; j++) box(0x313439,x*1.019,1.407+j*.125,-5.568,.027,.053,.738)
     const band = (color, y, end, width) => panel(color,
       [x*1.006,y,-5.9],[x*1.006,y+width,-5.9],[x*1.006,.377+width,end],[x*1.006,.377,end])
@@ -403,7 +387,6 @@ function coach(build, size) {
     box(vinyl,s*1.491,2.286,l+.038,.127,.473,.143)
   }
   for (let i=0; i<7; i++) box(vinyl,0,1.374+i*.143,-l-.057,1.833,.069,.054)
-  // Dot-matrix destination board, legible only close to the bus.
   const font = { D:[127,65,65,34,28], O:[62,65,65,65,62], W:[63,64,56,64,63],
     N:[127,6,8,48,127], T:[1,1,127,1,1] }
   const text = 'DOWNTOWN'
@@ -417,7 +400,6 @@ function coach(build, size) {
     }
   }
   return () => {
-    // Wipers, folding rack and vertical reflectors.
     for (const s of sides) {
       const x=s*.595
       panel(vinyl,[x-.431,1.344,l+.037],[x+.404,1.436,l+.037],
@@ -446,8 +428,6 @@ export function vehicleGeometry(style, distant = false) {
     wheels(build, size, true, false)
   }
   const geometry = build.finish()
-  // The opaque glass carries the seated eye, belt and front row for
-  // the parallax behind it. Store these in place of the paint colour.
   const coat = geometry.attributes.finish
   const eye = size.height - (style === 'bus' ? 1.067 : style === 'van' ? .606 : .247)
   const row = style === 'bus' ? 4.97 : style === 'van' ? .968 : style === 'pickup' ? .567 : .173

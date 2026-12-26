@@ -1,11 +1,8 @@
-// Local metres. Survey datum and pool fits are described in SURVEY.md.
 import { upperLevel } from './upper-pools.js'
 import { CatmullRomCurve3, Vector3, MathUtils } from 'three'
 
 const { clamp, smoothstep } = MathUtils
 
-// Distances normal to each crest, positive downstream. Confine skew to
-// the channel so that an oblique control line never cuts another bend.
 export function falls(x, z) {
   return 0.849 * (x - 611.4) - 0.529 * clamp(z + 153.7, -211, 133)
 }
@@ -27,8 +24,6 @@ export function level(x, z) {
   )
 }
 
-// In each lock, a full chamber behind the closed downstream miter gates.
-// Origin, downstream axis, longitudinal and transverse bounds, headwater.
 export const chambers = [
   [611.4, -153.7, 0.849, -0.529, -182, 137, 90, 113, -0.28],
   [1300, -666.6, 0.625, -0.781, -6, 46, 51, 71, -15.915],
@@ -48,9 +43,6 @@ export function surfaceLevel(x, z) {
   return h
 }
 
-// Main channel, staying on the west side of Boom and Nicollet islands.
-// Control points follow OSM river ways with offsets for the lock approaches,
-// bridge openings and the downstream view of Ford's spillway.
 export const channel = [
   [-5470, -1495],
   [-5310, -1408],
@@ -138,8 +130,6 @@ export const channel = [
   [9530, -117],
 ]
 const spline = new CatmullRomCurve3(channel.map(([x, z]) => new Vector3(x, 0, z)))
-// Centripetal spans can have different speeds on either side of a
-// control point. Never put the knot in the middle of a distance cell.
 spline.arcLengthDivisions = (channel.length - 1) * 128
 export const length = spline.getLength()
 export function pointAt(distance, out = new Vector3()) {

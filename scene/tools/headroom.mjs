@@ -1,13 +1,8 @@
-// Rebuild after changing a span or building. The detail layer resolves
-// gaps in the open lattice surrounding the tracks on three steel spans.
 import { study, triangles } from './geometry.mjs'
 import { pointAt, length } from '../river/course.js'
 import { gzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-// The detailed field covers the original 460 m river corridor plus
-// lateral escapes extending another 81 m. This is the extent of the
-// clearance data. Free flight and high approaches can range beyond it.
 const vicinity = new Set()
 for (let d = 0; d <= length + 12; d += 12) {
   const { x, z } = pointAt(d)
@@ -41,8 +36,6 @@ function field(scene, size, pad, fine = false) {
       arr[i + 1] = b
     } else arr.splice(i, j - i, a, b)
   }
-  // Clip at the edges of the grid square before bounding in Y. A sloping
-  // cable or arch rib can span several hundred metres in one triangle.
   function clip(poly, axis, edge, sign) {
     let p = poly.at(-1)
     let before = (p[axis] - edge) * sign
@@ -85,7 +78,6 @@ function field(scene, size, pad, fine = false) {
     }
   }
   triangles(scene, project)
-  // Coalesce columns with the same clearances on each scan line.
   const lines = []
   let first, end, last
   const same = (a, b) => a.length === b.length && a.every((v, i) => b[i] === v)

@@ -52,7 +52,6 @@ function saintAnthony(site) {
         const base = water + 3.6
         box(0x8c8678, x, water + 1.65, t, 9.04, 6.3, 11.5, 0.78)
         box(pearl, x, base, t, 9.18, 1.08, 11.73, 0.92, -0.33)
-        // Pier stem, eight-foot waist and cantilever shoulders.
         const neck = y - 17.01,
           head = y - 7.56
         loft(
@@ -79,7 +78,6 @@ function saintAnthony(site) {
           )
         }
       }
-      // Approach bents behind the main pair.
       for (const t of [-183, 141]) {
         box(pearl, x, -4.16, t, 3.75, 28.65, 2.34, 0.81, -0.14)
         box(pearl, x, y - 3.84, t, 7.49, 1.16, 2.8, 0.73)
@@ -155,8 +153,6 @@ export function university(works) {
   tenth(site('Tenth Avenue', 1518, -884, 0.76, 0.65))
 }
 
-// Pier 4. The timber fender extends some sixteen metres either side of
-// the crossing axis. Close both noses with a fan of short board ends.
 function fender(site, t) {
   const { box, beam, lamp, water } = site
   const timbers = [0x665341, 0x88715d, 0x957961, 0xa08a6f, 0x69584c]
@@ -400,7 +396,6 @@ function washington(site) {
     box(0x2d2826, 1 + s * 2.57, road + 4.33, m, 0.033, 0.052, len)
   }
   box(0x8b8681, 1, walk - 0.26, m, 22.21, 0.53, len, 0.79)
-  // Glazed pedestrian gallery and alternating mullions.
   box(0x625a52, 1, walk + 0.58, m, 5.97, 1.16, len)
   box(0x59524a, 1, walk + 3.39, m, 6.62, 0.56, len)
   for (const s of sides) {
@@ -423,8 +418,6 @@ function washington(site) {
   finish()
 }
 
-// A short train passing between the decks. Move one instanced batch along
-// the track, hiding both ends inside the approach portals during the reset.
 function greenLine(works) {
   const { box, beam, lamp, finish } = works.site('Green Line', 2219, -878, -0.299, 0.954)
   const x = -1.55,
@@ -459,7 +452,6 @@ function greenLine(works) {
     beam(0x343331, [x, y + 3.34, mid], [x, y + 3.74, mid + 1.27], 0.057)
     beam(0x343331, [x, y + 3.74, mid + 1.27], [x, y + 3.97, mid - 0.63], 0.057)
   }
-  // Clip the protruding ends while the consist is entering the covered approach.
   const train = finish([-154, 190])
   train.userData.moving = train.userData.changingView = true
   works.animations.push((seconds) => {

@@ -8,17 +8,10 @@ import numpy as np
 from grove import targets, grow, smooth, foliage, straighten, pack
 from survey import PLAN, WATER, samples
 
-# Three of the EPT windows overlap. Include finer returns where branches
-# overhang the first 100 metres. Depth falls off beyond the post office.
 REGIONS = [(-110, 550, 20, 310, 9), (-20, 295, 90, 235, 11),
            (0, 148, 121, 221, 12), (260, 530, 40, 165, 10)]
 EXTENT = (-50, 345, 88, 205, 243, 267)
 
-# Interpreted stem X, position across path relative to the bank line,
-# leader height relative to pavement, shift in X and Z, crown radius,
-# minimum return height above the walk, and growth habit. Waterline
-# plants grow out of joints below the coping. Stem positions there are
-# extrapolated back from the tops of the sprays out over the water.
 PLANTINGS = [
     (18.8, -.61, 5.5, -.3, -2.35, 2.28, -1.35, 'trail'),
     (22.3, -.64, 6.3, -.6, -.84, 2.79, -1.22, 'trail'),
@@ -45,7 +38,6 @@ PLANTINGS = [
     (157.27, 6.24, 8.62, -.26, -.7, 5.11, 3.62, 'tall'),
     (163.69, 5.68, 3.82, -.18, .32, 1.8, 1.89, 'arch'),
     (173.65, 5.76, 3.8, .05, -.01, 1.89, 1.81, 'arch'),
-    # High, relatively clear stems make a second roof above the bricks.
     (180.7, 4.6, 10.1, -.24, 1.4, 4.86, 3.65, 'tall'),
     (186.52, 4.72, 13.45, -.1, .18, 4.97, 3.68, 'tall'),
     (192.44, 4.86, 11.13, -.35, .05, 4.01, 4.04, 'tall'),
@@ -76,8 +68,6 @@ PLANTINGS = [
 
 
 def fit(data):
-    # Sample the same fitted ground as the renderer. Node is already
-    # required by the build. Keep one copy of the profile controls.
     program = """
       import { bankZ, walkY, landY } from './parkway/profile.js'
       const stems = JSON.parse(process.argv[1])

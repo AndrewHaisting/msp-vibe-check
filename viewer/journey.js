@@ -5,7 +5,6 @@ import { basis, cityEdge, range, setBasis } from '../scene/globe.js'
 
 const { smoothstep } = MathUtils
 
-// Integrate a trapezoidal velocity profile on the 004 flight clock.
 function leg(length, visit) {
   const ramp = Math.min(0.85, length)
   const duration = length + ramp
@@ -19,11 +18,7 @@ function leg(length, visit) {
   return { duration, advance }
 }
 
-// The negative part of the clock runs from the launch point to a clear
-// column. Above the roofs, ease into the common view over Nicollet Island.
-// Keep this parameterization for the descent, even after a pause mid-arch.
 function track(start, { position: home, climb }) {
-  // Give the deck room to stay in the picture as the camera rises.
   const leave = departure(start, home, 12)
   const { out } = leave
   const distance = Math.hypot(out.x - home.x, out.z - home.z)
@@ -33,8 +28,6 @@ function track(start, { position: home, climb }) {
   const clear = Math.max(out.y + 40, distance > 210 ? 310 : 75, distance * .056)
   const merge = time(clear)
   const aligned = time(Math.max(clear * 2.35, distance * 2))
-  // Keep the water in frame along the bends. A straight chord between
-  // Ford and the island loses the river above the first few hundred metres.
   const far = distance > 650
   const from = far && station(out.x, out.z)
   const to = far && station(home.x, home.z)
@@ -56,8 +49,6 @@ function track(start, { position: home, climb }) {
   return { bottom, time, place, merge, aligned, distance, start }
 }
 
-// Outside the valley, lift off over the visitor's own location. The
-// direction carried around the globe is part of the saved launch.
 function vertical(camera, start, { climb }) {
   const frame = basis(camera)
   const zero = climb.seconds(start.y)
@@ -93,8 +84,6 @@ export function journey(camera, { camera: opening }) {
     const arrive = to === river
     const heightTime = y => path.remote ? path.time(y) : Math.max(0, path.time(y))
     const end = arrive ? path.bottom : heightTime(to)
-    // After free flight the visitor may no longer be on the curve.
-    // Rejoin at this altitude, or go straight home on a low approach.
     const foot = p.clone()
     path.place(foot, at)
     if (p.distanceToSquared(foot) > 1e-12) {
@@ -138,8 +127,6 @@ export function journey(camera, { camera: opening }) {
   }
 }
 
-// At most six digits for the interactive readout. Keep the exact 1.85 m
-// landing distinguishable even at a crawl under the bridge.
 const format = new Intl.NumberFormat('en-US')
 export function elevation(metres) {
   if (metres < 10) return metres.toFixed(2) + ' m'

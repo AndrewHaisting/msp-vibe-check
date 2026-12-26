@@ -28,7 +28,6 @@ async function open(t, options) {
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
-  // Freeze the environment so a change in the image requires input.
   const page = await browser.newPage({ reducedMotion: 'reduce', ...options })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -44,7 +43,6 @@ async function open(t, options) {
   return page
 }
 
-// Sample the world away from the controls and pointer-lock crosshair.
 const scene = page => page.screenshot({ clip: { x: 40, y: 140, width: 280, height: 200 } })
 const nextFrame = page => page.evaluate(() => new Promise(resolve =>
   requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
@@ -175,7 +173,6 @@ test('geometry starts during transfer and the river waits for the last image', a
     contentType: 'text/html',
     body: html.slice(0, at) + html.slice(end + '</script>'.length),
   }))
-  // The first use of WebGL precedes the delayed foliage atlas.
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {

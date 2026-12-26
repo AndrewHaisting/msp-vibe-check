@@ -1,6 +1,3 @@
-// Compare the mapped centre lines to the actual scene. A clear centre ray
-// is a necessary but insufficient condition for a bicycle to fit. No test
-// of lateral clearance, moving traffic, foliage, stairs or legal direction.
 import assert from 'node:assert/strict'
 import { study, triangles } from './geometry.mjs'
 import { MeshBVH } from 'three-mesh-bvh'
@@ -66,9 +63,6 @@ function report(label, parts, longitudinal) {
         const x = a + (d-a)*t, z = c + (f-c)*t
         const ground = lib.floorHeight(x,z)
         const walk = lib.inPark(x,z) ? lib.parkFloor(x,z) : -Infinity
-        // Bank itineraries use actual rendered ground, plus any walk
-        // replacement or independent deck. Compare bridge paths and
-        // their approach grades to the stored route estimate.
         let modeled = b + t*(e-b)
         if (profile) {
           const station = s + .5*ds - start

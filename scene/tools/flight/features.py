@@ -75,7 +75,6 @@ def features(folder):
 
 
 def lidar(folder):
-    # Same datum and axis rotation as the existing island survey.
     regions = [(-4500, 4500, -4500, 4500, 5), (-2200, 2400, -1600, 2700, 7),
                (-900, 1100, -900, 930, 8)]
     points = samples(folder/"cache", False, regions, (-4500, 4500, -4500, 4500, 187, 576))

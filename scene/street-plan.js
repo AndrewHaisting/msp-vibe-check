@@ -1,5 +1,3 @@
-// Companion to tools/flight/streets.py. Positions are delta-encoded
-// quarter metres. Negative lane counts denote a one-way carriageway.
 export function walkStreets(data, visit) {
   const file = new DataView(data.buffer, data.byteOffset, data.byteLength)
   let cursor = 0
@@ -22,8 +20,6 @@ export function walkStreets(data, visit) {
   }
 }
 
-// At a corner use a shared mitre, limited for sharp turns. Shorten
-// long chords before the non-linear projection into the pavement map.
 export function strokes(data) {
   const position = [],
     section = [],

@@ -1,7 +1,5 @@
 import { Box3, Frustum, Matrix4, OrthographicCamera } from 'three'
 
-// Level zero is shared with the river. Small fixtures never need a second
-// draw in the blurred reflection. Keep the selection fixed through all passes.
 const levels = new WeakMap()
 
 export function nearDetail(shape, range, distant, section = 0, axis = 'z') {
@@ -9,7 +7,6 @@ export function nearDetail(shape, range, distant, section = 0, axis = 'z') {
   return shape
 }
 
-// The mirror always uses the distant silhouette, even directly under a cable.
 export function reflectedDetail(shape, range, distant) {
   levels.set(shape, { range, distant, reflect: true })
   return shape
@@ -37,8 +34,6 @@ export function detailController(scene, renderer) {
     }
     if (!level) return
     const bounds = new Box3().setFromObject(obj)
-    // A sphere around a long strip can cover both banks even when
-    // every vertex is offscreen. Leave clearance for leaves in a gust.
     const cull = bounds.clone().expandByScalar(0.8)
     const near = obj.geometry
     groups.push((eye, scale, crop) => {
@@ -57,8 +52,6 @@ export function detailController(scene, renderer) {
     })
   })
   for (const [parent, shape] of silhouettes) parent.add(shape)
-  // Bake at a fixed detail level. Otherwise a zoom or a context
-  // restore away from the opening changes which shadows exist.
   const bake = new OrthographicCamera()
   bake.layers.set(3)
   return (camera) => {

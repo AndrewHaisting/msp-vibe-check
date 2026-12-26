@@ -4,9 +4,6 @@ import { first, last, edgeZ, walkY, landY, roadZ, roadY, roadHalf, quayEnd, shel
 const { lerp, smoothstep } = MathUtils
 export const backZ = x => roadZ(x) + roadHalf(x) + 5.14
 
-// The corridor mesh spans tens of metres per triangle. Lower it behind
-// the facing stones so the pavement can supply the exact crossfall.
-// The bank projects into the channel at the two overlooks.
 export function subgrade(x, z, base) {
   if (x < first - 12 || x > last + 12 || z < 10 || z > 286) return base
   if (x < first && z > 186) return x >= first - .25 ? walkY(first) + .58 : base
@@ -20,8 +17,6 @@ export function subgrade(x, z, base) {
   return Math.min(base, lerp(fill, base, rim))
 }
 
-// Match the footway on take-off. Feather the collision surface a few
-// metres in front of the wall so a low flyer clears the coping.
 export function parkFloor(x, z) {
   if (x < first || x > last || z < 10 || z > 247) return -Infinity
   const d = z - edgeZ(x)

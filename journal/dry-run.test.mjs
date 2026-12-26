@@ -141,7 +141,6 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.equal(study.question, question)
   assert.deepEqual(study.usage, { basis: 'measured', inputTokens: 50, cachedInputTokens: 35,
     outputTokens: 5, reasoningTokens: 2 })
-  // Simulate interruption after saving the study but before resuming the decision.
   writeFileSync(stateFile, pending)
   invoke(['cancel', 'flight'], undefined, /already saved/)
   assert.deepEqual(json(['end', 'flight', '-'], {}), study)
@@ -183,7 +182,6 @@ test('journal a flight test from a bare scene snapshot and verify an isolated ar
   assert.deepEqual(decision.commits, [hash, viewerHash])
   assert.equal(decision.frames[0].file, 'trial.png')
   assert.equal(decision.timeBasis, 'measured')
-  // Five responses in the full window. Both completed studies count, even the uncited one.
   assert.deepEqual(decision.usage, { basis: 'measured', inputTokens: 250, cachedInputTokens: 175,
     outputTokens: 25, reasoningTokens: 10 })
   assert.deepEqual(decision.nestedStudyIds, [study.id, boltStudy.id])

@@ -1,5 +1,3 @@
-// Resolve the same survey, road lights and afternoon shadows as the
-// sphere and the district facades. Use the bank shader at the waterline.
 vec3 plateau(vec3 p, vec3 n, float shade) {
   vec2 en=eastNorth(p.xz-column);
   vec2 uv=surveyUV(en,length(en));

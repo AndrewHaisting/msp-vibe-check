@@ -16,9 +16,6 @@ function clear(p) {
   return true
 }
 
-// The short flight from the sign passes under the west end of the deck
-// and just above the park fence. Try the low arches first, in either
-// direction, before planning an exit from the shadow of a crossing.
 function lowPass(a, b) {
   const distance = a.distanceTo(b)
   if (distance > 142) return
@@ -41,8 +38,6 @@ function lowPass(a, b) {
   }
 }
 
-// Use the same escape test at both ends. A final straight descent onto
-// the path would pass through Hennepin or Third Avenue in two places.
 export function departure(start, toward, runout) {
   if (range(start) > cityEdge) return {
     duration: 0, out: start,

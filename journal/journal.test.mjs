@@ -233,7 +233,7 @@ test('exclusive usage only uses recorded nesting and never overwrites the inclus
     { id: 'nested', usage: { basis: 'estimated', inputTokens: 60, cachedInputTokens: 50, outputTokens: 6 } },
   ])
   const decision = { usage, researchRefs: ['cited'] }
-  assert.equal(exclusiveUsage(decision, studies), null) // Historical record, nesting unknown.
+  assert.equal(exclusiveUsage(decision, studies), null)
   decision.nestedStudyIds = []
   assert.deepEqual(exclusiveUsage(decision, studies), usage)
   decision.nestedStudyIds = ['nested']
@@ -256,7 +256,7 @@ test('nested studies are local, ordered, non-overlapping and owned by one decisi
   Object.assign(first, measured, { startedAt: time(10), timestamp: time(20) })
   Object.assign(second, measured, { startedAt: time(20), timestamp: time(30) })
   const check = () => validateJournal(components, sources, new Map([['example', entry]]))
-  check() // The second study is only cited by the later decision.
+  check()
   for (const [ids, pattern] of [
     [[first.id, first.id], /duplicate/],
     [['other/' + first.id], /pattern/],
@@ -390,7 +390,6 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   fails(/Uncommitted/, 'finish', 'trial')
   write('concepts/river/model.json', 1)
 
-  // Exercise the documented payload with real CLI defaults and a retained edit.
   const payload = readme.match(/<<'JSON_DECISION'\n([\s\S]*?)\nJSON_DECISION$/m)
   assert.ok(payload, 'Missing README end example')
   ok('begin', 'trial', 'Reduce stalls under the bridge')
@@ -410,7 +409,6 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   assert.equal(JSON.parse(invoke('status', 'trial').stdout).pending, null)
   assert.deepEqual(JSON.parse(recovered.stdout).nestedStudyIds, [])
 
-  // The last counter is above the decision start but below the completed study.
   ok('begin', 'trial', 'Check the bridge')
   counters(4)
   ok('begin', 'trial', 'Is the deck visible?', '--research')
@@ -425,7 +423,6 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   assert.equal(checked.usage, null)
   assert.deepEqual(checked.nestedStudyIds, ['is-the-deck-visible'])
 
-  // Untimed research leaves the supplied total intact and the breakdown unknown.
   ok('begin', 'trial', 'Revisit the bridge')
   const usage = { basis: 'measured', inputTokens: 40, cachedInputTokens: 20, outputTokens: 10 }
   write('manual.json', { ...JSON.parse(payload[1]), outcome: 'unchanged', usage })

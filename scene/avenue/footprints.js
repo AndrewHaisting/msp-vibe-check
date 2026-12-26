@@ -2,9 +2,6 @@ import * as T from 'three'
 import { toSun } from '../sky.js'
 import { roadway } from './road.js'
 
-// Project the wheel contact, body shadow and light beams onto short
-// strips of pavement. Moving the sun's 4096-wide shadow map with every
-// wheel would also require resubmitting all the static trees and steel.
 const vertexShader = `
   attribute vec4 shape;
   attribute vec4 patchUV;
@@ -28,7 +25,6 @@ const fragmentShader = `
     float contact=1.-smoothstep(-.21,.29,distanceToBox(p,size));
     float shade=0.;
     if(night<.5) {
-      // Overlap the shadow of the roof with a lower, longer silhouette.
       vec2 ray=offset.zw;
       float d=distanceToBox(p-ray*.32,size*.96);
       float along=clamp(dot(p,ray)/max(.01,dot(ray,ray)),.24,1.);

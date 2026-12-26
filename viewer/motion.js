@@ -1,8 +1,6 @@
 import { MathUtils } from 'three'
 import { createFlight, axes } from './flight.js'
 
-// Follow a path in either direction. Latch the heading for each move so
-// turning to watch the river never reverses a held key or stick.
 export function createMotion(camera, world, aim, feedback) {
   const flight = createFlight(camera, world.constrain, world.metersPerUnit, world.camera, aim)
   const path = world.path
@@ -42,8 +40,6 @@ export function createMotion(camera, world, aim, feedback) {
     const dest = distance + sign * forward
     distance = MathUtils.clamp(dest, 0, path.length)
     side = path.place(camera.position, distance, side + sign * right)
-    // Follow broad bends while looking ahead. Leave an independent
-    // sidelong view alone, even during a continuous touch gesture.
     if (Math.abs(Math.cos(aim.yaw - before)) > 0.89) {
       aim.look(aim.yaw + path.bearing(distance) - before, aim.pitch)
     }

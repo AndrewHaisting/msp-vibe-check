@@ -25,8 +25,6 @@ folder = Path("scene/trails")
 
 
 def extract(pbf):
-    # river-map.py preserves node order but drops the IDs. Restore them
-    # from the matching extract so grade-separated crossings stay separate.
     import osmium
 
     ways = {
@@ -50,7 +48,6 @@ def extract(pbf):
     (cache / "loop.json").write_text(json.dumps([out, routes], separators=(",", ":")))
 
 
-# Two mapped walks or bikeways on some spans, one shared deck on others.
 spans = {
     "Camden": [194159477, 220666636],
     "Lowry": [187984870, 187984869],
@@ -66,15 +63,12 @@ spans = {
     "Lake Street": [147720919, 147720888],
     "Ford Parkway": [161610198, 118615441],
 }
-# Exclude the parallel road decks too, or a shortest approach can cross
-# the river twice. East Channel is part of the route on Nicollet Island.
 avoid = set(sum(spans.values(), [])) | {
     6041450, 6042436, 202347741, 6031971, 187984845, 202347746, 6041232,
     202322250, 6028398, 204923254, 23113477, 23113479, 6015542, 22911119,
     49824936, 49824935, 720899816, 720899823, 22881804, 22881805, 61913086,
     385443775, 1377449387, 1183839910, 431330347, 1246688019,
 }
-# Continue the two routes to either side of the dam, past the Ford crossing.
 ends = [(13738639916, 5131133742), (1750619979, 248125717)]
 tail = {1188962510, 23014296, 1188962511, 351550526, 23014299, 1104335714}
 foot = ("footway", "path", "pedestrian")
@@ -145,7 +139,6 @@ def connect():
     members = [set(routes[i][1]) for i in (2175906, 3365974)]
     paths, nodes = [], []
     for i, (root, end) in enumerate(ends):
-        # Bypass the construction ways at the U on East River Parkway.
         prefer = members[i] - {704086795, 704086796}
         edges = graph(prefer, members[1 - i] - prefer - tail)
         bank = route(edges, root, {end})
@@ -228,7 +221,6 @@ def section(key, nodes):
 
 
 def deck_grade(name, xz):
-    # Same deck datums and profile approximations as the span models.
     x, z = xz.T
     if name == "Camden":
         t = -.211 * (x + 5185) + .978 * (z + 1358)
@@ -260,8 +252,6 @@ def deck_grade(name, xz):
 
 
 def fit(paths, links):
-    # Model heights, not an engineering survey. Filter on distance, not
-    # node number. Keep the independent bridge decks above the water.
     cloud = np.load(cache / "survey.npy", mmap_mode="r")
     cloud = cloud[cloud[:, 3] == 2]
     tree = cKDTree(cloud[:, [0, 2]])
@@ -286,25 +276,17 @@ def fit(paths, links):
                 y = np.interp(u, u[keep], y[keep])
         y = gaussian_filter1d(y, 5, mode="nearest")
         if bank is not None:
-            # East River Road follows the rim above a cut. Some returns
-            # fall into the trench beneath. At the BNSF underpass keep
-            # the lower level and spread the climb out onto both banks.
             if bank == 1:
                 y = np.maximum(y, np.interp(u, [9300, 9310, 9410, 9420], [-100, 10.1, 10, -100]))
-                # The campus bypass runs under the lower Washington
-                # Avenue girders. Cut the model bed for head clearance.
                 y = np.minimum(y, np.interp(u, [10028, 10043, 10077, 10091], [30, -5.45, -5.45, 30]))
             if bank == 0:
                 y = np.minimum(y, np.interp(u, [3651, 3656, 3668, 3673], [100, 2.83, 2.83, 100]))
-            # Limit the estimated grade to about 8% between survey anchors.
-            # Open the approaches to steep dips, then soften the crests.
             slope = .08 * np.diff(u)
             for i, limit in enumerate(slope):
                 y[i + 1] = min(y[i + 1], y[i] + limit)
             for i in reversed(range(len(slope))):
                 y[i] = min(y[i], y[i + 1] + slope[i])
             y = gaussian_filter1d(y, 3.5)
-        # Hold the endpoints shared with a deck or another approach.
         fixed = [j for j, n in enumerate(ids) if n in grades]
         if fixed:
             anchors = s[fixed]
@@ -331,9 +313,6 @@ def build(paths, links):
     crossings = []
     for name, deck, west, east in links:
         row = section(*deck)
-        # Many deck ways have just two or three nodes. A straight chord
-        # between heights can run through the crown of a long bridge.
-        # Give the model profile its own distance axis, preserving IDs.
         xz, _, s = sampled(position(deck[1]), 5)
         y = deck_grade(name, xz)
         row["profile"] = [[round(float(t), 3), round(float(h), 3)] for t, h in zip(s, y)]

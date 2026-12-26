@@ -6,9 +6,6 @@ import { cityEdge, range } from '../scene/globe.js'
 const { lerp, clamp, smoothstep } = MathUtils
 const shortest = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
-// On the main column retain the entire 004 composition. Elsewhere hold
-// the launch bearing until the local bend fills the frame below us. Join
-// the city shot as the two columns converge, without wrapping at north.
 export function compose(trip, start, wide, aspect) {
   if (!start) return wide
   const { distance, bottom, merge, aligned } = trip.path
@@ -208,9 +205,6 @@ export function guide({ camera, world, canvas, aim, frame, release, walk, route,
   }
   function fillStops() {
     stops.replaceChildren()
-    // Free flight can leave the previous launch on another continent.
-    // Only the first stop goes back there. Name the other stops for the
-    // column we're about to fly, even before the visitor chooses a height.
     const guiding = engaged && !manual
     const origin = guiding ? trip.path.start : camera.position
     const remote = Math.hypot(origin.x - position.x, origin.z - position.z) > 3

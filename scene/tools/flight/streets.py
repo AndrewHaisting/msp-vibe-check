@@ -89,8 +89,6 @@ def extract(folder, out):
         for path in sh.get_parts(lines):
             coords = sh.get_coordinates(path)
             distance = np.min(np.hypot(coords[:, 0], coords[:, 1] - 141))
-            # Preserve paving curves beside the camera. Out at the edge of
-            # the 3D terrain, keep bends a little finer than their image.
             tolerance = .19 + .00042 * distance
             points = sh.get_coordinates(path.simplify(tolerance))
             xy = np.rint(points*4).astype('i4')
