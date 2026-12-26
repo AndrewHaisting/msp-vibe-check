@@ -163,15 +163,15 @@ tooling checkout to rehearse.
 
 ## Archive a run
 
-For each completed experiment, preserve the full implementation in a Git
+For each completed run, preserve the full implementation in a Git
 tag and open a draft PR containing only its journal.
 
-### Tag the experiment
+### Tag the run
 
 1. Commit the implementation and required assets. Preserve recorded commits
    so the journal's links keep working. Don't rebase, squash or amend them.
-2. [Finish and verify the journal](../journal/README.md#finish-and-verify).
-   A rejected experiment can have a complete journal. Never tag an incomplete run.
+2. Follow “Finish and verify” in `runs/<id>/inputs/journal-instructions.md`.
+   A rejected run can have a complete journal. Never tag an incomplete run.
 3. Review the history and journal for private material. Commit the complete
    `runs/<id>/` folder, including inputs, frames and frozen catalogs. Tag this
    commit because `endCommit` predates the finished journal. First confirm
@@ -184,7 +184,7 @@ tag and open a draft PR containing only its journal.
 ### Open a journal-only draft PR
 
 1. Fetch `origin/main`. Create a separate worktree on a new branch
-   `journal/<id>` based on `origin/main`, even if the experiment started
+   `journal/<id>` based on `origin/main`, even if the run started
    from another run. Stop if the run ID is already on main.
 2. In that worktree, run
    `git restore --source=refs/tags/runs/<id> --staged --worktree -- runs/<id>/`.
@@ -199,11 +199,11 @@ tag and open a draft PR containing only its journal.
    branch and PR after verifying their contents.
 
 Report the tag, archive commit and PR URL. If publication is blocked, report
-what remains local and which step failed. Keep the experiment worktree intact.
+what remains local and which step failed. Keep the run worktree intact.
 
 ## Promote changes
 
-Push the archive tag before promoting any changes to `main`.
+Push the archive tag before promoting changes to the showcase world.
 
 - To promote the entire run, merge the original run branch into `main` with a merge commit.
 - To promote selected changes, cherry-pick them onto a branch from `main` and rebase-merge the PR.
