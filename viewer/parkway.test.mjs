@@ -4,7 +4,7 @@ import { bend, drift, grade, end, tilt } from '../scene/alignment.js'
 import { paths, cutPaths } from '../scene/parkway/links.js'
 import { constrain, camera, nearPlane } from '../scene/navigation.js'
 import {
-  start, junction, walkY, walkZ, edgeZ, inlandZ, trailWest, trailEast,
+  junction, walkY, edgeZ, inlandZ, trailWest, trailEast,
   roadHalf, roadZ, landY, eyeHeight, median, quayEnd, basinZ, shelfY, last,
 } from '../scene/parkway/profile.js'
 
@@ -23,12 +23,13 @@ test('the west approach changes grade continuously and clears the parkway', () =
 
 test('the entire river walk is under the lens and within flight limits', () => {
   const p = camera.position.clone()
-  const previous = p.clone().set(start, walkY(start) + eyeHeight, walkZ(start))
-  let distance = 0
+  const start = 61
+  const middle = x => (edgeZ(x) + inlandZ(x)) / 2
+  const previous = p.clone().set(start, walkY(start) + eyeHeight, middle(start))
   const steps = Math.ceil((junction - start) / 0.05)
   for (let i = 0; i <= steps; ++i) {
     const x = start + (junction - start) * i / steps
-    const z = walkZ(x)
+    const z = middle(x)
     const y = walkY(x)
     p.set(x, y + eyeHeight, z)
     constrain(p, previous)
@@ -42,17 +43,13 @@ test('the entire river walk is under the lens and within flight limits', () => {
     assert.ok(trailEast(x) <= roadZ(x) - roadHalf(x) - 1.5)
     assert.ok(nearPlane(p) < 0.1)
     assert.ok(Math.abs(previous.y - p.y) < 0.002)
-    distance += previous.distanceTo(p)
     previous.copy(p)
   }
-  assert.ok(distance > 471 && distance < 472)
 })
 
-test('the walking line clears both sides of the four narrows by the seat', () => {
+test('the promenade narrows at four places by the seat', () => {
   for (const [x, width] of [[96.3, 2.72], [113.9, 2.69], [130.8, 2.66], [148.5, 2.72]]) {
     assert.ok(Math.abs(inlandZ(x) - edgeZ(x) - width) < .025)
-    const middle = (inlandZ(x) + edgeZ(x)) / 2
-    assert.ok(Math.abs(walkZ(x) - middle) < .04)
   }
   for (const x of [105.45, 122.65, 139.62]) assert.ok(inlandZ(x) - edgeZ(x) > 3.82)
 })

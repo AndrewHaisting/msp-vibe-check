@@ -1,7 +1,7 @@
 import { MathUtils, Vector3 } from 'three'
 import { earthRadius } from '../scene/globe.js'
 
-export function axes(keys, input) {
+function axes(keys, input) {
   const axis = (plus, minus) => Number(keys.has(plus)) - Number(keys.has(minus))
   const clamp = value => Math.max(-1, Math.min(1, value))
   const forward = clamp(axis('w', 's') + (input?.forward ?? 0))

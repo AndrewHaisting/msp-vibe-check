@@ -49,7 +49,6 @@ export async function createWorld(renderer) {
   const detail = fittings(scene, renderer, local)
   let night
   return {
-    scene,
     ready,
     camera,
     metersPerUnit: 1,

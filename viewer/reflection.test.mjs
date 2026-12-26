@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Frustum, Matrix4, PerspectiveCamera, Vector3 } from 'three'
 import { pools } from '../scene/river/pools.js'
 import { planes, reflection, seesPool } from '../scene/reflection.js'
-import { level, station, pointAt } from '../scene/river/course.js'
+import { level } from '../scene/river/course.js'
 
 function reflectionAt(x, y, z) {
   return planes(x, y, z, new Vector3())
@@ -47,24 +47,21 @@ test('an independent mirror pass restores the eye mask, water and target before 
 })
 
 test('the pilot sees both surfaces on either side of each spillway', () => {
-  for (const [x, z, head, tail] of [
-    [411, -83, 0, -3.9],
-    [611, -154, -3.9, -15.93],
-    [1300, -667, -15.93, -21.03],
-    [9263, -126, -22.03, -30.53],
+  for (const { head, tail, near, clear } of [
+    { head: 0, tail: -3.9, near: [[404, -79], [437, -94]], clear: [455, -103] },
+    { head: -3.9, tail: -15.93, near: [[604, -151], [636, -167]], clear: [653, -177] },
+    { head: -15.93, tail: -21.03, near: [[1295, -661], [1317, -689]], clear: [1329, -705] },
+    { head: -22.03, tail: -30.53, near: [[9255, -127], [9290, -131]], clear: [9309, -138] },
   ]) {
-    const s = station(x, z)
-    for (const d of [-8, 28]) {
-      const p = pointAt(s + d)
-      const [first, second, weight] = reflectionAt(p.x, head + 4, p.z).toArray()
+    for (const [x, z] of near) {
+      const [first, second, weight] = reflectionAt(x, head + 4, z).toArray()
       assert.deepEqual(
         [first, second].sort((a, b) => b - a),
         [head, tail],
       )
       assert.equal(weight, 1)
     }
-    const p = pointAt(s + 48)
-    const { x: surface, z: weight } = reflectionAt(p.x, tail + 1.8, p.z)
+    const { x: surface, z: weight } = reflectionAt(clear[0], tail + 1.8, clear[1])
     assert.equal(surface, tail)
     assert.equal(weight, 0)
   }

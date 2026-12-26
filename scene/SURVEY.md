@@ -87,9 +87,8 @@ The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.
 The corridor uses the same tangent plane as the original opening. The
 [Geofabrik Minnesota extract](https://download.geofabrik.de/north-america/us/minnesota.html)
 of OpenStreetMap, dated 2026-12-17, supplies water relations 20617924,
-20617788, 21481972 and 104592, crossing alignments and the river centreline.
+20617788, 21481972 and 104592, and crossing alignments.
 The upper apron is connected by hand between the Horseshoe Dam and spillway.
-The course offsets the centreline to follow the main channel around islands.
 Small pier cutouts below 180 m² are suppressed. The mapped data and derived
 terrain are © OpenStreetMap contributors, distributed under ODbL 1.0.
 

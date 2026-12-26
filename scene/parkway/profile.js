@@ -3,12 +3,11 @@ import { MathUtils } from 'three'
 const { clamp, lerp, smoothstep } = MathUtils
 export const first = -75.8
 export const last = 618
-export const start = 61
 export const junction = 523.8
 export const quayEnd = 466.84
 export const eyeHeight = 1.64
 
-export function profile(rows, col = 1) {
+function profile(rows, col = 1) {
   const slope = (a, b) => (b[col] - a[col]) / (b[0] - a[0])
   const end = rows.length - 1
   const tangents = rows.map((p, i) => {
@@ -35,29 +34,28 @@ export function profile(rows, col = 1) {
 }
 
 const sections = [
-  [first, 173.208, 3.1, 176.5], [-36, 177.7, 2.66, 179.7],
-  [-4.5, 171.2, 2.52, 173.2], [14, 167.3, 2.45, 169.28],
-  [32.3, 161.88, 2.37, 163.6], [41.2, 160.03, 2.39, 162],
-  [61, 156.56, 2.58, 158.25], [82.7, 152.69, 2.66, 154.35],
-  [100, 149.06, 2.83, 150.93], [122.7, 144.53, 3.09, 146.6],
-  [139.8, 140.99, 3.23, 143.12], [156.7, 137.56, 3.27, 139.61],
-  [176.4, 133.58, 3.14, 135.63], [195.4, 129.69, 3.06, 131.79],
-  [220.9, 124.47, 2.92, 126.69], [265.3, 115.5, 2.72, 117.64],
-  [284.1, 111.72, 2.64, 113.72], [303, 107.77, 2.53, 109.74],
-  [311, 106.8, 2.48, 108.85], [339, 104.6, 2.36, 106.64],
-  [352.1, 103.56, 2.29, 105.51], [378.1, 101.61, 2.13, 103.53],
-  [393.6, 100.31, 2.08, 102.25], [408.2, 98.3, 2.04, 100.11],
-  [439.3, 91.85, 1.98, 93.5], [462.7, 86.68, 1.9, 88.15],
-  [470.8, 84.13, 1.84, 85.6], [508.9, 72.4, 1.81, 73.9],
-  [518, 70.5, 1.8, 71.9], [junction, 70, 1.81, 72],
-  [538.5, 62.45, 1.76, 64.5], [568, 46.308, 1.74, 48.95],
-  [584.9, 39.66, 1.79, 41.7], [604.6, 35.55, 1.96, 37.6], [last, 36.31, 2.14, 38.4],
+  [first, 173.208, 3.1], [-36, 177.7, 2.66],
+  [-4.5, 171.2, 2.52], [14, 167.3, 2.45],
+  [32.3, 161.88, 2.37], [41.2, 160.03, 2.39],
+  [61, 156.56, 2.58], [82.7, 152.69, 2.66],
+  [100, 149.06, 2.83], [122.7, 144.53, 3.09],
+  [139.8, 140.99, 3.23], [156.7, 137.56, 3.27],
+  [176.4, 133.58, 3.14], [195.4, 129.69, 3.06],
+  [220.9, 124.47, 2.92], [265.3, 115.5, 2.72],
+  [284.1, 111.72, 2.64], [303, 107.77, 2.53],
+  [311, 106.8, 2.48], [339, 104.6, 2.36],
+  [352.1, 103.56, 2.29], [378.1, 101.61, 2.13],
+  [393.6, 100.31, 2.08], [408.2, 98.3, 2.04],
+  [439.3, 91.85, 1.98], [462.7, 86.68, 1.9],
+  [470.8, 84.13, 1.84], [508.9, 72.4, 1.81],
+  [518, 70.5, 1.8], [junction, 70, 1.81],
+  [538.5, 62.45, 1.76], [568, 46.308, 1.74],
+  [584.9, 39.66, 1.79], [604.6, 35.55, 1.96], [last, 36.31, 2.14],
 ]
 export const bankZ = profile(sections)
 export const walkY = profile(sections, 2)
-const footway = profile(sections, 3)
 
-export const overlooks = [[154.29, 180.65, 1.32], [261.56, 288.16, 1.42]]
+const overlooks = [[154.29, 180.65, 1.32], [261.56, 288.16, 1.42]]
 export const corners = overlooks.flatMap(([a, b]) => [a - 0.12, a + 0.12, b - 0.12, b + 0.12])
 const apron = x => smoothstep(x, 146, 159) * (1 - smoothstep(x, 178, 188)) +
   smoothstep(x, 254, 266) * (1 - smoothstep(x, 285, 296))
@@ -69,16 +67,6 @@ export function edgeZ(x) {
   return z
 }
 
-const clearance = profile([
-  [83, 1.69], [89.4, 1.62], [96.3, 1.34], [105.2, 1.62],
-  [113.9, 1.33], [122.34, 1.6], [130.7, 1.32], [139.6, 1.59],
-  [148.5, 1.34], [153.25, 1.43], [158.5, 1.19],
-])
-export function walkZ(x) {
-  const mapped = footway(x) - .81 * apron(x)
-  const t = smoothstep(x, 82, 90) * (1 - smoothstep(x, 153, 159))
-  return lerp(mapped, bankZ(x) + clearance(x), t)
-}
 export const slopeAt = (line, x) => (line(x + 0.2) - line(x - 0.2)) / 0.4
 
 export const wallStart = 89.4
@@ -115,9 +103,9 @@ const parkway = [
   [584.9, 41.7, 51.1, 1.79], [594.2, 39.6, 47.7, 1.87],
   [604.6, 37.6, 46.2, 1.96], [last, 38.4, 46, 2.14],
 ]
-export const trailZ = profile(parkway)
+const trailZ = profile(parkway)
 export const roadZ = profile(parkway, 2)
-export const trailY = profile(parkway, 3)
+const trailY = profile(parkway, 3)
 export const trailWest = x => Math.max(inlandZ(x), trailZ(x) - 2.06)
 export const trailEast = x => x >= junction ? inlandZ(x) : Math.max(trailWest(x), trailZ(x) + 2.06)
 export const roadY = x => trailY(x) - 0.21

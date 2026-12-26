@@ -45,7 +45,7 @@ export function plans(data, visit) {
   }
 }
 
-export function rectangle(cx, cz, dx, dz, l, r, a, b) {
+function rectangle(cx, cz, dx, dz, l, r, a, b) {
   return [
     [l, a],
     [l, b],

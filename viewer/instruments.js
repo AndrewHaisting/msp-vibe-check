@@ -9,7 +9,7 @@ function degrees(value, positive, negative, digits) {
   return Math.abs(value).toFixed(digits) + '°' + (value < 0 ? negative : positive)
 }
 
-export function location(p) {
+function location(p) {
   const { lat, lon } = coordinates(p)
   const digits = p.y < streetScaleHeight ? 5 : 2
   return degrees(lat, 'N', 'S', digits) + '  ' + degrees(lon, 'E', 'W', digits)
