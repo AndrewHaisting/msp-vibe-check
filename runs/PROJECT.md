@@ -10,6 +10,8 @@ sunlight breaks up in the current. You stay there for a minute just to watch.
 
 **Build the place that makes someone stop.**
 
+[Create a run](#create-a-run) · [Archive a run](#archive-a-run) · [Promote changes](#promote-changes)
+
 ## The ambition
 
 What would this stretch of the Mississippi look like in a game like GTA VI
@@ -121,7 +123,41 @@ Otherwise, test mobile performance another way. Say what you used.
 
 Run `npm run viewer` and check frame pacing during fast ground-level movement.
 
-## Cleanup
+## Create a run
+
+1. Choose an unused number across run folders, branches, and tags.
+2. Create a worktree from the starting revision. This example uses `main`.
+
+   ```sh
+   id=006-ford-dam-night
+   git worktree add -b "runs/$id" "../$id" main
+   cd "../$id"
+   npm ci
+   mkdir -p "runs/$id/inputs"
+   ```
+
+3. Write `runs/$id/inputs/prompt.md`. Commit only that file.
+
+   ```sh
+   git add "runs/$id/inputs/prompt.md"
+   git commit -m "docs(runs): record $id prompt" -- "runs/$id/inputs/prompt.md"
+   ```
+
+4. Set the token limit in the agent harness. Open the agent in the worktree.
+   Send `Run runs/006-ford-dam-night`.
+
+Keep prompts, sources, and images safe to publish. Exclude credentials,
+private notes, and raw transcripts.
+
+### Older snapshots
+
+If the snapshot lacks tooling, run `npm ci` in a separate checkout (Node 22+).
+Give the agent this brief along with the tooling checkout’s
+[instructions](../AGENTS.md) and [journal CLI](../journal/README.md#start-a-journal).
+Run the CLI from the scene worktree. Use `npm run journal:dry-run` in the
+tooling checkout to rehearse.
+
+## Archive a run
 
 For each completed experiment, preserve the full implementation in a Git
 tag and open a draft PR containing only its journal.
@@ -130,13 +166,14 @@ tag and open a draft PR containing only its journal.
 
 1. Commit the implementation and required assets. Preserve recorded commits
    so the journal's links keep working. Don't rebase, squash or amend them.
-2. Run `npm run journal -- finish <id>` and then
+2. Run [`npm run journal -- finish <id>`](../journal/README.md#finish-and-verify) and then
    `npm run journal -- check runs/<id>`. Use the equivalent tooling checkout
    commands on older snapshots. Resolve failures before publishing. A rejected
    experiment can have a complete journal. Never tag an incomplete run.
 3. Review the history and journal for private material. Commit the complete
    `runs/<id>/` folder, including inputs, frames and frozen catalogs. Tag this
-   commit because `endCommit` predates the finished journal.
+   commit because `endCommit` predates the finished journal. First confirm
+   that `git status --short` prints nothing.
 4. Run `git tag -a runs/<id> -m "Archive run <id>" HEAD` and
    `git push origin refs/tags/runs/<id>`. Verify the commit shown by
    `git ls-remote origin 'refs/tags/runs/<id>^{}'` matches the archive commit.
@@ -161,3 +198,10 @@ tag and open a draft PR containing only its journal.
 
 Report the tag, archive commit and PR URL. If publication is blocked, report
 what remains local and which step failed. Keep the experiment worktree intact.
+
+## Promote changes
+
+Push the archive tag before promoting any changes to `main`.
+
+- To promote the entire run, merge the original run branch into `main` with a merge commit.
+- To promote selected changes, cherry-pick them onto a branch from `main` and rebase-merge the PR.
