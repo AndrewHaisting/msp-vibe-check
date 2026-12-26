@@ -94,8 +94,9 @@ heights, even while moving, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Put these values in a decision's `measurements[]` before the first scene change and again
-for the final build. Repeat them after major changes. Use these metric names. Feel free to add them for any chance and add any other metrics that are improved by a change.
+Record these metrics in the decision’s `measurements[]` before the first
+scene change, after major changes and for the final build. Use the names
+below and add other metrics as needed.
 
 | Metric | Unit | What to record |
 | --- | --- | --- |
@@ -110,7 +111,7 @@ browser, verify gzip delivery and time from navigation until the river is
 visible and movement changes the view. If you split the scene, keep this
 command serving the prebuilt files and count all opening assets.
 
-In `context`, give the device, browser, viewport, pixel ratio, route, lighting
+For each reading, note the device, browser, viewport, pixel ratio, route, lighting
 and cache state. Record phone and desktop separately. Keep the route and
 conditions the same before and after. Omit any reading you couldn't take and
 say why in the decision.
@@ -167,10 +168,8 @@ tag and open a draft PR containing only its journal.
 
 1. Commit the implementation and required assets. Preserve recorded commits
    so the journal's links keep working. Don't rebase, squash or amend them.
-2. Run [`npm run journal -- finish <id>`](../journal/README.md#finish-and-verify) and then
-   `npm run journal -- check runs/<id>`. Use the equivalent tooling checkout
-   commands on older snapshots. Resolve failures before publishing. A rejected
-   experiment can have a complete journal. Never tag an incomplete run.
+2. [Finish and verify the journal](../journal/README.md#finish-and-verify).
+   A rejected experiment can have a complete journal. Never tag an incomplete run.
 3. Review the history and journal for private material. Commit the complete
    `runs/<id>/` folder, including inputs, frames and frozen catalogs. Tag this
    commit because `endCommit` predates the finished journal. First confirm

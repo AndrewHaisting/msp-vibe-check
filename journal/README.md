@@ -1,6 +1,7 @@
 # Overnight Journal
 
-This README documents the journal CLI and JSON format.
+Start the journal before editing. To resume an existing run, use `status ID`
+in the same worktree and follow the instructions saved in `inputs/`.
 
 ## Start a journal
 
@@ -31,10 +32,13 @@ Replace `MODEL` with the model name. Set `PURPOSE` to the [run purpose](#run-pur
 
 ## Record a decision
 
+Record each meaningful change, including rejected trials. Record follow-ups
+with `prompt` and [cite evidence inline](#links-and-research).
+
 1. Start with a clean scene and viewer. Run `begin`.
 2. Test the change. Commit it or revert the trial.
 3. Run `end` with the decision JSON. Include quick checks in `evidence`.
-4. Run `check` after each batch. Use `status ID` to resume.
+4. Run `check` after each batch.
 
 Replace the synthetic measurements below or omit `measurements`.
 
@@ -64,10 +68,8 @@ node "$J" status river-night-02
 node "$J" check
 ```
 
-Use real measurements with comparable before
-and after conditions. For fast flight, document hardware, viewport, pixel ratio,
-route and cache state. Record load time, slow frames and visual checks separately.
-A high average frame rate can hide a stall.
+Use `measurements[].context` for the test conditions in the project brief’s
+“Performance record” section. Keep visual checks in `evidence`.
 
 ## Command reference
 
@@ -85,7 +87,9 @@ when other work will refer to an entry. Serialize writes within one worktree.
 | `plan ID` | List the baseline, prompt commit, inputs, initial budget, and timed follow-ups. `atBaseline` compares HEAD to the prompt commit and ignores uncommitted edits. |
 | `sources`, `components` | List catalog entries. Use `source add JSON` or `component add JSON` to add one. |
 
-Finish one study before starting another. Ending a nested study resumes
+Before substantial research, run `begin ID QUESTION --research`, even
+during a decision. Finish one study with `end ID JSON` before starting
+another. Ending a nested study resumes
 the decision and adds the study to `nestedStudyIds`. Include its ID in
 `researchRefs` if it informed the decision. Cancelling a nested study
 resumes the decision and retains its usage. Reuse the returned `frames`
