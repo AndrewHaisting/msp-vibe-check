@@ -10,7 +10,7 @@ sunlight breaks up in the current. You stay there for a minute just to watch.
 
 **Build the place that makes someone stop.**
 
-[Create a run](#create-a-run) · [Archive a run](#archive-a-run) · [Promote changes](#promote-changes)
+[Create a run](#create-a-run) · [Archive a run](#archive-a-run) · [Promote changes](#promote-changes-to-the-showcase-world)
 
 ## The ambition
 
@@ -51,7 +51,8 @@ the place to life.
 
 ## Your assignment
 
-Treat this as a sustained creative and engineering assignment.
+Treat this run as a sustained creative and engineering assignment to
+improve the [showcase world](../README.md).
 Take ownership of the result. Research, build, inspect, measure,
 and iterate. Exercise your own judgment about where to invest
 effort. Keep looking for meaningful improvements while budget
@@ -199,7 +200,7 @@ tag and open a draft PR containing only its journal.
 Report the tag, archive commit and PR URL. If publication is blocked, report
 what remains local and which step failed. Keep the experiment worktree intact.
 
-## Promote changes
+## Promote changes to the showcase world
 
 Push the archive tag before promoting any changes to `main`.
 
