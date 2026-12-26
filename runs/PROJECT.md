@@ -51,8 +51,10 @@ the place to life.
 
 ## Your assignment
 
-Treat this run as a sustained creative and engineering assignment to
-improve the showcase world.
+The **showcase world** is the 3D model of Minneapolis on `main`.
+Your run is a chance to improve it.
+
+Treat this as a sustained creative and engineering assignment.
 Take ownership of the result. Research, build, inspect, measure,
 and iterate. Exercise your own judgment about where to invest
 effort. Keep looking for meaningful improvements while budget

@@ -1,7 +1,5 @@
 # River development
 
-Use the terminology in the root README for the showcase world and runs.
-
 ## Code comments
 
 Do not write comments in code, in any language, including shaders embedded in
@@ -19,9 +17,10 @@ Ordinary edits need no journal. For `runs/<id>`, work in the dedicated
 worktree. Never rewrite the assignment commit or invent measurements,
 sources or usage.
 
-Read the [project brief](runs/PROJECT.md), `runs/<id>/inputs/prompt.md`
-and [journal workflow](journal/README.md) before editing. If `run.json`
-exists, resume with the saved instructions in `inputs/`.
+If `run.json` exists, resume with the saved instructions in `inputs/`.
+For a new run, read the [project brief](runs/PROJECT.md),
+`runs/<id>/inputs/prompt.md` and [journal workflow](journal/README.md)
+before editing. Use the project brief’s terminology.
 
 Finish and verify the journal before reporting completion. If gaps remain,
 report the run as incomplete.
