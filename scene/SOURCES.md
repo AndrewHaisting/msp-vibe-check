@@ -46,12 +46,12 @@ The study used location photos, images and videos as references. The live viewer
 | Data | Application |
 | --- | --- |
 | [USDA NAIP, Minnesota 2023](https://mn.gov/mngeo/gis-data-and-maps/info-by-topic/air-photos/compare.jsp) via [MnGeo WMS](https://imageserver.gisdata.mn.gov/cgi-bin/wms?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetCapabilities) | Summer natural color, layer `fsa2023`, in NAD83 UTM zone 15N |
-| [USGS Landsat](https://www.usgs.gov/landsat-missions/landsat-data-access) via [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) | Landsat 8 and 9 Collection 2 Level 2 surface reflectance, RGB and near infrared. [Conversion](https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products) and [scene IDs](tools/flight/fetch.py) |
+| [USGS Landsat](https://www.usgs.gov/landsat-missions/landsat-data-access) via [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) | Landsat 8 and 9 Collection 2 Level 2 surface reflectance, RGB and near infrared. [Conversion](https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products) and [scene IDs](data-tools/fetch.py) |
 | [NASA Earth Observatory, Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/) | August composite with shaded terrain, global and A1/B1 tiles |
 | [NASA Earth Observatory, Black Marble](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) | 2016 VIIRS global night color and A1/B1 grayscale intensities |
 | [NASA Earth Observatory, Blue Marble 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/) | Reto Stöckli and Robert Simmon, global cloud mosaic |
 | [Minnesota extract](https://download.geofabrik.de/north-america/us/minnesota.html) courtesy of Geofabrik, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Building and road geometry, river polygons and derived map data under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | [USGS 3DEP](https://registry.opendata.aws/usgs-lidar/) | Wider sample from the original survey project, public domain |
 
-[Rebuild the flight survey](tools/flight/README.md). The maps are resampled
+[Rebuild the flight survey](data-tools/README.md#rebuild). The maps are resampled
 and color adjusted. Lighting, weather and perspective effects are simulated.
