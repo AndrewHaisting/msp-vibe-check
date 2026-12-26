@@ -10,7 +10,6 @@ import { Group, ImageLoader, Scene, Texture } from 'three'
 import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
-import { traffic } from './avenue/traffic.js'
 import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './atmosphere.js'
@@ -44,13 +43,12 @@ export async function createWorld(renderer) {
   maps.streetMap = pavement.map
   const phase = { value: 0 }
   const land = landscape(local, m, texture, maps, shadows, phase)
-  const drive = traffic(local, maps, shadows, phase)
   await Promise.all([skyReady, ...pending])
   const sky = atmosphere(scene, renderer, local, maps, shadows, phase)
   const cover = surveyPatches(local, maps, shadows, phase)
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
-  let night, elapsed = 0
+  let night
   return {
     scene,
     ready,
@@ -59,7 +57,6 @@ export async function createWorld(renderer) {
     path,
     constrain,
     update(seconds, nextNight) {
-      elapsed = seconds
       if (night !== nextNight) {
         night = nextNight
         structure.setNight(night)
@@ -85,10 +82,8 @@ export async function createWorld(renderer) {
       const visible = sky.focus(eye)
       if (visible || renderer.shadowMap.needsUpdate) {
         local.visible = true
-        const warming = renderer.shadowMap.needsUpdate
         detail(eye)
         close(eye)
-        drive(eye, elapsed, warming)
       }
       local.visible = visible
       if (visible) sky.reflect(scene, eye)
