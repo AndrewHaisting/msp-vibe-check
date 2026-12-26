@@ -1,10 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { PerspectiveCamera } from 'three'
+import { PerspectiveCamera, Vector3 } from 'three'
 import { grade, origin, outer, skew } from '../scene/alignment.js'
 import { constrain } from '../scene/navigation.js'
 import { pointAt, station, length, level } from '../scene/river/course.js'
-import { pilot, turnFrom } from './voyage.js'
 import { createFlight } from './flight.js'
 
 test('flight follows the lens, normalizes diagonals and respects precision speed', () => {
@@ -166,20 +165,14 @@ test('keyboard and touch follow the supplied world even outside the river study'
   assert.deepEqual(camera.position.toArray(), [60, 10, 99])
 })
 
-test('a continuous reversible course crosses all pools and remains inside the flight corridor', () => {
+test('the river course is continuous across all pools and maps back to its stations', () => {
   const p = pointAt(0)
   assert.ok(length > 16000 && length < 17500)
   assert.ok(p.y > 1)
   assert.ok(pointAt(length).y < -30)
   for (let s = 0; s < length; s += 5) {
-    const { yaw, pitch } = pilot(s, 1, p)
-    const q = p.clone()
-    pilot(s, -1, q)
-    assert.ok(q.equals(p))
-    assert.ok(Number.isFinite(yaw + pitch))
+    pointAt(s, p)
     assert.ok(Math.abs(station(p.x, p.z) - s) < 0.3)
-    constrain(q, p)
-    assert.ok(q.distanceTo(p) < 0.001, 'blocked at ' + s)
   }
 })
 
@@ -192,27 +185,6 @@ test('fast free flight still uses swept steps, and precision takes priority', ()
   assert.ok(Math.abs(camera.position.z + 5.6) < 1e-6)
 })
 
-test('a reversal keeps turning the same way as the bend passes the opposite heading', () => {
-  const p = pointAt(0)
-  for (const direction of [-1, 1]) {
-    for (let start = 200; start < length - 200; start += 10) {
-      let last = pilot(start, -direction, p).yaw
-      const turn = turnFrom(last)
-      let s = start
-      for (let i = 1; i <= 93; i++) {
-        const t = i / 93
-        const mix = t * t * (3 - 2 * t)
-        s += (170 / 60) * direction * mix
-        const { yaw } = pilot(s, direction, p)
-        const next = turn(yaw, mix)
-        assert.ok(Math.abs(next - last) < 0.065)
-        if (i === 93) assert.ok(Math.cos(next - yaw) > 1 - 1e-7)
-        last = next
-      }
-    }
-  }
-})
-
 test('distance steps stay steady across junctions of long and short spline spans', () => {
   const p = pointAt(0)
   const q = p.clone()
@@ -221,5 +193,19 @@ test('distance steps stay steady across junctions of long and short spline spans
     pointAt(s + 16 / 60, q)
     const speed = 60 * Math.hypot(p.x - q.x, p.z - q.z)
     assert.ok(Math.abs(speed - 16) < 0.1)
+  }
+})
+
+test('the island end of Hennepin has solid shafts and two open arches', () => {
+  for (const x of [39, 60.73, 82.46, 50, 71.5]) {
+    const p = new Vector3(x, 4, -16.5)
+    const old = p.clone()
+    for (let i = 0; i < 10; i++) {
+      old.copy(p)
+      p.z -= 0.9
+      constrain(p, old)
+    }
+    if (x === 50 || x === 71.5) assert.ok(p.z < -25)
+    else assert.ok(p.z > -18)
   }
 })

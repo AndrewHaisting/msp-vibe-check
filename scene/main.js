@@ -3,7 +3,6 @@ import { surveyPatches } from './river/terrain.js'
 import { atlas } from './atlas.js'
 import { cityShadows } from './city-shadows.js'
 import { streets } from './streets.js'
-import { path } from './parkway/walk.js'
 import { detailController } from './detail.js'
 import { fittings } from './quality.js'
 import { Group, ImageLoader, Scene, Texture } from 'three'
@@ -54,7 +53,6 @@ export async function createWorld(renderer) {
     ready,
     camera,
     metersPerUnit: 1,
-    path,
     constrain,
     update(seconds, nextNight) {
       if (night !== nextNight) {

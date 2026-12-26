@@ -55,56 +55,6 @@ test('a translated Z-up world in centimeters keeps physical flight and clipping 
   assert.ok(camera.position.distanceTo(new Vector3(2500, 1400, 1500)) < 1e-8)
   assert.deepEqual(opening.position.toArray(), [100, 200, 300])
 })
-test('the guide keeps the sign in frame to 45 m and shows both towers from above', () => {
-  const view = createCamera({ camera: river, metersPerUnit: 1 })
-  function project(aspect, height) {
-    view.camera.position.y = height
-    const { yaw, pitch, fov } = view.resize(aspect)
-    view.look(yaw, pitch, fov)
-    view.camera.updateMatrixWorld()
-    return (x, y, z) => {
-      const point = new Vector3(x, y, z).project(view.camera)
-      assert.ok(Math.max(Math.abs(point.x), Math.abs(point.y)) < 0.9,
-        `outside safe area at ${height} m, aspect ${aspect}`)
-      assert.ok(Math.abs(point.z) < 1)
-    }
-  }
-  for (const aspect of [0.38, 390 / 844, 9 / 16, 0.8, 1, 1.08, 4 / 3, 16 / 9, 2.2]) {
-    for (const h of [1.85, 5, 10, 17, 25, 35, 40, 45]) {
-      const visible = project(aspect, h)
-      for (const x of [-10.48, 10.48]) {
-        for (const y of [17.54, 33.38])
-          visible(0.36 + x * Math.cos(0.32), y, 2.78 - x * Math.sin(0.32))
-      }
-    }
-    const visible = project(aspect, 520)
-    for (const z of [-21, 169.5]) {
-      for (const x of [-21.31, 21.31]) {
-        for (const y of [12, 42])
-          visible(60.73 + x + 0.00455 * z, y, z - 0.00455 * x)
-      }
-    }
-  }
-})
-
-test('portrait lens changes ease into and out of the wide-angle limit', () => {
-  const { height, seconds } = river.climb
-  const dt = 1 / 60
-  for (const aspect of [0.414, 390 / 844, 0.52]) {
-    let last, speed
-    for (let t = seconds(1.85) + dt; t < seconds(18e6); t += dt) {
-      const { fov } = river.frame(aspect, { y: height(t) })
-      assert.ok(fov <= 96)
-      const size = Math.log(Math.tan(fov * Math.PI / 360))
-      if (last !== undefined) {
-        const rate = (size - last) / dt
-        if (speed !== undefined) assert.ok(Math.abs(rate - speed) < 0.04)
-        speed = rate
-      }
-      last = size
-    }
-  }
-})
 
 test('a single hold flies through orbit and reversing lands on the same ripple', () => {
   for (const rate of [20, 60, 120]) {
@@ -136,23 +86,16 @@ test('a single hold flies through orbit and reversing lands on the same ripple',
   }
 })
 
-test('no jump or reversal in the climb law, camera direction or clip planes', () => {
+test('no jump or reversal in the climb law or clip planes', () => {
   const { height, seconds } = river.climb
-  const view = createCamera({ camera: river, metersPerUnit: 1 })
-  let last = view.resize(16 / 9)
+  const eye = river.position.clone()
   for (let n = 0; n < 5000; n++) {
     const t = seconds(river.position.y) + n / 100
     const y = height(t)
     assert.ok(Math.abs(t - seconds(y)) < 1e-10)
     assert.ok(height(t + 0.001) > y)
     assert.ok(farPlane(y) > Math.max(17999, y))
-    view.camera.position.y = y
-    assert.ok(nearPlane(view.camera.position) < y / 2)
-    const frame = view.resize(16 / 9)
-    assert.ok(Math.abs(frame.pitch - last.pitch) < 0.01)
-    assert.ok(Math.abs(frame.yaw - last.yaw) < 0.01)
-    assert.ok(Math.abs(frame.fov - last.fov) < 0.2)
-    last = frame
+    eye.y = y
+    assert.ok(nearPlane(eye) < y / 2)
   }
-  assert.equal(last.pitch, -Math.PI / 2)
 })

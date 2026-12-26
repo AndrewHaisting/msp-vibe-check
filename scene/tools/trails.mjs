@@ -4,7 +4,7 @@ import { MeshBVH } from 'three-mesh-bvh'
 import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide, Scene } from 'three'
 import network from '../trails/network.json' with { type: 'json' }
 
-const { lib, scene } = await study(false)
+const { lib, scene } = await study()
 const paving = new Scene()
 lib.streets(paving, { value: 0 })()
 paving.updateMatrixWorld()
