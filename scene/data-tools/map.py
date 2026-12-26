@@ -1,4 +1,4 @@
-"""Generate the local plan from an OSM XML extract. See README for bounds and licence."""
+"""Generate the local plan from an OSM XML extract. See scene/SURVEY.md for bounds and licence."""
 import json
 import sys
 import xml.etree.ElementTree as ET

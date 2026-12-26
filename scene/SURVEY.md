@@ -6,7 +6,7 @@ The coordinates are local meters. X increases roughly downstream. Positive Z fol
 
 ## Inputs and alignment
 
-- [OpenStreetMap](https://www.openstreetmap.org/copyright) provides the horizontal layout. `map.py` linearizes longitude and latitude near the sign, then rotates them into the bridge axes. To review a refresh, download the [plan extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) as XML. Run `python3 scene/map.py path/to/extract.osm > new-plan.json` and compare way IDs with `plan.json`. IDs, outlines and the corresponding roof fits can change.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) provides the horizontal layout. `data-tools/map.py` linearizes longitude and latitude near the sign, then rotates them into the bridge axes. To review a refresh, download the [plan extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) as XML. Run `python3 scene/data-tools/map.py path/to/extract.osm > new-plan.json` and compare way IDs with `plan.json`. IDs, outlines and the corresponding roof fits can change.
 - The [USGS 3DEP public point cloud](https://registry.opendata.aws/usgs-lidar/) is project [MN_CentralMissRiver_4_B22](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json). The horizontal coordinates were translated in Web Mercator, scaled by the cosine of the reference latitude and rotated using the same axes. A local selection of 83 point tiles retained 1,992,684 points. A wider selection of 121 tiles retained 3,184,266. The selections overlap. They sample the dataset at different resolutions.
 - The geometry combines fitted curves, manually selected cross sections and photo interpretation. The last decimal in a fit keeps adjoining parts aligned. It does not specify measurement accuracy.
 
@@ -52,7 +52,7 @@ The July 2024 bridge photo has a dip in the canopy at the school and a taller, n
 
 A denser 3DEP selection of 78 tiles retained 1,460,648 returns. The two strips at X = −131 to 38 m and 87 to 111 m exclude the trestle, bridge and nearby roofs with approximate masks. Class 1 means unclassified. Treating 431,156 of these samples higher than 1.22 m over local ground or water as potential vegetation leaves some uncertainty around wires, walls and parked vehicles.
 
-`tools/grove.py` groups returns in 0.78 m cells, dropping cells with fewer than five points. The 25,727 centers guide growth from 57 estimated trunks. Each target pulls on the nearest branch within 4 m until a branch reaches within 1.11 m of it. The branch directions, root positions, leaf density and two pale crowns are interpretations. The scan alone cannot establish individual tree counts, species or branch paths.
+`data-tools/grove.py` groups returns in 0.78 m cells, dropping cells with fewer than five points. The 25,727 centers guide growth from 57 estimated trunks. Each target pulls on the nearest branch within 4 m until a branch reaches within 1.11 m of it. The branch directions, root positions, leaf density and two pale crowns are interpretations. The scan alone cannot establish individual tree counts, species or branch paths.
 
 The stored tree shapes include three adjustments for the view. Reduce the crown below the sign by 10.5% above 6 m to clear the green tubes. Lift the pale forks by 2.6% above 5 m and lower the adjacent foliage by 5% above 4 m. The browser adds the smallest twigs, leaf sprays and wind. The low scrub and more distant trees still use estimated spacing.
 
@@ -68,7 +68,7 @@ Data derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/
 
 ## Rebuild the elevation tables
 
-The viewer uses the committed JSON files directly. The optional `tools/survey.py` rebuilds the interior canopy, ground grid and roof table. `tools/grove.py` rebuilds the near-bank branch records. Both write review copies and compare them with the committed files. The fitted bridge and shoreline curves are in source.
+The viewer uses the committed JSON files directly. The optional `data-tools/survey.py` rebuilds the interior canopy, ground grid and roof table. `data-tools/grove.py` rebuilds the near-bank branch records. Both write review copies and compare them with the committed files. The fitted bridge and shoreline curves are in source.
 
 Run from the repository root with Python, curl and the listed scientific packages. The first pass fetches a subset of public Entwine tiles. Add `--offline` to require a populated cache. Use `--cache path/to/cache` to share tiles between output folders.
 
@@ -76,8 +76,8 @@ Run from the repository root with Python, curl and the listed scientific package
 work=$(mktemp -d)
 python3 -m venv "$work/env"
 "$work/env/bin/python" -m pip install numpy scipy pyproj 'laspy[lazrs]'
-"$work/env/bin/python" scene/tools/survey.py "$work/survey"
-"$work/env/bin/python" scene/tools/grove.py "$work/survey"
+"$work/env/bin/python" scene/data-tools/survey.py "$work/survey"
+"$work/env/bin/python" scene/data-tools/grove.py "$work/survey"
 ```
 
 The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.0 and lazrs 0.8.2. Changes in the upstream tiles, the plan or numerical libraries may affect the comparison.
@@ -114,14 +114,14 @@ No historic vertical datum conversion or flow simulation is implied.
 For an optional rebuild, put the Minnesota .osm.pbf in
 `.overnight-viewer/mn.osm.pbf`. Install the survey packages above plus
 osmium, shapely and triangle in a Python environment. From the root run
-`python scene/tools/river-map.py` and `python scene/tools/river-scan.py`.
-For the upland samples, run the [flight survey](tools/flight/README.md#rebuild)
+`python scene/data-tools/river-map.py` and `python scene/data-tools/river-scan.py`.
+For the upland samples, run the [flight survey](data-tools/README.md#rebuild)
 through `features.py` using the same map extract. Create
 `.overnight-viewer/flight/` and copy its `city.npy` there.
-Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
+Then `python scene/data-tools/terrain.py` regenerates `scene/river/terrain.json`.
 Review the diff before using newer data. Relation IDs and banks can change.
 
-`tools/upland.py` inserts selected ground samples into the river triangulation
+`data-tools/upland.py` inserts selected ground samples into the river triangulation
 and fits the heights to a nine-neighbour median beyond the shoreline.
 The weight rises from 44 to 106 m inland and falls off near the edge of the
 city survey. The distant plateau blends into the spherical ground. Low
@@ -146,7 +146,7 @@ vary considerably. The exposed area and exact tree positions are estimates.
 
 ### Forest along the corridor
 
-Run `python scene/tools/woodland.py` after the terrain export to rebuild
+Run `python scene/data-tools/woodland.py` after the terrain export to rebuild
 `scene/river/wood.json`. In each 4 m cell the highest unclassified
 return is compared with nearby ground and the heights of its neighbours.
 Buildings, roads, bridges and areas with their own tree models are masked
@@ -182,9 +182,9 @@ and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge
 The route and pavement extracts in `scene/trails` contain data from
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
-Run `python scene/tools/loop.py --extract` after the street and terrain
+Run `python scene/data-tools/loop.py --extract` after the street and terrain
 surveys with the same Minnesota PBF used for `river-map.py`. Run
-`python scene/tools/terrain.py` again to cut the shoulders. Omit
+`python scene/data-tools/terrain.py` again to cut the shoulders. Omit
 `--extract` to reuse the local way and bicycle relation cache.
 
 `network.json` gives two north to south itineraries, anchored to relations
