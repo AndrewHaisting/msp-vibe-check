@@ -1,6 +1,3 @@
-import { transfer } from './transfer.js'
-import { journey } from './journey.js'
-import { greatCircle } from './geodesic.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three'
@@ -103,62 +100,4 @@ test('transported heading is preserved on returning to the local grid', () => {
   const turn = travelGlobe(c, bearing.x, bearing.z)
   assert.ok(range(p) < 20000)
   near(turn, -1.3)
-})
-
-test('a distant lift, free steering and Back recover the original tangent frame and height', () => {
-  for (const h of [17, 35500, 8544000]) {
-    const { c, p } = start(address(46, 114, h))
-    travelGlobe(c, 560000, -2102000)
-    const q = basis(c)
-    const here = p.clone()
-    const trip = journey(c, { camera: river })
-    trip.launch(p)
-    trip.go(18000000)
-    trip.advance(120)
-    assert.equal(p.y, 18e6)
-    assert.equal(p.x, here.x)
-    assert.equal(p.z, here.z)
-    travelGlobe(c, -2118000, 361000)
-    trip.go(trip.river)
-    for (let i = 0; i < 4200 && trip.active; i++) trip.advance(1/60)
-    assert.deepEqual(p, here)
-    near(1 - basis(c).dot(q), 0)
-  }
-})
-
-test('selecting Minneapolis or the walk at the antipode takes the short arc back', () => {
-  const targets = [launch.clone(), new Vector3(61, 4.22, 158.25)]
-  for (const site of [[-44.985378, 86.735116, 1.64], [86, -15, 18000000],
-    [0, 179, 350000], [4, -178, 500], [86, -120, 2e8]]) {
-    for (const target of targets) {
-      const { c, p } = start(address(...site))
-      const trip = transfer(p, target, 92, c)
-      assert.ok(trip.distant && trip.duration > 1 && trip.duration < 68)
-      const n = Math.ceil(trip.duration * 60)
-      const prev = p.clone()
-      let last = basis(c), peak = 0
-      for (let i = 0; i <= n; i++) {
-        trip.at(p, trip.duration * i / n)
-        assert.ok(Number.isFinite(p.x + p.y + p.z) && p.y > 0)
-        const current = basis(c)
-        const angle = last.angleTo(current)
-        assert.ok(angle < .03, 'turn ' + angle)
-        const step = Math.abs(river.climb.seconds(p.y) - river.climb.seconds(prev.y))
-        assert.ok(step < .065, 'vertical step ' + step)
-        peak = Math.max(peak, p.y)
-        last = current
-        prev.copy(p)
-      }
-      assert.ok(peak > 1e6)
-      assert.ok(p.distanceTo(target) < 1e-8)
-    }
-  }
-})
-
-test('crossing the date line takes the two-degree arc', () => {
-  const a = basisAt(address(0, 179)), b = basisAt(address(0, -179))
-  const path = greatCircle(a, b)
-  near(path.distance, Math.PI * earthRadius / 90)
-  const middle = project(new Vector3(), path.at(new Quaternion(), .5))
-  near(Math.abs(coordinates(middle).lon), 180)
 })

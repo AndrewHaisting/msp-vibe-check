@@ -5,7 +5,7 @@ export const minFov = 5
 
 export function gestures(canvas, camera, redraw, travel) {
   const contacts = new Map()
-  const aim = { yaw: 0, pitch: 0, zoom: 1, home: true, lens: null, look, cancel, update, reframe, turn }
+  const aim = { yaw: 0, pitch: 0, zoom: 1, home: true, look, cancel, update, reframe, turn }
   let origin, pair, pending, tap
   function cancel() {
     contacts.clear()

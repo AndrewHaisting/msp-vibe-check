@@ -1,7 +1,7 @@
 import { build } from 'esbuild'
 import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
 
-export async function study(withViewer = true) {
+export async function study() {
   const script = await build({
     stdin: {
       resolveDir: import.meta.dirname + '/..',
@@ -18,7 +18,6 @@ export async function study(withViewer = true) {
   export { slope } from './bank.js'
   export { hillside } from './east-approach.js'
   export { constrain,flightFloor } from './navigation.js'
-  ${withViewer ? "export * from '../viewer/voyage.js'" : ''}
   export * from './river/course.js'
 `,
     },

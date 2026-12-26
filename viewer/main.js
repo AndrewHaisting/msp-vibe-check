@@ -38,7 +38,7 @@ async function start() {
     dirty = true
   }
   function opening() {
-    const shot = view.resize(camera.aspect, world.camera.position)
+    const shot = view.resize(camera.aspect)
     homeFov = shot.fov
     return shot
   }

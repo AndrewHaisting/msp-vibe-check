@@ -1,4 +1,4 @@
-import { climb, fieldOfView, framing, views } from './ascent.js'
+import { climb, fieldOfView } from './ascent.js'
 import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
 import { MathUtils, Vector3 } from 'three'
 import { floorHeight } from './river/ground.js'
@@ -87,15 +87,14 @@ export function farPlane(height) {
 }
 
 export const camera = {
-  climb, views, travelGlobe,
+  climb, travelGlobe,
   position: launch,
   up: new Vector3(0, 1, 0),
-  frame(aspect, eye = this.position) {
+  frame(aspect) {
     const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
     const tall = clamp((0.79 - aspect) / 0.27, 0, 1)
     const bearing = 0.094 - pan * 0.036
     const pitch = 0.052 - tall * 0.028
-    if (eye.y > this.position.y) return framing(aspect, eye.y, [0, bearing, pitch, 29.2])
     const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
     return { target: direction.add(this.position), fov: fieldOfView(aspect, 29.2) }
   },
