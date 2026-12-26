@@ -1,6 +1,10 @@
 # MSP Vibe Check
 
-This README introduces MSP Vibe Check, a 3D model of Minneapolis built by AI coding agents.
+The **showcase world** is the 3D model of Minneapolis on `main`.
+Use the viewer to explore it.
+
+Each [run](runs/PROJECT.md) is an independent experiment by an AI coding agent.
+We promote the best changes to the showcase world.
 
 ## Deploy the viewer
 
