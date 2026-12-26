@@ -56,7 +56,6 @@ function sample(rows, z, col) {
   return lerp(a[col], b[col], (z - a[0]) / (b[0] - a[0]))
 }
 
-export const offsets = [-4.29, -0.62, 3.36]
 export function roadway(side, z, out = new Vector3(), offset = 0) {
   if (z < island[0][0] || z > end) {
     const rows = z < 0 ? island : downtown

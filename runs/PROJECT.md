@@ -43,6 +43,10 @@ detail before the visitor reaches them. Release what they leave behind when
 memory gets tight. Loading should never cause a stall, a visible pop or a
 hole in the world.
 
+For now, focus on the 3D environment itself. Leave cars, other road traffic
+and people out of the scene. Let the river, trees and shifting light bring
+the place to life.
+
 ## Your assignment
 
 Treat this as a sustained creative and engineering assignment.
