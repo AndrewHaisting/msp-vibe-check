@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "astra-overnighter-conversion",
+  "id": "001-astra-overnighter",
   "model": "gpt-6.3-astra",
   "effort": "persistent",
   "startedAt": "2026-12-15T04:59:16.382Z",
