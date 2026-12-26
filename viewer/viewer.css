@@ -16,14 +16,11 @@
   display: grid; place-items: center; color: #fff; background: #0004; border: 2px solid #fff7;
   box-shadow: 0 0 0 1px #0004; touch-action: none; opacity: .7 }
 .fly-lift button.on { background: #fffc; color: #111; opacity: 1 }
-.fly-lift svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4;
-  stroke-linecap: round; stroke-linejoin: round }
 .fly-cross { left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; pointer-events: none; display: none;
   filter: drop-shadow(0 0 2px #000) }
 .fly-cross::before, .fly-cross::after { content: ""; position: absolute; background: #fffd }
 .fly-cross::before { left: 8px; top: 0; width: 2px; height: 18px }
 .fly-cross::after { top: 8px; left: 0; height: 2px; width: 18px }
-.fly-lift[hidden] { display: none }
 body.fly-locked .fly-cross { display: block }
 body.fly-locked canvas { cursor: none }
 canvas { cursor: crosshair }
@@ -89,8 +86,8 @@ a { position:fixed; right:6px; bottom:3px; color:white; font-size:10px; text-dec
   position:fixed; width:min(332px, 100vw - 36px); border:1px solid #ffffff2b; border-radius:22px;
   box-sizing:border-box; padding:12px; background:#102337fa; box-shadow:0 5px 24px #0005; z-index:8;
   overflow:auto; scrollbar-width:thin;
+  top:calc(var(--top) + 54px); max-height:calc(100dvh - 70px - var(--top) - var(--bottom));
 }
-.sheet { top:calc(var(--top) + 54px); max-height:calc(100dvh - 70px - var(--top) - var(--bottom)) }
 #controls .sheet button { border-radius:12px; min-height:44px; width:100%; padding:0 12px }
 #teleport { left:var(--left); width:min(240px, 100vw - 36px) }
 #teleport h2 { margin:2px 12px 8px; font-size:13px; font-weight:600; color:#c8e8ff }

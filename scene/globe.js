@@ -102,13 +102,13 @@ export function coordinates(p) {
   return { lat: radToDeg(lat), lon: euclideanModulo(longitude + radToDeg(lon) + 180, 360) - 180 }
 }
 
-export function address(lat, lon, height = 0) {
+export function address(lat, lon) {
   const phi = degToRad(lat), lambda = degToRad(lon - longitude)
   const e = Math.cos(phi) * Math.sin(lambda)
   const north = cos * Math.sin(phi) - sin * Math.cos(phi) * Math.cos(lambda)
   const up = sin * Math.sin(phi) + cos * Math.cos(phi) * Math.cos(lambda)
   const r = Math.hypot(e, north)
   const scale = r === 0 ? 0 : earthRadius * Math.atan2(r, up) / r
-  return new Vector3(launch.x + scale * (east * e - south * north), height,
+  return new Vector3(launch.x + scale * (east * e - south * north), 0,
     launch.z + scale * (-south * e - east * north))
 }

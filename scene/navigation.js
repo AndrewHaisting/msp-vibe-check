@@ -96,6 +96,6 @@ export const camera = {
     const bearing = 0.094 - pan * 0.036
     const pitch = 0.052 - tall * 0.028
     const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
-    return { target: direction.add(this.position), fov: fieldOfView(aspect, 29.2) }
+    return { target: direction.add(this.position), fov: fieldOfView(aspect) }
   },
 }

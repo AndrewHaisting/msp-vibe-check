@@ -1,6 +1,6 @@
 import { build } from 'esbuild'
 import { Scene, Vector3 } from 'three'
-import { edgeZ, eyeHeight, walkY, walkZ, start, junction } from '../parkway/profile.js'
+import { edgeZ, eyeHeight, inlandZ, walkY, junction } from '../parkway/profile.js'
 import assert from 'node:assert/strict'
 const bundle = await build({
   stdin: {
@@ -58,7 +58,9 @@ for (const { geometry } of grids.children) {
 assert.ok(flightFloor(-241, 21) > 9.5)
 assert.ok(flightFloor(-220, -100) < 10)
 assert.ok(flightFloor(126, edgeZ(126)) >= walkY(126) + eyeHeight)
-for (let i = 0; i <= Math.ceil(4 * (junction - start)); ++i) {
-  const x = Math.min(junction, start + i / 4)
-  assert.equal(flightFloor(x, walkZ(x)), walkY(x) + eyeHeight, 'pavement at X ' + x)
+const promenadeStart = 61
+for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {
+  const x = Math.min(junction, promenadeStart + i / 4)
+  const middle = (edgeZ(x) + inlandZ(x)) / 2
+  assert.equal(flightFloor(x, middle), walkY(x) + eyeHeight, 'pavement at X ' + x)
 }

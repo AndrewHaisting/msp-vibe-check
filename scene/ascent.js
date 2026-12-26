@@ -21,8 +21,10 @@ export const climb = {
   },
 }
 
-export function fieldOfView(aspect, landscape) {
-  const slope = Math.tan(landscape * Math.PI / 360) * Math.max(1, 1.08 / aspect)
+const landscapeFov = 29.2
+
+export function fieldOfView(aspect) {
+  const slope = Math.tan(landscapeFov * Math.PI / 360) * Math.max(1, 1.08 / aspect)
   const field = Math.atan(slope) * 360 / Math.PI
   if (field <= 88) return field
   const excess = Math.min(16, field - 88)

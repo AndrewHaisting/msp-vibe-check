@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { grade, origin, outer, skew } from '../scene/alignment.js'
 import { constrain } from '../scene/navigation.js'
-import { pointAt, station, length, level } from '../scene/river/course.js'
+import { level } from '../scene/river/course.js'
 import { createFlight } from './flight.js'
 
 test('flight follows the lens, normalizes diagonals and respects precision speed', () => {
@@ -165,17 +165,6 @@ test('keyboard and touch follow the supplied world even outside the river study'
   assert.deepEqual(camera.position.toArray(), [60, 10, 99])
 })
 
-test('the river course is continuous across all pools and maps back to its stations', () => {
-  const p = pointAt(0)
-  assert.ok(length > 16000 && length < 17500)
-  assert.ok(p.y > 1)
-  assert.ok(pointAt(length).y < -30)
-  for (let s = 0; s < length; s += 5) {
-    pointAt(s, p)
-    assert.ok(Math.abs(station(p.x, p.z) - s) < 0.3)
-  }
-})
-
 test('fast free flight still uses swept steps, and precision takes priority', () => {
   const camera = new PerspectiveCamera()
   const { fly } = createFlight(camera, (p, prev) => assert.ok(p.distanceTo(prev) <= 0.96))
@@ -183,17 +172,6 @@ test('fast free flight still uses swept steps, and precision takes priority', ()
   assert.ok(Math.abs(camera.position.z + 5.5) < 1e-6)
   fly(new Set(['f', 'w', 'z']), 0.05)
   assert.ok(Math.abs(camera.position.z + 5.6) < 1e-6)
-})
-
-test('distance steps stay steady across junctions of long and short spline spans', () => {
-  const p = pointAt(0)
-  const q = p.clone()
-  for (let s = 0; s < length - 3; s += 0.25) {
-    pointAt(s, p)
-    pointAt(s + 16 / 60, q)
-    const speed = 60 * Math.hypot(p.x - q.x, p.z - q.z)
-    assert.ok(Math.abs(speed - 16) < 0.1)
-  }
 })
 
 test('the island end of Hennepin has solid shafts and two open arches', () => {

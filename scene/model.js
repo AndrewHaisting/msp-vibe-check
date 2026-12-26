@@ -19,7 +19,6 @@ export function seedRandom(seed) {
     return state[0] / 4294967296
   }
 }
-export const rand = seedRandom(41923)
 
 export function surface(color, options = {}) {
   return new T.MeshStandardMaterial({ color, roughness: 0.85, ...options })

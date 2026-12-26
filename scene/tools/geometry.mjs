@@ -17,8 +17,6 @@ export async function study() {
   export { streets } from './trails/streets.js'
   export { slope } from './bank.js'
   export { hillside } from './east-approach.js'
-  export { constrain,flightFloor } from './navigation.js'
-  export * from './river/course.js'
 `,
     },
     bundle: true,
@@ -59,7 +57,6 @@ export function triangles(scene, add) {
     a = new Vector3(),
     b = a.clone(),
     c = b.clone()
-  let n = 0
   scene.traverse((obj) => {
     if (!obj.isMesh || !obj.geometry.attributes.position || obj.userData.moving) return
     const p = obj.geometry.attributes.position,
@@ -76,9 +73,7 @@ export function triangles(scene, add) {
         b.fromBufferAttribute(p, idx ? idx[i + 1] : i + 1).applyMatrix4(world)
         c.fromBufferAttribute(p, idx ? idx[i + 2] : i + 2).applyMatrix4(world)
         add(a, b, c, obj.name)
-        n++
       }
     }
   })
-  return n
 }

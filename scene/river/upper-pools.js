@@ -20,7 +20,6 @@ const CC = [435.4, second, -26.2],
   GG = [401, second, -118.8]
 const gate = (u, t, y) => [611.4 + 0.849 * u + 0.529 * t, y, -153.7 - 0.529 * u + 0.849 * t]
 const E = gate(-12, 64, second)
-export const wall = [d, e]
 export const rolls = [
   [a, b, 0, first, 4.3],
   [b, c, 0, first, 4.3],
