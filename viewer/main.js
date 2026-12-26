@@ -57,7 +57,7 @@ async function start() {
 
   const { close } = panels({ canvas, release })
   const places = [{ name: 'Grain Belt sign', position: world.camera.position, view: opening }]
-  teleport({ camera, aim, places, release, close })
+  teleport({ canvas, camera, aim, places, release, close })
   const display = instruments({ camera, aim })
   const lights = document.querySelectorAll('[data-light]')
   for (const button of lights)
@@ -70,8 +70,7 @@ async function start() {
 
   function render(isNight) {
     world.update(elapsed, isNight)
-    if (world.render) world.render(camera)
-    else renderer.render(world.scene, camera)
+    world.render(camera)
   }
   const gl = renderer.getContext()
   let last

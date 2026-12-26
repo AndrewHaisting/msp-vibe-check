@@ -16,9 +16,12 @@ export function panels({ canvas, release }) {
     canvas.focus({ preventScroll: true })
   }
   function toggle(button, target) {
-    const opening = target.hidden
+    if (!target.hidden) {
+      if (target.contains(document.activeElement)) close()
+      else collapse()
+      return
+    }
     collapse()
-    if (!opening) return
     release()
     if (document.pointerLockElement) document.exitPointerLock()
     panel = target

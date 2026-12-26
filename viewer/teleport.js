@@ -1,4 +1,4 @@
-export function teleport({ camera, aim, places, release, close }) {
+export function teleport({ canvas, camera, aim, places, release, close }) {
   const menu = document.querySelector('#places')
 
   function visit({ position, view }) {
@@ -18,7 +18,7 @@ export function teleport({ camera, aim, places, release, close }) {
     menu.append(item)
   }
   addEventListener('keydown', e => {
-    if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return
+    if (e.altKey || e.metaKey || e.ctrlKey || e.repeat || canvas.hasAttribute('aria-busy')) return
     if (e.key === 'Home') visit(places[0])
   })
 }

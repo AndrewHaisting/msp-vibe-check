@@ -195,9 +195,9 @@ const height = page => page.textContent('#altitude span')
 const place = page => page.textContent('#locator span')
 const openingPlace = '44.98538°N  93.26488°W'
 
-async function hold(page, key, until) {
+async function hold(page, key, until, value) {
   await page.keyboard.down(key)
-  await page.waitForFunction(until)
+  await page.waitForFunction(until, value)
   await page.keyboard.up(key)
   await nextFrame(page)
 }
@@ -221,7 +221,7 @@ test('teleporting returns to the opening view and keeps the lights', async t => 
     () => page.keyboard.press('Home'),
   ]) {
     await hold(page, 'Space', climbed)
-    await hold(page, 'd', openingPlace => document.querySelector('#locator span').textContent !== openingPlace)
+    await hold(page, 'd', openingPlace => document.querySelector('#locator span').textContent !== openingPlace, openingPlace)
     await page.mouse.move(640, 300)
     await page.mouse.wheel(0, -180)
     await nextFrame(page)
@@ -253,20 +253,28 @@ test('opening the menu frees a captured mouse and stops a held key', async t => 
   await page.waitForFunction(() => document.pointerLockElement)
   await page.keyboard.down('Space')
   await page.waitForFunction(climbed)
+  await page.keyboard.down('w')
   await page.keyboard.press('t')
   await page.locator('#teleport').waitFor()
   await page.waitForFunction(() => !document.pointerLockElement)
+  await page.keyboard.down('w')
   await page.waitForTimeout(150)
-  const stopped = await height(page)
+  const stopped = [await height(page), await place(page)]
   await page.waitForTimeout(250)
-  assert.equal(await height(page), stopped)
+  assert.deepEqual([await height(page), await place(page)], stopped)
+  await page.keyboard.up('w')
   await page.keyboard.up('Space')
+  await page.keyboard.press('t')
+  assert.ok(await page.locator('#teleport').isHidden())
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'CANVAS')
+  await page.keyboard.press('t')
   await page.keyboard.press('Escape')
   assert.ok(await page.locator('#teleport').isHidden())
   await page.keyboard.press('h')
   assert.equal(await page.locator('#altitude').isVisible(), false)
   await page.mouse.click(350, 450)
   await page.locator('#altitude').waitFor()
+  assert.equal(await page.evaluate(() => Boolean(document.pointerLockElement)), false)
 })
 
 test('the controls and both sheets fit narrow and landscape phones', async t => {

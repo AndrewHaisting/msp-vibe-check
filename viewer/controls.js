@@ -32,12 +32,12 @@ export function controls({ canvas, camera, aim, keys }) {
   }
   let lastW = -Infinity
   window.addEventListener('keydown', e => {
-    if (e.target instanceof HTMLSelectElement) return
     if (e.altKey || e.metaKey || e.ctrlKey) return
     if (e.key === ' ' && e.target instanceof HTMLButtonElement) return
     if (e.key === ' ') e.preventDefault()
+    if (e.repeat) return
     keys.add(e.key.toLowerCase())
-    if (e.repeat || e.key.toLowerCase() !== 'w') return
+    if (e.key.toLowerCase() !== 'w') return
     if (e.timeStamp - lastW < doubleTap) sprint('key', true)
     lastW = e.timeStamp
   })
