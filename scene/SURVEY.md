@@ -1,6 +1,6 @@
 # What is measured, fitted or estimated
 
-[Scene guide](README.md) · [Asset credits](SOURCES.md)
+[Asset credits](SOURCES.md)
 
 The coordinates are local meters. X increases roughly downstream. Positive Z follows the bridge toward downtown, and Y is up. Horizontal zero is at 44.9861386° N, 93.2634441° W near the sign. The modeled water surface is Y = 0. The scan's water returns put it near elevation 244.53 m. This is a fixed datum for a single scene. Water levels vary.
 
@@ -63,7 +63,7 @@ At the island end of the bridge, three estimated eye positions at X = 41 m, Y = 
 
 - The [NOAA equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) give about 268° azimuth and 25.5° elevation for August 7 at 18:00 CDT in Minneapolis. The direct light, foliage, bridge and water use this direction. Clouds, exposure, haze and the blue night illumination are artistic choices.
 - [Historic July flow at Anoka](https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html) supplies regional context. The mid-channel velocity near (+0.45, −0.067) m/s in X and Z is an estimate. Depth, color, near-bank shear, ripple speed and the distribution of floating flecks are visual approximations.
-- Astra’s final River view opens 1.85 m above the water. The historical Close and Underneath frames used eyes about 1.76 m above the walk and 1.55 m above water, respectively. The [live viewer](README.md#navigation) reaches all three locations by free flight.
+- Astra’s final River view opens 1.85 m above the water. The historical Close and Underneath frames used eyes about 1.76 m above the walk and 1.55 m above water, respectively. The [live viewer](../viewer/main.js) reaches all three locations by free flight.
 
 Data derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) are shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Elevations derive from USGS 3DEP public domain data.
 

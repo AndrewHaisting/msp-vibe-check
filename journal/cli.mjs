@@ -17,7 +17,7 @@ const usage = {
 const syntax = command => ('journal ' + command + ' ' + usage[command]).trim()
 const help = Object.keys(usage).map(syntax).join('\n') +
   '\nJSON is a file path or - for stdin. Run from the scene repository root.' +
-  '\n--counters FILE reads token counts, compaction timestamps or both. See journal/adapters/README.md for local adapters.'
+  '\n--counters FILE reads token counts, compaction timestamps or both. For Codex session logs, see journal/README.md#codex-session-adapter.'
 const root = 'journal'
 const runsDir = 'runs'
 // The original and Astra snapshots predate the scene directory rename.

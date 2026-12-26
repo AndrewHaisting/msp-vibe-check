@@ -1,6 +1,6 @@
 # Materials, data and visual references
 
-[Scene guide](README.md) · [Measurements and estimates](SURVEY.md) · [Astra’s illustrated journal index](../runs/astra-overnighter-conversion/inputs/evidence.md)
+[Measurements and estimates](SURVEY.md) · [Astra’s illustrated journal index](../runs/astra-overnighter-conversion/inputs/evidence.md)
 
 ## What ships in the world
 
