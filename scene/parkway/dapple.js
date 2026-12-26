@@ -2,8 +2,6 @@ import * as T from 'three'
 import { toSun } from '../sky.js'
 import { gust } from '../wind.js'
 
-// Project along the evening sun onto a plane parallel to the local
-// river surface. Shear into the narrow strip occupied by the trees.
 const project = `
   uniform vec3 sunDirection;
   vec2 shadowPlane(vec3 p){
@@ -37,9 +35,6 @@ const shade = `
   }
 `
 
-// The sun shadow for the entire river has texels wider than a leaf.
-// Rasterize the local sprays once, into one channel with mipmaps. Tiny
-// offsets carry wind through the shadow without rebuilding it each frame.
 export function canopyLight(scene, renderer, time, night) {
   if (renderer.capabilities.maxTextureSize < 4096) return
   const map = new T.WebGLRenderTarget(4096, 1024, {

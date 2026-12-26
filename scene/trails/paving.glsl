@@ -25,7 +25,6 @@ void main() {
   vec3 coating = yellow;
   float curb = 0.;
   if (kind < 2.5) {
-    // Local street, two-way arterial or a street with paired bike lanes.
     float shoulder = kind>1.5 ? 1.86 : .44;
     float track = d - (section.z - shoulder)*.5;
     float wear = smoothstep(.17,.52,abs(abs(track)-.81));
@@ -38,8 +37,6 @@ void main() {
       paint = max(paint,white);
     }
   } else if (kind < 4.5) {
-    // Asphalt. Two-way trails get a broken line. Keep it clear of
-    // corners where the ground offsets are less than a brush width.
     base = vec3(.094,.091,.09);
     base *= .9+.13*smoothstep(.08,.57,abs(d-section.z*.51));
     base *= .87+.13*smoothstep(.014,.22,edge+.095*dust.x);

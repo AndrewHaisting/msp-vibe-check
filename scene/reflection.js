@@ -3,16 +3,11 @@ import * as T from 'three'
 import { falls, lower, ford, level } from './river/course.js'
 import { samples } from './film.js'
 
-// Within a drop, reflect the two flat surfaces on either side. Moving the
-// plane with the eye would clip the downstream piers halfway up their legs.
-// Fade in the farther pool before reaching the lip and out below headwater.
 export function planes(x, y, z, out) {
   const { smoothstep } = T.MathUtils
   const u = falls(x, z)
   let d, up, down, reach
   if (z < -239 && x < 902) {
-    // The East Channel stays at headwater past Third Avenue. Its
-    // intake runs beside the island all the way to the laboratory.
     d = x - 738
     up = 0
     down = -15.93
@@ -45,10 +40,6 @@ export function planes(x, y, z, out) {
   return out.set(down, up, weight * above)
 }
 
-// Some triangles are oblique slivers across most of the river. Their
-// boxes extend behind both ends of the apron, even beyond the horizon.
-// Clip only candidates that pass the box test. Reuse the two buffers.
-// Each plane can add at most one vertex to a convex polygon.
 const polygon = () => Array.from({ length: 11 }, () => new T.Vector3())
 const input = polygon(),
   output = polygon()
@@ -80,9 +71,6 @@ function visibleTriangle(vertices, frustum, head, edge) {
   return true
 }
 
-// The other pool costs a whole second scene render. Skip it only
-// when every patch that could sample it lies outside the eye. This
-// includes elevated lock chambers crossing the main river's contours.
 export function seesPool(patches, pools, frustum) {
   const head = pools.y > pools.x
   const edge = T.MathUtils.lerp(pools.x, pools.y, 0.33)
@@ -164,9 +152,6 @@ export function reflection(renderer, time, night) {
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     stamp = -1
   })
-  // Render from the same depth in Three's render stack as the main pass.
-  // Rendering inside a water draw changes the lighting state for every
-  // shared material twice, even when exactly the same lights are active.
   function paint(s, c, water) {
     renderer.getDrawingBufferSize(size)
     const width = Math.round(T.MathUtils.clamp((compact ? 0.4 : 0.61) * size.x + 66, 320, 1440))

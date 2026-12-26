@@ -1,6 +1,3 @@
-// Geometry often arrives one member at a time, without an initial count.
-// Write directly into fixed-size blocks and pack a single GPU buffer at
-// the end. No resize copies and no double-precision array for each batch.
 export class FloatRows {
   constructor(width, capacity = 1024) {
     this.width = width

@@ -11,8 +11,6 @@ from scipy.ndimage import gaussian_filter
 
 from atlas import LAT, LON
 
-# Degrees / pixel, centered on the flight column. Cover the western part
-# of the metro and past Stillwater to the edge of the Minnesota extract.
 SIZE, STEP = 8192, 14
 DX, DY = STEP / 78865, STEP / 111130
 LIGHT = dict(motorway=240, trunk=218, primary=205, secondary=182,
@@ -43,8 +41,6 @@ def roads(folder):
         for i in range(0, len(paths), 6000):
             geometry = dict(type="MultiLineString", coordinates=paths[i:i+6000])
             rasterize([(geometry, level)], out=grid, transform=bounds)
-    # Estimate lamp brightness and spill. Preserve intersections, ramps
-    # and the hierarchy of local streets, arterials and freeways.
     sharp = gaussian_filter(grid, .52, output="f4")
     spill = gaussian_filter(grid, 2.15, output="f4")
     sharp *= 1.06

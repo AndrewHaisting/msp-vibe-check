@@ -3,7 +3,6 @@ import { createReadStream, closeSync, fstatSync, openSync, readSync, readdirSync
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-// Match only the opted-in thread. Never copy conversation text into state.
 function rollout(thread) {
   if (!thread || !/^[a-f\d-]+$/i.test(thread)) return
   const home = process.env.CODEX_HOME || join(homedir(), '.codex')
@@ -22,8 +21,6 @@ function find(dir, thread, depth = 0) {
   }
 }
 
-// The counter tail can miss earlier events. Require the launch checkpoint so a
-// truncated log cannot turn missing history into an observed zero.
 export async function compactions({ thread, response }, finishing) {
   if (!response || (finishing && thread !== process.env.CODEX_THREAD_ID)) return null
   try {
@@ -66,7 +63,6 @@ export function sample() {
       } }
     }
   } catch {
-    // Missing, partial or unrecognized telemetry leaves the interval unattributed.
   } finally {
     if (fd !== undefined) closeSync(fd)
   }

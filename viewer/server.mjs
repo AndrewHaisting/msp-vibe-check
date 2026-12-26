@@ -11,7 +11,6 @@ function acceptsGzip(header = '') {
 }
 
 export async function serve({ port = 0, preview = false } = {}) {
-  // Finish both steps before listening so the first visit pays neither cost.
   const html = preview ? Buffer.from(await buildScene()) : null
   const gzip = preview ? gzipSync(html) : null
   const server = createServer(async (request, response) => {

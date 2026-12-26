@@ -3,17 +3,12 @@ import streetData from './assets/flight/streets.bin'
 import { strokes } from './street-plan.js'
 import { compact } from './quality.js'
 
-// Concentrate texels around the bridge. The centre uses roughly .46 m
-// per texel on desktop. The same texture reaches 3.3 km in each direction.
 export const streetsUV = `
   vec2 streetPosition(vec2 p) {
     return asinh((p-vec2(13.2,141.))/310.)/asinh(3330./310.);
   }
 `
 
-// Draw the network once in survey space. Mips integrate footways, lamp
-// pools and painted lines as they recede. The ground shader projects the
-// result onto the terrain so streets can't clip or hover over hillsides.
 export function streets(renderer) {
   const size = Math.min(renderer.capabilities.maxTextureSize, compact ? 2048 : 4096)
   const plan = new T.WebGLRenderTarget(size, size, {
@@ -61,7 +56,6 @@ export function streets(renderer) {
         float shade, amber=0., beam=0.;
         float mask=clamp(.5+edge/across,0.,1.);
         if (kind>7.5) {
-          // Crosswalks over the paved network.
           shade=.78;
           mask*=mix(bar(mod(station,1.45)-.725,.56,along),.38,smoothstep(.5,1.4,along));
         } else if (kind<2.5) {

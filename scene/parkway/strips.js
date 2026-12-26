@@ -1,9 +1,6 @@
 import * as T from 'three'
 import { mesh } from '../model.js'
 
-// Sweep transverse profiles along a run. Keep a separate pair of vertices
-// at hard corners. UVs are metres along and across the surface. The last
-// pair holds the distances to both edges for wear and contact shadows.
 export function strips(parent, material, reflect = false) {
   const positions = [], uv = [], margins = [], indices = []
   const patches = [], smooth = []
@@ -14,8 +11,6 @@ export function strips(parent, material, reflect = false) {
     margins.push(left, right)
   }
   function add(rows, cut) {
-    // Compute a common normal on the intact grid. Clipping interpolates
-    // it at the cut edge, including vertices shared by concrete and turf.
     if (cut) {
       const along = new T.Vector3(), across = new T.Vector3(), temp = new T.Vector3()
       rows.forEach((row, j) => {

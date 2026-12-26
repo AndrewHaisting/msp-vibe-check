@@ -9,9 +9,6 @@ import { lights } from './lighting.js'
 
 const panel = 1.61
 
-// Build one decorative panel in the XY plane. Each section shares these
-// buffers. At walking distance the open circles and plate fixings are
-// actual ironwork, so the view through to the river changes with each step.
 function railingSection(level) {
   const parts = []
   const post = -panel / 2
@@ -57,8 +54,6 @@ function railingSection(level) {
   return mergeGeometries(parts)
 }
 
-// The satin finish catches a long sky reflection along the rounded grip.
-// Reuse the bridge's weathered steel for the small variations in the paint.
 function iron(lit, map, options) {
   const material = surface(0xffffff, { metalness: 0.41, roughness: 0.37, ...options })
   material.onBeforeCompile = shader => {
@@ -104,16 +99,12 @@ function fence(parent, lit, map, shade, guards) {
     }
   }
   for (const [a, b] of guards) run(a, b, false)
-  // The last section around the excavation and the first on the
-  // river are over 120 m apart. Give them independent bounds.
   const hollow = matrices
   matrices = []
   const at = x => V(x, walkY(x), edgeZ(x) + 0.028)
   for (let i = 1; i < breaks.length; i++) {
     if (breaks[i] - breaks[i - 1] > .05) run(at(breaks[i - 1]), at(breaks[i]))
   }
-  // Short runs allow the frustum test to cull most of the bank when
-  // looking across the water, and keep level changes away from the eye.
   for (const group of [hollow, matrices]) {
     for (let i = 0; i < group.length; i += 11) {
       const n = Math.min(11, group.length - i)

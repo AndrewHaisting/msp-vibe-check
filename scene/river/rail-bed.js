@@ -1,5 +1,3 @@
-// BNSF Wayzata Subdivision. Distances in metres from the island end
-// of the main truss, increasing toward the downtown riverwalk.
 export const islandRail = [-246.02, 42.2, -0.204, 0.979]
 export const railHeight = (t) => 7.88 - Math.max(0, t) * 0.0048 + Math.min(0, t) * 0.00356
 
@@ -8,8 +6,6 @@ export function railOffset(x, z) {
   return (x + 246.02) * 0.979 + (z - 42.2) * 0.204
 }
 
-// Coarse bank triangles otherwise come through the ballast on the
-// island. Carry a narrow cut to each approach, leaving the trees above.
 export function trackBed(x, z, y) {
   const d = Math.abs(railOffset(x, z))
   if (d > 25 || y < 4) return y
@@ -18,7 +14,6 @@ export function trackBed(x, z, y) {
   return Math.min(y, bed + Math.max(0, d - 8.25) * (Math.abs(t + 148) < 36 ? 1.33 : 0.45))
 }
 
-// Street approaches through the wooded portions of the island.
 export function roadside(x, z) {
   if (x < -304 || x > -145) return z
   const center =
@@ -40,8 +35,6 @@ export function streetGrade(t) {
   return 14.93 - 0.044 * t
 }
 
-// Keep the floor at the railhead only on land. Both river openings and
-// the cut under Nicollet Street must remain flyable at low altitude.
 export function railGround(x, z) {
   if (x < -364 || x > -118 || z < -409 || z > 299) return -Infinity
   const signed = railOffset(x, z)
@@ -52,8 +45,6 @@ export function railGround(x, z) {
     height = railHeight(t) + 0.093 - Math.max(0, u - 4.59) * 1.27
   }
   for (const v of [-20.22, -268.95]) {
-    // Follow the skew and fall of the crossing panels and their ramps,
-    // rather than holding the railhead datum a full 26 m from the tracks.
     const skew = v === -268.95 ? -.105 : -.193
     const off = Math.abs(t - v - signed * skew)
     if (u >= 26 || off > 6.3) continue

@@ -1,8 +1,6 @@
 import * as T from 'three'
 import { V } from '../model.js'
 
-// Ground small fittings whose feet are entirely inside a single sun
-// shadow texel. Each entry follows the grade of the surface it touches.
 export function contacts(parent) {
   const spots = []
   function at(x, y, z, w, l, yaw = 0, slope = 0) {

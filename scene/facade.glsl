@@ -18,8 +18,6 @@ float bar(vec2 p, vec2 r, vec2 aa) {
 }
 
 vec3 rooftop(float seed, float light) {
-  // Anchor the value to the actual roof and yard below, but keep the
-  // membrane and banks of small exhaust housings square to the building.
   vec2 en=eastNorth(world.xz-column);
   vec2 uv=surveyUV(en,length(en));
   vec3 aerial=surfaceColor(periodic(meridian,uv));
@@ -47,8 +45,6 @@ vec3 rooftop(float seed, float light) {
 
 uniform sampler2D heights, cloudField;
 
-// The same bank of clouds that lies over the bridge. A rougher lobe picks
-// out the long breaks in the cloud rather than individual bright pixels.
 vec3 cloudLight(vec3 ray, float forward) {
   float h=clamp(ray.y,.0,1.);
   vec2 uv=vec2(atan(ray.x,-ray.z)/turn+CLOUD_OFFSET,asin(h)*.63662);
@@ -73,8 +69,6 @@ vec3 reflectedDistrict(vec3 ray, vec3 sky, float roughness) {
   vec3 pavement=surfaceColor(textureLod(meridian,uv,2.55).rgb);
   vec3 city=mix(.8*pavement+vec3(.022,.032,.048),sky,smoothstep(-.12,.04,slope));
   if (world.y>32. && slope<1.4) {
-    // Ray intervals grow with distance. The roof atlas is aligned to the
-    // survey at two or three metres per texel, Z toward the bottom.
     float reach=4.;
     vec2 start=world.xz+outside.xz*2.2;
     for (int i=0; i<REFLECTION_STEPS; i++) {
@@ -141,8 +135,6 @@ vec3 frontage(float kind, float seed, float level, float light) {
   vec3 wall=paint*mix(illumination,vec3(.05,.076,.126)+key*.009,night)*ao;
   if (kind<0.) return wall;
   if (kind==LIMESTONE) {
-    // The floodlights catch the fronts of the gold shafts, then the
-    // marble above the broad shoulders, leaving dark gaps between piers.
     float endFace=abs(dot(outside.xz,vec2(.47,.8826)));
     float shoulder=smoothstep(142.,169.,world.y)*endFace;
     float upper=smoothstep(207.,218.,world.y);
@@ -218,8 +210,6 @@ void main(){
   float kind=facade.x, seed=facade.y;
   float light=cityLight(world);
   vec3 color=kind< -1.5 ? rooftop(seed,light) : frontage(kind,seed,facade.z,light);
-  // The endpoint can be at the same altitude as the viewer. Integrate
-  // over this short segment, not all the way to the surface.
   vec3 delta=world-cameraPosition;
   float range=length(delta);
   vec3 d=delta/range;

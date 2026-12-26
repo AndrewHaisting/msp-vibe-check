@@ -1,8 +1,6 @@
 import { Vector3 } from 'three'
 import { downtown, roadway } from './road.js'
 
-// Continue from the last shear joint to the city grid. The skew of
-// First Street is easiest to express as a Z offset across the two decks.
 const first = downtown[0][0] - .18
 const last = downtown.at(-1)[0]
 const concrete = 0xc4beb1
@@ -17,7 +15,6 @@ export function bluff(quad) {
       return [at.x, at.y + rise, z]
     }
     function strip(lo, hi, x, y, u, v, tint) {
-      // Split even the short paint lines where the road changes slope.
       for (let i = 1; i < downtown.length; i++) {
         const a = Math.max(lo, i === 1 ? first : downtown[i - 1][0])
         const b = Math.min(hi, downtown[i][0])
@@ -26,7 +23,6 @@ export function bluff(quad) {
     }
     const crossing = 353 - side * 3
     strip(first, last, -6.9, 0, 6.9, 0, 0xb8b9ba)
-    // Outside curb, paving, fascia and the join to the last sidewalk slab.
     for (const [lo, hi] of [[first, crossing - 7.3], [crossing + 7.3, last]]) {
       strip(lo, hi, 6.9, -.13, 6.9, .191, concrete)
       strip(lo, hi, 6.9, .191, 11.48, .226, sidewalk)
@@ -60,7 +56,6 @@ export function bluff(quad) {
         strip(z - 1.63 + shift, z + 1.63 + shift, t, .012, t + .55, .012, stripe)
       }
     }
-    // Drain channels at the back of each island and the low median wall.
     strip(first, 328, -6.9, .05, -6.59, .05, 0x9c9182)
     strip(first, 328, -6.9, .675, -6.59, .675, sidewalk)
     strip(first, 328, -6.59, .675, -6.59, 0, concrete)

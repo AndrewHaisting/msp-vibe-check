@@ -2,8 +2,6 @@ import { MathUtils, Vector3 } from 'three'
 import { bend, grade, origin, skew, station } from '../alignment.js'
 
 const { lerp } = MathUtils
-// One row gives Z, X and Y toward downtown, then X and Y toward the island.
-// The ribbons, pavement cuts and wheels all use the same cross sections.
 export const island = [
   [-51.28, 51.51, 10.44, 69.47, 10.44],
   [-59.8, 51.29, 9.98, 69.39, 9.96],
@@ -58,7 +56,6 @@ function sample(rows, z, col) {
   return lerp(a[col], b[col], (z - a[0]) / (b[0] - a[0]))
 }
 
-// side = +1 runs toward the sign (-Z). The driver's right is outboard.
 export const offsets = [-4.29, -0.62, 3.36]
 export function roadway(side, z, out = new Vector3(), offset = 0) {
   if (z < island[0][0] || z > end) {
@@ -66,15 +63,12 @@ export function roadway(side, z, out = new Vector3(), offset = 0) {
     const col = column(side)
     return out.set(sample(rows, z, col) + side * offset, sample(rows, z, col + 1), z)
   }
-  // Invert the slight plan rotation at the desired world Z.
   const u = side * (8.98 + offset)
   const along = (z + (u + bend(z)) * sin) / cos
   return out.set(origin + (u + bend(along)) * cos + along * sin, grade(along) - 0.2355, z)
 }
 
 const at = new Vector3()
-// Canopy peaks may overhang the street. Move their trunks onto the
-// verge, or into the widening triangle between the east approaches.
 export function avenueVerge(x, z) {
   if (x < -78 || x > 190 || z < -406 || z > 510 || (z > -51 && z < 255)) return x
   const left = roadway(-1, z, at).x
@@ -85,8 +79,6 @@ export function avenueVerge(x, z) {
   return x < (left + right) / 2 ? left - 10 : right + 10
 }
 
-// Lower only the broader terrain. This margin also catches the outside
-// vertices of triangles which span the street on the way down to the bank.
 export function avenueCut(x, z, y) {
   if (x < -78 || x > 190 || z < -425 || z > 535 || (z > -42 && z < 244)) return y
   for (let side = -1; side <= 1; side += 2) {
@@ -97,8 +89,6 @@ export function avenueCut(x, z, y) {
   return y
 }
 
-// Seat free flight on each landing, keeping the East Channel below the
-// two smaller bridges open. The main span has its own two-sided limit.
 export function avenueFloor(x, z) {
   if (x < -78 || x > 190 || z < -397 || z > 510 ||
       (z > -325 && z < -193) || (z > -50 && z < 255)) return -Infinity

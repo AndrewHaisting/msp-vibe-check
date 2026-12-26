@@ -1,6 +1,3 @@
-// Sort only opaque repeated parts. At grazing distance most of the bolts,
-// spindles and pickets are narrower than one sample. Use the middle dimension
-// with a small allowance for long members. Keep light emitters at every range.
 export function sortParts(mesh) {
   const g = mesh.geometry,
     mat = mesh.material,
@@ -32,7 +29,6 @@ export function sortParts(mesh) {
     const c = dz * Math.sqrt(m[j + 8] ** 2 + m[j + 9] ** 2 + m[j + 10] ** 2)
     const longest = Math.max(a, b, c)
     const span = a + b + c - longest - Math.min(a, b, c)
-    // Stagger equal-size pieces so an entire run never vanishes at once.
     const fraction = (i * 0.618033989) % 1
     widths[i] =
       coat && coat.getX(i) !== 0

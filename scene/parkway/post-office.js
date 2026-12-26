@@ -3,8 +3,6 @@ import { V } from '../model.js'
 import { lamps } from '../lamps.js'
 import { construction, cladding } from './facade.js'
 
-// The front of the 1980s addition is set at a different angle to
-// the First Street grid. Heights are metres above the Mississippi.
 const pitch = 5.08
 const limestone = 0xe3bf90, trim = 0xd0ac7e, crest = 0xb89160
 const granite = 0x878482, iron = 0x3e3937, cope = 0xaca8a1
@@ -24,8 +22,6 @@ function slot({ block }, { solid, pane, carving }, x, depth, w, floor, head, rel
 function elevation(road, m) {
   const { block } = road
   const { stone, base: gray, solid } = m
-  // The attic is set well back. Its paired windows run parallel to
-  // the river, directly above the much taller lower slots.
   block(stone, -8.4, 120, 24.7, 31.05, 11.23, 12.37, limestone)
   block(solid, -8.47, 120.08, 30.98, 31.14, 11.12, 12.4, trim)
   block(gray, -7.55, 116.21, 2, base, 2.19, 12.19, 0x656364)
@@ -53,7 +49,6 @@ function arcade(road, m, bulbs) {
   const { details, lens, flare } = bulbs
   const spacing = 2*pitch
   const width = 6.12
-  // Arch soffit, with the spring line about three metres over the walk.
   const curve = new T.Shape()
   curve.moveTo(-width/2, 0)
   curve.quadraticCurveTo(0, 1.21, width/2, 0)
@@ -95,8 +90,6 @@ function arcade(road, m, bulbs) {
 }
 
 
-// Two flights rise to the elevated walk around the west end. The
-// landing lies on the First Street grid, before the arcade swings east.
 function cornerStair(city, m) {
   const { base: gray, solid } = m
   const { block, place } = city
@@ -168,7 +161,6 @@ function endWalls(site, city, m) {
 function olderBlock(road, city, m) {
   const { stone, base: gray, solid } = m
   const { block } = city
-  // Across the wedge where the two street grids meet.
   road.footprint(stone, [[-24.44, 13.46], [-18, 11.87], [135.5, 11.87],
     [141.36, 26.56], [156.85, 71.02], [4.6, 114.44]], 10.15, 30.63, limestone)
   block(gray, -.22, 158.5, -.58, 11.76, 45, 108.42, granite)
@@ -188,7 +180,6 @@ function olderBlock(road, city, m) {
     const d = end ? 34.07 : 1.13
     const fl = end ? 148.07 : -.15
     const fr = end ? 158.48 : 9.62
-    // Shoulder, projecting tower and set-back cap.
     block(gray, fl, fr, .08, 11.81, d - .21, 65.66, 0x69676a)
     block(stone, fl, fr, 11.81, 25.23, d, 25.73 + d, limestone)
     block(stone, fl + .1, fr - .11, 23.86, 30.83, d + 8.69, 44.67 + d, limestone)
@@ -215,8 +206,6 @@ function olderBlock(road, city, m) {
   }
 }
 
-// The lower service wing follows a curve on the approach to Third.
-// Its window rhythm changes near the round brick stack.
 function serviceWing(site, road, m) {
   const { stone, solid, base: gray } = m
   const edge = [[328.78,146.68], [345.04,142.26], [364.43,139.74],

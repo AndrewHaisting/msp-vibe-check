@@ -1,4 +1,3 @@
-// Exercise the same geometry as the viewer in Node, ignoring image bytes.
 import { build } from 'esbuild'
 import { Scene, Vector3, Matrix4, Triangle, Box3 } from 'three'
 import { pilot } from '../../viewer/voyage.js'
@@ -41,8 +40,6 @@ const p = new Vector3(),
   q = new Vector3(),
   size = new Vector3(),
   matrix = new Matrix4()
-// Vertical descent at the centre of every above-water face. The
-// corridor mesh alone lies several metres below some of these.
 const grids = new Scene()
 slope(grids, null)
 hillside(grids, { stone: { map: null } })
@@ -65,17 +62,13 @@ for (const { geometry } of grids.children) {
   console.log('Near bank faces', samples, 'minimum clearance', min.toFixed(3))
   assert.ok(samples > 0 && min >= eyeHeight - 0.001)
 }
-assert.ok(flightFloor(-241, 21) > 9.5) // West Island Avenue
-assert.ok(flightFloor(-220, -100) < 10) // open cut under Nicollet Street
+assert.ok(flightFloor(-241, 21) > 9.5)
+assert.ok(flightFloor(-220, -100) < 10)
 assert.ok(flightFloor(126, edgeZ(126)) >= walkY(126) + eyeHeight)
-// Check with every terrain overlay loaded. Stepping off the path into
-// flight must leave the eyes at exactly the same height.
 for (let i = 0; i <= Math.ceil(4 * (junction - start)); ++i) {
   const x = Math.min(junction, start + i / 4)
   assert.equal(flightFloor(x, walkZ(x)), walkY(x) + eyeHeight, 'pavement at X ' + x)
 }
-// Regression cases for a bluff crossing at the U, the gorge rim and
-// the foot of Ford's spillway. These use the actual triangulated bank.
 for (const [x, z] of [
   [1838, -1476],
   [5915, -2422],
@@ -109,8 +102,6 @@ for (let s = 0; s <= length; s += 0.5) {
   route.push(p.clone())
 }
 console.log('Terrain samples', route.length, 'blocked', blocked.length, blocked.slice(0, 3))
-// Transform each sample to the local unit box. Subtract its half extents
-// before measuring the distance in world metres, including diagonal beams.
 for (const obj of scene.children) {
   if (!obj.geometry?.attributes.finish) continue
   if (!obj.isInstancedMesh) {

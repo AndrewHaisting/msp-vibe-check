@@ -1,9 +1,6 @@
 import * as T from 'three'
 import trees from './allee.json'
 
-// The avenue trees are several metres apart. Store the nearest trunk
-// per quarter metre so the same irregular soil patch meets the bark
-// on a slope and on flat ground. Water-side shrubs root in the wall.
 export const basins = trees.filter(([, p]) => p[1] > 18).map(([, origin, data]) => {
   const bytes = atob(data)
   const radius = (bytes.charCodeAt(5) + bytes.charCodeAt(6) * 256) / 1000

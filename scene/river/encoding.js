@@ -1,4 +1,3 @@
-// Signed base-32 varints. The high bit of each six-bit symbol means continue.
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 const symbols = new Uint8Array(128)
 for (let i = 0; i < alphabet.length; i++) symbols[alphabet.charCodeAt(i)] = i

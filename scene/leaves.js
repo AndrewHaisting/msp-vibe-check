@@ -162,14 +162,11 @@ const leafVertex = `
   void main(){
     vec3 local=position;
     #ifndef INDIVIDUAL
-      // Bring the curved sheet onto its corner plane before exchanging
-      // indices. Its four corners, tile, tint and anchor stay identical.
       float reach=distance(instanceMatrix[3].xyz,cameraPosition)/projectionMatrix[1][1];
       vec3 flatTip=vec3(uv.x-.5-.09*uv.y,uv.y-.08,.19*uv.y-.20);
       local=mix(local,flatTip,smoothstep(39.,81.,reach));
     #endif
     #ifndef INDIVIDUAL
-      // Maintain crown coverage when a spray occupies only a few pixels.
       local*=1.+.426*smoothstep(146.,435.,reach);
     #endif
     vec3 p=(instanceMatrix*vec4(local,1.)).xyz;
@@ -292,8 +289,6 @@ function spray(steps = 2) {
   return geometry
 }
 
-// A few large, soft clusters preserve the green silhouette in the water.
-// Project these only in the mirror. The real branches are too fine to resolve.
 function reflectedCrowns(scene, stands, night) {
   const centers = [], colors = []
   for (const items of stands.values()) {
@@ -456,8 +451,6 @@ export function foliage(scene, stands, atlas, blades, time, night, park = false)
     if (!compact) {
       const flat = spray(1)
       flat.setAttribute('cell', near.geometry.attributes.cell)
-      // A second draw sharing both large attributes. Only the small
-      // template mesh and the camera mask differ.
       const far = new T.InstancedMesh(flat, material, 0)
       far.instanceMatrix = near.instanceMatrix
       far.instanceColor = near.instanceColor

@@ -18,7 +18,6 @@ def city_survey(file):
     def levels(points):
         _, ids = tree.query(points, k=9)
         y = np.median(ground[ids, 1], axis=1) - 244.53
-        # Keep the Hennepin cut below the deck right up to its abutment.
         x, z = points.T
         approach = (x >= 46) & (x <= 93)
         y[approach & (z > 237) & (z <= 257)] = 4.3
@@ -29,8 +28,6 @@ def city_survey(file):
 
 
 def refine(points, land, shore, levels):
-    # Start with the graded grid from the flight survey. Select vertices
-    # by height error, keeping the existing bank, bluff and rail sections.
     steps = np.arange(-124, 125)
     axis = np.round((5.5 * steps + .00162 * steps ** 3) * 4) / 4
     grid = np.stack(np.meshgrid(axis, axis), axis=-1).reshape(-1, 2)
@@ -60,9 +57,6 @@ def refine(points, land, shore, levels):
 
 
 def blend(v, heights, levels, distance):
-    # At the outer edge both datasets meet the same curved horizon.
-    # Far downriver do this inland only. The low pools must keep their
-    # true elevation all the way to the end of the modeled channel.
     extent = np.max(abs(v), axis=1)
     weight = ease((distance - 44) / 62) * ease((3840 - extent) / 390)
     fitted = heights + (levels(v) - heights) * weight
@@ -72,8 +66,6 @@ def blend(v, heights, levels, distance):
 
 
 def envelope(river):
-    # The regular water sheet extends under the shoreline. Bound it
-    # well before the terrain tapers down to the globe.
     region = river.buffer(350, quad_segs=2)
     left, bottom, right, top = region.bounds
     limits = []

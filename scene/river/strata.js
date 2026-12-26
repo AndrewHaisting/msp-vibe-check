@@ -1,5 +1,3 @@
-// One continuous bedding pattern for the bluff and the pieces standing
-// proud of it. R stores stone tone. G and B carry normal Y and X.
 export const rockGLSL = `
   uniform sampler2D cut;
   vec3 strataAt(vec3 p){

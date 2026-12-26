@@ -1,8 +1,6 @@
 import { deck, approaches, pier, signals, sides } from './spans.js'
 import { landing, lowryWalk } from '../trails/landings.js'
 
-// The western decks descend to the surveyed path rather than ending
-// above the bluff on the short generic approach.
 const eastOnly = sign => sign > 0 ? [0, 0] : undefined
 
 function camden(site) {
@@ -89,8 +87,6 @@ function rail(site, through) {
     box(iron, 0, rail - 0.54, t, width - 0.7, 0.45, length)
     if (through && !channel) box(iron, 0, rail - 1.75, t, width - 1.28, 1.46, length, 0.42)
   }
-  // At Camden Place a separate rail span carries the tracks over
-  // St Anthony Parkway and its path before the fill begins.
   const a = spans[0] - (through ? 18 : 58)
   const b = spans.at(-1) + 18
   if (!through) {

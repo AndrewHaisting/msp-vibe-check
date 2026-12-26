@@ -1,11 +1,8 @@
 import { MathUtils } from 'three'
 const { clamp, degToRad, radToDeg } = MathUtils
 
-// Adapted from the river scene.
 export const minFov = 5
 
-// A single pointer looks around. Two fingers either travel together or
-// spread to zoom. Choose a mode once per gesture from the latest position of each finger.
 export function gestures(canvas, camera, redraw, travel) {
   const contacts = new Map()
   const aim = { yaw: 0, pitch: 0, zoom: 1, home: true, lens: null, look, cancel, update, reframe, turn }
@@ -21,7 +18,6 @@ export function gestures(canvas, camera, redraw, travel) {
     aim.pitch = clamp(pitch, -Math.PI / 2, Math.PI / 2)
     redraw()
   }
-  // Captured-mouse look: moving right turns right, like a first-person game.
   function turn(dx, dy) {
     const speed = Math.min(2.4, camera.fov / 14) / canvas.clientHeight
     look(aim.yaw + dx * speed, aim.pitch - dy * speed)
@@ -45,7 +41,6 @@ export function gestures(canvas, camera, redraw, travel) {
       span: Math.max(4, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
     }
   }
-  // Unit-depth camera ray through the midpoint, in camera coordinates.
   function ray({ x, y }, slope) {
     return {
       u: ((2 * x) / canvas.clientWidth - 1) * camera.aspect * slope,
@@ -68,8 +63,6 @@ export function gestures(canvas, camera, redraw, travel) {
       altitude: (v * Math.cos(p) + Math.sin(p)) / Math.hypot(u, v, 1),
     }
   }
-  // Keep the same world direction between the fingertips. A centered
-  // change in field of view pushes the sign off either edge on a phone.
   function pinch(at) {
     const wanted = 2 * radToDeg(Math.atan((pair.slope * pair.start.span) / at.span))
     const normal = pair.fov / pair.zoom
@@ -79,8 +72,6 @@ export function gestures(canvas, camera, redraw, travel) {
     const p = Math.asin(clamp(s, -1, 1)) - Math.atan(v)
     look(pair.bearing - azimuth(u, v, p), p)
   }
-  // Coalesce pointer events so a parallel slide cannot look like a pinch
-  // merely because the browser delivered one finger before the other.
   function update() {
     if (!pending || !pair) return
     pending = false
@@ -99,7 +90,6 @@ export function gestures(canvas, camera, redraw, travel) {
     pair.last = at
   }
   canvas.addEventListener('pointerdown', (e) => {
-    // A captured mouse reports movement only; controls.js turns the camera.
     if (e.button !== 0 || contacts.size >= 2 || document.pointerLockElement === canvas) return
     canvas.setPointerCapture(e.pointerId)
     contacts.set(e.pointerId, e)
@@ -118,14 +108,10 @@ export function gestures(canvas, camera, redraw, travel) {
       dy = e.clientY - origin.y
     if (Math.hypot(dx, dy) >= 5) tap = false
     if (tap && e.pointerType === 'touch') return
-    // At screen center, a touch drag moves the scene about one pixel per
-    // finger pixel, even at full zoom. Retain the wider mouse turn.
     const turn = e.pointerType === 'touch'
       ? 2 * Math.tan(degToRad(camera.fov / 2))
       : Math.min(2.4, camera.fov / 14)
     const speed = turn / canvas.clientHeight
-    // Measure from the last contact. A moving pilot can change heading
-    // between events even when the finger is stationary.
     look(aim.yaw - dx * speed, aim.pitch + dy * speed)
     single(e)
   })

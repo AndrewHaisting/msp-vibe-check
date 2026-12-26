@@ -6,7 +6,6 @@ export function controls({ canvas, camera, aim, keys }) {
   const input = camera.userData.input = { forward: 0, right: 0, rise: 0, sprint: false }
   const coarse = window.matchMedia('(pointer: coarse)')
 
-  // ---- Desktop: pointer lock and double-tap sprint -------------------------
   const locked = () => document.pointerLockElement === canvas
   let down
   canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) down = { x: e.clientX, y: e.clientY } })
@@ -23,11 +22,9 @@ export function controls({ canvas, camera, aim, keys }) {
   })
   document.addEventListener('mousemove', e => {
     if (!locked()) return
-    // Some browsers emit a huge delta right after capture; ignore the spike.
     if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return
     aim.turn(e.movementX, e.movementY)
   })
-  // Track each source so releasing one never cancels the other's sprint.
   const sprinting = { key: false, stick: false }
   function sprint(source, on) {
     sprinting[source] = on
@@ -49,13 +46,11 @@ export function controls({ canvas, camera, aim, keys }) {
     if (e.key.toLowerCase() === 'w') sprint('key', false)
   })
 
-  // ---- Touch: stick and rise/descend buttons ------------------------------
   const pad = document.querySelector('.fly-pad')
   const thumb = pad.querySelector('.fly-thumb')
   const lift = document.querySelector('.fly-lift')
   const show = on => { pad.hidden = lift.hidden = !on }
   show(coarse.matches)
-  // A touch on a hybrid laptop reveals the controls too.
   canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') show(true) })
 
   function steer(e) {
@@ -67,7 +62,6 @@ export function controls({ canvas, camera, aim, keys }) {
     if (raw > 1) { x /= raw; y /= raw }
     const m = Math.min(1, raw)
     thumb.style.transform = `translate(${x * stickRadius * 0.8}px, ${y * stickRadius * 0.8}px)`
-    // Remap past the dead zone so speed starts at zero, not at a jump.
     const gain = m < deadzone ? 0 : (m - deadzone) / (1 - deadzone) / m
     input.right = x * gain
     input.forward = -y * gain
@@ -124,7 +118,6 @@ export function controls({ canvas, camera, aim, keys }) {
     for (const button of lift.children) button.classList.remove('on')
   }
   window.addEventListener('blur', release)
-  // Context menus on a long press would swallow the stick.
   for (const el of [pad, lift]) el.addEventListener('contextmenu', e => e.preventDefault())
   return release
 }

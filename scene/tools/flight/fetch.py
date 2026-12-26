@@ -25,7 +25,6 @@ def download(url, path):
 
 
 def landsat(folder):
-    # Public access signatures are short lived. Never write them to the cache.
     missing = [band for band in ("red", "green", "blue", "nir08")
                if not (folder / (band + ".tif")).exists()]
     if not missing:
@@ -65,7 +64,6 @@ def rasters(folder):
     download(NASA + "/content-feature/bluemarble/images/cloud_combined_2048.jpg", folder / "cloud.jpg")
 
 
-# L2 scenes around the central, higher resolution survey. Only read overviews.
 NEIGHBORS = (
     "LC08_L2SP_025029_20240831_02_T1",
     "LC08_L2SP_026028_20210814_02_T1",
@@ -85,7 +83,6 @@ def neighbors(folder):
     import numpy as np
     import rasterio
     import logging
-    # Restrict GDAL diagnostics to avoid printing signed download locations.
     logging.getLogger("rasterio").setLevel(logging.CRITICAL)
     for scene in NEIGHBORS:
         final = folder / (scene + ".npz")

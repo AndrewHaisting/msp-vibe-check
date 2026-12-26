@@ -53,7 +53,6 @@ test('long flights to the path clear the skyline and fit on the ascent clock', (
     const dest = origin.clone()
     path.place(dest, path.nearest(origin), 0)
     const flight = transfer(origin, dest)
-    // The fastest vertical leg takes .84 seconds per second of climb.
     const vertical = Math.abs(camera.climb.seconds(origin.y) - camera.climb.seconds(dest.y))
     assert.ok(flight.duration >= .84 * vertical && flight.duration < 53)
     const p = origin.clone(), prev = p.clone()

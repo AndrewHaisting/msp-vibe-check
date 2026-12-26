@@ -150,8 +150,6 @@ async function start() {
   }
   canvas.addEventListener('webglcontextlost', pause)
   canvas.addEventListener('webglcontextrestored', resume)
-  // Warm the local materials and the sun shadow while the remaining
-  // survey packets are still on their way.
   if (!gl.isContextLost()) {
     renderer.shadowMap.needsUpdate = true
     render(true)

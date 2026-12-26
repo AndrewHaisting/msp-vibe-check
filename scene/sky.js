@@ -8,7 +8,6 @@ const sunU = Math.atan2(toSun.x, -toSun.z) / (2 * Math.PI)
 const offsets = [0.607 - sunU, 0.566 - sunU]
 const altitude = T.MathUtils.radToDeg(Math.asin(toSun.y))
 const shift = (altitude / 13 - 1) / (1 - altitude / 90)
-// Share the azimuth and vertical remap with the curtain wall reflections.
 export const cloudProjection = {
   CLOUD_OFFSET: offsets[0].toFixed(7),
   CLOUD_STRETCH: shift.toFixed(7),
@@ -142,10 +141,6 @@ export function skyDome(scene, renderer, night, time, maps) {
   )
   dome.renderOrder = 2
   dome.frustumCulled = false
-  // Integrate subpixel geometry over the same survey footprint as the
-  // surrounding ground. The inverse depth test restricts this to samples
-  // occupied by local geometry. At the horizon each pixel covers more
-  // terrain. A long lens keeps the actual buildings in view much longer.
   const filter = new T.Mesh(
     dome.geometry,
     new T.ShaderMaterial({

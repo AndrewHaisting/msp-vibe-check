@@ -94,7 +94,6 @@ function imported(ref, runs) {
   return copy
 }
 
-// A catalog can gain locators without invalidating earlier snapshots.
 function mergeSource(a, b) {
   const { locators: old = {}, ...left } = a
   const { locators: added = {}, ...right } = b
@@ -106,8 +105,6 @@ function mergeSource(a, b) {
   return { ...left, locators: { ...old, ...added } }
 }
 
-// Resolve every dependency while the originating libraries are still available.
-// The same traversal checks a finished archive using only its own files.
 function snapshot(entry, runs, shared) {
   const { run, decisions, research, prompts } = entry
   const local = run.endedAt ? catalog(entry.components, entry.sources) : shared
@@ -150,7 +147,6 @@ function snapshot(entry, runs, shared) {
       throw Error(decision.id + ' needs a commit for a retained change. Without an edit, use unchanged, rejected or inconclusive.')
     promptLinks(decision, messages, true)
     subjects(decision, local)
-    // A local study can inform many decisions, but can only run inside one.
     let previous = Date.parse(decision.startedAt)
     for (const id of decision.nestedStudyIds ?? []) {
       const study = studies.get(id)

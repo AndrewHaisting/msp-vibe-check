@@ -8,8 +8,6 @@ import { inlandZ, trailWest, landY, wallStart, wallEnd } from './profile.js'
 const { cos, sin, PI } = Math
 const { clamp, lerp } = T.MathUtils
 
-// Small tufts close the silhouette at the lip of the pavement. Give
-// their normals an upward bias so both faces catch a little sky.
 function tuft(random) {
   const vertices = [], colors = [], normals = []
   for (let j = 0; j < 21; j++) {
@@ -113,8 +111,6 @@ export function verge(parent, lit, crossings) {
   const matrix = (x, y, z, scale) => new T.Matrix4().compose(V(x, y, z),
     new T.Quaternion().setFromAxisAngle(up, random() * 2 * PI), scale)
 
-  // Spend almost all of the geometry on the first metre, and keep
-  // some taller clusters just outside the reach of the mower.
   for (let a = 9; a < 511; a += 19) {
     const lawn = [], bed = []
     const stems = basins.filter(tree => tree.x > a - 2 && tree.x < a + 21)

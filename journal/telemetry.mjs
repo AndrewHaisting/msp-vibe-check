@@ -3,7 +3,6 @@ import { resolve } from 'node:path'
 import addFormats from 'ajv-formats'
 import * as codex from './adapters/codex.mjs'
 
-// Local adapter flags double as keys in existing private worktree state.
 const adapters = { codex }
 export const telemetryOptions = { counters: { type: 'string' } }
 for (const name of Object.keys(adapters)) telemetryOptions[name] = { type: 'boolean' }
@@ -19,7 +18,6 @@ export function startTelemetry(flags) {
   return state
 }
 
-// One snapshot per command keeps usage and compactions on the same reading.
 function source(state) {
   const { countersFile } = state
   if (!countersFile) {
@@ -36,13 +34,10 @@ function source(state) {
       compactions: initial => initial.thread === data.thread ? data.compactions : null,
     }
   } catch {
-    // An incomplete or unavailable snapshot is an unknown reading.
     return null
   }
 }
 
-// Keep only IDs and measured counters in private checkpoints. A thread alone
-// can identify the source of compactions when token readings are unavailable.
 function checkpoint({ thread, response, counts, compactions }) {
   const { inputTokens, cachedInputTokens, outputTokens, reasoningTokens } = counts ?? {}
   const values = [inputTokens, cachedInputTokens, outputTokens]
@@ -74,7 +69,6 @@ function inRun(timestamps, run) {
   return times.sort()
 }
 
-// Backfill only recovers events. It never takes a new token reading.
 export async function runTelemetry(state, run, { finishing = false } = {}) {
   const { initial } = state
   const result = { usage: run.usage, compactions: run.compactions ?? null }

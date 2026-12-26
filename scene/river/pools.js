@@ -3,9 +3,6 @@ import * as T from 'three'
 import { upperFaces } from './upper-pools.js'
 import { level, lower, ford, chambers } from './course.js'
 
-// Keep the reflecting surface inside the valley. The original flat
-// reaches run far past their banks. Clip each face to a strip spanning
-// both sides of the actual channel, interpolating Y on the same plane.
 function trim(vertices, indices) {
   const positions = [], faces = []
   const point = k => new T.Vector3().fromArray(vertices, indices[k] * 3)
@@ -28,7 +25,6 @@ function trim(vertices, indices) {
     const tri = [point(i), point(i + 1), point(i + 2)]
     const left = Math.min(tri[0].x, tri[1].x, tri[2].x)
     const right = Math.max(tri[0].x, tri[1].x, tri[2].x)
-    // Strip edges increase downstream. Most triangles overlap just one.
     let first = 1, end = envelope.length
     while (first < end) {
       const mid = (first + end) >> 1
@@ -54,8 +50,6 @@ function trim(vertices, indices) {
   return geo
 }
 
-// Align the narrow rows to the oblique crests. Each reach shares its
-// boundary vertices with the next, including the lock approaches.
 export function pools() {
   const vertices = [],
     indices = []
@@ -79,8 +73,6 @@ export function pools() {
       const k = i * stride + j
       indices.push(k - 1, k + stride - 1, k, k, k + stride - 1, k + stride)
     }
-  // Hold water level inside the closed chambers. The extra surface
-  // starts behind the upper gates and ends within the lower miter.
   for (const [x, z, ax, az, from, to, left, right, y] of chambers) {
     const k = vertices.length / 3
     for (const t of [left, right])
@@ -94,8 +86,6 @@ export function pools() {
       vertices.push(...p)
     }
   const geo = trim(vertices, indices)
-  // Bounds for the second mirror test. Paired faces in the long reaches,
-  // individual triangles in the non-convex pools at Third Avenue.
   const patches = []
   const p = new T.Vector3()
   for (let i = 0; i < indices.length; i += i < regular ? 6 : 3) {

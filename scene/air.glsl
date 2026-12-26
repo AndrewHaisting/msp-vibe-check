@@ -1,11 +1,7 @@
 vec3 solarDirection() {
-  // The night view is after sunset with the sun below the northwest horizon.
   return mix(toSun, normalize(vec3(-.927, -.285, .248)), night);
 }
 
-// Approximate slant column in vertical scale heights. At grazing incidence,
-// the spherical surface falls away quadratically. The half Gaussian along
-// the tangent integrates to sqrt(pi * R / (2 * scaleHeight)).
 vec2 columnDepth(float mu) {
   vec2 ratio = vec2(8000., 1200.) * (2. / (3.14159265 * R));
   return 1. / (.5 * mu + sqrt(.25 * mu * mu + ratio));
@@ -33,8 +29,6 @@ vec3 scattered(vec3 d, float sun, float forward, vec2 depth) {
   return mix(vec3(.0046, .016, .047), tint, day) * (1. - transmission(depth));
 }
 
-// A shallow summer haze layer. Contrast should fall off with range
-// even when the observer is still inside the denser air near the water.
 vec3 mist(vec3 d) {
   float sunward = .5 + .5 * dot(normalize(d.xz + .00001), normalize(toSun.xz));
   vec3 cool = vec3(.42,.505,.62);
@@ -50,8 +44,6 @@ vec3 valleyAir(vec3 color, vec3 d, float range) {
   return mix(mist(d), color, exp(-path * path));
 }
 
-// Between the observer and an object on the local elevation mesh,
-// use the same air column as the sphere behind it.
 vec3 aerialPerspective(vec3 color, vec3 offset) {
   vec3 d = normalize(offset);
   float h = max(0., cameraPosition.y);

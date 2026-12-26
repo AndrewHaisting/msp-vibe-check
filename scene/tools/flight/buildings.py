@@ -11,8 +11,6 @@ import shapely as shp
 from scipy.spatial import cKDTree
 
 DATUM = 244.53
-# A few structures receive custom treatment in the renderer. Ordinary
-# footprints carry no name, address, or entity id in the delivered mesh.
 KEYS = {
     166748034: "ids", 461224213: "wells", 1558948714: "capella",
     1558948712: "crown", 27346721: "sixth", 460863196: "carlyle",
@@ -44,7 +42,6 @@ def polygon(p):
 
 
 def plans(folder):
-    # Keep the previous hand-built compositions north of the main river.
     original = json.loads((Path(__file__).parents[2]/"plan.json").read_text())
     kept = [p for p in original["buildings"] if min(z for _, z in p["outline"]) <= 80]
     ids = {p["id"] for p in kept}
@@ -76,8 +73,6 @@ def heights(folder):
     cloud = np.load(folder/"city.npy", mmap_mode="r")
     x, y, z, kind = cloud.T
     ground = cloud[kind == 2]
-    # Unclassified returns include trees. The high noise class includes
-    # real roof surfaces downtown. Only consider clusters within a footprint.
     roofs = cloud[(kind == 1) | (kind == 18)]
     base = cKDTree(ground[:,(0,2)])
     top = cKDTree(roofs[:,(0,2)])
@@ -133,8 +128,6 @@ def buildings(folder):
             if not fitted and levels > 10:
                 levels = 3
             tag = 0
-        # Prefer a documented height for the tower, measured lower
-        # structures for podiums. Never extrude an entire plaza to its spire.
         if 3 <= tag < 270:
             height, method = tag, 'mapped'
         elif fitted is not None and (not levels or
@@ -161,7 +154,6 @@ def buildings(folder):
                  {"office","industrial","commercial","parking","warehouse"} else 0)
         if kind in {"parking","garage","garages"}:
             style = 4
-        # Keep the finer outlines of the recognizable landmarks.
         tol = .18 if wid in KEYS else min(5.5, .55 + distance*.00134)
         simple = shape.simplify(tol)
         scale = 4 if wid in KEYS else 2
@@ -181,8 +173,6 @@ def buildings(folder):
 
 
 def encode(rows, path):
-    # Points relative to the preceding vertex, using half metres (quarter
-    # metres on key buildings). Name index 0 means an ordinary building.
     data = bytearray()
 
     def varint(n):

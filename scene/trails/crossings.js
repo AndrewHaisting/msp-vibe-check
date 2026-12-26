@@ -2,9 +2,6 @@ import { ground } from '../river/ground.js'
 import { strips } from './lines.js'
 import { nearDetail } from '../detail.js'
 
-// The longitudinal itineraries leave the ground on nine short spans.
-// Width, plan and grades follow the same records as the paved surface.
-// The structural sections are estimates. Keep the navigable water open.
 export function trailBridges(works) {
   strips((kind, half, line, bankSpan) => {
     if (!bankSpan) return
@@ -61,16 +58,12 @@ export function trailBridges(works) {
   })
 }
 
-// Follow the dividing strip between the concrete footway and asphalt
-// south of 26th. Leave the single-width opening under the railway clear.
 export function olson(works) {
   const x0 = -2228.5, z0 = -231.8
   const { beam, box, lamp, finish } = works.site('Ole Olson trail', x0, z0)
   const steel = 0x3c4039
   strips((kind, half, line) => {
     const start = line[0]
-    // Offsets in metres along the three surveyed curves. Omit
-    // standards at narrow forks and beside the railway abutment.
     const distances = {
       '-2339.1': [72, 101],
       '-2228.5': [43, 72, 101, 130, 159],

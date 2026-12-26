@@ -19,8 +19,6 @@ s.prepare(water)
 
 
 def obstructions():
-    # Keep the crowns clear of the lock chambers, parks' trails,
-    # building footprints, road centre lines and elevated decks.
     for _, t, p, holes in features:
         if len(p) < 2 or holes is not None:
             continue
@@ -60,8 +58,6 @@ def rounded(values):
     return np.floor(values + 0.5).astype(np.int32)
 
 
-# Grid the highest few returns and compare against class 2 ground.
-# The survey's class 1 is unclassified. A tall flat roof isn't a tree.
 scan = np.load(cache / "survey.npy")
 x, y, z, c = scan.T
 k = (c == 1) & s.contains_xy(margin, x, z)
@@ -89,7 +85,6 @@ valid &= ~s.contains_xy(water, P[:, 0], P[:, 2])
 valid &= (shore < 215) | ((shore < 305) & (relief > 10))
 valid &= (shore < 95) | (relief > 4)
 at = np.where(valid)[0]
-# Keep the existing branch model in the opening and reject bridge and dam returns.
 print("unclassified cells", len(P), "rough", len(at), flush=True)
 blockers = s.STRtree(
     list(obstructions())
@@ -107,8 +102,6 @@ valid[at[hit]] = False
 at = np.where(valid)[0]
 print("outside clearances", len(at), flush=True)
 
-# Keep prominent crowns first with variable-radius nonmaximum suppression.
-# Sample more sparsely behind the first 100 m of forest.
 place = P[at][:, [0, 2]]
 rng = np.random.default_rng(97017)
 H = relief[at]
@@ -140,8 +133,6 @@ print(
     np.round(np.median(h), 2),
 )
 
-# Open sunlight at the top and core of each crown. Test the canopy
-# along a rising southern ray in the scene's afternoon light.
 tops = np.full((4280, 1450), -1e3, dtype=np.float32)
 I = rounded(P[:, 0] / 4) + 1600
 J = rounded(P[:, 2] / 4) + 880
@@ -155,7 +146,6 @@ for d in [4, 8, 12, 16, 21, 26, 32, 40, 51, 65]:
         np.maximum.reduce([tops[i, j], tops[i + 1, j], tops[i, j - 1]]) - y - 0.477 * d
     )
     light = np.maximum(light, np.clip(0.46 + shade / np.maximum(h * 0.75, 4), 0, 1))
-# Metre heights, three bits of solar exposure and a flag near the bank.
 attributes = np.column_stack(
     [
         rounded(x * 2),

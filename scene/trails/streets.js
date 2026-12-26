@@ -9,8 +9,6 @@ import { strips, markStrip, clearStrips } from './lines.js'
 import { drape, join } from './ribbon.js'
 import paving from './paving.glsl'
 
-// Split the draw list at neighbourhood scale. Keep only the silhouettes
-// of the land and bridges in the reflection.
 export function streets(scene, night) {
   clearStrips()
   const groups = new Map()
@@ -40,7 +38,6 @@ export function streets(scene, night) {
     for (let j = 1; j < line.length; j++) {
       const a = line[j - 1], b = line[j]
       const x = (a.x + b.x) * .5, z = (a.z + b.z) * .5
-      // The masonry riverwalk has its own crossfall, markings and fork.
       if (inPark(x, z, .5)) continue
       markStrip(a, b, half + .94)
       const cell = Math.floor(x / 384) * 128 + Math.floor(z / 384)
@@ -53,7 +50,6 @@ export function streets(scene, night) {
     }
   })
   return () => {
-    // Trees and bank stone have now cleared their footprints.
     clearStrips()
     const material = new T.ShaderMaterial({
       uniforms: {

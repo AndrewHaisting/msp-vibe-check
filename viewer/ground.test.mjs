@@ -6,8 +6,6 @@ import { level } from '../scene/river/course.js'
 import { FloatRows } from '../scene/records.js'
 import { railGround } from '../scene/river/rail-bed.js'
 
-// Twist the grid. Bilinear filtering would disagree with the diagonal
-// seen by the renderer. Check that both vertex orders use the same cut.
 for (const rowMajor of [false, true]) {
   test('a sloping ground strip follows its triangles in ' + (rowMajor ? 'row' : 'column') + ' order', () => {
     const a = [1, 2, 5],

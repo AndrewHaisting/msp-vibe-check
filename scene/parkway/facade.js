@@ -3,8 +3,6 @@ import * as T from 'three'
 import { V, batch } from '../model.js'
 import { toSun } from '../sky.js'
 
-// Coordinates along a straight wall, up, and into the building. Allow
-// separate street and river grids to describe the same corner.
 export function construction(parent) {
   const parts = batch(parent)
   function frame(x0, z0, angle) {
@@ -33,8 +31,6 @@ export function construction(parent) {
   return { line, frame, finish: parts.finish }
 }
 
-// Use the same metric joints on towers, slits and returns. Most of
-// the facade faces away from the sun and reflects the river sky.
 const vertex = `
   varying vec3 at, tint, face;
   varying vec2 meters, size, origin;

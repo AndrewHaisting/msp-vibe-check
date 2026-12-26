@@ -5,8 +5,6 @@ import { climb } from '../scene/ascent.js'
 import { length, pointAt, station, falls, lower as gate, ford, surfaceLevel } from '../scene/river/course.js'
 
 const { clamp, smoothstep, lerp } = MathUtils
-// Unwrap relative to the previous course heading. The shortest way
-// around from the *starting* heading can flip midway through a turn.
 export function turnFrom(start) {
   let heading = start
   return (next, mix) => {
@@ -22,14 +20,9 @@ export const upper = station(611, -154),
   dam = station(9263, -126)
 export function pilot(s, dir, p) {
   pointAt(s, p)
-  // Climb for the lip, carry the eye over the drop, then settle.
-  // Subtract the sharp water profile at the lip. Spread each descent over
-  // the stilling basin so the return trip has room to climb above the gates.
   const glide = (d, h, drop, profile) =>
     h * smoothstep(d, -126, -9) * (1 - smoothstep(d, 11, 139)) + drop * (profile - smoothstep(d, 0, 121))
   p.y += 3.65
-  // Straddle the upper pools in one descent. Cancel the pitch step
-  // too, as the point we are aiming at passes over the flashboards.
   const overRolls = (d) => -3.9 * smoothstep(d, -314, -146)
   if (s > upper - 342 && s < upper + 165) p.y = 3.65 + overRolls(s - upper) + glide(s - upper, 3.9, 12.03, 0)
   if (Math.abs(s - lower) < 165) p.y += glide(s - lower, 10.8, 5.1, smoothstep(gate(p.x, p.z), -2, 15))
@@ -44,10 +37,6 @@ export function pilot(s, dir, p) {
   return { yaw, pitch }
 }
 
-// Over clear water the camera can start moving right away. Farther
-// afield, first cross the rim of the valley and descend to the route.
-// Sample the straight crossing once and keep the same floor as free
-// flight on every frame, even at the steep edge of a lock chamber.
 export function approach(origin, anchor, speed) {
   const offset = origin.clone().sub(anchor)
   const span = Math.hypot(offset.x, offset.z)
@@ -89,12 +78,9 @@ export function approach(origin, anchor, speed) {
   }
 }
 
-// Leave the shadow of the deck before climbing. Cast shorter paths
-// first, starting toward the water and trying the two sides in turn.
 export function exit(origin, anchor, runout = 2.5) {
   const direct = escapeAt(origin, anchor, runout)
   if (direct) return { out: direct, lower: origin }
-  // Under an arch, seek more headroom before moving sideways.
   const id = column(origin.x, origin.z)
   const low = flightFloor(origin.x, origin.z) + 0.061
   for (const delta of [2, 6, 15, 30]) {
@@ -149,8 +135,6 @@ function escapeAt(origin, anchor, runout) {
   return result
 }
 
-// Locate a stretch of open water near the foot of the crossing. Prefer
-// the approach side of the bridge so it is in view after the descent.
 function openStation(s, dir) {
   const check = new Vector3()
   const open = (d) => {
@@ -165,14 +149,10 @@ function openStation(s, dir) {
   return s
 }
 
-// Check the launch curve before accelerating. An ordinary turn in
-// midstream stays on the path and needs no new planning.
 function clear(origin, anchor, s, dir, speed, join) {
   if (origin.distanceToSquared(anchor) < 0.2) return true
   const p = new Vector3()
   const duration = join.duration || 1.55
-  // A long cross-valley path can cross the corner of a building
-  // between two animation frames. Sample it by length.
   const steps = join.duration ? Math.max(160, Math.ceil(origin.distanceTo(anchor) * 4)) : 160
   const dt = duration / steps
   let d = s
@@ -181,20 +161,13 @@ function clear(origin, anchor, s, dir, speed, join) {
     if (!join.duration) d += dir * dt * rateAt(d, speed) * smoothstep(time - dt * 0.5, 0, 1.55)
     if (join.duration) p.copy(anchor)
     else pilot(d, dir, p)
-    // Keep this preview from advancing the real camera pan.
     join.adjust(p, time, smoothstep(time, 0, 1.55))
     if (solid(column(p.x, p.z), p.y)) return false
   }
   return true
 }
-// Overlap the climb and descent with horizontal motion as much
-// as the steel will allow. Invert smoothstep at each point of the
-// chord to find the earliest clear departure and descent.
 const easeTime = (t) => 0.5 + Math.sin(Math.asin(clamp(2 * t - 1, -1, 1)) / 3)
 
-// A cross-town trip or a descent from space needs the same speed curve
-// as Fly up. Only translate once both banks and the towers between them
-// are below the eye. At very high altitudes this is mostly a descent.
 function overflight(out, anchor, distance, clearance) {
   const high = Math.max(out.y, anchor.y, clearance + 12, 0.62 * distance)
   const summit = climb.seconds(high)
@@ -230,8 +203,6 @@ export function arc(out, anchor, speed) {
   const dx = anchor.x - out.x,
     dz = anchor.z - out.z
   const distance = Math.hypot(dx, dz)
-  // Long chords can leave the narrow clearance atlas. Clear even the
-  // top of the downtown skyline before crossing its edge.
   if (distance > 600) return overflight(out, anchor, distance, 320)
   let peak = Math.max(out.y, anchor.y)
   let clearance = 0

@@ -34,9 +34,6 @@ const projection = `
   ${upland}
 `
 
-// The island cut, sloping riprap and parkway have their own much finer
-// terrain. Lay the same street survey over those exact faces as the
-// camera climbs. No extra draws or samples at pedestrian height.
 export function surveyPatches(scene, maps, shadows, night) {
   const amount = { value: 0 }
   const material = new T.ShaderMaterial({
@@ -112,13 +109,10 @@ export function terrain(scene, maps, shadows, night) {
     const water = level(x, z)
     let y = d === 0 ? water - 0.38 : ys[i] / 5
     if (d && d < 670) y = Math.max(water + 0.28, y)
-    // Keep the downstream ends of coarse bank triangles from cutting
-    // beneath the steeper curves of the water sheet at the crests.
     if (d && d < 670 && ((x > 220 && x < 1550) || (x > 9060 && x < 9500))) {
       const reach = Math.min(35, 3 + d * 1.5)
       y = Math.max(y, level(x - reach, z - reach) + 0.32, level(x - reach, z + reach) + 0.32)
     }
-    // Leave the hand-fitted Nicollet shore and riverwalk in front.
     if (x >= -348 && x <= 236 && z > shore(x) - 52 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
     if (x > -405 && x < 430 && z > 82 && z < 230 && (x >= -75.8 || z < 159))
       y = Math.min(y, 3)
@@ -201,8 +195,6 @@ const panorama = `
   }
 `
 
-// Heights above each reach's pool, inland distance, sand and mapped cliff.
-// Project the fine grit from three sides so it survives a vertical cut.
 const sediment = `
   vec3 n=normalize(slope);
   vec3 facet=normalize(cross(dFdx(site),dFdy(site)));

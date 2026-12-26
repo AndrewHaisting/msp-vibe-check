@@ -1,6 +1,5 @@
 import { exclusiveUsage } from './usage.mjs'
 
-// Suggest a single insertion, deletion, substitution or adjacent swap.
 function closeId(a, b) {
   if (Math.abs(a.length - b.length) > 1) return false
   let i = 0
@@ -17,7 +16,6 @@ export function unknownId(kind, id, catalog) {
   return Error(label + id + (match ? '. Did you mean ' + match + '?' : '. See journal ' + kind))
 }
 
-// Shared by the checker and future viewer. Keep the output as data, never HTML.
 export function resolveCitation(sources, cite) {
   const [id, key] = cite.split('#')
   const source = sources.get(id)

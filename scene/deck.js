@@ -8,8 +8,6 @@ export function assembly(parent, range) {
   const cube = new T.BoxGeometry()
   if (range) nearDetail(cube, range)
   function member(shape, mat, x, y, z, w, h, d, tint, rotation = tilt(z)) {
-    // Keep transverse joints together on the bend. A yaw would pull
-    // adjacent lanes apart as their centrelines start to diverge.
     parts.place(shape, mat, V(x + bend(z), grade(z) + y, z), V(w, h, d), rotation, tint, drift(z))
   }
   function run(mat, x, y, z, w, h, d, tint) {

@@ -43,8 +43,6 @@ function patina(map) {
   return bronze
 }
 
-// Four strips, about four millimetres per texel. Red holds the projected
-// solar silhouette, green the contact stain, blue the thin incised trails.
 function seatMap() {
   const el = document.createElement('canvas')
   el.width = 4096
@@ -93,7 +91,6 @@ function seatMap() {
       vertices[2 * i] = p.x - x0
       vertices[2 * i + 1] = p.z - inlandZ(p.x)
     }
-    // Union the front faces without seams between individual triangles.
     const index = geometry.index.array
     c.beginPath()
     for (let i = 0; i < index.length; i += 3) {
@@ -130,8 +127,6 @@ export function creatures(parent, lit, map) {
     group.place(model.geometry, bronze, origin, scale, rotation)
     shade.plot(model, origin, rotation, scale, trail)
   }
-  // Spacing and size estimated from the photographs. Leave plenty
-  // of empty wall between the groups, as in the view from Hennepin.
   const gaps = [91.85, 92.96, 93.99, 95.17, 96.17, 96.91, 97.97]
   gaps.forEach((x, i) => seat(frog, x, .232 + .021 * Math.sin(3.6 * i),
     .166 + .003 * i, Math.sin(i * 2.4) * .14))

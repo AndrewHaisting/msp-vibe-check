@@ -8,8 +8,6 @@ export const junction = 523.8
 export const quayEnd = 466.84
 export const eyeHeight = 1.64
 
-// Shape-preserving cubic interpolation. A slope changes sign only at a
-// control point. End values are held for meshes overlapping a boundary.
 export function profile(rows, col = 1) {
   const slope = (a, b) => (b[col] - a[col]) / (b[0] - a[0])
   const end = rows.length - 1
@@ -36,9 +34,6 @@ export function profile(rows, col = 1) {
   }
 }
 
-// Local metres. OSM 151368636, 1507996506 and 1539514895, adjusted
-// within the paved surface using the hen18 orthophoto and 3DEP returns.
-// X, riverside railing Z, path elevation, clear walking line Z.
 const sections = [
   [first, 173.208, 3.1, 176.5], [-36, 177.7, 2.66, 179.7],
   [-4.5, 171.2, 2.52, 173.2], [14, 167.3, 2.45, 169.28],
@@ -62,8 +57,6 @@ export const bankZ = profile(sections)
 export const walkY = profile(sections, 2)
 const footway = profile(sections, 3)
 
-// Two paved overlooks project past the line of the wall. Their rails
-// turn sharply. Ease the walking line into the extra width over 8 m.
 export const overlooks = [[154.29, 180.65, 1.32], [261.56, 288.16, 1.42]]
 export const corners = overlooks.flatMap(([a, b]) => [a - 0.12, a + 0.12, b - 0.12, b + 0.12])
 const apron = x => smoothstep(x, 146, 159) * (1 - smoothstep(x, 178, 188)) +
@@ -76,8 +69,6 @@ export function edgeZ(x) {
   return z
 }
 
-// Follow a shallow version of the four bends in the low seat. Stay
-// close to the river while leaving room on both sides at each crest.
 const clearance = profile([
   [83, 1.69], [89.4, 1.62], [96.3, 1.34], [105.2, 1.62],
   [113.9, 1.33], [122.34, 1.6], [130.7, 1.32], [139.6, 1.59],
@@ -90,7 +81,6 @@ export function walkZ(x) {
 }
 export const slopeAt = (line, x) => (line(x + 0.2) - line(x - 0.2)) / 0.4
 
-// The stone seat runs in shallow waves against a nearly straight rail.
 export const wallStart = 89.4
 export const wallEnd = 154.35
 const width = profile([
@@ -105,8 +95,6 @@ const width = profile([
 ])
 export const inlandZ = x => bankZ(x) + width(x) - (x > 230 ? 1.16 * apron(x) : 0)
 
-// Shared trail, parkway centre and trail grade. These are distinct from
-// the riverside path until the paved strips meet in front of the ramp.
 const parkway = [
   [first, 198.2, 209.2, 3.68], [-28, 186.7, 198.6, 3.8],
   [-10.4, 184.4, 197.9, 3.78], [8.3, 188.6, 200, 3.81],
@@ -133,15 +121,11 @@ export const trailY = profile(parkway, 3)
 export const trailWest = x => Math.max(inlandZ(x), trailZ(x) - 2.06)
 export const trailEast = x => x >= junction ? inlandZ(x) : Math.max(trailWest(x), trailZ(x) + 2.06)
 export const roadY = x => trailY(x) - 0.21
-// The centre line follows the midpoint of the two one-way roads
-// through the Third Avenue underpass (ways 1208333933 and 1208333935).
 export const median = x => 1.78 * smoothstep(x, 376, 388) * (1 - smoothstep(x, 455, 469))
 export const roadHalf = x => 3.76 + median(x) +
   1.49 * smoothstep(x, 109, 146) * (1 - smoothstep(x, 303, 351)) +
   0.82 * smoothstep(x, 473, 510) * (1 - smoothstep(x, 573, 590))
 
-// After the last iron post the wall turns toward the river. A shelf
-// of grass and loose rock follows the basin instead (OSM 95773171).
 export const basinZ = profile([
   [quayEnd, 78.08], [479.2, 73.9], [495.9, 68.2], [513.1, 62.4], [525.4, 58.2],
   [544.3, 50.5], [555.6, 45.9], [576.5, 37.3], [586.6, 30.8], [595.9, 24.8],
@@ -155,9 +139,6 @@ export function shelfY(x, z) {
   return (walkY(x) - soil) * (1 - fall * (.56 + .44 * fall))
 }
 
-// Metres above the river in the hollow between the bridge footings
-// and the shared trail. Columns are distances inland from the walk.
-// 3DEP has gaps under the spans, so blend to the adjacent cross sections.
 const offsets = [2, 4, 8, 12, 16, 21, 26, 30]
 const slopes = [
   [32, 2.3, 2.3, 2.3, 2.5, 3.0, 3.3, 3.7, 3.9],
@@ -195,8 +176,6 @@ export function landY(x, z) {
   const d = z - left
   const right = trailWest(x)
   const grade = trailY(x)
-  // As the grass island narrows to a point, put the crossfall on the
-  // asphalt. A fixed step on a vanishing strip makes an inverted face.
   const join = lerp(walk, grade, smoothstep(right - left, 0, 1.65))
   if (z >= right) {
     const edge = trailEast(x)
@@ -209,14 +188,11 @@ export function landY(x, z) {
   const lip = walk + 0.39 * rise
   const shoulder = lerp(walk, lip, smoothstep(d, 0, 0.45))
   let level = lerp(shoulder, join, smoothstep(d / (right - left), 0.16, 1))
-  // The upstream flight turns inland onto a higher shelf.
   if (x > 1 && x < 31) {
     const shift = Math.max(0, x - 17)
     const start = Math.max(left, 171.75 + .59 * shift)
     const top = 176.15 + .9 * shift
     let shelf = lerp(walk, 3.71, smoothstep(z, start, top))
-    // Cut the short bank stair into this shelf, keeping both edges of
-    // each tread clear of turf on the steeper shoulder.
     const dx = x - 9.75, dz = z - 173.08
     const along = dx * .643 + dz * .766
     const across = Math.abs(dx * .766 - dz * .643)
@@ -230,8 +206,6 @@ export function landY(x, z) {
   const bed = d < 0.52 ? shoulder : underBridge(x, d, lip)
   const ramp = smoothstep(z, right - Math.min(4.6, (right - left) * 0.52), right)
   let slope = lerp(bed, join, ramp)
-  // Level gravel around the excavated bridge remains. The actual rise
-  // to the asphalt here is concentrated on a short apron of loose rock.
   if (x > 37 && x < 90 && z > 173) {
     const terrace = smoothstep(x, 37, 49) * (1 - smoothstep(x, 83, 90)) * smoothstep(z, 173, 180)
     const rim = 2.78 + .046 * smoothstep(z, 187, 192)

@@ -1,16 +1,10 @@
-// Measure height above the pool in seconds of travel. The two curves
-// have the same value and slope at each join. Reversing takes the same
-// time at any frame rate and still leaves full control around the bridge.
 const deck = 36, city = 720, space = 10_000_000
 const departure = deck / 12
-// Slow the turn from the falls to downtown. At the bridge towers the
-// climb changes from a steady 12 m/s to (y + 36)/6 metres per second.
 const skyline = departure + 6 * Math.log((city + deck) / (2 * deck))
 const offset = city - 2 * (city + deck) / 6
 const orbit = skyline + 2 * Math.log((space - offset) / (city - offset))
 const cruise = (space - offset) / 2
 
-// Scenic pauses only. The free climb continues past the last one.
 export const views = [
   [1.85, 'Grain Belt sign'],
   [45, 'Hennepin Bridge'],
@@ -41,13 +35,8 @@ export const climb = {
   },
 }
 
-// A camera operator can turn and change lenses, but never changes the
-// flight column. Angles are continuous through south, in scene coordinates.
-// When space is tight the last column gives a different bearing,
-// first for the sign and again looking down across the main span.
-//                     metres   yaw   pitch   field   narrow yaw
 const marks = [
-  [         1.85,       0,     0,     0], // substituted with the opening
+  [         1.85,       0,     0,     0],
   [        17,      0.135, -0.053,   37,     0.093],
   [        45,      0.365, -0.30,    51,     0.176],
   [        68,      0.876, -0.313,   47,     0.749],
@@ -72,13 +61,10 @@ const marks = [
 ]
 const times = marks.map(([y]) => climb.seconds(y))
 
-// Monotone cubic interpolation avoids overshooting a subject between marks.
 function tangent(a, b) {
   return a * b <= 0 ? 0 : 2 * a * b / (a + b)
 }
 
-// Hold the horizontal field on phones, easing the last eight degrees
-// into the wide-angle limit so the apparent zoom speed is continuous.
 export function fieldOfView(aspect, landscape) {
   const slope = Math.tan(landscape * Math.PI / 360) * Math.max(1, 1.08 / aspect)
   const field = Math.atan(slope) * 360 / Math.PI

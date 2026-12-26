@@ -239,8 +239,6 @@ export function city(scene, m, maps, shadows) {
     const kind = random() > 0.4 ? 0 : 1
     if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
   }
-  // Keep the detailed arcade and limestone facing along the walk. The
-  // district survey supplies just its silhouette for shadows and glass.
   const occluders = cityBlocks(scene, maps, shadows)
   district(buildings, city.block, occluders.block)
   occluders.finish(true)

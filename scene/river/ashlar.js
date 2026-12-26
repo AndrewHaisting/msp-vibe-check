@@ -3,8 +3,6 @@ import * as T from 'three'
 import { waveMap } from '../current.js'
 import { toSun } from '../sky.js'
 
-// Metre-based, hand unwrapped stonework. On a vault U follows the arch
-// and V crosses the barrel. On the spandrel V follows the plumb line.
 const vertexShader = `
 attribute vec4 finish;
 varying vec3 p;
@@ -40,7 +38,6 @@ void main(){
   vec2 st=q/stone.xy;
   float lod=max(fwidth(st.x),fwidth(st.y));
   float close=1.-smoothstep(.11,.83,lod);
-  // The annulus uses vertical, radial joints. Header blocks are not offset.
   st+=(.012*rough.xy+.012*ochre.xy+.009*chips)*close;
   float bond=rnd(vec2(11.,floor(st.y)));
   if(stone.w<1.5){
@@ -66,7 +63,6 @@ void main(){
   float across=smoothstep(0.,1.2,min(abs(q.y-4.),abs(q.y+4.)));
   if(stone.w>.5&&stone.w<1.5){
     light=mix(light,vec3(.215,.205,.191),.33+across*.64);
-    // Localised patches of dark mineral staining on the old soffit.
     erosion*=1.-.53*smoothstep(.16,1.15,soot+ochre.b*.27+n*.51-.27+chips.y*.15);
   }
   vec3 moon=vec3(.029,.047,.083)*(.66+.34*face.y)+.018*direct;

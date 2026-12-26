@@ -20,8 +20,6 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 
 warnings.filterwarnings("ignore", category=NotGeoreferencedWarning)
 RADIUS = 6371008.8
-# From scene/map.py, SURVEY.md and navigation.js. Keep the camera coordinates
-# separate from the surveyed origin at the sign.
 X, Z = 13.2, 141
 LAT = 44.9861386 + (-.8543*X - .5197*Z)/111130
 LON = -93.2634441 + (.5197*X - .8543*Z)/78865
@@ -40,7 +38,6 @@ def mix(a, b, weight):
 
 
 def sample(grid, u, v):
-    # Pixel centers are half-integers in all input grids.
     coords = (v-.5, u-.5)
     return np.stack([map_coordinates(band, coords, order=1, output='f4',
                                      mode='nearest') for band in grid], axis=-1)
@@ -63,7 +60,6 @@ def encode(path, data, quality, subsampling="4:2:0"):
 def chart(rows):
     az = ((np.arange(W)+.5)/W-.5)*2*pi
     r = MIN*(MAX/MIN)**((rows[:, None]+.5)/H)
-    # A spherical direct geodesic shares the renderer's origin and radius.
     d, lat0 = r/RADIUS, np.radians(LAT)
     sin, cos = np.sin, np.cos
     lat = np.arcsin(sin(lat0)*cos(d)+cos(lat0)*sin(d)*cos(az))
@@ -73,8 +69,6 @@ def chart(rows):
 
 
 def blue_marble(rgb):
-    # The original shaded relief uses a much darker, more saturated palette
-    # than surface reflectance. Lift dark land but keep open water deep blue.
     r, g, b = np.moveaxis(rgb.astype('f4'), -1, 0)
     land = smooth(g-.72*b, 0, 27)
     target = np.stack((r*1.55+g*.18, g*1.37+.1*r, b+g*.64), axis=-1)
@@ -114,7 +108,6 @@ def mosaic(folder, rgb, ranges):
             v = h*(top-n[sel])/(top-bottom)
             pixels = sample(data, u, v)
             color = reflectance(pixels)
-            # Fade out no-data margins of these rotated WRS footprints.
             good = (data.min(axis=0)>6900).astype('f4')
             confidence = sample(gaussian_filter(good, 22)[None], u, v)[:, 0]
             weight = smooth(confidence, .64, .99)*(pixels.min(axis=1)>6800)
@@ -127,7 +120,6 @@ def mosaic(folder, rgb, ranges):
 
 
 def region(folder, rgb, lights, start):
-    # Only the northern half of the western hemisphere intersects this disk.
     rows = np.arange(start, H)
     radii, lon, lat = chart(rows)
     for tile, west in (("A1", -180), ("B1", -90)):
@@ -144,10 +136,7 @@ def region(folder, rgb, lights, start):
         light = read(folder / f"light{tile}.jpg", window=window, count=1)
         lights[start:][sel] = sample(light, u-left, v-top)[:, 0]
     rgb[start:] = blue_marble(rgb[start:])
-    # Night radiance here describes a footprint, not a point source.
     lights[start:] = 167*(lights[start:]/255.)**1.3
-    # The atlas compresses long distances. Low-pass the last octaves before
-    # encoding so the far radial rows don't twinkle during a pan.
     for data in (rgb, lights):
         dims = (1.05, .77) + (0,)*(data.ndim-2)
         weight = smooth(radii, 250000, 1800000)
@@ -165,13 +154,10 @@ def landsat(folder, grid, e, n):
             values.append(sample(ds.read([1], window=window), u, v))
     levels = np.concatenate(values, axis=-1)
     color = reflectance(levels)
-    # Reject oblique scene borders and residual very bright clouds.
     valid = (levels.min(axis=-1)>0)*(1-smooth(color[:, :, 0], 202, 255))
     return mix(grid, color, valid[..., None])
 
 def streets(folder):
-    # Pools along mapped roads. Brightest at intersections. Locations and
-    # spacing of individual lamps are illustrative.
     size = 4096
     heat = np.zeros((size, size), 'f4')
     intensity = dict(motorway=1.4, trunk=1.55, primary=1.8, secondary=1.4,
@@ -201,8 +187,6 @@ def twin_cities(folder, rgb, lights, end):
         r, lon, lat = chart(rows)
         az = ((np.arange(W)+.5)/W-.5)*2*pi
         east, north = r*np.sin(az), r*np.cos(az)
-        # Undo the local survey's linearization before entering UTM. The
-        # correction is small, but a metre matters at the water's edge.
         true = smooth(r, 4000, 25000)
         e, n = UTM.transform(mix(LON+east/78865, lon, true),
                              mix(LAT+north/111130, lat, true))
@@ -222,7 +206,6 @@ def twin_cities(folder, rgb, lights, end):
             edge = np.maximum(abs(u-2048), abs(v-2048))
             area[:] = mix(near, area, smooth(edge, 1460, 2000)[..., None])
 
-        # Add block-scale light structure to the much coarser VIIRS signal.
         luma = area.mean(axis=-1)
         roads = smooth(luma, 108, 218)
         glow = lights[first:stop]
@@ -232,8 +215,6 @@ def twin_cities(folder, rgb, lights, end):
         z = -.8543*east - .5197*north + Z
         lamps = sample(heat[None], 2048+x*.5, 2048+z*.5)[...,0]
         city = block*.08+lamps*238
-        # Resolve the VIIRS footprints into the roads passing through
-        # them. Guard the inner radius of the satellite layer (9 km).
         u = (mix(LON+east/78865, lon, true)-LON)/DX + SIZE/2
         v = (LAT-mix(LAT+north/111130, lat, true))/DY + SIZE/2
         network = sample(outer[None], u, v)[..., 0]
@@ -241,8 +222,6 @@ def twin_cities(folder, rgb, lights, end):
         lit = mix(1, .23+.77*np.sqrt(footprint), smooth(r, 11000, 24000))
         suburban = (network*1.22 + block*.15)*lit
         local = mix(city, suburban, smooth(r, 2450, 3850))
-        # The per-pixel energy in the coarse orbital lights is much
-        # lower than in the thin street network at the center.
         glow[:] = mix(local, glow, smooth(r, 18500, 46000))
 
 
@@ -254,7 +233,6 @@ def atlas(folder):
     mosaic(folder, color, ranges)
     twin_cities(folder, color, lights, int(np.searchsorted(ranges, 68000)))
     lights *= mix(1., .5, smooth(ranges[:, None], 15000, 42500))
-    # Keep an uncompressed working set for checking new compression settings.
     np.save(folder/'color.npy', np.clip(color,0,255).astype('u1'))
     np.save(folder/'glow.npy', np.clip(lights,0,255).astype('u1'))
 

@@ -15,8 +15,6 @@ const offset = ({ x, z }) => (x - origin) * cos - z * sin - bend((x - origin) * 
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function flightFloor(x, z) {
-  // Respect the stepped pools only where water was actually built. The
-  // upstream gradient must not keep rising across the continent.
   const edges = data.envelope
   const first = edges[0][0]
   const last = edges.at(-1)[0]
@@ -30,8 +28,6 @@ export function flightFloor(x, z) {
   return Math.max(water, floorHeight(x, z) + eyeHeight)
 }
 
-// The three shafts at each end of Hennepin stand in the near bank.
-// Slide along the faces, preserving a way through the two arches.
 function posts(position) {
   const along = (position.x - origin) * sin + position.z * cos
   const z = along - (along < 74 ? start : end)
