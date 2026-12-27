@@ -1827,5 +1827,52 @@
       "98d2b7e860cb6b6ef5ae2dc101abcf3cdaff52a1"
     ],
     "id": "stop-the-freezes-on-a-first-visit"
+  },
+  {
+    "components": [
+      "viewer",
+      "vegetation",
+      "buildings"
+    ],
+    "disciplines": [
+      "tooling"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "still"
+    ],
+    "opportunity": "The brief asks for one tool that leads an author from a tree or a building back to its source.",
+    "evidence": "Finished tiles don't record who made each piece, and keeping that for millions of triangles would slow every build.",
+    "approach": "The tool finds the surface or plant you're pointing at, builds that place again and stops at the moment the piece is made. The code running at that moment shows where it came from.",
+    "result": "I kept it. In the local viewer, point at something and press I, or run npm run trace with a camera position. It names the file and line for Tyler Street windows, the older bridge and sign, and trees. Plants also show their species, bloom dates, sources and whether they were observed. The published viewer leaves the tool out.",
+    "nextIdeas": [
+      "Plants are found by their rough outline, so a ray through a gap between leaves can still pick the tree."
+    ],
+    "startedAt": "2026-12-27T22:52:26.019Z",
+    "timestamp": "2026-12-27T22:59:42.862Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2491425,
+      "cachedInputTokens": 2454720,
+      "outputTokens": 14665
+    },
+    "nestedStudyIds": [],
+    "title": "Trace anything in view back to its source",
+    "commits": [
+      "ad2e9199effac49c598754e70a423e56cf7c023e"
+    ],
+    "id": "trace-anything-in-view-back-to-its-source",
+    "researchRefs": []
   }
 ]
