@@ -7,6 +7,7 @@ export function tone(hex) {
 export const encodeTone = (r, g, b) => [r, g, b].map(v => Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, v)))))
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const unit = v => {
   const length = Math.hypot(v[0], v[1], v[2]) || 1
@@ -113,15 +114,18 @@ export function mason(soup) {
 
   function tube(finish, path, radius, tint, sides = 8, seed = 0, a = 0, b = 0) {
     const color = tone(tint)
-    let before
+    const widths = path.map((_, i) => typeof radius === 'function' ? radius(i / (path.length - 1)) : radius)
+    let before, u
     for (let i = 0; i < path.length; i++) {
-      const [u, v] = basis(path[Math.max(0, i - 1)], path[Math.min(path.length - 1, i + 1)])
-      const r = typeof radius === 'function' ? radius(i / (path.length - 1)) : radius
+      const from = Math.max(0, i - 1), to = Math.min(path.length - 1, i + 1), run = minus(path[to], path[from]), w = unit(run)
+      const lean = u && dot(u, w)
+      u = u && Math.abs(lean) < .98 ? unit(u.map((value, k) => value - w[k] * lean)) : basis(path[from], path[to])[0]
+      const v = cross(w, u), r = widths[i], slope = (widths[from] - widths[to]) / (Math.hypot(...run) || 1)
       const ring = []
       for (let j = 0; j <= sides; j++) {
         const angle = j / sides * 2 * Math.PI
         const n = u.map((value, k) => value * Math.cos(angle) + v[k] * Math.sin(angle))
-        ring.push(soup.vertex(path[i].map((value, k) => value + n[k] * r), n, color, finish, seed, a, b))
+        ring.push(soup.vertex(path[i].map((value, k) => value + n[k] * r), slope ? unit(n.map((value, k) => value + w[k] * slope)) : n, color, finish, seed, a, b))
       }
       if (before) for (let j = 0; j < sides; j++) {
         soup.join(before[j], before[j + 1], ring[j + 1])
