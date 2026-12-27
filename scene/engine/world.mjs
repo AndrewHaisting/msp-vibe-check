@@ -30,6 +30,7 @@ function validate({ id, origin, heading, floor, extent, coverage, surround }, id
 }
 
 export function publish(write, sources = places, compose = author) {
+  const shared = new Map()
   const ids = new Set(), files = new Set(), programs = new Set(), sites = []
   function store(name, body) {
     const key = createHash('sha256').update(body).digest('hex').slice(0, 16) + '-' + name
@@ -40,7 +41,7 @@ export function publish(write, sources = places, compose = author) {
   for (const { recipe, ...site } of sources) {
     validate(site, ids)
     const content = compose(recipe, site)
-    const { roofs, ...manifest } = pack(content, data => store('mesh.bin', data), site.coverage)
+    const { roofs, ...manifest } = pack(content, data => store('mesh.bin', data), site.coverage, shared)
     for (const page of manifest.pages) programs.add((page.model ? 'instance/' : '') + page.surface)
     if (manifest.lettering.length) programs.add('glyphs')
     const body = Buffer.from(JSON.stringify(manifest))

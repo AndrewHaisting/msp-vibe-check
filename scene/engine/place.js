@@ -34,10 +34,14 @@ export function place(parent, site, manifest, tools) {
       lighting.set(model, { shading, rows: [] })
       materials[model] = fabric(light, { hardware: shading.uniforms })
     }
-    lighting.get(model).rows.push(row)
+    if (row.page.role === 'body') lighting.get(model).body = row
+    if (row.page.role !== 'shell') lighting.get(model).rows.push(row)
   }
   const eye = new T.Vector3()
-  const casters = []
+  const casters = [], shadows = []
+  const frustum = new T.Frustum(), clip = new T.Matrix4()
+  const filtered = pages.filter(row => row.page.model && (row.page.error || row.page.role === 'shell'))
+  filtered.sort((a, b) => Number(a.page.role === 'shell') - Number(b.page.role === 'shell'))
   let mounted = false, glyphs, changed = false
 
   function detach(row) {
@@ -48,8 +52,10 @@ export function place(parent, site, manifest, tools) {
     row.meshes = null
   }
 
-  let density
-  function select(pool, position, pixels) {
+  let density, view, turnIndex = 0
+  function select(pool, position, pixels, camera) {
+    view = camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
+    turnIndex++
     density = pixels
     eye.copy(position).applyMatrix4(site.inverse)
     for (const row of pages) {
@@ -60,7 +66,6 @@ export function place(parent, site, manifest, tools) {
       const projected = page.error * pixels * (model ? model.scale / page.size : 1) / Math.max(.05, depth)
       if (!page.tier || projected >= (row.meshes ? .7 : 1)) {
         row.entry = pool.want(page, priority)
-        for (const mesh of row.meshes ?? []) mesh.userData.filter?.(eye, pixels)
       } else {
         row.entry = null
         if (row.meshes) detach(row)
@@ -75,13 +80,20 @@ export function place(parent, site, manifest, tools) {
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[page.lighting ? page.model : page.surface], items)
       mesh.userData.source = { site: site.id, model: page.model, file: page.file, sources: page.sources,
-        error: page.error, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
+        error: page.error, role: page.role, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, items, flora: manifest.flora, finishes: manifest.finishes }
-      mesh.userData.filter?.(eye, density)
       row.meshes.push(mesh)
       if (cast && page.surface !== 'paint') {
         light.cast(mesh, page.surface !== 'foliage' && page.surface !== 'plant')
-        casters.push(mesh)
+        if (page.role === 'shell') {
+          const shadow = new T.InstancedMesh(mesh.geometry, light.depth, mesh.count)
+          shadow.instanceMatrix.copy(mesh.instanceMatrix)
+          shadow.boundingSphere = mesh.boundingSphere
+          shadow.layers.set(1)
+          shadow.matrixWorld.copy(site.frame)
+          shadows.push(shadow)
+          casters.push(shadow)
+        } else casters.push(mesh)
       }
       group.add(mesh)
     }
@@ -139,6 +151,14 @@ export function place(parent, site, manifest, tools) {
       }
       group.updateMatrixWorld(true)
     }
+    for (const { page, meshes } of filtered) {
+      if (!meshes) continue
+      const body = page.role === 'shell' ? lighting.get(page.model).body.meshes : null
+      for (let i = 0; i < meshes.length; i++) {
+        const near = body?.[i]?.userData.active
+        meshes[i].userData.filter(eye, density, page.surface === 'hardware' ? view : null, near, turnIndex)
+      }
+    }
     changed = false
     return pages.every(row => !row.entry?.value || row.entry.blocked || row.meshes)
   }
@@ -147,6 +167,7 @@ export function place(parent, site, manifest, tools) {
     if (standin) standin.visible = true
     group.removeFromParent()
     for (const row of pages) detach(row)
+    for (const shadow of shadows) shadow.dispose()
     glyphs?.geometry.dispose()
     for (const material of Object.values(materials)) material.dispose()
     for (const { shading } of lighting.values()) shading.dispose()

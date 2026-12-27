@@ -21,7 +21,7 @@ async function examine({ pose, capture }) {
   renderer.renderBufferDirect = function(eye, scene, shape, material, mesh, group) {
     const source = mesh.userData.source
     if (source?.site && eye === camera) {
-      const key = [source.site, source.model ?? 'static', source.error ?? ''].join('/')
+      const key = [source.site, source.model ?? 'static', source.role ?? source.error ?? ''].join('/')
       const item = draws[key] ??= { calls: 0, instances: 0, triangles: 0, samples: 0, selfShadow: false }
       const count = mesh.isInstancedMesh ? mesh.count : 1
       item.calls++
@@ -52,7 +52,7 @@ async function replay(server, profile, poses, { capture, audit }) {
       transferred: cold.frames.at(-1).received, peakPages: Math.max(...cold.frames.map(frame => frame.memory)) }
     if (!arrival.ready) throw Error('Could not admit test block. Required memory exceeds page budget or visit timed out')
     const route = await page.evaluate(fly, { poses, fenceEvery: 10 })
-    const data = { ...route, ...analyze(route, poses), arrival }
+    const data = { ...route, ...analyze(route, poses), arrival, cold: cold.frames }
     if (!arrival.ready || arrival.total > targets.arrivalMs) data.issues.push('arrival ' + Math.round(arrival.total) + ' ms')
     if (arrival.frameTimeMax > targets.frameTimeMax || arrival.submitP95 > targets.submitP95 || arrival.frameTimeP99 > targets.frameTimeP99)
       data.issues.push('arrival timing')

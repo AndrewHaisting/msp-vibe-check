@@ -1,3 +1,4 @@
+import { simplify } from './simplify.mjs'
 import { models } from '../library/models.mjs'
 import { gzipSync } from 'node:zlib'
 import { encode } from './codec.js'
@@ -17,6 +18,7 @@ function band({ bounds, kind, corners }, surface) {
   if (kind === M.BLADE) return 3
   if (kind === M.LEAF) return 2
   if (kind === M.BARK) return a > 3 ? 1 : 2
+  if (corners === 36 && b >= .22 && a * b >= 1) return 0
   if (corners <= 12 && (foundation.has(kind) || a > 1)) return 0
   if (kind === M.GLOW || kind === M.MESH) return 1
   const width = Math.max(b, Math.sqrt(a * b) * .27)
@@ -44,7 +46,7 @@ export function compile(recipe, store, coverage) {
   return pack(author(recipe), store, coverage)
 }
 
-export function pack({ parts, fixtures, lettering, placements, flora }, store, coverage) {
+export function pack({ parts, fixtures, lettering, placements, flora }, store, coverage, shared = new Map()) {
   const bins = new Map()
   for (const part of parts) for (const span of part.spans) {
     const tier = band(span, part.surface)
@@ -84,37 +86,52 @@ export function pack({ parts, fixtures, lettering, placements, flora }, store, c
     }
     if (vertices) flush()
   }
-  pages.push(...modelPages(placements, store))
+  pages.push(...modelPages(placements, store, shared))
   return { pages, fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
 }
 
-function modelPages(placements, store) {
+function modelPages(placements, store, shared) {
   const pages = []
   for (const model of new Set(placements.map(item => item.model))) {
     if (!Object.hasOwn(models, model)) throw Error('Unknown model ' + model)
-    const { draw, size = 1, surface, file = 'scene/library/models.mjs', lighting, detail } = models[model]
-    const make = M.mason()
-    draw(make)
-    const part = make.finish()
-    const bins = new Map()
-    for (const span of part.spans) {
-      const width = Math.max(...span.bounds.slice(0, 3).map((v, k) => span.bounds[k + 3] - v))
-      const twig = span.kind === M.BARK && width < size * .16
-      const error = span.tolerance ?? detail ?? (twig ? .18 : span.kind === M.BLADE ? .16 : 0)
-      if (!bins.has(error)) bins.set(error, [])
-      bins.get(error).push({ part, span })
-    }
-    for (const [error, batch] of bins) {
-      const tier = !error ? 0 : error > .08 ? 1 : error > .02 ? 2 : 3
-      const bounds = [0, 1, 2, 3, 4, 5].map(i => batch.reduce((v, { span }) =>
-        (i < 3 ? Math.min : Math.max)(v, span.bounds[i]), i < 3 ? Infinity : -Infinity))
-      const data = gzipSync(encode(batch, bounds))
-      const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
-      const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
-      const family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
-      pages.push({ model, size, file, lighting, surface: family, bounds, url: store(data), tier, error,
-        bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
-    }
+    if (!shared.has(model)) shared.set(model, modelData(model))
+    for (const { data, ...page } of shared.get(model)) pages.push({ ...page, url: store(data) })
+  }
+  return pages
+}
+
+function modelData(model) {
+  const { draw, size = 1, surface, file = 'scene/library/models.mjs', lighting, detail } = models[model]
+  const make = M.mason()
+  draw(make)
+  const part = make.finish()
+  const bins = new Map()
+  for (const span of part.spans) {
+    const width = Math.max(...span.bounds.slice(0, 3).map((v, k) => span.bounds[k + 3] - v))
+    const twig = span.kind === M.BARK && width < size * .16
+    const error = span.tolerance ?? detail ?? (twig ? .18 : span.kind === M.BLADE ? .16 : 0)
+    if (!bins.has(error)) bins.set(error, [])
+    bins.get(error).push({ part, span })
+  }
+  const pages = []
+  function append(batch, error, role) {
+    const tier = !error ? 0 : error > .08 ? 1 : error > .02 ? 2 : 3
+    const bounds = [0, 1, 2, 3, 4, 5].map(i => batch.reduce((v, { span }) =>
+      (i < 3 ? Math.min : Math.max)(v, span.bounds[i]), i < 3 ? Infinity : -Infinity))
+    const data = gzipSync(encode(batch, bounds))
+    const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
+    const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
+    const family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
+    pages.push({ model, size, file, lighting, surface: family, bounds, data, tier, error, role,
+      bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
+  }
+  for (const [error, batch] of bins) {
+    const tolerance = size * .046
+    const shell = !error && lighting && simplify(batch, tolerance)
+    if (shell) {
+      append(shell, 0, 'shell')
+      append(batch, tolerance, 'body')
+    } else append(batch, error)
   }
   return pages
 }

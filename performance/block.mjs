@@ -87,7 +87,7 @@ export function block(steps) {
     baseMemory: site.baseMemory, manifest: site.bytes,
     compressed: pages.reduce((sum, p) => sum + p.bytes, site.bytes),
     staticTriangles: pages.reduce((sum, p) => sum + (p.model ? 0 : p.triangles), 0),
-    fullTriangles: pages.reduce((sum, p) => sum + p.triangles * (p.model ? counts[p.model] : 1), 0),
+    fullTriangles: pages.reduce((sum, p) => sum + p.triangles * (p.role === 'shell' ? 0 : p.model ? counts[p.model] : 1), 0),
   }
   return { catalog, workload }
 }

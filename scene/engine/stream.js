@@ -28,7 +28,7 @@ export function stream(parent, tools, catalog = sites) {
     job.apron = null
   }
 
-  function select(position, pixels) {
+  function select(position, pixels, camera) {
     cache.begin()
     const candidates = []
     for (const site of search(position)) {
@@ -53,14 +53,14 @@ export function stream(parent, tools, catalog = sites) {
       }
       const job = active.get(site)
       if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain })
-      job.place?.select(cache, position, pixels, distance)
+      job.place?.select(cache, position, pixels, camera)
     }
     return { admitted, deferred }
   }
 
-  function tick(position, pixels) {
+  function tick(position, pixels, camera) {
     const deadline = performance.now() + 3
-    const { admitted, deferred } = select(position, pixels)
+    const { admitted, deferred } = select(position, pixels, camera)
     let unfinished = !noiseReady && admitted.length > 0
     if (unfinished) {
       do {
@@ -141,7 +141,8 @@ export function stream(parent, tools, catalog = sites) {
     },
     update(camera) {
       if (preparing) return true
-      return tick(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2)
+      camera.updateMatrixWorld()
+      return tick(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, camera)
     },
     get mounted() {
       return Object.fromEntries(catalog.map(site => [site.id, false]).concat(
