@@ -1,12 +1,11 @@
 import * as T from 'three'
+import { shadowTarget } from './library/depth.js'
 import { toSun } from './sky.js'
 
 export function signShadows(renderer, group) {
   const size = 1792
-  const depth = new T.DepthTexture(size, size, T.UnsignedShortType)
-  depth.compareFunction = T.LessEqualCompare
-  depth.minFilter = depth.magFilter = T.LinearFilter
-  const target = new T.WebGLRenderTarget(size, size, { depthTexture: depth, format: T.RedFormat })
+  const target = shadowTarget(size, size)
+  const depth = target.depthTexture
   const camera = new T.OrthographicCamera(-10.5, 10.5, 10.5, -10.5, 1, 33)
   camera.position.copy(group.position).addScaledVector(toSun, 17)
   camera.layers.enable(1)

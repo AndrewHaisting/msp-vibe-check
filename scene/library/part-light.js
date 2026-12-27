@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { shadowTarget } from './depth.js'
 
 export function partUniforms(depth, { emitter = [0, 0, 0, 0], length = 0 } = {}) {
   return {
@@ -18,10 +19,8 @@ export function partLight(light, lighting, renderer, compact) {
     if (target || !shadow) return
     const half = shadow[3]
     const size = compact ? 384 : 768
-    const depth = new T.DepthTexture(2 * size, 2 * size, T.UnsignedShortType)
-    depth.minFilter = depth.magFilter = T.LinearFilter
-    depth.compareFunction = T.LessEqualCompare
-    target = new T.WebGLRenderTarget(size * 2, size * 2, { format: T.RedFormat, depthTexture: depth })
+    target = shadowTarget(size * 2, size * 2)
+    const depth = target.depthTexture
     const scene = new T.Scene()
     for (const shape of shapes) scene.add(new T.Mesh(shape, light.depth))
     const center = new T.Vector3().fromArray(shadow)

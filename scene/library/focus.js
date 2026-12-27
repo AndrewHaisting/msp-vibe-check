@@ -1,11 +1,5 @@
 import * as T from 'three'
-
-export function shadowTarget(width, height) {
-  const map = new T.DepthTexture(width, height, T.UnsignedShortType)
-  map.minFilter = map.magFilter = T.LinearFilter
-  map.compareFunction = T.LessEqualCompare
-  return new T.WebGLRenderTarget(width, height, { format: T.RedFormat, depthTexture: map })
-}
+import { shadowTarget } from './depth.js'
 
 export function focusUniforms(depth) {
   return {

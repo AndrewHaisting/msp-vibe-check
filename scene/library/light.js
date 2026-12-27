@@ -1,4 +1,5 @@
-import { shadowTarget, focusUniforms } from './focus.js'
+import { focusUniforms } from './focus.js'
+import { shadowTarget } from './depth.js'
 import { probeMap, shadeMap } from './probe.js'
 import { lampGrid } from './lamp-grid.js'
 import * as T from 'three'

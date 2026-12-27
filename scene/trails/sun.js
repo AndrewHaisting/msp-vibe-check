@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { shadowTarget } from '../library/depth.js'
 import { compact } from '../quality.js'
 
 export const sunGLSL = `
@@ -31,10 +32,8 @@ export function solarView(toSun) {
 export function riverSun(renderer, toSun) {
   const width = Math.min(renderer.capabilities.maxTextureSize, compact ? 3584 : 6144)
   const height = Math.ceil(width / 3)
-  const map = new T.DepthTexture(width, height, T.UnsignedShortType)
-  map.minFilter = map.magFilter = T.LinearFilter
-  map.compareFunction = T.LessEqualCompare
-  const buffer = new T.WebGLRenderTarget(width, height, { format: T.RedFormat, depthTexture: map })
+  const buffer = shadowTarget(width, height)
+  const map = buffer.depthTexture
   const lens = solarView(toSun)
   const projection = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
   const world = new T.Scene()

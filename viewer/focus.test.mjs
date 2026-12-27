@@ -1,7 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3 } from 'three'
+import { DirectionalLight, RedFormat, UnsignedIntType, Vector3 } from 'three'
+import { prepareShadow } from '../scene/library/depth.js'
 import { focusShadows, focusUniforms } from '../scene/library/focus.js'
+
+test('a preallocated directional target preserves the configured sun projection', () => {
+  const { shadow } = new DirectionalLight()
+  Object.assign(shadow.camera, { left: -230, right: 310, near: 3, far: 640 })
+  prepareShadow(shadow, 2048, 1024)
+  assert.deepEqual(shadow.mapSize.toArray(), [2048, 1024])
+  assert.equal(shadow.map.texture.format, RedFormat)
+  assert.equal(shadow.map.depthTexture.type, UnsignedIntType)
+  const right = new Vector3(310, 0, -640).applyMatrix4(shadow.camera.projectionMatrix)
+  assert.ok(Math.abs(right.x - 1) < 1e-6 && Math.abs(right.z - 1) < 1e-6)
+  shadow.dispose()
+})
 
 function block(x = 0) {
   const map = {}

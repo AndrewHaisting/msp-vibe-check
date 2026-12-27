@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { prepareShadow } from './library/depth.js'
 import { skyDome, toSun } from './sky.js'
 import { river } from './water.js'
 import { stableShadows } from './shadows.js'
@@ -13,7 +14,8 @@ export function atmosphere(scene, renderer, maps, night, illumination) {
   sun.layers.enable(3)
   sun.shadow.camera.layers.enable(1)
   Object.assign(sun.shadow.camera, { left: -232, right: 310, bottom: -121, top: 127, near: 3, far: 637 })
-  sun.shadow.mapSize.set(4096, 2048)
+  const shadowWidth = Math.min(4096, renderer.capabilities.maxTextureSize)
+  prepareShadow(sun.shadow, shadowWidth, shadowWidth / 2)
   sun.shadow.bias = -0.000085
   sun.shadow.normalBias = 0.046
   scene.add(sun, sun.target, ambient)
