@@ -186,6 +186,7 @@ export function terrain(scene, maps, shadows, night) {
       )
   }
   const land = new T.Mesh(geo, mat)
+  land.userData.sectioned = true
   land.userData.sunCaster = 'terrain'
   land.receiveShadow = true
   scene.add(land)

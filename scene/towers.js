@@ -59,7 +59,7 @@ function shaft(side) {
 
 function strut(parts, stone, m) {
   const width = 18.18
-  const slots = []
+  const slots = [], inserts = []
   for (let i = -5; i <= 5; i++) {
     const x = i * 1.546
     const base = 35.782 - 1.46 * ((2 * x) / width) ** 2
@@ -75,22 +75,25 @@ function strut(parts, stone, m) {
       [37.69, 0.54, 1.329, 0.012],
       [37.981, 0.54, 1.945, 0.012],
     ])
-    slots.push({ path, fill, x })
+    slots.push(path)
+    inserts.push(...fill.translate(x, 0, 0).attributes.position.array)
   }
+  const insert = new T.BufferGeometry()
+  insert.setAttribute('position', new T.Float32BufferAttribute(inserts, 3))
+  insert.computeVertexNormals()
   const beam = arch(
     width,
     33.932,
     1.428,
     38.277,
     1.845,
-    slots.map(({ path }) => path),
+    slots,
   )
   for (const station of [start + 0.24, end]) {
     for (const side of directions) {
       const center = side * 11.155
       parts.place(beam, stone, V(center, 0, station), unit)
-      for (const { fill, x } of slots)
-        parts.place(fill, stone, V(center + x, 0, station), unit, undefined, 0xd9d7cb)
+      parts.place(insert, stone, V(center, 0, station), unit, undefined, 0xd9d7cb)
       for (const h of [39.17, 39.338])
         parts.beam(m.dark, [side * 2.1, h, station], [side * 20.17, h, station], 0.019, true)
       for (const x of [6.74, 11.135, 15.53])
@@ -128,7 +131,7 @@ function brackets(parts, stone, m) {
       }
     }
 }
-function crown(parts, stone, glass, m, bulbs, side) {
+function crown(parts, stone, glass, m, bulbs, side, panel) {
   const width = side ? 2.68 : 4.24
   const top = side ? 0.88 : 2.42
   const shoulder = cast([
@@ -140,7 +143,6 @@ function crown(parts, stone, glass, m, bulbs, side) {
   const metal = m.dark
   const strips = side ? [0] : [-1, 1]
   const a = side * 0.137
-  const panel = new T.BoxGeometry()
   function ribbon(x, z, dir, offset, u, v, span) {
     const [y0, h0, t0] = u,
       [y1, h1, t1] = v
@@ -218,13 +220,14 @@ export function towers(parent, m, bulbs, night) {
   const brass = surface(0xb49264, { metalness: 0.69, roughness: 0.39 })
   const glass = surface(0x83eee1, { roughness: 0.16, metalness: 0.18, emissive: 0x10ffde })
   const parts = batch(parent)
+  const panel = new T.BoxGeometry()
   for (const side of [-1, 0, 1]) {
     const shape = shaft(side)
     for (const z of [start + 0.24, end]) {
       parts.place(shape, stone, V(side * outer, 0, z), unit)
       if (side) plates(parts, stone, bronze, brass, side, z)
     }
-    crown(parts, stone, glass, m, bulbs, side)
+    crown(parts, stone, glass, m, bulbs, side, panel)
   }
   strut(parts, stone, m)
   brackets(parts, stone, m)

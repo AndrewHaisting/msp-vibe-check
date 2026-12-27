@@ -1,8 +1,10 @@
+import { sections } from './trails/sections.js'
 import { mirrorDetail } from './trails/mirror.js'
 import { sortParts, partCount } from './footprint.js'
 import { MathUtils, Frustum, Matrix4 } from 'three'
 
 function bounds(scene) {
+  const cropping = []
   const list = [],
     masked = []
   const matrix = new Matrix4()
@@ -10,7 +12,10 @@ function bounds(scene) {
   scene.userData.trim = (camera, reach = Infinity) => {
     for (const row of masked) row.obj.layers.mask = row.mask
     masked.length = 0
-    if (!camera) return
+    if (!camera) {
+      for (const crop of cropping) crop()
+      return
+    }
     frustum.setFromProjectionMatrix(
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
@@ -24,22 +29,25 @@ function bounds(scene) {
     }
     const sx = side(0),
       sz = side(2)
-    for (const row of list) {
-      const { obj, box } = row
-      if (!obj.visible || !obj.layers.test(camera.layers)) continue
-      if (
+    function visible(box) {
+      return (
         (reach === Infinity || box.distanceToPoint(camera.position) < reach) &&
         !(sx > 0 ? box.max.x < m[12] : sx < 0 && box.min.x > m[12]) &&
         !(sz > 0 ? box.max.z < m[14] : sz < 0 && box.min.z > m[14]) &&
         frustum.intersectsBox(box)
       )
-        continue
+    }
+    for (const crop of cropping) crop(visible)
+    for (const row of list) {
+      const { obj, box } = row
+      if (!obj.visible || !obj.layers.test(camera.layers) || visible(box)) continue
       row.mask = obj.layers.mask
       obj.layers.disableAll()
       masked.push(row)
     }
   }
   return (obj) => {
+    if (obj.userData.sectioned) cropping.push(sections(obj.geometry, obj.matrixWorld))
     if (obj.material.transparent || obj.userData.moving) return
     const shape = obj.isInstancedMesh ? obj : obj.geometry
     if (!shape.boundingBox) shape.computeBoundingBox()
@@ -97,7 +105,6 @@ export function fittings(scene, renderer, local = scene) {
   })
   const foliage = local.userData.foliage ?? []
   return (camera) => {
-    scene.userData.trim()
     for (const obj of moving) obj.updateMatrixWorld()
     camera.layers.enable(1)
     const buildingShadows = renderer.shadowMap.needsUpdate

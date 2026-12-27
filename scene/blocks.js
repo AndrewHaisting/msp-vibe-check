@@ -142,6 +142,7 @@ export function cityBlocks(scene, maps, shadows) {
       fragmentShader: 'uniform float night; uniform vec3 toSun;\n' + mapShader + cityDepth + facade,
     })
     const blocks = new T.Mesh(geo, mat)
+    blocks.userData.sectioned = true
     blocks.userData.sunCaster = true
     scene.add(blocks)
     return (value) => (night.value = Number(value))

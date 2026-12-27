@@ -69,6 +69,7 @@ export async function createWorld(renderer) {
       sky.update(seconds, night)
     },
     render(eye) {
+      scene.userData.trim()
       pavement.bake()
       shadows.bake()
       sun.bake()
