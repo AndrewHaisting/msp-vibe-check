@@ -134,7 +134,7 @@ async function start() {
       world.update(0, light)
       world.render(eye)
       return {
-        image: canvas.toDataURL('image/png'),
+        image: canvas.toDataURL('image/webp', 0.9),
         view: {
           position: eye.position.toArray(), rotation: eye.quaternion.toArray(),
           fov: eye.fov, night: light, width: canvas.width, height: canvas.height,

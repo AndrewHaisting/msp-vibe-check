@@ -359,9 +359,9 @@ async function main() {
   } else if (command === 'capture') {
     if (!pending || pending.research) throw Error('Begin a decision before capturing')
     const file = basename(arg)
-    if (!/^[a-zA-Z0-9_-]+\.(webp|png|jpg)$/.test(file) ||
+    if (!/^[a-zA-Z0-9_-]+\.webp$/.test(file) ||
         !['before','after','trial','reference','diagnostic'].includes(extra) || !caption.trim())
-      throw Error('Invalid frame name, role or caption')
+      throw Error('Invalid frame role or caption, or name not ending in .webp')
     const frame = { file, role: extra, caption }
     if (values.pair !== undefined) {
       if (entry.run.schemaVersion < 3) throw Error('Optional pairs require journal v3 or later')
