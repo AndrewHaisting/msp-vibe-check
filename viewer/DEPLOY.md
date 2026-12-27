@@ -16,4 +16,6 @@ Every push to `main`, including a merge, triggers a production build. Pushes to 
 
 The archive reads finished journals from the checkout. It includes the four dashboard instruction documents when present, cited sources, frames and recorded usage. The live dashboard and session logs stay local.
 
-When adding a finished run, run `node dashboard/export.mjs --save-history` in a checkout with its Git history and commit the new file in `dashboard/history/`. Each file stores the short hash, commit date and subject for the run’s base-to-end range. This keeps the commit list available in shallow builds and after deleting run branches. Run `node --test dashboard/export.test.mjs` to check the archive.
+The build reads each finished run’s commit list from local Git history. If the history is missing, it fetches the archive tag `runs/<id>` from `origin`. If Git cannot read the history after the fetch, the build logs a warning and publishes the journal without a commit list. The local dashboard uses only local history.
+
+Run `node --test dashboard/*.test.mjs` to check the archive and dashboard.
