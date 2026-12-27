@@ -1,3 +1,4 @@
+import { lightPassage } from './trails/plymouth.js'
 import { powerPlant } from './trails/plant.js'
 import { flats } from './trails/flats.js'
 import { bruininks } from './trails/bruininks.js'
@@ -46,6 +47,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   schoolGrounds(works, field, signs)
   furniture(works, field)
   boom(works, field)
+  lightPassage(field)
   flats(works, field, wire, signs)
   village(works, field)
   ruins(works, field)

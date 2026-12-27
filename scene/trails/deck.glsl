@@ -50,7 +50,31 @@ void main() {
   vec3 pale=vec3(.831,.785,.686);
   vec3 yellow=vec3(.919,.418,.027);
   float pools=lamps.w;
-  if(section.w>10.5){
+  if(section.w>11.5){
+    float x=u-.516;
+    float side=abs(x);
+    float lane=step(4.346,side);
+    float pavement=step(8.73,side);
+    vec3 cement=mix(vec3(.408,.375,.33),vec3(.5,.456,.39),pavement);
+    base=mix(cement,vec3(.145,.136,.13),lane*(1.-pavement));
+    float saw=ink(repeatLine(s,4.57)+grain.x*.008,.009,aa.y);
+    base*=1.-.29*saw*max(pavement,1.-lane);
+    float margin=side-4.338;
+    float ticks=ink(repeatLine(s-margin*sign(x)+.79,6.093),.096,aa.y+aa.x);
+    float edge=ink(abs(margin)-.376,.076,aa.x);
+    base=mix(base,pale,wear*min(1.,edge+ticks*ink(margin,.36,aa.x)));
+    base=mix(base,yellow,wear*ink(abs(x)-.116,.067,aa.x));
+    float h=(sign(lamps.y)*8.746-x)/lamps.y*sun.y;
+    float stepShadow=smoothstep(-.05,.06,h)*(1.-smoothstep(.99,1.051,h));
+    float delta=(sign(lamps.y)*11.28-u)/lamps.y;
+    float height=delta*sun.y;
+    float hit=s+lamps.z*delta;
+    float pattern=ink(repeatLine(hit+206.09,.159164),.016,aa.y);
+    float railMask=max(ink(height-1.473,.055,aa.x),max(ink(repeatLine(hit+206.09,2.7058),.071,aa.y),pattern));
+    light=min(light,1.-.776*max(stepShadow,railMask*smoothstep(-.01,.01,height)*(1.-smoothstep(1.476,1.574,height))));
+    ambient=.793+.207*smoothstep(.2,.876,abs(side-8.73));
+    pools=.031+.62*pools;
+  }else if(section.w>10.5){
     float a=lamps.x*u-.106;
     float center=abs(a);
     float edge=ink(center-9.144,.077,aa.x);

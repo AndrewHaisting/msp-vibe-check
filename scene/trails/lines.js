@@ -1,3 +1,4 @@
+import { lowerPassage } from './plymouth.js'
 import { tieTenth } from './tenth.js'
 import { eastBranches } from './campus.js'
 import { garageDrive } from './museum-site.js'
@@ -19,6 +20,7 @@ export function strips(visit) {
     })
     visit(kind, width / 20, line, false, true)
   }
+  lowerPassage(visit)
   eastBranches(visit)
   garageDrive(visit)
   streetBridge(visit)
@@ -44,6 +46,9 @@ export function strips(visit) {
     }
     if (type === 4 && line[0].x === 698.3 && line[0].z === -12.1) continue
     if (type===6 && (line[0].x===423.3 && line[0].z===163.7 || line[0].x===437.7 && line[0].z===174)) continue
+    if (type === 5 && line.at(-1).x === -1014.8 && line.at(-1).z === 92.5) line.pop()
+    if (type === 1 && line[0].x === -1065.9 && line[0].z === 368) continue
+    if (type === 6 && line[0].x === -1071.9 && line[0].z === 356.9) continue
     if (type < 6) tieTenth(line, half)
     visit(type & 15, half, line, type >= 16)
   }

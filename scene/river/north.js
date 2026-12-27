@@ -158,41 +158,30 @@ function lowry(site) {
   finish()
 }
 
-function avenues(site, plymouth) {
-  const { box, beam, finish, shadow, water } = site
-  const w = plymouth ? 23 : 25,
-    y = plymouth ? 11.26 : 10.75
-  const spans = plymouth ? [-146, -100, -39.62, 39.62, 92, 139] : [-155, -95, -32, 32, 94, 148]
+function broadway(site) {
+  const { box, finish, shadow, water } = site
+  const w = 25,
+    y = 10.75
+  const spans = [-155, -95, -32, 32, 94, 148]
   const a = spans[0],
     b = spans.at(-1)
   deck(site, a, b, y, w, {
-    count: plymouth ? 0 : 7,
+    count: 7,
     depth: 2.19,
     paint: 0x648481,
-    lamps: plymouth ? 23 : 34,
-    bulb: plymouth ? 0xffda98 : 0xffa554,
+    lamps: 34,
+    bulb: 0xffa554,
   })
   for (const t of spans) {
     for (const side of sides) {
       const u = (side * w) / 4
-      const high = y - (plymouth ? 3.96 : 2.7)
-      box(0xb4a58d, u, (high + water) / 2, t, 4.57, high - water + 1.28, 2.87, 0.66, 0, plymouth ? 0 : 0.5)
+      const high = y - 2.7
+      box(0xb4a58d, u, (high + water) / 2, t, 4.57, high - water + 1.28, 2.87, 0.66, 0, 0.5)
       box(0x897c69, u, water + 0.28, t, 6.33, 1.98, 4)
       box(0xc2b6a3, u, high - 0.33, t, 7.34, 0.76, 3.22, 0.6)
     }
-    if (!plymouth) box(0x938374, 0, y - 3.3, t, w - 2, 1.24, 3.39)
+    box(0x938374, 0, y - 3.3, t, w - 2, 1.24, 3.39)
   }
-  if (plymouth)
-    for (let i = 1; i < spans.length; i++) {
-      const a = spans[i - 1],
-        b = spans[i]
-      for (const side of sides) {
-        const u = (side * w) / 4
-        box(0xcebea7, u, y - 0.96, (a + b) / 2, 7.82, 1.17, b - a, 0.75)
-        const p = (f) => [u, y - 1.75 - 0.91 * (2 * f - 1) ** 2, a + f * (b - a)]
-        for (let j = 0; j < 16; j++) beam(0xd6c5ad, p(j / 16), p((j + 1) / 16), 7.8, 2.63, 0.84)
-      }
-    }
   signals(site, y - 1.7, w, 0, spans[3] - 2)
   shadow(w, y)
   finish()
@@ -202,6 +191,5 @@ export function north({ site }) {
   rail(site('Camden Place', -4850, -1273, -0.522, 0.853), false)
   lowry(site('Lowry', -3013.5, -808.7, -0.497, 0.868))
   rail(site('BNSF North', -2169, -342, -0.52, 0.854), true)
-  avenues(site('Broadway', -1694, 45, -0.59, 0.807), false)
-  avenues(site('Plymouth', -1053, 263, -0.121, 0.993), true)
+  broadway(site('Broadway', -1694, 45, -0.59, 0.807))
 }

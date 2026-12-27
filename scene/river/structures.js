@@ -7,12 +7,14 @@ import { third } from './third.js'
 import { stone } from './stone.js'
 import { locks } from './locks.js'
 import { workshop } from './works.js'
+import { plymouthAvenue } from './plymouth.js'
 import { north } from './north.js'
 
 export function structures(scene, cast = () => () => {}, signs) {
   clearFloors()
   const works = workshop(scene)
   north(works)
+  plymouthAvenue(scene,works,signs)
   nicollet(works)
   third(works,scene)
   locks(works)

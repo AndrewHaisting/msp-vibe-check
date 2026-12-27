@@ -1,3 +1,4 @@
+import { plymouth,graco,rice,trailPoint } from '../trails/plymouth.js'
 import { bluffPoint, bluffLane, bluffWest, bluffEast, fallsGrid, roadAt, roadNorth, roadSouth, universityAt, universityStart, universityEnd } from '../trails/freeway.js'
 import { tenthBents, tenthPath,tenthEast,tenthWest } from '../trails/tenth.js'
 import { nineEast, nineWest, nineAt } from '../trails/nine.js'
@@ -214,6 +215,37 @@ for(const [t,s,h] of [[tenthEast,-1,3.177],[tenthWest,1,6.546]]){
  }
 }
 scene.updateMatrixWorld(true)
+const plymouthWorks=scene.children.filter(child=>child.name.startsWith('Plymouth Avenue'))
+assert.ok(plymouthWorks.length>=2)
+for(let j=0;j<=725;j++){
+ const t=graco+j*(rice-graco)/725
+ const {y,world}=plymouth.at(t)
+ for(const u of [-9.74,-6.84,-4.71,-1.17,2.667,5.735,8.031,10.315]){
+   p.fromArray(world(u,.241))
+   constrain(p,q.copy(p))
+   assert.ok(Math.abs(p.y-y-eyeHeight)<.069,'Plymouth at '+t+' offset '+u+' got '+p.y+' expected '+(y+eyeHeight))
+ }
+}
+for(const d of [-3.518,-2.643,-1.204,0,1.261,2.191])for(const y of [.32,1.578,2.649]){
+ p.fromArray(trailPoint(-16,d,y))
+ q.fromArray(trailPoint(16,d,y)).sub(p)
+ const distance=q.length()
+ const hit=new Raycaster(p,q.normalize(),0,distance).intersectObjects(plymouthWorks,false)[0]
+ assert.ok(!hit,'Graco path at '+d+', '+y+' obstructed by '+hit?.object.name+' at '+hit?.distance)
+}
+for(let j=-30;j<=30;j++){
+ p.fromArray(trailPoint(j*.52,0,.13))
+ constrain(p,q.copy(p))
+ assert.ok(Math.abs(p.y-eyeHeight-2.311)<.134,'Graco grade at '+j+' got '+p.y)
+}
+for(const d of [-1.22,0,1.22])for(const y of [.52,1.63,2.5]){
+ const lower=u=>plymouth.at(117.68-.0537*u+d).world(u,3.588-.008*u+y-plymouth.at(117.68-.0537*u+d).y)
+ p.fromArray(lower(-15))
+ q.fromArray(lower(15)).sub(p)
+ const distance=q.length()
+ const hit=new Raycaster(p,q.normalize(),0,distance).intersectObjects(plymouthWorks,false)[0]
+ assert.ok(!hit,'Rice trail at '+d+', '+y+' obstructed by '+hit?.object.name+' at '+hit?.distance)
+}
 const bluffWorks=scene.children.filter(child=>/^(Bluff Street|I-35W)/.test(child.name))
 assert.ok(bluffWorks.length>=4)
 for(const d of [-2.43,-1.28,0,1.295,2.467])for(const y of [.38,1.66,2.671,3.016]){
