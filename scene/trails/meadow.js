@@ -18,7 +18,7 @@ const vertexShader =
   varying vec3 pigment;
   uniform float time, night;
   void main() {
-    float h = root.w;
+    float h = abs(root.w);
     float d = distance(cameraPosition,root.xyz);
     float fade = 1.-smoothstep(16.,34.,d);
     vec2 dir = variety;
@@ -33,7 +33,7 @@ const vertexShader =
     vec3 sun = mix(vec3(.18,.24,.27),vec3(1.25,1.04,.83),light);
     pigment = leaf*mix(sun,vec3(.045,.067,.14),night)*(.32+tip*.95)*(.82+.24*dir.y);
     if (position.y>1.18) pigment=mix(vec3(.95,.52,.068),vec3(.88,.8,.57),step(.21,dir.y))*(.24+.76*light)*(1.-.88*night);
-    if (position.y>1.18 && (h<.18 || dir.x<.27)) site=root.xyz-vec3(0.,.05,0.);
+    if (position.y>1.18 && (root.w<0. || h<.18 || dir.x<.27)) site=root.xyz-vec3(0.,.05,0.);
     gl_Position = projectionMatrix*modelViewMatrix*vec4(site,1.);
   }`
 
@@ -69,6 +69,11 @@ export function meadow(scene, night, clock) {
       }
     }
   })
+  for (const [x, z, height, angle] of scene.userData.grasses) {
+    const k = key(x, z)
+    if (!cells.has(k)) cells.set(k, [])
+    cells.get(k).push(x, ground(x, z), z, -height, Math.cos(angle), Math.sin(angle))
+  }
   for (const [k, list] of cells) cells.set(k, new Float32Array(list))
   const geometry = new T.InstancedBufferGeometry()
   const positions = []

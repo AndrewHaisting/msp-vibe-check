@@ -73,6 +73,7 @@ export function streets(scene, night) {
     }
   }
   strips((type, half, line, span) => {
+    if (type === 5 && line[0].x === 1210.1 && line[0].z === -310.8) return
     kind =
       type === 1 &&
       half === 3.6 &&

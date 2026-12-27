@@ -35,5 +35,6 @@ export function lightField(scene) {
     for (let i = 0; i < 10; i++) dab(x + i * 0.41 * size, z - i * 0.74 * size, 0.91, 0.19)
   }
   const gardens = (scene.userData.gardens = [])
-  return { dab, pool, gardens }
+  const grasses = (scene.userData.grasses = [])
+  return { dab, pool, gardens, grasses }
 }

@@ -1,3 +1,5 @@
+import { goldMedal } from './trails/medal.js'
+import { remembrance } from './trails/garden.js'
 import { guthrie } from './trails/guthrie.js'
 import { mills } from './trails/mills.js'
 import { trussShade } from './trails/truss-shade.js'
@@ -29,6 +31,8 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   ruins(works, field)
   mills(works, field)
   guthrie(scene, works, field)
+  remembrance(scene, works, field)
+  goldMedal(works, field)
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)

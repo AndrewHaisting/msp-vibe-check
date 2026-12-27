@@ -1,6 +1,6 @@
 import { sunGLSL } from '../trails/sun.js'
 import { refine } from './refine.js'
-import { millReach } from '../trails/raceway.js'
+import { grades } from '../trails/grades.js'
 import { poolsGLSL } from '../trails/light.js'
 import { mapShader } from '../earth.js'
 import { streetsUV } from '../streets.js'
@@ -135,7 +135,7 @@ export function terrain(scene, maps, shadows, night) {
     triangles[i * 3 + 1] = a[i] + c[i]
     triangles[i * 3 + 2] = a[i] + b[i]
   }
-  const { xyz, strata, index } = refine(original, soil, triangles, millReach)
+  const { xyz, strata, index } = refine(original, soil, triangles, grades())
   indexGround(xyz, index)
   geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   geo.setAttribute('strata', new T.BufferAttribute(strata, 4))
@@ -207,6 +207,16 @@ const panorama = `
     float green=smoothstep(-.016,.021,district.g-district.b)*smoothstep(-.034,.011,district.g-district.r);
     district=mix(district,turf,verge*mix(.34+.54*green,.32,night));
     gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
+  }
+  vec2 lawn=site.xz-vec2(1206.4,-201.05);
+  if(dot(lawn,lawn)<2381.) {
+    float r=length(lawn);
+    float plume=smoothstep(0.,.8,dot(n,normalize(vec3(-.63,.32,.72))));
+    float bands=.047*cos(3.42*r+.19*broad.x);
+    float tufts=texture2D(grit,site.xz*.17).b-.5;
+    vec3 growth=mix(vec3(.044,.084,.012),vec3(.168,.24,.054),.52+.071*rough.x+.119*broad.x);
+    vec3 stripe=growth*(.81+plume*.39+bands+tufts*.49)*mix(vec3(1.42,1.16,.94),vec3(.034,.065,.136),night);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,stripe*shadow,.75*(1.-smoothstep(36.,48.,r)));
   }
   float rangeFade=1.-smoothstep(175.,520.,distance(cameraPosition,site));
   float sunlight=pathSun(site,n);

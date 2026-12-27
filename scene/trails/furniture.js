@@ -1,3 +1,5 @@
+import { litSeat } from './medal.js'
+import { byOverlook } from './garden.js'
 import { station, offset } from './raceway.js'
 import sites from './features.json' with { type: 'json' }
 import { ground } from '../river/ground.js'
@@ -137,6 +139,7 @@ export function furniture(works, field) {
     if (['sand', 'street_lamp', 'tree', 'hedge', 'wall', 'fence', 'parking', 'retaining_wall'].includes(kind))
       continue
     for (let [x, z] of list) {
+      if (kind === 'bench' && litSeat(x,z)) continue
       if (inPark(x, z, 1) || ground(x, z) < surfaceLevel(x, z) + 0.1) continue
       const angle = orientation(x, z)
       if (onStrip(x, z, 0.72) && kind !== 'bollard') {
@@ -222,6 +225,7 @@ export function furniture(works, field) {
           [u, v] = line[i]
         const s = station(x, z),
           d = offset(x, z)
+        if (rail && byOverlook(x,z)) continue
         if (!rail && s > -28 && s < 70 && d > 3 && d < 57) continue
         if (inPark(x, z, 1) || Math.hypot(x - u, z - v) > 120) continue
         const { beam, box } = tile(x, z)
