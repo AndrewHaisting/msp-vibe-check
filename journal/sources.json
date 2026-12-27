@@ -1138,5 +1138,26 @@
     "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices",
     "publisher": "MDN Web Docs",
     "type": "other"
+  },
+  {
+    "id": "meshopt-js",
+    "title": "meshoptimizer JavaScript bindings and simplification options",
+    "url": "https://github.com/zeux/meshoptimizer/blob/master/js/README.md",
+    "publisher": "Arseny Kapoulkine",
+    "type": "other"
+  },
+  {
+    "id": "epic-nanite-technical",
+    "title": "Nanite Technical Details",
+    "url": "https://dev.epicgames.com/documentation/unreal-engine/nanite-technical-details",
+    "publisher": "Epic Games",
+    "type": "other"
+  },
+  {
+    "id": "nasa-error",
+    "title": "3DTilesRendererJS core renderer API",
+    "url": "https://github.com/NASA-AMMOS/3DTilesRendererJS/blob/master/src/core/renderer/API.md",
+    "publisher": "NASA AMMOS",
+    "type": "other"
   }
 ]

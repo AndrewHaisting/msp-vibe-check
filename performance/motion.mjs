@@ -2,7 +2,7 @@ import { frameStats, timingIssue, visibilityIssue } from './score.mjs'
 import { distribution, visit } from './lab.mjs'
 import { motionIssues } from './targets.mjs'
 
-export async function fly({ poses, fenceEvery }) {
+export async function fly({ poses, fenceEvery, untilReady }) {
   const { renderer, world, view, display, aim } = window.riverBench
   const { camera } = view, { info } = renderer
   const lens = Math.min(78, 56 / Math.min(1, camera.aspect))
@@ -45,7 +45,7 @@ export async function fly({ poses, fenceEvery }) {
     frames.push({
       interval: next - now, submit: submitted - begin, calls, triangles, ...info.memory, programs: info.programs.length,
       density: world.fogDensity, far: camera.far, districts, pending, elapsed: next - first,
-      memory: residency?.memory, received: residency?.received, evicted: residency?.evicted, skipped: residency?.skipped,
+      deferred: residency?.deferred, memory: residency?.memory, received: residency?.received, evicted: residency?.evicted, skipped: residency?.skipped,
     })
     while (syncs.length) {
       const { mark, frame, submitted } = syncs[0]
@@ -57,6 +57,8 @@ export async function fly({ poses, fenceEvery }) {
       fences.push({ frame, delay: i - frame + 1, ms: performance.now() - submitted })
     }
     now = next
+    if (untilReady && !pending && (districts[untilReady] || residency?.deferred)) break
+    if (untilReady && world.status.state === 'failed') throw Error('Unavailable scenery')
   }
   for (const { mark } of syncs) gl.deleteSync(mark)
   return { frames, events, fences, outstanding: syncs.length, total, lens }

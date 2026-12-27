@@ -75,6 +75,7 @@ export function place(parent, site, manifest, tools) {
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[page.lighting ? page.model : page.surface], items)
       mesh.userData.source = { site: site.id, model: page.model, file: page.file, sources: page.sources,
+        error: page.error, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, items, flora: manifest.flora, finishes: manifest.finishes }
       mesh.userData.filter?.(eye, density)
       row.meshes.push(mesh)

@@ -1,0 +1,104 @@
+import { mkdir, writeFile } from 'node:fs/promises'
+import { profiles, visit, withServer, save } from './lab.mjs'
+import { fly, analyze } from './motion.mjs'
+import { targets } from './targets.mjs'
+import { timingIssue, frameStats, visibilityIssue } from './score.mjs'
+import { block } from './block.mjs'
+import { blockRoute } from './block-route.mjs'
+
+async function examine({ pose, capture }) {
+  const { renderer, world, view, aim } = window.riverBench
+  const { camera } = view
+  const { x, y, z, yaw, pitch, night, name } = pose
+  camera.position.set(x, y, z)
+  aim.yaw = yaw
+  view.look(yaw, pitch, Math.min(78, 56 / Math.min(1, camera.aspect)))
+  world.update(0, night)
+  const pixels = renderer.domElement.height * camera.projectionMatrix.elements[5] / 2
+  await Promise.all([world.districts.prepare(camera.position, pixels), world.prepareMaps(camera.position)])
+  const render = renderer.renderBufferDirect
+  const draws = {}
+  renderer.renderBufferDirect = function(eye, scene, shape, material, mesh, group) {
+    const source = mesh.userData.source
+    if (source?.site && eye === camera) {
+      const key = [source.site, source.model ?? 'static', source.error ?? ''].join('/')
+      const item = draws[key] ??= { calls: 0, instances: 0, triangles: 0, samples: 0, selfShadow: false }
+      const count = mesh.isInstancedMesh ? mesh.count : 1
+      item.calls++
+      item.instances += count
+      item.triangles += count * (shape.index?.count ?? shape.attributes.position.count) / 3
+      item.selfShadow ||= Boolean(source.shadow?.value)
+      if (mesh.isInstancedMesh) for (let i = 0; i < count; i++)
+        if (source.items[i].source.startsWith('performance/')) item.samples++
+    }
+    return render.apply(this, arguments)
+  }
+  try {
+    renderer.info.reset()
+    world.render(camera, true)
+    const image = capture ? renderer.domElement.toDataURL('image/webp', .92) : undefined
+    return { name, draws, stats: world.districts.stats, ...renderer.info.render, image }
+  } finally {
+    renderer.renderBufferDirect = render
+  }
+}
+
+async function replay(server, profile, poses, { capture, audit }) {
+  const path = Array(900).fill({ ...poses[0], name: 'arrival', districts: undefined })
+  return visit(server, profile, async page => {
+    const cold = await page.evaluate(fly, { poses: path, untilReady: 'tyler', fenceEvery: 10 })
+    const arrival = { total: cold.total, count: cold.frames.length, ...frameStats(cold.frames),
+      ready: !cold.frames.at(-1).pending && cold.frames.at(-1).districts.tyler,
+      transferred: cold.frames.at(-1).received, peakPages: Math.max(...cold.frames.map(frame => frame.memory)) }
+    if (!arrival.ready) throw Error('Could not admit test block. Required memory exceeds page budget or visit timed out')
+    const route = await page.evaluate(fly, { poses, fenceEvery: 10 })
+    const data = { ...route, ...analyze(route, poses), arrival }
+    if (!arrival.ready || arrival.total > targets.arrivalMs) data.issues.push('arrival ' + Math.round(arrival.total) + ' ms')
+    if (arrival.frameTimeMax > targets.frameTimeMax || arrival.submitP95 > targets.submitP95 || arrival.frameTimeP99 > targets.frameTimeP99)
+      data.issues.push('arrival timing')
+    const samples = []
+    if (audit) for (const pose of poses.filter(p => p.sample)) {
+      const { image, ...sample } = await page.evaluate(examine, { pose, capture: Boolean(capture) })
+      if (image) await writeFile(capture + '-' + pose.name.replaceAll(' ', '-') + '.webp', Buffer.from(image.split(',')[1], 'base64'))
+      samples.push(sample)
+    }
+    return { ...data, samples }
+  })
+}
+
+function summarize(report) {
+  console.log('arrival', Math.round(report.arrival.total), 'ms', report.arrival.transferred, 'bytes', report.arrival.lateFrames,
+    'late, motion', report.summary.peakTriangles, 'tris', report.summary.lateFrames,
+    'late', report.summary.frameTimeMax.toFixed(1), 'worst', report.summary.submitP95.toFixed(1), 'submit', report.issues)
+}
+
+const [folder, ...args] = process.argv.slice(2)
+if (!folder) throw Error('Supply a new output directory and optional lamp counts per bay')
+const poses = blockRoute(args.includes('--fast'))
+const levels = args.filter(arg => !arg.startsWith('--')).map(Number)
+const selected = Object.keys(profiles).filter(name => args.includes('--' + name))
+await mkdir(folder)
+await save(folder + '/poses.json', poses)
+for (const steps of levels.length ? levels : [0, 1, 4, 15, 30, 60, 120]) {
+  const { catalog, workload } = block(steps)
+  console.log(steps, workload.fullTriangles, 'source triangles,', workload.compressed, 'bytes')
+  await withServer(async server => {
+    for (const name of selected.length ? selected : Object.keys(profiles)) {
+      const target = folder + '/' + steps + '-' + name
+      console.log(name)
+      const capture = args.includes('--capture') && target
+      const data = await replay(server, name, poses, { capture, audit: !args.includes('--fast') || capture })
+      summarize(data)
+      const issues = [...data.issues]
+      if (!args.includes('--once') && (issues.length || data.summary.lateFrames || data.arrival.lateFrames)) {
+        const retry = data.retry = await replay(server, name, poses, {})
+        summarize(retry)
+        issues.splice(0, issues.length, ...[
+          timingIssue(data.frames, retry.frames), visibilityIssue(data.frames, poses), visibilityIssue(retry.frames, poses),
+          ...[...data.issues, ...retry.issues].filter(issue => /page budget|arrival/.test(issue)),
+        ].filter(Boolean))
+      }
+      await save(target + '.json', { ...data, workload, verdict: [...new Set(issues)] })
+    }
+  }, { catalog })
+}

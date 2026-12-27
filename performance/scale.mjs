@@ -92,6 +92,7 @@ function score(report, name, instrumented) {
     if (!instrumented) {
       row.summary = frameStats(frames)
       row.late = frames.flatMap((f, i) => f.interval > 25 ? [i] : [])
+      row.slow = row.late.map(i => ({ frame: i, ...frames[i] }))
       if (row.visible && row.ready > targets.arrivalMs) issues.push(phase + ' took ' + Math.round(row.ready) + ' ms')
     }
     if (stats.peak > targets.geometryMiB[name] * 1024 ** 2 || stats.skipped || stats.deferred) issues.push(phase + ' page budget')
