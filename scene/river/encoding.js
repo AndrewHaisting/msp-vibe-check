@@ -1,6 +1,19 @@
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 const symbols = new Uint8Array(128)
 for (let i = 0; i < alphabet.length; i++) symbols[alphabet.charCodeAt(i)] = i
+export function pack(values) {
+  let text = ''
+  for (const value of values) {
+    let word = ((value << 1) ^ (value >> 31)) >>> 0
+    while (word >= 32) {
+      text += alphabet[32 + (word & 31)]
+      word >>>= 5
+    }
+    text += alphabet[word]
+  }
+  return text
+}
+
 export function unpack(text, delta = true) {
   const values = new Int32Array(text.length)
   let count = 0,

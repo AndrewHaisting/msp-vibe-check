@@ -1,3 +1,4 @@
+import { compressSurvey } from './river/fans.js'
 import { fork } from 'node:child_process'
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
@@ -34,6 +35,10 @@ function textureStream(assets, catalog) {
   const plugin = {
     name: 'river-assets',
     setup(builder) {
+      builder.onLoad({ filter: /river\/terrain\.json$/ }, async ({ path }) => {
+        const data = JSON.parse(await readFile(path, 'utf8'))
+        return { loader: 'json', contents: JSON.stringify(compressSurvey(data)) }
+      })
       builder.onLoad({ filter: /engine\/catalog\.js$/ }, async () => {
         const embedded = {}
         function receive(name, body) {

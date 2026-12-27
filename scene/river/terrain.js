@@ -16,7 +16,7 @@ import { level } from './course.js'
 import { waveMap } from '../current.js'
 import { shore } from '../bank.js'
 
-import { unpack } from './encoding.js'
+import { readSurvey } from './fans.js'
 
 const projection = 'uniform float night;\n' + surface
 
@@ -79,8 +79,7 @@ export function surveyPatches(scene, maps, shadows, night) {
 }
 
 export function terrain(scene, maps, shadows, night) {
-  const [xs, zs, ys, dist, surface] = data.vertices.map((t) => unpack(t))
-  const [a, b, c] = data.faces.map((t, i) => unpack(t, i === 0))
+  const { samples: [xs, zs, ys, dist, surface], indices: [a, b, c] } = readSurvey(data)
   const Index = xs.length > 65535 ? Uint32Array : Uint16Array
   const geo = new T.BufferGeometry(),
     original = new Float64Array(xs.length * 3),
