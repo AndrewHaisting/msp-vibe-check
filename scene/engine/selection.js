@@ -21,7 +21,7 @@ function standingIn(node) {
   return at ? at.error : 1e6
 }
 
-const patient = 4
+const patient = 4, forgiving = 1500
 
 export function choose(root, { eye, scale, tolerance, inView, frame, want, open, rough = Infinity }) {
   const drawn = []
@@ -40,17 +40,17 @@ export function choose(root, { eye, scale, tolerance, inView, frame, want, open,
     const shown = node.tile ? 0 : standingIn(node) * scale / distance
     const ranked = awaited ? Math.min(patient, shown * .01) : shown
     const urgency = seen ? ranked : Math.min(patient, ranked * .04)
-    const opening = seen && !awaited && pixels <= rough && shown > rough
+    const leeway = 1 + distance / forgiving
+    const opening = seen && !awaited && pixels <= rough * leeway && shown > rough * leeway
     const refine = pixels > tolerance && (node.children || node.page)
     const start = drawn.length
     if (refine) {
       if (!node.children) {
         open(node, pixels)
-        if (seen) blur = Math.max(blur, node.tile ? pixels : shown)
+        if (seen) blur = Math.max(blur, (node.tile ? pixels : shown) / leeway)
       }
       if (opening) need(node, urgency)
-      else if (!node.parent) need(node, urgency)
-      else if (node.depth % skeleton === 0 || !node.children) need(node, Math.min(patient, urgency))
+      else if (!node.parent || node.depth % skeleton === 0 || !node.children) need(node, Math.min(patient, urgency))
       if (node.children) {
         let whole = true
         for (const child of node.children) if (!cover(child, awaited || opening)) whole = false
@@ -74,7 +74,7 @@ export function choose(root, { eye, scale, tolerance, inView, frame, want, open,
     }
     if (seen) {
       missing++
-      blur = Math.max(blur, shown)
+      blur = Math.max(blur, shown / leeway)
     }
     if (node.children && node.children.every(resident)) {
       for (const child of node.children) gather(child)

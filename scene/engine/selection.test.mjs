@@ -48,7 +48,7 @@ test('a cold arrival asks for the rough cut before finer or hidden tiles', () =>
   choose(root, { ...view, eye: [256, 300, 256], rough: 16, inView, want: (node, urgency) => asked.set(node, Math.max(urgency, asked.get(node) ?? 0)) })
   const ranked = [...asked].sort((a, b) => b[1] - a[1]), patient = ranked.findIndex(([, urgency]) => urgency <= 4)
   assert.ok(patient > 0)
-  for (const [node] of ranked.slice(0, patient)) assert.ok(inView(node) || !node.parent)
+  for (const [node] of ranked.slice(0, patient)) assert.ok(inView(node) && node.parent)
   const finest = Math.min(...ranked.slice(0, patient).filter(([n]) => n.parent).map(([n]) => n.error))
   assert.ok(finest > Math.min(...ranked.map(([n]) => n.error)))
 })
