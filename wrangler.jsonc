@@ -2,7 +2,7 @@
   "name": "msp-vibe-check",
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
-  "preview_urls": false,
+  "preview_urls": true,
   "previews": {},
   "assets": {
     "directory": "./dist/viewer"
