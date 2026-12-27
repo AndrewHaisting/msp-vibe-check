@@ -1,3 +1,4 @@
+import { islandHouse } from './trails/houses.js'
 import * as T from 'three'
 import { batch, seedRandom, surface, mesh } from './model.js'
 import { postOffice } from './parkway/post-office.js'
@@ -218,6 +219,7 @@ function highRises(scene, m, block, details) {
 
 export function city(scene, m, maps, shadows) {
   const city = cityBlocks(scene, maps, shadows)
+  const occluders = cityBlocks(scene, maps, shadows)
   const random = seedRandom(9392)
   const details = batch(scene)
   const tints = [0xad907b, 0x9b8776, 0x965f44, 0xa6977f, 0xb29b80, 0x876557, 0x957465, 0xcebc9c]
@@ -237,9 +239,9 @@ export function city(scene, m, maps, shadows) {
       : Number(levels) || Math.max(1, Math.round((top - base) / 3.49))
     const hue = tints[Math.floor(random() * tints.length)]
     const kind = random() > 0.4 ? 0 : 1
-    if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
+    if (islandHouse(outline)) occluders.block(outline,base,top,floors,hue,kind)
+    else if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
   }
-  const occluders = cityBlocks(scene, maps, shadows)
   district(buildings, city.block, occluders.block)
   occluders.finish(true)
   const mail = postOffice(scene, m.stone.map)

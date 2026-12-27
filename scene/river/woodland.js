@@ -386,10 +386,12 @@ export function woodland(scene, atlas, bark, time, night) {
   thicket(false, 143, 87, -87, 68, 15, 5)
   thicket(false, 61, 109, -107, 45, 8, 4.1)
   thicket(false, 64, 132, -77, 21, 12, 8.7, false)
-  for(const [x,z,h] of crowns) {
-    const y=ground(x,z)
-    if(y > surfaceLevel(x,z)+.16)plant(x,y,z,h,.87+shore()*.28,.67+shore()*.33,false)
+  for (const [x, z, h] of crowns) {
+    const y = ground(x, z)
+    if (y > surfaceLevel(x, z) + .16) plant(x, y, z, h, .87 + shore() * .28, .67 + shore() * .33, false)
   }
+  for (const [x, z, h, w] of scene.userData.gardens)
+    plant(x, ground(x, z), z, h, w, .72, true)
   const groups = Array.from({ length: 4 }, (_, k) =>
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),
   )

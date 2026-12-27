@@ -1,6 +1,6 @@
 varying vec3 site;
 varying vec4 section;
-uniform sampler2D aggregate, grit;
+uniform sampler2D aggregate, grit, trussShade;
 uniform float night;
 
 float band(float distanceToLine, float halfWidth, float aa) {
@@ -9,7 +9,7 @@ float band(float distanceToLine, float halfWidth, float aa) {
 
 void main() {
   float d = abs(section.x), s = section.y, edge = section.z - d;
-  float kind = section.w;
+  float kind = section.w==12.?8.:section.w;
   vec2 aa = max(vec2(.001),fwidth(section.xy)*.68);
   vec2 noise = texture2D(grit, site.xz*.038).ba-.5;
   vec2 dust = texture2D(grit, site.xz*.27).ba-.5;
@@ -54,6 +54,11 @@ void main() {
     coating = pale;
   } else if (kind < 7.5) {
     base = vec3(.244,.174,.103)*(.81+pebble);
+  } else if(kind>12.5) {
+    base=vec3(.342,.311,.267);
+    base*=1.-.45*band(seam,.016,aa.y)*close;
+    base*=1.-.36*band(d,.022,aa.x)*close;
+    base*=.68+.32*smoothstep(.03,.57,edge);
   } else if (kind>10.5) {
     base=vec3(.49,.356,.207)*(.83+pebble*.74);
   } else if (kind>9.5) {
@@ -95,6 +100,10 @@ void main() {
   vec2 shade = visibility(site.xz+noise*2.);
   vec3 light = mix(vec3(.29,.354,.429),vec3(1.47,1.251,1.01),pow(shade.x*shade.y,.65));
   vec3 dusk = vec3(.046,.074,.143)*(.52+.48*shade.x);
+  if(section.w>11.5){
+    float steel=texture2D(trussShade,vec2(s/80.,(section.w<12.5?.25:.75)+section.x/32.)).r;
+    light*=mix(vec3(.24,.32,.43),vec3(1.),smoothstep(.3,.97,steel));
+  }
   vec3 color = base * textureGain * mix(light,dusk,night);
   vec2 field = pathExposure(site.xz);
   color += night*base*textureGain*vec3(1.65,1.04,.46)*field.y;

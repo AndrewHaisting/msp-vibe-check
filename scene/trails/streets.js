@@ -1,3 +1,4 @@
+import { islandDeck } from './island-trusses.js'
 import features from './features.json' with { type: 'json' }
 import { poolsGLSL } from './light.js'
 import * as T from 'three'
@@ -70,7 +71,7 @@ export function streets(scene, night) {
       )
     }
   }
-  strips((type, half, line) => {
+  strips((type, half, line, span) => {
     kind =
       type === 1 &&
       half === 3.6 &&
@@ -79,6 +80,22 @@ export function streets(scene, night) {
       Math.abs(line[0].z + 317 + (line[0].x - 200) * 0.49) < 30
         ? 9
         : type
+    if (span && (type === 8 || type === 0)) {
+      const boom = type === 8
+      const { offset: shift, half: width, startLift, endLift } = islandDeck(boom)
+      const a = line[0],
+        b = line.at(-1)
+      const u = (shift * (b.x - a.x)) / b.station,
+        v = (shift * (b.z - a.z)) / b.station
+      for (const p of line) {
+        p.x -= v
+        p.z += u
+      }
+      a.y += startLift
+      b.y += endLift
+      half = width
+      kind = boom ? 12 : 13
+    }
     radius = half
     join(line, half)
     for (let j = 1; j < line.length; j++) {
@@ -102,6 +119,7 @@ export function streets(scene, night) {
         night,
         grit: { value: waveMap },
         aggregate: { value: scene.userData.gravel },
+        trussShade: { value: scene.userData.trussShade },
         pathLight: { value: scene.userData.pathLight },
         woodlandShade: { value: scene.userData.woodlandShade },
       },

@@ -1,3 +1,4 @@
+import { trussShade } from '../trails/truss-shade.js'
 import { trailBridges, olson } from '../trails/crossings.js'
 import { nicollet } from './nicollet.js'
 import { gorge } from './gorge.js'
@@ -17,7 +18,7 @@ export function structures(scene) {
   stone(scene, works)
   university(works)
   gorge(works)
-  trailBridges(works)
+  trailBridges(works,trussShade(scene))
   olson(works)
   scene.userData.spans = works.shadows
   return works
