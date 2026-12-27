@@ -3,7 +3,8 @@ const gains = [.5, .27, .15, .08]
 const data = new Uint8Array(size * size * 4)
 const sum = new Float32Array(size * size)
 let seed = 0x2f6e2b1
-let row = 0, octave = 0, lattice
+let row = 0, octave = 0, sown = 0
+const lattice = new Float32Array(size * size)
 
 function next() {
   seed = Math.imul(seed ^ seed >>> 15, seed | 1)
@@ -32,11 +33,15 @@ function packRow(y) {
 
 export function fillNoise(map) {
   if (octave <= gains.length) {
-    if (!row && octave < gains.length) lattice = Float32Array.from({ length: (cells << octave) ** 2 }, next)
+    const seeds = octave < gains.length ? (cells << octave) ** 2 : 0
+    if (sown < seeds) {
+      for (const end = Math.min(seeds, sown + 32768); sown < end; sown++) lattice[sown] = next()
+      return true
+    }
     const draw = octave < gains.length ? layerRow : packRow
     for (const end = row + slice; row < end; row++) draw(row)
     if (row === size) {
-      row = 0
+      row = sown = 0
       octave++
     }
     return true
