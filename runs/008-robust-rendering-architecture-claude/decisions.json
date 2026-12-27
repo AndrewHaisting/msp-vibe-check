@@ -1363,5 +1363,65 @@
     ],
     "id": "let-visitors-look-at-details-from-25-cm",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "bulbs",
+      "enamel",
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "close",
+      "custom",
+      "river"
+    ],
+    "conditions": [
+      "night",
+      "motion",
+      "still"
+    ],
+    "researchRefs": [
+      "how-much-fine-detail-can-one-block-carry-before-frames-run-late"
+    ],
+    "opportunity": "The detail study showed signs going dark at night once a block had about 110 of them.",
+    "evidence": "The engine lit only the nearest 1,023 lamps. Small lamps also lit nothing more than about 8 m away, so near signs looked dark while signs behind them glowed.",
+    "approach": "Distant surfaces now use soft lamps that combine nearby small ones, and the limit is 4,095. Each sign edge is one long lamp, which removed red blobs on the enamel. Sorting lamps while moving caused pauses, so I spread that work over several frames.",
+    "result": "I kept it. All 1,024 test signs stay lit. The slowest view rises from 7.4 to 9.3 ms on desktop and from 2.2 to 2.8 on the phone profile, while ordinary night views change by 0.1 ms. The longest processor pause while moving fell from 31.5 to 5.7 ms on that block, and from 9.4 to 2.8 at the river.",
+    "measurements": [
+      {
+        "metric": "Longest processor frame at night, before slicing",
+        "value": 31.5,
+        "unit": "ms",
+        "context": "1,024 signs, moving, phone size window on a laptop"
+      },
+      {
+        "metric": "Longest processor frame at night, after slicing",
+        "value": 5.7,
+        "unit": "ms",
+        "context": "same block and movement"
+      }
+    ],
+    "startedAt": "2026-12-27T21:49:28.385Z",
+    "timestamp": "2026-12-27T21:56:28.661Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2448587,
+      "cachedInputTokens": 2422548,
+      "outputTokens": 12856
+    },
+    "nestedStudyIds": [],
+    "title": "Light every sign on a crowded block",
+    "commits": [
+      "8ef771e3905abdbbeb7f9b4e5319b54a56fc491d"
+    ],
+    "id": "light-every-sign-on-a-crowded-block"
   }
 ]
