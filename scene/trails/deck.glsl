@@ -50,7 +50,69 @@ void main() {
   vec3 pale=vec3(.831,.785,.686);
   vec3 yellow=vec3(.919,.418,.027);
   float pools=lamps.w;
-  if(section.w>3.5){
+  if(section.w>4.5){
+    float side=1.-smoothstep(-.09,.09,u);
+    if(section.w<5.5){
+      float outside=smoothstep(4.65,4.96,d);
+      float rim=min(u-lamps.x,lamps.y-u);
+      float width=.5*(lamps.x+4.926);
+      float bike=u+4.926-width;
+      float cycle=ink(bike,.068,aa.x);
+      float shoulder=ink(abs(bike)+width+.587,.067,aa.x);
+      float expansion=ink(repeatLine(s+154.51,51.64),.082,aa.y);
+      float jointX=abs(repeatLine(u,3.033));
+      float jointY=abs(repeatLine(s-52.05,3.038));
+      float line=max(ink(jointX,.009,aa.x),ink(jointY,.011,aa.y));
+      float grit=.93+.536*(aggregateLight-.21)+.093*grain.y;
+      float crack=ink(repeatLine(s+.71*u+grain.y*.41+dust.y*.73,11.72),.013,aa.y)*smoothstep(-.06,.16,grain.x);
+      float tile=fract(sin(dot(floor(vec2(u,s-52.05)/3.037+.5),vec2(9.,31.)))*874.42);
+      base=mix(vec3(.296,.278,.239),vec3(.432,.407,.362),outside);
+      base*=grit*(1.+close*(.089*(tile-.5)-.52*line-.54*crack));
+      base*=1.-.61*expansion*close;
+      base*=.874+.126*smoothstep(.13,.67,abs(abs(bike)-1.36));
+      base=mix(base,mix(pale,yellow,cycle),max(cycle,shoulder)*wear*(1.-smoothstep(.093,.427,aa.x))*side*outside);
+      float along=repeatLine(s+153.84,6.0556);
+      float column=length(vec2(u,along));
+      ambient=(.43+.57*smoothstep(.04,.69,abs(d-4.925)))*(.48+.52*smoothstep(.105,.82,column));
+      float felt=abs(repeatLine(s+144.76,24.222));
+      float seat=length(max(abs(vec2(u,felt))-vec2(.428,1.066),vec2(0.)));
+      ambient*=.38+.62*smoothstep(.018,.636,seat);
+      ambient*=.66+.34*smoothstep(.12,.54,rim);
+      float sunRay=(u-lamps.x)/.19;
+      float rail=1.-.74*ink(sunRay*sun.y,1.31,.068);
+      float stripe=ink(repeatLine(s+.881*sunRay+154.51,.1528),.014,.016+1.39*aa.y);
+      float crossingBars=1.-.72*stripe*(1.-smoothstep(1.16,1.27,sunRay*sun.y));
+      float head=ink(abs(sunRay*sun.y-3.83),.328,.08)*ink(repeatLine(s+.88*sunRay+154.51,7.944),.634,.408);
+      float shadow=mix(crossingBars,rail,ink(sunRay*sun.y-1.218,.097,.073));
+      light=min(light,min(shadow,1.-.712*head));
+      light=min(light,smoothstep(-5.375,-5.13,-u)+smoothstep(7.675,8.017,u));
+      float phase=repeatLine(s+154.51,7.9446);
+      float distance2=phase*phase+rim*rim;
+      float lamp=1./(1.+.063*distance2);
+      pools=mix(.222+.353*ink(d-1.58,1.14,1.061)*(.94-.37*ink(along,.89,.8)),.86*lamp*lamp+.065,outside);
+      pools*=ambient;
+      ambient*=1.04+.48*(1.-outside)+.18*smoothstep(2.6,4.7,d);
+    }else if(section.w<6.5){
+      float solid=ink(d-5.095,.071,aa.x);
+      float edge=ink(d-10.211,.063,aa.x);
+      float dash=ink(d-7.63,.061,aa.x)*ink(repeatLine(s,9.12),1.642,aa.y);
+      float rail=ink(d-2.55,2.17,aa.x);
+      base=mix(vec3(.117,.111,.104),vec3(.246,.227,.206),rail);
+      base=mix(base,pale,max(edge,dash)*wear);
+      base=mix(base,yellow,solid*wear);
+      base*=.68+.26*smoothstep(.05,.61,10.61-d);
+      base*=1.-.49*ink(repeatLine(s,3.31),.016,aa.y)*close;
+      light=min(light,.04+.32*smoothstep(7.,11.,d));
+      pools=.08+.19*ink(d-7.76,1.5,1.21);
+    }else{
+      float line=max(ink(repeatLine(s,2.16),.012,aa.y),ink(repeatLine(u,2.16),.011,aa.x));
+      base=vec3(.402,.343,.267)*(.956+.606*(aggregateLight-.21)-.51*line*close);
+      pools=.096;
+      if(section.w>7.5){
+        base=mix(vec3(.122,.151,.143),vec3(.897,.786,.485),max(ink(u,.051,aa.x)*ink(repeatLine(s,3.642),.74,aa.y),ink(section.z*.5-d-.084,.068,aa.x))*wear);
+      }
+    }
+  }else if(section.w>3.5){
     float width=section.z*.5+.16;
     float steel=step(5.,width);
     float rim=width-d;

@@ -1,3 +1,4 @@
+import { underWashington } from './campus.js'
 import { litSeat } from './medal.js'
 import { byOverlook } from './garden.js'
 import { station, offset } from './raceway.js'
@@ -77,6 +78,7 @@ export function furniture(works, field) {
   const nearby = []
   const lamps = new Set()
   function lamp(x, z, road = false) {
+    if (underWashington(x,z))return
     if (inPark(x, z, 1) || ground(x, z) < surfaceLevel(x, z) + 0.24 || onStrip(x, z, 0.69)) return
     const key = Math.floor(x / 14) * 1024 + Math.floor(z / 14)
     if (lamps.has(key)) return
@@ -156,6 +158,7 @@ export function furniture(works, field) {
         x=698.21
         z=-10.39
       }
+      if (underWashington(x,z))continue
       if (kind === 'bench' && litSeat(x,z)) continue
       if (inPark(x, z, 1) || ground(x, z) < surfaceLevel(x, z) + 0.1) continue
       const angle = orientation(x, z)
@@ -243,6 +246,7 @@ export function furniture(works, field) {
           [u, v] = line[i]
         const s = station(x, z),
           d = offset(x, z)
+        if (underWashington(x,z)) continue
         if (rail && byOverlook(x,z)) continue
         if (!rail && s > -28 && s < 70 && d > 3 && d < 57) continue
         if (inPark(x, z, 1) || Math.hypot(x - u, z - v) > 120) continue

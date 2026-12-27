@@ -1,3 +1,5 @@
+import { washington } from './washington.js'
+import { universityFrame, westEnd, eastEnd, approachLevel } from '../trails/campus.js'
 import { letters } from './type.js'
 import { sides, signals, approaches } from './spans.js'
 import { web, shaft, sections, pavement, arcade } from './profiles.js'
@@ -144,10 +146,10 @@ function tenth(site) {
   finish()
 }
 
-export function university(works) {
+export function university(works,scene,signs) {
   const { site } = works
   nine(site('Bridge No. 9', 1716, -1010, 0.448, 0.894))
-  washington(site('Washington Avenue', 2219, -878, -0.299, 0.954))
+  washington(scene,works,signs)
   greenLine(works)
   saintAnthony(site('I-35W · St. Anthony Falls', 1458, -810, 0.68, 0.733))
   tenth(site('Tenth Avenue', 1518, -884, 0.76, 0.65))
@@ -306,121 +308,11 @@ function nine(site) {
   finish()
 }
 
-const maroon = 0x932c3b,
-  wine = 0x62202e,
-  gold = 0xffbe38
-function blockM({ beam, box }, u, h, t) {
-  const stroke = (a, b) =>
-    beam(gold, [u, h + a[1], t + a[0]], [u, h + b[1], t + b[0]], 0.108, 0.387, 1.21, 0.49)
-  for (const s of sides) {
-    stroke([0, -0.43], [s * 0.65, 0.58])
-    stroke([s * 0.65, 0.58], [s * 1.1, -0.72])
-    for (const [v, w, y] of [
-      [1.1, 0.78, -0.72],
-      [0.65, 0.85, 0.72],
-    ])
-      box(gold, u, h + y, t + v * s, 0.109, 0.28, w, 1.21, 0.49)
-  }
-}
-function washington(site) {
-  const { box, loft, beam, lamp, finish, water, shadow } = site
-  const road = 3.73,
-    walk = 10,
-    steel = 0x545b63
-  const axes = [-154, -128, -54, 22, 97, 146, 190]
-  for (const t of axes) {
-    box(0x8b735d, 1, water + 0.61, t, 23.52, 4.02, 4.88, 0.87)
-    const top = road - 6.43
-    for (const u of [-9, -4, 1, 6, 11]) box(0xbcb7af, u, (water + top) * 0.5, t, 2.26, top - water, 3.4, 0.84)
-    box(0xc3b7a8, 1, top - 0.72, t, 22.3, 2.14, 3.63, 0.78)
-    for (let u = -9; u <= 11; u += 2.5) box(steel, u, top + 0.82, t, 0.78, 0.95, 1.33)
-  }
-  const a = axes[0],
-    b = axes.at(-1),
-    len = b - a,
-    m = (b + a) * 0.5
-  const bottom = (t) =>
-    road - 2.98 - 2.43 * Math.max(0, 1 - Math.min(...axes.map((v) => Math.abs(t - v))) / 26) ** 2
-  box(0x6d6860, 1, road - 0.29, m, 22.57, 0.58, len, 0.7)
-  for (let u = -9; u <= 11; u += 2.5) {
-    const outer = u === -9 || u === 11
-    loft(
-      outer ? maroon : wine,
-      sections(a, b, 138, (t) => web(t, u, bottom(t), road - 0.36, outer ? 0.32 : 0.19)),
-      outer ? 1.12 : 0.69,
-    )
-    loft(
-      maroon,
-      sections(a, b, 138, (t) => web(t, u, bottom(t) - 0.21, bottom(t), 0.78)),
-      0.73,
-    )
-  }
-  const panels = axes
-    .slice(1)
-    .flatMap((t, i) => {
-      const span = t - axes[i],
-        n = Math.round(span / 6.5)
-      return Array.from({ length: n }, (_, j) => axes[i] + (span * j) / n)
-    })
-    .concat(b)
-  for (let j = 0; j < panels.length; j++) {
-    const t = panels[j]
-    const low = bottom(t)
-    box(wine, 1, road - 1.5, t, 20.26, 1.56, 0.19, 0.72)
-    box(steel, 1, walk - 0.61, t, 22.8, 0.57, 0.28, 0.75)
-    for (const s of sides) {
-      const x = 1 + s * 11.02
-      box(maroon, x, (walk + road) / 2, t, 0.29, walk - road, 0.41)
-      box(maroon, x - 0.87 * s, road - 1.39, t, 2.33, 1.85, 0.29)
-      beam(wine, [x - 0.08 * s, road - 1.98, t], [x - 1.14 * s, low + 0.22, t], 0.34, 0.4)
-      box(wine, x - 1.02 * s, (road + low) / 2, t, 0.76, road - low, 0.24)
-      if (!(j % 2)) {
-        box(steel, x, walk + 1.37, t, 0.097, 2.74, 0.092)
-        lamp(x, walk + 2.81, t, 0xffdda3, 0.416, 7.45)
-      }
-      const u = 1 + s * 2.4
-      box(wine, u, road - 1.74, t, 0.25, 2.32, 0.21)
-      if (j + 1 < panels.length) beam(wine, [u, road - 0.51, t], [u, road - 2.86, panels[j + 1]], 0.22, 0.22)
-    }
-  }
-  for (const s of sides) {
-    const x = 1 + s * 11
-    box(0xccc3b7, x, road + 0.28, m, 0.59, 1.45, len)
-    box(maroon, x, walk - 0.37, m, 0.55, 0.76, len)
-    box(gold, x + s * 0.31, walk - 0.12, m, 0.12, 0.31, len, 1.01, 0.56)
-    for (const t of [-54, 22]) for (const d of sides) blockM(site, 1 + s * 10.49, road - 1.81, t + d * 3.29)
-    for (const h of [0.12, 0.52, 1.17]) box(steel, x, walk + h, m, 0.083, 0.074, len)
-    for (let t = a; t <= b; t += 1.91) box(steel, x, walk + 0.6, t, 0.076, 1.2, 0.081)
-    box(0xeddba4, 1 + s * 5.95, road + 0.019, m, 0.108, 0.02, len)
-    for (const d of sides) box(steel, 1 + s * 2.55 + d * 0.725, road + 0.087, m, 0.12, 0.18, len)
-    box(0x2d2826, 1 + s * 2.57, road + 4.33, m, 0.033, 0.052, len)
-  }
-  box(0x8b8681, 1, walk - 0.26, m, 22.21, 0.53, len, 0.79)
-  box(0x625a52, 1, walk + 0.58, m, 5.97, 1.16, len)
-  box(0x59524a, 1, walk + 3.39, m, 6.62, 0.56, len)
-  for (const s of sides) {
-    const x = 1 + s * 2.99
-    box(0x445362, x, walk + 2.05, m, 0.161, 2.27, len, 0.84, 0.44)
-    for (let t = a; t < b; t += 3.12) {
-      box(0x6f7673, x + s * 0.1, walk + 2.03, t, 0.22, 2.32, 0.115)
-      if (Math.cos(t * 3) > -0.25)
-        box(0xffd493, x + s * 0.088, walk + 2.79, t + 1.55, 0.085, 0.32, 2.87, 0.29, 0.92)
-    }
-  }
-  for (const s of sides) {
-    const t = s > 0 ? b : a
-    box(0x8d8372, 1, (water + walk) / 2, t + s * 25.07, 26.2, walk - water, 50, 0.88, 0, 0.57)
-    box(0x2d3035, 1, road + 2.23, t - s * 0.12, 17, 4.83, 0.47, 0.63)
-    box(0xc9bfac, 1, walk - 0.32, t + s * 25, 27.4, 0.66, 50)
-  }
-  signals(site, road - 3.69, 21.5, -16, 35.2)
-  shadow(22.6, road)
-  finish()
-}
+const gold=0xffbe38
 
 function greenLine(works) {
-  const { box, beam, lamp, finish } = works.site('Green Line', 2219, -878, -0.299, 0.954)
-  const x = -1.55,
+  const { box, beam, lamp, finish } = works.site('Green Line', ...universityFrame)
+  const x = -2.55,
     y = 4.08,
     blue = 0x165592,
     silver = 0xd7d9da,
@@ -452,11 +344,14 @@ function greenLine(works) {
     beam(0x343331, [x, y + 3.34, mid], [x, y + 3.74, mid + 1.27], 0.057)
     beam(0x343331, [x, y + 3.74, mid + 1.27], [x, y + 3.97, mid - 0.63], 0.057)
   }
-  const train = finish([-154, 190])
+  const train = finish([eastEnd-55,westEnd+43])
+  const level=train.quaternion.clone()
   train.userData.moving = train.userData.changingView = true
   works.animations.push((seconds) => {
-    const t = ((seconds * 13.61 + 182) % 613) - 214
-    train.visible = t < 234
-    train.position.set(2219 - 0.299 * t, 0, -878 + 0.954 * t)
+    const t = ((seconds * 13.61 + 271) % 704) - 269
+    train.visible = t < westEnd+83
+    train.quaternion.copy(level)
+    train.rotateX((approachLevel(t-38)-approachLevel(t+38))/76)
+    train.position.set(universityFrame[0] - 0.299 * t, approachLevel(t)-3.743, universityFrame[1] + 0.954 * t)
   })
 }

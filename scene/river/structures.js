@@ -17,7 +17,7 @@ export function structures(scene, cast = () => () => {}, signs) {
   third(works,scene)
   locks(works)
   stone(scene, works, signs)
-  university(works)
+  university(works,scene,signs)
   gorge(works)
   trailBridges(works, cast)
   olson(works)

@@ -1,3 +1,4 @@
+import { onCampus, walk, approachLevel, eastEnd, westEnd, terraceGrade, crossGrade } from '../trails/campus.js'
 import { atStone } from '../river/stone-track.js'
 import { streetGrade } from '../river/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../trails/pitch.js'
@@ -122,6 +123,33 @@ for (const s of [213,244,311,464,536]) {
   p.fromArray(atStone(s).point(0,-5))
   constrain(p,q.copy(p))
   assert.ok(p.y<1,'Stone Arch underpass at '+s)
+}
+function heightAtCampus(u,t,expected) {
+  p.fromArray(onCampus(u,t,expected+.26))
+  constrain(p,q.copy(p))
+  const delta=Math.abs(p.y-eyeHeight-expected)
+  assert.ok(delta<.137,'Washington Avenue at '+u+', '+t+' error '+delta+' above '+expected)
+}
+for(let i=0;i<=840;i++){
+  const t=eastEnd+i*(westEnd-eastEnd)/840
+  for(const u of [-10,-7,-2.32,2.34,6.68,10.38])heightAtCampus(u,t,walk(t))
+  for(const u of [-8.63,-2.54,6.14])heightAtCampus(u,t,approachLevel(t))
+}
+function approach(points,grade) {
+  for(let i=1;i<points.length;i++){
+    const [u,t]=points[i-1],[x,z]=points[i]
+    const n=Math.ceil(Math.hypot(u-x,t-z)*2)
+    for(let j=0;j<=n;j++){
+       const a=u+(x-u)*j/n,b=t+(z-t)*j/n
+       heightAtCampus(a,b,grade(a,b))
+    }
+  }
+}
+approach([[-9.26,eastEnd],[-12.2,-159],[-16,-171],[-14.34,-210],[-16,-213],[-34.72,-217.52]],terraceGrade)
+for (const end of [[-26.46,271.38],[20.24,281.13]])
+ approach([[-9.26,westEnd],[-9.43,263],[-7.9,273],end],crossGrade)
+for (const t of [-222,-195,-169,266,277,291,305]){
+  for(const u of [-9.2,-3.1,1,8.7])heightAtCampus(u,t,approachLevel(t))
 }
 const promenadeStart = 61
 for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {
