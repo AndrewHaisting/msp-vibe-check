@@ -15,6 +15,7 @@ import { millService, theaterGrade } from './main-street.js'
 import { fieldGrade } from './pitch.js'
 import { streetGrade, islandCrossings, railHeight, railOffset, alongRail } from '../river/rail-bed.js'
 import { islandGrade } from './island-grade.js'
+import { tylerGrade } from '../tyler/ground.js'
 import { MathUtils } from 'three'
 import { millReach } from './raceway.js'
 import { level } from '../river/course.js'
@@ -104,7 +105,7 @@ const streetCut = {
 }
 
 export function grades(...extra) {
-  const layers = [millReach, plazaGrade, ...plymouthEnds, ...riceGrades, flatsGrade, freewayGrade, ...tenthLandings, nineGrade, energyGrade, campusGrades, museumGrade, ...stoneLandings, millService, theaterGrade, mainLanding, firstLanding, islandGrade, ...islandYards, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
+  const layers = [tylerGrade, millReach, plazaGrade, ...plymouthEnds, ...riceGrades, flatsGrade, freewayGrade, ...tenthLandings, nineGrade, energyGrade, campusGrades, museumGrade, ...stoneLandings, millService, theaterGrade, mainLanding, firstLanding, islandGrade, ...islandYards, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
   const bounds = millReach.bounds.map((q, i) =>
     (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
   )
