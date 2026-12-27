@@ -33,9 +33,9 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const { geo } = terrain(scene, maps, shadows, night)
   scene.userData.gravel = m.gravel
   const addPaving = streets(scene, night)
-  const works = structures(scene, trussShade(scene))
   const field = lightField(scene)
   const signs = markers(scene, night)
+  const works = structures(scene, trussShade(scene), signs)
   const wire = netting(scene, night)
   railCrossings(works, field, signs)
   stadium(works, field, wire)

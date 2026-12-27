@@ -160,6 +160,9 @@ const fragmentShader = sunGLSL + `
       color*=.86+.18*grain.y+near*(strip*.11-.48*max(band,seam));
     }else if(courseType>=2.) {
       vec2 uv=abs(face.y)>.5?site.xz:vec2(dot(site.xz,vec2(.885,-.466))+dot(site.xz,vec2(.466,.885)),site.y);
+      if(courseType>2.46&&courseType<2.465&&abs(face.y)<.5){
+        uv.x=dot(site.xz,vec2(-face.z,face.x));
+      }
       float wash=texture2D(noiseMap,uv/vec2(4.8,69.)).z;
       vec3 chip=texture2D(noiseMap,uv/2.32).bga*8.-4.;
       color*=clamp(1.+.055*chip.z+.042*chip.x+.49*(wash-.5)+.34*(streak-.5),.58,1.33);

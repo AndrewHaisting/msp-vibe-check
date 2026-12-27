@@ -9,14 +9,14 @@ import { locks } from './locks.js'
 import { workshop } from './works.js'
 import { north } from './north.js'
 
-export function structures(scene, cast = () => () => {}) {
+export function structures(scene, cast = () => () => {}, signs) {
   clearFloors()
   const works = workshop(scene)
   north(works)
   nicollet(works)
   third(works,scene)
   locks(works)
-  stone(scene, works)
+  stone(scene, works, signs)
   university(works)
   gorge(works)
   trailBridges(works, cast)

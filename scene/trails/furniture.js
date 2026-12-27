@@ -148,6 +148,14 @@ export function furniture(works, field) {
     if (['sand', 'street_lamp', 'tree', 'hedge', 'wall', 'fence', 'parking', 'retaining_wall'].includes(kind))
       continue
     for (let [x, z] of list) {
+      if(kind === 'bollard' && x === 986.6 && z === -561.7) {
+        x=987.909
+        z=-561.544
+      }
+      if (kind === 'bollard' && x === 698.8 && z === -12.4) {
+        x=698.21
+        z=-10.39
+      }
       if (kind === 'bench' && litSeat(x,z)) continue
       if (inPark(x, z, 1) || ground(x, z) < surfaceLevel(x, z) + 0.1) continue
       const angle = orientation(x, z)
@@ -229,6 +237,7 @@ export function furniture(works, field) {
   for (const kind of ['wall', 'retaining_wall', 'fence'])
     for (const line of sites[kind]) {
       const rail = kind === 'fence'
+      if (rail && ((line[0][0] === 981.9 && line[0][1] === -561.7) || (line[0][0] === 700.5 && line[0][1] === -8.4))) continue
       for (let i = 1; i < line.length; i++) {
         const [x, z] = line[i - 1],
           [u, v] = line[i]

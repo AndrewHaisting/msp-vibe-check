@@ -1,3 +1,4 @@
+import { atStone } from '../river/stone-track.js'
 import { streetGrade } from '../river/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../trails/pitch.js'
 import { build } from 'esbuild'
@@ -104,6 +105,24 @@ for (const [x,z,level] of [[419.82,145.77,13.21],[438.03,143.47,13.21],[394.75,-
 p.set(403.54,5.34,-403.12)
 constrain(p,q.copy(p))
 assert.ok(p.y<6.4)
+for (const offset of [-3.39,-1,1,3.4]){
+  let previous=null
+  for(let i=-6;i<=2566;i++){
+    const s=i*.25
+    const {point}=atStone(s)
+    const [x,y,z]=point(offset)
+    p.set(x,y+.27,z)
+    constrain(p,q.copy(p))
+    assert.ok(Math.abs(p.y-y-eyeHeight)<.122,'Stone Arch surface at '+s+' offset '+offset+' height '+p.y)
+    if(previous!==null)assert.ok(Math.abs(p.y-previous)<.084,'Stone Arch step at '+s+' offset '+offset)
+    previous=p.y
+  }
+}
+for (const s of [213,244,311,464,536]) {
+  p.fromArray(atStone(s).point(0,-5))
+  constrain(p,q.copy(p))
+  assert.ok(p.y<1,'Stone Arch underpass at '+s)
+}
 const promenadeStart = 61
 for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {
   const x = Math.min(junction, promenadeStart + i / 4)

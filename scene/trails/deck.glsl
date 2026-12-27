@@ -49,7 +49,49 @@ void main() {
   float wear=clamp(.873-.34*grain.x-.73*dust.y+.43*(aggregateLight-.22),.14,1.);
   vec3 pale=vec3(.831,.785,.686);
   vec3 yellow=vec3(.919,.418,.027);
-  if(section.w<.5){
+  float pools=lamps.w;
+  if(section.w>3.5){
+    float width=section.z*.5+.16;
+    float steel=step(5.,width);
+    float rim=width-d;
+    float middle=ink(d,.192,aa.x);
+    float divider=ink(d-.171,.032,aa.x);
+    float stone=ink(d-1.965,.062,aa.x);
+    float groove=ink(abs(d-1.965)-.06,.012,aa.x);
+    float seam=repeatLine(s+.28*dust.y+.13*grain.x,8.27);
+    float tar=ink(seam,.013+.057*abs(grain.x),aa.y)*smoothstep(-.18,.042,dust.x);
+    float crack=ink(repeatLine(s+u*.4+.52*dust.y+.23*grain.x,14.83),.017,aa.y)*smoothstep(.05,.17,grain.y);
+    float near=1.-smoothstep(.041,.354,aa.x);
+    base=mix(vec3(.25,.222,.192),vec3(.316,.297,.258),smoothstep(1.84,2.04,d));
+    base*=1.+close*(.8*(aggregateLight-.23)-.5*tar-.46*crack);
+    base*=.937+.065*smoothstep(.19,.62,abs(d-1.117));
+    base=mix(base,vec3(.082,.084,.097),near*middle);
+    base=mix(base,vec3(.47,.391,.251),near*divider*wear);
+    base=mix(base,vec3(.419,.41,.37),near*stone);
+    base*=1.-.67*groove*near;
+    ambient=.49+.51*smoothstep(.27,.954,rim+dust.x*.11);
+    float across=max(.001,abs(lamps.y));
+    float ray=(width-mix(.237,.137,steel)-u*sign(lamps.y))/across;
+    float h=ray*sun.y;
+    float p=lamps.w+ray*lamps.z*.488;
+    float low=mix(.422,.178,steel);
+    float high=mix(1.497,1.43,steel);
+    float sectionStart=mix(.474,.274,steel);
+    float shadeHeight=h-sectionStart*.53*sun.y/across;
+    float footing=1.-smoothstep(low-.034,low+.026,shadeHeight);
+    float cap=ink(h-high+.061,.087,.031);
+    float support=ink(h-low-.129,.045,.017);
+    float bars=ink(repeatLine(p,.071429),.0069,.011+.48*fwidth(p));
+    bars=mix(bars,.19,smoothstep(.015,.073,fwidth(p)));
+    float bracket=ink(repeatLine(p,1.),.029,.013+.5*fwidth(p));
+    float post=max(bars,bracket)*(1.-smoothstep(high,high+.073,h))*smoothstep(low+.027,low+.131,h);
+    light=min(light,1.-.819*max(max(cap,support),max(footing,post)));
+    vec2 phase=vec2(repeatLine(lamps.x,2.),repeatLine(lamps.x-1.,2.))*13.9;
+    vec2 dist=vec2(u-(width-1.761),u+(width-1.761));
+    vec2 reach=dist*dist+phase*phase;
+    vec2 lamp=vec2(1.)/(1.+reach*.064);
+    pools=.88*dot(lamp,lamp)+.073*(lamp.x+lamp.y);
+  } else if(section.w<.5){
     float center=ink(d-.113,.055,aa.x);
     float broken=ink(d-3.67,.066,aa.x)*ink(repeatLine(s,11.51),1.559,aa.y);
     float shoulder=ink(d-7.081,.066,aa.x);
@@ -82,7 +124,7 @@ void main() {
     ambient=.86+.14*smoothstep(.04,.32,edge);
   }
   vec3 daylight=vec3(.313,.377,.477)*ambient+vec3(1.098,.831,.571)*light;
-  vec3 evening=vec3(.048,.071,.127)+vec3(.932,.56,.255)*lamps.w;
+  vec3 evening=vec3(.048,.071,.127)+vec3(.932,.56,.255)*pools;
   vec3 color=base*textureGain*mix(daylight,evening,night);
   float dist=distance(cameraPosition,site);
   float f=dist*mist;
