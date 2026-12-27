@@ -2274,5 +2274,128 @@
     ],
     "id": "remove-the-tan-patches-from-the-river-paths",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer",
+      "renderer",
+      "tyler-street"
+    ],
+    "disciplines": [
+      "performance",
+      "composition"
+    ],
+    "magnitude": "medium",
+    "outcome": "unchanged",
+    "origin": "user_feedback",
+    "promptRefs": [
+      "wind-down"
+    ],
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "Andrew asked me to wind down, so I checked what the first milestone covers and what still stands in the way of promotion.",
+    "evidence": "The full benchmark passes on both profiles, and 118 scene and viewer tests pass. I also looked at Tyler Street from four heights by day and at night.",
+    "approach": "I compared the final build with the brief and listed the gaps instead of starting new work.",
+    "result": "The engine, streaming, shared library, tracing, author guide and sun control work together with Tyler Street in the viewer. The phone figures come from an emulated profile on a laptop, so a real phone check is still needed. At night, pools of street light fade out by 400 m. No place beyond Tyler Street was built.",
+    "measurements": [
+      {
+        "metric": "highest frame cost",
+        "value": 8.2,
+        "unit": "ms",
+        "context": "desktop rooftops, target 10 ms"
+      },
+      {
+        "metric": "highest frame cost",
+        "value": 4,
+        "unit": "ms",
+        "context": "phone profile in flight, target 5 ms"
+      },
+      {
+        "metric": "first view",
+        "value": 5399,
+        "unit": "ms",
+        "context": "desktop at 5 Mbps, target 6,500 ms"
+      },
+      {
+        "metric": "first view",
+        "value": 4375,
+        "unit": "ms",
+        "context": "phone profile at 5 Mbps, target 5,000 ms"
+      }
+    ],
+    "nextIdeas": [
+      "Test on a real phone and correct the assumed threefold speed ratio.",
+      "Keep street light pools visible from 400 m at night.",
+      "Build a second neighborhood with only the author guide.",
+      "Restore the Stone Arch deck stripes and downtown facade contrast."
+    ],
+    "frames": [
+      {
+        "file": "tyler-day-1.webp",
+        "role": "after",
+        "caption": "Tyler Street at eye level in the afternoon."
+      },
+      {
+        "file": "tyler-night-1.webp",
+        "role": "after",
+        "caption": "Tyler Street at eye level at night."
+      },
+      {
+        "file": "tyler-day-40.webp",
+        "role": "after",
+        "caption": "Tyler Street from 40 m in the afternoon."
+      },
+      {
+        "file": "tyler-night-40.webp",
+        "role": "after",
+        "caption": "Tyler Street from 40 m at night."
+      },
+      {
+        "file": "tyler-day-150.webp",
+        "role": "after",
+        "caption": "Tyler Street from 150 m in the afternoon."
+      },
+      {
+        "file": "tyler-night-150.webp",
+        "role": "after",
+        "caption": "Tyler Street from 150 m at night."
+      },
+      {
+        "file": "tyler-day-400.webp",
+        "role": "after",
+        "caption": "Tyler Street from 400 m in the afternoon."
+      },
+      {
+        "file": "tyler-night-400.webp",
+        "role": "after",
+        "caption": "Tyler Street from 400 m at night."
+      },
+      {
+        "file": "river-path-after.webp",
+        "role": "after",
+        "caption": "The river path under the Plymouth Avenue Bridge with one clean surface."
+      }
+    ],
+    "startedAt": "2026-12-27T23:45:24.161Z",
+    "timestamp": "2026-12-27T23:45:46.001Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 311935,
+      "cachedInputTokens": 308191,
+      "outputTokens": 1033
+    },
+    "nestedStudyIds": [],
+    "title": "Check the first milestone before winding down",
+    "commits": [],
+    "id": "check-the-first-milestone-before-winding-down",
+    "researchRefs": []
   }
 ]
