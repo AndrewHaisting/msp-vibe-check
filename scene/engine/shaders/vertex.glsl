@@ -70,7 +70,7 @@ void main(){
     if(open<.02)p=root.xyz;
   }else{
     float each=fract(trait.y*.618);
-    tint=mix(leaf.rgb,turned.rgb*mix(vec3(1.),vec3(1.15,.8,.7),each),fall)*vary*(.78+.44*each);
+    tint=mix(leaf.rgb,turned.rgb*mix(vec3(1.),vec3(1.15,.8,.7),each),fall)*vary*(.62+.76*each*each+.12*each);
     if(trait.x==18.){
       float flower=open*step(each,bloom.a);
       tint=mix(tint,bloom.rgb*(.92+.16*each),flower);

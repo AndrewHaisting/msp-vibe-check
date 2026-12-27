@@ -20,9 +20,9 @@ void main(){
     float level=max(0.,log2(max(length(dFdx(uv)),length(dFdy(uv)))*1280.));
     if(leaf.a*(1.+level*.22)<.42)discard;
     float value=dot(leaf.rgb,vec3(.3,.5,.2));
-    albedo*=.22+1.15*value;
-    albedo*=.45+.55*along.y/255.;
-    through=.4;
+    albedo*=.06+1.75*value;
+    albedo*=.3+.75*along.y/255.;
+    through=.75;
   }else if(trait.x==20.){
     vec2 uv=vec2((site.x+site.z)*.7,site.y*.42);
     albedo*=.45+1.5*texture(bark,uv).g;
