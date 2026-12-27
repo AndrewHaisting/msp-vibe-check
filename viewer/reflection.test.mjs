@@ -16,7 +16,12 @@ test('an independent mirror pass restores the eye mask, water and target before 
   const water = { visible: true }
   const screen = {}
   let active = screen, mask = eye, calls = 0
-  const scene = { userData: { trim: c => { mask = c } } }
+  let coarse = false
+  const scene = { userData: {
+    trim: c => { mask = c },
+    coarseWater() { coarse = true },
+    restoreDetail() { coarse = false },
+  } }
   const renderer = {
     domElement: new EventTarget(),
     extensions: { has: () => true },
@@ -27,6 +32,7 @@ test('an independent mirror pass restores the eye mask, water and target before 
     render(root, mirror) {
       calls++
       assert.equal(root, scene)
+      assert.ok(coarse)
       assert.notEqual(mirror, eye)
       assert.equal(mirror, mask)
       assert.equal(water.visible, false)
@@ -37,6 +43,7 @@ test('an independent mirror pass restores the eye mask, water and target before 
   const { paint } = reflection(renderer, { value: 1 }, night)
   paint(scene, eye, water)
   assert.equal(mask, eye)
+  assert.equal(coarse, false)
   assert.equal(water.visible, true)
   assert.equal(active, screen)
   paint(scene, eye, water)

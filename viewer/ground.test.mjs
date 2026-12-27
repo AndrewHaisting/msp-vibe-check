@@ -29,7 +29,9 @@ test('rail embankments stop at the two river channels and leave the underpass op
   const at = (t) => railGround(-246.02 - 0.204 * t, 42.2 + 0.979 * t)
   for (const t of [-390, -260, -146, -14, 176]) assert.ok(at(t) > 6 && at(t) < 8)
   for (const t of [-330, 0, 26, 57, 116]) assert.equal(at(t), -Infinity)
-  assert.ok(railGround(-254, -103) > 14)
+  assert.equal(railGround(-254, -103), -Infinity)
+  assert.ok(railGround(-231, -103) > 14)
+  assert.ok(railGround(-213, -103) < 8)
 })
 
 test('packed cells span negative grid boundaries and retain the first overlapping face', () => {

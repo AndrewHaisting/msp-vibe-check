@@ -63,7 +63,9 @@ test('paving retains separate small decks and clears trees along bends', () => {
   strips((type, half, line, bankSpan) => {
     if (bankSpan) bankSpans++
     if (line[0].y !== null) spans++
-    assert.ok(half > 0 && type >= 0 && type < 9)
+    assert.ok(half > 0 && Number.isInteger(type))
+    assert.ok((type >= 0 && type <= 9) || (type >= 16 && type <= 21))
+    if (bankSpan) assert.ok([0, 2, 4, 8].includes(type))
     for (let i = 1; i < line.length; i++) {
       assert.ok(line[i].station > line[i - 1].station)
       count++
