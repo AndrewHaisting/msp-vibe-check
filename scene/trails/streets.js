@@ -40,8 +40,8 @@ export function streets(scene, night) {
     if (!groups.has(cell)) groups.set(cell, new FloatRows(7, 512))
     batch = groups.get(cell)
   }
-  kind = 10
-  for (const polygon of features.parking) {
+  for (const polygon of [...features.parking, ...features.sand]) {
+    kind = features.sand.includes(polygon) ? 11 : 10
     const points = polygon.slice(0, -1).map(([x, z]) => new T.Vector2(x, z))
     if (points.length < 3) continue
     let length = 0

@@ -1,3 +1,4 @@
+import crowns from '../trails/crowns.json' with { type: 'json' }
 import { onStrip } from '../trails/lines.js'
 import { hazeGLSL } from '../haze.js'
 import { inPark } from '../parkway/grade.js'
@@ -284,7 +285,9 @@ export function woodland(scene, atlas, bark, time, night) {
     const clear = avenueVerge(x, z)
     if (z !== original || x !== clear) y = ground(clear, z)
     x = clear
-    if (onStrip(x, z)) {
+    const terrace = (x+1002)**2+(z-156.5)**2 < 57
+    const gangway = x > -935 && x < -924 && z > 105 && z < 132
+    if (terrace || gangway || onStrip(x, z)) {
       for (let i = 0; i < (low ? 4 : 5); i++) rng()
       return
     }
@@ -383,6 +386,10 @@ export function woodland(scene, atlas, bark, time, night) {
   thicket(false, 143, 87, -87, 68, 15, 5)
   thicket(false, 61, 109, -107, 45, 8, 4.1)
   thicket(false, 64, 132, -77, 21, 12, 8.7, false)
+  for(const [x,z,h] of crowns) {
+    const y=ground(x,z)
+    if(y > surfaceLevel(x,z)+.16)plant(x,y,z,h,.87+shore()*.28,.67+shore()*.33,false)
+  }
   const groups = Array.from({ length: 4 }, (_, k) =>
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),
   )

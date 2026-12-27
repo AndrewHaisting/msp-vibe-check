@@ -54,6 +54,8 @@ void main() {
     coating = pale;
   } else if (kind < 7.5) {
     base = vec3(.244,.174,.103)*(.81+pebble);
+  } else if (kind>10.5) {
+    base=vec3(.49,.356,.207)*(.83+pebble*.74);
   } else if (kind>9.5) {
     float aisle = abs(fract(section.x/17.8+.5)-.5)*17.8;
     float stripe = abs(fract(s/2.72)-.5)*2.72;

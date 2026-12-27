@@ -1,3 +1,4 @@
+import { boom } from './trails/boom.js'
 import { lightField } from './trails/light.js'
 import { furniture } from './trails/furniture.js'
 import { meadow } from './trails/meadow.js'
@@ -18,6 +19,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const works = structures(scene)
   const field = lightField(scene)
   furniture(works, field)
+  boom(works, field)
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)

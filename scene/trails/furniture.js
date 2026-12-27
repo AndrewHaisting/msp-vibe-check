@@ -133,7 +133,7 @@ export function furniture(works, field) {
     return angle
   }
   for (const [kind, list] of Object.entries(sites)) {
-    if (['street_lamp', 'tree', 'hedge', 'wall', 'fence', 'parking', 'retaining_wall'].includes(kind))
+    if (['sand', 'street_lamp', 'tree', 'hedge', 'wall', 'fence', 'parking', 'retaining_wall'].includes(kind))
       continue
     for (let [x, z] of list) {
       if (inPark(x, z, 1) || ground(x, z) < surfaceLevel(x, z) + 0.1) continue

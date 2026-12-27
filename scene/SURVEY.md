@@ -213,3 +213,9 @@ and the detailed Hennepin walk retains its own surfaces. Where both
 models meet, a connected OSM line can still cross curbs, abutments or
 an abrupt change of grade. Stripe patterns, slab joints, lane divisions
 and the treatment of unmarked crossings are illustrative.
+
+### Boom Island and trail canopy
+
+For the infill in `trails/crowns.json`, a second [USGS 3DEP](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json) selection covered the central river at EPT depth 8, with depth 9 at Boom Island and near the mills. The 160 tiles yielded 4,428,536 samples after cropping. Candidate tops use high class 1 returns in 3 m cells, the median of five nearby ground samples and the vertical spread among 22 nearby unclassified returns. Mapped buildings, bridges, existing crown positions, pavement and mismatches with the rendered ground restrict the fit. The file holds 1,124 candidate X, Z and height triples. Crown shape, species and individual stem positions remain approximate.
+
+The [MWMO photograph](https://commons.wikimedia.org/wiki/File:Boom_Island_Lighthouse_(49788091628).jpg) guided the taper, gallery, terrace and stone base. The highest unclassified return within 3.4 m of the mapped tower center was Y 14.62 m. The blue belt and circular motif use estimated proportions. The highest returns near shelters A, B and C reached Y 9.72, 9.53 and 9.49 m. Roof pitches, rafters, slides, dock fittings and shadows are interpretations. The two mapped pier ways locate the outer dock. The inner fingers and ramp are estimates based on the gallery and the available water in the modeled basin.

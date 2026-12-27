@@ -48,7 +48,7 @@ export function markStrip(a, b, radius) {
     }
 }
 const lots = new Map()
-for (const polygon of features.parking) {
+for (const polygon of [...features.parking, ...features.sand]) {
   const u = polygon.map((p) => bin(p[0])),
     v = polygon.map((p) => bin(p[1]))
   for (let i = Math.min(...u); i <= Math.max(...u); i++)
