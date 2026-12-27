@@ -3,15 +3,17 @@ import { gzipSync } from 'node:zlib'
 import { profiles, save, visit, withServer } from './lab.mjs'
 import { motionIssues, targets } from './targets.mjs'
 import { assess, frameStats } from './score.mjs'
-import { distributed } from './scenarios.mjs'
+import { distributed, sampleSize } from './scenarios.mjs'
 import { monitorStorage } from './storage.mjs'
 
 function route(sites) {
   const home = [13.2, 1.85, 141, .09, .05]
   const tyler = sites.find(s => s.id === 'tyler')
-  const street = ({ id, origin }, phase, night = false) => ({
-    phase, night, id, at: [origin[0] - 6.56, 15.00761, origin[1] + 17.4, -.5388, .06],
-  })
+  function street({ id, origin, floor }, phase, night = false) {
+    const size = sampleSize(Number(id.split('-')[1]))
+    const y = floor + (13.35761 - floor) * size + 1.65
+    return { phase, night, id, at: [origin[0] - 6.56 * size, y, origin[1] + 17.4 * size, -.5388, .06] }
+  }
   const tour = sites.filter(s => ['sample-1', 'sample-2'].includes(s.id))
   return [
     { phase: 'opening', at: home },

@@ -3,11 +3,27 @@ import { places, publish } from '../scene/engine/world.mjs'
 
 const tyler = places.find(site => site.id === 'tyler')
 
-function vary(template, index, resize = true) {
+const saltFor = index => (index * 109) & 255
+
+export const sampleSize = index => index ? 1 + (saltFor(index) - 128) * .00025 : 1
+
+function sample(origin, index) {
+  const size = sampleSize(index)
+  const { floor, ground, surround, coverage, extent } = tyler
+  const horizontal = value => value * size
+  return {
+    ...tyler, id: 'sample-' + index, origin,
+    coverage: coverage.map(horizontal), surround: surround.map(horizontal),
+    extent: extent.map((value, i) => i < 2 ? horizontal(value) : Math.ceil(horizontal(value))),
+    ground: (x, z) => floor + (ground(x / size, z / size) - floor) * size,
+  }
+}
+
+function vary(template, index, size = sampleSize(index)) {
   if (index === 0) return template
-  const salt = (index * 109) & 255
-  const size = resize ? 1 + (salt - 128) * .00025 : 1
-  const scale = (v, i) => i % 3 === 1 ? 14 + (v - 14) * size : v * size
+  const salt = saltFor(index)
+  const scale = (v, i) => i % 3 === 1 ? tyler.floor + (v - tyler.floor) * size : v * size
+  const rooms = template.rooms.map(bounds => bounds.map(scale))
   const parts = template.parts.map(part => {
     const bytes = part.bytes.slice()
     for (let p = 0; p < bytes.length; p += 12) {
@@ -22,10 +38,13 @@ function vary(template, index, resize = true) {
     ...item, at: item.at.map(scale), height: item.height * size,
     seed: item.yaw === undefined && !item.species ? item.seed + index : item.seed,
   }))
-  const fixtures = template.fixtures.map(([point, ...settings]) => [point.map(scale), ...settings])
+  const fixtures = template.fixtures.map(([point, color, power, reach, ...settings]) => {
+    if (settings[3]) settings[3] = settings[3].map(v => v * size)
+    return [point.map(scale), color, power * size ** 2, reach * size, ...settings]
+  })
   const lettering = template.lettering.map(({ source, args: [text, at, right, up, width, height, ...font] }) =>
     ({ source, args: [text, at.map(scale), right, up, width * size, height * size, ...font] }))
-  return { ...template, parts, placements, fixtures, lettering }
+  return { ...template, parts, placements, fixtures, lettering, rooms }
 }
 
 export function scenario(sources, compose) {
@@ -42,7 +61,7 @@ export function localGrid(x, z) {
 
 export function copies(origins) {
   const template = author(tyler.recipe)
-  const sources = [tyler, ...origins.map((origin, i) => ({ ...tyler, id: 'sample-' + (i + 1), origin }))]
+  const sources = [tyler, ...origins.map((origin, i) => sample(origin, i + 1))]
   const indices = new Map(sources.map((site, index) => [site.id, index]))
   return scenario([...sources, ...places.filter(site => site !== tyler)], (recipe, site) =>
     recipe === tyler.recipe ? vary(template, indices.get(site.id)) : author(recipe))
@@ -78,5 +97,5 @@ export function quarters(site) {
   }))
   const index = new Map(blocks.map((block, i) => [block.id, i]))
   const template = author(interior)
-  return scenario(blocks, (_, block) => vary(template, index.get(block.id), false))
+  return scenario(blocks, (_, block) => vary(template, index.get(block.id), 1))
 }
