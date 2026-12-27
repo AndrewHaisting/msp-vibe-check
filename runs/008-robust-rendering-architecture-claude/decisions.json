@@ -1243,5 +1243,59 @@
     ],
     "id": "blend-the-sand-and-grass-on-the-riverbank",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "bulbs",
+      "sign-structure",
+      "enamel"
+    ],
+    "disciplines": [
+      "geometry",
+      "tooling",
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "close"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "The brief wants sign craftsmanship to be routine across a neighborhood. The headroom test also needs real fine parts to repeat.",
+    "evidence": "Run 001's sockets and tube supports live inside one sign's own code, so another place can't reuse them.",
+    "approach": "I added a small kit with bulbs in sockets, glass tubes, bolts, clamps, brackets and a whole signboard. Tube supports slide along the tube to miss sockets, and a tube that would hit a socket stops the build with a message.",
+    "result": "I kept it. A 2.4 m sign has about 9,000 triangles, casts shadows on its enamel and lights the brick at night. Close views showed bent tubes pinching at corners. The cause was in the shared tube builder, so fixing it there improves every bent pipe. The sample sign isn't part of the city yet. Moving closer than about 60 cm still cuts through it, which I'll fix next.",
+    "measurements": [
+      {
+        "metric": "Triangles in a sample sign",
+        "value": 9088,
+        "unit": "triangles",
+        "context": "2.4 by 1.2 m, before lettering"
+      }
+    ],
+    "startedAt": "2026-12-27T21:33:37.133Z",
+    "timestamp": "2026-12-27T21:37:26.265Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2149907,
+      "cachedInputTokens": 2112587,
+      "outputTokens": 14253
+    },
+    "nestedStudyIds": [],
+    "title": "Add reusable sign fittings to the shared library",
+    "commits": [
+      "199eb8af0647e6b86f4e839f3ce9fb5437c50c0b"
+    ],
+    "id": "add-reusable-sign-fittings-to-the-shared-library",
+    "researchRefs": []
   }
 ]
