@@ -128,7 +128,7 @@ async function start() {
   else resume()
   if (JOURNAL_CAPTURE) {
     window.riverBench = { renderer, world, view, display, aim, compact }
-    window.journalShot = (shot = {}) => {
+    window.journalShot = async (shot = {}) => {
       if (gl.isContextLost()) throw Error('Graphics paused')
       const eye = camera.clone()
       if (shot.position) eye.position.fromArray(shot.position)
@@ -136,6 +136,7 @@ async function start() {
       eye.fov = shot.fov ?? camera.fov
       eye.updateProjectionMatrix()
       const light = shot.night ?? night
+      await world.district.prepare(eye.position)
       world.update(0, light)
       world.render(eye, true)
       return {

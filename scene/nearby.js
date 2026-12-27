@@ -34,23 +34,43 @@ const cell = value => Math.floor(value / cellSize)
 export function nearbyController(scene) {
   const cells = new Map()
   const active = new Map()
-  scene.updateMatrixWorld()
-  scene.traverse(parent => {
-    for (const model of registrations.get(parent) ?? []) {
-      const bounds = model.bounds.clone().applyMatrix4(parent.matrixWorld)
-      const entry = { ...model, parent, bounds }
-      const reach = bounds.clone().expandByScalar(model.range * maxScale * retention)
-      for (let x = cell(reach.min.x); x <= cell(reach.max.x); x++) {
-        for (let z = cell(reach.min.z); z <= cell(reach.max.z); z++) {
-          const key = x + ',' + z
-          if (!cells.has(key)) cells.set(key, [])
-          cells.get(key).push(entry)
+  function mount(root) {
+    const entries = []
+    root.updateMatrixWorld(true)
+    root.traverse(parent => {
+      for (const model of registrations.get(parent) ?? []) {
+        const bounds = model.bounds.clone().applyMatrix4(parent.matrixWorld)
+        const entry = { ...model, parent, bounds, keys: [] }
+        entries.push(entry)
+        const reach = bounds.clone().expandByScalar(model.range * maxScale * retention)
+        for (let x = cell(reach.min.x); x <= cell(reach.max.x); x++) {
+          for (let z = cell(reach.min.z); z <= cell(reach.max.z); z++) {
+            const key = x + ',' + z
+            if (!cells.has(key)) cells.set(key, new Set())
+            cells.get(key).add(entry)
+            entry.keys.push(key)
+          }
         }
       }
+    })
+    return () => {
+      for (const entry of entries) {
+        if (active.has(entry)) {
+          release(active.get(entry))
+          active.delete(entry)
+        }
+        for (const key of entry.keys) {
+          const bucket = cells.get(key)
+          bucket.delete(entry)
+          if (!bucket.size) cells.delete(key)
+        }
+      }
+      entries.length = 0
     }
-  })
+  }
+  mount(scene)
 
-  return (eye, lens, view, settle = false) => {
+  function update(eye, lens, view, settle = false) {
     const scale = Math.min(maxScale, lens)
     const wanted = []
     const candidates = scale ? cells.get(cell(eye.x) + ',' + cell(eye.z)) : null
@@ -92,4 +112,6 @@ export function nearbyController(scene) {
     }
     return false
   }
+  update.mount = mount
+  return update
 }

@@ -1,4 +1,6 @@
-import { nearbyController } from './nearby.js'
+import { districtLayer } from './districts.js'
+import tyler from './districts/tyler.js?district'
+import { nearbyController, sharedGeometry } from './nearby.js'
 import { toSun } from './sky.js'
 import { riverSun } from './trails/sun.js'
 import { haze } from './haze.js'
@@ -8,9 +10,9 @@ import { cityShadows } from './city-shadows.js'
 import { streets } from './streets.js'
 import { detailController } from './detail.js'
 import { fittings } from './quality.js'
-import { Group, ImageLoader, Scene, Texture } from 'three'
+import { Box3, Group, ImageLoader, Scene, Texture } from 'three'
 import { camera, constrain, nearPlane, farPlane } from './navigation.js'
-import { materials } from './model.js'
+import { batch, canvasMap, materials, seedRandom, surface, V } from './model.js'
 import { bridge } from './bridge.js'
 import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
@@ -52,11 +54,15 @@ export async function createWorld(renderer) {
   const sky = atmosphere(scene, renderer, local, maps, shadows, phase)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
+  const tools = { batch, canvasMap, materials: m, night: phase, seedRandom, sharedGeometry, surface, V }
+  const corridor = new Box3(V(-1010, -10, -2290), V(-330, 75, -1650))
+  const district = districtLayer(local, nearby, tools, corridor, tyler)
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   let night
   return {
     ready,
+    district,
     get fogDensity() {
       return scene.fog.density
     },
@@ -95,11 +101,12 @@ export async function createWorld(renderer) {
         detail(eye)
         view = close(eye)
       }
+      const loading = district.update(eye.position)
       const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, view, settle)
       local.visible = visible
       if (visible) sky.reflect(scene, eye)
       draw(scene, eye, night)
-      return pendingDetail
+      return loading || pendingDetail
     },
   }
 }

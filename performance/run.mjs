@@ -20,13 +20,17 @@ const profiles = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
 }
 
-async function cold(page, url) {
+async function throttle(page) {
   const session = await page.context().newCDPSession(page)
   await session.send('Network.enable')
   await session.send('Network.setCacheDisabled', { cacheDisabled: true })
   await session.send('Network.emulateNetworkConditions', {
     offline: false, latency: 100, downloadThroughput: 625000, uploadThroughput: 625000,
   })
+}
+
+async function cold(page, url) {
+  await throttle(page)
   const requests = []
   page.on('request', request => {
     if (/^https?:/.test(request.url())) requests.push(request)
@@ -70,6 +74,7 @@ async function measure(browser, server, html, profile) {
     await page.route(server.url + '/', route => route.fulfill({ contentType: 'text/html', body: html }))
     await page.goto(server.url)
     await page.waitForFunction(() => window.riverBench !== undefined)
+    await throttle(page)
     const play = () => Promise.race([
       page.evaluate(replay, poses),
       new Promise((_, reject) => setTimeout(() => reject(Error('Replay timed out')), 90000).unref()),
