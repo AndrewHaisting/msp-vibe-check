@@ -1,3 +1,4 @@
+import { mirrorDetail } from './trails/mirror.js'
 import { sortParts, partCount } from './footprint.js'
 import { MathUtils, Frustum, Matrix4 } from 'three'
 
@@ -59,9 +60,14 @@ export function fittings(scene, renderer, local = scene) {
   scene.updateMatrixWorld()
   scene.matrixWorldAutoUpdate = false
   const register = bounds(scene)
+  const mirror = mirrorDetail(scene)
   scene.traverse((obj) => {
     if (obj.userData.moving) moving.push(obj)
-    if (!obj.isMesh || !obj.frustumCulled) return
+    if (!obj.isMesh) return
+    if (!obj.frustumCulled) {
+      if (obj.geometry.userData.mirrorRange) mirror(obj)
+      return
+    }
     if (obj.layers.mask !== 1) {
       if (obj.userData.skipReflection && obj.material.isMeshStandardMaterial && !obj.material.userData.keepLights) {
         const shape = obj.isInstancedMesh ? obj : obj.geometry
@@ -81,7 +87,11 @@ export function fittings(scene, renderer, local = scene) {
     if (inspectionRange) {
       obj.layers.set(1)
       details.push({ obj, sphere, reach: inspectionRange })
-    } else if (!obj.userData.changingView) reflected.push({ obj, sphere, widths: sortParts(obj) })
+    } else {
+      const widths = obj.userData.changingView ? undefined : sortParts(obj)
+      if (!obj.userData.changingView) reflected.push({ obj, sphere, widths })
+      mirror(obj, sphere, widths)
+    }
     if (obj.userData.sprays) sprays.push({ obj, sphere, count: obj.count })
     if (twigs) stems.push({ obj, sphere, ends: obj.userData.branchEnds })
   })

@@ -102,6 +102,7 @@ export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
   const dome = new T.SphereGeometry(radius, compact ? 5 : 9, compact ? 3 : 5, 0, 2 * Math.PI, 0, arc).rotateX(
     Math.PI / 2,
   )
+  dome.userData.mirror = new T.SphereGeometry(radius * 1.08, 5, 2, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
   if (!compact) {
     dome.userData.proxy = new T.SphereGeometry(radius, 6, 3, 0, 2 * Math.PI, 0, arc).rotateX(Math.PI / 2)
     dome.userData.focus = 1 / 13

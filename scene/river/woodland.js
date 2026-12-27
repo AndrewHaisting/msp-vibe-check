@@ -254,6 +254,7 @@ function batches(scene, mat, shape, capacities) {
     mesh.name = 'Floodplain and bluff forest'
     mesh.frustumCulled = false
     geo.setDrawRange(0, shape.ranges[i])
+    if (i) geo.userData.mirrorRange = shape.ranges[i === 1 ? 0 : 1]
     scene.add(mesh)
     return { mesh, data, capacity, count: 0 }
   })

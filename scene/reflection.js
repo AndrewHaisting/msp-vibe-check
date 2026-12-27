@@ -186,6 +186,7 @@ export function reflection(renderer, time, night) {
     const reach = 2.05 / (s.fog?.density ?? 0)
     water.visible = false
     try {
+      s.userData.coarseWater(mirror.position, height * mirror.projectionMatrix.elements[5] * 0.5)
       s.userData.trim(mirror, reach)
       renderer.setRenderTarget(target)
       renderer.render(s, mirror)
@@ -197,6 +198,7 @@ export function reflection(renderer, time, night) {
         renderer.render(s, mirror)
       }
     } finally {
+      s.userData.restoreDetail()
       s.userData.trim(c)
       renderer.setRenderTarget(previous)
       water.visible = true
