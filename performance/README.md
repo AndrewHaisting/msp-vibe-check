@@ -21,8 +21,12 @@ The production preview loads with empty cache at 5 Mbps and 100 ms latency.
 First movement is approximated by an altitude change after pressing E plus one
 animation frame. Limits are 5 MB gzip and 10 seconds to movement.
 
-The instrumented viewer warms up for 60 frames, then renders 540 fixed steps
-from day into night. Counts include reflections and postprocessing. The report
+The instrumented viewer warms up for 60 frames, then renders 1,080 fixed steps
+across the river, walk, bridge, flight, turn and return segments. The flight
+covers 329 m at about 110 m/s, turns 180° in half a second and returns at
+night. Each pose checks the scene fog density and far plane against the
+original visibility at that altitude and lighting. Custom shader effects
+and missing silhouettes still need visual inspection. Counts include reflections and postprocessing. The report
 pairs the slowest frame with its own counts and records independent peaks.
 
 | Profile | Drawing buffer | Peak draws | Peak triangles |

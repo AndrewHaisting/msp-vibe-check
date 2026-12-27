@@ -1,3 +1,4 @@
+import { nearbyController } from './nearby.js'
 import { toSun } from './sky.js'
 import { riverSun } from './trails/sun.js'
 import { haze } from './haze.js'
@@ -50,11 +51,15 @@ export async function createWorld(renderer) {
   await Promise.all([skyReady, ...pending])
   const sky = atmosphere(scene, renderer, local, maps, shadows, phase)
   const cover = surveyPatches(local, maps, shadows, phase)
+  const nearby = nearbyController(scene)
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   let night
   return {
     ready,
+    get fogDensity() {
+      return scene.fog.density
+    },
     camera,
     metersPerUnit: 1,
     constrain,
@@ -68,7 +73,7 @@ export async function createWorld(renderer) {
       structure.update(seconds)
       sky.update(seconds, night)
     },
-    render(eye) {
+    render(eye, settle = false) {
       scene.userData.trim()
       pavement.bake()
       shadows.bake()
@@ -89,9 +94,11 @@ export async function createWorld(renderer) {
         detail(eye)
         close(eye)
       }
+      const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, settle)
       local.visible = visible
       if (visible) sky.reflect(scene, eye)
       draw(scene, eye, night)
+      return pendingDetail
     },
   }
 }

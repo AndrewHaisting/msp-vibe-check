@@ -1,9 +1,12 @@
+const day = .00096, evening = .00119, upper = .00006
+const lowHeight = 62, highHeight = 2500
+
 export function haze(height, night) {
   const y = Math.max(0, height)
-  return (night ? .00119 : .00096) / (1 + (y / 62) ** 2) + .00006 / (1 + (y / 2500) ** 2)
+  return (night ? evening : day) / (1 + (y / lowHeight) ** 2) + upper / (1 + (y / highHeight) ** 2)
 }
 
 export const hazeGLSL = `(
-  mix(.00096,.00119,night)/(1.+pow(max(0.,cameraPosition.y)/62.,2.))+
-  .00006/(1.+pow(max(0.,cameraPosition.y)/2500.,2.))
+  mix(${day},${evening},night)/(1.+pow(max(0.,cameraPosition.y)/${lowHeight}.,2.))+
+  ${upper}/(1.+pow(max(0.,cameraPosition.y)/${highHeight}.,2.))
 )`

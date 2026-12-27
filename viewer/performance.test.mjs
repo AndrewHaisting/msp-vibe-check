@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buildScene } from '../scene/build.mjs'
+import { haze } from '../scene/haze.js'
+import { farPlane } from '../scene/navigation.js'
 import { route } from '../performance/route.mjs'
-import { assess, compare, needsReplay, summarize, timingIssue } from '../performance/score.mjs'
+import { assess, compare, needsReplay, summarize, timingIssue, visibilityIssue } from '../performance/score.mjs'
 
 test('renderer access stays out of production', async () => {
   assert.ok(!(await buildScene()).includes('riverBench'))
@@ -11,10 +13,10 @@ test('renderer access stays out of production', async () => {
 
 test('the same route runs on each tier and focus adds coverage', () => {
   const poses = route()
-  assert.equal(poses.length, 540)
+  assert.equal(poses.length, 1080)
   assert.deepEqual(route(), poses)
   const extra = [{ from: [0, 1, 2, 3, 4], to: [1, 2, 3, 4, 5], night: true }]
-  assert.deepEqual(route(extra).slice(0, 540), poses)
+  assert.deepEqual(route(extra).slice(0, 1080), poses)
   assert.equal(route(extra).at(-1).x, 1)
   assert.throws(() => route([{ ...extra[0], night: 'yes' }]))
 })
@@ -80,4 +82,24 @@ test('only repeatable stalls or sustained timing misses fail', () => {
   for (const frame of [...frames, ...retry]) frame.interval = 20
   assert.equal(needsReplay(frames), true)
   assert.match(timingIssue(frames, retry), /p99/)
+})
+
+test('full speed flight reverses in half a second and returns at night', () => {
+  const poses = route()
+  const [start, end, back, home] = [540, 719, 899, 1079].map(i => poses[i])
+  assert.ok(Math.abs(Math.hypot(end.x - start.x, end.z - start.z) * 60 / 179 - 110) < 1)
+  assert.ok(poses[795].yaw - poses[765].yaw > 3.1)
+  assert.equal(back.yaw, end.yaw + Math.PI)
+  assert.deepEqual([home.x, home.z, home.night], [start.x, start.z, true])
+})
+
+test('extra haze and shorter clipping fail independently of timing', () => {
+  const poses = route()
+  const frames = poses.map(({ y, night }) => ({ density: haze(y, night), far: farPlane(y) }))
+  assert.equal(visibilityIssue(frames, poses), null)
+  frames[540].density *= 1.01
+  assert.match(visibilityIssue(frames, poses), /flight frame 540/)
+  frames[540].density = 0
+  frames[900].far -= 1
+  assert.match(visibilityIssue(frames, poses), /return frame 900/)
 })

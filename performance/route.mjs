@@ -19,6 +19,13 @@ export function route(extra = []) {
     return [x, walkY(x) + eyeHeight, bankZ(x) + 2, -1.5 + Math.sin(t * 6), 0, t >= 0.5]
   })
   segment('bridge', t => [79, 14.4, 155 - 140 * t, -1.3 * Math.sin(t * 6), -0.08, true])
+  const bearing = Math.atan2(321, 70)
+  segment('flight', t => [-810 + 321 * t, 100, 145 - 70 * t, bearing, -0.65, false])
+  segment('turn', t => {
+    const turn = Math.min(1, Math.max(0, (t - 0.25) * 6))
+    return [-489, 100, 75, bearing + Math.PI * turn, -0.65, t >= 0.75]
+  })
+  segment('return', t => [-489 - 321 * t, 100, 75 + 70 * t, bearing + Math.PI, -0.65, true])
   for (const [i, { from, to, night }] of extra.entries()) {
     if (from.length !== 5 || to.length !== 5) throw Error('Expected x,y,z,yaw,pitch')
     segment('focus' + i, t => [...from.map((a, j) => a + (to[j] - a) * t), night])
@@ -55,6 +62,7 @@ export async function replay(poses) {
     if (gl.isContextLost() || !calls || !triangles || next <= now) throw Error('Invalid frame ' + i)
     if (i >= 0) frames.push({
       interval: next - now, submit, calls, triangles, ...info.memory, programs: info.programs.length,
+      density: world.fogDensity, far: camera.far,
     })
     now = next
   }

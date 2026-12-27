@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core'
 import { buildScene } from '../scene/build.mjs'
 import { serve } from '../viewer/server.mjs'
 import { route, replay } from './route.mjs'
-import { assess, compare, needsReplay, summarize, timingIssue } from './score.mjs'
+import { assess, compare, needsReplay, summarize, timingIssue, visibilityIssue } from './score.mjs'
 
 const { positionals: [output], values: { focus, against } } = parseArgs({
   allowPositionals: true, options: { focus: { type: 'string' }, against: { type: 'string' } },
@@ -76,7 +76,7 @@ try {
   const server = await serve({ preview: true })
   try {
     const report = {
-      version: 1, warnings: [], date: new Date().toISOString(), host: [platform(), release(), cpus()[0].model],
+      version: 2, warnings: [], date: new Date().toISOString(), host: [platform(), release(), cpus()[0].model],
       chrome: browser.version(), digest: createHash('sha256').update(html).digest('hex'),
       sizes: server.sizes, poses, results: {}, issues: [], measurements: [],
     }
@@ -88,6 +88,8 @@ try {
       console.log(name, data.width + '×' + data.height, Math.round(data.coldLoadMs) + ' ms load',
         summary.frameTimeP99.toFixed(1) + ' ms p99', summary.peakCalls + ' draws', summary.peakTriangles + ' triangles')
       report.issues.push(...assess(name, data, summary).map(issue => name + ' ' + issue))
+      const visibility = visibilityIssue(data.frames, poses) || (data.retry && visibilityIssue(data.retry, poses))
+      if (visibility) report.issues.push(name + ' ' + visibility)
       if (data.firstLoad > 10000) report.warnings.push(name + ' retried slow load of ' + data.firstLoad + ' ms')
       if (data.retry) {
         const issue = timingIssue(data.frames, data.retry)
@@ -97,7 +99,7 @@ try {
       const context = [report.date, report.digest.slice(0, 12), report.host.join(' '), data.gpu,
         'Chrome ' + report.chrome, name === 'compact' ? 'compact proxy' : 'desktop',
         profile.viewport.width + 'x' + profile.viewport.height, 'DPR ' + profile.deviceScaleFactor,
-        data.width + 'x' + data.height, 'River v1 day to night ' + poses.length + ' frames'].join(', ')
+        data.width + 'x' + data.height, 'River v2 day to night ' + poses.length + ' frames'].join(', ')
       for (const [metric, value] of Object.entries(summary)) {
         if (!/^(bundle|cold|frameTime|worst)/.test(metric)) continue
         const unit = metric.startsWith('bundle') ? 'bytes' : /^(cold|frameTime)/.test(metric) ? 'ms' : 'count'
