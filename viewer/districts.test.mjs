@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
 import { Vector3 } from 'three'
 import { compile } from '../scene/engine/compile.mjs'
+import { geometry } from '../scene/engine/mesh.js'
 import { decode } from '../scene/engine/codec.js'
 import { pool } from '../scene/engine/pool.js'
 import { spatialIndex } from '../scene/engine/space.js'
@@ -25,11 +26,20 @@ test('compile each primitive into one detail band, preserve millimetre relief an
   assert.equal(wall.tier, 0)
   assert.equal(bolt.tier, 3)
   assert.deepEqual(wall.sources, ['shop'])
-  const { position, traits, index } = decode(data[wall.url])
+  const { position, normal, traits, index } = decode(data[wall.url])
   assert.equal(index.length, 36)
-  assert.equal(traits[8], GLASS)
-  assert.equal(traits[0], 0)
-  assert.equal(traits[2], 127)
+  assert.equal(traits[4], GLASS)
+  assert.equal(normal[0], 0)
+  assert.equal(normal[2], 127)
+  assert.ok(normal.includes(-127))
+  const mesh = geometry(wall, data[wall.url])
+  const { paint, trait } = mesh.attributes
+  assert.equal(paint.data, trait.data)
+  assert.equal(mesh.attributes.normal.getZ(0), 1)
+  assert.equal(trait.getX(0), GLASS)
+  const bytes = [paint.data, mesh.attributes.normal, mesh.attributes.position, mesh.index]
+    .reduce((sum, a) => sum + a.array.byteLength, 0)
+  assert.equal(bytes, wall.memory)
   assert.ok(Math.abs(Math.max(...position.filter((v, i) => i % 3 === 1)) - 10.002) < .00001)
   assert.throws(() => decode(data[0].slice(0, -1)), /Invalid/)
   assert.throws(() => decode(new Uint8Array(1)), /Truncated/)

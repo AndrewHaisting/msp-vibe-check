@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { focusUniforms } from './focus.js'
 import { partUniforms } from './part-light.js'
 import hardwareCode from './hardware.glsl'
 import fabricCode from './fabric.glsl'
@@ -18,6 +19,8 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
         varying vec3 vPart, vPartFace, vPartRay, vProjected;
         flat varying float vPatina;
       #endif
+      uniform mat4 focusSun;
+      varying vec3 vFocus;
       attribute vec4 paint;
       attribute vec4 trait;
       varying vec3 vBlock, vFace, vRay, vPaint;
@@ -37,6 +40,7 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
           if(trait.x==23.)vPaint*=sqrt(instanceColor);
         #endif
       #endif
+      vFocus=(focusSun*modelMatrix*vec4(vBlock+vFace*.025,1.)).xyz;
       vRay=(modelMatrix*vec4(vBlock,1.)).xyz-cameraPosition;
       vRay=vRay*mat3(modelMatrix);
       #ifdef HARDWARE
@@ -116,6 +120,7 @@ export function primer(scene, renderer, programs) {
     skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), localSun: new T.Vector3(0, 1, 0), lampBook: lamps, lampCells: map,
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
+  Object.assign(uniforms, focusUniforms(depth))
   const materials = surfaces({ uniforms }, map)
   const geometry = new T.PlaneGeometry(1, 1)
   for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
@@ -144,12 +149,4 @@ export function primer(scene, renderer, programs) {
     target.dispose()
   }
   return { root, release }
-}
-
-export function bindTraits(shape, bytes) {
-  const packed = new T.InterleavedBuffer(bytes, 12)
-  const signed = new T.InterleavedBuffer(new Int8Array(packed.array.buffer), 12)
-  shape.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 0, true))
-  shape.setAttribute('paint', new T.InterleavedBufferAttribute(packed, 4, 4, true))
-  shape.setAttribute('trait', new T.InterleavedBufferAttribute(packed, 4, 8))
 }

@@ -34,6 +34,7 @@ export function place(parent, site, manifest, tools) {
     lighting.get(model).rows.push(row)
   }
   const eye = new T.Vector3()
+  const casters = []
   let mounted = false, glyphs, changed = false
 
   function detach(row) {
@@ -74,7 +75,10 @@ export function place(parent, site, manifest, tools) {
         ends: page.ends, items, flora: manifest.flora, finishes: manifest.finishes }
       mesh.userData.filter?.(eye, density)
       row.meshes.push(mesh)
-      if (cast && page.surface !== 'paint') light.cast(mesh, page.surface !== 'foliage' && page.surface !== 'plant')
+      if (cast && page.surface !== 'paint') {
+        light.cast(mesh, page.surface !== 'foliage' && page.surface !== 'plant')
+        casters.push(mesh)
+      }
       group.add(mesh)
     }
     changed = true
@@ -146,5 +150,12 @@ export function place(parent, site, manifest, tools) {
     light.dispose()
   }
 
-  return { select, advance, dispose, group, get mounted() { return mounted } }
+  return { select, advance, dispose, group, floor, light, casters,
+    get shadowBytes() {
+      let bytes = light.bytes
+      for (const { shading } of lighting.values()) bytes += shading.shadowBytes
+      return bytes
+    },
+    get mounted() { return mounted },
+  }
 }

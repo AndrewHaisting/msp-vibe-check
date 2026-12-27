@@ -2,6 +2,7 @@ import { sites, embedded } from './catalog.js'
 import { pool, unpack } from './pool.js'
 import { spatialIndex } from './space.js'
 import { geometry } from './mesh.js'
+import { focusShadows } from '../library/focus.js'
 import { place } from './place.js'
 import { noiseBook, fillNoise } from '../library/noise.js'
 
@@ -14,6 +15,7 @@ export function stream(parent, tools, catalog = sites) {
     capacity: (compact ? 40 : 80) * 1024 ** 2,
   })
   const grain = noiseBook()
+  const focus = focusShadows(tools)
   let noiseReady = false, preparing = false, stats = {}, failed = false
   let start = 0, pending = false
   const idle = { state: 'ready' }
@@ -53,10 +55,17 @@ export function stream(parent, tools, catalog = sites) {
     }
     stats = cache.advance(Math.max(0, deadline - performance.now()))
     let unfinished = false
-    for (const { site } of candidates) {
+    const blocks = []
+    for (const { site, distance } of candidates) {
       const job = active.get(site)
       if (!job.place?.advance(deadline)) unfinished = true
+      if (job.place?.mounted) {
+        job.place.distance = distance
+        blocks.push(job.place)
+      }
     }
+    focus.update(position, blocks)
+    stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes)
     failed = Boolean(stats.failed || stats.skipped)
     const waiting = stats.waiting > 0 || (unfinished && !failed)
     if (waiting && !pending) start = performance.now()

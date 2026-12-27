@@ -3,6 +3,9 @@ uniform vec3 localSun;
 uniform sampler2D noiseBook;
 uniform highp sampler2DShadow blockDepth;
 uniform mat4 blockSun;
+uniform highp sampler2DShadow focusDepth;
+uniform float focusMix;
+varying vec3 vFocus;
 uniform sampler2D blockSky;
 uniform vec4 skyExtent;
 uniform mat3 blockTurn;
@@ -29,15 +32,27 @@ float haze2(vec2 p){
 float clouded(vec2 p){ return texture2D(noiseBook,p/64.).g; }
 float line(float d, float w, float aa){ return 1.-smoothstep(w-aa,w+aa,abs(d)); }
 
-float sunThrough(vec3 p, vec3 n){
-  vec3 q=(blockSun*vec4(p+n*.05,1.)).xyz*.5+.5;
-  if(any(lessThan(q.xy,vec2(0.)))||any(greaterThan(q.xy,vec2(1.))))return 1.;
-  q.z-=.00022+max(n.y,0.)*1.2/float(textureSize(blockDepth,0).y);
-  vec2 s=1.1/vec2(textureSize(blockDepth,0));
+float shadowAt(highp sampler2DShadow source,vec3 q){
+  vec2 s=1.1/vec2(textureSize(source,0));
   float turnBy=dice(gl_FragCoord.xy)*6.283;
   vec2 a=vec2(cos(turnBy),sin(turnBy))*s, b=vec2(-a.y,a.x);
-  return .25*(texture(blockDepth,vec3(q.xy+a,q.z))+texture(blockDepth,vec3(q.xy-a,q.z))+
-    texture(blockDepth,vec3(q.xy+b,q.z))+texture(blockDepth,vec3(q.xy-b,q.z)));
+  return .25*(texture(source,vec3(q.xy+a,q.z))+texture(source,vec3(q.xy-a,q.z))+
+    texture(source,vec3(q.xy+b,q.z))+texture(source,vec3(q.xy-b,q.z)));
+}
+
+float sunThrough(vec3 p, vec3 n){
+  float weight=focusMix*(1.-smoothstep(.62,.98,max(abs(vFocus.x),abs(vFocus.y))));
+  float nearLight=1.;
+  if(weight>0.){
+    vec3 q=vFocus*.5+.5;
+    q.z-=(.018+165./float(textureSize(focusDepth,0).x))/512.;
+    nearLight=shadowAt(focusDepth,q);
+    if(weight>=1.)return nearLight;
+  }
+  vec3 q=(blockSun*vec4(p+n*.05,1.)).xyz*.5+.5;
+  q.z-=.00022+max(n.y,0.)*1.2/float(textureSize(blockDepth,0).y);
+  bool outside=any(lessThan(q.xy,vec2(0.)))||any(greaterThan(q.xy,vec2(1.)));
+  return mix(outside?1.:shadowAt(blockDepth,q),nearLight,weight);
 }
 
 float skyOpen(vec3 p, vec3 n){

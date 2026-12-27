@@ -1,15 +1,13 @@
+import { shadowTarget, focusUniforms } from './focus.js'
 import { lampGrid } from './lamp-grid.js'
 import * as T from 'three'
 export function blockLight({ renderer, toSun, night, turn, compact, extent, floor, grain, fixtures }) {
-  const layers = [1, 4, 8, 14].map(v => floor + v)
   const ceiling = floor + 31, base = floor - 9
   const scale = Math.min(1, Math.hypot(extent[2], extent[3]) / 480)
-  const widthLimit = Math.min(renderer.capabilities.maxTextureSize, compact ? 4096 : 8192)
+  const widthLimit = Math.min(renderer.capabilities.maxTextureSize, compact ? 1536 : 3072)
   const span = Math.min(widthLimit, Math.max(512, Math.ceil(widthLimit * scale / 64) * 64))
-  const sunMap = new T.DepthTexture(span, Math.round(span * .375), T.UnsignedShortType)
-  sunMap.minFilter = sunMap.magFilter = T.LinearFilter
-  sunMap.compareFunction = T.LessEqualCompare
-  const sunTarget = new T.WebGLRenderTarget(sunMap.image.width, sunMap.image.height, { format: T.RedFormat, depthTexture: sunMap })
+  const sunTarget = shadowTarget(span, Math.round(span * .375))
+  const sunMap = sunTarget.depthTexture
   const skyTarget = new T.WebGLRenderTarget(extent[2], extent[3], { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false })
   const sun = toSun.clone().applyMatrix4(turn.clone().invert())
   const half = Math.hypot(extent[2], extent[3]) * .5
@@ -22,6 +20,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
   const { book: lampBook, cells: lampCells, advance: sortLamps } = lampGrid(extent, fixtures)
   const uniforms = {
+    ...focusUniforms(sunMap),
     night,
     localFloor: { value: floor },
     noiseBook: { value: grain },
@@ -46,7 +45,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     const camera = new T.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0, ceiling - base)
     camera.position.set(left + width / 2, y, top + height / 2)
     camera.up.set(0, 0, up)
-    camera.lookAt(left + width / 2, gaze, top + height / 2)
+    camera.lookAt(left + width / 2, floor + gaze, top + height / 2)
     return camera
   }
   const over = overhead(ceiling, -1, 0), under = overhead(base, 1, 100)
@@ -94,17 +93,22 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
   }
 
   const march = new T.ShaderMaterial({
-    uniforms: { above: { value: heights[0].depthTexture }, below: { value: heights[1].depthTexture } },
+    uniforms: {
+      above: { value: heights[0].depthTexture }, below: { value: heights[1].depthTexture },
+      area: { value: new T.Vector2(width, height) }, limits: { value: new T.Vector3(base, ceiling, floor) },
+    },
     depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 at; void main(){ at=uv; gl_Position=vec4(position.xy*2.,0.,1.); }',
       fragmentShader: `
         varying vec2 at;
         uniform sampler2D above, below;
+        uniform vec2 area;
+        uniform vec3 limits;
         float blocked(vec2 p,float y){
-          vec2 q=p/vec2(${width}.,${height}.);
+          vec2 q=p/area;
           if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return 0.;
-          float roof=${ceiling}.-${ceiling - base}.*texture2D(above,vec2(q.x,1.-q.y)).r;
-          float under=${base}.+${ceiling - base}.*texture2D(below,q).r;
+          float roof=limits.y-(limits.y-limits.x)*texture2D(above,vec2(q.x,1.-q.y)).r;
+          float under=limits.x+(limits.y-limits.x)*texture2D(below,q).r;
           return step(y,roof-.05)*step(under+.05,y);
         }
         float open(vec2 p,float y){
@@ -128,8 +132,8 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
           return sum/total;
         }
         void main(){
-          vec2 p=at*vec2(${width}.,${height}.);
-          gl_FragColor=vec4(open(p,${layers[0]}.),open(p,${layers[1]}.),open(p,${layers[2]}.),open(p,${layers[3]}.));
+          vec2 p=at*area;
+          gl_FragColor=vec4(open(p,limits.z+1.),open(p,limits.z+4.),open(p,limits.z+8.),open(p,limits.z+14.));
         }`,
   })
   const quad = new T.Mesh(new T.PlaneGeometry(1, 1), march)
@@ -169,5 +173,6 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     freeScratch()
     for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells]) thing.dispose()
   }
-  return { uniforms, open, cast, sortLamps, bake, dispose, offscreen, sun, depth }
+  const bytes = sunTarget.width * sunTarget.height * 3 + width * height * 4
+  return { uniforms, open, cast, sortLamps, bake, dispose, offscreen, sun, depth, bytes }
 }

@@ -45,7 +45,8 @@ export function decode(data) {
     throw Error('Invalid geometry')
   const origin = new Float32Array(data.buffer, data.byteOffset + 12, 6)
   const position = new Float32Array(vertices * 3)
-  const traits = new Uint8Array(vertices * 12)
+  const normal = new Int8Array(vertices * 4)
+  const traits = new Uint8Array(vertices * 8)
   const index = new Uint16Array(corners)
   for (let k = 0; k < 3; k++) {
     let q = 0
@@ -57,7 +58,12 @@ export function decode(data) {
   }
   for (let i = 0; i < fields.length; i++) {
     const offset = header + (i + 6) * vertices
-    for (let v = 0; v < vertices; v++) traits[v * 12 + fields[i]] = data[offset + v]
+    if (i < 3) {
+      for (let v = 0; v < vertices; v++) normal[v * 4 + i] = data[offset + v]
+    } else {
+      const field = fields[i] - 4
+      for (let v = 0; v < vertices; v++) traits[v * 8 + field] = data[offset + v]
+    }
   }
   let last = 0
   for (let i = 0; i < corners; i++) {
@@ -65,5 +71,5 @@ export function decode(data) {
     if (last >= vertices) throw Error('Invalid index')
     index[i] = last
   }
-  return { position, traits, index }
+  return { position, normal, traits, index }
 }
