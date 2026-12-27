@@ -1,4 +1,5 @@
-import { archiveLog, components, describe, inputPath, json, runForBranch } from './records.mjs'
+import { archiveLog } from './history.mjs'
+import { components, describe, inputPath, json, runForBranch } from './records.mjs'
 import { execFile } from 'node:child_process'
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -112,11 +113,9 @@ async function readRun({ id, path, dir, archived }, links) {
   lastGood.set(id, { decisions, research })
   const thread = state.pending?.counters?.thread ?? state.initial?.thread
   const usage = tokens(thread)
-  // This checkout has moved on since an archived run, so stop at its last commit.
-  const base = archived ? info.baseCommit : info?.promptCommit
-  const end = archived ? info.endCommit : 'HEAD'
+  const base = info?.promptCommit
   const [log, changed] = await Promise.all([
-    (archived && archiveLog(path, info)) || (base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..' + end) : ''),
+    archived ? archiveLog(path, id, info) : base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..HEAD') : '',
     archived ? '' : git(path, 'status', '--porcelain')])
   return describe({ id, path, dir, archived }, {
     info, decisions, research, state, usage, log, changed,
