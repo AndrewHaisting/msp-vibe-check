@@ -165,7 +165,21 @@ vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out f
     c=mix(c,vec3(dice(cell+4.),dice(cell+5.),dice(cell+6.))*.55,art*step(.45,h)*(mode<.5||mode>2.5?1.:0.));
   }else c=mode>.5&&mode<1.5?vec3(.5,.36,.2)*(.8+.3*haze2(q.yz*4.)):wallTone*.8;
   float furnish=step(q.y,.78)*step(1.2,hit*d.z)*step(.35,haze2(vec2(u*1.7+cell.x*9.,seed)));
-  c=mix(c,vec3(.12,.1,.085),furnish*.75);
+  if(hit==t.z)c=mix(c,vec3(.12,.1,.085),furnish*.75);
+  float deskAt=(1.5+1.7*dice(cell+21.))/d.z;
+  vec3 k=o+d*deskAt;
+  if(deskAt<hit&&k.x>.2&&k.x<bay-.2&&mode<2.5){
+    float unit=fract(k.x/1.75), top=step(abs(k.y-.75),.022), leg=step(k.y,.75)*step(min(unit,1.-unit),.018);
+    float screen=step(.24,unit)*step(unit,.62)*step(.92,k.y)*step(k.y,1.27);
+    float stand=step(abs(unit-.43),.02)*step(.75,k.y)*step(k.y,.92);
+    float chair=step(.36,unit)*step(unit,.56)*step(.42,k.y)*step(k.y,.9);
+    float leafy=step(length(vec2((unit-.86)*1.75,k.y-1.02)),.17*(.6+.6*haze2(k.xy*21.)));
+    if(mode>1.5){screen=0.;stand=0.;chair=step(.3,unit)*step(unit,.34)*step(k.y,1.02);leafy=0.;}
+    c=mix(c,vec3(.33,.24,.15),max(top,leg));
+    c=mix(c,vec3(.045,.05,.055),max(chair,stand));
+    c=mix(c,mix(vec3(.05,.07,.09),vec3(.3,.42,.55),night*step(.6,dice(vec2(floor(k.x/1.75),seed)))),screen);
+    c=mix(c,vec3(.07,.13,.035),leafy);
+  }
   if(mode>.5&&mode<1.5){
     float planeAt=2.6/d.z;
     vec3 g=o+d*planeAt;
@@ -232,7 +246,12 @@ void dress(out vec3 albedo){
     float fine=1.-smoothstep(.004,.02,px);
     float stain=clouded(uv*.7+seed), pores=haze2(uv*120.);
     albedo=tint*(.78+.36*stain)*mix(1.,.86+.26*pores,fine);
-    albedo*=1.-.4*age*smoothstep(.5,.78,haze2(vec2(uv.x*2.3+seed,uv.y*(flat_?2.3:.2))));
+    if(flat_){
+      float tread=clouded(uv*1.1+seed), spill=smoothstep(.6,.82,clouded(uv*.55+seed+9.));
+      albedo*=1.-.3*age*smoothstep(.42,.8,tread)-.16*age*spill;
+      float hair=abs(clouded(uv*.62+seed)-.5);
+      albedo*=1.-.5*age*(1.-smoothstep(.0012,.0012+max(.0015,px*.35),hair))*(1.-smoothstep(.01,.05,px));
+    }else albedo*=1.-.4*age*smoothstep(.5,.78,haze2(vec2(uv.x*2.3+seed,uv.y*.2)));
     relief=vec3(haze2(uv*140.)-.5,haze2(uv*140.+7.)-.5,0.)*.35*fine;
     if(extra>0.){
       float aa=max(.003,px*.7);
@@ -329,6 +348,13 @@ void dress(out vec3 albedo){
     albedo=tint*(.5+.55*ridge+.35*plate);
     relief=vec3(ridge-.5,0.,0.)*1.4*(1.-smoothstep(.01,.05,px));
     grit=.97;
+  }else if(kind==21.){
+    vec2 q=vec2(uv.x+uv.y,uv.x-uv.y)/.075;
+    vec2 g=abs(fract(q)-.5);
+    float wire=.5-max(g.x,g.y);
+    float thick=clamp(px/.075*.6,.035,.13);
+    if(wire>thick&&!(px>.05&&fract(dot(floor(gl_FragCoord.xy),vec2(.5,.5)))>.25))discard;
+    albedo=tint*.8;grit=.6;
   }else if(kind==9.){
     albedo=tint*.5;
     radiant=tint*mix(age*.35,extra*12.,night);

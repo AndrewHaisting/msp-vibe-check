@@ -57,11 +57,11 @@ export function shrub(make, x, y, z, radius, seed, palette = greens, count = 14)
   }
 }
 
-export function grass(make, x, y, z, height, seed, tint = 0x9a8f52, blades = 16) {
+export function grass(make, x, y, z, height, seed, tint = 0x9a8f52, blades = 30) {
   const roll = random(seed)
   for (let i = 0; i < blades; i++) {
-    const a = roll() * 6.283, lean = height * (.18 + roll() * .5), w = .012 + height * .009
-    const r = roll() * height * .13
+    const a = roll() * 6.283, lean = height * (.18 + roll() * .5), w = .005 + height * .0045
+    const r = roll() * height * .2
     const p = [x + Math.cos(a) * r, y, z + Math.sin(a) * r], s = [-Math.sin(a) * w, 0, Math.cos(a) * w]
     const h = height * (.65 + roll() * .4)
     const mid = [p[0] + Math.cos(a) * lean * .35, y + h * .62, p[2] + Math.sin(a) * lean * .35]

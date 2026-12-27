@@ -9,6 +9,7 @@ import { shed } from './tyler/shed.js'
 import { bauhaus, patio, wingLoft } from './tyler/bauhaus.js'
 import { lotLight, planting, alley } from './tyler/yard.js'
 import { frost, westSheds, stacks, stacksYard } from './tyler/row.js'
+import { avenue, avenueMarks, avenueShops, avenueFurniture, avenueTrees } from './tyler/central.js'
 import { utilities, signs, tracks, wildEdge, lawns } from './tyler/works.js'
 
 export default function tyler({ T, root, renderer, toSun, night, compact, stage }) {
@@ -40,10 +41,11 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
     mesh.renderOrder = 1
     built.push(mesh)
   })
-  section(pavement)
+  section(pavement, avenue)
   marking(lotMarks)
   marking(frontMarks)
   marking(wingLoft)
+  marking(avenueMarks)
   section(livefront)
   section(passage)
   section(northRow)
@@ -56,8 +58,11 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   section(stacks)
   section(utilities, signs)
   section(tracks)
+  section(avenueShops)
+  section(avenueFurniture)
   garden(planting)
   garden(stacksYard)
+  garden(avenueTrees)
   garden(wildEdge, lawns)
   stage(() => built.push(letters.finish(glyphs, block)))
   stage(() => light.bake())

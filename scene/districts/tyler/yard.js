@@ -28,7 +28,7 @@ export function planting({ make }) {
     for (let x = Math.max(a, -46.6) + .3; x < b - .2; x += .46) {
       seed++
       const tall = seed % 5 === 0
-      grass(make, x, top, -42.97 + Math.sin(seed * 3) * .25, tall ? 1.15 : .7, seed, tall ? 0xb39f62 : 0x7f8a48, 13)
+      grass(make, x, top, -42.97 + Math.sin(seed * 3) * .25, tall ? 1.15 : .7, seed, tall ? 0xb39f62 : 0x7f8a48, 26)
       if (seed % 3 === 0) shrub(make, x + .1, top - .05, -42.95, .27, seed, seed % 2 ? [0x6d7f3d, 0x8d5f8f] : [0x68803b, 0xc9992f], 8)
     }
   }
@@ -38,7 +38,7 @@ export function planting({ make }) {
     for (const z of [-39.05, -38.05]) pen.area(M.CORTEN, a, b, z - .02, z + .02, 0x7a4326, .03, 5)
     for (let x = a + .4; x < b; x += .7) {
       seed++
-      grass(make, x, streetHeight(x, -38.5), -38.55 + Math.sin(seed * 5) * .22, .62 + (seed % 4) * .1, seed, seed % 2 ? 0x8f8f4e : 0xa8955a, 11)
+      grass(make, x, streetHeight(x, -38.5), -38.55 + Math.sin(seed * 5) * .22, .62 + (seed % 4) * .1, seed, seed % 2 ? 0x8f8f4e : 0xa8955a, 22)
     }
   }
   pen.area(M.BALLAST, -31.4, -20.9, -34.8, -32.7, 0x9b978c, .02, 6)
@@ -50,13 +50,13 @@ export function planting({ make }) {
   }
   for (const x of [-43, -39.8]) cistern(make, x, -40.6)
   planter(make, 8.7, 9.7, -54.3, -47.5, .7)
-  for (let i = 0; i < 14; i++) grass(make, 9.2, streetHeight(9.2, -48) + .55, -54 + i * .48, .8, 500 + i, i % 2 ? 0x9c9253 : 0x77853f, 12)
+  for (let i = 0; i < 14; i++) grass(make, 9.2, streetHeight(9.2, -48) + .55, -54 + i * .48, .8, 500 + i, i % 2 ? 0x9c9253 : 0x77853f, 24)
   for (const [x, z] of [[-34.5, -36], [-24, -37.2], [-13, -40]]) bench(make, x, z)
   for (const [a, b] of [[-62.4, -59], [-51.2, -47.8]]) {
     for (let i = 0; i < 7; i++) {
       seed++
       const x = a + .3 + i * .46
-      grass(make, x, streetHeight(x, 2.8) + .6, 2.85, i % 2 ? 1.1 : .8, seed, i % 2 ? 0xb39f62 : 0x84904c, 14)
+      grass(make, x, streetHeight(x, 2.8) + .6, 2.85, i % 2 ? .95 : .7, seed, i % 2 ? 0xb39f62 : 0x84904c, 28)
     }
   }
   for (const [x, z, h, s] of [[-54.6, -40.8, 6.8, 1], [-52.3, -46.4, 8.2, 2], [-54.2, -51, 7.4, 3], [-52.6, -60.6, 7.8, 4], [-53.6, -66, 6.6, 5], [-52.4, -71.4, 7.6, 6]]) {

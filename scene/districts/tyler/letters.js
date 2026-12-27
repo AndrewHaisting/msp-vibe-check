@@ -2,6 +2,29 @@ import { GLOW, PLAIN, tone } from './mason.js'
 
 const width = 2048, height = 1024, line = 92
 
+export const access = '\u267f'
+
+function drawAccess(pen, w, h) {
+  pen.scale(w / 100, h / 100)
+  pen.lineWidth = 9
+  pen.strokeStyle = '#fff'
+  pen.beginPath()
+  pen.arc(46, 66, 27, -2.3, .75, true)
+  pen.stroke()
+  pen.beginPath()
+  pen.moveTo(43, 24)
+  pen.lineTo(46, 56)
+  pen.lineTo(70, 56)
+  pen.lineTo(82, 86)
+  pen.lineTo(93, 82)
+  pen.moveTo(45, 39)
+  pen.lineTo(65, 39)
+  pen.stroke()
+  pen.beginPath()
+  pen.arc(42, 11, 8, 0, 7)
+  pen.fill()
+}
+
 export function letterer(T) {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -30,7 +53,8 @@ export function letterer(T) {
     pen.save()
     pen.translate(left + 2, top + 2)
     pen.scale(scale, 1)
-    pen.fillText(text, size.actualBoundingBoxLeft, rise)
+    if (text === access) drawAccess(pen, w - 4, h - 4)
+    else pen.fillText(text, size.actualBoundingBoxLeft, rise)
     pen.restore()
     const box = [left / width, 1 - (top + h) / height, (left + w) / width, 1 - top / height]
     left += w + 8

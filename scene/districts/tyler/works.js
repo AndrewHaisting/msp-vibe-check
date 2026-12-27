@@ -1,5 +1,6 @@
 import { M, streetHeight } from './tyler-kit.js'
 
+import { access } from './letters.js'
 import { layer } from './ground.js'
 import { tree, shrub, grass, random } from './plants.js'
 
@@ -80,11 +81,11 @@ export function signs(kit) {
   }
   for (const [x, z] of [[-46.9, -84.1], [-46.9, -81.5], [-46.9, -76.2]]) {
     const y = post(x, z, 2.1)
-    plate(kit, x, z, y + 1.75, [1, 0], .31, .46, 0x1f4f9c, [['RESERVED', .15, .25, .05, 0xffffff], ['♿', -.03, .2, .22, 0xffffff]])
+    plate(kit, x, z, y + 1.75, [1, 0], .31, .46, 0x1f4f9c, [['RESERVED', .15, .25, .05, 0xffffff], [access, -.03, .2, .22, 0xffffff]])
   }
   for (const x of [-36, 10.9]) {
     const y = post(x, 2, 2.1)
-    plate(kit, x, 2, y + 1.75, [0, 1], .31, .46, 0x1f4f9c, [['RESERVED', .15, .25, .05, 0xffffff], ['♿', -.03, .2, .22, 0xffffff]])
+    plate(kit, x, 2, y + 1.75, [0, 1], .31, .46, 0x1f4f9c, [['RESERVED', .15, .25, .05, 0xffffff], [access, -.03, .2, .22, 0xffffff]])
   }
   for (const [x, z] of [[-3.6, 20.2], [19.4, 23.6]]) {
     const y = post(x, z, 3.1)
@@ -140,7 +141,7 @@ export function wildEdge({ make }) {
     if (i % 4 === 1) for (let k = 0; k < 4; k++) shrub(make, x + roll() * 5, streetHeight(x, z), z + roll() * 5, 1 + roll(), i * 40 + k, undefined, 26)
     else tree(make, x, z, 7 + roll() * 6, .85, 900 + i, { stems: i % 2 ? 1 : 2, density: .8 })
   }
-  for (const [x, z, h] of [[88, -12, 11], [94, -28, 10], [90, -44, 12], [97, -58, 9], [62, -96, 9], [15, -108, 12], [21, -112, 10], [-6, 21.3, 6.5]]) tree(make, x, z, h, .9, Math.round(x * 11 + z), { density: 1 })
+  for (const [x, z, h] of [[88, -12, 11], [94, -28, 10], [90, -44, 12], [97, -58, 9], [62, -99, 9], [15, -108, 12], [21, -112, 10], [-6, 21.3, 6.5]]) tree(make, x, z, h, .9, Math.round(x * 11 + z), { density: 1 })
 }
 
 export function lawns({ make }) {

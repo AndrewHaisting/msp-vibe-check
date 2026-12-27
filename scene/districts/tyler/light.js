@@ -1,17 +1,17 @@
-const extent = [-208, -160, 336, 272]
+const extent = [-232, -160, 384, 296]
 const layers = [15, 18, 22, 28]
 const ceiling = 45, base = 5
 
 export function blockLight({ T, renderer, toSun, night, turn, compact }) {
-  const sunMap = new T.DepthTexture(...(compact ? [3072, 1536] : [6144, 3072]), T.UnsignedShortType)
+  const sunMap = new T.DepthTexture(...(compact ? [4096, 1536] : [8192, 3072]), T.UnsignedShortType)
   sunMap.minFilter = sunMap.magFilter = T.LinearFilter
   sunMap.compareFunction = T.LessEqualCompare
   const sunTarget = new T.WebGLRenderTarget(sunMap.image.width, sunMap.image.height, { format: T.RedFormat, depthTexture: sunMap })
   const skyTarget = new T.WebGLRenderTarget(extent[2], extent[3], { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false })
   const sun = toSun.clone().applyMatrix4(turn.clone().invert())
-  const lens = new T.OrthographicCamera(-128, 122, 46, -58, 1, 420)
-  const center = new T.Vector3(-20, 15, -28)
-  lens.position.copy(center).addScaledVector(sun, 210)
+  const lens = new T.OrthographicCamera(-196, 196, 68, -72, 1, 520)
+  const center = new T.Vector3(-40, 15, -8)
+  lens.position.copy(center).addScaledVector(sun, 260)
   lens.lookAt(center)
   lens.updateMatrixWorld()
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)

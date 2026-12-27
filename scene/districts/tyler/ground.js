@@ -78,11 +78,11 @@ const joints = (area, x0, x1, z0, z1, step) => {
 }
 
 function wander(from, to, seed, sway = .35) {
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1]), steps = Math.ceil(length / .7)
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]), steps = Math.ceil(length / .3)
   const nx = -(to[1] - from[1]) / length, nz = (to[0] - from[0]) / length
   return Array.from({ length: steps + 1 }, (_, i) => {
     const t = i / steps, a = seed + t * length
-    const d = (Math.sin(a * 1.7) + Math.sin(a * 3.1 + 1) * .6 + Math.sin(a * 7.7) * .3) * sway * Math.min(1, t * 6, (1 - t) * 6)
+    const d = (Math.sin(a * .9) + Math.sin(a * 2.3 + 1) * .4 + Math.sin(a * 5.7) * .13 + Math.sin(a * 13.1) * .05) * sway * Math.min(1, t * 6, (1 - t) * 6)
     return [from[0] + (to[0] - from[0]) * t + nx * d, from[1] + (to[1] - from[1]) * t + nz * d]
   })
 }
@@ -135,7 +135,7 @@ export function lotMarks({ make }) {
   const pen = layer(make), { area, shape, stroke } = pen
   const patch = (points, tint, seed, wear = 45) => {
     shape(M.ASPHALT, points, tint, .003, seed, wear)
-    stroke(M.PLAIN, [...points, points[0]], .035, 0x2b2927, .004, seed)
+    stroke(M.PLAIN, [...points, points[0]], .02, 0x3a3733, .004, seed)
   }
   area(M.ASPHALT, -41, -35.5, -79.5, -49.2, 0x655f55, .002, 31, 65)
   area(M.ASPHALT, -35.5, 2.4, -72.5, -65.6, 0x6b655b, .002, 32, 75)
@@ -153,7 +153,7 @@ export function lotMarks({ make }) {
   area(M.CONCRETE, 5.6, 9.4, -53, -37.5, 0x989080, .002, 12, 75, 210)
   area(M.CONCRETE, 5.6, 12.8, -86, -76.4, 0x989080, .002, 13, 75, 240)
   const tar = [[[-30, -83], [-14, -81]], [[-14, -81], [-9, -79.4]], [[-35, -79], [-35.6, -66]], [[-35, -66], [-20, -65.4]], [[-20, -65.4], [2, -66.4]], [[-28, -78], [-31, -73]], [[2.6, -80], [.4, -68]], [[-16, -87], [-14, -82]], [[-41, -65.5], [-35, -66]], [[-37, -49], [-41, -45]], [[-22, -50], [-17, -44]], [[-8, -47], [-5, -43.8]], [[-36, -84], [-30, -83]], [[-40, -82], [-36, -84]], [[-9, -79.4], [5, -80]], [[0, -50], [1, -44]], [[-26, -63], [-25, -53]], [[-6, -65], [-4, -52]]]
-  tar.forEach(([a, b], i) => stroke(M.PLAIN, wander(a, b, i * 3.3), .045 + (i % 3) * .012, 0x23211f, .006, i))
+  tar.forEach(([a, b], i) => stroke(M.PLAIN, wander(a, b, i * 3.3), .028 + (i % 3) * .009, 0x34312d, .006, i))
   const wear = 47
   for (const [z0, z1, mid] of [[-79.75, -69.2, -74.1], [-61.75, -50.8, -56.25]]) {
     for (let i = 0; i <= 13; i++) {
@@ -199,8 +199,8 @@ export function frontMarks({ make }) {
   shape(M.CONCRETE, slab, 0xaaa291, .005, 25, 45)
   for (const [x, z, w, h, s] of [[-52, 11, 9, 1.4, 1], [-20, 13.6, 14, 1.1, 2], [14, 12.4, 8, 5, 3], [36, 11, 12, 4, 4], [-85, 12, 17, 1.5, 5], [-130, 13, 20, 2, 6], [8, 20, 5.5, 3, 7]]) {
     area(M.ASPHALT, x - w / 2, x + w / 2, z - h / 2, z + h / 2, s % 2 ? 0x5f5b54 : 0x6b665d, .003, 60 + s, 60)
-    stroke(M.PLAIN, [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2], [x - w / 2, z - h / 2]], .04, 0x2a2826, .004)
+    stroke(M.PLAIN, [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2], [x - w / 2, z - h / 2]], .022, 0x3a3733, .004)
   }
   const tar = [[[-70, 9.4], [-46, 10.2]], [[-46, 10.2], [-20, 9.7]], [[-20, 9.7], [0, 10]], [[-70, 15.6], [-30, 14.8]], [[-30, 14.8], [2, 15.5]], [[2, 9.8], [3.6, 22]], [[22, 9], [26, 16]], [[26, 16], [36, 12]], [[24, 13], [40, 14.6]], [[31, 9], [32, 17]], [[-60, 8.9], [-61, 16.5]], [[-34, 9], [-32, 16]], [[-8, 9.5], [-10, 16]], [[5, 25], [16, 27]], [[10, 23], [8, 45]], [[-120, 11], [-70, 9.4]], [[-160, 12], [-120, 11]], [[-120, 16], [-70, 15.6]]]
-  tar.forEach(([a, b], i) => stroke(M.PLAIN, wander(a, b, i * 2.7 + 9, .28), .05, 0x252321, .005, i))
+  tar.forEach(([a, b], i) => stroke(M.PLAIN, wander(a, b, i * 2.7 + 9, .28), .034, 0x36332f, .005, i))
 }

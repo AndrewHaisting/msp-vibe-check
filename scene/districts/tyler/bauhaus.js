@@ -128,17 +128,17 @@ function frontYard(make, letters) {
 
 export function patio({ make, light, letters }) {
   const orange = 0xd9601f
-  const tables = [[-49.6, -79.6], [-49.6, -83.2], [-49.6, -86.4], [-50.4, -90.6], [-50.4, -94], [-50.4, -97.4], [-50.4, -100.8]]
+  const tables = [[-49, -79.6], [-49, -83.2], [-49, -86.4], [-49.6, -90.6], [-49.6, -94], [-49.6, -97.4], [-49.6, -100.8], [-61.6, -83.6], [-61.6, -87.2], [-61.6, -96]]
   tables.forEach(([x, z], i) => picnic(make, x, z, i % 3 === 1 ? 0x2f6fa3 : orange))
   for (let i = 0; i < 6; i++) picnic(make, -43 + i * 3.6, -110.6 + (i % 2) * 2.7, i % 2 ? 0xe0ad10 : orange)
   const spans = [[[-62.7, -79], [-47.4, -84]], [[-47.4, -84], [-62.7, -89]], [[-62.7, -89], [-47.4, -94]], [[-47.4, -94], [-62.7, -99]], [[-62.7, -99], [-47.4, -103]]]
   for (const [[x0, z0], [x1, z1]] of spans) festoon(make, [x0, 19.6, z0], [x1, 19.6, z1], .75, 15)
   for (const z of [-82, -89.5, -97]) light.lamp([-55, 19.2, z], 0xffbd74, 34, 15, [0, -1, 0], -.6)
-  for (const [x, z] of [[-61.8, -92], [-61.8, -99.5], [-48, -103]]) heater(make, x, z)
+  for (const [x, z] of [[-62, -91.4], [-62, -100.5], [-48, -103]]) heater(make, x, z)
   const g = streetHeight(-62.8, -84)
   make.box(M.WOOD, -63, -62.85, g, g + 1.15, -103.2, -78.6, 0x8f653b, 4)
   for (let z = -103; z < -78; z += 2.4) make.box(M.STEEL, -63.05, -62.95, g - .1, g + 1.2, z - .04, z + .04, 0x2a2c2d, 5, 30)
-  cornhole(make, -58.5, -101.6)
+  cornhole(make, -44, -105.4)
   letters.write('B×H×S', [-46.86, 21.4, -95.5], [0, 0, -1], [0, 1, 0], 6.6, 1.7, 0xf4efe3, { depth: .02, weight: 800, family: 'Futura, "Century Gothic", sans-serif' })
 }
 
@@ -182,7 +182,7 @@ function cornhole(make, x, z) {
 
 export function wingLoft({ make }) {
   const pen = layer(make)
-  const chalk = 0xd8cfae, rootZ = -80.2, tipZ = -101.4, lead = -61.9
+  const chalk = 0xe6dcb4, rootZ = -80.2, tipZ = -101.4, lead = -59.6
   const span = rootZ - tipZ
   const edge = t => [lead + t * 1.35, lead + 5.18 - t * 1.62]
   const point = (t, c) => {
@@ -194,8 +194,8 @@ export function wingLoft({ make }) {
     const [p, q] = edge(1)
     return [(p + q) / 2 + Math.sin(a) * (q - p) / 2, tipZ - Math.cos(a) * 1.15]
   })
-  pen.stroke(M.PAINT, [point(0, 0), point(1, 0)], .13, chalk, .009, 30, 33)
-  pen.stroke(M.PAINT, [point(0, 1), point(1, 1)], .13, chalk, .009, 31, 33)
+  pen.stroke(M.PAINT, [point(0, 0), point(1, 0)], .13, chalk, .009, 30, 27)
+  pen.stroke(M.PAINT, [point(0, 1), point(1, 1)], .13, chalk, .009, 31, 27)
   pen.stroke(M.PAINT, [point(0, 0), point(0, 1)], .13, chalk, .009, 32, 33)
   pen.stroke(M.PAINT, nose, .13, chalk, .009, 33, 33)
   for (const c of [.17, .58]) pen.stroke(M.PAINT, [point(0, c), point(1, c)], .07, chalk, .009, 34, 42)

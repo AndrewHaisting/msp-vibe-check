@@ -29,7 +29,7 @@ export function frost({ make, light, letters }) {
   wall(make, south, { from: 37.9, to: 83.6, bottom: 13, top: 21.2, kind: M.BRICK, tint: 0x8a5844, seed: 133, wear: 50, openings: row })
   coping(make, south, 37.9, 83.6, 21.2, 0x3c3f41)
   slab(make, south, M.PLAIN, 52.2, 56.6, 17.42, 17.6, 0, 1.4, coal)
-  letters.write('DOGWOOD COFFEE', [61.2, 17.72, -17.3], [1, 0, 0], [0, 1, 0], 5.4, .4, 0xf4efe3, { depth: .05, glow: 35 })
+  letters.write('DOGWOOD COFFEE', [67.6, 17.68, -17.3], [1, 0, 0], [0, 1, 0], 5.4, .4, 0xf4efe3, { depth: .05, glow: 35 })
   wall(make, plane('x', 83.6, 1), {
     from: -54.9, to: -17.3, bottom: 13, top: 21.2, kind: M.BRICK, tint: 0x8a5844, seed: 134, wear: 50,
     openings: Array.from({ length: 6 }, (_, i) => [{ ...wide, u: -53 + i * 6.1, w: 4.2, y: 14.95, h: 2.4, seed: 570 + i }, { ...wide, u: -53 + i * 6.1, w: 4.2, y: 18, h: 2.1, seed: 580 + i }]).flat(),
@@ -42,7 +42,7 @@ export function frost({ make, light, letters }) {
   make.box(M.MEMBRANE, 38, 83.3, 20.7, 20.9, -54.6, -17.6, 0x8d8370, 6)
   for (const [x, z] of [[41, -37], [49, -37], [58, -36], [75, -40], [47, -24], [64, -26]]) hvac(make, x, 20.9, z, 2, 1.4, 1.9)
   for (const [x, z] of [[27, -30], [29, -56]]) hvac(make, x, 19.4, z, 1.9, 1.3, 1.7)
-  for (const u of [43, 60, 76]) wallPack(make, light, u, 17.6, -17.28, [0, 0, 1])
+  for (const u of [44.6, 60.1, 77.2]) wallPack(make, light, u, 17.6, -17.28, [0, 0, 1])
   gooseneck(make, light, 29.8, 18.2, .02, 1, true)
   for (const x of [58, 61.5, 65]) cafe(make, x, -14.6)
   for (const x of [51.4, 57.4]) bollard(make, x, -15.9)
@@ -81,9 +81,9 @@ export function westSheds({ make, light, letters }) {
   for (let i = 0; i < 7; i++) make.face(M.GLOW, [[-67 + i * 9.8, 18.72, 28.4], [-67 + i * 9.8, 19.14, 30.6], [-65 + i * 9.8, 19.14, 30.6], [-65 + i * 9.8, 18.72, 28.4]], 0xb9b7a8, 3, 45, 2)
   make.box(M.RIBBED, -73.02, -73, 12, 21, 23.6, 57, red, 6, 50)
   wall(make, plane('z', 57.3, 1), { from: -73, to: .5, bottom: 11, top: 17.4, kind: M.RIBBED, tint: red, seed: 156, wear: 60, openings: Array.from({ length: 8 }, (_, i) => ({ ...windowed, u: -70 + i * 9, y: 13.5, w: 5.4, h: 2, seed: 630 + i })) })
-  const doors = Array.from({ length: 15 }, (_, i) => ({ u: -181 + i * 7.2, y: 13.4, w: 4.2, h: 3.2, fill: i % 3 ? M.RIBBED : M.WOOD, fillTint: i % 3 ? 0x7d7f79 : 0x6b4433, fillWear: 60, frame: 0x57302a, seed: 5 + i }))
+  const doors = Array.from({ length: 15 }, (_, i) => ({ u: -181 + i * 7.2, y: streetHeight(-179 + i * 7.2, 22) + .04, w: 3.2, h: 2.15, fill: i % 3 ? M.RIBBED : M.WOOD, fillTint: i % 3 ? 0x7d7f79 : 0x6b4433, fillWear: 60, frame: 0x57302a, seed: 5 + i }))
   wall(make, low, { from: -183, to: -73, bottom: 12, top: 17.4, kind: M.RIBBED, tint: red, seed: 157, wear: 58, openings: doors })
-  slab(make, low, M.CONCRETE, -183, -73, 12, 13.6, 0, .05, 0x8d8576, 5, 90)
+  for (let u = -183; u < -73; u += 10) slab(make, low, M.CONCRETE, u, u + 10, 12, streetHeight(u + 5, 22) + .02, 0, .05, 0x8d8576, 5, 90)
   make.face(M.MEMBRANE, [[-183.3, 17.3, 22], [-183.3, 19.2, 27], [-125.4, 19.2, 27], [-125.4, 17.3, 22]], 0x423d38, 6)
   make.face(M.RIBBED, [[-125.4, 17.3, 22], [-125.4, 19.2, 27], [-73, 19.2, 27], [-73, 17.3, 22]], 0x77797a, 7, 40, 0)
   make.face(M.MEMBRANE, [[-183.3, 19.2, 27], [-183.3, 17.4, 31.4], [-73, 17.4, 31.4], [-73, 19.2, 27]], 0x4a4540, 8)

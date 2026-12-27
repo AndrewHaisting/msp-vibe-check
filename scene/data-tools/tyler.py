@@ -14,7 +14,7 @@ from scipy.interpolate import griddata
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
-LEFT, TOP, STEP, COLUMNS, ROWS = -228, -180, 4, 95, 79
+LEFT, TOP, STEP, COLUMNS, ROWS = -252, -180, 4, 107, 85
 DATUM, UNIT = 11, .02
 
 points = np.load(sys.argv[1])
