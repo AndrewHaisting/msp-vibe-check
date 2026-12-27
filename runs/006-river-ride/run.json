@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 3,
+  "id": "006-river-ride",
+  "model": "gpt-6",
+  "purpose": "Make both riverbanks recognizable from the bicycle trails and 100 meters overhead between Plymouth and Washington avenues.",
+  "startedAt": "2026-12-27T06:25:32.094Z",
+  "baseCommit": "2d486ea73ea96b019972e380beda98cf3c9993c5",
+  "promptCommit": "06ab5bc5df3526bc816703160129152d8b6d8209",
+  "usage": {
+    "basis": "measured",
+    "inputTokens": 293306862,
+    "cachedInputTokens": 290028130,
+    "outputTokens": 718184,
+    "reasoningTokens": 86393
+  },
+  "tokenBudget": 4000000,
+  "endedAt": "2026-12-27T12:44:57.506Z",
+  "endCommit": "f4b5d9b90e0e383327551ffbd309b4a7c6c97f73",
+  "compactions": [
+    "2026-12-27T07:02:39.031Z",
+    "2026-12-27T07:27:52.629Z",
+    "2026-12-27T07:56:33.365Z",
+    "2026-12-27T08:18:18.479Z",
+    "2026-12-27T08:47:48.251Z",
+    "2026-12-27T09:16:01.271Z",
+    "2026-12-27T09:41:40.853Z",
+    "2026-12-27T10:08:01.668Z",
+    "2026-12-27T10:34:18.311Z",
+    "2026-12-27T11:00:19.509Z",
+    "2026-12-27T11:28:38.634Z",
+    "2026-12-27T11:56:07.249Z",
+    "2026-12-27T12:28:00.229Z"
+  ]
+}

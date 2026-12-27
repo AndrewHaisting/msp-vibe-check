@@ -1,0 +1,2668 @@
+[
+  {
+    "components": [
+      "parkway",
+      "renderer",
+      "island"
+    ],
+    "conclusion": "The trail network is in place, but wide bare margins and missing park fixtures make different stretches hard to tell apart. Looking downstream from Boom also submits much of the central bridge twice.",
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The Washington approach and Boom frames have sharp pavement edges against smooth lawns. From the air the park lacks docks and shelters."
+      },
+      {
+        "basis": "documented",
+        "text": "The park board lists a marina, playground and picnic shelters and locates the lighthouse at the south tip of Hall’s Island.",
+        "citations": [
+          {
+            "cite": "boom-park"
+          }
+        ]
+      },
+      {
+        "basis": "documented",
+        "text": "The map identifies a slipway at node 411603316 and picnic tables including node 944699089.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "At the last Boom focus pose a separate 1440 × 900 browser trace counted 271 unnamed standard material submissions in the main view and 127 in the mirror."
+      }
+    ],
+    "application": "Reduce distant submissions first. Add mapped park features, irregular growing edges and recognizable industrial sites along the route.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T06:26:35.122Z",
+    "timestamp": "2026-12-27T06:29:33.011Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1289379,
+      "cachedInputTokens": 1252924,
+      "outputTokens": 3874,
+      "reasoningTokens": 178
+    },
+    "question": "Which parts of the ride lose their identity at trail height and from above?",
+    "id": "which-parts-of-the-ride-lose-their-identity-at-trail-height-and-from-above"
+  },
+  {
+    "components": [
+      "parkway",
+      "vegetation"
+    ],
+    "conclusion": "Keep the short lawn around Boom paths and put taller vegetation at the water. The east and west mill fronts need distinct paving.",
+    "findings": [
+      {
+        "text": "Boom Island gallery photographs of the walking path and boat launch show mown grass, a low concrete curb, and shrubs over riprap by the landing.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "boom-park"
+          }
+        ]
+      },
+      {
+        "text": "The park shelter picture shows an open brick arcade, a hipped shingle roof and a central chimney. The overlook has pale slats and green iron railings.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "boom-park"
+          }
+        ]
+      },
+      {
+        "text": "The board records 650 feet of oak plank road on West River Parkway in 2003.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "mill-ruins-mprb"
+          }
+        ]
+      },
+      {
+        "text": "Main Street ways 163350552 and 1208116543 are tagged paving stones. The stored west route changes to wood near x 786.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      }
+    ],
+    "application": "Model short grass at the cut edge, with worn aggregate, staggered pavers on Main, and timber grain and fasteners at the mills. Use the park photographs for later fixtures.",
+    "limitations": "Plant mixes, joint spacing and summer color are inferred. The gallery dates and map do not establish the exact current condition.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T06:31:37.262Z",
+    "timestamp": "2026-12-27T06:32:18.238Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 486020,
+      "cachedInputTokens": 479877,
+      "outputTokens": 817,
+      "reasoningTokens": 38
+    },
+    "question": "What grows beside the river trails and where does the pavement change?",
+    "id": "what-grows-beside-the-river-trails-and-where-does-the-pavement-change"
+  },
+  {
+    "components": [
+      "parkway",
+      "island"
+    ],
+    "conclusion": "The existing paving stops near the route line, leaving enough mapped context to change whole blocks from above.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "After comparing unordered endpoint pairs at decimeter precision, the corridor filter retained 3,327 candidate segments in 861 chains. This includes service lanes and sidewalks beyond the original selection.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The same extracts returned 117 bench nodes, 116 street lamps, 43 picnic tables and 133 cycle parking nodes inside the corridor filter.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "text": "Shelters A, B and C are ways 494550347 through 494550349 and the lighthouse footprint is 948785865.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      }
+    ],
+    "application": "Keep the side streets and paths as a separate data layer. Batch fixtures by neighborhood, using the gallery for profiles, and place the named shelters separately.",
+    "limitations": "Feature density varies by mapper. A changed centerline can escape the duplicate test. Bench orientation, fence styles and lamp spacing between mapped lights require interpretation.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T06:35:08.727Z",
+    "timestamp": "2026-12-27T06:36:56.561Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 686789,
+      "cachedInputTokens": 681583,
+      "outputTokens": 4128,
+      "reasoningTokens": 101
+    },
+    "question": "How much mapped public space is missing from the path ribbons?",
+    "id": "how-much-mapped-public-space-is-missing-from-the-path-ribbons"
+  },
+  {
+    "components": [
+      "island",
+      "shoreline",
+      "parkway"
+    ],
+    "conclusion": "Put the lantern on the small shelf opposite the taxi pier. The mapped pier crosses the modeled bank at its inland end, so a sloping gangway can connect it.",
+    "findings": [
+      {
+        "text": "The Directory’s Boom Island entry estimates a 14 m tower with an open lantern and steady white light.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "light-directory"
+          }
+        ]
+      },
+      {
+        "text": "The watershed photograph shows a six-sided plinth, stone doorway, tapered white tower with blue belt and open dark gallery.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "boom-light-photo"
+          }
+        ]
+      },
+      {
+        "text": "The park gallery shows silver slides on timber uprights over sand and low floating docks at the launch.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "boom-park"
+          }
+        ]
+      },
+      {
+        "text": "Ways 1547256418 and 1547256419 give the dogleg at the pier. Way 477918330 outlines two lobes of playground.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The terrain sampler returned y 1.18 at (−1002,156.5) and about −0.79 at (−934,129.7). The three shelter centers are at 2.90, 2.60 and 2.91 m."
+      }
+    ],
+    "application": "Add a raised stone terrace, tower, ramp and timber play structures, with fixed summertime water clearance.",
+    "limitations": "Heights, finishes and dock hardware use visual estimates. The light is decorative.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T06:41:37.345Z",
+    "timestamp": "2026-12-27T06:42:57.345Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1278861,
+      "cachedInputTokens": 1270224,
+      "outputTokens": 1605,
+      "reasoningTokens": 152
+    },
+    "question": "Where do the Boom docks and lighthouse meet the modeled shoreline?",
+    "id": "where-do-the-boom-docks-and-lighthouse-meet-the-modeled-shoreline"
+  },
+  {
+    "components": [
+      "canopy",
+      "island"
+    ],
+    "conclusion": "The park inventory omits Boom. The higher density survey separates the roofs and the lantern from likely vegetation, with uncertainty around wires and structures.",
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "None of the six park tree layers returned Boom in the distinct PARKNAME fields.",
+        "citations": [
+          {
+            "cite": "park-tree-inventory"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The local 3DEP selection at depths 8 and 9 returned 4,428,536 samples from 160 tiles. Class 1 maxima within 3.4 m of the lighthouse and the three shelters were 14.62, 9.72, 9.53 and 9.49 m above datum.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "derived",
+        "text": "Filtering high, rough class 1 cells for footprints and spacing gave 326 candidate additions in the northern park rectangle. A separate height check across all rectangles retained 2,801 above 6 m within 1.35 m of the modeled ground datum.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          },
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      }
+    ],
+    "application": "Clear the terrace, lower the beacon roof slightly, and use the candidate points for infill. Check views for false positives and profile density before accepting them.",
+    "limitations": "Unclassified returns are not a stem inventory. Footprints, local ground heights and an exclusion radius around the existing crowns constrain the fit.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T06:44:45.131Z",
+    "timestamp": "2026-12-27T06:46:51.065Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2242281,
+      "cachedInputTokens": 2230522,
+      "outputTokens": 3087,
+      "reasoningTokens": 234
+    },
+    "question": "Can a public tree inventory recover the park canopy and avoid the lantern?",
+    "id": "can-a-public-tree-inventory-recover-the-park-canopy-and-avoid-the-lantern"
+  },
+  {
+    "components": [
+      "reflections",
+      "renderer"
+    ],
+    "conclusion": "A distant approach submits bridge fittings over a kilometer away. The oblique reflection pass also sees bridges far beyond useful visibility.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Tracing renderBufferDirect at frame 719 counted 101 non-reflected standard material draws more than 1,000 m from the camera by sphere center. At frame 182 only ten of 145 exceeded 200 m."
+      },
+      {
+        "basis": "observed",
+        "text": "The Boom reflection list included the Ford powerhouse. From Water Works it included Camden, Lowry and BNSF North. The mirror replaces its depth row with an oblique clip."
+      }
+    ],
+    "application": "Bound mirror submissions by haze and distance and omit small Hennepin fittings sooner in the distance. Preserve the main bridge silhouette.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T06:51:17.418Z",
+    "timestamp": "2026-12-27T06:51:40.607Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 399707,
+      "cachedInputTokens": 396547,
+      "outputTokens": 533,
+      "reasoningTokens": 89
+    },
+    "question": "Which objects still dominate the two highest desktop draw counts?",
+    "id": "which-objects-still-dominate-the-two-highest-desktop-draw-counts"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "island",
+      "buildings"
+    ],
+    "conclusion": "Boom needs a tall, laced railway truss and cable rails. Merriam carries an ornamental iron span over a wider deck. The north-end houses need steep roofs, porches and a prominent corner turret.",
+    "findings": [
+      {
+        "text": "MnDOT’s Boom overview describes a 172 ft Pratt span. Its lead and rehabilitation photos show lattice posts, doubled braces, transverse planks and thin rails.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "boom-mndot"
+          }
+        ]
+      },
+      {
+        "text": "The Merriam record describes a 257 ft girder bridge in three spans with a reused Broadway truss. Portal photos show a plaque, cresting and walks outside the truss.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "merriam-mndot"
+          }
+        ]
+      },
+      {
+        "text": "The inventory identifies seven panels in the Merriam truss.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "merriam-iron"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Local scan slices along the mapped decks put the upper Boom chord near 11.7 m above datum, about 9.4 m above the deck, and the Merriam chord near 13.7 m. Higher returns crossing both bridges appear unrelated.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          },
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "text": "The district photographs at pages 181 and 185 show a picket fence at 105 West Island and a peaked tower at 107.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "island-nps"
+          }
+        ]
+      },
+      {
+        "text": "Ways 81047160 and 81047164 place those houses either side of Maple Place.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      }
+    ],
+    "application": "Follow the photographed portal depths and use the mapped home plans to vary gables and front steps.",
+    "limitations": "Boom panel spacing and precise iron profiles are estimates. House colors, bays, window spacing and garden layouts are interpretive.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T06:53:25.989Z",
+    "timestamp": "2026-12-27T06:55:15.803Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2164183,
+      "cachedInputTokens": 2148881,
+      "outputTokens": 2424,
+      "reasoningTokens": 131
+    },
+    "question": "Which truss patterns and rooflines distinguish the two island approaches?",
+    "id": "which-truss-patterns-and-rooflines-distinguish-the-two-island-approaches"
+  },
+  {
+    "components": [
+      "shoreline",
+      "parkway",
+      "water"
+    ],
+    "conclusion": "The plank cycleway and the lower wooden catwalk are separate routes. A roughly 12.5 m drop and an excavated race between masonry walls distinguish the park from the grass at the edge of the model.",
+    "findings": [
+      {
+        "text": "The park history describes a 650 ft plank section. Gallery images titled Plank, Aerial 2 and Water show timber curbs, interpretive panels, a round outlet, a rectangular grate and the staggered mill walls.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "mill-ruins-mprb"
+          }
+        ]
+      },
+      {
+        "text": "Ways 751123208 and 222837205 distinguish asphalt from wood. Way 900530968 traces the lower catwalk, 900530982 and 1499891611 give the wall offsets, and 1394055007 marks the canal axis.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "I rotated 3DEP returns onto way 222837205. At 42 m along the trail, 41 m riverward, the median in a 4 m square is Y −12.94 m. Nearby medians along the upper trail range from about −0.4 to −0.7 m. The channel bottom reaches roughly −15.3 m.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          },
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The terrain held ground near zero at the western end of the catwalk. The computed pool grade still rises under the excavated area."
+      }
+    ],
+    "application": "Move the buried change of water level, refine the ground around the race and fit a separate low walk with grates, piers and railings. Keep the upper road paved and widen its wooden side path.",
+    "limitations": "The sample does not establish individual wall courses or the summer operating level of the canal. Use approximate sections, low water and the historic gallery for those details.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T07:06:24.005Z",
+    "timestamp": "2026-12-27T07:08:57.311Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1704606,
+      "cachedInputTokens": 1672664,
+      "outputTokens": 4295,
+      "reasoningTokens": 600
+    },
+    "question": "How do the raceways, catwalks and masonry relate to the trail at Mill Ruins Park?",
+    "id": "how-do-the-raceways-catwalks-and-masonry-relate-to-the-trail-at-mill-ruins-park"
+  },
+  {
+    "components": [
+      "renderer",
+      "parkway",
+      "shoreline",
+      "every-bridge"
+    ],
+    "directions": [
+      "implementation"
+    ],
+    "conclusion": "A sun camera rotated about 28° around its axis fits both banks into a long strip. Rendering static geometry there once can supply bridge and building shadows across the route.",
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The opening sun map is 542 by 248 m. The existing city projection covers 6,080 by 3,420 m, uses simplified city geometry, and is absent from the workshop shader."
+      },
+      {
+        "basis": "measured",
+        "text": "I projected 129 saved trail and bridge positions onto the plane perpendicular to the scene sun. A 28° turn gave bounds of −921 to 1,696 m horizontally and −173 to 578 m vertically."
+      },
+      {
+        "basis": "derived",
+        "text": "A 2,880 by 960 m projection at 6,144 by 2,048 samples spans about 47 cm per sample. The view will still need finer shading for wires."
+      }
+    ],
+    "application": "Test a static depth pass for the large shapes. Check the walkways and walls for false shadowing and retain the projected trace of the small trusses.",
+    "limitations": "The trial covers the assignment corridor. I have no measurement of sustained mobile graphics memory or battery cost.",
+    "outcome": "applied",
+    "startedAt": "2026-12-27T07:17:28.223Z",
+    "timestamp": "2026-12-27T07:19:03.205Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 746599,
+      "cachedInputTokens": 734050,
+      "outputTokens": 2479,
+      "reasoningTokens": 1498
+    },
+    "question": "Can a static sun map cover path detail without redrawing every shadow caster during flight?",
+    "id": "can-a-static-sun-map-cover-path-detail-without-redrawing-every-shadow-caster-during-flight"
+  },
+  {
+    "components": [
+      "buildings",
+      "skyline",
+      "sign",
+      "lettering",
+      "parkway"
+    ],
+    "conclusion": "From West River Parkway, two signs stand back to back above a rigid grid of concrete bins. The old mill next door has an open ruin in front of a glass wall. Upstream an exposed steel star crowns a much smaller tower.",
+    "findings": [
+      {
+        "text": "The Elevator No. 1 entry describes 15 exposed bins rising 128 feet under a five-story headhouse.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "millcity-preservation"
+          }
+        ]
+      },
+      {
+        "text": "The two Gold Medal Flour signs measure 42 feet wide and 45 feet high, with eight-foot letters in three lines.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "elevator-one"
+          }
+        ]
+      },
+      {
+        "text": "The architect’s river view shows the dark backs of one set of letters and gold fronts of the other over the fluted concrete. A shorter row of narrower bins abuts the ruin.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "washburn-ruins"
+          }
+        ]
+      },
+      {
+        "text": "The courtyard photograph shows a central door below two tiers of open windows and a broken parapet, with rust-red steel crossing the wall at the second tier.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "washburn-ruins"
+          }
+        ]
+      },
+      {
+        "text": "The North Star photographs from the neighborhood association show a folded metal star held between curved rows of letters on a skeletal frame, above a narrow pale shaft at the corner of the lofts.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "north-star-wool"
+          }
+        ]
+      },
+      {
+        "text": "The sign rehabilitation retained the dimensional metal lettering.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "north-star-refit"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Rotating ways 157035921 and 157035918 and nearby lidar into the parkway frame gives a roughly 38.5 by 24.8 m bin field with the tall roof at about +61 m and western lettering returns near +75 m relative to 244.53 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The exposed courtyard wall sits about 15 to 17 m inland of the local baseline with returns varying from about +10 to +14 m. The much higher museum façade is set back another 35 m.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The high point at the corner of North Star Lofts, way 101549024, rises to roughly +53 m above datum with returns around +42 m below the sign.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Remove the generic blocks under those footprints. Place the two Gold Medal faces across the river axis and the star parallel to it. Keep the void through the ruin door visible all the way to the modern glass.",
+    "limitations": "The scan gives envelopes. Window counts on oblique faces, fractures, sign depth, shades and illumination are approximations. Lidar near the second sign is sparse and the roof hardware is partly obscured.",
+    "sourcesConsulted": [
+      "north-star-light"
+    ],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T07:23:22.991Z",
+    "timestamp": "2026-12-27T07:28:44.542Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4239250,
+      "cachedInputTokens": 4182046,
+      "outputTokens": 10618,
+      "reasoningTokens": 223
+    },
+    "question": "Which roofs, silos and signs dominate the ride from Portland to Chicago Avenue?",
+    "id": "which-roofs-silos-and-signs-dominate-the-ride-from-portland-to-chicago-avenue"
+  },
+  {
+    "components": [
+      "buildings",
+      "parkway",
+      "skyline",
+      "sign"
+    ],
+    "conclusion": "The trail goes right under a 178-foot steel cantilever. The Guthrie stacks a round blue theater beside two rising fly towers and carries a separate amber room above the river-facing roof.",
+    "findings": [
+      {
+        "text": "The design features on page 2 describe the circular thrust house, twilight-blue metal, three vertical LED signs and the 178-foot projection.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-facts"
+          }
+        ]
+      },
+      {
+        "text": "The Amber Box projects 15 feet from the ninth floor.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-matinee"
+          }
+        ]
+      },
+      {
+        "text": "The north and west elevations put the amber room toward one edge of the tall tower, with an open terrace at the low end of the long lobby.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-plans"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Way 222837207 takes the bike trail between opposite sides of building part 129937722. The road, path and projecting bridge overlap in plan.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "In the mill frame, the upper bridge surface reads +31 m, the terrace near the end +21 to +24 m and the trail about +5 m. Roofs at the two main signs are near +42 and +58 m, with returns above those roofs reaching about +61 and +82 m.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "A cluster at +52 m, roughly 299 to 316 m along the mill frame, lines up with the yellow projection above the lower river front.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "text": "A ribbed tray and diagonal bracing sit beneath the projecting lobby.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-walk"
+          }
+        ]
+      },
+      {
+        "text": "The enclosure ends at a sloped cut. Box windows break a thin upward-slanting glass slot.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-overhang"
+          }
+        ]
+      },
+      {
+        "text": "A night view from the silos shows cobalt highlights on the curved surface and bright glass separating two horizontal rows of amber.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-lights"
+          }
+        ]
+      },
+      {
+        "text": "The metal drum stands on a smaller glass skirt. The adjacent plaza uses steps and handrails to take up the slope.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-west"
+          }
+        ]
+      },
+      {
+        "text": "A sunset view from the opposite direction confirms the narrow red and white vertical sign, sloped terrace edge and projection of the amber room.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "guthrie-sunset"
+          }
+        ]
+      }
+    ],
+    "application": "Replace all seven overlapping proxy volumes and the linked shop. Keep the air below the lobby, fit braces and inset window boxes along the trail and test both elevated overlooks from the visitor side.",
+    "limitations": "Older presentation drawings differ from photos, especially at the foot of the building. Roof heights are rounded, the cladding pattern and night light are interpretations, and no production photographs or actual LED programs will be reproduced.",
+    "sourcesConsulted": [
+      "guthrie-stairs",
+      "guthrie-park"
+    ],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T07:36:51.489Z",
+    "timestamp": "2026-12-27T07:40:09.395Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3620802,
+      "cachedInputTokens": 3585094,
+      "outputTokens": 5282,
+      "reasoningTokens": 376
+    },
+    "question": "Where do the Guthrie’s bridge, yellow box and curved theaters meet the trail and Gold Medal Park?",
+    "id": "where-do-the-guthrie-s-bridge-yellow-box-and-curved-theaters-meet-the-trail-and-gold-medal-park"
+  },
+  {
+    "components": [
+      "parkway",
+      "shoreline",
+      "vegetation"
+    ],
+    "conclusion": "The spiral already circles the park but misses the flat summit and the ring of lit seating. The memorial needs its own level platform between the trail fork and the river, cut into the grade at the upstream end.",
+    "findings": [
+      {
+        "text": "The conservancy places a spiral walkway on a 32-foot mound and describes 20 benches with blue lighting along the park edges.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "gold-medal-design"
+          }
+        ]
+      },
+      {
+        "text": "The design gallery locates four distinct works in the lawn. Their profiles include six folded plates, three long red beams, a wire dome on short columns and curved bronze forms on stone.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "gold-medal-design"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The survey gives a median ground height of +14.54 m within 3 m of the summit viewpoint, falling to +6.81 m at radii of 39 to 42 m. The old summit render sampled about +13.4 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Map nodes 6560597379–82 locate the four sculptures. The tall arched object in the conservancy’s opening photo coincides with steel tower 778770673 at the end of way 62334786. Three tall returns come together near +50 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          },
+          {
+            "cite": "gold-medal-design"
+          }
+        ]
+      },
+      {
+        "text": "The memorial design account gives 13 ten-foot I-beam and glass columns on an 81-by-10-foot granite plaza. Edge lighting is blue and continuous.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "remembrance-architecture"
+          }
+        ]
+      },
+      {
+        "text": "The 31-by-8-foot water wall has five linear lights and a bed of dark stones. The 4-foot path to the overlook has four in-grade lights. White lights under the wood handrail illuminate the overlook.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "remembrance-architecture"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Steps 1547010535 and walkways 1547010536–37 lead to railing 1547010538. Sampling the old terrain along that alignment put one end of the plaza at +2.66 m and the other at +4.86 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      }
+    ],
+    "application": "Fit the summit to the survey and its square grove. Align the sculpture silhouettes and slatted benches with the map. Flatten the memorial to trail height on the downstream end, then build the 13 columns, granite, water wall, steps and rail-lit overlook.",
+    "limitations": "Thin objects seldom return enough points to resolve all dimensions. Alignment and planting are approximate. The memorial omits names, quotations and family messages. The public art is simplified to its characteristic forms. The tower and the other bank require a longer view to verify the wire sag.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T07:45:41.518Z",
+    "timestamp": "2026-12-27T07:48:34.621Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4511596,
+      "cachedInputTokens": 4483429,
+      "outputTokens": 4257,
+      "reasoningTokens": 555
+    },
+    "question": "What rises above the Gold Medal lawn and how do the trail and memorial meet at Eleventh Avenue?",
+    "id": "what-rises-above-the-gold-medal-lawn-and-how-do-the-trail-and-memorial-meet-at-eleventh-avenue"
+  },
+  {
+    "components": [
+      "reflections",
+      "renderer",
+      "canopy",
+      "shoreline"
+    ],
+    "conclusion": "A second submission of foliage and fittings accounts for much of the peak. Thin branches and leaves can be sparser in moving water. The terrain and city also submit their entire index buffers in both passes.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The district report peaks at 2,298,219 triangles over Nicollet on compact. The desktop peak of 4,588,671 is the night crossing of Hennepin.",
+        "citations": []
+      },
+      {
+        "basis": "measured",
+        "text": "Counting draw ranges and instances in a replay of those cameras gives about 1.02 million triangles in the compact reflection and 1.30 million in the desktop reflection. The probe’s first compact frame differed from the timed run by four calls.",
+        "citations": []
+      },
+      {
+        "basis": "measured",
+        "text": "The mirrored desktop crossing draws 84,564 triangles for 1,044 bulb domes, 78,480 for 981 shoreline rocks and 81,760 for the fitted bank alone.",
+        "citations": []
+      },
+      {
+        "basis": "observed",
+        "text": "On the water below the bridge, the reflections of large arches and lights remain distinct. Ripples break the reflections of individual stones and leaves into soft, short streaks."
+      }
+    ],
+    "application": "Use reduced shapes for the mirrored bulbs, rocks and bank. Cull reflected instances by their apparent thickness and limit reflected woodland to broad silhouettes. Check lights, banks and daylight reflection density at low angles.",
+    "limitations": "Submission counts do not tell how many triangles are visible. The isolated probe counts calls on replay and is separate from the benchmark.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T07:58:34.616Z",
+    "timestamp": "2026-12-27T08:00:36.873Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 787331,
+      "cachedInputTokens": 749308,
+      "outputTokens": 2645,
+      "reasoningTokens": 762
+    },
+    "question": "Which objects spend the most triangles in the mirror at each profile’s peak?",
+    "id": "which-objects-spend-the-most-triangles-in-the-mirror-at-each-profile-s-peak"
+  },
+  {
+    "components": [
+      "island",
+      "shoreline",
+      "reflections",
+      "parkway"
+    ],
+    "conclusion": "Separate faults. The fitted bank buries paving along West Island Avenue. The dark pixels in the river come from post office glazing in the mirror.",
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Skipping the 81,760-triangle bank restores paving near the freight crossing. Skipping the survey layer does nothing. Skipping the water leaves the dark brown ground intact."
+      },
+      {
+        "basis": "observed",
+        "text": "The terrain generator caps the underlying mesh at +1.25 m within 52 m of the island shore. Roads, paths and parking follow this low surface where a second mesh rises to the crest."
+      },
+      {
+        "basis": "measured",
+        "text": "The median of ground returns within 2.9 m in each horizontal direction of OSM way 6015835 is near +7.98 m at the tracks and +7.03 m at Grove. Way 908585608 drops to +6.4 m in front of the school and +2.2 to +2.6 m below Hennepin.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The paired footways 1185430552 and 1185430532 are at about +7.15 m near x = −185 and +6.47 m near x = −67.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The far-water crop at 100 m had about 157 nearly black pixels. Suppressing just the reflected GLAZING material removed all of them. Suppressing the other four post office materials individually left the patch."
+      },
+      {
+        "basis": "inferred",
+        "text": "At a nearly edge-on window the shader can extrapolate the edge distance outside the face at a partially covered pixel. Its exponential darkening has no bound there."
+      }
+    ],
+    "application": "Keep the fitted bank at the water, grade the land from the survey up to West Island Avenue and let the existing paving follow it. Limit the edge falloff on the post office glass and replay the two affected views.",
+    "limitations": "The survey samples describe a road profile and a sidewalk edge. Interpolate the small verges and work around the existing stair and rail decks.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T08:02:51.105Z",
+    "timestamp": "2026-12-27T08:06:43.227Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3255619,
+      "cachedInputTokens": 3199163,
+      "outputTokens": 6026,
+      "reasoningTokens": 1823
+    },
+    "question": "Are the broken surfaces over Nicollet Island and the dark fragments past Hennepin caused by the same layer?",
+    "id": "are-the-broken-surfaces-over-nicollet-island-and-the-dark-fragments-past-hennepin-caused-by-the-same-layer"
+  },
+  {
+    "components": [
+      "island",
+      "every-bridge",
+      "parkway"
+    ],
+    "conclusion": "West Island Avenue has a single offset sidewalk. East Island Avenue needs room for the two paths that flank the roadway. Fit the ground to the rail tops across that whole width.",
+    "findings": [
+      {
+        "text": "MnDOT photos on sheets 8 and 9 show light panels with dark fastener slots, pale gravel shoulders and round hooded lenses below crossbucks. The striped arms stand nearly upright.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "mndot-nicollet"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "At West Island, OSM crossing nodes 1699102026/32 sit about 8 m toward the island interior from road nodes 801555484/614. At East Island, footways through 1699102073/74 and 10057368235/236 pass about 7 and 5.5 m to either side of road nodes 801555470/625.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Nearby ground samples reach +7.97 to 8.03 m at West Island and +7.03 to 7.13 m at East Island. The roughly 1.7 by 2 m footprint 1499667524 east of the tracks has a return near +9.34 m above ground at +6.66 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The starting terrain sits near +7.28 and +6.39 m at the two crossings. On the west approach the ramp end clears the asphalt by over 40 cm."
+      }
+    ],
+    "application": "Extend the plates over all three footways, drape road and sidewalk up to the concrete, reshape the signal assemblies and replace the two-story sliver beside the tracks with a low cabinet.",
+    "limitations": "Sparse returns give an approximate height for the small structure. Its function and the current gate hardware are uncertain.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T08:13:44.010Z",
+    "timestamp": "2026-12-27T08:18:54.320Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3324335,
+      "cachedInputTokens": 3274824,
+      "outputTokens": 10387,
+      "reasoningTokens": 1100
+    },
+    "question": "Where do the walking and riding paths cross the tracks on Nicollet Island?",
+    "id": "where-do-the-walking-and-riding-paths-cross-the-tracks-on-nicollet-island"
+  },
+  {
+    "components": [
+      "island",
+      "buildings",
+      "parkway"
+    ],
+    "conclusion": "A regulation field with four masts fills the East Island view. The school behind it has three distinct faces, including a brick arcade and a stone-framed ceremonial entrance toward the west bank.",
+    "findings": [
+      {
+        "text": "The facilities page describes a natural grass surface used for both soccer and football.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dls-facilities"
+          }
+        ]
+      },
+      {
+        "text": "The field-level soccer photograph places the downtown skyline and Hennepin Bridge over the school and bleachers.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dls-pitch"
+          }
+        ]
+      },
+      {
+        "text": "The stand has metal seats with a small yellow section, a dark glazed press booth on a brick base and paired rows of lamps.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dls-stands"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "OSM pitch 65863448 measures about 109.6 by 54.4 m, with 63 m of bleachers at 693973570. Masts 13997643991 through 994 coincide with USGS returns reaching +28.75 to +29.69 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "In pitch coordinates, a plane at +8.173 m rising 0.00434 per meter downfield and 0.00890 toward the seats fits the middle 98 percent of ground returns within 3 cm.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "text": "Law 1 sets a 9.15 m center radius and takes the penalty area 16.5 m into the field.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ifab-field"
+          }
+        ]
+      },
+      {
+        "text": "The old doorway has a divided fanlight, a pair of gridded doors, a lettered lintel, ball lamps and railings.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dls-door"
+          }
+        ]
+      },
+      {
+        "text": "An arched brick arcade crosses the rear lawn.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dls-arcade"
+          }
+        ]
+      },
+      {
+        "text": "Facing the parking area, a brick tower contains a square clock over double doors. The adjacent wing has glass beneath a pale upper story.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "dls-clock"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Returns over the school’s long wing reach about +18–19 m toward the field and +14 m toward the parking area. Survey ground near the old entrance climbs from about +6.9 to over +8 m.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Lay a summer soccer pitch on the survey plane with two nets. Add a stepped spectator bank and leave the floodlights off. Rebuild the long wing to the two heights, put the clock above the crossing and give the west entrance a usable stair.",
+    "limitations": "Field markings vary by season. Rail and fence patterns, floodlight counts, historic trim and the stair are interpretations. I used the window pattern and crosswalk to locate the clock.",
+    "sourcesConsulted": [
+      "dls-entrance",
+      "dls-west"
+    ],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T08:24:50.095Z",
+    "timestamp": "2026-12-27T08:27:50.544Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2440156,
+      "cachedInputTokens": 2407088,
+      "outputTokens": 4102,
+      "reasoningTokens": 534
+    },
+    "question": "What breaks up the view between the rail cut and Hennepin on Nicollet Island?",
+    "id": "what-breaks-up-the-view-between-the-rail-cut-and-hennepin-on-nicollet-island"
+  },
+  {
+    "components": [
+      "island",
+      "buildings",
+      "parkway"
+    ],
+    "conclusion": "Steps take the path up a short bank to the spectator side. Five garden beds follow a curve beside the lower walk.",
+    "findings": [
+      {
+        "text": "Way 482300752 runs from the end of the lower walk to the stands. Polygons 1567230512 through 516 fan out nearby. A school entrance at 4751458234 lies at the end of the path along the gym.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Survey ground near x −135 rises from +9.85 at z −111 to +11.46 at z −117 m.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The tallest cluster over the school reaches +29.98 m at x −65.67, z −57.21. In the trial I placed the narrow stack about 18 m too far upstream.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Model the rise with a short flight, add low planting beds and move the stack to the measured roof location.",
+    "limitations": "The bed planting and step count are interpretive.",
+    "sourcesConsulted": [
+      "dls-facilities"
+    ],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T08:34:07.352Z",
+    "timestamp": "2026-12-27T08:34:32.488Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 348248,
+      "cachedInputTokens": 346439,
+      "outputTokens": 477,
+      "reasoningTokens": 83
+    },
+    "question": "What connects the stands, the garden and the school at Nicollet Street?",
+    "id": "what-connects-the-stands-the-garden-and-the-school-at-nicollet-street"
+  },
+  {
+    "components": [
+      "island",
+      "every-bridge",
+      "parkway"
+    ],
+    "conclusion": "The road crests just before the railroad, then loses about six meters before Grove Street. The bridge has its own sidewalk on each edge, with paths continuing on graded earth.",
+    "findings": [
+      {
+        "text": "OpenStreetMap ways 23122418, 23122417 and 6016407 identify a two-lane road without lane markings, a paved bridge between paving stones and asphalt. The school crossings 1185430538 and 1185430541 are unmarked.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "text": "Bridge sidewalks 157652956 and 157652958 continue as concrete paths 157652965 and 1185430540 toward the school.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Along the road, median survey ground and deck returns near x −310, −256, −232, −208, −178 and −142 reach +10.91, +14.64, +15.53, +14.65, +12.09 and +9.54 m respectively.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "text": "The eastward view from the overpass shows two tracks, wide gravel margins, vegetation above the cut, and paint across the low wall on the school side.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "streets-island"
+          }
+        ]
+      }
+    ],
+    "application": "Regrade both approaches, narrow the actual raised structure to the rail cut, carry continuous paving and sidewalks across the join, and match the finish on each side. Check the sightline under the deck as well as along it.",
+    "limitations": "Samples at the edges mix low ground with the top of the bridge. I interpolated the deck crown and modeled the railing and lamps by eye.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T08:38:46.333Z",
+    "timestamp": "2026-12-27T08:41:06.170Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2286114,
+      "cachedInputTokens": 2268598,
+      "outputTokens": 3145,
+      "reasoningTokens": 1685
+    },
+    "question": "How do the Nicollet Street footways descend to the island on either side of the railroad?",
+    "id": "how-do-the-nicollet-street-footways-descend-to-the-island-on-either-side-of-the-railroad"
+  },
+  {
+    "components": [
+      "renderer",
+      "towers",
+      "railing",
+      "shoreline",
+      "buildings"
+    ],
+    "conclusion": "Crop contiguous sections of indexed terrain and city geometry. The west promenade also sees nearly all of Hennepin’s small batches.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "At desktop pose 183 a draw trace counted 162k triangles of land and 99k of buildings in each pass. Tower stone submitted 19 groups per pass, 11 of them the slotted arch inserts. The painted rail used 26 groups in the main view.",
+        "citations": []
+      },
+      {
+        "basis": "observed",
+        "text": "The terrain index also drives ground queries. Changing the order in place would break the lookup table. The sun and city depth passes need the complete index after a context restoration."
+      }
+    ],
+    "application": "Put a separate sorted index on each landscape mesh, keep a padded volume per cell, and restore the full range before baking. Combine repeated stone inserts and rail support batches at their source.",
+    "limitations": "The trace counts submissions for individual views. It does not attribute GPU time to individual materials.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T08:45:17.645Z",
+    "timestamp": "2026-12-27T08:49:33.496Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1476223,
+      "cachedInputTokens": 1403819,
+      "outputTokens": 9795,
+      "reasoningTokens": 935
+    },
+    "question": "Which draws survive when most of the city, river or bridges are outside the camera?",
+    "id": "which-draws-survive-when-most-of-the-city-river-or-bridges-are-outside-the-camera"
+  },
+  {
+    "components": [
+      "buildings",
+      "skyline",
+      "lettering"
+    ],
+    "conclusion": "The most recognizable outline is a short run of water tank, rising elevator and open diagonal sign. The street under it needs a long shadow line and much narrower windows.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "With axes along the mapped mill front and inland, laser returns put Main at 2.6–3.2 m, the tallest headhouse near 62 m and the tank peak near 66 m above the upper pool. The dense band at 67–71 m cuts across the roof at about 45 degrees.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "text": "A-Mill Artist Lofts has a bracketed canopy, lit edges, limestone arched windows, concrete grain bins across the rear street and two elevated galleries.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "a-mill-reuse"
+          }
+        ]
+      },
+      {
+        "text": "The sign carries mixed case red letters over a smaller line of capitals. The water tank sits on a bright blue frame, left of the sign from the river.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "pillsbury-roof"
+          }
+        ]
+      }
+    ],
+    "application": "Build the mill block, cylinders, sloping gallery, lit tank and two open lines of letters. Separate the low storefronts from the high roof silhouettes.",
+    "limitations": "The sign frame and individual letters are inferred from a sparse cloud and oblique views. Some high returns extend above the sign. The gallery interiors and post-conversion apartment plans are out of sight.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T08:51:21.167Z",
+    "timestamp": "2026-12-27T08:53:59.276Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2258687,
+      "cachedInputTokens": 2220006,
+      "outputTokens": 4101,
+      "reasoningTokens": 669
+    },
+    "question": "How do the red flour sign, elevators and limestone mill line up with Main Street and Stone Arch?",
+    "id": "how-do-the-red-flour-sign-elevators-and-limestone-mill-line-up-with-main-street-and-stone-arch"
+  },
+  {
+    "components": [
+      "buildings",
+      "lettering",
+      "vegetation",
+      "parkway"
+    ],
+    "conclusion": "Model a series of short fronts along brick paving. Red and blue roof lettering anchors the downstream end. The street-level signs and shaded patios change much faster than the skyline.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The mapped cinema entrance at local station −202.5 has a projecting round bay. The Jefe roof sign has a row of points around 30.4 m, running from about (−78, −7) to (−63, −2) in the mill frame. Street elevations descend by roughly 1.1 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "text": "Curved white cinema marquee, tall red blade, glass block and low poster cases on one side, a corbelled brick crown with finials on the other.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "east-bank-main"
+          }
+        ]
+      },
+      {
+        "text": "Green columns in a stone arcade, red sash, a wood valance, chain around the tables and alternating umbrella colors along a continuous brick walk.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "sam-terrace"
+          }
+        ]
+      },
+      {
+        "text": "The high sign has red capitals and blue sine waves below. Warm lights rake the limestone arcade.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "main-night"
+          }
+        ]
+      }
+    ],
+    "application": "Set filmed and photographed details on their corresponding mapped parcels, including the corner terrace and upper sign. Reserve the brick walk for the entrance lighting, furniture and shade trees.",
+    "limitations": "The studies span different tenancies and seasons. The layout uses a summer interpretation with original cinema graphics, menu boards and furniture. The equipment and windows on concealed walls are approximate.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T09:01:28.589Z",
+    "timestamp": "2026-12-27T09:04:52.159Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 5802302,
+      "cachedInputTokens": 5772314,
+      "outputTokens": 5017,
+      "reasoningTokens": 466
+    },
+    "question": "Where do the historic fronts, cinema marquee and terraces sit along the cobbled street?",
+    "id": "where-do-the-historic-fronts-cinema-marquee-and-terraces-sit-along-the-cobbled-street"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "deck",
+      "railing",
+      "bridge-lighting",
+      "parkway"
+    ],
+    "conclusion": "Follow the stepped aluminum patterns down the S curve. The protected paths flank four lanes, with a separate pedestrian zone, short and tall posts, and a stair down to brick paving at the northwest corner.",
+    "findings": [
+      {
+        "text": "Section 7 gives an 81 ft 8 in deck, with 6 ft bicycle lanes, raised separators and 7 ft 6 in pedestrian walks. The railing panels date from 1938–39. The current stair replaced a spiral.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "third-2440"
+          }
+        ]
+      },
+      {
+        "text": "Photo 12 shows paired geometric metal panels and fluted posts. Photos 4, 6 and 7 show an arched bent over Main, rounded landings and the red girders over the west road. Twin lanterns hang above the inner concrete barrier.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "third-rail"
+          }
+        ]
+      },
+      {
+        "text": "From the street the upper landing reaches over a rounded intermediate one. The walls have vertical fluting.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "east-bank-main"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Four short flights alternate along Main. OSM puts their center around stations −279 to −283 m in the mill frame. 3DEP indicates a 4 m street here, rising to about 14 m on Central. At the other end the First Street approach falls from 13.2 to 12.2 m over 30 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "Terrain lookup at the end of the upstream sidewalk by the post office returned 1.92 m, over 11 m below the deck. A low grade on the next block pulled the crossing down."
+      }
+    ],
+    "application": "Fit grades at both ends. Use one pattern for the panels and their sun projection. Separate the path and sidewalk and rebuild the Main Street exit from below and above.",
+    "limitations": "The stair flights and posts follow the mapped footprints and photos. Exact tread count, dimensions of the castings, pavement finish, lighting and signal hardware are estimated.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T09:20:42.367Z",
+    "timestamp": "2026-12-27T09:23:32.961Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2381147,
+      "cachedInputTokens": 2326253,
+      "outputTokens": 4080,
+      "reasoningTokens": 1054
+    },
+    "question": "How do the restored rail, overlooks, cycle paths and east stairs meet the approaches on Third Avenue?",
+    "id": "how-do-the-restored-rail-overlooks-cycle-paths-and-east-stairs-meet-the-approaches-on-third-avenue"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "deck",
+      "railing",
+      "bridge-lighting"
+    ],
+    "conclusion": "The deck runs between two raised railings and has a center stripe with parallel seams separating the sidewalks. The trail should reach it near grade on both banks.",
+    "findings": [
+      {
+        "text": "MnDOT describes stone replacement and mortar work across the bridge during the restoration.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "stone-restoration"
+          }
+        ]
+      },
+      {
+        "text": "Photos 12854 and 37304 show red posts on rough pale parapets, aggregate walks and long embedded strips on the deck. Photo 12859 shows a recessed date tablet.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "stone-marvig"
+          }
+        ]
+      },
+      {
+        "text": "The city park gallery shows lamps over both walks, a dark median with two pale lines, and warm lighting beneath the arches at night.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "stone-park"
+          }
+        ]
+      },
+      {
+        "text": "The civil engineering marker has a gold border, a blue shield and a dark bronze relief mounted to the ironwork.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "stone-landmark"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "I projected returns along the path from the west. From 312 to 576 m, the outer rail returns at 2.42–3.2 m elevation are around +2.6 and −5.9 m across the path. Light heads alternate at about 13–17 m intervals. Median bridge deck elevation falls from 1.52 m near the west to 1.19 m near the east.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          },
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "At the east end the mesh fell about 5 m below the deck center. In the baseline you could see the abutment face from the path."
+      }
+    ],
+    "application": "Shift the structure downstream, join each end to a graded apron and replace the trail surface, lamp rhythm and railing. Use the photos to distinguish the stone and steel sections.",
+    "limitations": "The views combine different years. I could verify the masonry work but not the latest pavement markings, every lamp station or the precise mounting stations of the plaques.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T09:37:12.114Z",
+    "timestamp": "2026-12-27T09:43:21.516Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3381516,
+      "cachedInputTokens": 3294058,
+      "outputTokens": 12895,
+      "reasoningTokens": 538
+    },
+    "question": "What details survive on the Stone Arch deck and how does the bike route join each bank after restoration?",
+    "id": "what-details-survive-on-the-stone-arch-deck-and-how-does-the-bike-route-join-each-bank-after-restoration"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "deck",
+      "railing",
+      "lettering",
+      "bridge-lighting"
+    ],
+    "conclusion": "The covered hall sits between two open promenades. For summer 2025, bikes use the north side. The deck rises about two meters from West Bank Plaza across to a second elevated approach at the museum.",
+    "findings": [
+      {
+        "text": "The January 2025 to June 2026 notice designates the north side for bikes and scooters and directs walkers to the south side or indoors.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-bridge-bike"
+          }
+        ]
+      },
+      {
+        "text": "The university lists July 2026 as the construction start for railing, sign, enclosure and lighting changes.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-bridge-scope"
+          }
+        ]
+      },
+      {
+        "text": "The Libraries account describes hundreds of panels repainted each fall and gives a width of four feet and height of three feet.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-bridge-panels"
+          }
+        ]
+      },
+      {
+        "text": "The hall photograph shows paintings below the windows on both sides, seats and columns along the center and pale sloped soffits.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-hall"
+          }
+        ]
+      },
+      {
+        "text": "The west end photograph shows gold markings on maroon walls, a roof projecting well beyond them, round white lamps and a silver fence.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-globes"
+          }
+        ]
+      },
+      {
+        "text": "The east entrance view shows a maroon fascia with the university name opposite the curved metal skin of the museum.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-river-east"
+          }
+        ]
+      },
+      {
+        "text": "Exterior bike racks sit along the windows. Inside, a central bulletin board breaks up the long view.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-bridge-walk"
+          }
+        ]
+      },
+      {
+        "text": "The eastern plaza bridges the roadway as it meets the campus.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "umn-drive"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Using the existing bridge axes, I found median deck heights around 8.72 m at station 256 and 10.76 at −154. The roof rises from about 2.95 m above the deck to 3.5 at its outer edges and 3.8 at its ridge.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Cycleway 23158774 spans roughly 409 m. Footway 1246688019 is about 413 m. Plaza 686345469 extends another 60 m into the west bank.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      }
+    ],
+    "application": "Extend the span, connect the raised bicycle routes and open the passage. Put original art below transparent windows and a bank of separate fixtures on the centerline.",
+    "limitations": "The survey center falls about 2.6 m across the axis from the map. Use the street alignment for positions, survey values for widths and grade. Reinterpret the paintings, opening intervals and fixtures from photographs of different years.",
+    "sourcesConsulted": [
+      "umn-river-view"
+    ],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T09:51:29.404Z",
+    "timestamp": "2026-12-27T09:55:04.019Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3406085,
+      "cachedInputTokens": 3371978,
+      "outputTokens": 5026,
+      "reasoningTokens": 998
+    },
+    "question": "How are bikes, walkers and the painted passage arranged on the Washington Avenue Bridge and where do the approaches land?",
+    "id": "how-are-bikes-walkers-and-the-painted-passage-arranged-on-the-washington-avenue-bridge-and-where-do-the-approaches-land"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "reflections",
+      "renderer"
+    ],
+    "conclusion": "The mirror can draw the whole stretch even under an aerial camera facing the ground. Long subdivided spans and small, faintly illuminated parts survive every pass.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "At compact Mill Ruins pose 937 Washington Avenue is about 1.6 km away, yet its three named draws account for 138,240 reflected triangles over two pools. The direct view submits another 81,100 triangles including the deck."
+      },
+      {
+        "basis": "measured",
+        "text": "At compact pose 1327 above Nicollet the mirror draws 67,920 triangles from Washington while the main camera submits none."
+      },
+      {
+        "basis": "observed",
+        "text": "The same 1,527 painted passage parts reach the GPU in each pass at 937. The part sorter treats faint window light like a bright navigation lamp, with infinite width."
+      }
+    ],
+    "application": "Try simplifying distant lofts while keeping their end caps and bends. Cull faintly lit fittings by apparent size and preserve signal lamps.",
+    "limitations": "These are submitted triangles measured at individual route positions, including hidden surfaces. The probe cannot say how many of them win the depth test.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T10:08:38.880Z",
+    "timestamp": "2026-12-27T10:09:54.690Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 522960,
+      "cachedInputTokens": 493220,
+      "outputTokens": 1941,
+      "reasoningTokens": 437
+    },
+    "question": "Which details still reach the GPU from more than a kilometer away on the busiest compact and desktop views?",
+    "id": "which-details-still-reach-the-gpu-from-more-than-a-kilometer-away-on-the-busiest-compact-and-desktop-views"
+  },
+  {
+    "components": [
+      "buildings",
+      "every-bridge",
+      "shoreline"
+    ],
+    "conclusion": "The river front stacks curved steel bays around a taller, folded middle, above a garage at road level. The bridge enters the north face under overlapping canopies. Three brick boxes fan across the far corner.",
+    "findings": [
+      {
+        "text": "The architectural history describes two high window bands, a north glass entry under one of three canopies and the added galleries on the southeast side.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "wam-sah"
+          }
+        ]
+      },
+      {
+        "text": "Looking from the upper walk, the garage is below the plaza. A taper and a rolled edge flank the central bay. Vertical seams, darker horizontal laps and sky reflections show how the steel curves.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "wam-visit"
+          }
+        ]
+      },
+      {
+        "text": "The steel group stands clear of the trees looking along the girders from the river.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "wam-river"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "On a grid aligned with way 35091113 the high fold reaches about 30 m above the scene origin. Inner roof bands cluster around 19, 22 and 24–25 m. Ground by the parking doors is around −2 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "From the bridge in the starting scene the plaza rail ends several meters short of a window grid. There is no doorway."
+      }
+    ],
+    "application": "Model the upper walk through to the doors. Use a reflective material on curved strips with individual sheet joints. Extend the back galleries over the rising lawn.",
+    "limitations": "The scanner gives a sparse top envelope. I interpreted the recesses, glazing and dimensions of each fold from the photographs and set aside a small cluster above 40 m by the entry that I could not match to the building.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T10:13:59.336Z",
+    "timestamp": "2026-12-27T10:17:00.563Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2779404,
+      "cachedInputTokens": 2732357,
+      "outputTokens": 4092,
+      "reasoningTokens": 1071
+    },
+    "question": "What is the sequence of curved and folded volumes at the Weisman, and how do they meet the bridge and river road?",
+    "id": "what-is-the-sequence-of-curved-and-folded-volumes-at-the-weisman-and-how-do-they-meet-the-bridge-and-river-road"
+  },
+  {
+    "components": [
+      "buildings",
+      "every-bridge",
+      "parkway"
+    ],
+    "conclusion": "The five-story hall opens to the raised walk at the second level. A row of silver fins and curved glass wraps the stair. A broad lower terrace overlooks the river while the tracks turn away from the cycle lane.",
+    "findings": [
+      {
+        "text": "KPF’s description and interior and exterior images locate the service level by the walk and show a broad circular stair in the river-facing study area.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bruininks-kpf"
+          }
+        ]
+      },
+      {
+        "text": "The photograph from the terrace shows a curved elevated walk on columns with cafe tables on the lower stone deck.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bruininks-metal"
+          }
+        ]
+      },
+      {
+        "text": "The tracks run beneath the plaza in a fenced reservation with overhead supports.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bruininks-campus"
+          }
+        ]
+      },
+      {
+        "text": "From the museum doors one sees the curving silver roof and the regularly spaced fins framing pale blue glass.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bruininks-entry"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "On the bridge grid by way 255808960, returns cluster near 6 m and 11 m on the approach, 26 to 27 m along the river roof and 32 to 34 m at the high roof.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Along Green Line ways 287798013 and 704085792 the track corridor curves downstream and rises from around 5 m by the bridge to 11 m at the campus crossing.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Use the readings for floor and roof bands and build the outside glass separately from the stair and the slabs. Continue the tracks along the measured bend and reopen the branch to Delaware Street.",
+    "limitations": "The stair location, exact column rhythm, rooms, paving and furnishings are approximations. The survey is too sparse to reconstruct the interior.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T10:25:29.422Z",
+    "timestamp": "2026-12-27T10:27:32.123Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3647736,
+      "cachedInputTokens": 3623640,
+      "outputTokens": 3206,
+      "reasoningTokens": 686
+    },
+    "question": "How do the rotunda, bridge plaza, ramps and transit corridor meet at Bruininks Hall?",
+    "id": "how-do-the-rotunda-bridge-plaza-ramps-and-transit-corridor-meet-at-bruininks-hall"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "railing",
+      "girders",
+      "parkway"
+    ],
+    "conclusion": "The truss lies below a four-lane trail with a low rose-colored railing. Its short west girders stand above two separate park paths, with a utility walk hanging from the old rail structure.",
+    "findings": [
+      {
+        "text": "Tom Wilson’s two views along the deck show pink verticals, crook lamps, pale walking lane borders and a faint center stripe.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "nine-rider"
+          }
+        ]
+      },
+      {
+        "text": "The bridge inventory lists two 247-foot main spans on the 952-foot crossing.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "nine-railroad"
+          }
+        ]
+      },
+      {
+        "text": "Marvig’s Pier #2 and South pier photographs show the pipe passing over the road and the highest concrete pier separating the walking path from the bike path.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "nine-railroad"
+          }
+        ]
+      },
+      {
+        "text": "Marvig’s North truss and Under deck girder photographs show cross-lacing, side stiffeners and narrow longitudinal flanges.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "nine-railroad"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Returns along Greenway way 107701356 put the middle of the deck around 3.73 m above the scene datum, the rail near 5.1 m and each landfall around 3.75 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Ways 117218914 and 325986844 straddle the western pier at bridge footprint 1547279976. Bluff Street Trail way 23125917 leaves the west abutment on a diagonal.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The bike route clears the pier by a narrow margin despite the head-on view. At the west end, the flat bridge and its straight extension stand almost nine meters above the trail’s terrain surface."
+      }
+    ],
+    "application": "Follow the landings and measured curve with continuous lane borders, a shaped terrain cut, pipe hangers, bell lamps, piers and finer latticework. Sample both levels separately.",
+    "limitations": "The lamp pitch, paint wear, brackets and utility dimensions are estimates. The survey only resolves some of the luminaires.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T10:42:03.531Z",
+    "timestamp": "2026-12-27T10:45:14.838Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4651729,
+      "cachedInputTokens": 4611659,
+      "outputTokens": 5072,
+      "reasoningTokens": 596
+    },
+    "question": "Where do the old rail deck, truss, spandrels and bluff crossings fall along the Number 9 trail?",
+    "id": "where-do-the-old-rail-deck-truss-spandrels-and-bluff-crossings-fall-along-the-number-9-trail"
+  },
+  {
+    "components": [
+      "buildings",
+      "every-bridge",
+      "shoreline"
+    ],
+    "conclusion": "The brick plant drops below the trail toward the river. A rust-red stack rises from the low part. The pale storage roof and the cross gable of Education Sciences rise on opposite sides of the trail.",
+    "findings": [
+      {
+        "text": "The university’s roof view shows stepped brick parapets and a deep bank of windows below the chimney. A wide light metal roof rises behind it.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "main-energy"
+          }
+        ]
+      },
+      {
+        "text": "The stack portrait shows several level collars below the spiral fins.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "main-flue"
+          }
+        ]
+      },
+      {
+        "text": "The campus photograph shows the red brick gable, pale dentils, tall windows, globe lantern and bicycle stands.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ed-sciences"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The upper cylinder falls near u −0.8 m, v −6 m in my plant frame, about three meters toward the river from node 11506437621. Its top is 20.35 m above the local datum.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The roof of building 157631997 rises from about 10 to 19 m and the two round roofs on ways 157631990–1 are near 9 m. The adjacent trail is close to 3.7 m here.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "On way 39186402 the long ridge is at 26 m with a 29–30 m cross gable. Ground climbs from near 4 m on the trail side to around 11 m on the street.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Shape the two rooflines and the bank step below the crossing. Revolve fins around the stack, light the turbine windows and carry an industrial fence around the bend.",
+    "limitations": "The lower courtyard, old storage use, surface colors, intake equipment and river-facing openings are interpretations. Heights come from returns with varying density.",
+    "sourcesConsulted": [
+      "main-heating"
+    ],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T10:51:18.706Z",
+    "timestamp": "2026-12-27T10:53:52.099Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 5617627,
+      "cachedInputTokens": 5595741,
+      "outputTokens": 4089,
+      "reasoningTokens": 464
+    },
+    "question": "Which structures frame the east end of No. 9 and how tall are they above the bicycle lane?",
+    "id": "which-structures-frame-the-east-end-of-no-9-and-how-tall-are-they-above-the-bicycle-lane"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "parkway"
+    ],
+    "conclusion": "The bikeway follows the downstream side of an S curve. It rises from the east landing to a crest over the West Bank before descending into Cedar-Riverside.",
+    "findings": [
+      {
+        "text": "MnDOT describes seven main spans, fourteen approach spans and the reinstatement of the upstream walk in the 2019–21 rehabilitation.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "tenth-mndot"
+          }
+        ]
+      },
+      {
+        "text": "Two 265.5-foot river spans have five shorter 93-foot neighbors, two toward the northeast and three toward the southwest.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "tenth-history"
+          }
+        ]
+      },
+      {
+        "text": "The City section proposes a 28-foot road, 2-foot separator, two 6½-foot bike lanes, and walks of 12 and 10 feet, within 68 feet overall.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "tenth-section"
+          }
+        ]
+      },
+      {
+        "text": "The engineer describes two 12-foot sidewalks and a 2-foot median.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "tenth-engineer"
+          }
+        ]
+      },
+      {
+        "text": "The nomination shows a slotted concrete parapet, short double-headed lights and piers with recessed panels. Page 4 puts the two-way bikeway downstream.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "tenth-award"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Across the middle I found class 17 edges about 21 m apart. The deck median rose from 9.08 m at local station −255 to 11.36 at zero, then 14.11 at 315 and 13.15 at 375. Way 133885644 follows its downstream half.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          },
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Near the central pier, narrow elevated clusters stand near stations −94, −62, −37, −5, 27, 51 and 83. Peaks fall about seven meters above deck.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Use the City’s drawn section with slightly adjusted edges to fit the returns. Tie parapet breaks and lamps to the clusters and lay out the seven arches around the two long river spans.",
+    "limitations": "Which sidewalk widths made the final pour is uncertain. Clusters guide pier placement and lamp height but cannot establish exact foundations or bracket patterns.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T11:04:54.242Z",
+    "timestamp": "2026-12-27T11:08:28.703Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4465408,
+      "cachedInputTokens": 4424317,
+      "outputTokens": 5438,
+      "reasoningTokens": 1087
+    },
+    "question": "How do the curves, grades and new bicycle deck fit the old Tenth Avenue arches?",
+    "id": "how-do-the-curves-grades-and-new-bicycle-deck-fit-the-old-tenth-avenue-arches"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "parkway"
+    ],
+    "conclusion": "Two five-lane decks crest above the channel and drop to a low northern bluff. Steel outer rails expose the horizon. White columns mark the ends and a pair of narrow bridge openings carry trails and streets beneath the approaches.",
+    "findings": [
+      {
+        "text": "Section 2.1 gives five 12-foot lanes, 13- and 14-foot shoulders, a two-bar outside rail and a 4½-foot inner wall per carriageway. Figures 2.2 and 2.17 show the span arrangement and 16-foot pier widths.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "falls-inspection"
+          }
+        ]
+      },
+      {
+        "text": "The girder assembly is 90 feet 4 inches across. It deepens from just over 11 feet at midspan to over 25 feet at the piers. Section 3.9 also lists wing, pier, abutment and gateway lighting.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "falls-inspection"
+          }
+        ]
+      },
+      {
+        "text": "The two 30-foot white monuments each have three wavy concrete fins representing water.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "falls-water"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "For bridge 707118010 the deck median is about 13.1 m over datum midriver. I measured 11.5 m on the downtown end and 8.2 m at station −220. The raised road extends farther northeast to around −300.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Cycleway 117218927 runs across the west abutment at station 120. Cycleway 198991099 links the two mapped park paths under the carriageways around station 240.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Along the median I found returns up to about 21.5 m near +167 and 18.7 m near −219. The mapped light poles through midspan are about 45 m apart.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Lower both approaches. Keep four blue-lit pier stems per bank, add the paired steel rails and center lights, bend the approaches and set three white fins in each median. Keep the trail crossings below the roadway.",
+    "limitations": "Cluster assignments for the fins are approximate. The ramps, road furniture and color distribution are interpretations. Preserve the course into the adjoining blocks without modeling the full interchange.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T11:14:54.857Z",
+    "timestamp": "2026-12-27T11:17:37.181Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6031513,
+      "cachedInputTokens": 6002019,
+      "outputTokens": 4208,
+      "reasoningTokens": 815
+    },
+    "question": "Where should the St. Anthony Falls Bridge land and how should its piers and illuminated ends look from the river?",
+    "id": "where-should-the-st-anthony-falls-bridge-land-and-how-should-its-piers-and-illuminated-ends-look-from-the-river"
+  },
+  {
+    "components": [
+      "parkway",
+      "every-bridge"
+    ],
+    "conclusion": "A straight concrete box links the trail segments. The approaches fall much closer to the same elevation than their separate surface models suggest. The inside is lit on one side even during the day.",
+    "findings": [
+      {
+        "text": "FHWA shows the flared wing walls, recessed box and sloped corners. The lower photo shows a dark riding strip and lighter walk. The trail opened through it in 2014.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bluff-fhwa"
+          }
+        ]
+      },
+      {
+        "text": "The interior has panel seams, conduit, fixtures on one side of the ceiling, a white pedestrian stripe and broken yellow bicycle line.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "bluff-inner"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Way 198991099 runs from about (−45.5, 242.7) to (35.2, 238.4) in the I-35W frame. Near those mouths the lowest returns are about 3.8 and 3.4 m above local datum. Ground on the roadway reaches 11 m.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          },
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The next draped path goes through a Tenth Avenue bent. I saw the columns directly across the yellow stripe and transformed the path into the deck frame to check their stations."
+      }
+    ],
+    "application": "Cut a passage, restore the mixed-use pavement and side lamps, then check the next underpass and both portal transitions along the path. Move one approach bent to keep the whole trail clear.",
+    "limitations": "The internal grade, opening dimensions, colors and equipment spacing are estimated from the two views. The widths of the riding and walking surfaces vary outside.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T11:17:51.522Z",
+    "timestamp": "2026-12-27T11:19:25.513Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3847010,
+      "cachedInputTokens": 3837432,
+      "outputTokens": 2201,
+      "reasoningTokens": 153
+    },
+    "question": "What does a rider see at the Bluff Street tunnel portals and is the passage level?",
+    "id": "what-does-a-rider-see-at-the-bluff-street-tunnel-portals-and-is-the-passage-level"
+  },
+  {
+    "components": [
+      "shoreline",
+      "parkway",
+      "buildings"
+    ],
+    "conclusion": "Three low picnic roofs, sand volleyball and a long floating dock interrupt the open turf. Red paddle blades and paired stacks stand out against the pale hulls.",
+    "findings": [
+      {
+        "text": "The operator shows the two deck plans, a narrow raised gangway, repeated arched windows, red fretwork, wheel and the name across the stern rail.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "flats-queen"
+          }
+        ]
+      },
+      {
+        "text": "The park gallery shows a black waterfront fence, box lights, a second white boat with long dark glass bands, canoe racks, nets and open shelters under sloped turf roofs.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "flats-park"
+          }
+        ]
+      },
+      {
+        "text": "The directions page shows a high white cabin boat with a cutaway on the upper deck, a glazed front and a low bow rail.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "flats-dock"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "Pier 1547289671 extends about 88 by 3 meters. Pitch 1213473325 is about 41 by 25 meters. I measured three roughly 7 by 8 meter shelters and an 18 by 6 meter building at the charter office point.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "I found elevated returns across about 29 meters along the dock. The middle and downstream shelter roofs reach about −15.5 meters and the office about −14.5 meters relative to datum.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      }
+    ],
+    "application": "Face the boats along the dock, keep the shelters open and use a pale sand rectangle and paired posts to establish the scale from overhead.",
+    "limitations": "The images and point cloud capture different seasons. The boats are original interpretations of the two profiles shown together, with estimated lengths and moorings. I inferred the number of nets, office treatment and small fittings.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T11:38:02.661Z",
+    "timestamp": "2026-12-27T11:40:29.046Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4121702,
+      "cachedInputTokens": 4097262,
+      "outputTokens": 3509,
+      "reasoningTokens": 506
+    },
+    "question": "What breaks up the downhill run from Tenth Avenue to Washington at Bohemian Flats?",
+    "id": "what-breaks-up-the-downhill-run-from-tenth-avenue-to-washington-at-bohemian-flats"
+  },
+  {
+    "components": [
+      "renderer",
+      "shoreline",
+      "every-bridge"
+    ],
+    "conclusion": "The tighter ground survey grids were a larger cost than the new boat ornaments. The freeway formed a particularly large mesh.",
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Across 1,800 identical compact poses, submitted triangles grew by an average of 301,872 from campus to fleet. At pose 1616 the increase reached 904,054."
+      },
+      {
+        "basis": "observed",
+        "text": "A draw probe at compact frame 26 reported 573,437 land triangles across two submissions. At frame 937, land and city meshes together grew by about 541,000 triangles from a pre-campus probe."
+      },
+      {
+        "basis": "observed",
+        "text": "The final ground index contained 420,254 triangles in this build. In an isolated build with just the freeway layer’s spacing disabled, I measured 323,564. Disabling the new park spacing too left 308,499."
+      },
+      {
+        "basis": "observed",
+        "text": "Frame 1616 submitted the 54,000-triangle freeway profile three times. The road’s bounding radius reached 871 meters."
+      }
+    ],
+    "application": "Concentrate the small triangle sizes near curbs, portals and crossings. Reduce the number of cross sections on the straight part of the freeway.",
+    "limitations": "These counts include offscreen or occluded faces submitted to the GPU. The probe covers the camera poses, not a timing trace. Omitting refinement entirely is a diagnostic only.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T11:49:50.105Z",
+    "timestamp": "2026-12-27T11:51:32.689Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3408951,
+      "cachedInputTokens": 3393915,
+      "outputTokens": 2777,
+      "reasoningTokens": 775
+    },
+    "question": "Which new surfaces reach the opening view from behind the downtown bridges?",
+    "id": "which-new-surfaces-reach-the-opening-view-from-behind-the-downtown-bridges"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "parkway"
+    ],
+    "conclusion": "Two one-way cycle lanes cross high over the channel. At the east end a separate passage continues the trail between the two parks.",
+    "findings": [
+      {
+        "text": "The city’s 934-foot crossing has five spans. MnDOT’s photos show paired concrete box girders on a common footing, narrow vertical railing bars and staggered lamps.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "plymouth-mndot"
+          }
+        ]
+      },
+      {
+        "text": "The board lists a new underpass between Graco and Boom Island parks as part of its East Bank Trail improvements.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "graco-trail"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The class 17 deck median peaks around 11.46 meters above datum, falling to about 6.6 near station −170 and 9.2 near 130. Barrier returns cluster around offsets −8.2 and +9.3 meters.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "text": "Ways 1191509485 and 1191509488 specify flex posts toward traffic and a Jersey barrier on the walking side. Way 1386684109 runs about 25 meters under the road.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The rendered east trail goes straight into a solid abutment. A camera placed at survey height above the crossing can be inside the old deck."
+      }
+    ],
+    "application": "Drop both approaches, open the passage and protect the bicycle lanes on the deck. Use the survey clusters to locate the asymmetrical walks.",
+    "limitations": "The laser scan predates the new underpass. Portal, lamp hardware, separator spacing, paint patterns and individual pier stations are visual estimates.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T11:57:05.942Z",
+    "timestamp": "2026-12-27T11:59:39.944Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2140247,
+      "cachedInputTokens": 2101850,
+      "outputTokens": 3654,
+      "reasoningTokens": 336
+    },
+    "question": "How does the Plymouth Avenue crossing meet both park trails?",
+    "id": "how-does-the-plymouth-avenue-crossing-meet-both-park-trails"
+  },
+  {
+    "components": [
+      "parkway",
+      "shoreline",
+      "vegetation"
+    ],
+    "conclusion": "The lower trail drops to just above pool level at the railroad bridge. It has an open view over the rail. Upstream, play towers fill a long narrow clearing between two paths.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Near x −345, −300, −278 and −243, ground returns along the water’s edge fall from about 2.0 to 1.0 and 0.8 meters before rising to 1.3 above datum. The playground clearing is about 6.5 meters high.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The outline of way 338919542 stretches about 47 meters. The lower bike path runs from −369, 168.8 past −285.1, 175.2 toward −166.1, 200.5.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "text": "The neighborhood association places swings, slides, tables and benches at James I Rice Park.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "north-loop-play"
+          }
+        ]
+      },
+      {
+        "text": "Photos show paired green chutes, a corrugated roller slide, a hollow log tunnel, peaked roofs and a log walk. The river path curves toward a dark steel railway span with low railings on the water side.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "rice-pictures"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The existing retaining wall has a constant cap at 3.245 meters, higher than the camera on the lowest section. The sand footprint is empty."
+      }
+    ],
+    "application": "Rebuild the wall at trail grade, close the gap to the shoreline with a walking strip, clear the sightline under the train bridge and fit timber equipment to the sand footprint.",
+    "limitations": "Individual tower positions, wall joints and top rails are inferred. The photographs predate mapped barriers on the walk, so this is an interpretation of the open route, not current closure information.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T12:06:20.684Z",
+    "timestamp": "2026-12-27T12:09:02.035Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4160978,
+      "cachedInputTokens": 4134679,
+      "outputTokens": 3616,
+      "reasoningTokens": 507
+    },
+    "question": "What should a rider see on the west bank from Plymouth to the BNSF bridge?",
+    "id": "what-should-a-rider-see-on-the-west-bank-from-plymouth-to-the-bnsf-bridge"
+  },
+  {
+    "components": [
+      "island",
+      "buildings",
+      "sign"
+    ],
+    "conclusion": "Dark dormers above green stoops, blue sunshades above stone, and a dark sign tower above the gable distinguish the flats, inn and pavilion. A small arch sits on the loop between them.",
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The Grove, inn and pavilion footprints measure roughly 44 by 16, 36 by 26 and 62 by 46 meters including extensions. The bell is at x 173.8, z −66.7.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "In a local scan the pavilion’s tower rises to about 20 meters above datum and the main ridge to 13. The inn parapet is around 16 meters and the flats around 21–22. The bell path is at 4.2.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "text": "Photographs show the flats’ stone, porches, round dormers and diamond decoration and the contrast between the warm bell surround and green-blue casting.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "streets-island"
+          }
+        ]
+      },
+      {
+        "text": "Photographs show awnings, ivy and a blue ground-floor extension at the inn, an eight-unit original terrace at Grove Street and a white name on the dark pavilion tower.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "island-charamana"
+          }
+        ]
+      },
+      {
+        "text": "The Park Board identifies Karen Sontag Sattel’s 2001 Bell of Two Friends and its inspiration in the mold for a bronze bell.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "nicollet-mprb"
+          }
+        ]
+      }
+    ],
+    "application": "Keep the different footprints legible at altitude and fit small structures within the paths. Preserve a line of sight through the bell and to the inn entrance.",
+    "limitations": "The bell, ornamental window frames, lettering, terrace layout and planting are interpretations. The tower and ground survey provide heights, not measured architectural drawings.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T12:15:53.842Z",
+    "timestamp": "2026-12-27T12:18:14.627Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4988962,
+      "cachedInputTokens": 4964915,
+      "outputTokens": 3790,
+      "reasoningTokens": 450
+    },
+    "question": "What breaks the canopy between Grove Street, the pavilion and the island tip?",
+    "id": "what-breaks-the-canopy-between-grove-street-the-pavilion-and-the-island-tip"
+  },
+  {
+    "components": [
+      "water-works",
+      "buildings",
+      "parkway"
+    ],
+    "conclusion": "The pavilion bridges two levels of public space. A buff brick arch, an older limestone wall, the long terrace and the City Steps meet at the shade tree beside the plaza.",
+    "findings": [
+      {
+        "text": "The pavilion reuses the Bassett, Occidental and Columbia mill foundations. Photos show the brick rings at the door, the blue upper windows with deep fins, timber ceiling and stepped seating.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "water-works-enter"
+          }
+        ]
+      },
+      {
+        "text": "Park photos show turquoise umbrellas, metal chairs, an upper lawn, silvery rails, and stepped stone openings in the wall beside the entrance.",
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "water-works-park"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The building measures 25 by 14.6 meters with a terrace about 25.6 by 12. Steps rise along a line 35 meters upstream of the building’s upstream corner.",
+        "citations": [
+          {
+            "cite": "ride-osm"
+          }
+        ]
+      },
+      {
+        "basis": "measured",
+        "text": "The plaza is around 2.5 meters, upper street around 6–7.5 and main roof near 12 in the scene datum. One crown southwest of the plaza center reaches 24.",
+        "citations": [
+          {
+            "cite": "river005-3dep#mississippi"
+          }
+        ]
+      },
+      {
+        "basis": "observed",
+        "text": "The path is dry. The depressed terrain under the separate parkway surface gave misleading negative heights. parkFloor puts the path near 1.75, while inland the old building and space below the switchbacks are largely bare."
+      }
+    ],
+    "application": "Ease plaza grades into the existing parkway, fit a terrace over the slope and put the old openings, new arch, tables and seating steps within view of the ride.",
+    "limitations": "Hold the existing path grade at the curb, about half a meter below the survey. Interpret openings, furniture, interior and planting from photographs. Leave tenant identity unspecified.",
+    "sourcesConsulted": [],
+    "outcome": "applied",
+    "startedAt": "2026-12-27T12:28:42.404Z",
+    "timestamp": "2026-12-27T12:31:06.983Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1726725,
+      "cachedInputTokens": 1681748,
+      "outputTokens": 3539,
+      "reasoningTokens": 343
+    },
+    "question": "How do Water Works and its terraces connect the west bank paths to the river?",
+    "id": "how-do-water-works-and-its-terraces-connect-the-west-bank-paths-to-the-river"
+  }
+]
