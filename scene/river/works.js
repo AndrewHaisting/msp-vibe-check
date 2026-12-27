@@ -201,6 +201,14 @@ const fragmentShader = sunGLSL + `
         float raised=lip.y*lip.y*sign(fract(grid.y)-.5);
         float variation=speckle(floor(grid))-.5;
         color*=1.+close*(.39*variation-.42*seam+.41*raised+.052*chip.x);
+        if(abs(bond-.2387)<.0002&&abs(face.y)<.6){
+          float t=site.x+site.z*.319;
+          float reach=7.64+2.28*sin(t*.349)+1.131*sin(t*.878);
+          float edge=reach-site.y+sin(t*2.85)*.743+.364*chip.x+.461*chip.z;
+          float cover=smoothstep(-.24,.42,edge)*smoothstep(3.12,4.97,site.y);
+          float flicker=texture2D(noiseMap,uv*2.517).a;
+          color*=mix(vec3(1.),vec3(.188,.421,.136)*(.35+1.174*flicker+.067*chip.y),cover);
+        }
       }else if(courseType>3.2){
         float join=abs(fract(site.y/1.91+.016*grain.x+.5)-.5);
         float run=smoothstep(.541,.809,wash+.168*grain.x+.06*chip.y);

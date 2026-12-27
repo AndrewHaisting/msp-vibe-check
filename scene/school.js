@@ -1,38 +1,5 @@
 import * as T from 'three'
-import { batch, mesh, surface, V } from './model.js'
-
-function groveStreet(scene, m, glass, room) {
-  const { box, place, beam, finish } = batch(scene)
-  const slate = surface(0x37474a, { metalness: 0.12, roughness: 0.65 })
-  box(m.stone, -171.25, 12.27, -11, 16.08, 11.42, 43.6, 0xc8b198)
-  box(slate, -171.25, 18.05, -11, 16.73, 0.43, 44.01)
-  box(m.mortar, -171.25, 17.81, -11, 16.43, 0.27, 43.92, 0xbebba6)
-  box(slate, -171.25, 20.02, -11, 13.96, 3.56, 43.53)
-  const pitch = new T.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.322)
-  place(new T.BoxGeometry(), slate, V(-163.61, 20, -11), V(0.35, 3.92, 43.74), pitch)
-  const round = new T.CylinderGeometry(0.52, 0.52, 1.48, 12).rotateZ(Math.PI * 0.5)
-  for (let i = 0; i < 24; i++) {
-    const z = -32.8 + ((i + 0.5) * 43.6) / 24
-    const lit = i === 1 || i === 2 || i === 13 || i === 18 || i === 23
-    for (const y of [11.94, 15.79, 19.27]) {
-      const dormer = y > 18
-      const height = dormer ? 1.87 : 2.22
-      const trim = dormer ? 0.07 : 0.15
-      for (const side of [-1, 1]) {
-        box(slate, -163.23, y, z + side * 0.5175, 0.78, height + 2 * trim, 0.105)
-        box(slate, -163.23, y + side * (height + trim) * 0.5, z, 0.78, trim, 0.93)
-      }
-      box(lit && y > 14 ? room : glass, -162.94, y, z, 0.062, height, 0.93)
-      box(m.mortar, -162.77, y - 1.16, z, 0.18, 0.124, 1.21, 0xaaa18c)
-    }
-    place(round, slate, V(-163.57, 20.19, z), V(1, 1, 1))
-    if (i % 3 === 1) {
-      box(m.mortar, -163.01, 19.09, z + 1.19, 0.46, 1.13, 0.84, 0xb6b5a1)
-      beam(slate, [-169, 21.12, z], [-169, 22.63, z], 0.32, true)
-    }
-  }
-  finish()
-}
+import { batch, mesh, surface } from './model.js'
 
 export function school(scene, m) {
   const { box, beam, finish } = batch(scene)
@@ -138,6 +105,5 @@ export function school(scene, m) {
     for (let j = 0; j < 4; j++) box(casing, x, y - 0.32 - 0.204 * j, z + 1.87, w * 0.83, 0.11, 0.13)
   }
   finish()
-  groveStreet(scene, m, glass, room)
   return (n) => room.emissive.set(n ? 0xffbe73 : 0).multiplyScalar(0.57)
 }

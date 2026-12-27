@@ -85,6 +85,9 @@ function nursery(scene, bark, stands, shade) {
     root.z = roadside(root.x, root.z)
     settle(root)
     const { x, z } = root
+    if (x > 109 && x < 188 && z > -212 && z < -158 && onStrip(x,z,.12)) return
+    if ((x-173.8)**2+(z+66.7)**2 < 191) return
+    if (x > -181 && x < -147 && z > -34 && z < 12 && onStrip(x,z,.12)) return
     if (z < shore(x) - 8) shade(x, z, height, 0.87)
     const far = distant(x, z)
     const leaves = newStand(x, z)

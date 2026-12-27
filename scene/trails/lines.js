@@ -1,3 +1,4 @@
+import { islandStoops } from './island-yards.js'
 import { westWalk } from './rice.js'
 import { lowerPassage } from './plymouth.js'
 import { tieTenth } from './tenth.js'
@@ -21,6 +22,7 @@ export function strips(visit) {
     })
     visit(kind, width / 20, line, false, true)
   }
+  islandStoops(visit)
   westWalk(visit)
   lowerPassage(visit)
   eastBranches(visit)

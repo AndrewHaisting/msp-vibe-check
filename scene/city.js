@@ -250,7 +250,7 @@ export function city(scene, m, maps, shadows) {
     const hue = tints[Math.floor(random() * tints.length)]
     const kind = random() > 0.4 ? 0 : 1
     if (id === 1499667524) continue
-    if (islandHouse(outline) || campusBlock(id) || cinemaBlock(id)) occluders.block(outline,base,top,floors,hue,kind)
+    if (id === 39771719 || id === 80313504 || islandHouse(outline) || campusBlock(id) || cinemaBlock(id)) occluders.block(outline,base,top,floors,hue,kind)
     else if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
   }
   function neighborhood(path, ...rest) {

@@ -1,3 +1,4 @@
+import { islandTip } from './trails/island-tip.js'
 import { northLoop } from './trails/north-loop.js'
 import { lightPassage } from './trails/plymouth.js'
 import { powerPlant } from './trails/plant.js'
@@ -52,6 +53,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   northLoop(works,field,signs)
   flats(works, field, wire, signs)
   village(works, field)
+  islandTip(works,field,signs)
   ruins(works, field)
   mills(works, field)
   pillsbury(works, field)
