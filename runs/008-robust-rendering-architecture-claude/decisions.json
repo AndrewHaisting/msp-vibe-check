@@ -1634,5 +1634,61 @@
       "97583f0fa1f4b9868edeb619e22fcda5971cc8b9"
     ],
     "id": "shrink-the-index-of-city-tiles"
+  },
+  {
+    "components": [
+      "renderer",
+      "viewer"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "researchRefs": [
+      "how-does-the-engine-hold-up-as-the-city-grows-ten-and-a-hundred-times"
+    ],
+    "opportunity": "The opening view still took 10.1 seconds with 100 neighborhoods after I shrank the tile index.",
+    "evidence": "The 334 KB tile that covers the whole city downloaded first but was never drawn. Tiles 3 to 6 km away were also sharper than the opening view needed.",
+    "approach": "The whole-city tile now loads after the opening view. Distant tiles can start rougher, with more allowance the farther away they are, and they sharpen afterward.",
+    "result": "I kept it. At 5 Mbps, the first desktop view now takes 7.1 seconds with 100 neighborhoods and 5.4 in the ordinary city. The phone profile takes 5.1 and 4.3 seconds. The opening pictures of the two cities look the same.",
+    "measurements": [
+      {
+        "metric": "First desktop view, 100 neighborhoods, before",
+        "value": 10.1,
+        "unit": "s",
+        "context": "5 Mbps, one run"
+      },
+      {
+        "metric": "First desktop view, 100 neighborhoods, after",
+        "value": 7.1,
+        "unit": "s",
+        "context": "5 Mbps, one run"
+      }
+    ],
+    "startedAt": "2026-12-27T22:22:25.430Z",
+    "timestamp": "2026-12-27T22:26:31.952Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 794419,
+      "cachedInputTokens": 782144,
+      "outputTokens": 3479
+    },
+    "nestedStudyIds": [],
+    "title": "Open a dense city as fast as a sparse one",
+    "commits": [
+      "0ca2861a028b10d07ad2cf443eb2022a8b7759e1"
+    ],
+    "id": "open-a-dense-city-as-fast-as-a-sparse-one"
   }
 ]
