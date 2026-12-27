@@ -1,8 +1,6 @@
-// Read-only live view of journaled runs. Usage: npm run dashboard -- [run-id ...]
-// With no ids the overview shows active runs found in worktrees. Named runs always
-// appear, in the order given, including ended runs archived in this checkout.
+import { archiveLog, components, describe, inputPath, json } from './records.mjs'
 import { execFile } from 'node:child_process'
-import { createReadStream, existsSync, realpathSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { homedir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
@@ -18,7 +16,6 @@ const run = promisify(execFile)
 // Optional locks off: never compete with an agent for its index.lock.
 const git = async (cwd, ...args) =>
   (await run('git', ['--no-optional-locks', '-C', cwd, ...args], { maxBuffer: 8e6 })).stdout.trim()
-const json = (path, fallback) => { try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return fallback } }
 const mtime = path => { try { return statSync(path).mtimeMs } catch { return 0 } }
 
 const gitDirs = new Map()
@@ -99,30 +96,10 @@ async function findViewers() {
   return map
 }
 
-// Send only the catalog entries this run cites. Finished runs carry their own copy.
-function citedSources(path, dir, entries) {
-  const cited = new Set()
-  JSON.stringify(entries, (key, value) => {
-    if (key === 'cite') cited.add(String(value).split('#')[0])
-    if (key === 'sourcesConsulted') value.forEach(id => cited.add(id))
-    return value
-  })
-  const catalog = [...json(join(path, 'journal/sources.json'), []), ...json(join(dir, 'sources.json'), [])]
-  return Object.fromEntries(catalog.filter(s => cited.has(s.id)).map(s => [s.id, s]))
-}
-
-// Use the instructions captured at start, even if the repository has since changed.
-const inputs = ['prompt.md', 'project.md', 'agent-instructions.md', 'journal-instructions.md']
-function inputPath(tree, file) {
-  if (!tree || !inputs.includes(file)) return
-  const path = join(tree.dir, 'inputs', file)
-  if (existsSync(path) && realpathSync(path) === join(realpathSync(tree.path), 'runs', tree.id, 'inputs', file)) return path
-}
-
-async function describe({ id, path, dir, archived }, links) {
+async function readRun({ id, path, dir, archived }, links) {
   const info = json(join(dir, 'run.json'), null)
-  if (!gitDirs.has(path)) gitDirs.set(path, await git(path, 'rev-parse', '--absolute-git-dir'))
-  const state = json(join(gitDirs.get(path), 'journal', id + '.json'), {})
+  if (!archived && !gitDirs.has(path)) gitDirs.set(path, await git(path, 'rev-parse', '--absolute-git-dir'))
+  const state = archived ? {} : json(join(gitDirs.get(path), 'journal', id + '.json'), {})
   const decisions = json(join(dir, 'decisions.json'), lastGood.get(id)?.decisions ?? [])
   const research = json(join(dir, 'research.json'), lastGood.get(id)?.research ?? [])
   lastGood.set(id, { decisions, research })
@@ -132,34 +109,12 @@ async function describe({ id, path, dir, archived }, links) {
   const base = archived ? info.baseCommit : info?.promptCommit
   const end = archived ? info.endCommit : 'HEAD'
   const [log, changed] = await Promise.all([
-    base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..' + end) : '',
+    (archived && archiveLog(path, info)) || (base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..' + end) : ''),
     archived ? '' : git(path, 'status', '--porcelain')])
-  const followUps = json(join(dir, 'inputs/follow-ups.json'), [])
-  const captioned = new Map(decisions.flatMap(d => d.frames ?? []).map(f => [f.file, f]))
-  for (const f of state.pending?.frames ?? []) captioned.set(f.file, f)
-  // Checkout resets file times, so date archived frames by the decision that used them.
-  const usedAt = new Map(archived ? decisions.flatMap(d => (d.frames ?? []).map(f => [f.file, Date.parse(d.timestamp)])) : [])
-  const frameTime = file => archived ? usedAt.get(file) ?? Date.parse(info.endedAt) : mtime(join(dir, 'frames', file))
-  let frames = []
-  try {
-    frames = readdirSync(join(dir, 'frames')).filter(f => /\.(png|jpe?g|webp)$/i.test(f))
-      .map(file => ({ file, at: frameTime(file), role: captioned.get(file)?.role,
-        caption: captioned.get(file)?.caption })).sort((a, b) => b.at - a.at)
-  } catch { /* no frames yet */ }
-  const c = info?.usage?.inputTokens != null ? info.usage : usage.counts
-  return {
-    documents: inputs.filter(file => inputPath({ id, path, dir }, file)),
-    id, title: id, pinned: only.length > 0, model: info?.model, startedAt: info?.startedAt,
-    endedAt: info?.endedAt, active: usage.active || null,
-    budget: followUps.findLast(f => f.tokenBudget)?.tokenBudget ?? info?.tokenBudget ?? null,
-    tokens: c && { spent: c.inputTokens - c.cachedInputTokens + c.outputTokens,
-      fresh: c.inputTokens - c.cachedInputTokens, cached: c.cachedInputTokens, output: c.outputTokens },
-    now: state.pending && { title: state.pending.title, research: state.pending.research, startedAt: state.pending.startedAt },
-    commits: log ? log.split('\n').map(l => { const [hash, at, subject] = l.split('\t'); return { hash, at, subject } }) : [],
-    uncommitted: changed ? changed.split('\n').filter(l => !/ (runs|journal)\//.test(l)).length : 0,
-    decisions, research, sources: citedSources(path, dir, [decisions, research]),
-    frames, viewers: archived ? [] : links.get(path) ?? [],
-  }
+  return describe({ id, path, dir, archived }, {
+    info, decisions, research, state, usage, log, changed, pinned: only.length > 0,
+    viewers: archived ? [] : links.get(path) ?? [],
+  })
 }
 
 let cache = { at: 0, work: null }
@@ -168,9 +123,8 @@ function snapshot() {
   if (Date.now() - cache.at > 3000) {
     cache = { at: Date.now(), work: (async () => {
       const [list, links] = await Promise.all([worktrees(), findViewers()])
-      const runs = await Promise.all(list.map(w => describe(w, links).catch(e => ({ id: w.id, title: w.id, error: e.message }))))
-      const components = Object.fromEntries(json(join(repo, 'journal/components.json'), []).map(c => [c.id, c.name]))
-      return JSON.stringify({ runs, components })
+      const runs = await Promise.all(list.map(w => readRun(w, links).catch(e => ({ id: w.id, title: w.id, error: e.message }))))
+      return JSON.stringify({ runs, components: components(repo) })
     })() }
   }
   return cache.work

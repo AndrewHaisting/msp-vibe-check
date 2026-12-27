@@ -6,6 +6,7 @@ const $cards = by('cards'), $run = by('run'), $entries = by('entries'), $reader 
 const get = (key, fallback) => { try { return JSON.parse(localStorage[key]) ?? fallback } catch { return fallback } }
 const save = (key, value) => { try { localStorage[key] = JSON.stringify(value) } catch { /* private browsing */ } }
 const read = new Set(get('readEntries', []))
+const archive = document.documentElement.hasAttribute('data-archive')
 let data, lastSync, inFlight
 
 // Keep stable content mounted while durations, counters and usage change.
@@ -357,7 +358,7 @@ const back = by('back')
 back.innerHTML = icon('left')
 function setBackLink(target) {
   back.href = target || '#/'
-  back.ariaLabel = back.title = target ? 'Back to list' : 'Active runs'
+  back.ariaLabel = back.title = target ? 'Back to list' : 'All runs'
 }
 
 const types = { decision: 'Decisions', study: 'Studies', commit: 'Commits', frame: 'Frames' }
@@ -639,15 +640,15 @@ function render() {
   by('live').dataset.finished = String(!!run?.endedAt)
   document.title = run ? runName(run) + ' · journal-gui' : 'journal-gui'
   const message = id && !run ? 'This run is unavailable.' : run?.error
-    || (!id && !visibleRuns().length ? 'No active runs.' : '')
+    || (!id && !visibleRuns().length ? archive ? 'No completed runs.' : 'No active runs.' : '')
   by('message').hidden = !message
-  put(by('message'), (id ? '<a href="#/">Active runs</a> · ' : '') + esc(message))
+  put(by('message'), (id ? '<a href="#/">All runs</a> · ' : '') + esc(message))
   if (!id) {
     overview()
   } else if (!$run.hidden) {
     put(by('run-heading'), esc(runName(run)))
     put(by('documents'), (run.documents || []).map(file =>
-      `<a href="/input/${encodeURIComponent(id)}/${esc(file)}" aria-haspopup="dialog">${icon('file')}${esc(docLabels[file])}</a>`).join(''))
+      `<a href="./input/${encodeURIComponent(id)}/${esc(file)}" aria-haspopup="dialog">${icon('file')}${esc(docLabels[file])}</a>`).join(''))
     renderRun(run, parts)
   }
   tick()
@@ -681,7 +682,7 @@ addEventListener('hashchange', () => {
 })
 
 function tick() {
-  if (document.hidden) return
+  if (!archive && document.hidden) return
   updateClocks($run.hidden ? $cards : $run)
   if (lastSync && Date.now() - lastSync > 20000) by('sync').textContent = 'Reconnecting'
   const live = by('live')
@@ -693,14 +694,18 @@ function tick() {
 }
 
 async function load() {
-  if (document.hidden || inFlight) return
+  if ((!archive && document.hidden) || inFlight) return
   inFlight = true
   try {
-    const res = await fetch('/api', { signal: AbortSignal.timeout(12000) })
+    const res = await fetch(archive ? './runs.json' : '/api', { signal: AbortSignal.timeout(12000) })
     if (!res.ok) throw new Error(res.statusText)
     data = await res.json()
-    lastSync = Date.now()
+    if (!archive) lastSync = Date.now()
   } catch {
+    if (archive) {
+      by('message').textContent = 'Unable to load the run archive. Reload to try again.'
+      return
+    }
     by('sync').textContent = 'Reconnecting'
     tick()
     if (!data) by('message').textContent = 'Unable to reach the dashboard. Retrying…'
@@ -712,7 +717,9 @@ async function load() {
   render()
 }
 
-document.addEventListener('visibilitychange', load)
 load()
-setInterval(load, 5000)
-setInterval(tick, 1000)
+if (!archive) {
+  document.addEventListener('visibilitychange', load)
+  setInterval(load, 5000)
+  setInterval(tick, 1000)
+}

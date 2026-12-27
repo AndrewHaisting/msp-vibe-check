@@ -1,0 +1,104 @@
+5bc9c07	2026-12-15T06:57:40-06:00	test(river): freeze both render passes before checking hidden controls
+1f86b67	2026-12-15T06:57:24-06:00	docs(river): compare reflected light across the two decks
+eeecbc4	2026-12-15T06:57:23-06:00	test(river): refresh lighting comparisons and measured frame times
+f28f1de	2026-12-15T06:53:11-06:00	feat(river): carry reflected wave light across the girders
+52f159b	2026-12-15T06:49:21-06:00	test(river): verify the restored frames and refresh timing data
+a948aa8	2026-12-15T06:49:18-06:00	docs(river): document WebGL recovery and keyboard focus checks
+9ae9bb5	2026-12-15T06:45:22-06:00	fix(river): keep hidden views clear during keyboard shortcuts
+fbb171a	2026-12-15T06:43:43-06:00	fix(river): restore shadows and water after WebGL interruptions
+aec434c	2026-12-15T06:35:05-06:00	test(river): refresh the daylight captures and frame times
+0c40050	2026-12-15T06:35:02-06:00	docs(river): record the daylight and current experiments
+57b0772	2026-12-15T06:31:11-06:00	feat(river): carry flecks through the sunlit current under the bridge
+51b05a6	2026-12-15T06:12:29-06:00	test(river): refresh leaf captures and frame measurements
+a621e77	2026-12-15T06:12:25-06:00	docs(river): trace the foliage tests beside the railing
+e1b80da	2026-12-15T06:08:26-06:00	feat(river): grow individual leaves beside the island walk
+dc03708	2026-12-15T05:44:30-06:00	docs(river): record the phone review and crop checks
+c0a9b38	2026-12-15T05:43:46-06:00	feat(river): inspect journal screenshots at the tapped point
+aa4f62c	2026-12-15T05:41:20-06:00	fix(river): preserve comparison detail during phone rotation
+4181442	2026-12-15T05:38:40-06:00	fix(river): keep the current journal chapter visible on phones
+9f88b62	2026-12-15T05:33:37-06:00	test(river): refresh canopy comparisons and report the new frame timings
+01d55df	2026-12-15T05:33:16-06:00	docs(river): show the canopy survey and motion tradeoffs in eight entries
+37acf47	2026-12-15T05:29:11-06:00	fix(river): limit daylight shimmer on shadowed surfaces
+1a4595f	2026-12-15T05:27:46-06:00	feat(river): soften branch joints and stagger the two bare crowns
+95e6cff	2026-12-15T05:20:21-06:00	feat(river): grow the near island canopy through surveyed crown volumes
+8001a2b	2026-12-15T05:00:01-06:00	docs(river): refresh matched views and timings for the restored sign
+945e9bc	2026-12-15T04:58:42-06:00	docs(river): compare panel alignment and shadow stability
+719b565	2026-12-15T04:54:12-06:00	feat(river): keep tube and letter shadows legible across viewing distances
+930662d	2026-12-15T04:51:36-06:00	feat(river): align weathered porcelain sheets across the cap and diamond
+3fc3249	2026-12-15T04:28:54-06:00	docs(river): record lamp fitting and shadow trials
+050916d	2026-12-15T04:24:26-06:00	feat(river): fit frosted globes and project their shadows onto the letters
+3ec64a8	2026-12-15T04:11:23-06:00	docs(river): record the deck and foliage flicker checks
+1a26514	2026-12-15T04:10:46-06:00	docs(river): explain the projected diamond and tube spacing
+97d834e	2026-12-15T04:07:02-06:00	fix(river): soften lamp flashes through the trees and deck
+606cb5e	2026-12-15T04:00:07-06:00	docs(river): record tube routes and glare tests
+a04c0d0	2026-12-15T03:56:00-06:00	feat(river): project bulb and tube light onto the sign enamel
+ad43ded	2026-12-15T03:55:46-06:00	feat(river): filter bright edges before combining the bloom levels
+5d89e6c	2026-12-15T03:52:04-06:00	feat(river): route paired tubes over the letters and fit the cap profiles
+aeba41f	2026-12-15T03:49:36-06:00	fix(river): limit streetlamp flashes through the railing
+a9ee76b	2026-12-15T03:34:51-06:00	docs(river): record the crest and lamp layout trials
+ba15117	2026-12-15T03:29:23-06:00	feat(river): fit the crest and staggered sockets to sign photographs
+388e5c5	2026-12-15T03:11:37-06:00	docs(river): link the local deliverables and report before and after timings
+6bbcf1b	2026-12-15T03:11:35-06:00	docs(river): document asset origins and reproduce the elevation tables
+4bfd9aa	2026-12-15T03:05:40-06:00	test(river): count visible draws and verify desktop navigation offline
+8978195	2026-12-15T03:05:04-06:00	build(river): include the engine license and asset credits in the offline file
+851fec0	2026-12-15T03:00:29-06:00	docs(river): record the phone hint and matched image checks
+3aba0d5	2026-12-15T02:59:50-06:00	test(river): check comparison gestures and live camera links
+3ed4fb3	2026-12-15T02:59:33-06:00	feat(river): compare matched cameras and inspect both frames at full size
+9b429c1	2026-12-15T02:49:59-06:00	test(river): verify camera alignment before saving comparison frames
+1972dbc	2026-12-15T02:45:19-06:00	feat(river): show touch gestures until the first interaction
+8f80a8a	2026-12-15T02:45:17-06:00	docs(river): record the rotation drift and zoom tradeoff
+91d72e4	2026-12-15T02:43:53-06:00	fix(river): preserve the chosen direction when a phone rotates
+c6afad4	2026-12-15T02:42:41-06:00	docs(river): compare sign clearance across mobile screen shapes
+c11b2e4	2026-12-15T02:41:27-06:00	fix(river): keep the sign in view between phone and tablet sizes
+c3b1371	2026-12-15T02:38:02-06:00	docs(river): compare center and off-center touch zoom
+d83b864	2026-12-15T02:37:33-06:00	refactor(river): remove the portfolio layout previews and shortcut
+8b5e028	2026-12-15T02:31:10-06:00	test(river): verify touch movement and targeting from rendered cameras
+0d89444	2026-12-15T02:31:05-06:00	feat(river): anchor pinch zoom and allow two-finger exploration
+311a582	2026-12-15T02:23:22-06:00	docs(river): show mobile button sizes and landscape placement
+8c703fc	2026-12-15T02:22:56-06:00	feat(river): give touch controls stable targets around the phone safe area
+41ae159	2026-12-15T02:16:48-06:00	docs(river): record the mobile viewport failure and rotation check
+518b3be	2026-12-15T02:16:17-06:00	fix(river): keep the canvas inside the phone viewport on rotation
+0c59779	2026-12-15T02:14:57-06:00	docs(river): compare the cap alignment and enamel relief
+2000efb	2026-12-15T02:13:44-06:00	feat(river): align the crown and flared folds with the tilted diamond
+2c4320c	2026-12-15T02:06:28-06:00	docs(river): locate and compare the flicker across the bottle cap
+d958b67	2026-12-15T02:06:01-06:00	fix(river): sample thin sign surfaces within their visible edges
+80525c5	2026-12-15T02:00:18-06:00	docs(river): compare the shadow edge and its motion heat map
+641c55c	2026-12-15T01:59:55-06:00	fix(river): anchor the shadow filter to the sun during camera moves
+b018373	2026-12-15T01:56:43-06:00	docs(river): compare light across the water at two solar angles
+a88b1c5	2026-12-15T01:56:12-06:00	docs(river): organize every design decision under four questions
+e65f45e	2026-12-15T01:51:45-06:00	feat(river): align summer light across the trees, steel and water
+9948eb4	2026-12-15T01:47:06-06:00	docs(river): compare sky encoding against a near-lossless control
+8a8eb3b	2026-12-15T01:46:27-06:00	perf(river): preserve cloud color through sky texture compression
+51a0a9c	2026-12-15T01:40:23-06:00	docs(river): organize the journal by decision, evidence and result
+f68589a	2026-12-15T01:30:29-06:00	docs(river): record the current and the second lamp test
+33adf2e	2026-12-15T01:29:45-06:00	fix(river): soften reflected path lights behind the trees
+0c35acb	2026-12-15T01:28:29-06:00	feat(river): carry four bands of ripples along the island bank
+f52cf9f	2026-12-15T01:23:17-06:00	docs(river): trace the reflected flash to its source
+5bdb6bf	2026-12-15T01:22:45-06:00	fix(river): sample small lights before filtering their reflections
+cc9a942	2026-12-15T01:16:34-06:00	docs(river): illustrate window flicker and the clipping tests
+6d4c608	2026-12-15T01:15:34-06:00	fix(river): recess the windows that flickered during slow pans
+b4d755e	2026-12-15T01:15:32-06:00	test(river): detect brightness reversals along matched camera pans
+ef1d5d8	2026-12-15T01:08:15-06:00	refactor(river): share the two camera sets with browser checks
+1370e13	2026-12-15T01:07:00-06:00	docs(river): compare the tower, lighting and first water studies
+42a351d	2026-12-15T01:05:30-06:00	docs(river): record the walk and the light beneath the span
+cab3dfb	2026-12-15T01:01:58-06:00	docs(river): trace the island survey and skyline through the framing tests
+a2d5b57	2026-12-15T01:00:29-06:00	docs(river): start the illustrated design journal with the first evening studies
+a13ebc5	2026-12-15T00:50:19-06:00	feat(river): extend reflections past the frame and anchor them at the waterline
+3b8b2a8	2026-12-15T00:43:52-06:00	fix(river): separate blue girder paint from sunlit concrete
+1659c41	2026-12-15T00:42:15-06:00	feat(river): light the deck from shielded footlights and curved median poles
+69b2e92	2026-12-15T00:36:27-06:00	feat(river): continue the roadway through the island canopy
+de84a1a	2026-12-15T00:28:20-06:00	feat(river): pair the suspenders and fit wrapped cables with outboard lamps
+8665204	2026-12-15T00:22:31-06:00	feat(river): cast the fluted towers and light their glass crowns
+cb438fc	2026-12-15T00:17:50-06:00	feat(river): open the arches over west island avenue and its stairs
+2a9531b	2026-12-15T00:08:56-06:00	feat(river): shade the steel through each bay and light the channel markers
+2222096	2026-12-15T00:05:30-06:00	feat(river): build suspended box girders and bolted cross frames
+c81bfec	2026-12-15T00:00:48-06:00	feat(river): follow the sidewalk crown and model its rolled steel scrollwork
+9ee681f	2026-12-14T23:49:42-06:00	feat(river): separate the skyline from the sign in the river composition
+8b5b3a6	2026-12-14T23:49:40-06:00	feat(river): reconstruct east bank towers and island rooflines
+a09cfb3	2026-12-14T23:49:38-06:00	perf(river): cull branches and foliage in local stands
+a933da9	2026-12-14T23:39:50-06:00	feat(river): extend the banks past the rail and third avenue crossings
+39c072b	2026-12-14T23:36:08-06:00	feat(river): light a layered forest through its canopy and animate gusts
+3a9553d	2026-12-14T23:24:52-06:00	feat(river): shape the island bank from local lidar cross sections
+214e790	2026-12-14T23:22:01-06:00	feat(river): light the scene and reflections from a shared evening sky
+9983144	2026-12-14T23:18:12-06:00	feat(river): offer alternate camera framing and animate at display cadence
+b56e0a6	2026-12-14T23:12:52-06:00	feat(river): rebuild the grain belt sign from measured enamel and steel parts

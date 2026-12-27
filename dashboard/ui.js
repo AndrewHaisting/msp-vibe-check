@@ -22,7 +22,7 @@ export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => `&#${c.
 export const words = s => s.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
 export const quantity = n => n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 })
 export const clock = t => t ? new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Time unknown'
-export const frameUrl = (id, f) => `/frame/${encodeURIComponent(id)}/${encodeURIComponent(f.file)}${f.at ? '?v=' + Math.round(f.at) : ''}`
+export const frameUrl = (id, f) => `./frame/${encodeURIComponent(id)}/${encodeURIComponent(f.file)}${f.at ? '?v=' + Math.round(f.at) : ''}`
 export const galleryAttrs = (run, frame) => `aria-haspopup="dialog" data-run="${esc(run.id)}" data-file="${esc(frame.file)}"`
 export const route = (...parts) => '#/runs/' + parts.map(encodeURIComponent).join('/')
 

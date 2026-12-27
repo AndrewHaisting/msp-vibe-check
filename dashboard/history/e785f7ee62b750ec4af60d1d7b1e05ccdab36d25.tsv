@@ -1,0 +1,18 @@
+e785f7e	2026-12-18T23:42:55-06:00	fix(scene): open the east bank crossings and carry Camden and Lowry inland
+97ae9d3	2026-12-18T23:36:59-06:00	fix(scene): grade trail joins and check paths against bridge geometry
+5a96a0c	2026-12-18T23:28:47-06:00	feat(scene): trace both river routes and drape the paths, sidewalks and streets
+00d6ed3	2026-12-18T18:08:39-06:00	feat(scene): split the parkway around Third and return the quay wall at the trail fork
+11aee99	2026-12-18T17:53:34-06:00	docs(scene): describe the combined terrain, camera and clearance checks
+027bb65	2026-12-18T17:47:37-06:00	feat(scene): animate traffic and moving light across Hennepin Avenue
+f49bfe2	2026-12-18T17:30:21-06:00	Continue the crowned Hennepin roadway onto the surveyed approaches
+57bd06d	2026-12-18T17:19:25-06:00	Pack crossing profiles, terrain queries and riverside instances at launch
+9216ecf	2026-12-18T17:08:41-06:00	Share the lighting state across river reflections and update only moving transforms
+e7ce8c8	2026-12-18T16:52:18-06:00	Offer Free flight, River, Lift off and Walk from the same travel controls
+f54aa6c	2026-12-18T15:49:27-06:00	Carry free flight around Earth and take great-circle approaches back to the river
+1c30e37	2026-12-18T15:37:13-06:00	Lift off from the river or footway and retrace the climb to the same view
+ffd4e76	2026-12-18T15:23:30-06:00	Join the surveyed valley to the downtown streets, atmosphere and Earth from 004
+a178298	2026-12-18T15:08:50-06:00	Connect river flight to the two-way parkway walk with a guided landing
+76cec91	2026-12-18T15:02:16-06:00	Exercise each material once before the first visible turn
+a001cb9	2026-12-18T14:59:25-06:00	Seat First Bridge Park, the west approach and the post office on the river bank
+162d1cf	2026-12-18T14:51:27-06:00	Use the surveyed river and pilot from runs/002-ford-dam at 07be062 as the common ground
+70f5d9c	2026-12-18T14:43:28-06:00	docs(runs): record 005-one-river prompt
