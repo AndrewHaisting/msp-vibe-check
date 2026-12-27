@@ -415,6 +415,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.lens.value = height * camera.projectionMatrix.elements[5] / 2
   }
 
+  const settled = () => (uniforms.sun.value.y < -.03 || cascades.every(c => c.version === version)) && land.every(l => l.version === version)
   const facing = new Vector3(), counts = {}
   function render(camera, { settle = false } = {}) {
     frame++
@@ -475,7 +476,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.bloomMap.value = bloom[1].texture
     paint(null, finish)
     Object.assign(counts, { bare: plants.bare, tiles: seen.length, blur: last.blur, held: nodes.size, memory, missing: last.missing, pending: stream.pending, relaxed, triangles })
-    return last.missing > 0 || stream.pending > 0
+    return last.missing > 0 || stream.pending > 0 || !settled()
   }
 
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
@@ -526,7 +527,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   return {
     warm, refine, render, setTime, uniforms, counts, settings,
     tick(seconds) { uniforms.clock.value = seconds % 3600 },
-    get status() { return { sharp: last.blur <= roughShare * renderer.domElement.height * 1.05 && !plants.bare, missing: last.missing, blur: last.blur, pending: stream.pending, failing: stream.failing, downloaded: stream.downloaded } },
+    get status() { return { sharp: last.blur <= roughShare * renderer.domElement.height * 1.05 && !plants.bare, missing: last.missing, blur: last.blur, settled: settled(), pending: stream.pending, failing: stream.failing, downloaded: stream.downloaded } },
     get sky() { return sky },
     get drawn() { return last.drawn },
     invalidate() { sunMoved = true; version++; for (const l of land) l.version = -1 },

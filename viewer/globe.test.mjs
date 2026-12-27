@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three'
-import { camera as river, constrain } from '../scene/navigation.js'
+import { constrain } from '../scene/navigation.js'
+import { opening as river } from '../scene/opening.js'
 import {
   address, basis, basisAt, coordinates, earthRadius, globeView, launch,
   project, range, setBasis, travelGlobe,

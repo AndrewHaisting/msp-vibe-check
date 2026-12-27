@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { bend, drift, grade, end, tilt } from '../scene/alignment.js'
 import { paths, cutPaths } from '../scene/parkway/links.js'
-import { constrain, camera, nearPlane } from '../scene/navigation.js'
+import { constrain, nearPlane } from '../scene/navigation.js'
+import { opening as camera } from '../scene/opening.js'
 import {
   junction, walkY, edgeZ, inlandZ, trailWest, trailEast,
   roadHalf, roadZ, landY, eyeHeight, median, quayEnd, basinZ, shelfY, last,

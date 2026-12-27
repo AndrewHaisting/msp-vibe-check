@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { camera as river, nearPlane, farPlane } from '../scene/navigation.js'
+import { nearPlane } from '../scene/navigation.js'
+import { farPlane } from '../scene/globe.js'
+import { opening as river } from '../scene/opening.js'
 import { createCamera } from './camera.js'
 import { createFlight } from './flight.js'
 
