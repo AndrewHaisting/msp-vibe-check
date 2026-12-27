@@ -22,6 +22,14 @@ export function inputPath(tree, file) {
   if (existsSync(path) && realpathSync(path) === join(realpathSync(tree.path), 'runs', tree.id, 'inputs', file)) return path
 }
 
+export function runForBranch(path, branch) {
+  const parts = branch.split('-')
+  for (let length = parts.length; length > 0; length--) {
+    const id = parts.slice(0, length).join('-')
+    if (existsSync(join(path, 'runs', id, 'inputs/prompt.md'))) return id
+  }
+}
+
 export function describe({ id, path, dir, archived }, { info, decisions, research, log, pinned, state = {}, usage = {}, changed = '', viewers = [] }) {
   const followUps = json(join(dir, 'inputs/follow-ups.json'), [])
   const captioned = new Map(decisions.flatMap(d => d.frames ?? []).map(f => [f.file, f]))
