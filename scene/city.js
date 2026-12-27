@@ -249,7 +249,7 @@ export function city(scene, m, maps, shadows) {
       : Number(levels) || Math.max(1, Math.round((top - base) / 3.49))
     const hue = tints[Math.floor(random() * tints.length)]
     const kind = random() > 0.4 ? 0 : 1
-    if (id === 1499667524) continue
+    if (id === 1499667524 || id === 324307572) continue
     if (id === 39771719 || id === 80313504 || islandHouse(outline) || campusBlock(id) || cinemaBlock(id)) occluders.block(outline,base,top,floors,hue,kind)
     else if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
   }
@@ -260,6 +260,7 @@ export function city(scene, m, maps, shadows) {
       z += v / path.length
     }
     const s = station(x, z), v = -offset(x, z)
+    if (x === 606 && z === 71.625) return
     const custom = energyBlock(x,z) || bruininksBlock(x,z) || museumBlock(x, z) || shopsBlock(x, z) || millBlock(x, z) || westMills(s, v) || guthrieBlock(s, v)
     const group = custom ? occluders : city
     group.block(path, ...rest)

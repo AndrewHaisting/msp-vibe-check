@@ -239,6 +239,7 @@ export function furniture(works, field) {
   }
   for (const kind of ['wall', 'retaining_wall', 'fence'])
     for (const line of sites[kind]) {
+      if (line[0][0] === 591.6 && line[0][1] === 71.5) continue
       const rail = kind === 'fence'
       if (rail && ((line[0][0] === 981.9 && line[0][1] === -561.7) || (line[0][0] === 700.5 && line[0][1] === -8.4))) continue
       for (let i = 1; i < line.length; i++) {

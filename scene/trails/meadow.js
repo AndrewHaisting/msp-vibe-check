@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { plazaLocal } from './columbia.js'
 import { ground } from '../river/ground.js'
 import { surfaceLevel } from '../river/course.js'
 import { compact } from '../quality.js'
@@ -56,6 +57,10 @@ export function meadow(scene, night, clock) {
           const offset = side * (width + 0.025 + wide * 2.46)
           const x = a.x + t * dx - dz * offset,
             z = a.z + t * dz + dx * offset
+          if (x > 561 && x < 618 && z > 51 && z < 91) {
+            const [u,v]=plazaLocal(x,z)
+            if (u > -29 && u < 25 && v > (u<5 ? -6.62 : -4.22) && v < 12) continue
+          }
           if (inPark(x, z) || onStrip(x, z, 0.935)) continue
           const y = ground(x, z)
           if (y < surfaceLevel(x, z) + 0.07) continue

@@ -275,7 +275,7 @@ export function woodland(scene, atlas, bark, time, night) {
     rng = seedRandom(46420),
     tint = new T.Color()
   function plant(x, y, z, h, w, exposure, low, planted = false) {
-    if (inPark(x, z, 6)) return
+    if (inPark(x, z, 6) && !(planted && x > 500 && z < 128)) return
     const original = z
     const u = railOffset(x, z)
     if (Math.abs(u) < 9) {

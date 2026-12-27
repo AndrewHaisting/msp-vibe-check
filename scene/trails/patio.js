@@ -11,7 +11,7 @@ const linen = 0xe8d3ac,
   oak = 0x9d6542
 const face = signFrame(...mainFrame)
 
-function shade(site, fine, x, y, v, r, tint) {
+export function shade(site, fine, x, y, v, r, tint) {
   const circle = ring(8, r, r, 0.2244)
   fine.box(steel, x, y + 1.335, v, 0.058, 2.67, 0.058)
   fine.box(oak, x, y + 0.1, v, 0.42, 0.16, 0.42)
@@ -30,7 +30,7 @@ function shade(site, fine, x, y, v, r, tint) {
     fine.beam(oak, [x, y + 1.93, v], [x + a * 0.48, y + 2.39, v + b * 0.48], 0.027)
   })
 }
-function looseFurniture(site, detail, x, v, h, angle) {
+export function looseFurniture(site, detail, x, v, h, angle) {
   const point = plane(x, v, Math.sin(angle), Math.cos(angle))
   site.box(iron, x, h + 0.38, v, 0.086, 0.76, 0.086)
   detail.box(iron, x, h + 0.044, v, 0.437, 0.072, 0.43)

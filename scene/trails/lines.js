@@ -1,3 +1,4 @@
+import { generalMillsPlaza } from './columbia.js'
 import { islandStoops } from './island-yards.js'
 import { westWalk } from './rice.js'
 import { lowerPassage } from './plymouth.js'
@@ -22,6 +23,7 @@ export function strips(visit) {
     })
     visit(kind, width / 20, line, false, true)
   }
+  generalMillsPlaza(visit)
   islandStoops(visit)
   westWalk(visit)
   lowerPassage(visit)
