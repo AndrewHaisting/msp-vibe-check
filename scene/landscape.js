@@ -1,3 +1,4 @@
+import { northLoop } from './trails/north-loop.js'
 import { lightPassage } from './trails/plymouth.js'
 import { powerPlant } from './trails/plant.js'
 import { flats } from './trails/flats.js'
@@ -48,6 +49,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   furniture(works, field)
   boom(works, field)
   lightPassage(field)
+  northLoop(works,field,signs)
   flats(works, field, wire, signs)
   village(works, field)
   ruins(works, field)

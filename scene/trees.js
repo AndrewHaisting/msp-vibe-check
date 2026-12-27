@@ -193,8 +193,9 @@ function plant(tree) {
     const span = Math.hypot(u - a, v - b)
     for (let d = 0; d < span; d += between(5.1, 8.7)) {
       const x = a + ((u - a) * d) / span
-      if (x >= first) continue
-      tree(V(x, 2.9, b + ((v - b) * d) / span + 5), between(7.9, 16.7), 0)
+      if (x >= first || x < -227 && x > -373) continue
+      const z = b + ((v - b) * d) / span + (x > -227 && x < -172 ? 8.211 : x < -373 ? 10.142 : 5)
+      if(!onStrip(x,z,.53))tree(V(x, ground(x,z)-.227, z), between(7.9, 16.7), 0)
     }
   }
 }

@@ -1,3 +1,4 @@
+import { westWalk } from './rice.js'
 import { lowerPassage } from './plymouth.js'
 import { tieTenth } from './tenth.js'
 import { eastBranches } from './campus.js'
@@ -20,6 +21,7 @@ export function strips(visit) {
     })
     visit(kind, width / 20, line, false, true)
   }
+  westWalk(visit)
   lowerPassage(visit)
   eastBranches(visit)
   garageDrive(visit)
