@@ -354,13 +354,13 @@ test('Livefront loads one district on demand and direct journal shots wait for i
   assert.equal(modules.length, 0)
   const shot = await page.evaluate(async () => {
     const result = await window.journalShot({ position: [-664.99, 10, -1995.01], night: true })
-    return { loaded: window.riverBench.world.district.mounted, night: result.view.night }
+    return { loaded: window.riverBench.world.districts.mounted.tyler, night: result.view.night }
   })
   assert.deepEqual(shot, { loaded: true, night: true })
   await page.keyboard.press('Home')
-  await page.waitForFunction(() => !window.riverBench.world.district.mounted)
+  await page.waitForFunction(() => !window.riverBench.world.districts.mounted.tyler)
   await page.click('#altitude')
   await page.getByRole('button', { name: 'Livefront' }).click()
-  await page.waitForFunction(() => window.riverBench.world.district.mounted)
+  await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
   assert.equal(modules.length, 1)
 })

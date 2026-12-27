@@ -70,19 +70,18 @@ async function measure(browser, server, html, profile) {
   const load = () => visit(page => cold(page, server.url))
   const loads = [await load()]
   if (loads[0].ms > 10000) loads.push(await load())
-  const result = await visit(async page => {
+  const play = () => visit(async page => {
     await page.route(server.url + '/', route => route.fulfill({ contentType: 'text/html', body: html }))
     await page.goto(server.url)
     await page.waitForFunction(() => window.riverBench !== undefined)
     await throttle(page)
-    const play = () => Promise.race([
+    return Promise.race([
       page.evaluate(replay, poses),
       new Promise((_, reject) => setTimeout(() => reject(Error('Replay timed out')), 90000).unref()),
     ])
-    const run = await play()
-    if (needsReplay(run.frames)) run.retry = (await play()).frames
-    return run
   })
+  const result = await play()
+  if (needsReplay(result.frames)) result.retry = (await play()).frames
   return { ...result, loads }
 }
 
