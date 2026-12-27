@@ -1690,5 +1690,74 @@
       "0ca2861a028b10d07ad2cf443eb2022a8b7759e1"
     ],
     "id": "open-a-dense-city-as-fast-as-a-sparse-one"
+  },
+  {
+    "components": [
+      "viewer",
+      "renderer"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "researchRefs": [
+      "how-much-fine-detail-can-one-block-carry-before-frames-run-late",
+      "how-does-the-engine-hold-up-as-the-city-grows-ten-and-a-hundred-times"
+    ],
+    "opportunity": "The old targets limited draw calls, triangles and graphics timer readings, which didn't predict how long frames take.",
+    "evidence": "Rooftops measured 8.1 ms, then 14.8 a few minutes later, because something else was slowing the graphics chip. The full ride also showed an empty city for three seconds after a jump on a slow connection.",
+    "approach": "Targets now cover frame cost, pauses, startup, travel and memory, with a reason for each. A fixed test drawing beside every sample catches a busy computer. The whole-city tile now loads right after the opening view, so a jump always has something to show.",
+    "result": "I kept it. The full ride passes on both profiles. The costliest view takes 8.2 of 10 ms on desktop and 4.1 of 5 on the phone profile. Jumps on a slow connection now show a rough city. The phone limit assumes a chip about three times slower than this laptop, which I haven't checked.",
+    "attempts": [
+      {
+        "trial": "Correct slow samples by the test drawing's own slowdown",
+        "outcome": "Discarded. With another program running, scene time rose 2.5 times while the test drawing took anywhere from 1.5 to 3 times as long.",
+        "reason": "It shows that a sample is bad but not by how much."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Costliest desktop view",
+        "value": 8.2,
+        "unit": "ms",
+        "context": "rooftops, best round"
+      },
+      {
+        "metric": "Costliest phone-profile view",
+        "value": 4.1,
+        "unit": "ms",
+        "context": "flight, best round"
+      }
+    ],
+    "startedAt": "2026-12-27T22:26:44.950Z",
+    "timestamp": "2026-12-27T22:39:03.410Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2003986,
+      "cachedInputTokens": 1975816,
+      "outputTokens": 16243
+    },
+    "nestedStudyIds": [],
+    "title": "Set performance targets from what I measured",
+    "commits": [
+      "678f4b5769b5c64a11219d07169a0d9c28ea8158"
+    ],
+    "id": "set-performance-targets-from-what-i-measured"
   }
 ]
