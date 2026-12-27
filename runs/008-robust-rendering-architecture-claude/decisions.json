@@ -553,5 +553,80 @@
     ],
     "id": "remove-the-black-block-near-the-far-bridge",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "water-surface",
+      "reflections",
+      "water"
+    ],
+    "disciplines": [
+      "materials",
+      "animation",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "regression",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "The river fills half the opening view, and the old viewer's water looked livelier. The brief lets me simplify the water, but it still has to look good.",
+    "evidence": "My water blurred its reflection with a wide filter and had almost no short waves, so it looked like smooth mud.",
+    "approach": "I added wind-stretched ripples that come and go in gusts, and narrowed the reflection blur. I checked day, night and 150 m views and repeated the river timing.",
+    "result": "I kept it because the towers and sign now show clearly in broken, rippled water. It costs about 0.2 ms at the river. The first shot also exposed missing walls behind the sign, caused by my previous fix. I took the final shot and timings with the older glass shader and will repair that next.",
+    "measurements": [
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.1,
+        "unit": "ms",
+        "context": "before, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.3,
+        "unit": "ms",
+        "context": "after, desktop profile"
+      }
+    ],
+    "startedAt": "2026-12-27T19:28:08.006Z",
+    "timestamp": "2026-12-27T19:29:18.039Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1446319,
+      "cachedInputTokens": 1434735,
+      "outputTokens": 4501
+    },
+    "nestedStudyIds": [],
+    "title": "Bring back moving ripples and brighter reflections on the river",
+    "commits": [
+      "60e7ac78515cfe3400c1cec13cdf02f767da634c"
+    ],
+    "frames": [
+      {
+        "file": "water-before.webp",
+        "role": "before",
+        "caption": "The bridge and sign smear into soft patches on smooth water.",
+        "pair": "water"
+      },
+      {
+        "file": "water-after.webp",
+        "role": "after",
+        "caption": "Wind chop crosses the river, and the bridge towers and sign are recognizable in it.",
+        "pair": "water"
+      }
+    ],
+    "id": "bring-back-moving-ripples-and-brighter-reflections-on-the-river",
+    "researchRefs": []
   }
 ]
