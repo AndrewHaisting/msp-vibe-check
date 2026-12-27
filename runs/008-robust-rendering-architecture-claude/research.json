@@ -235,5 +235,47 @@
       "outputTokens": 12971
     },
     "id": "how-does-the-engine-hold-up-as-the-city-grows-ten-and-a-hundred-times"
+  },
+  {
+    "question": "How does the new viewer compare with the one it replaces?",
+    "conclusion": "The new viewer opens sooner and downloads less, but many views cost more graphics time than before. All of them still meet the new targets. A true first visit also freezes while shaders finish compiling.",
+    "components": [
+      "viewer",
+      "renderer"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "On desktop, daytime rooftops cost 8.3 ms instead of 6.2 and Stone Arch Bridge 4.6 instead of 3.1. Tyler Street costs 3.1 instead of 3.8 and the river 4.9 instead of 6.1. Another program disturbed the river result."
+      },
+      {
+        "basis": "observed",
+        "text": "On the phone profile, daytime flight costs 3.6 ms instead of 2.8, Stone Arch Bridge 1.6 instead of 1.0 and the river 1.7 instead of 2.2."
+      },
+      {
+        "basis": "observed",
+        "text": "At 5 Mbps the old desktop viewer opened in 8.6 seconds with 4.8 MB. The new one takes 5.4 seconds with 2.8 MB. I measured the old one earlier in the run."
+      },
+      {
+        "basis": "observed",
+        "text": "A fresh browser profile looked as quick as a repeat visit, because macOS keeps its own shader cache. I changed the shader text to force real compiling. The first view then took 3.0 seconds instead of 0.3 on a local connection."
+      },
+      {
+        "basis": "observed",
+        "text": "With new shaders, the page also stalled for up to 658 ms before the first view on desktop, and for 465 ms just after it on the phone profile."
+      }
+    ],
+    "application": "Remove the first-visit freezes next. The extra cost over rooftops is acceptable for now because it leaves nearly 2 ms under the target.",
+    "outcome": "informational",
+    "startedAt": "2026-12-27T22:39:17.195Z",
+    "timestamp": "2026-12-27T22:44:04.277Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 957523,
+      "cachedInputTokens": 947107,
+      "outputTokens": 3943
+    },
+    "id": "how-does-the-new-viewer-compare-with-the-one-it-replaces"
   }
 ]
