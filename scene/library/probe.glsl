@@ -35,7 +35,7 @@ vec3 reflectionAt(vec3 p,vec3 ray){
     float horizon=smoothstep(-.3,.25,ray.y);
     return mix(wall*ambient,opening*(.63+.36*horizon),sampleColor.a);
   }
-  return skyward(ray);
+  return skyward(blockTurn*ray);
 }
 
 vec3 stainless(vec3 p,vec3 n,vec3 tint,float seed){

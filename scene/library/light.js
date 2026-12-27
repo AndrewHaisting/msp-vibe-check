@@ -31,6 +31,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     blockDepth: { value: sunMap },
     blockSun: { value: project },
     localSun: { value: sun },
+    skySun: { value: toSun },
     blockSky: { value: skyTarget.texture },
     skyExtent: { value: new T.Vector4(...extent) },
     blockTurn: { value: new T.Matrix3().setFromMatrix4(turn) },

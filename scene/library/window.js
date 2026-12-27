@@ -5,8 +5,8 @@ export function windowGlass(light) {
   const material = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide })
   material.forceSinglePass = true
   material.onBeforeCompile = shader => {
-    const { noiseBook, night } = light.uniforms
-    Object.assign(shader.uniforms, { noiseBook, night })
+    const { noiseBook, night, skySun } = light.uniforms
+    Object.assign(shader.uniforms, { noiseBook, night, skySun })
     const inputs = 'varying vec3 vSight, vSurface, vTint;\n'
     shader.vertexShader = inputs + 'attribute vec4 paint;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', `

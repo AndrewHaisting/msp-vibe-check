@@ -132,6 +132,7 @@ export function fabric(light, { leaves = false, plant = false, placed = false, c
         float sunlit=sunThrough(vBlock,blockFace)*mountSun;
         #ifdef HARDWARE
           sunlit*=partSun();
+          reflectedLight.directSpecular+=vec3(bulbGlint*sunlit*(1.-night));
         #endif
         ${lights}
       `)
@@ -190,7 +191,7 @@ export function primer(scene, renderer, programs) {
     surveyBounds: new T.Vector4(0, 0, 0, 0), meridian: map, lamps: map, streetMap: map, cityDepth: depth,
     cityMatrix: new T.Matrix4(), toSun: new T.Vector3(0, 1, 0),
     night: 0, localFloor: 0, noiseBook: map, blockDepth: depth, blockSun: new T.Matrix4(), blockSky: map,
-    skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), localSun: new T.Vector3(0, 1, 0), poses: lamps, lampBook: lamps, lampCells: map, lampLevels: new T.Vector4(0, 4, 1, 1),
+    skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), localSun: new T.Vector3(0, 1, 0), skySun: new T.Vector3(0, 1, 0), poses: lamps, lampBook: lamps, lampCells: map, lampLevels: new T.Vector4(0, 4, 1, 1),
     roomCount: 0, firstRoom: 0, probes: null, floorShade: null, contactMap: map, contactCorner: new T.Vector4(0, 0, 0, 0),
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))

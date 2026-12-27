@@ -500,7 +500,7 @@ void dress(out vec3 albedo){
     vec2 wave=vec2(haze2(uv*1.3+seed*5.),haze2(uv*1.3+seed*5.+31.))-.5;
     vec3 mirror=reflect(ray,normalize(n+.018*vec3(wave.x,wave.y,wave.x)));
     float fresnel=.055+.945*pow(1.-clamp(-dot(ray,n),0.,1.),5.);
-    vec3 seen=skyward(mirror)*mix(.75,.5,night);
+    vec3 seen=skyward(blockTurn*mirror)*mix(.75,.5,night);
     float dust=smoothstep(.45,.8,clouded(uv*2.4+seed))*.05;
     radiant=mix(inside*mix(vec3(.82,.92,.9),vec3(1.),night),seen,min(1.,fresnel*2.1))+dust*(1.-night)*.5;
     albedo=vec3(.012); grit=.09;

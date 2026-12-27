@@ -5,6 +5,8 @@ uniform float halfTube;
 varying vec3 vPart, vPartFace, vPartRay, vProjected;
 flat varying float vPatina;
 
+float bulbGlint=0.;
+
 float partSun(){
   if(!hasProjection||vProjected.z<0.)return 1.;
   vec3 p=vec3(vProjected.xy,vProjected.z-.00054);
@@ -16,7 +18,8 @@ float partSun(){
 void dressHardware(float kind,vec3 tint,float seed,float age,out vec3 albedo){
   vec3 p=vPart, n=normalize(vPartFace), ray=normalize(vPartRay);
   vec3 reflection=reflect(ray,n);
-  vec3 env=skyward(reflect(normalize(vRay),normalize(vFace)));
+  vec3 mirror=reflect(normalize(vRay),normalize(vFace));
+  vec3 env=skyward(blockTurn*mirror);
   float edge=pow(1.-clamp(-dot(ray,n),0.,1.),3.);
   float grain=haze2((p.xy+p.z*.48)*1150.+seed+vPatina);
   float scale=length(fwidth(p));
@@ -40,10 +43,10 @@ void dressHardware(float kind,vec3 tint,float seed,float age,out vec3 albedo){
       float strip=dot(vec2(cos(a),sin(a)),tangent)*.008;
       strokes+=line(strip-u,.0007,max(.00016,scale*.54))*(1.-smoothstep(.014,.019,abs(height+.001)));
     }
-    float glint=pow(max(.0,dot(reflection,normalize(vec3(-.46,.42,.78)))),52.);
+    bulbGlint=pow(max(.0,dot(mirror,localSun)),148.);
     float warm=.85+.23*fract(vPatina*2.9);
     albedo=tint*(.11+.18*edge);
-    radiant=env*(.14+.66*edge)+vec3(glint*.84);
+    radiant=env*(.14+.66*edge);
     radiant+=vec3(1.,.43,.11)*warm*(.073+night*(.55+.8*(1.-edge)));
     radiant+=vec3(1.,.56,.13)*min(2.,strokes)*mix(.68,14.,night);
     grit=.14;
