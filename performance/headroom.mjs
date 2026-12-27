@@ -82,6 +82,7 @@ function summarize(report) {
 
 const [folder, ...args] = process.argv.slice(2)
 if (!folder) throw Error('Supply a new output directory and optional lamp counts per bay')
+const planting = args.includes('--garden')
 const adjacent = args.includes('--adjacent')
 const poses = (adjacent ? adjacentRoute : blockRoute)(args.includes('--fast'))
 const levels = args.filter(arg => !arg.startsWith('--')).map(Number)
@@ -89,7 +90,7 @@ const selected = Object.keys(profiles).filter(name => args.includes('--' + name)
 await mkdir(folder)
 await save(folder + '/poses.json', poses)
 for (const steps of levels.length ? levels : [0, 1, 4, 15, 30, 60, 120]) {
-  const { catalog, workload } = block(steps, { adjacent })
+  const { catalog, workload } = block(steps, { adjacent, planting })
   console.log(steps, workload.fullTriangles, 'source triangles,', workload.compressed, 'bytes')
   await withServer(async server => {
     for (const name of selected.length ? selected : Object.keys(profiles)) {

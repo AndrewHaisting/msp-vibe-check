@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { blockRoute } from '../performance/block-route.mjs'
 import { block, displayPoints, focal } from '../performance/block.mjs'
+import { garden } from '../performance/garden.mjs'
+import { author } from '../scene/engine/author.mjs'
 import { streetHeight } from '../scene/tyler/ground.js'
 import { heading, origin } from '../scene/tyler/frame.js'
 
@@ -27,6 +29,17 @@ test('a denser block uses the normal published place and retains its street and 
   assert.ok(workload.lights > base.lights + 128)
   assert.ok(workload.fullTriangles - base.fullTriangles > 4e6)
   assert.ok(catalog.sites.some(site => site.id === 'tyler'))
+})
+
+test('the mixed load varies built steel and both flower species without blocking the aisle', () => {
+  const { placements, parts } = author(group => group('skin', ({ make }) => garden(make, 0, 0, 0, 3, 0)))
+  assert.equal(placements.length, 168)
+  for (const id of ['oxeye', 'susan']) assert.equal(placements.filter(item => item.species === id).length, 56)
+  assert.ok(placements.every(item => Math.abs(item.at[0]) > .6 && Math.abs(item.at[0]) < 1.85))
+  const { spans, position } = parts[0]
+  assert.ok(spans.length > 80)
+  assert.ok(spans.every(({ bounds: [x, , z, u, h, v] }) => (u < -.56 || x > .56) && z > 0 && v < 3.91 && h < 3.6))
+  assert.notDeepEqual(position, author(group => group('skin', ({ make }) => garden(make, 0, 0, 0, 7, 0))).parts[0].position)
 })
 
 test('the close camera and the four flight heights use matched poses on the return', () => {

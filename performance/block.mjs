@@ -5,6 +5,7 @@ import { strand } from '../scene/library/bistro.mjs'
 import { STEEL, GALVANIZED, WOOD } from '../scene/library/mason.js'
 import { places } from '../scene/engine/world.mjs'
 import { streetHeight } from '../scene/tyler/ground.js'
+import { garden } from './garden.mjs'
 import { scenario, quarters } from './scenarios.mjs'
 
 const columns = [0, -4, 4, -2, 2, -6, 6, -1, 1, -3, 3, -5, 5, -7, 7]
@@ -50,7 +51,7 @@ export function displayPoints(steps) {
   ])
 }
 
-function festival(steps) {
+function festival(steps, planting) {
   const stack = Math.ceil(steps / 120)
   if (!Number.isInteger(steps) || steps < 0 || stack > 10) throw Error('Use up to ten rows of displays')
   const racks = Array.from({ length: stack }, (_, i) => displayPoints(Math.min(120, steps - i * 120)))
@@ -58,6 +59,7 @@ function festival(steps) {
     for (const [tier, points] of racks.entries()) for (let bay = 0; bay < bays; bay++) {
       const x = axis(bay), y = datum(x) + tier * 3.94
       booth(make, x, y, bay, tier)
+      if (planting) garden(make, x, y, front, bay, tier)
       for (const [u, v] of points) {
         const h = y + 1.65 + v
         mountBulkhead({ make, light }, [x + u, h, rear], [0, 0, -1], {
@@ -72,12 +74,12 @@ function festival(steps) {
   }
 }
 
-export function block(steps, { adjacent = false } = {}) {
+export function block(steps, { adjacent = false, planting = false } = {}) {
   const sites = places.map(site => site.id === 'tyler' && steps ? {
     ...site,
     recipe(group) {
       site.recipe(group)
-      group('skin', 'performance/block.mjs', festival(steps))
+      group('skin', 'performance/block.mjs', festival(steps, planting))
     },
   } : site)
   const catalog = adjacent ? quarters(sites.find(site => site.id === 'tyler')) : scenario(sites)
@@ -102,7 +104,7 @@ export function block(steps, { adjacent = false } = {}) {
     }
   }
   const workload = {
-    steps, bays: bays * test.length, counts, placements: Object.values(counts).reduce((a, b) => a + b, 0),
+    steps, planting, bays: bays * test.length, counts, placements: Object.values(counts).reduce((a, b) => a + b, 0),
     lights, pages: packets.size, baseMemory, manifest, staticTriangles, fullTriangles,
     compressed: [...packets.values()].reduce((sum, n) => sum + n, manifest),
   }
