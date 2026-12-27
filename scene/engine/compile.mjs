@@ -41,7 +41,10 @@ function roofBoxes(parts, coverage) {
 }
 
 export function compile(recipe, store, coverage) {
-  const { parts, fixtures, lettering, placements, flora } = author(recipe)
+  return pack(author(recipe), store, coverage)
+}
+
+export function pack({ parts, fixtures, lettering, placements, flora }, store, coverage) {
   const bins = new Map()
   for (const part of parts) for (const span of part.spans) {
     const tier = band(span, part.surface)

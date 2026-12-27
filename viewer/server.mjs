@@ -10,9 +10,9 @@ function acceptsGzip(header = '') {
   return match && Number(match[1] ?? 1) > 0
 }
 
-export async function serve({ port = 0, preview = false, journal = false } = {}) {
+export async function serve({ port = 0, preview = false, journal = false, catalog } = {}) {
   const assets = new Map()
-  const html = preview ? Buffer.from(await buildScene({ journal, assets })) : null
+  const html = preview ? Buffer.from(await buildScene({ journal, assets, catalog })) : null
   const gzip = preview ? gzipSync(html) : null
   const server = createServer(async (request, response) => {
     function send(status, body, type = 'text/plain') {
@@ -31,7 +31,7 @@ export async function serve({ port = 0, preview = false, journal = false } = {})
       if (request.method !== 'GET') return send(405, 'GET only')
       const { pathname } = new URL(request.url, 'http://127.0.0.1')
       if (pathname === '/') {
-        if (!preview) return send(200, await buildScene({ journal, assets }), 'text/html')
+        if (!preview) return send(200, await buildScene({ journal, assets, catalog }), 'text/html')
         const compressed = acceptsGzip(request.headers['accept-encoding'])
         const body = compressed ? gzip : html
         response.setHeader('Vary', 'Accept-Encoding')

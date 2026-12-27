@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
 import { Vector3 } from 'three'
+import { publish } from '../scene/engine/world.mjs'
 import { compile } from '../scene/engine/compile.mjs'
 import { geometry } from '../scene/engine/mesh.js'
 import { decode } from '../scene/engine/codec.js'
@@ -149,4 +150,34 @@ test('plant identities can share one mesh, keep evidence local and leave generic
   assert.throws(() => invalid('invented'), /species/)
   assert.throws(() => invalid('amur', [0, 0, 0], 3, 1, { observation: {} }), /observation/)
   assert.throws(() => invalid('amur', [0, 0, 0], 3, 1, { yaw: NaN }), /placement/)
+})
+
+test('publishing validates place frames, emits a shared mesh once and retains per-place manifests', () => {
+  const square = {
+    id: 'square', origin: [-50, 320], heading: .42, extent: [-2, -4, 16, 22], floor: -1.27,
+    recipe: group => group('skin', function paving({ make }) {
+      make.box(STEEL, 1, 4, -.41, -.01, -1, 3, 0x555555)
+    }),
+  }
+  const store = new Map()
+  const sink = (key, data) => {
+    assert.ok(!store.has(key))
+    store.set(key, data)
+  }
+  const { sites, programs } = publish(sink, [square, { ...square, id: 'triangle', origin: [-4, 2] }])
+  assert.equal(store.size, 3)
+  assert.deepEqual(programs, ['skin'])
+  const roots = sites.map(site => {
+    const json = gunzipSync(store.get(site.url.slice(2)))
+    const { pages } = JSON.parse(json)
+    assert.equal(site.memory, json.length * 3)
+    assert.equal(site.baseMemory, site.memory + pages[0].memory)
+    return pages[0].url
+  })
+  assert.equal(roots[0], roots[1])
+  assert.throws(() => publish(() => {}, [square, square]), /duplicate/)
+  for (const patch of [{ id: 'a/b' }, { id: undefined }, { floor: NaN }, { extent: [0, 2, -1, 1] },
+    { coverage: [8, 3, 7, 5] }]) {
+    assert.throws(() => publish(() => {}, [{ ...square, ...patch }]), /Invalid/)
+  }
 })

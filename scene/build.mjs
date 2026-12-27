@@ -1,5 +1,4 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { fork } from 'node:child_process'
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -8,7 +7,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const viewer = new URL('../viewer/', import.meta.url)
 
-function textureStream(assets) {
+function compileCity(write) {
+  return new Promise((resolve, reject) => {
+    const compiler = fork(new URL('./engine/export.mjs', import.meta.url), [], { serialization: 'advanced', execArgv: [] })
+    let result
+    compiler.on('message', packet => {
+      if (packet.key) write(packet.key, packet.body)
+      else result = packet
+    })
+    compiler.once('error', reject)
+    compiler.once('exit', code => {
+      if (code || !result) reject(Error('Scenery compilation failed'))
+      else resolve(result)
+    })
+  })
+}
+
+function textureStream(assets, catalog) {
   const images = new Map()
   function asset(id, body, type) {
     const hash = createHash('sha256').update(body).digest('hex').slice(0, 16)
@@ -20,14 +35,13 @@ function textureStream(assets) {
     name: 'river-assets',
     setup(builder) {
       builder.onLoad({ filter: /engine\/catalog\.js$/ }, async () => {
-        const entry = fileURLToPath(new URL('./engine/export.mjs', import.meta.url))
-        const { stdout } = await promisify(execFile)(process.execPath, [entry], { maxBuffer: 128 * 1024 ** 2 })
-        const { sites, packets, programs } = JSON.parse(stdout)
         const embedded = {}
-        for (const [name, encoded] of Object.entries(packets)) {
-          if (assets) assets.set(name, { body: Buffer.from(encoded, 'base64'), type: 'application/octet-stream' })
-          else embedded['./' + name] = encoded
+        function receive(name, body) {
+          if (assets) assets.set(name, { body, type: 'application/octet-stream' })
+          else embedded['./' + name] = body.toString('base64')
         }
+        const { sites, programs } = catalog ?? await compileCity(receive)
+        if (catalog) for (const [name, body] of catalog.packets) receive(name, body)
         return { contents: 'export const sites=' + JSON.stringify(sites) + ', programs=' + JSON.stringify(programs) +
           ', embedded=' + JSON.stringify(embedded) }
       })
@@ -68,8 +82,8 @@ function textureStream(assets) {
   return { plugin, scripts }
 }
 
-export async function buildScene({ journal = false, assets } = {}) {
-  const { plugin, scripts } = textureStream(assets)
+export async function buildScene({ journal = false, assets, catalog } = {}) {
+  const { plugin, scripts } = textureStream(assets, catalog)
   const [template, css, license, bundle] = await Promise.all([
     readFile(new URL('index.html', viewer), 'utf8'),
     readFile(new URL('viewer.css', viewer), 'utf8'),

@@ -4,7 +4,7 @@ const texture = (w, h) => new DataTexture(new Float32Array(w * h * 4), w, h, RGB
 
 export function lampGrid(extent, lamps) {
   const [left, top, width, depth] = extent
-  const wide = width / 4, deep = depth / 4
+  const wide = Math.ceil(width / 4), deep = Math.ceil(depth / 4)
   const columns = Math.max(1, Math.min(256, lamps.length))
   const book = texture(columns * 4, Math.max(1, Math.ceil(lamps.length / columns)))
   const cells = texture(wide * 2, deep)
