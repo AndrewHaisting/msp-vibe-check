@@ -1,3 +1,4 @@
+import { garageDrive } from './museum-site.js'
 import { stoneWalks } from './stone-landing.js'
 import { thirdWalks } from './third-grades.js'
 import { mainAprons } from './main-street.js'
@@ -16,6 +17,7 @@ export function strips(visit) {
     })
     visit(kind, width / 20, line, false, true)
   }
+  garageDrive(visit)
   streetBridge(visit)
   mainAprons(visit)
   thirdWalks(visit)

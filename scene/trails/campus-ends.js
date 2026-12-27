@@ -7,6 +7,7 @@ import {
   terraceGrade,
   universityFrame,
 } from './campus.js'
+import { plazaPoint } from './museum-site.js'
 import { markStrip } from './lines.js'
 import { trim } from './craft.js'
 import { deckFloor } from './deck-floor.js'
@@ -221,6 +222,15 @@ export function doorsteps(works, site, skin) {
   pavement(east, terraceGrade)
   pavement(
     [
+      [[20.81, -165.24], [19.96, eastEnd], 20],
+      [plazaPoint(-7, -18.43), plazaPoint(-7, -3.86), 23.3],
+      [plazaPoint(-3.79, -20), plazaPoint(-3.79, -1.55), 27],
+      [plazaPoint(2.44, -21), plazaPoint(2.44, 0.92), 33],
+    ],
+    terraceGrade,
+  )
+  pavement(
+    [
       [-23.64, -11.248, -217.5],
       [-23.64, -11.56, -205],
       [-23.64, -12.83, -181],
@@ -247,6 +257,7 @@ export function doorsteps(works, site, skin) {
     [11.57, -161],
   ])
     site.box(0xc4b8a7, u, 7, v, 1.12, 7.367, 1.638, 1, 0.017, 3)
+  site.box(0xb2a797,14.85,.654,-160,1.122,5.386,1.639,.89,0,3)
   fence(
     [
       [-13.73, eastEnd],

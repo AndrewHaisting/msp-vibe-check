@@ -11,6 +11,7 @@ import { batch, seedRandom, surface, mesh } from './model.js'
 import { postOffice } from './parkway/post-office.js'
 import buildings from './assets/flight/city.bin'
 import { district } from './district.js'
+import { museumBlock } from './trails/museum-site.js'
 import { cityBlocks } from './blocks.js'
 import { school } from './school.js'
 import plan from './plan.json'
@@ -257,7 +258,7 @@ export function city(scene, m, maps, shadows) {
       z += v / path.length
     }
     const s = station(x, z), v = -offset(x, z)
-    const custom = shopsBlock(x, z) || millBlock(x, z) || westMills(s, v) || guthrieBlock(s, v)
+    const custom = museumBlock(x, z) || shopsBlock(x, z) || millBlock(x, z) || westMills(s, v) || guthrieBlock(s, v)
     const group = custom ? occluders : city
     group.block(path, ...rest)
   }

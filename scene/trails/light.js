@@ -3,13 +3,13 @@ import * as T from 'three'
 export const poolsGLSL = `
   uniform sampler2D pathLight;
   vec2 pathExposure(vec2 p) {
-    vec2 uv=(p+vec2(1320.,1640.))/vec2(3584.,2304.);
+    vec2 uv=(p+vec2(1320.,1640.))/vec2(3840.,2304.);
     return texture2D(pathLight,clamp(uv,vec2(0.),vec2(1.))).rg;
   }
 `
 
 export function lightField(scene) {
-  const width = 3584,
+  const width = 3840,
     height = 2304
   const pixels = new Uint8Array(width * height * 2)
   const map = new T.DataTexture(pixels, width, height, T.RGFormat)

@@ -1,3 +1,4 @@
+import { plazaPoint } from '../trails/museum-site.js'
 import { onCampus, walk, approachLevel, eastEnd, westEnd, terraceGrade, crossGrade } from '../trails/campus.js'
 import { atStone } from '../river/stone-track.js'
 import { streetGrade } from '../river/rail-bed.js'
@@ -145,6 +146,7 @@ function approach(points,grade) {
     }
   }
 }
+approach([[8.75,eastEnd],[10,-159],[19.34,-159.68],plazaPoint(-8,-12.1),plazaPoint(-1.879,-12.9)],terraceGrade)
 approach([[-9.26,eastEnd],[-12.2,-159],[-16,-171],[-14.34,-210],[-16,-213],[-34.72,-217.52]],terraceGrade)
 for (const end of [[-26.46,271.38],[20.24,281.13]])
  approach([[-9.26,westEnd],[-9.43,263],[-7.9,273],end],crossGrade)

@@ -11,7 +11,7 @@ export const sunGLSL = `
     if(edge>1.)return 1.;
     q=q*.5+.5;
     q.z-=.000026;
-    return mix(texture(riverDepth,q),1.,smoothstep(.922,1.,edge));
+    return mix(texture(riverDepth,q),1.,smoothstep(.968,1.,edge));
   }
 `
 
