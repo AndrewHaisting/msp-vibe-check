@@ -1173,5 +1173,19 @@
     "url": "https://www.usmodernist.org/AN/AN-MW-2014-10.pdf#page=5",
     "publisher": "The Architect’s Newspaper",
     "type": "other"
+  },
+  {
+    "id": "webgl-float-attachment",
+    "title": "WebGL EXT_color_buffer_float extension",
+    "url": "https://registry.khronos.org/webgl/extensions/EXT_color_buffer_float/",
+    "publisher": "Khronos Group",
+    "type": "other"
+  },
+  {
+    "id": "webgl-format-samples",
+    "title": "WebGL2RenderingContext.getInternalformatParameter",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/getInternalformatParameter",
+    "publisher": "MDN Web Docs",
+    "type": "other"
   }
 ]

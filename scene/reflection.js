@@ -1,7 +1,7 @@
 import { compact } from './quality.js'
 import * as T from 'three'
 import { falls, lower, ford, level } from './river/course.js'
-import { samples } from './film.js'
+import { colorTarget } from './film.js'
 
 export function planes(x, y, z, out) {
   const { smoothstep } = T.MathUtils
@@ -116,15 +116,16 @@ function frame(mirror, eye, clip, viewport, rise, elevation) {
 }
 
 export function reflection(renderer, time, night) {
-  const hdr = renderer.extensions.has('EXT_color_buffer_float')
+  const { type, format, samples } = colorTarget(renderer)
   const target = new T.WebGLRenderTarget(1, 1, {
-    type: hdr ? T.HalfFloatType : T.UnsignedByteType,
+    type, format,
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
     depthTexture: new T.DepthTexture(1, 1),
   })
   target.texture.name = 'Above the river'
   const other = target.clone()
+  target.samples = samples
   other.texture.name = 'Across the spillway'
   const pools = new T.Vector3()
   const clip = { value: new T.Matrix4() }
@@ -169,7 +170,6 @@ export function reflection(renderer, time, night) {
     const m = c.matrixWorld.elements
     planes(m[12], m[13], m[14], pools)
     if (!frame(mirror, c, clip, viewport, rise, pools.x)) return
-    if (stamp < 0 && !compact) target.samples = samples(renderer, hdr)
     light = night.value
     stamp = time.value
     projection.copy(c.projectionMatrix)
