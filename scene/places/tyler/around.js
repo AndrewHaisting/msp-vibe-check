@@ -1,6 +1,6 @@
 import { drapeTile } from '../../library/drape.mjs'
 import data from './around.json' with { type: 'json' }
-import { ring, ringHeight, distanceFromCore } from '../../tyler/ring.js'
+import { ring, ringHeight, distanceFromCore } from './ring.js'
 import { M } from './tyler-kit.js'
 
 const edge = { left: -200, right: 120, top: -160, bottom: 136 }

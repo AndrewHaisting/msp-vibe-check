@@ -1,6 +1,6 @@
 import data from './ground.json' with { type: 'json' }
 import { toBlock } from './frame.js'
-import { heightField } from '../library/heights.mjs'
+import { heightField } from '../../library/heights.mjs'
 
 const { bounds, at } = heightField(data)
 const margin = 20

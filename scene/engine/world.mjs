@@ -4,18 +4,7 @@ import { sampleGround, sampleGrade } from './paving.mjs'
 import { pack } from './compile.mjs'
 import { encodeManifest } from './manifest.js'
 import { author } from './author.mjs'
-import graco from '../graco/recipe.mjs'
-import tyler from '../tyler/recipe.mjs'
-import { ring, ringHeight } from '../tyler/ring.js'
-import { heading, origin } from '../tyler/frame.js'
-
-export const places = [
-  {
-    id: 'tyler', recipe: tyler, ground: ringHeight, origin, heading, extent: [-232, -160, 384, 296], floor: 14,
-    coverage: [-190, -112, 101, 100], surround: [ring.left, ring.top, ring.right, ring.bottom],
-  },
-  { id: 'graco', recipe: graco, origin: [-1137, 60], heading: 0, extent: [-36, -32, 72, 64], floor: 1 },
-]
+import { places } from '../places/index.mjs'
 
 function validate({ id, origin, heading, floor, extent, coverage, surround }, ids) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || ids.has(id)) throw Error('Invalid or duplicate place ' + id)

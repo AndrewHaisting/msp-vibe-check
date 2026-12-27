@@ -1,5 +1,5 @@
-import { streetHeight } from '../scene/tyler/ground.js'
-import { heading } from '../scene/tyler/frame.js'
+import { streetHeight } from '../scene/places/tyler/ground.js'
+import { heading } from '../scene/places/tyler/frame.js'
 import { localGrid } from './scenarios.mjs'
 import { focal } from './block.mjs'
 

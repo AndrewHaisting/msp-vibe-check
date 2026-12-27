@@ -7,7 +7,7 @@ import { cell } from '../scene/engine/manifest.js'
 import { assemble } from '../scene/engine/mesh.js'
 import { poseTable } from '../scene/engine/poses.js'
 import { author } from '../scene/engine/author.mjs'
-import tyler from '../scene/tyler/recipe.mjs'
+import tyler from '../scene/places/tyler/recipe.mjs'
 
 test('formed rails stay outside the pressed glass and patio sockets have room to hang', () => {
   assert.ok(guardClearance() >= .007)

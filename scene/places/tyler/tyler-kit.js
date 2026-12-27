@@ -1,5 +1,5 @@
 import { mountBulkhead } from '../../library/bulkhead.mjs'
-import { streetHeight } from '../../tyler/ground.js'
+import { streetHeight } from './ground.js'
 import * as M from '../../library/mason.js'
 import { plane, slab, panel, wall, sash } from '../../library/wall.js'
 

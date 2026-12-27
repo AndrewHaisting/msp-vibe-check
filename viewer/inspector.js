@@ -27,7 +27,7 @@ export function inspector(canvas, camera, districts, close) {
       write('p', 'Tap a building or plant in a streamed area. Try Livefront or Graco Park in Teleport.')
       return
     }
-    const { site, source, finish, model, item, species, point, file } = hit
+    const { site, source, finish, model, item, species, point, file, surface, hardware } = hit
     write('small', site + ' · ' + finish)
     write('strong', species?.name ?? model ?? source.split(' · ').at(-1))
     if (species) {
@@ -39,13 +39,15 @@ export function inspector(canvas, camera, districts, close) {
         write('p', 'Observed nearby · estimated placement')
         write('a', record.credit + ' ↗', record.url)
       } else write('p', 'Artistic species choice')
-    } else if (item && file === 'scene/library/models.mjs') write('p', 'Generic model')
+    } else if (item && surface === 'plant') write('p', 'Generic model')
     write('code', source)
-    if (file) write('code', file + ' · ' + model)
+    if (model) write('code', 'scene/library/models.mjs · ' + model)
+    if (file && file !== 'scene/library/models.mjs') write('code', file)
     if (species) write('code', 'scene/library/species.mjs · ' + item.species)
-    const shader = finish === 'window' ? 'window.js' : finish === 'stainless' ? 'probe.glsl' :
-      ['galvanized', 'enamel', 'opal', 'filament', 'rubber'].includes(finish) ? 'hardware.glsl' : 'fabric.glsl'
+    const shader = hardware ? 'hardware.glsl' : surface === 'window' ? 'window.js' :
+      finish === 'stainless' ? 'probe.glsl' : 'fabric.glsl'
     write('code', 'scene/library/' + shader + ' · ' + finish)
+    write('code', surface === 'lettering' ? 'scene/library/letters.js' : 'scene/library/noise.js')
     const position = item?.at ?? point
     write('small', (item ? 'Local root' : 'World hit') + ' · ' + position.map(n => n.toFixed(2)).join(', ') + ' m')
     if (item) write('small', 'Size ' + item.height.toFixed(2) + ' m · seed ' + item.seed)

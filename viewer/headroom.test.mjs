@@ -4,8 +4,8 @@ import { blockRoute } from '../performance/block-route.mjs'
 import { block, displayPoints, focal } from '../performance/block.mjs'
 import { garden } from '../performance/garden.mjs'
 import { author } from '../scene/engine/author.mjs'
-import { streetHeight } from '../scene/tyler/ground.js'
-import { heading, origin } from '../scene/tyler/frame.js'
+import { streetHeight } from '../scene/places/tyler/ground.js'
+import { heading, origin } from '../scene/places/tyler/frame.js'
 
 test('the lighting load keeps the same focus and mechanical clearance through the densest rack', () => {
   const points = displayPoints(120)

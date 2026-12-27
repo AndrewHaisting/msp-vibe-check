@@ -2,7 +2,7 @@ import { M, streetHeight } from './tyler-kit.js'
 
 import { access } from '../../library/letters.js'
 import { chainFence } from './central.js'
-import { layer, vergeAt } from './ground.js'
+import { layer, vergeAt } from './pavement.js'
 import { tree, shrub, grass, random } from './plants.js'
 
 const timber = 0x5e4d3d

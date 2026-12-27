@@ -1,6 +1,6 @@
 import { strand } from '../../library/bistro.mjs'
 import { M, plane, slab, panel, wall, coping, wallPack, hvac, bollard, streetHeight } from './tyler-kit.js'
-import { layer } from './ground.js'
+import { layer } from './pavement.js'
 
 const brick = 0x8c5a40, coal = 0x17191b
 const inner = { kind: M.BRICK, tint: 0xc6ad85 }

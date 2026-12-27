@@ -4,8 +4,8 @@ import { gunzipSync } from 'node:zlib'
 import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { compile } from '../scene/engine/compile.mjs'
 import { geometry } from '../scene/engine/mesh.js'
-import { bauhaus } from '../scene/districts/tyler/bauhaus.js'
-import { taproom } from '../scene/districts/tyler/taproom.js'
+import { bauhaus } from '../scene/places/tyler/bauhaus.js'
+import { taproom } from '../scene/places/tyler/taproom.js'
 import { WINDOW, GLASS } from '../scene/library/mason.js'
 
 test('the patio has an unfilled opening through to a two-sided room with separate clear panes', () => {

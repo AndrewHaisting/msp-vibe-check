@@ -150,11 +150,11 @@ export function stream(parent, tools, catalog = sites) {
       }
       if (!hits.length) return
       const hit = hits.reduce((a, b) => a.distance <= b.distance ? a : b)
-      const { site, model, file, sources, ends, flora, finishes } = hit.object.userData.source
+      const { site, model, file, surface, sources, ends, flora, finishes, shadow } = hit.object.userData.source
       const item = hit.object.userData.item?.(hit.instanceId)
       const source = item?.source ?? sources[ends.findIndex(end => hit.faceIndex < end)]
       const finish = finishes[hit.object.geometry.getAttribute('trait').getX(hit.face.a)]
-      return { site, model, file, source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
+      return { site, model, file, surface, hardware: Boolean(shadow), source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
     },
     update(camera) {
       if (preparing) return true

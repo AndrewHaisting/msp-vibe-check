@@ -1,5 +1,6 @@
 import { author } from '../scene/engine/author.mjs'
-import { places, publish } from '../scene/engine/world.mjs'
+import { places } from '../scene/places/index.mjs'
+import { publish } from '../scene/engine/world.mjs'
 
 const tyler = places.find(site => site.id === 'tyler')
 

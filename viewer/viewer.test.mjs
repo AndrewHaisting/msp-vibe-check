@@ -460,6 +460,7 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
   await page.waitForFunction(() => window.riverBench)
   for (const [eye, target, builder, detail] of [
     [[-677.38, 15.11, -2005.62], [-675, 16, -2016], /front.js · livefront/, /glass/],
+    [[-695.31835, 19.3, -2039.14185], [-694.80524, 19.3, -2040.00017], /bulkhead.mjs/, /hardware.glsl/],
     [[-1136.04, 1.99, 59.85], [-1136.04, 1.53, 59.29], /graco\/recipe.mjs · island/, /Rudbeckia hirta/],
     [[-1122, 2.12, 85], [-1122.61, 1.91, 79.84], /graco\/recipe.mjs · floodplain/, /Acer ginnala/],
   ]) {
@@ -476,7 +477,10 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
     const source = await page.locator('#source').innerText()
     assert.match(source, builder)
     assert.match(source, detail)
+    assert.match(source, /scene\/places\//)
+    assert.match(source, /scene\/library\/noise.js/)
     if (source.includes('graco/')) assert.match(source, /Observed nearby/)
+    if (source.includes('Acer')) assert.match(source, /scene\/library\/plants.js/)
     await page.keyboard.press('Escape')
     assert.ok(await page.locator('#source').isHidden())
   }

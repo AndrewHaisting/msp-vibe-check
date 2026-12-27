@@ -89,7 +89,7 @@ export function place(parent, site, manifest, tools) {
     row.meshes = []
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[key], items)
-      mesh.userData.source = { site: site.id, model: page.model, file: page.file, sources: page.sources,
+      mesh.userData.source = { site: site.id, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, flora: manifest.flora, finishes: manifest.finishes }
       row.meshes.push(mesh)
@@ -117,7 +117,7 @@ export function place(parent, site, manifest, tools) {
     yield* lettering(manifest.lettering, ({ shape, map, sources, ends }) => {
       const mesh = new T.Mesh(shape, letteringMaterial(light, map))
       mesh.layers.set(1)
-      mesh.userData.source = { site: site.id, sources, ends, finishes: manifest.finishes }
+      mesh.userData.source = { site: site.id, surface: 'lettering', sources, ends, finishes: manifest.finishes }
       labels.push(mesh)
       group.add(mesh)
       renderer.initTexture(map)

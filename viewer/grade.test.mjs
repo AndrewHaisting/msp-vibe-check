@@ -3,9 +3,9 @@ import { test } from 'node:test'
 import { Matrix4, MeshBasicMaterial, Vector3 } from 'three'
 import { districtGround, elevation, surveyFloor } from '../scene/engine/grade.js'
 import { sampleGrade, sampleGround } from '../scene/engine/paving.mjs'
-import { streetHeight } from '../scene/tyler/ground.js'
-import { ringHeight } from '../scene/tyler/ring.js'
-import { places } from '../scene/engine/world.mjs'
+import { streetHeight } from '../scene/places/tyler/ground.js'
+import { ringHeight } from '../scene/places/tyler/ring.js'
+import { places } from '../scene/places/index.mjs'
 
 const tyler = places.find(site => site.id === 'tyler')
 const frame = new Matrix4().makeRotationY(tyler.heading).setPosition(tyler.origin[0], 0, tyler.origin[1])

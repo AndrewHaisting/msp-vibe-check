@@ -1,5 +1,5 @@
 import { climb } from '../scene/ascent.js'
-import { tylerFloor } from '../scene/tyler/ground.js'
+import { tylerFloor } from '../scene/places/tyler/ground.js'
 
 export function transitRoute() {
   const x = -661.66, z = -1998.2

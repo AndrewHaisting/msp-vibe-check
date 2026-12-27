@@ -1,4 +1,4 @@
-import { streetHeight } from '../../tyler/ground.js'
+import { streetHeight } from './ground.js'
 export { random } from '../../library/plants.js'
 
 export function tree(make, x, z, height, spread, seed, { base = streetHeight(x, z) - .1, stems = 1, bark } = {}) {

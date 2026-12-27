@@ -1,7 +1,7 @@
 import { profiles, save, visit, withServer } from './lab.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { streetHeight } from '../scene/tyler/ground.js'
-import { toBlock } from '../scene/tyler/frame.js'
+import { streetHeight } from '../scene/places/tyler/ground.js'
+import { toBlock } from '../scene/places/tyler/frame.js'
 
 const folder = process.argv[2]
 if (!folder) throw Error('Supply a new results directory')

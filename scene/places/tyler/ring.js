@@ -1,5 +1,5 @@
 import data from './ring.json' with { type: 'json' }
-import { heightField } from '../library/heights.mjs'
+import { heightField } from '../../library/heights.mjs'
 import { core, streetHeight } from './ground.js'
 
 const { bounds, at } = heightField(data)

@@ -4,7 +4,7 @@ import { analyze } from '../performance/motion.mjs'
 import { haze } from '../scene/haze.js'
 import { farPlane } from '../scene/navigation.js'
 import { transitRoute } from '../performance/transit-route.mjs'
-import { tylerFloor } from '../scene/tyler/ground.js'
+import { tylerFloor } from '../scene/places/tyler/ground.js'
 
 test('cross the city continuously at flight speed and land above the actual sidewalk', () => {
   const route = transitRoute()

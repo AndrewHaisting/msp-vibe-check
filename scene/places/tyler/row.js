@@ -1,7 +1,7 @@
 import { M, plane, slab, wall, coping, wallPack, hvac, bollard, gooseneck, streetHeight } from './tyler-kit.js'
 import { bench } from './shed.js'
 import { tree, shrub, random } from './plants.js'
-import { layer } from './ground.js'
+import { layer } from './pavement.js'
 
 const coal = 0x17191b, street = plane('z', 0, 1)
 
