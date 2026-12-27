@@ -141,5 +141,52 @@
       "outputTokens": 1888
     },
     "id": "find-what-the-gpu-spends-over-the-rooftops"
+  },
+  {
+    "question": "How much fine detail can one block carry before frames run late?",
+    "conclusion": "Frames never ran late, even with 1,024 detailed signs on one block. Lighting gives out first, then memory. Speed has plenty of room on this laptop, but I haven't tested a real phone.",
+    "components": [
+      "renderer",
+      "sign-structure",
+      "bulbs"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "I added 0, 16, 64, 256 and 1,024 signs to the Tyler Street block, each with bulbs in sockets, tubes, clips, bolts and lettering. The largest step adds 10.5 million source triangles."
+      },
+      {
+        "basis": "observed",
+        "text": "With 1,024 signs, the slowest view took 7.4 ms on the desktop profile and 2.2 ms on the phone profile, both beside the wall at night. The empty block took 3.8 and 1.4 ms there."
+      },
+      {
+        "basis": "observed",
+        "text": "From 400 m, 1,024 signs cost at most 0.2 ms more than none. At 35 cm the bulbs and clips are fully detailed."
+      },
+      {
+        "basis": "observed",
+        "text": "The engine lights only the nearest 1,023 lamps, and a lettered sign needs about nine. At night with 1,024 signs, many front signs had dark enamel while signs behind them stayed lit."
+      },
+      {
+        "basis": "observed",
+        "text": "Loaded scenery reached 217 of 256 MB on desktop and 84 of 96 MB on the phone profile."
+      },
+      {
+        "basis": "observed",
+        "text": "From 150 m some signs in the middle of the block disappeared. Building the city took 62 seconds with 1,024 signs, compared with 6 with none, when unchanged parts were reused."
+      }
+    ],
+    "application": "Fix the lamp limit first because it is visible at about 110 signs. Then look at the missing distant signs and the build time. Memory needs a closer look before I set targets.",
+    "outcome": "informational",
+    "startedAt": "2026-12-27T21:41:44.733Z",
+    "timestamp": "2026-12-27T21:49:26.297Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1622871,
+      "cachedInputTokens": 1599998,
+      "outputTokens": 8476
+    },
+    "id": "how-much-fine-detail-can-one-block-carry-before-frames-run-late"
   }
 ]
