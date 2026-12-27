@@ -1096,5 +1096,58 @@
     ],
     "id": "find-what-else-fills-the-rooftop-frame-and-cut-it",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "leaves",
+      "vegetation"
+    ],
+    "disciplines": [
+      "performance",
+      "geometry"
+    ],
+    "magnitude": "small",
+    "outcome": "rejected",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom",
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "Leaves are drawn on square cards, and most of each square is empty.",
+    "evidence": "Leaves fill only 12 to 29 percent of each card, so the GPU processes many pixels just to throw them away.",
+    "approach": "I computed tight outlines around each leaf picture. Near trees used five sides, covering 60 percent of the square on average, and distant trees used four sides, covering 75 percent.",
+    "result": "I reverted it. It looked the same but saved only 0.2 ms over the rooftops and nothing there on the phone profile. It also added 330,000 triangles, a data file and another tool to maintain.",
+    "measurements": [
+      {
+        "metric": "Paired change over the rooftops",
+        "value": -0.2,
+        "unit": "ms",
+        "context": "desktop, day, alternating builds"
+      },
+      {
+        "metric": "Paired change on the phone profile",
+        "value": 0,
+        "unit": "ms",
+        "context": "rooftops, day, alternating builds"
+      }
+    ],
+    "startedAt": "2026-12-27T20:35:49.363Z",
+    "timestamp": "2026-12-27T20:38:11.700Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 764452,
+      "cachedInputTokens": 750163,
+      "outputTokens": 6962
+    },
+    "nestedStudyIds": [],
+    "title": "Trim the empty parts of leaf cards",
+    "commits": [],
+    "id": "trim-the-empty-parts-of-leaf-cards",
+    "researchRefs": []
   }
 ]
