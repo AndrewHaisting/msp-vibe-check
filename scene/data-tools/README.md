@@ -116,3 +116,14 @@ the global maps. The azimuth seam repeats. The radial coordinate clamps.
   color represents a particular date.
 
 See the [credits](../SOURCES.md) for provenance and licenses.
+
+## Tyler Street
+
+`tyler.py` fits the street-level ground around the Livefront block. `around.py` collects the buildings, roads, parking lots and tree crowns beyond it, along with a coarser ground grid. Both read 3DEP returns in the block frame of `scene/tyler/frame.js`. The returns sit about 2.2 m off the map and aerial there, so both scripts shift them onto the mapped walls.
+
+```sh
+python scene/data-tools/tyler.py LOCAL.npy scene/tyler/ground.json
+python scene/data-tools/around.py LOCAL.npy AREA.osm scene/districts/tyler/around.json scene/tyler/ring.json
+```
+
+Lidar gives each building its eave and ridge height. Wall colors, window positions and roof shapes in `scene/districts/tyler/around.js` are inferred.

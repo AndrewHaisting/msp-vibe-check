@@ -14,6 +14,8 @@ import { district } from './district.js'
 import { energyBlock } from './trails/energy-site.js'
 import { bruininksBlock } from './trails/campus.js'
 import { museumBlock } from './trails/museum-site.js'
+import { replaced, standins } from './tyler/masses.js'
+import { ringed } from './tyler/ring.js'
 import { cityBlocks } from './blocks.js'
 import { school } from './school.js'
 import plan from './plan.json'
@@ -230,6 +232,8 @@ function highRises(scene, m, block, details) {
 export function city(scene, m, maps, shadows) {
   const city = cityBlocks(scene, maps, shadows)
   const occluders = cityBlocks(scene, maps, shadows)
+  const tyler = cityBlocks(scene, maps, shadows)
+  standins(tyler.block)
   const random = seedRandom(9392)
   const details = batch(scene)
   const tints = [0xad907b, 0x9b8776, 0x965f44, 0xa6977f, 0xb29b80, 0x876557, 0x957465, 0xcebc9c]
@@ -260,9 +264,9 @@ export function city(scene, m, maps, shadows) {
       z += v / path.length
     }
     const s = station(x, z), v = -offset(x, z)
-    if (x === 606 && z === 71.625) return
+    if ((x === 606 && z === 71.625) || replaced(x, z)) return
     const custom = energyBlock(x,z) || bruininksBlock(x,z) || museumBlock(x, z) || shopsBlock(x, z) || millBlock(x, z) || westMills(s, v) || guthrieBlock(s, v)
-    const group = custom ? occluders : city
+    const group = custom ? occluders : ringed(x, z) ? tyler : city
     group.block(path, ...rest)
   }
   district(buildings, neighborhood, occluders.block)
@@ -272,8 +276,11 @@ export function city(scene, m, maps, shadows) {
   const crowns = highRises(scene, m, city.block, details)
   details.finish()
   const lights = city.finish()
+  const tylerLights = tyler.finish()
+  scene.userData.standins = { tyler: tylerLights.mesh }
   return (n) => {
     lights(n)
+    tylerLights(n)
     crowns(n)
     wing(n)
     mail(n)
