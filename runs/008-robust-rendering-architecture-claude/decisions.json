@@ -169,5 +169,69 @@
       }
     ],
     "id": "compile-the-whole-city-into-one-streamed-tree-of-tiles"
+  },
+  {
+    "components": [
+      "vegetation",
+      "renderer"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "opportunity": "More neighborhoods mean more plants, and the brief asks for headroom. Work that grows with every plant in view would use it up first.",
+    "evidence": "A CPU sample 40 m over the bank showed 1.96 ms per frame in one function. It picked a detail level for 81,331 plants every frame, even when the camera barely moved.",
+    "approach": "Each tile now keeps its own sorted plant lists. It sorts again only after the camera moves 2% of the distance to that tile. I repeated the same unpaced stations.",
+    "result": "I kept it. Submission over the bank fell from 3.3 to 1.3 ms and the plants drawn stayed the same. The whole frame barely changed, so the GPU is the limit there and needs its own look.",
+    "measurements": [
+      {
+        "metric": "CPU submission at 40 m",
+        "value": 3.3,
+        "unit": "ms",
+        "context": "before, desktop profile, unpaced median"
+      },
+      {
+        "metric": "CPU submission at 40 m",
+        "value": 1.3,
+        "unit": "ms",
+        "context": "after, desktop profile, unpaced median"
+      },
+      {
+        "metric": "Whole frame at 40 m",
+        "value": 12.6,
+        "unit": "ms",
+        "context": "after, desktop profile, unpaced median"
+      }
+    ],
+    "startedAt": "2026-12-27T19:22:10.618Z",
+    "timestamp": "2026-12-27T19:22:49.802Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 476395,
+      "cachedInputTokens": 471441,
+      "outputTokens": 3111
+    },
+    "nestedStudyIds": [],
+    "title": "Stop sorting every plant on every frame",
+    "commits": [
+      "81220efd889d55bd43cd42ec5352e4ee6186207d"
+    ],
+    "id": "stop-sorting-every-plant-on-every-frame",
+    "researchRefs": []
   }
 ]
