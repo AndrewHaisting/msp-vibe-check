@@ -174,22 +174,8 @@ export const homes = sector => function* ({ make }, { triangulate }) {
 }
 
 export const grove = sector => function* ({ make }) {
-  for (const [order, [x, z, height]] of trees[sector].entries()) {
-    const roll = random(Math.round(x * 13 + z * 101)), base = ringHeight(x, z) - .2
-    const tint = crownTints[Math.floor(roll() * crownTints.length)]
-    const lean = [(roll() - .5) * .6, (roll() - .5) * .6]
-    make.tube(M.BARK, [[x, base, z], [x + lean[0], base + height * .4, z + lean[1]], [x + lean[0] * 2, base + height * .72, z + lean[1] * 2]], t => height * .018 * (1.2 - t), 0x5f564a, 5, order & 255)
-    const reach = height * (.24 + roll() * .08), middle = base + height * .63
-    for (let i = 0; i < 38; i++) {
-      const a = roll() * 6.283, v = roll() * 2 - 1, r = reach * (.45 + .55 * Math.sqrt(roll()))
-      const flat = Math.sqrt(1 - v * v), n = [Math.cos(a) * flat, v * .8 + .35, Math.sin(a) * flat]
-      const p = [x + lean[0] * 1.6 + Math.cos(a) * flat * r, middle + v * height * .36, z + lean[1] * 1.6 + Math.sin(a) * flat * r]
-      const size = height * (.09 + roll() * .05), spin = roll() * 6.283, tip = (roll() - .5) * 1.8
-      const u = [Math.cos(spin) * size, 0, Math.sin(spin) * size]
-      const w = [-Math.sin(spin) * Math.sin(tip) * size, Math.cos(tip) * size, Math.cos(spin) * Math.sin(tip) * size]
-      const at = (s, t) => p.map((value, k) => value + u[k] * s + w[k] * t)
-      make.face(M.LEAF, [at(-.8, -.5), at(.2, -.9), at(.9, .1), at(.1, .9), at(-.7, .5)], tint, i * 7 & 255, 0, 0, n.map(value => value / Math.hypot(...n)))
-    }
-    yield
+  for (const [x, z, height] of trees[sector]) {
+    const roll = random(Math.round(x * 13 + z * 101))
+    make.grow('tree', x, ringHeight(x, z) - .2, z, height, { spread: .8 + roll() * .5, yaw: roll() * 6.283, tone: roll() })
   }
 }

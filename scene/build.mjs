@@ -1,104 +1,60 @@
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { basename, dirname, extname } from 'node:path'
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { compile } from './compile/compile.mjs'
 
 const viewer = new URL('../viewer/', import.meta.url)
+const images = {
+  sprays: new URL('./assets/sprays.webp', import.meta.url),
+  bark: new URL('./assets/bark.webp', import.meta.url),
+  meridian: new URL('./assets/flight/meridian.avif', import.meta.url),
+}
+const types = { js: 'text/javascript', webp: 'image/webp', avif: 'image/avif' }
 
-function textureStream(assets) {
-  const images = new Map()
-  function asset(id, body, type) {
-    const hash = createHash('sha256').update(body).digest('hex').slice(0, 16)
-    const name = hash + '-' + id
-    assets.set(name, { body, type })
-    return './' + name
-  }
-  const plugin = {
-    name: 'river-assets',
-    setup(builder) {
-      builder.onLoad({ filter: /\/districts\/[^/]+\.js$/ }, async ({ path, suffix }) => {
-        if (suffix !== '?district') return
-        if (!assets) return {
-          resolveDir: dirname(path),
-          contents: `export default () => import("./${basename(path)}")`,
-        }
-        const bundle = await build({
-          entryPoints: [path], bundle: true, format: 'esm', minify: true, target: 'es2022', write: false,
-          loader: { '.webp': 'dataurl', '.jpg': 'dataurl', '.avif': 'dataurl', '.bin': 'binary', '.glsl': 'text' },
-        })
-        const url = asset(basename(path), bundle.outputFiles[0].contents, 'text/javascript')
-        return { contents: `export default retry => { const url = "${url}" + (retry ? "?retry=" + retry : ""); return import(url) }` }
-      })
-      builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
-        const id = basename(path)
-        if (!/^[\w.-]+$/.test(id) || images.has(id)) throw new Error('Invalid or duplicate asset ' + id)
-        if (assets && (id === 'sky.jpg' || id === 'sky.avif')) {
-          const body = await readFile(path)
-          const url = asset(id, body, id === 'sky.jpg' ? 'image/jpeg' : 'image/avif')
-          return { loader: 'js', contents: `export default "${url}"` }
-        }
-        images.set(id, path)
-        return {
-          loader: 'js',
-          contents: `export default new Promise(resolve=>riverImages.set("${id}",resolve))`,
-        }
-      })
-    },
-  }
-  async function scripts(code) {
-    const order = [...images.keys()].sort()
-    const priority = (id) => {
-      if (id === 'sky.avif') return 0
-      if (!id.endsWith('.avif')) return 1
-      return id === 'meridian.avif' ? 2 : 3
-    }
-    order.sort((a, b) => priority(a) - priority(b))
-    const packets = await Promise.all(
-      order.map(async (id) => {
-        const mime = extname(id) === '.jpg' ? 'jpeg' : extname(id).slice(1)
-        const data = await readFile(images.get(id), 'base64')
-        return `riverImages.get("${id}")("data:image/${mime};base64,${data}");riverImages.delete("${id}")`
-      }),
-    )
-    return ['const riverImages = new Map();' + code, ...packets].join('</script><script>')
-  }
-  return { plugin, scripts }
+function bundle(entry, define = {}, format = 'iife') {
+  return build({
+    absWorkingDir: fileURLToPath(viewer), entryPoints: [entry], bundle: true, minify: true, write: false,
+    format, target: 'es2022', define, loader: { '.glsl': 'text', '.bin': 'binary' },
+  }).then(result => result.outputFiles[0].contents)
 }
 
-export async function buildScene({ journal = false, assets } = {}) {
-  const { plugin, scripts } = textureStream(assets)
-  const [template, css, license, bundle] = await Promise.all([
+export async function buildSite({ journal = false, city } = {}) {
+  const files = new Map()
+  function publish(name, body) {
+    const hashed = createHash('sha256').update(body).digest('hex').slice(0, 12) + '-' + name
+    files.set(hashed, { body: Buffer.from(body), type: types[name.split('.').at(-1)] })
+    return './' + hashed
+  }
+  const [tiles, template, css, license, unpacker, ...pictures] = await Promise.all([
+    city ?? compile({ quiet: true }),
     readFile(new URL('index.html', viewer), 'utf8'),
     readFile(new URL('viewer.css', viewer), 'utf8'),
     readFile(new URL('../LICENSE', import.meta.resolve('three')), 'utf8'),
-    build({
-      absWorkingDir: fileURLToPath(viewer),
-      entryPoints: ['main.js'],
-      bundle: true,
-      define: { JOURNAL_CAPTURE: JSON.stringify(journal) },
-      target: 'es2022',
-      minify: true,
-      write: false,
-      loader: { '.bin': 'binary', '.glsl': 'text' },
-      plugins: [plugin],
-    }),
+    bundle('../scene/engine/unpack.worker.js'),
+    ...Object.values(images).map(url => readFile(url)),
   ])
-  const js = await scripts(bundle.outputFiles[0].text)
-  return template
-    .replace('THREE_LICENSE', () => license.trimEnd())
-    .replace('/* CSS */', () => css)
-    .replace('/* JS */', () => js)
+  const urls = Object.fromEntries(Object.entries(images).map(([name, url], i) => [name, publish(basename(url.pathname), pictures[i])]))
+  const catalog = JSON.parse(await readFile(join(tiles, 'city.json'), 'utf8'))
+  const code = await bundle('main.js', { JOURNAL_CAPTURE: JSON.stringify(journal), CITY: JSON.stringify({ base: './city/', images: urls, worker: publish('unpack.js', unpacker), catalog }) })
+  const main = publish('viewer.js', code)
+  const html = template.replace('THREE_LICENSE', () => license.trimEnd()).replace('/* CSS */', () => css).replace('VIEWER_SCRIPT', main)
+  return { html, files, tiles }
+}
+
+export async function exportSite(folder, options) {
+  const { html, files, tiles } = await buildSite(options)
+  await rm(join(folder, 'city'), { recursive: true, force: true })
+  await mkdir(join(folder, 'city'), { recursive: true })
+  const ours = /^[0-9a-f]{12}-/
+  for (const name of await readdir(folder)) if (ours.test(name)) await rm(join(folder, name))
+  for (const [name, { body }] of files) await writeFile(join(folder, name), body)
+  await cp(tiles, join(folder, 'city'), { recursive: true, filter: source => !/(city|facts)\.json$/.test(source) })
+  await writeFile(join(folder, '_headers'), '/city/*\n  Cache-Control: public, max-age=31536000, immutable\n')
+  await writeFile(join(folder, 'index.html'), html)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const dir = new URL(
-    process.argv.includes('--export') ? '../dist/viewer/' : './',
-    import.meta.url,
-  )
-  const assets = process.argv.includes('--export') ? new Map() : undefined
-  const html = await buildScene({ assets })
-  await mkdir(dir, { recursive: true })
-  for (const [name, { body }] of assets ?? []) await writeFile(new URL(name, dir), body)
-  await writeFile(new URL('index.html', dir), html)
+  await exportSite(fileURLToPath(new URL('../dist/viewer/', import.meta.url)))
 }

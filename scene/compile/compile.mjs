@@ -1,0 +1,202 @@
+import { build } from 'esbuild'
+import { createHash } from 'node:crypto'
+import { cpus } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { Worker } from 'node:worker_threads'
+import { species, speciesNames } from '../library/species.js'
+import { models, thinning } from '../library/plants.js'
+import { Soup, mason, stride } from './soup.js'
+import { pack } from './pack.js'
+import { paginate, ready, saver } from './tiles.js'
+import { typeface } from './letters.js'
+import { city as collector } from './city.js'
+
+const scene = fileURLToPath(new URL('../', import.meta.url))
+const cache = fileURLToPath(new URL('../../node_modules/.cache/minneapolis/', import.meta.url))
+export const world = { x: -8192, z: -8192, size: 16384, cell: 128 }
+
+const own = fileURLToPath(new URL('./', import.meta.url)), library = join(scene, 'library')
+
+async function bundlePlaces(places) {
+  const { outputFiles: [{ contents }] } = await build({
+    stdin: { contents: places.map((p, i) => `export { default as place${i} } from ${JSON.stringify(p)}`).join('\n'), resolveDir: scene },
+    bundle: true, format: 'esm', platform: 'node', target: 'es2022', write: false, logLevel: 'error',
+    external: ['three', 'opentype.js', 'meshoptimizer'],
+    loader: { '.webp': 'empty', '.jpg': 'empty', '.avif': 'empty', '.bin': 'binary', '.glsl': 'text' },
+  })
+  return contents
+}
+
+function fingerprint(code, sources, extra) {
+  const hash = createHash('sha256').update(code).update(JSON.stringify(sources)).update(extra?.toString() ?? '')
+  for (const folder of [own, library]) for (const name of readdirSync(folder).sort()) if (/\.m?js$/.test(name) && !/\.test\./.test(name)) hash.update(readFileSync(join(folder, name)))
+  return hash.digest('hex').slice(0, 16)
+}
+
+function crew(folder) {
+  const size = Math.max(1, Math.min(8, cpus().length - 2))
+  const waiting = [], open = new Map(), idle = []
+  let next = 0
+  const workers = Array.from({ length: size }, () => {
+    const worker = new Worker(new URL('./worker.mjs', import.meta.url), { workerData: { folder, kinds: speciesNames } })
+    worker.on('message', ({ id, result }) => { open.get(id).resolve(result); open.delete(id); idle.push(worker); feed() })
+    worker.on('error', error => { for (const job of open.values()) job.reject(error) })
+    idle.push(worker)
+    return worker
+  })
+  function feed() {
+    while (idle.length && waiting.length) {
+      const job = waiting.shift()
+      idle.pop().postMessage(job.message, job.transfer)
+    }
+  }
+  return {
+    run(message, contents) {
+      const id = next++
+      return new Promise((resolve, reject) => {
+        open.set(id, { resolve, reject })
+        const transfer = [...new Set(contents.flatMap(c => [c.position.buffer, c.traits.buffer, c.index.buffer]))]
+        waiting.push({ message: { ...message, id }, transfer })
+        feed()
+      })
+    },
+    close: () => Promise.all(workers.map(w => w.terminate())),
+  }
+}
+
+function modelFiles(save) {
+  const list = []
+  const catalog = Object.entries(models).map(([name, { variants, grow }]) => {
+    const first = list.length
+    for (let v = 0; v < variants; v++) {
+      const soup = new Soup(), make = mason(soup), groups = []
+      thinning.forEach((share, order) => {
+        const from = soup.corners
+        grow(make, soup, 811 + v * 97 + name.length * 13, share, order)
+        groups.push({ order, index: soup.index.slice(from, soup.corners) })
+      })
+      const { position, traits } = soup.take()
+      const packed = pack(position, traits, groups)
+      list.push({ name, file: save(packed.bytes, 'tile'), bytes: packed.bytes.length, gpu: packed.gpu, triangles: groups.map(g => g.index.length / 3) })
+    }
+    return [name, { first, variants }]
+  })
+  return { list, catalog: Object.fromEntries(catalog) }
+}
+
+function sort({ soups, instances, lamps }, catalog) {
+  const cells = new Map()
+  const cell = (x, z) => {
+    const limit = world.size / world.cell - 1
+    const i = Math.max(0, Math.min(limit, Math.floor((x - world.x) / world.cell))), j = Math.max(0, Math.min(limit, Math.floor((z - world.z) / world.cell)))
+    const key = j * 1024 + i
+    if (!cells.has(key)) cells.set(key, { i, j, corners: 0, instances: [], lamps: [], pieces: [] })
+    return cells.get(key)
+  }
+  for (const { soup } of soups) {
+    const { position, index, corners } = soup, triangles = corners / 3
+    const owner = new Array(triangles)
+    for (let t = 0; t < triangles; t++) {
+      const [a, b, c] = [index[t * 3] * 3, index[t * 3 + 1] * 3, index[t * 3 + 2] * 3]
+      const home = owner[t] = cell((position[a] + position[b] + position[c]) / 3, (position[a + 2] + position[b + 2] + position[c + 2]) / 3)
+      home.count = (home.count ?? 0) + 3
+    }
+    const lists = new Map()
+    for (let t = 0; t < triangles; t++) {
+      const home = owner[t]
+      let list = lists.get(home)
+      if (!list) lists.set(home, list = { data: new Uint32Array(home.count), at: 0 })
+      for (let k = 0; k < 3; k++) list.data[list.at++] = index[t * 3 + k]
+    }
+    const remap = new Int32Array(soup.vertices).fill(-1), stamp = new Int32Array(soup.vertices).fill(-1)
+    let turn = 0
+    for (const [home, { data }] of lists) {
+      turn++
+      let count = 0
+      const back = []
+      for (let i = 0; i < data.length; i++) {
+        const v = data[i]
+        if (stamp[v] !== turn) { stamp[v] = turn; remap[v] = count++; back.push(v) }
+        data[i] = remap[v]
+      }
+      const p = new Float32Array(count * 3), t = new Uint8Array(count * stride)
+      back.forEach((v, i) => {
+        p.set(position.subarray(v * 3, v * 3 + 3), i * 3)
+        t.set(soup.traits.subarray(v * stride, (v + 1) * stride), i * stride)
+      })
+      home.pieces.push({ position: p, traits: t, index: data, instances: [], lamps: [], error: 0 })
+      home.count = 0
+    }
+  }
+  for (const plant of instances) {
+    const { first, variants } = catalog[species[plant.kind].model]
+    cell(plant.x, plant.z).instances.push({ ...plant, model: first + Math.abs(Math.round(plant.x * 7.3 + plant.z * 3.1)) % variants })
+  }
+  for (const lamp of lamps) cell(lamp.spot[0], lamp.spot[2]).lamps.push(lamp)
+  return [...cells.values()]
+}
+
+export const places = ['./places/riverfront/place.js', './places/tyler-street/place.js']
+
+export async function compile({ sources = places, extra, quiet = false } = {}) {
+  const code = await bundlePlaces(sources)
+  const folder = join(cache, fingerprint(code, sources, extra))
+  if (existsSync(join(folder, 'city.json'))) return folder
+  const started = performance.now(), log = (...words) => quiet || console.log(`${((performance.now() - started) / 1000).toFixed(1).padStart(6)} s`, ...words)
+  const work = folder + '.partial'
+  rmSync(work, { recursive: true, force: true })
+  mkdirSync(work, { recursive: true })
+  await ready
+  const save = saver(work)
+  const font = weight => Uint8Array.from(readFileSync(new URL(`../../node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff`, import.meta.url))).buffer
+  const type = typeface({ 400: font(400), 700: font(700) })
+  const city = collector({ type, species: new Set(speciesNames) })
+  const file = join(work, 'places.mjs')
+  writeFileSync(file, code)
+  for (const place of Object.values(await import(pathToFileURL(file).href))) await place(city, { type })
+  await extra?.(city, { type })
+  rmSync(join(work, 'places.mjs'))
+  const triangles = city.soups.reduce((n, { soup }) => n + soup.corners / 3, 0)
+  log(`collected ${triangles.toLocaleString()} triangles, ${city.instances.length.toLocaleString()} plants, ${city.lamps.length.toLocaleString()} lamps`)
+  const { list, catalog } = modelFiles(save)
+  const cells = sort(city, catalog)
+  const sources_ = city.soups.map(({ name, marks, soup }) => ({ name, vertices: soup.vertices, marks: marks.length }))
+  city.soups.length = 0
+  log(`sorted into ${cells.length} cells`)
+  const team = crew(work)
+  let level = await Promise.all(cells.map(async ({ i, j, pieces, instances, lamps }) => {
+    const { merge } = await import('./tiles.js')
+    const content = { ...merge(pieces), instances, lamps }
+    pieces.length = 0
+    const result = await team.run({ kind: 'grow', x: world.x + i * world.cell, z: world.z + j * world.cell, size: world.cell, content }, [content])
+    return result && { i, j, result }
+  }))
+  level = level.filter(Boolean)
+  log('cells done')
+  for (let size = world.cell * 2; size <= world.size; size *= 2) {
+    const groups = new Map()
+    for (const { i, j, result } of level) {
+      const key = (j >> 1) * 1024 + (i >> 1)
+      if (!groups.has(key)) groups.set(key, { i: i >> 1, j: j >> 1, results: [] })
+      groups.get(key).results.push(result)
+    }
+    level = await Promise.all([...groups.values()].map(async ({ i, j, results }) => ({ i, j, result: await team.run({ kind: 'combine', size, results }, results.map(r => r.content)) })))
+  }
+  await team.close()
+  const root = level[0].result.node
+  const names = new Set()
+  let nodes = 0, bytes = 0
+  const count = node => { nodes++; if (!names.has(node.file)) { names.add(node.file); bytes += node.bytes } node.children?.forEach(count) }
+  count(root)
+  const facts = { triangles, nodes, tileBytes: bytes, plants: city.instances.length, lamps: city.lamps.length, places: sources_, seconds: Math.round((performance.now() - started) / 100) / 10 }
+  writeFileSync(join(work, 'city.json'), JSON.stringify({ root: paginate(root, save), models: list, species: speciesNames.map(name => ({ name, ...species[name] })) }))
+  writeFileSync(join(work, 'facts.json'), JSON.stringify(facts, null, 2))
+  rmSync(folder, { recursive: true, force: true })
+  renameSync(work, folder)
+  log(`${nodes} tiles, ${(bytes / 1e6).toFixed(1)} MB`)
+  return folder
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(await compile())

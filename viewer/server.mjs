@@ -1,8 +1,10 @@
 import { execFile } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { buildScene } from '../scene/build.mjs'
+import { buildSite } from '../scene/build.mjs'
 
 function acceptsGzip(header = '') {
   const encodings = header.toLowerCase().split(',').map(item => item.trim().split(/\s*;\s*q\s*=\s*/))
@@ -10,39 +12,53 @@ function acceptsGzip(header = '') {
   return match && Number(match[1] ?? 1) > 0
 }
 
-export async function serve({ port = 0, preview = false, journal = false } = {}) {
-  const assets = new Map()
-  const html = preview ? Buffer.from(await buildScene({ journal, assets })) : null
-  const gzip = preview ? gzipSync(html) : null
+const lasting = 'public, max-age=31536000, immutable'
+const compressible = /^text\//
+
+export async function serve({ port = 0, preview = false, journal = false, city, intercept } = {}) {
+  let site = await buildSite({ journal, city })
+  const squeezed = new Map()
   const server = createServer(async (request, response) => {
-    function send(status, body, type = 'text/plain') {
+    function send(status, body, type = 'text/plain', cache = 'no-store') {
       response.writeHead(status, {
         'Content-Type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''),
-        'Cache-Control': 'no-store',
+        'Cache-Control': cache,
         'X-Content-Type-Options': 'nosniff',
         'Cross-Origin-Resource-Policy': 'same-origin',
         'X-Frame-Options': 'SAMEORIGIN',
       })
       response.end(body)
     }
+    function sendAsset(name, body, type, cache) {
+      if (compressible.test(type) && acceptsGzip(request.headers['accept-encoding'])) {
+        if (!squeezed.has(name)) squeezed.set(name, gzipSync(body))
+        body = squeezed.get(name)
+        response.setHeader('Content-Encoding', 'gzip')
+      }
+      response.setHeader('Vary', 'Accept-Encoding')
+      response.setHeader('Content-Length', body.length)
+      return send(200, body, type, cache)
+    }
     try {
       if (request.headers.host !== '127.0.0.1:' + server.address().port ||
           request.headers['sec-fetch-site'] === 'cross-site') return send(403, 'Local viewer only')
       if (request.method !== 'GET') return send(405, 'GET only')
       const { pathname } = new URL(request.url, 'http://127.0.0.1')
+      if (await intercept?.(pathname, response)) return
       if (pathname === '/') {
-        if (!preview) return send(200, await buildScene({ journal, assets }), 'text/html')
-        const compressed = acceptsGzip(request.headers['accept-encoding'])
-        const body = compressed ? gzip : html
-        response.setHeader('Vary', 'Accept-Encoding')
-        response.setHeader('Content-Length', body.length)
-        if (compressed) response.setHeader('Content-Encoding', 'gzip')
-        return send(200, body, 'text/html')
+        if (!preview) {
+          site = await buildSite({ journal, city })
+          squeezed.clear()
+        }
+        return sendAsset('/', Buffer.from(site.html), 'text/html', 'no-store')
       }
-      const asset = assets.get(pathname.slice(1))
-      if (!asset) return send(404, 'Not found')
-      response.setHeader('Content-Length', asset.body.length)
-      return send(200, asset.body, asset.type)
+      const asset = site.files.get(pathname.slice(1))
+      if (asset) return sendAsset(pathname, asset.body, asset.type, lasting)
+      const tile = /^\/city\/([0-9a-f]+\.(?:tile|json))$/.exec(pathname)
+      if (!tile) return send(404, 'Not found')
+      const body = await readFile(join(site.tiles, tile[1])).catch(() => null)
+      if (!body) return send(404, 'Not found')
+      return sendAsset(pathname, body, tile[1].endsWith('json') ? 'application/json' : 'application/octet-stream', lasting)
     } catch (error) {
       send(500, error.message)
     }
@@ -53,7 +69,7 @@ export async function serve({ port = 0, preview = false, journal = false } = {})
     server.listen(port, '127.0.0.1', resolve)
   })
   return {
-    sizes: preview ? { raw: html.length, gzip: gzip.length } : null,
+    site,
     url: 'http://127.0.0.1:' + server.address().port,
     close: () => server.close(),
   }
@@ -61,9 +77,6 @@ export async function serve({ port = 0, preview = false, journal = false } = {})
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const viewer = await serve({ port: Number(process.env.PORT || 0), preview: process.argv.includes('--preview') })
-  if (viewer.sizes) {
-    console.log('Prebuilt scene (bytes)', viewer.sizes, '— restart after edits')
-  }
   console.log('River viewer  ' + viewer.url + '\nPress Ctrl+C to stop.')
   if (!process.argv.includes('--no-open')) {
     const command = process.platform === 'darwin' ? 'open' : 'xdg-open'

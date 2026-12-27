@@ -1,0 +1,34 @@
+import { Soup, mason } from './soup.js'
+import { writer } from './letters.js'
+import { Color, ShapeUtils, Vector2 } from 'three'
+
+const triangulate = path => ShapeUtils.triangulateShape(path.map(([x, z]) => new Vector2(x, z)), [])
+
+const linear = tint => new Color(tint).toArray()
+
+export function city({ type, species }) {
+  const soups = [], lamps = [], instances = []
+  function place(name, { origin = [0, 0], heading = 0 } = {}) {
+    const soup = new Soup({ origin, heading })
+    const marks = []
+    const { cos, sin } = soup
+    const world = ([x, y, z]) => [origin[0] + x * cos + z * sin, y, origin[1] + z * cos - x * sin]
+    const turn = ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin]
+    soups.push({ name, soup, marks })
+    function lamp(spot, tint, power, reach, aim = [0, -1, 0], spread = -.2, to = spot) {
+      const l = Math.hypot(...aim) || 1
+      const start = world(spot), end = world(to)
+      lamps.push({ spot: start, light: linear(tint).map(v => v * power), reach, aim: turn(aim).map(v => v / l), spread, along: end.map((v, k) => v - start[k]) })
+    }
+    function grow(kind, x, y, z, height, { spread = 1, yaw = 0, tone = .5, observed = false } = {}) {
+      if (!species.has(kind)) throw Error('Unknown species ' + kind)
+      const [u, v, w] = world([x, y, z])
+      instances.push({ kind, x: u, y: v, z: w, height, spread, yaw: yaw + heading, tone, observed })
+    }
+    return {
+      soup, lamp, grow, make: mason(soup), light: { lamp }, letters: { write: writer(soup, type) }, shapes: { triangulate },
+      from(source) { marks.push({ source, vertex: soup.vertices }) },
+    }
+  }
+  return { place, soups, lamps, instances }
+}

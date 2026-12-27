@@ -1,35 +1,39 @@
-import { compact } from '../scene/quality.js'
 import { MathUtils, WebGLRenderer } from 'three'
-import { createWorld } from '../scene/main.js'
+import { camera as opening, constrain, farPlane, nearPlane } from '../scene/navigation.js'
+import { createEngine } from '../scene/engine/engine.js'
+import { chicago } from '../scene/engine/sun.js'
+import { surfaceLevel } from '../scene/river/course.js'
 import { controls } from './controls.js'
 import { gestures, minFov } from './gestures.js'
 import { createCamera } from './camera.js'
 import { createFlight } from './flight.js'
 import { instruments } from './instruments.js'
 import { panels } from './panels.js'
+import { compact } from './profile.js'
 import { teleport } from './teleport.js'
 
 const swipeDistance = 24
-
+const slowArrival = 700
+export const hours = { day: chicago(2026, 8, 7, 18), night: chicago(2026, 8, 7, 22, 30) }
 const notice = document.querySelector('#notice')
+
 async function start() {
   const canvas = document.querySelector('canvas')
-  const renderer = new WebGLRenderer({ canvas, antialias: !compact, powerPreference: 'high-performance' })
-  const world = await createWorld(renderer)
-  const view = createCamera(world)
+  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' })
+  const gl = renderer.getContext()
+  const engine = await createEngine(renderer, { ...CITY, waterLevel: surfaceLevel, profile: compact ? 'compact' : 'desktop', worker: () => new Worker(CITY.worker) })
+  engine.setTime(hours.day)
+  const view = createCamera({ camera: opening, metersPerUnit: 1 })
   const { camera } = view
   const keys = new Set()
   const still = matchMedia('(prefers-reduced-motion: reduce)')
-  let dirty = true,
-    night = false,
-    elapsed = 0,
-    homeFov
+  let dirty = true, elapsed = 0, homeFov, destination
   const aim = gestures(canvas, camera, frame, (forward, right) => {
     aim.home = false
     flight.travel(forward * swipeDistance, right * swipeDistance)
     dirty = true
   })
-  const flight = createFlight(camera, world.constrain, world.metersPerUnit, world.camera, aim)
+  const flight = createFlight(camera, constrain, 1, opening, aim)
   const release = controls({ canvas, camera, aim, keys })
 
   function frame() {
@@ -37,25 +41,21 @@ async function start() {
     view.look(aim.yaw, aim.pitch, homeFov * aim.zoom)
     dirty = true
   }
-  function opening() {
-    const shot = view.resize(camera.aspect)
-    homeFov = shot.fov
-    return shot
-  }
-  let destination
   function framePlace(place) {
     destination = place
-    if (!destination) return opening()
+    if (!destination) {
+      const shot = view.resize(camera.aspect)
+      homeFov = shot.fov
+      return shot
+    }
     homeFov = MathUtils.clamp(56 / Math.min(1, camera.aspect), 56, 78)
     return destination
   }
   function resize() {
-    const width = canvas.clientWidth,
-      height = canvas.clientHeight
+    const width = canvas.clientWidth, height = canvas.clientHeight
     if (!width || !height) return
     aim.cancel()
-    const ratio = Math.min(devicePixelRatio, compact ? 1.25 : 1.65, Math.sqrt(3000000 / (width * height)))
-    renderer.setDrawingBufferSize(width, height, ratio)
+    renderer.setDrawingBufferSize(width, height, Math.min(devicePixelRatio, compact ? 1.25 : 1.65, Math.sqrt(3000000 / (width * height))))
     camera.aspect = width / height
     aim.reframe(framePlace(destination))
   }
@@ -63,34 +63,58 @@ async function start() {
   resize()
 
   const { close } = panels({ canvas, release })
-  teleport({ canvas, camera, aim, home: world.camera.position, framePlace, release, close })
+  teleport({ canvas, camera, aim, home: opening.position, framePlace, release, close })
   const display = instruments({ camera, aim })
   const lights = document.querySelectorAll('[data-light]')
-  for (const button of lights)
-    button.onclick = () => {
-      night = button.dataset.light === 'night'
-      for (const choice of lights) choice.setAttribute('aria-pressed', choice === button)
-      dirty = true
-      canvas.focus()
-    }
-
-  function render(isNight) {
-    world.update(elapsed, isNight)
-    return world.render(camera)
+  function setTime(date) {
+    engine.setTime(date)
+    const dark = engine.sky.night > .5 ? 'night' : 'day'
+    for (const choice of lights) choice.setAttribute('aria-pressed', choice.dataset.light === dark)
+    dirty = true
   }
-  const gl = renderer.getContext()
-  let last
+  for (const button of lights) button.onclick = () => {
+    setTime(hours[button.dataset.light])
+    canvas.focus()
+  }
+
+  function lens(eye) {
+    eye.near = nearPlane(eye.position)
+    eye.far = farPlane(eye.position.y)
+    eye.updateProjectionMatrix()
+  }
+  function render(eye = camera, options) {
+    lens(eye)
+    engine.tick(elapsed)
+    return engine.render(eye, options)
+  }
+
+  let missingSince
+  function report(now) {
+    const { missing, failing } = engine.status
+    if (!missing) {
+      missingSince = undefined
+      notice.hidden = true
+      return
+    }
+    missingSince ??= now
+    if (now - missingSince < slowArrival) return
+    notice.textContent = failing ? 'Connection trouble. Retrying…' : 'Loading this neighborhood…'
+    notice.hidden = false
+  }
+
+  let last = performance.now(), prepared = false
   function draw(now) {
     if (gl.isContextLost()) return
     aim.update()
-    const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08)
+    const dt = MathUtils.clamp((now - last) / 1000, 0, .08)
     last = now
     const moved = flight.fly(keys, dt)
     if (moved) aim.home = false
     display(now, moved)
+    report(now)
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
-    dirty = render(night)
+    dirty = render()
   }
   function pause() {
     release()
@@ -99,59 +123,58 @@ async function start() {
     notice.textContent = 'Graphics paused. Reload if the scene does not return.'
     notice.hidden = false
   }
-  let prepared = false
-  function resume(restored) {
-    if (!prepared) return
-    release()
-    aim.cancel()
-    if (restored) {
-      renderer.shadowMap.needsUpdate = true
-      render(!night)
-    }
-    last = performance.now()
-    dirty = true
-    draw(last)
-    if (gl.isContextLost()) return
+  function show() {
     canvas.removeAttribute('aria-busy')
     notice.hidden = true
     document.querySelector('#controls').hidden = false
   }
   canvas.addEventListener('webglcontextlost', pause)
-  canvas.addEventListener('webglcontextrestored', resume)
-  if (!gl.isContextLost()) {
-    renderer.shadowMap.needsUpdate = true
-    render(true)
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (!prepared) return
+    location.reload()
+  })
+
+  const warmed = engine.warm()
+  render()
+  await warmed
+  while (render()) {
+    if (engine.status.missing === 0 && engine.counts.tiles > 0) break
+    if (engine.status.failing) notice.textContent = 'Connection trouble. Retrying…'
+    await new Promise(resolve => setTimeout(resolve, 16))
   }
-  await world.ready()
   prepared = true
-  if (gl.isContextLost()) pause()
-  else resume()
+  performance.mark('first view')
+  show()
   if (JOURNAL_CAPTURE) {
-    window.riverBench = { renderer, world, view, display, aim, compact }
+    async function settle(eye) {
+      for (let n = 0, calm = 0; n < 1500 && calm < 3; n++) {
+        calm = render(eye, { settle: true }) ? 0 : calm + 1
+        await new Promise(resolve => setTimeout(resolve, 10))
+      }
+    }
+    window.cityBench = { renderer, engine, view, camera, aim, flight, keys, compact, settle, render, setTime, hours, chicago, display }
     window.journalShot = async (shot = {}) => {
-      if (gl.isContextLost()) throw Error('Graphics paused')
       const eye = camera.clone()
       if (shot.position) eye.position.fromArray(shot.position)
       if (shot.rotation) eye.quaternion.fromArray(shot.rotation)
       eye.fov = shot.fov ?? camera.fov
-      eye.updateProjectionMatrix()
-      const light = shot.night ?? night
-      await world.districts.prepare(eye.position)
-      world.update(0, light)
-      world.render(eye, true)
-      return {
-        image: canvas.toDataURL('image/webp', 0.9),
-        view: {
-          position: eye.position.toArray(), rotation: eye.quaternion.toArray(),
-          fov: eye.fov, night: light, width: canvas.width, height: canvas.height,
-        },
-      }
+      renderer.setAnimationLoop(null)
+      const dark = shot.night ?? engine.sky.night > .5
+      engine.setTime(shot.time ? new Date(shot.time) : dark ? hours.night : hours.day)
+      await settle(eye)
+      render(eye, { settle: true })
+      const image = canvas.toDataURL('image/webp', .9)
+      renderer.setAnimationLoop(draw)
+      return { image, view: { position: eye.position.toArray(), rotation: eye.quaternion.toArray(), fov: eye.fov, night: dark, width: canvas.width, height: canvas.height } }
     }
   }
   renderer.setAnimationLoop(draw)
+  await engine.survey()
+  dirty = true
 }
 
-start().catch((error) => {
-  notice.textContent = 'Could not load the river. ' + (error.message || error.type) + ' Reload to retry.'
+start().catch(error => {
+  notice.hidden = false
+  notice.textContent = 'Could not load Minneapolis. ' + (error.message || error.type) + ' Reload to retry.'
   console.error(error)
 })
