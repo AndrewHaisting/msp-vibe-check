@@ -70,7 +70,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   const kit = materials(uniforms, reaches.length)
   const lamps = lampGrid(uniforms), glow = glowMap(uniforms)
   const plants = garden(renderer, uniforms, catalog)
-  const mainBeds = plants.lists(), sideBeds = plants.lists()
+  const mainBeds = plants.lists(), sideBeds = plants.lists(), mirrorBeds = plants.lists()
   const stream = loader({ base, workers: [worker(), worker()], concurrency: settings.concurrency })
   const root = prepare(catalog.root)
   const nodes = new Map(), pages = new Map()
@@ -400,11 +400,11 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     p[10] = edge.z + 1
     p[14] = edge.w
     const scale = h * p[5] / 2
-    const { drawn } = choose(root, { eye: [m[12], 2 * level - m[13], m[14]], scale, tolerance: settings.tolerance * 1.6, inView: boxes, frame, want: (node, urgency) => want(node, Math.min(3, urgency * .02)), open: () => {} })
+    const { drawn } = choose(root, { eye: [m[12], 2 * level - m[13], m[14]], scale, tolerance: settings.tolerance * 2, inView: boxes, frame, want: (node, urgency) => want(node, Math.min(3, urgency * .02)), open: () => {} })
     const seen = drawn.filter(n => n.high[1] > level && boxes(n))
     const { meshes } = dress(seen, 4)
-    sideBeds.fill(seen, eye, scale, { coarsest: 1, smallest: 3 })
-    meshes.push(...sideBeds.meshes(kit.plant, 3), dome)
+    mirrorBeds.fill(seen, eye, scale, { coarsest: 2, smallest: 7 })
+    meshes.push(...mirrorBeds.meshes(kit.plant, 3), dome)
     uniforms.lens.value = scale
     uniforms.mirrorMap.value = null
     stage.children = meshes
