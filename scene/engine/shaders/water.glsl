@@ -8,7 +8,10 @@ uniform sampler2D mirrorMap;
 uniform mat4 mirrorView;
 uniform vec2 mirrorLevel;
 float swell(vec2 p){
-  return clouded(p*.11+clock*vec2(.012,.008))*1.1+clouded(p*.47-clock*vec2(.03,-.02))*.42+haze2(p*vec2(1.6,2.2)+clock*vec2(.5,.31))*.075+haze2(p*4.7-clock*vec2(.6,-.9))*.022;
+  vec2 wind=vec2(p.x*.92+p.y*.39,p.y*.92-p.x*.39);
+  float gusts=.35+1.1*clouded(p*.031+clock*vec2(.021,.013));
+  float chop=haze2(wind*vec2(.55,1.9)+clock*vec2(.22,.62))*.16+haze2(wind*vec2(1.3,4.1)-clock*vec2(.3,.95))*.06;
+  return chop*gusts+clouded(p*.11+clock*vec2(.012,.008))*1.1+clouded(p*.47-clock*vec2(.03,-.02))*.42+haze2(p*vec2(1.6,2.2)+clock*vec2(.5,.31))*.075+haze2(p*4.7-clock*vec2(.6,-.9))*.022;
 }
 
 void main(){
@@ -35,10 +38,10 @@ void main(){
   float held=mirrorLevel.y*(1.-smoothstep(.4,1.2,abs(site.y-mirrorLevel.x)));
   if(held>0.&&at.w>0.){
     vec2 uv=at.xy/at.w*.5+.5;
-    uv+=vec2(slope.x*.35+slope.y*.2,-abs(slope.x+slope.y)*1.1-(slope.y-slope.x)*.35)*min(.5,2.5/(1.+far*.06));
+    uv+=vec2(slope.x*.35+slope.y*.2,-abs(slope.x+slope.y)*.8-(slope.y-slope.x)*.35)*min(.5,2.5/(1.+far*.06));
     uv=clamp(uv,vec2(.004),vec2(.996));
     vec3 glass=vec3(0.);
-    for(int i=-2;i<=2;i++)glass+=textureLod(mirrorMap,uv+vec2(0.,float(i)*.006),1.5).rgb*.2;
+    for(int i=-2;i<=2;i++)glass+=textureLod(mirrorMap,uv+vec2(0.,float(i)*.0028),.6).rgb*.2;
     seen=mix(seen,glass,held);
   }
   float turnBy=dice(gl_FragCoord.xy)*6.283;
