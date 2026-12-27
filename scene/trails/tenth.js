@@ -4,6 +4,7 @@ import { alignment } from './alignment.js'
 export const tenthFrame = [1518, -884, 0.76, 0.65]
 export const tenthEast = -265.35,
   tenthWest = 382.11
+export const tenthBents = [198.67, 215.8, 232.98, 257.47, 267.649, 286.716, 305.67, 324.789, 342.813]
 const plan = [
   [tenthEast, 43.003, -0.354],
   [-187, 14.988, -0.354],

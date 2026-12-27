@@ -1,4 +1,5 @@
-import { tenthPath,tenthEast,tenthWest } from '../trails/tenth.js'
+import { bluffPoint, bluffLane, bluffWest, bluffEast, fallsGrid, roadAt, roadNorth, roadSouth, universityAt, universityStart, universityEnd } from '../trails/freeway.js'
+import { tenthBents, tenthPath,tenthEast,tenthWest } from '../trails/tenth.js'
 import { nineEast, nineWest, nineAt } from '../trails/nine.js'
 import { plazaPoint } from '../trails/museum-site.js'
 import { onCampus, walk, approachLevel, transitLane, trainAt, eastEnd, westEnd, terraceGrade, crossGrade } from '../trails/campus.js'
@@ -6,7 +7,7 @@ import { atStone } from '../river/stone-track.js'
 import { streetGrade } from '../river/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../trails/pitch.js'
 import { build } from 'esbuild'
-import { Scene, Vector3 } from 'three'
+import { Raycaster, Scene, Vector3 } from 'three'
 import { edgeZ, eyeHeight, inlandZ, walkY, junction } from '../parkway/profile.js'
 import assert from 'node:assert/strict'
 const bundle = await build({
@@ -211,6 +212,52 @@ for(const [t,s,h] of [[tenthEast,-1,3.177],[tenthWest,1,6.546]]){
    constrain(p,q.copy(p))
    assert.ok(Math.abs(p.y-h-eyeHeight)<.315,'Tenth lower street at '+t+' got '+p.y)
  }
+}
+scene.updateMatrixWorld(true)
+const bluffWorks=scene.children.filter(child=>/^(Bluff Street|I-35W)/.test(child.name))
+assert.ok(bluffWorks.length>=4)
+for(const d of [-2.43,-1.28,0,1.295,2.467])for(const y of [.38,1.66,2.671,3.016]){
+ p.fromArray(bluffPoint(bluffWest,d,y))
+ q.fromArray(bluffPoint(bluffEast,d,y)).sub(p)
+ const distance=q.length()
+ const hit=new Raycaster(p,q.normalize(),0,distance).intersectObjects(bluffWorks,false)[0]
+ assert.ok(!hit,'Bluff Street at '+d+', '+y+' obstructed by '+hit?.object.name+' at '+hit?.distance)
+}
+for(let u=-95;u<=88;u+=.25){
+ const bore=u>=bluffWest&&u<=bluffEast
+ for(const d of [-2.59,-1.16,0,1.21,2.59]){
+   p.fromArray(bluffPoint(u,d,.127))
+   const floor=p.y-.127
+   constrain(p,q.copy(p))
+   assert.ok(Math.abs(p.y-eyeHeight-floor)<(bore?.08:.178),'Bluff Street at '+u+' offset '+d+' got '+p.y+' expected '+(floor+eyeHeight))
+ }
+}
+for(const t of tenthBents)for(const d of [-7.01,-2.34,2.34,7.01]){
+ const [x,,z]=tenthPath.at(t).world(d)
+ const [u,v]=fallsGrid.inverse(x,z)
+ assert.ok(u<43||u>96||Math.abs(v-bluffLane(u))>4.16,'Tenth support over Bluff at '+t)
+}
+for(let t=roadNorth+.5;t<roadSouth-.388;t+=.5){
+ const row=roadAt(t)
+ for(const s of [-1,1])for(const d of [-12.81,-5.22,0,8.44,12.81]){
+  p.fromArray(row.top(s,d,.121))
+  const y=p.y-.121
+  constrain(p,q.copy(p))
+  assert.ok(Math.abs(p.y-eyeHeight-y)<.079,'I-35W at '+t+' side '+s+' offset '+d+' error '+(p.y-eyeHeight-y))
+ }
+}
+for(let u=universityStart+.25;u<universityEnd;u+=.25){
+ const {world}=universityAt(u)
+ for(const d of [-9.128,-5.1,0,4.44,9.121]){
+   p.fromArray(world(d,.238))
+   const y=p.y-.238+(Math.abs(d)>7.678?.146:0)
+   constrain(p,q.copy(p))
+   assert.ok(Math.abs(p.y-eyeHeight-y)<.104,'University Avenue at '+u+' offset '+d+' error '+(p.y-eyeHeight-y))
+ }
+}
+for(const u of [universityStart,universityEnd])for(const d of [-8.81,-3.5,1,3.5,8.81]){
+ const [x,y,z]=universityAt(u+Math.sign(u)*.18).world(d)
+ assert.ok(Math.abs(flightFloor(x,z)-eyeHeight-y)<.13,'University landing at '+u+' offset '+d)
 }
 const promenadeStart = 61
 for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {

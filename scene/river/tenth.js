@@ -1,4 +1,4 @@
-import { tenthFrame, tenthEast, tenthWest, tenthPath } from '../trails/tenth.js'
+import { tenthFrame, tenthEast, tenthWest, tenthBents, tenthPath } from '../trails/tenth.js'
 import { arcade, sections, web } from './profiles.js'
 import { tenthRide } from './tenth-ride.js'
 import { sides } from './spans.js'
@@ -135,19 +135,7 @@ export function tenth(scene, works, signs) {
   const site = works.site('Tenth Avenue', ...tenthFrame)
   ribs(site)
   girders(site, [tenthEast, -227.847, -202.37, -180.11, arches[0]])
-  girders(site, [
-    arches.at(-1),
-    198.67,
-    215.8,
-    232.98,
-    250.156,
-    267.649,
-    286.716,
-    305.67,
-    324.789,
-    342.813,
-    tenthWest,
-  ])
+  girders(site, [arches.at(-1), ...tenthBents, tenthWest])
   landings(site)
   for (const t of [-90.392, -49.543, -9.014])
     for (const s of sides) {

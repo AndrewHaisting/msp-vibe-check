@@ -50,7 +50,30 @@ void main() {
   vec3 pale=vec3(.831,.785,.686);
   vec3 yellow=vec3(.919,.418,.027);
   float pools=lamps.w;
-  if(section.w>9.5){
+  if(section.w>10.5){
+    float a=lamps.x*u-.106;
+    float center=abs(a);
+    float edge=ink(center-9.144,.077,aa.x);
+    float lane=repeatLine(a+1.8288,3.6576);
+    float dash=ink(lane,.075,aa.x)*ink(repeatLine(s+.59,12.192),1.524,aa.y)*(1.-step(8.156,center));
+    float track=ink(abs(repeatLine(a,3.6576))-.856,.269,.238)*(1.-step(9.144,center));
+    float joint=ink(repeatLine(s,4.572)+grain.y*.006,.012,aa.y);
+    float bridge=smoothstep(-220.,-219.9,s)*(1.-smoothstep(157.4,157.5,s));
+    float saw=ink(lane-.091,.012,aa.x);
+    float endJoint=ink(min(abs(s+219.425),abs(s-157.42)),.12,aa.y);
+    float strip=ink(center-9.562,.19,aa.x)*ink(repeatLine(s,.309),.094,aa.y);
+    vec3 deck=mix(vec3(.163,.157,.148),vec3(.296,.282,.264),bridge);
+    base=deck*(1.-.131*track-.081*step(9.26,center));
+    base*=1.-.478*max(joint,saw)*close-.238*strip*close;
+    base=mix(base,mix(pale,yellow,step(a,-9.)),max(edge,dash)*wear*(1.-smoothstep(.123,.488,aa.x)));
+    base=mix(base,vec3(.038,.04,.042),endJoint);
+    float rim=13.379-d;
+    ambient=.553+.447*smoothstep(.031,.715,rim);
+    float dx=a+9.534;
+    float reach=lamps.y*lamps.y+dx*dx*.82;
+    pools=.028+.374*exp(-reach*.00342);
+    base=mix(base,base*vec3(.642,.938,1.611),night);
+  }else if(section.w>9.5){
     float road=1.-step(4.22,abs(u+2.231));
     float bike=1.-step(1.9819,abs(u-4.581));
     float median=1.-step(.308,abs(u-2.2925));

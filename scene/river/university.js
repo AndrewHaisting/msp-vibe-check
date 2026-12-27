@@ -1,110 +1,19 @@
+import { bluffStreet } from '../trails/bluff.js'
 import { tenth } from './tenth.js'
 import { numberNine } from './nine-steel.js'
 import { washington } from './washington.js'
 import { universityFrame, westEnd, transitEnd, approachLevel, trainAt, transitLane, onCampus } from '../trails/campus.js'
 import { letters } from './type.js'
-import { sides, signals, approaches } from './spans.js'
-import { web, shaft, sections, pavement } from './profiles.js'
-
-const pearl = 0xd2d1ca
-function saintAnthony(site) {
-  const { box, loft, shadow, finish, water, lamp } = site
-  const y = 13.03,
-    main = [-100, 53.62]
-  for (const side of sides) {
-    const mid = side * 14.31 - 1.14
-    pavement(site, -228, 154, y, 27.53, {
-      lanes: 5,
-      walk: 0,
-      curb: 1.13,
-      lamps: 39,
-      bulbs: 0xe0eeff,
-      x: () => mid,
-      border: pearl,
-    })
-    for (const t of [-228, 154]) {
-      box(0x918a7b, mid, -4, t, 28, 34, 4.53, 0.77, 0, 0.53)
-      box(pearl, mid, y - 1.28, t, 28.1, 1.62, 5.21)
-    }
-    for (const off of [-7.03, 7.03]) {
-      const x = mid + off
-      const depth = (t) =>
-        3.42 + 4.27 * Math.max(0, 1 - Math.min(...main.map((c) => Math.abs(t - c))) / 76.82) ** 2
-      const shape = (t) => {
-        const h = depth(t)
-        return web(t, x, y - h, y - 0.43, 7.65 - 0.39 * h, 8.46)
-      }
-      const wing = (q) => -(side * off > 0 ? 1 : 0.18) * (0.33 + 0.28 * Math.cos(q * 19.1) ** 4)
-      loft(pearl, sections(-228, 154, 96, shape), 0.78, wing)
-      for (const s of sides) {
-        loft(
-          0xb1b3b3,
-          sections(-228, 154, 96, (t) =>
-            web(t, x + s * (7.65 - 0.39 * depth(t)) * 0.49, y - depth(t) - 0.081, y - depth(t) + 0.1, 0.216),
-          ),
-          0.65,
-          -0.36,
-        )
-        box(pearl, x + 4.54 * s, y - 0.68, -37, 0.61, 0.19, 382, 0.85, -0.61)
-      }
-      for (let t = -220; t < 154; t += 5.12) {
-        const h = depth(t)
-        box(0x747d86, x, y - h - 0.014, t, 7.65 - 0.39 * h, 0.057, 0.044, 0.43)
-      }
-      for (const t of main) {
-        const base = water + 3.6
-        box(0x8c8678, x, water + 1.65, t, 9.04, 6.3, 11.5, 0.78)
-        box(pearl, x, base, t, 9.18, 1.08, 11.73, 0.92, -0.33)
-        const neck = y - 17.01,
-          head = y - 7.56
-        loft(
-          pearl,
-          [
-            ...sections(base, neck, 10, (h, k) => shaft(h, x, t, 4.9, 2.44 + (1 - k) ** 2 * 5.51)),
-            ...sections(neck, head, 15, (h, k) =>
-              shaft(h, x, t, 4.9 + k ** 4 * 1.74, 2.44 + 13.68 * (1 - Math.sqrt(1 - 0.999 * k * k))),
-            ),
-          ],
-          0.89,
-          (q) => -(side * off > 0 ? 1 : 0.39) * (0.14 + 1.34 * (1 - q) ** 3 + 0.32 * q ** 4),
-        )
-        for (const s of sides) {
-          box(0x5a626c, x + s * 2.91, base + 0.65, t, 1.04, 0.44, 1.11)
-          lamp(x + s * 2.94, base + 0.9, t, 0x4f95ff, 0.48, 11)
-          loft(
-            pearl,
-            sections(-7.9, 7.9, 14, (v) =>
-              web(t + v, x + s * 3.21, head - 0.62, head + 1.11 + 2.32 * (v / 7.9) ** 2, 0.73, 0.88),
-            ),
-            0.83,
-            -1.34,
-          )
-        }
-      }
-      for (const t of [-183, 141]) {
-        box(pearl, x, -4.16, t, 3.75, 28.65, 2.34, 0.81, -0.14)
-        box(pearl, x, y - 3.84, t, 7.49, 1.16, 2.8, 0.73)
-      }
-    }
-  }
-  for (const s of sides) {
-    box(pearl, 28 * s - 1.14, y - 0.58, -37, 0.51, 0.82, 382, 0.96, -0.62)
-    for (let t = -189; t < 115; t += 56)
-      box(0x8ec5ff, 28.37 * s - 1.14, y - 0.68, t, 0.23, 0.15, 3.97, 0.67, 3.58)
-  }
-  approaches(site, -228, 154, y, 56, () => -1.14)
-  signals(site, y - 3.15, 57, -23, 66)
-  shadow(57.1, y)
-  finish()
-}
+import { sides } from './spans.js'
+import { saintAnthony } from './freeway.js'
 
 export function university(works,scene,signs) {
-  const { site } = works
   numberNine(scene,works,signs,fender)
   washington(scene,works,signs)
   greenLine(works)
-  saintAnthony(site('I-35W · St. Anthony Falls', 1458, -810, 0.68, 0.733))
-  tenth(scene,works,signs)
+  saintAnthony(scene, works)
+  tenth(scene, works, signs)
+  bluffStreet(scene, works)
 }
 
 function fender(site, t) {
