@@ -1159,5 +1159,19 @@
     "url": "https://github.com/NASA-AMMOS/3DTilesRendererJS/blob/master/src/core/renderer/API.md",
     "publisher": "NASA AMMOS",
     "type": "other"
+  },
+  {
+    "id": "shelter-bauhaus",
+    "title": "Bauhaus Brew Labs · project photography",
+    "url": "https://shelterarchitecture.com/portfolio/bauhaus-brew-labs/",
+    "publisher": "Shelter Architecture",
+    "type": "other"
+  },
+  {
+    "id": "an-crown",
+    "title": "Assembly Line · Midwest edition, page 5",
+    "url": "https://www.usmodernist.org/AN/AN-MW-2014-10.pdf#page=5",
+    "publisher": "The Architect’s Newspaper",
+    "type": "other"
   }
 ]

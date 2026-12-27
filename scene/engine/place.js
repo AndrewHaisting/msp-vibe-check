@@ -91,7 +91,7 @@ export function place(parent, site, manifest, tools) {
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, flora: manifest.flora, finishes: manifest.finishes }
       row.meshes.push(mesh)
-      if (cast && page.surface !== 'paint') {
+      if (cast && page.surface !== 'paint' && page.surface !== 'window') {
         let caster = mesh
         if (page.lighting) {
           caster = new T.InstancedMesh(entry.value, light.depth, items.length)

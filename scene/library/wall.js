@@ -23,7 +23,7 @@ function cuts(low, high, values) {
   return [...new Set([low, ...values.filter(v => v > low && v < high), high])].sort((a, b) => a - b)
 }
 
-export function wall(make, site, { from, to, bottom, top, kind, tint, seed = 0, wear = 0, openings = [], depth = .22 }) {
+export function wall(make, site, { from, to, bottom, top, kind, tint, seed = 0, wear = 0, openings = [], depth = .22, inner }) {
   const us = cuts(from, to, openings.flatMap(o => [o.u, o.u + o.w]))
   const ys = cuts(bottom, top, openings.flatMap(o => [o.y, o.y + o.h]))
   for (let j = 0; j < ys.length - 1; j++) {
@@ -34,6 +34,10 @@ export function wall(make, site, { from, to, bottom, top, kind, tint, seed = 0, 
       if (solid) start ??= us[i]
       else if (start !== undefined) {
         panel(make, site, kind, start, us[i], ys[j], ys[j + 1], 0, tint, seed, wear)
+        if (inner) {
+          const back = { point: site.point, normal: site.normal.map(v => -v), sign: -site.sign }
+          panel(make, back, inner.kind, start, us[i], ys[j], ys[j + 1], -depth, inner.tint, seed, wear)
+        }
         start = undefined
       }
     }
@@ -41,9 +45,11 @@ export function wall(make, site, { from, to, bottom, top, kind, tint, seed = 0, 
   for (const o of openings) {
     const deep = o.depth ?? depth
     const lining = o.lining ?? kind, shade = o.liningTint ?? tint
-    slab(make, site, lining, o.u - .001, o.u, o.y, o.y + o.h, -deep, 0, shade, seed, wear)
-    slab(make, site, lining, o.u + o.w, o.u + o.w + .001, o.y, o.y + o.h, -deep, 0, shade, seed, wear)
-    slab(make, site, lining, o.u, o.u + o.w, o.y + o.h, o.y + o.h + .001, -deep, 0, shade, seed, wear)
+    const back = inner ? -Math.max(depth, deep) : -deep
+    slab(make, site, lining, o.u - .001, o.u, o.y, o.y + o.h, back, 0, shade, seed, wear)
+    slab(make, site, lining, o.u + o.w, o.u + o.w + .001, o.y, o.y + o.h, back, 0, shade, seed, wear)
+    slab(make, site, lining, o.u, o.u + o.w, o.y + o.h, o.y + o.h + .001, back, 0, shade, seed, wear)
+    if (inner) slab(make, site, lining, o.u, o.u + o.w, o.y - .012, o.y, back, 0, shade, seed, wear)
     if (!o.open) sash(make, site, o, deep)
   }
 }

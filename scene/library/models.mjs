@@ -1,3 +1,4 @@
+import { trestle, stool } from './trestle.mjs'
 import { caseModel } from './bulkhead.mjs'
 import { bistro } from './bistro.mjs'
 import { rays } from './rays.mjs'
@@ -23,6 +24,9 @@ function canopy(make) {
 const crown = (stems, seed, options) => make => tree(make, 0, 0, 6, .8, seed, { stems, density: .76, ...options })
 
 export const models = {
+  trestle: { draw: trestle, size: .76, surface: 'skin', file: 'scene/library/trestle.mjs' },
+  barstool: { draw: make => stool(make, .76, 0x158898), size: .76, surface: 'skin', file: 'scene/library/trestle.mjs' },
+  seat: { draw: make => stool(make, .46, 0xc5392a), size: .46, surface: 'skin', file: 'scene/library/trestle.mjs' },
   bulkhead: caseModel,
   bistro,
   rays: { draw: rays, size: .78, detail: .08, file: 'scene/library/rays.mjs' },

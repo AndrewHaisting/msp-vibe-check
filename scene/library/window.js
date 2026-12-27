@@ -1,0 +1,32 @@
+import * as T from 'three'
+import reflection from './reflection.glsl'
+
+export function windowGlass(light) {
+  const material = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide })
+  material.forceSinglePass = true
+  material.onBeforeCompile = shader => {
+    const { noiseBook, night } = light.uniforms
+    Object.assign(shader.uniforms, { noiseBook, night })
+    const inputs = 'varying vec3 vSight, vSurface, vTint;\n'
+    shader.vertexShader = inputs + 'attribute vec4 paint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        vSight=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
+        vSurface=mat3(modelMatrix)*normal;
+        vTint=paint.rgb;
+      `)
+    shader.fragmentShader = inputs + 'uniform float night; uniform sampler2D noiseBook;\n' + reflection + shader.fragmentShader
+      .replace('#include <opaque_fragment>', `
+        vec3 ray=normalize(vSight);
+        vec3 face=normalize(vSurface);
+        float angle=abs(dot(ray,face));
+        float glare=.09+.9*pow(1.-angle,4.);
+        vec3 mirror=reflect(ray,face);
+        vec3 sky=skyward(mirror);
+        float dust=haze2((vSight+cameraPosition).xy*.34);
+        float a=glare+.06*dust;
+        gl_FragColor=vec4(mix(sky,vTint*vTint,.1)*mix(1.,.55,night),a);
+      `)
+  }
+  return material
+}

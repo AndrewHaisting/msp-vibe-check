@@ -3,10 +3,12 @@ import { surface } from '../river/survey.js'
 import { focusUniforms } from './focus.js'
 import { Fittings } from '../engine/poses.js'
 import { partUniforms } from './part-light.js'
+import reflection from './reflection.glsl'
+import { windowGlass } from './window.js'
 import hardwareCode from './hardware.glsl'
 import fabricCode from './fabric.glsl'
 
-const code = fabricCode.replace('#include <hardware>', hardwareCode)
+const code = fabricCode.replace('#include <hardware>', hardwareCode).replace('#include <reflection>', reflection)
 const scenery = '!defined(LEAVES) && !defined(USE_MAP) && !defined(HARDWARE)'
 const boundary = `
   #if ${scenery}
@@ -145,6 +147,7 @@ export function surfaces(light) {
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false }
   return {
     skin: fabric(light),
+    window: windowGlass(light),
     paint: fabric(light, offset),
     foliage: fabric(light, { side: T.DoubleSide, leaves: true }),
     plant: fabric(light, { side: T.DoubleSide, leaves: true, plant: true }),

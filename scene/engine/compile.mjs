@@ -8,7 +8,7 @@ import * as M from '../library/mason.js'
 const finishes = Object.fromEntries(Object.entries(M).filter(([, value]) => typeof value === 'number')
   .map(([name, value]) => [value, name.toLowerCase()]))
 const botanical = new Set([M.LEAF, M.BLADE, M.BARK, M.PETAL, M.FLORET])
-const foundation = new Set([M.GLASS, M.MEMBRANE, M.BRICK, M.BLOCK, M.ASPHALT, M.TURF, M.SOIL])
+const foundation = new Set([M.GLASS, M.WINDOW, M.MEMBRANE, M.BRICK, M.BLOCK, M.ASPHALT, M.TURF, M.SOIL])
 const widths = [1024, 384, 112, 64]
 const errors = [0, .55, .16, .045]
 
@@ -49,10 +49,11 @@ export function compile(recipe, store, coverage) {
 export function pack({ parts, fixtures, lettering, placements, flora }, store, coverage, shared = new Map()) {
   const bins = new Map()
   for (const part of parts) for (const span of part.spans) {
-    const tier = band(span, part.surface)
+    const surface = span.kind === M.WINDOW ? 'window' : part.surface
+    const tier = band(span, surface)
     const cell = k => Math.floor(.5 + (span.bounds[k] + span.bounds[k + 3]) / (2 * widths[tier]))
-    const key = [tier, cell(0), cell(2), part.surface].join('/')
-    if (!bins.has(key)) bins.set(key, { surface: part.surface, tier, rows: [] })
+    const key = [tier, cell(0), cell(2), surface].join('/')
+    if (!bins.has(key)) bins.set(key, { surface, tier, rows: [] })
     bins.get(key).rows.push({ part, span })
   }
   const pages = []

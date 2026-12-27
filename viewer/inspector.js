@@ -43,7 +43,9 @@ export function inspector(canvas, camera, districts, close) {
     write('code', source)
     if (file) write('code', file + ' · ' + model)
     if (species) write('code', 'scene/library/species.mjs · ' + item.species)
-    write('code', 'scene/library/fabric.glsl · ' + finish)
+    const shader = finish === 'window' ? 'window.js' :
+      ['galvanized', 'enamel', 'opal', 'filament', 'rubber'].includes(finish) ? 'hardware.glsl' : 'fabric.glsl'
+    write('code', 'scene/library/' + shader + ' · ' + finish)
     const position = item?.at ?? point
     write('small', (item ? 'Local root' : 'World hit') + ' · ' + position.map(n => n.toFixed(2)).join(', ') + ' m')
     if (item) write('small', 'Size ' + item.height.toFixed(2) + ' m · seed ' + item.seed)

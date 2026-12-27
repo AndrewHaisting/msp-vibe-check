@@ -3,22 +3,23 @@ import { M, plane, slab, panel, wall, coping, wallPack, hvac, bollard, streetHei
 import { layer } from './ground.js'
 
 const brick = 0x8c5a40, coal = 0x17191b
+const inner = { kind: M.BRICK, tint: 0xc6ad85 }
 const front = plane('z', -88.2, 1)
 
 export function bauhaus({ make, light, letters }) {
-  const small = { h: 1.35, columns: 2, rows: [.5], frame: coal, room: 4, lit: 80, depth: .24, sill: M.STONE }
-  const door = { w: 4, h: 3.5, columns: 4, rows: [.25, .5, .75], frame: 0x24282a, room: 4, lit: 100, depth: .22, bar: .06, edge: .08 }
+  const small = { h: 1.35, columns: 2, rows: [.5], frame: coal, fill: M.WINDOW, depth: .24, sill: M.STONE }
+  const door = { w: 4, h: 3.5, columns: 4, rows: [.25, .5, .75], frame: 0x24282a, fill: M.WINDOW, depth: .22, bar: .06, edge: .08 }
   const openings = []
   ;[-43.6, -38.4, -33.2].forEach((u, i) => openings.push({ ...door, u, y: 15.3, seed: 400 + i }))
-  openings.push({ u: -27.6, y: 15.32, w: 1.9, h: 2.45, columns: 2, frame: coal, room: 4, lit: 100, depth: .3, edge: .09, seed: 9 })
+  openings.push({ u: -27.6, y: 15.32, w: 1.9, h: 2.45, columns: 2, frame: coal, fill: M.WINDOW, depth: .3, edge: .09, seed: 9 })
   for (let i = 0; i < 4; i++) openings.push({ ...small, u: -44.4 + i * 5.3, y: 19.35, w: 2.2, seed: 410 + i })
   ;[-20.6, -17.1, -14.7].forEach((u, i) => openings.push(
     { ...small, u: u - .6, y: 17.6, w: 1.2, h: 1.45, seed: 414 + i },
     { ...small, u: u + (i ? -.5 : -.75), y: 15.75, w: 1, h: 1.15, columns: 1, seed: 424 + i },
   ))
   openings.push({ u: -19.45, y: 15.3, w: 1.05, h: 2.15, fill: M.PLAIN, fillTint: 0xb3231c, frame: 0x7c1a15, edge: .06, seed: 3 })
-  tallWindows.forEach((u, i) => openings.push({ u: u - 1.15, y: 15.3, w: 2.3, h: 3.8, columns: 4, rows: [.2, .4, .6, .8], frame: coal, bar: .05, room: 4, lit: 100, depth: .24, sill: M.STONE, seed: 430 + i }))
-  wall(make, front, { from: -46.8, to: 6.3, bottom: 14, top: eaves, kind: M.BRICK, tint: brick, seed: 111, wear: 62, openings })
+  tallWindows.forEach((u, i) => openings.push({ u: u - 1.15, y: 15.3, w: 2.3, h: 3.8, columns: 4, rows: [.2, .4, .6, .8], frame: coal, bar: .05, fill: M.WINDOW, depth: .24, sill: M.STONE, seed: 430 + i }))
+  wall(make, front, { from: -46.8, to: 6.3, bottom: 14, top: eaves, kind: M.BRICK, tint: brick, seed: 111, wear: 62, inner, openings })
   for (let u = -46.8; u < -22; u += 5.3) slab(make, front, M.BRICK, u, u + .42, 14, eaves - .3, 0, .09, brick, 112, 60)
   slab(make, front, M.CONCRETE, -46.8, 6.3, 14, 15.42, 0, .04, 0x8f8878, 5, 80)
   slab(make, front, M.BRICK, -46.8, 6.3, eaves - .3, eaves, 0, .12, brick, 113, 60)
@@ -65,7 +66,7 @@ function redDoorCanopy(make) {
 function glassSlope(make) {
   const z0 = front.point(0, 0, -.1)[2], x0 = -46.8, x1 = 6.3
   const at = (x, t, d = 0) => [x, eaves + (crestY - eaves) * t + d * .46, z0 + (crestZ - z0) * t + d * .88]
-  make.face(M.GLASS, [at(x0, 0), at(x1, 0), at(x1, 1), at(x0, 1)], 0x5a666c, 7, 4, 100, [0, .46, .888])
+  make.face(M.WINDOW, [at(x0, 0), at(x1, 0), at(x1, 1), at(x0, 1)], 0x5a666c, 7, 4, 100, [0, .46, .888])
   for (let i = 0; i <= 40; i++) {
     const x = x0 + (x1 - x0) * i / 40, bay = i % 4 === 0
     make.beam(bay ? M.STEEL : M.PLAIN, at(x, 0, .02), at(x, 1, .02), bay ? .2 : .05, .09, bay ? 0x3a2a22 : 0x202325, 5)
@@ -96,6 +97,7 @@ function roofline(make) {
   const z0 = -103.1, z1 = crestZ, y1 = crestY, y0 = 23.5
   const at = (x, z, d = 0) => [x, y0 + (y1 - y0) * (z - z0) / (z1 - z0) + d, z]
   make.face(M.MEMBRANE, [at(-46.6, z1), at(6.1, z1), at(6.1, z0), at(-46.6, z0)], 0x4c4e50, 6, 0, 0, [0, 1, 0])
+  make.face(M.RIBBED, [at(-46.7, z0, -.06), at(6.2, z0, -.06), at(6.2, z1, -.06), at(-46.7, z1, -.06)], 0x59524b, 8, 40, 120, [0, -1, 0])
   for (const [x, z] of [[-41, -94], [-17, -93.6], [3.4, -92.6], [-31, -98]]) hvac(make, x, at(0, z)[1], z, 1.7, 1.3, 1.4)
   make.box(M.RIBBED, -24.6, -23.2, 24, 25.7, -96, -94.6, 0x9a4a30, 4, 45)
   for (const [x, z, h, r] of [[-11, -94.4, 2.6, .22], [-10.2, -94.4, 2.2, .14], [-36, -96, 1.5, .12]]) {
@@ -106,10 +108,10 @@ function roofline(make) {
 }
 
 function rear(make, light) {
-  const steel = { columns: 4, rows: [.33, .66], frame: 0x2a2e30, room: 2, lit: 70, depth: .2, sill: M.STONE }
+  const steel = { columns: 4, rows: [.33, .66], frame: 0x2a2e30, fill: M.WINDOW, depth: .2, sill: M.STONE }
   const back = plane('z', -103, -1)
   wall(make, back, {
-    from: -46.8, to: 6.3, bottom: 13.8, top: 23.8, kind: M.BRICK, tint: brick, seed: 114, wear: 80,
+    from: -46.8, to: 6.3, bottom: 13.8, top: 23.8, kind: M.BRICK, tint: brick, seed: 114, wear: 80, inner,
     openings: [
       ...Array.from({ length: 8 }, (_, i) => ({ ...steel, u: -44.6 + i * 6.1, y: 18.7, w: 3.9, h: 2.6, seed: 430 + i })),
       { u: -7.4, y: 14.8, w: 3.4, h: 3.5, fill: M.RIBBED, fillTint: 0x92968f, frame: 0x4b5051, seed: 8 },
@@ -118,7 +120,7 @@ function rear(make, light) {
   })
   coping(make, back, -46.8, 6.3, 23.8, 0x3e4244)
   wall(make, plane('x', 6.3, 1), {
-    from: -103, to: -88.2, bottom: 13.8, top: 23.5, kind: M.BRICK, tint: brick, seed: 115, wear: 75,
+    from: -103, to: -88.2, bottom: 13.8, top: 23.5, kind: M.BRICK, tint: brick, seed: 115, wear: 75, inner,
     openings: [{ ...steel, u: -101, y: 18.7, w: 4, h: 2.6, seed: 440 }, { ...steel, u: -94.6, y: 18.7, w: 4, h: 2.6, seed: 441 }],
   })
   patioFront(make)
@@ -148,14 +150,14 @@ function frontYard(make, letters) {
 
 function patioFront(make) {
   const site = plane('x', -46.8, -1)
-  const open = { y: 15.3, h: 5, w: 3.9, columns: 1, rows: 1, frame: 0x241f1d, room: 5, lit: 100, depth: .35, bar: .06, edge: .1 }
+  const open = { y: 15.3, h: 5, w: 3.9, columns: 1, rows: 1, frame: 0x241f1d, open: true, depth: .35, bar: .06, edge: .1 }
   wall(make, site, {
-    from: -103, to: -88.2, bottom: 13.8, top: 22, kind: M.BRICK, tint: 0xa88a5e, seed: 116, wear: 70,
+    from: -103, to: -88.2, bottom: 13.8, top: 22, kind: M.BRICK, tint: 0xa88a5e, seed: 116, wear: 70, inner,
     openings: [
       { ...open, u: -102.7, seed: 442 },
       { ...open, u: -98.2, seed: 443 },
-      { ...open, u: -92.12, w: 1.04, h: 2.6, rows: [.35], room: 4, seed: 444 },
-      { ...open, u: -90.3, w: 1.75, h: 4.7, columns: 3, rows: [.2, .4, .6, .8], room: 4, seed: 445 },
+      { ...open, u: -92.12, w: 1.04, h: 2.6, rows: [.35], open: false, fill: M.WINDOW, seed: 444 },
+      { ...open, u: -90.3, w: 1.75, h: 4.7, columns: 3, rows: [.2, .4, .6, .8], open: false, fill: M.WINDOW, seed: 445 },
     ],
   })
   panel(make, site, M.BRICK, -103, -88.2, 22, 25.2, 0, brick, 116, 80)

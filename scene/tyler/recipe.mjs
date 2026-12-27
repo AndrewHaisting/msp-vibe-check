@@ -1,6 +1,7 @@
 import { openGround, pavement, lotMarks, frontMarks } from '../districts/tyler/ground.js'
 import { livefront, passage, northRow } from '../districts/tyler/front.js'
 import { shed } from '../districts/tyler/shed.js'
+import { taproom } from '../districts/tyler/taproom.js'
 import { bauhaus, patio, wingLoft } from '../districts/tyler/bauhaus.js'
 import { lotLight, planting, alley } from '../districts/tyler/yard.js'
 import { frost, westSheds, stacks, stacksYard } from '../districts/tyler/row.js'
@@ -18,6 +19,7 @@ export default function tyler(group) {
   part('front', 'skin', livefront, passage, northRow)
   part('shed', 'skin', shed)
   part('bauhaus', 'skin', bauhaus, patio)
+  part('taproom', 'skin', taproom)
   part('yard', 'skin', lotLight, alley)
   part('row', 'skin', frost, westSheds, stacks)
   part('works', 'skin', utilities, signs, tracks, rearFence)

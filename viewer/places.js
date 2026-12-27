@@ -15,6 +15,7 @@ export const stops = [
     [
       ['Livefront', -677.38, 15.11, -2005.62, 0.239, 0.07],
       ['Tyler Street · cage light', -695.31835, 19.3, -2039.14185, .53881, 0],
+      ['Bauhaus · taproom', -647.59918, 16.85, -2123.25307, 2.00881, .058],
       ['Bauhaus · string lights', -660.77005, 19.40041, -2111.12604, .53881, 0],
       ['Plymouth underpass', -1011.15, 4.076, 93.22, -1.389, -0.076],
       ['Graco Park · wildflowers', -1137, 2.32, 62, 0.02, -0.24],
