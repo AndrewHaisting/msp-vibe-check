@@ -507,3 +507,74 @@ test('failure during ascent preserves the opening map and retries only missing c
   await page.evaluate(() => window.riverBench.world.prepareMaps(window.riverBench.view.camera.position))
   assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
 })
+
+test('restoring a streamed place relights its geometry without downloading the block again', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 800, height: 540 } })
+  let requests = 0
+  page.on('request', request => { if (/-tyler\.bin$/.test(request.url())) requests++ })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.journalShot)
+  await page.click('#altitude')
+  await page.getByRole('button', { name: 'Tyler Street · cage light' }).click()
+  const mounted = () => page.waitForFunction(() => {
+    const { world } = window.riverBench
+    return world.districts.mounted.tyler && world.status.state === 'ready' && world.districts.stats.shadowBytes > 0
+  })
+  await mounted()
+  const compare = () => page.evaluate(async () => {
+    const { image } = await window.journalShot()
+    if (!window.previousImage) window.previousImage = image
+    return image === window.previousImage
+  })
+  await compare()
+  await page.evaluate(() => {
+    const control = window.riverBench.renderer.getContext().getExtension('WEBGL_lose_context')
+    window.restore = () => control.restoreContext()
+    control.loseContext()
+  })
+  await page.locator('#notice').waitFor()
+  assert.equal(await page.evaluate(() => window.riverBench.world.districts.mounted.tyler), false)
+  await nextFrame(page)
+  await page.evaluate(() => window.restore())
+  await page.locator('#notice').waitFor({ state: 'hidden' })
+  await mounted()
+  assert.ok(await compare())
+  assert.equal(requests, 1)
+})
+
+test('a corrupt root page keeps the whole fallback until a retry can replace it', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 960, height: 640 } })
+  let broken, attempts = 0, good = 0
+  await page.route('**/*-mesh.bin', route => {
+    const url = route.request().url()
+    broken ??= url
+    if (url === broken && ++attempts <= 3)
+      return route.fulfill({ contentType: 'application/octet-stream', body: 'incomplete' })
+    good++
+    return route.continue()
+  })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  await page.click('#altitude')
+  await page.getByRole('button', { name: 'Livefront' }).click()
+  const retry = page.getByRole('button', { name: 'Retry' })
+  await retry.waitFor()
+  await page.waitForFunction(() => !window.riverBench.world.districts.stats.waiting)
+  const mounted = () => page.evaluate(() => window.riverBench.world.districts.mounted.tyler)
+  assert.equal(await mounted(), false)
+  assert.equal(attempts, 3)
+  const before = good
+  assert.ok(before > 10)
+  await retry.click()
+  await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
+  assert.equal(attempts, 4)
+  assert.equal(good - before, 1)
+})

@@ -122,3 +122,18 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500 
 
   return { begin, want, advance, retry, clear: () => entries.forEach(free) }
 }
+
+export function admission(candidates, limit, capacity) {
+  candidates.sort((a, b) => a.distance - b.distance)
+  const admitted = []
+  let bytes = 0, deferred = 0
+  for (const item of candidates) {
+    if (admitted.length >= limit || bytes + item.site.baseMemory > capacity) {
+      deferred++
+      continue
+    }
+    bytes += item.site.baseMemory
+    admitted.push(item)
+  }
+  return { admitted, deferred }
+}

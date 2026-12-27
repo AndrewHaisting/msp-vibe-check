@@ -1,5 +1,5 @@
 import { sites, embedded } from './catalog.js'
-import { pool, unpack } from './pool.js'
+import { pool, unpack, admission } from './pool.js'
 import { spatialIndex } from './space.js'
 import { geometry } from './mesh.js'
 import { focusShadows } from '../library/focus.js'
@@ -10,9 +10,10 @@ export function stream(parent, tools, catalog = sites) {
   const { compact, renderer } = tools
   const search = spatialIndex(catalog, 580)
   const active = new Map()
+  const capacity = (compact ? 40 : 80) * 1024 ** 2
   const cache = pool({
     fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry,
-    capacity: (compact ? 40 : 80) * 1024 ** 2,
+    capacity,
   })
   const grain = noiseBook()
   const focus = focusShadows(tools)
@@ -27,38 +28,38 @@ export function stream(parent, tools, catalog = sites) {
       const distance = site.box.distanceToPoint(position)
       if (distance < (active.has(site) ? 580 : 490)) candidates.push({ site, distance })
     }
-    candidates.sort((a, b) => a.distance - b.distance)
-    candidates.length = Math.min(candidates.length, compact ? 2 : 4)
+    const { admitted, deferred } = admission(candidates, compact ? 2 : 4, capacity)
     for (const [site, job] of active) {
-      if (!candidates.some(item => site === item.site)) {
+      if (!admitted.some(item => site === item.site)) {
         job.place?.dispose()
         active.delete(site)
       }
     }
-    for (const { site, distance } of candidates) {
-      const entry = cache.want({ ...site, memory: site.bytes * 8 }, distance - 10000)
+    for (const { site, distance } of admitted) {
+      const entry = cache.want(site, distance - 10000)
       if (!active.has(site)) active.set(site, {})
       const job = active.get(site)
       if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain })
       job.place?.select(cache, position, pixels, distance)
     }
-    return candidates
+    return { admitted, deferred }
   }
 
   function tick(position, pixels) {
     const deadline = performance.now() + 3
-    const candidates = select(position, pixels)
-    if (!noiseReady && candidates.length) {
+    const { admitted, deferred } = select(position, pixels)
+    let unfinished = !noiseReady && admitted.length > 0
+    if (unfinished) {
       do {
         noiseReady = !fillNoise(grain)
       } while (!noiseReady && performance.now() < deadline)
     }
     stats = cache.advance(Math.max(0, deadline - performance.now()))
-    let unfinished = false
+    stats.deferred = deferred
     const blocks = []
-    for (const { site, distance } of candidates) {
+    for (const { site, distance } of admitted) {
       const job = active.get(site)
-      if (!job.place?.advance(deadline)) unfinished = true
+      if (job.place && !job.place.advance(deadline)) unfinished = true
       if (job.place?.mounted) {
         job.place.distance = distance
         blocks.push(job.place)
@@ -66,8 +67,8 @@ export function stream(parent, tools, catalog = sites) {
     }
     focus.update(position, blocks)
     stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes)
-    failed = Boolean(stats.failed || stats.skipped)
-    const waiting = stats.waiting > 0 || (unfinished && !failed)
+    failed = Boolean(stats.failed)
+    const waiting = Boolean(stats.waiting || stats.uploads || unfinished)
     if (waiting && !pending) start = performance.now()
     pending = waiting
     return pending
@@ -86,6 +87,13 @@ export function stream(parent, tools, catalog = sites) {
       preparing = false
     }
   }
+
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    focus.reset()
+    for (const job of active.values()) job.place?.dispose()
+    active.clear()
+    pending = failed = false
+  })
 
   return {
     prepare, retry: cache.retry,

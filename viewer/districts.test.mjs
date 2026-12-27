@@ -5,7 +5,7 @@ import { Vector3 } from 'three'
 import { compile } from '../scene/engine/compile.mjs'
 import { geometry } from '../scene/engine/mesh.js'
 import { decode } from '../scene/engine/codec.js'
-import { pool } from '../scene/engine/pool.js'
+import { admission, pool } from '../scene/engine/pool.js'
 import { spatialIndex } from '../scene/engine/space.js'
 import { STEEL, GLASS } from '../scene/library/mason.js'
 
@@ -78,6 +78,15 @@ test('shared downloads coalesce and the byte ceiling evicts the oldest unreferen
   assert.equal(released, 1)
   cache.clear()
   assert.equal(released, 3)
+})
+
+test('admit complete foundations before refinement and leave oversize shells in place', () => {
+  const lots = [17, 15, 11, 2].map((baseMemory, i) => ({ distance: 10 * i, site: { baseMemory } }))
+  const { admitted, deferred } = admission(lots.slice().reverse(), 4, 30)
+  assert.deepEqual(admitted, [lots[0], lots[2], lots[3]])
+  assert.equal(deferred, 1)
+  assert.deepEqual(admission(lots, 1, 10).admitted, [lots[3]])
+  assert.equal(admission(lots, 2, 80).admitted.length, 2)
 })
 
 test('departing aborts downloads and a late response cannot populate a new visit', async () => {

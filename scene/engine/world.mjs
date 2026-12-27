@@ -14,8 +14,11 @@ export function publish(store, sources = places, programs = new Set()) {
     const { roofs, ...manifest } = compile(recipe, data => store('mesh.bin', data), site.coverage)
     for (const page of manifest.pages) programs.add((page.model ? 'instance/' : '') + page.surface)
     if (manifest.lettering.length) programs.add('glyphs')
-    const data = gzipSync(JSON.stringify(manifest))
+    const body = Buffer.from(JSON.stringify(manifest))
+    const data = gzipSync(body)
+    const memory = body.length * 3
+    const baseMemory = manifest.pages.reduce((total, page) => total + (page.tier ? 0 : page.memory), memory)
     const url = store(site.id + '.bin', data)
-    return { ...site, roofs, url, bytes: data.length }
+    return { ...site, roofs, url, bytes: data.length, memory, baseMemory }
   })
 }

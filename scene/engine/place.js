@@ -107,7 +107,7 @@ export function place(parent, site, manifest, tools) {
         required.delete(row)
         yield
       }
-      if (required.size) yield false
+      if (required.size) yield [...required].some(row => row.entry?.value && !row.entry.blocked)
     }
     while (light.bake()) yield
     parent.add(group)
@@ -121,7 +121,7 @@ export function place(parent, site, manifest, tools) {
   function advance(deadline) {
     let count = 0
     while (!mounted && performance.now() < deadline && count++ < 4) {
-      if (builder.next().value === false) return
+      if (builder.next().value === false) return true
     }
     if (!mounted) return
     for (const row of pages) {
@@ -136,7 +136,7 @@ export function place(parent, site, manifest, tools) {
       group.updateMatrixWorld(true)
     }
     changed = false
-    return pages.every(row => !row.entry || row.entry.blocked || row.meshes)
+    return pages.every(row => !row.entry?.value || row.entry.blocked || row.meshes)
   }
 
   function dispose() {
