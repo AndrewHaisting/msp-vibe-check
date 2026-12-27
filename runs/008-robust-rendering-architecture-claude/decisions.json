@@ -698,5 +698,67 @@
     ],
     "id": "repair-the-glass-my-black-block-fix-broke",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer",
+      "renderer",
+      "controls"
+    ],
+    "disciplines": [
+      "tooling",
+      "interaction",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "opportunity": "Two rendering systems in one folder would send the next author to the wrong one. The brief also asks for routine tests that don't need a phone.",
+    "evidence": "I ran all 22 old test files. Seventeen still passed, and five couldn't load after I moved code. Four of those that passed only tested parts the new engine replaces.",
+    "approach": "I ported the camera, globe, parkway, scoring and browser tests, and dropped the four files for removed parts. New browser tests cover failed downloads, repeated trips on a small memory budget and invalid pixels. Then I deleted 23 modules nothing used.",
+    "result": "I kept it. All 90 tests pass in 47 seconds, and the compiled city's index is identical. The ported tests caught two bugs. The Day button did nothing after switching to night, and shadows could stay out of date with reduced motion. Both are fixed. Losing the graphics context still returns visitors to the opening view, so that comes next.",
+    "measurements": [
+      {
+        "metric": "Routine test time",
+        "value": 47.5,
+        "unit": "s",
+        "context": "npm run viewer:test, 90 tests, laptop"
+      },
+      {
+        "metric": "Lines removed",
+        "value": 3766,
+        "unit": "lines",
+        "context": "last cleanup step, excludes tests removed earlier in the same change"
+      }
+    ],
+    "startedAt": "2026-12-27T19:31:00.811Z",
+    "timestamp": "2026-12-27T19:36:55.045Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4042086,
+      "cachedInputTokens": 4004381,
+      "outputTokens": 15227
+    },
+    "nestedStudyIds": [],
+    "title": "Retire the old renderer and keep the tests that still protect the city",
+    "commits": [
+      "d1c4bbafec3d69d37f620b3991467087a83a8fdc"
+    ],
+    "id": "retire-the-old-renderer-and-keep-the-tests-that-still-protect-the-city",
+    "researchRefs": []
   }
 ]
