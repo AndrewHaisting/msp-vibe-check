@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { surface } from '../river/survey.js'
 import { focusUniforms } from './focus.js'
+import { Fittings } from '../engine/poses.js'
 import { partUniforms } from './part-light.js'
 import hardwareCode from './hardware.glsl'
 import fabricCode from './fabric.glsl'
@@ -38,6 +39,9 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
     Object.assign(shader.uniforms, light.uniforms, hardware)
     shader.vertexShader = `
       #ifdef HARDWARE
+        #define USE_INSTANCING
+        attribute uint placement;
+        uniform sampler2D poses;
         uniform mat4 partProjection[4];
         varying vec3 vPart, vPartFace, vPartRay, vProjected;
         flat varying float vPatina;
@@ -48,7 +52,17 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
       attribute vec4 trait;
       varying vec3 vBlock, vFace, vRay, vPaint;
       flat varying vec4 vTrait;
-    ` + shader.vertexShader.replace('#include <begin_vertex>', `
+    ` + shader.vertexShader.replace('#include <beginnormal_vertex>', `
+      #ifdef HARDWARE
+        int w=textureSize(poses,0).x;
+        int id=int(placement)*2;
+        ivec2 uv=ivec2(id%w,id/w);
+        vec4 p=texelFetch(poses,uv,0);
+        vec2 turn=texelFetch(poses,uv+ivec2(1,0),0).xy;
+        mat4 instanceMatrix=mat4(turn.x,0.,-turn.y,0., 0.,p.w,0.,0., turn.y,0.,turn.x,0., p.xyz,1.);
+      #endif
+      #include <beginnormal_vertex>
+    `).replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vBlock=position;
       vFace=normal;
@@ -162,13 +176,14 @@ export function primer(scene, renderer, programs) {
   for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
   const root = new T.Group()
   root.position.y = -1e7
-  materials.hardware = fabric({ uniforms }, { hardware: partUniforms(depth) })
+  materials.hardware = fabric({ uniforms }, { hardware: { ...partUniforms(depth), poses: { value: lamps } } })
   for (const program of programs) {
     const name = program.split('/').at(-1)
     const material = materials[name]
-    const mesh = program.startsWith('instance/')
-      ? new T.InstancedMesh(geometry, material, 1)
-      : new T.Mesh(geometry, material)
+    let mesh
+    if (name === 'hardware') mesh = new Fittings(geometry, material, { first: 0, length: 1 }, 1)
+    else if (program.startsWith('instance/')) mesh = new T.InstancedMesh(geometry, material, 1)
+    else mesh = new T.Mesh(geometry, material)
     if (name === 'plant') mesh.setColorAt(0, new T.Color())
     mesh.frustumCulled = false
     mesh.layers.set(1)
@@ -177,7 +192,7 @@ export function primer(scene, renderer, programs) {
   scene.add(root)
   function release() {
     root.removeFromParent()
-    for (const mesh of root.children) if (mesh.isInstancedMesh) mesh.dispose()
+    for (const mesh of root.children) mesh.dispose?.()
     geometry.dispose()
     map.dispose()
     depth.dispose()

@@ -1,0 +1,64 @@
+import { DataTexture, FloatType, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Mesh, RGBAFormat } from 'three'
+
+export function layout(length) {
+  const width = Math.min(256, length)
+  return [width * 2, Math.ceil(length / width)]
+}
+
+export function poseTable(cells, size) {
+  const [width, height] = layout(cells.reduce((sum, cell) => sum + cell.length, 0))
+  const data = new Float32Array(width * height * 4)
+  let cursor = 0
+  for (const cell of cells) {
+    cell.first = cursor / 8
+    data.set(cell.data, cursor)
+    for (let i = 0; i < cell.length; i++, cursor += 8) {
+      const scale = data[cursor + 3] / size
+      data[cursor + 3] = scale
+      data[cursor + 4] *= scale
+      data[cursor + 5] *= scale
+    }
+  }
+  const texture = new DataTexture(data, width, height, RGBAFormat, FloatType)
+  texture.needsUpdate = true
+  return texture
+}
+
+export class Fittings extends Mesh {
+  constructor(source, material, cell, size) {
+    const shape = new InstancedBufferGeometry()
+    shape.attributes = { ...source.attributes }
+    shape.index = source.index
+    shape.boundingBox = source.boundingBox
+    shape.boundingSphere = source.boundingSphere
+    const ids = new Uint32Array(cell.length)
+    for (let i = 0; i < ids.length; i++) ids[i] = cell.first + i
+    shape.setAttribute('placement', new InstancedBufferAttribute(ids, 1))
+    super(shape, material)
+    this.size = size
+    this.cell = cell
+    this.count = cell.length
+  }
+
+  get count() { return this.geometry.instanceCount }
+  set count(value) { this.geometry.instanceCount = value }
+
+  getMatrixAt(i, matrix) {
+    const { first, data } = this.cell
+    const k = (this.geometry.attributes.placement.array[i] - first) * 8
+    const h = data[k + 3] / this.size
+    const c = h * data[k + 4], s = h * data[k + 5]
+    matrix.set(c, 0, s, data[k], 0, h, 0, data[k + 1], -s, 0, c, data[k + 2], 0, 0, 0, 1)
+  }
+
+  raycast(ray, hits) {
+    InstancedMesh.prototype.raycast.call(this, ray, hits)
+  }
+
+  dispose() {
+    const shape = this.geometry
+    shape.index = null
+    shape.attributes = { placement: shape.attributes.placement }
+    shape.dispose()
+  }
+}

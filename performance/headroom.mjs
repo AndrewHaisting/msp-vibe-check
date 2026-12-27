@@ -24,12 +24,12 @@ async function examine({ pose, capture }) {
       const stage = source.role === 'proxy' ? 'proxy-' + source.layer : source.role ?? source.layer ?? source.error
       const key = [source.site, source.model ?? 'static', stage ?? ''].join('/')
       const item = draws[key] ??= { calls: 0, instances: 0, triangles: 0, samples: 0, selfShadow: false }
-      const count = mesh.isInstancedMesh ? mesh.count : 1
+      const count = mesh.userData.item ? mesh.count : 1
       item.calls++
       item.instances += count
       item.triangles += count * (shape.index?.count ?? shape.attributes.position.count) / 3
       item.selfShadow ||= Boolean(source.shadow?.value)
-      if (mesh.isInstancedMesh) for (let i = 0; i < count; i++)
+      if (mesh.userData.item) for (let i = 0; i < count; i++)
         if (mesh.userData.item(i).source.startsWith('performance/')) item.samples++
     }
     return render.apply(this, arguments)

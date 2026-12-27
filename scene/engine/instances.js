@@ -3,7 +3,7 @@ import { Color, DynamicDrawUsage, Sphere } from 'three'
 const sphere = new Sphere()
 const color = new Color()
 
-function writeTransforms(batch, size, matrices) {
+export function writeTransforms(batch, size, matrices) {
   const { data, length } = batch
   for (let i = 0; i < length; i++) {
     const offset = i * 16, k = i * 8
@@ -20,25 +20,23 @@ function writeTransforms(batch, size, matrices) {
   }
 }
 
-function prepare(batch, size) {
+function prepare(batch) {
   const { data, length, bounds } = batch
-  const matrices = new Float32Array(length * 16)
   const radii = new Float32Array(length), distances = new Float32Array(length)
   const visible = new Uint32Array(length)
-  writeTransforms(batch, size, matrices)
   for (let i = 0; i < length; i++) {
     const k = i * 8
     radii[i] = data[k + 3] * Math.max(1, Math.hypot(data[k + 4], data[k + 5]))
   }
-  const record = { matrices, visible, distances, length: 0, select }
+  const record = { visible, distances, length: 0, select }
   function select(eye, frustum, turn) {
     if (turn !== undefined && record.turn === turn) return
     record.turn = turn
     let n = 0
     if (!frustum || frustum.intersectsBox(bounds)) {
       for (let i = 0; i < length; i++) {
-        const offset = i * 16, r = radii[i]
-        const x = matrices[offset + 12], y = matrices[offset + 13], z = matrices[offset + 14]
+        const k = i * 8, r = radii[i]
+        const x = data[k], y = data[k + 1], z = data[k + 2]
         if (frustum) {
           sphere.center.set(x, y, z)
           sphere.radius = r * batch.reach
@@ -60,18 +58,24 @@ export function placeInstances(mesh, batch, { size, error, surface, role }) {
   if (surface === 'plant') mesh.setColorAt(0, color.setHex(0xffffff))
   mesh.boundingBox = bounds
   mesh.boundingSphere = bounds.getBoundingSphere(new Sphere())
+  const placement = mesh.geometry.attributes.placement
   if (!error && role !== 'shell') {
-    writeTransforms(batch, size, mesh.instanceMatrix.array)
+    if (!placement) writeTransforms(batch, size, mesh.instanceMatrix.array)
     if (mesh.instanceColor) for (let i = 0; i < length; i++) mesh.setColorAt(i, tint(i))
     mesh.userData.item = batch.item
     return
   }
-  const records = batch.prepared ??= prepare(batch, size)
-  if (!error) mesh.instanceMatrix.array.set(records.matrices)
+  const records = batch.prepared ??= prepare(batch)
+  if (!placement && !records.matrices) {
+    records.matrices = new Float32Array(16 * length)
+    writeTransforms(batch, size, records.matrices)
+  }
   const active = mesh.userData.active = new Uint8Array(length)
-  const displayed = new Uint32Array(length)
-  mesh.userData.item = i => batch.item(displayed[i])
-  mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+  const displayed = placement?.array ?? new Uint32Array(length)
+  const first = placement ? batch.first : 0
+  const buffer = placement ?? mesh.instanceMatrix
+  mesh.userData.item = i => batch.item(displayed[i] - first)
+  buffer.setUsage(DynamicDrawUsage)
   let previous = 0
   mesh.userData.filter = (eye, pixels, frustum, finer, turn) => {
     const range = error ? pixels * error / size + batch.reach : Infinity
@@ -80,7 +84,6 @@ export function placeInstances(mesh, batch, { size, error, surface, role }) {
     if (bounds.distanceToPoint(eye) <= range * 1.5 * radius) {
       records.select(eye, frustum, turn)
       const { matrices, visible, distances, length } = records
-      const dest = mesh.instanceMatrix.array
       for (let k = 0; k < length; k++) {
         const i = visible[k]
         if (finer?.[i]) {
@@ -92,19 +95,19 @@ export function placeInstances(mesh, batch, { size, error, surface, role }) {
           continue
         }
         active[i] = 1
-        if (count >= previous || displayed[count] !== i) {
-          for (let j = 0; j < 16; j++) dest[count * 16 + j] = matrices[i * 16 + j]
+        if (count >= previous || displayed[count] !== first + i) {
+          if (!placement) for (let j = 0; j < 16; j++) buffer.array[count * 16 + j] = matrices[i * 16 + j]
           if (mesh.instanceColor) mesh.setColorAt(count, tint(i))
-          displayed[count] = i
+          displayed[count] = first + i
           changed = true
         }
         count++
       }
     } else active.fill(0)
     if (changed) {
-      mesh.instanceMatrix.clearUpdateRanges()
-      mesh.instanceMatrix.addUpdateRange(0, count * 16)
-      mesh.instanceMatrix.needsUpdate = true
+      buffer.clearUpdateRanges()
+      buffer.addUpdateRange(0, count * buffer.itemSize)
+      buffer.needsUpdate = true
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     }
     previous = mesh.count = count

@@ -3,6 +3,8 @@ import { partLight } from '../library/part-light.js'
 import { fabric, letteringMaterial, surfaces } from '../library/fabric.js'
 import { blockLight } from '../library/light.js'
 import { lettering } from '../library/letters.js'
+import { poseTable } from './poses.js'
+import { writeTransforms } from './instances.js'
 import { assemble } from './mesh.js'
 
 export function place(parent, site, manifest, tools) {
@@ -30,7 +32,9 @@ export function place(parent, site, manifest, tools) {
     if (!profile) continue
     if (!lighting.has(model)) {
       const shading = partLight(light, profile, renderer, compact)
-      lighting.set(model, { shading, rows: [] })
+      const poses = poseTable(models.get(model).cells, row.page.size)
+      shading.uniforms.poses = { value: poses }
+      lighting.set(model, { shading, poses, rows: [] })
       materials[model] = fabric(light, { hardware: shading.uniforms })
     }
     if (row.page.role !== 'shell' && row.page.role !== 'proxy') lighting.get(model).rows.push(row)
@@ -52,7 +56,7 @@ export function place(parent, site, manifest, tools) {
   function detach(row) {
     for (const mesh of row.meshes ?? []) {
       mesh.removeFromParent()
-      if (mesh.isInstancedMesh) mesh.dispose()
+      mesh.dispose?.()
     }
     row.meshes = null
   }
@@ -88,16 +92,16 @@ export function place(parent, site, manifest, tools) {
         ends: page.ends, flora: manifest.flora, finishes: manifest.finishes }
       row.meshes.push(mesh)
       if (cast && page.surface !== 'paint') {
-        light.cast(mesh, page.surface !== 'foliage' && page.surface !== 'plant')
-        if (page.role === 'shell') {
-          const shadow = new T.InstancedMesh(mesh.geometry, light.depth, mesh.count)
-          shadow.instanceMatrix.copy(mesh.instanceMatrix)
-          shadow.boundingSphere = mesh.boundingSphere
-          shadow.layers.set(1)
-          shadow.matrixWorld.copy(site.frame)
-          shadows.push(shadow)
-          casters.push(shadow)
-        } else casters.push(mesh)
+        let caster = mesh
+        if (page.lighting) {
+          caster = new T.InstancedMesh(entry.value, light.depth, items.length)
+          writeTransforms(items, page.size, caster.instanceMatrix.array)
+          caster.boundingSphere = mesh.boundingSphere
+          shadows.push(caster)
+        }
+        light.cast(caster, page.surface !== 'foliage' && page.surface !== 'plant')
+        if (page.lighting) caster.matrixWorld.copy(site.frame)
+        casters.push(caster)
       }
       group.add(mesh)
     }
@@ -186,7 +190,10 @@ export function place(parent, site, manifest, tools) {
       mesh.material.dispose()
     }
     for (const material of Object.values(materials)) material.dispose()
-    for (const { shading } of lighting.values()) shading.dispose()
+    for (const { shading, poses } of lighting.values()) {
+      shading.dispose()
+      poses.dispose()
+    }
     light.dispose()
   }
 

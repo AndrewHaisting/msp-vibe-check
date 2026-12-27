@@ -1,3 +1,4 @@
+import { layout } from './poses.js'
 import { Box3, Vector3 } from 'three'
 
 const magic = 0x314e534d
@@ -30,17 +31,21 @@ function cluster(placements) {
   return groups
 }
 
-function reserve(pages) {
+function reserve(pages, length) {
+  if (pages[0].lighting) {
+    const [w, h] = layout(length)
+    const dynamic = pages.filter(p => p.error || p.role === 'shell').length
+    return w * h * 16 + length * (64 + 12 + pages.length * 4 + dynamic)
+  }
   let bytes = 0, dynamic = false
   for (const page of pages) {
     bytes += page.surface === 'plant' ? 76 : 64
-    if (page.role === 'shell') bytes += 64
     if (page.error || page.role === 'shell') {
       dynamic = true
       bytes += 5
     }
   }
-  return bytes + (dynamic ? 76 : 0)
+  return length * (bytes + (dynamic ? 76 : 0))
 }
 
 export function encodeManifest({ placements, fixtures, ...manifest }) {
@@ -49,7 +54,8 @@ export function encodeManifest({ placements, fixtures, ...manifest }) {
   const data = new Float32Array(placements.length * columns + fixtures.length * 4)
   let cursor = 0, resident = 0
   for (const [id, batches] of cluster(placements)) {
-    const stride = reserve(manifest.pages.filter(page => page.model === id))
+    const pages = manifest.pages.filter(page => page.model === id)
+    const start = cursor
     const cells = []
     for (const items of batches.values()) {
       const offset = cursor
@@ -60,9 +66,9 @@ export function encodeManifest({ placements, fixtures, ...manifest }) {
         cursor += columns
       }
       cells.push([offset, items.length])
-      resident += stride * items.length
     }
-    const { reach } = manifest.pages.find(page => page.model === id)
+    resident += reserve(pages, (cursor - start) / columns)
+    const { reach } = pages[0]
     models.push({ id, cells, reach })
   }
   const lamps = cursor
