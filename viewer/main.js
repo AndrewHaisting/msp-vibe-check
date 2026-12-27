@@ -154,7 +154,10 @@ async function start() {
       eye.fov = shot.fov ?? camera.fov
       eye.updateProjectionMatrix()
       const light = shot.night ?? night
-      await world.districts.prepare(eye.position, canvas.height * eye.projectionMatrix.elements[5] / 2)
+      await Promise.all([
+        world.districts.prepare(eye.position, canvas.height * eye.projectionMatrix.elements[5] / 2),
+        world.prepareMaps(eye.position),
+      ])
       world.update(0, light)
       world.render(eye, true)
       return {

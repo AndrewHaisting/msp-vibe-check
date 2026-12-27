@@ -96,7 +96,7 @@ export function primer(scene, renderer) {
     root.add(mesh)
   }
   scene.add(root)
-  return () => {
+  function release() {
     root.removeFromParent()
     for (const mesh of root.children) if (mesh.isInstancedMesh) mesh.dispose()
     geometry.dispose()
@@ -105,6 +105,7 @@ export function primer(scene, renderer) {
     lamps.dispose()
     target.dispose()
   }
+  return { root, release }
 }
 
 export function bindTraits(shape, bytes) {

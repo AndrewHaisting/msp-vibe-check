@@ -10,7 +10,7 @@ import { cityShadows } from './city-shadows.js'
 import { streets } from './streets.js'
 import { detailController } from './detail.js'
 import { compact, fittings } from './quality.js'
-import { Group, ImageLoader, Scene, Texture } from 'three'
+import { Group, ImageLoader, PerspectiveCamera, Scene, Texture } from 'three'
 import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
@@ -22,7 +22,7 @@ import { film } from './film.js'
 export async function createWorld(renderer) {
   const scene = new Scene()
   const draw = film(renderer)
-  const { maps, skyReady, ready } = atlas(renderer)
+  const { maps, skyReady, ready, approach, settle: prepareMaps } = atlas(renderer)
   const local = new Group()
   scene.add(local)
   const loader = new ImageLoader()
@@ -39,6 +39,7 @@ export async function createWorld(renderer) {
     )
     return map
   }
+  await new Promise(resolve => setTimeout(resolve, 0))
   const m = materials(texture)
   const structure = bridge(local, m)
   const sign = landmark(local, m, renderer)
@@ -50,11 +51,26 @@ export async function createWorld(renderer) {
   local.userData.sun = sun.uniforms
   const land = landscape(local, m, texture, maps, shadows, phase)
   sun.gather(local)
-  await Promise.all([skyReady, ...pending])
+  const textures = Promise.all(pending)
+  await skyReady
   const sky = atmosphere(scene, renderer, local, maps, shadows, phase)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
-  let primed = primer(scene, renderer)
+  if (!renderer.getContext().isContextLost()) {
+    const { root, release } = primer(scene, renderer)
+    const lens = new PerspectiveCamera()
+    lens.layers.enable(1)
+    sky.update(0, true)
+    local.visible = false
+    renderer.setRenderTarget(draw.target ?? null)
+    renderer.compile(root, lens, scene)
+    renderer.render(scene, lens)
+    renderer.setRenderTarget(null)
+    renderer.shadowMap.needsUpdate = true
+    local.visible = true
+    release()
+  }
+  await textures
   const districts = stream(local, { renderer, toSun, compact, night: phase })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
@@ -62,6 +78,7 @@ export async function createWorld(renderer) {
   return {
     ready,
     districts,
+    prepareMaps,
     get fogDensity() {
       return scene.fog.density
     },
@@ -93,6 +110,7 @@ export async function createWorld(renderer) {
       }
       scene.fog.density = haze(height, night)
       cover(height)
+      const globalMaps = approach(eye.position)
       const visible = sky.focus(eye)
       let view
       if (visible || renderer.shadowMap.needsUpdate) {
@@ -105,9 +123,7 @@ export async function createWorld(renderer) {
       local.visible = visible
       if (visible) sky.reflect(scene, eye)
       draw(scene, eye, night)
-      primed?.()
-      primed = null
-      return loading || pendingDetail
+      return loading || pendingDetail || globalMaps
     },
   }
 }

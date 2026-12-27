@@ -390,3 +390,25 @@ test('a failed manifest keeps the view usable, supports retry at rest and releas
   await page.waitForFunction(() => !window.riverBench.world.districts.mounted.tyler)
   assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
 })
+
+test('global imagery waits for ascent and loads once across repeated flights', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
+  const requests = []
+  page.on('request', request => {
+    const name = request.url().match(/-(clouds|earth|night)\.avif$/)
+    if (name) requests.push(name[1])
+  })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.journalShot)
+  const shoot = y => page.evaluate(y => window.journalShot({ position: [0, y, 0] }).then(shot => shot.image.length), y)
+  await shoot(400)
+  assert.equal(requests.length, 0)
+  assert.ok(await shoot(1000000) > 1000)
+  await shoot(1.85)
+  await shoot(20000)
+  assert.deepEqual(requests.sort(), ['clouds', 'earth', 'night'])
+})
