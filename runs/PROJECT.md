@@ -128,8 +128,9 @@ real phone before promotion.
 
    ```sh
    id=006-ford-dam-night
-   git worktree add -b "runs/$id" "../$id" main
-   cd "../$id"
+   worktree="$HOME/.herdr/worktrees/msp-vibe-check/$id"
+   git worktree add -b "runs/$id" "$worktree" main
+   cd "$worktree"
    npm ci
    mkdir -p "runs/$id/inputs"
    ```
