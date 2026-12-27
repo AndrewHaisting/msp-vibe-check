@@ -1149,5 +1149,58 @@
     "commits": [],
     "id": "trim-the-empty-parts-of-leaf-cards",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "reflections",
+      "water"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "rejected",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "The reflection costs about 1.3 ms over the rooftops, and ripples blur it anyway.",
+    "evidence": "Removing the whole reflection took the rooftop frame from 8.9 to 7.6 ms in the earlier breakdown.",
+    "approach": "I tried three cheaper versions separately. One used simpler trees, one added coarser buildings to that, and one drew the reflection at a quarter of screen size instead of a third.",
+    "result": "I kept the existing reflection. No version saved more than 0.2 ms at the river or over the rooftops, which is too little to give up detail for. Timings were noisier than usual during these tests.",
+    "measurements": [
+      {
+        "metric": "Best paired change over the rooftops",
+        "value": -0.2,
+        "unit": "ms",
+        "context": "quarter size reflection, desktop, day"
+      },
+      {
+        "metric": "Best paired change at the river",
+        "value": -0.1,
+        "unit": "ms",
+        "context": "simpler trees and coarser buildings, desktop, day"
+      }
+    ],
+    "startedAt": "2026-12-27T20:38:13.943Z",
+    "timestamp": "2026-12-27T20:39:26.021Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 205490,
+      "cachedInputTokens": 195863,
+      "outputTokens": 1702
+    },
+    "nestedStudyIds": [],
+    "title": "Draw a cheaper river reflection",
+    "commits": [],
+    "id": "draw-a-cheaper-river-reflection",
+    "researchRefs": []
   }
 ]
