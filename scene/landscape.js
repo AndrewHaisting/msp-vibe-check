@@ -1,3 +1,4 @@
+import { guthrie } from './trails/guthrie.js'
 import { mills } from './trails/mills.js'
 import { trussShade } from './trails/truss-shade.js'
 import { ruins } from './trails/ruins.js'
@@ -27,6 +28,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   village(works, field)
   ruins(works, field)
   mills(works, field)
+  guthrie(scene, works, field)
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)

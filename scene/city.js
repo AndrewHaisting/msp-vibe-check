@@ -1,3 +1,4 @@
+import { guthrieBlock } from './trails/guthrie.js'
 import { westMills } from './trails/mills.js'
 import { station, offset } from './trails/raceway.js'
 import { islandHouse } from './trails/houses.js'
@@ -250,7 +251,8 @@ export function city(scene, m, maps, shadows) {
       x += u / path.length
       z += v / path.length
     }
-    const custom = westMills(station(x, z), -offset(x, z))
+    const s = station(x, z), v = -offset(x, z)
+    const custom = westMills(s, v) || guthrieBlock(s, v)
     const group = custom ? occluders : city
     group.block(path, ...rest)
   }
