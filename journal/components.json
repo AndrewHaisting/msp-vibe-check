@@ -168,5 +168,11 @@
     "id": "every-bridge",
     "name": "Every Bridge Loop",
     "kind": "subject"
+  },
+  {
+    "id": "tyler-street",
+    "name": "Tyler Street",
+    "kind": "subject",
+    "description": "Crown Center, Bauhaus Brew Labs, Blu Dot Outlet and the blocks around 13th Avenue NE and Tyler Street NE"
   }
 ]
