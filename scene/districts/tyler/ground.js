@@ -72,7 +72,10 @@ export function openGround({ make }) {
   for (let x = -232; x < 152; x += 4) for (let z = -160; z < 136; z += 4) {
     if (x > -120 && x < 96 && z > -100 && z < 60) continue
     const p = (u, v) => [u, streetHeight(u, v) - .09, v]
-    make.face(M.TURF, [p(x, z + 4), p(x + 4, z + 4), p(x + 4, z), p(x, z)], 0x716f43, 9, 0, 0, [0, 1, 0])
+    const bend = streetHeight(x, z) + streetHeight(x + 4, z + 4) - streetHeight(x, z + 4) - streetHeight(x + 4, z)
+    const size = Math.abs(bend) > .24 ? 2 : 4
+    for (let u = x; u < x + 4; u += size) for (let v = z; v < z + 4; v += size)
+      make.face(M.TURF, [p(u, v + size), p(u + size, v + size), p(u + size, v), p(u, v)], 0x716f43, 9, 0, 0, [0, 1, 0])
   }
 }
 

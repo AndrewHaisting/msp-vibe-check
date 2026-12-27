@@ -1,3 +1,4 @@
+import { drapeTile } from '../../library/drape.mjs'
 import data from './around.json' with { type: 'json' }
 import { ring, ringHeight, distanceFromCore } from '../../tyler/ring.js'
 import { M } from './tyler-kit.js'
@@ -20,20 +21,6 @@ const bySector = (list, spot) => {
 const buildings = bySector(data.buildings.map(([base, eave, ridge, id, outline]) => ({ base: base / 10, eave: eave / 10, ridge: ridge / 10, id, path: pairs(outline) })), b => center(b.path))
 const trees = bySector(data.trees.map(([x, z, height]) => [x / 10, z / 10, height / 10]).filter(([x, z]) => !modeled(x, z)), tree => tree)
 
-function clip(polygon, axis, limit, keepAbove) {
-  const out = []
-  for (let i = 0; i < polygon.length; i++) {
-    const a = polygon[i], b = polygon[(i + 1) % polygon.length]
-    const inA = keepAbove ? a[axis] >= limit : a[axis] <= limit, inB = keepAbove ? b[axis] >= limit : b[axis] <= limit
-    if (inA) out.push(a)
-    if (inA !== inB) {
-      const t = (limit - a[axis]) / (b[axis] - a[axis])
-      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
-    }
-  }
-  return out
-}
-
 function* parcels(x0, z0, x1, z1) {
   const cell = (v, origin) => Math.floor((v - origin) / ring.step)
   const left = Math.max(0, cell(x0, ring.left)), top = Math.max(0, cell(z0, ring.top))
@@ -49,14 +36,11 @@ function* parcels(x0, z0, x1, z1) {
 
 function drape(make, polygon, kind, tint, lift, seed, wear) {
   const xs = polygon.map(p => p[0]), zs = polygon.map(p => p[1])
-  for (const [x, z, u, v] of parcels(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs))) {
-    let piece = polygon
-    for (const [axis, limit, above] of [[0, x, true], [0, u, false], [1, z, true], [1, v, false]]) {
-      piece = clip(piece, axis, limit, above)
-      if (piece.length < 3) break
-    }
-    if (piece.length < 3) continue
-    make.face(kind, piece.map(([a, b]) => [a, ringHeight(a, b) + lift, b]), tint, seed, wear, 0, [0, 1, 0])
+  for (const cell of parcels(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs))) {
+    const [x, z, u, v] = cell
+    if (x >= -232 && u <= 152 && z >= 96 && v <= 136) continue
+    drapeTile(polygon, cell, ringHeight, lift, points =>
+      make.face(kind, points, tint, seed, wear, 0, [0, 1, 0]))
   }
 }
 
