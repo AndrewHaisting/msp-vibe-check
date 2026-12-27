@@ -22,10 +22,10 @@ export const world = { x: -8192, z: -8192, size: 16384, cell: 128 }
 
 const own = fileURLToPath(new URL('./', import.meta.url)), library = join(scene, 'library')
 
-async function bundlePlace(place) {
+export async function bundlePlace(place, options) {
   const { outputFiles: [{ contents }] } = await build({
     entryPoints: [place], absWorkingDir: scene,
-    bundle: true, format: 'esm', platform: 'node', target: 'es2022', write: false, logLevel: 'error',
+    bundle: true, format: 'esm', platform: 'node', target: 'es2022', write: false, logLevel: 'error', ...options,
     external: ['three', 'opentype.js', 'meshoptimizer'],
     loader: { '.webp': 'empty', '.jpg': 'empty', '.avif': 'empty', '.bin': 'binary', '.glsl': 'text' },
   })
@@ -35,6 +35,11 @@ async function bundlePlace(place) {
 function hashFiles(hash, folder, names) {
   for (const name of names) hash.update(readFileSync(join(folder, name)))
   return hash
+}
+
+export function loadType() {
+  const font = weight => Uint8Array.from(readFileSync(new URL(`../../node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff`, import.meta.url))).buffer
+  return typeface({ 400: font(400), 700: font(700) })
 }
 
 async function buildPlace(source, code, type, work) {
@@ -57,9 +62,9 @@ async function buildPlace(source, code, type, work) {
 
 const portable = ({ soups, lamps, instances, landmarks }) => ({
   lamps, instances, landmarks,
-  soups: soups.map(({ name, marks, soup }) => {
+  soups: soups.map(({ name, soup }) => {
     const { position, traits } = soup.take()
-    return { name, marks, soup: { position, traits, index: soup.index.slice(0, soup.corners), corners: soup.corners, vertices: soup.vertices } }
+    return { name, soup: { position, traits, index: soup.index.slice(0, soup.corners), corners: soup.corners, vertices: soup.vertices } }
   }),
 })
 
@@ -287,8 +292,7 @@ async function assemble({ folder, codes, sources, extra, quiet }) {
   mkdirSync(tileStore, { recursive: true })
   const files = new Set(), keep = saver(tileStore)
   const save = (bytes, kind) => { const name = keep(bytes, kind); files.add(name); return name }
-  const font = weight => Uint8Array.from(readFileSync(new URL(`../../node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff`, import.meta.url))).buffer
-  const type = typeface({ 400: font(400), 700: font(700) })
+  const type = loadType()
   mkdirSync(join(cache, 'parts'), { recursive: true })
   const city = { soups: [], lamps: [], instances: [], landmarks: [] }
   const include = built => { for (const list of Object.keys(city)) for (const item of built[list]) city[list].push(item) }
@@ -302,7 +306,7 @@ async function assemble({ folder, codes, sources, extra, quiet }) {
   log(`collected ${triangles.toLocaleString()} triangles, ${city.instances.length.toLocaleString()} plants, ${city.lamps.length.toLocaleString()} lamps`)
   const { list, catalog } = modelFiles(save)
   const cells = sort(city, catalog)
-  const sources_ = city.soups.map(({ name, marks, soup }) => ({ name, vertices: soup.vertices, marks: marks.length }))
+  const sources_ = city.soups.map(({ name, soup }) => ({ name, vertices: soup.vertices }))
   city.soups.length = 0
   log(`sorted into ${cells.length} cells`)
   const team = crew(await tool(), city.landmarks)

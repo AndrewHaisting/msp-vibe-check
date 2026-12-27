@@ -82,6 +82,7 @@ export function harvest(root, soup) {
     const paint = ignored(mesh) ? undefined : painter(mesh)
     if (!paint) return skipped.set(mesh.name || mesh.material.type, (skipped.get(mesh.name || mesh.material.type) ?? 0) + 1)
     const { attributes, index } = mesh.geometry
+    soup.source = mesh
     const count = attributes.position.count
     const range = mesh.geometry.drawRange
     const corners = Math.min(index?.count ?? count, range.count === Infinity ? Infinity : range.start + range.count)

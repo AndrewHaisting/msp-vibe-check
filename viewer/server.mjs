@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { buildSite } from '../scene/build.mjs'
 import { tileStore } from '../scene/compile/compile.mjs'
@@ -16,8 +16,11 @@ function acceptsGzip(header = '') {
 const lasting = 'public, max-age=31536000, immutable'
 const compressible = /^text\//
 
+const traceTool = fileURLToPath(new URL('../scene/compile/trace.mjs', import.meta.url))
+const traceRay = ray => new Promise((resolve, reject) => execFile(process.execPath, [traceTool, ray], { timeout: 60000 }, (error, answer, complaint) => error ? reject(Error(complaint.trim().split('\n').at(-1) || error.message)) : resolve(answer.trim())))
+
 export async function serve({ port = 0, preview = false, journal = false, city, intercept } = {}) {
-  let site = await buildSite({ journal, city })
+  let site = await buildSite({ journal, city, authoring: true })
   const squeezed = new Map()
   const server = createServer(async (request, response) => {
     function send(status, body, type = 'text/plain', cache = 'no-store') {
@@ -44,14 +47,18 @@ export async function serve({ port = 0, preview = false, journal = false, city, 
       if (request.headers.host !== '127.0.0.1:' + server.address().port ||
           request.headers['sec-fetch-site'] === 'cross-site') return send(403, 'Local viewer only')
       if (request.method !== 'GET') return send(405, 'GET only')
-      const { pathname } = new URL(request.url, 'http://127.0.0.1')
+      const { pathname, searchParams } = new URL(request.url, 'http://127.0.0.1')
       if (await intercept?.(pathname, response)) return
       if (pathname === '/') {
         if (!preview) {
-          site = await buildSite({ journal, city })
+          site = await buildSite({ journal, city, authoring: true })
           squeezed.clear()
         }
         return sendAsset('/', Buffer.from(site.html), 'text/html', 'no-store')
+      }
+      if (pathname === '/trace') {
+        const ray = searchParams.get('ray') ?? ''
+        return /^-?[\d.]+(,-?[\d.]+){5}$/.test(ray) ? send(200, await traceRay(ray)) : send(400, 'Expected six numbers')
       }
       const asset = site.files.get(pathname.slice(1))
       if (asset) return sendAsset(pathname, asset.body, asset.type, lasting)

@@ -41,6 +41,7 @@ canvas[aria-busy=true] { visibility:hidden }
 [hidden] { display:none!important }
 #notice, #tips { position:fixed; left:50%; transform:translateX(-50%) }
 #notice { top:45%; text-align:center }
+#trace { position:fixed; left:18px; bottom:18px; max-width:min(720px,calc(100vw - 36px)); max-height:50vh; overflow:auto; margin:0; padding:14px 16px; border-radius:12px; background:#0d1a26e6; color:#fff; font:13px/1.5 ui-monospace,monospace; white-space:pre-wrap }
 #tips, a, #locator { text-shadow:0 1px 3px #000, 0 0 6px #000 }
 a { position:fixed; right:6px; bottom:3px; color:white; font-size:10px; text-decoration:none }
 

@@ -11,11 +11,10 @@ export function city({ type, species }) {
   const soups = [], lamps = [], instances = [], landmarks = []
   function place(name, { origin = [0, 0], heading = 0 } = {}) {
     const soup = new Soup({ origin, heading })
-    const marks = []
     const { cos, sin } = soup
     const world = ([x, y, z]) => [origin[0] + x * cos + z * sin, y, origin[1] + z * cos - x * sin]
     const turn = ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin]
-    soups.push({ name, soup, marks })
+    soups.push({ name, soup })
     function lamp(spot, tint, power, reach, aim = [0, -1, 0], spread = -.2, to = spot) {
       const l = Math.hypot(...aim) || 1
       const start = world(spot), end = world(to)
@@ -33,7 +32,6 @@ export function city({ type, species }) {
         landmarks.push({ x: u, z: w, radius, weight })
       },
       radiate(options) { radiate(soup, lamps, options) },
-      from(source) { marks.push({ source, vertex: soup.vertices }) },
     }
   }
   return { place, soups, lamps, instances, landmarks }

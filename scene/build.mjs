@@ -21,7 +21,7 @@ function bundle(entry, define = {}, format = 'iife') {
   }).then(result => result.outputFiles.map(({ path, contents }) => ({ name: basename(path), body: contents })))
 }
 
-export async function buildSite({ journal = false, city } = {}) {
+export async function buildSite({ journal = false, authoring = false, city } = {}) {
   const files = new Map()
   function publish(name, body) {
     const hashed = createHash('sha256').update(body).digest('hex').slice(0, 12) + '-' + name
@@ -38,7 +38,7 @@ export async function buildSite({ journal = false, city } = {}) {
   ])
   const urls = Object.fromEntries(Object.entries(images).map(([name, url], i) => [name, publish(basename(url.pathname), pictures[i])]))
   const catalog = JSON.parse(await readFile(join(tiles, 'city.json'), 'utf8'))
-  const parts = await bundle('main.js', { JOURNAL_CAPTURE: JSON.stringify(journal), CITY: JSON.stringify({ base: './city/', images: urls, worker: publish('unpack.js', unpacker[0].body), catalog }) }, 'esm')
+  const parts = await bundle('main.js', { JOURNAL_CAPTURE: JSON.stringify(journal), AUTHORING: JSON.stringify(authoring), CITY: JSON.stringify({ base: './city/', images: urls, worker: publish('unpack.js', unpacker[0].body), catalog }) }, 'esm')
   for (const { name, body } of parts) files.set(name, { body: Buffer.from(body), type: types.js })
   const main = './' + parts.find(p => p.name.endsWith('-viewer.js')).name
   const html = template.replace('THREE_LICENSE', () => license.trimEnd()).replace('/* CSS */', () => css).replace('VIEWER_SCRIPT', main)

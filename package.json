@@ -21,6 +21,7 @@
     "viewer": "node viewer/server.mjs",
     "viewer:preview": "node viewer/server.mjs --preview --no-open",
     "viewer:test": "node --test --test-timeout=60000 scene/**/*.test.mjs viewer/*.test.mjs",
+    "trace": "node scene/compile/trace.mjs",
     "bench": "node performance/run.mjs",
     "bench:capacity": "node performance/capacity.mjs",
     "bench:first": "node performance/first-visit.mjs",

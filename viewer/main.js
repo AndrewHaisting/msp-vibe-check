@@ -108,6 +108,7 @@ async function start() {
     setTime(new Date(saved.time))
   }
   openBookmark()
+  if (AUTHORING) import('./trace.js').then(({ tracer }) => tracer({ canvas, camera }))
 
   let missingSince
   function report(now) {
