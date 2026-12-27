@@ -1,4 +1,5 @@
-import { archiveLog, components, describe, inputPath, json } from './records.mjs'
+import { archiveLog } from './history.mjs'
+import { components, describe, inputPath, json, runForBranch } from './records.mjs'
 import { execFile } from 'node:child_process'
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -7,6 +8,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { sample } from '../journal/telemetry.mjs'
+import { viewerAtLastCommit } from './run-viewer.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, '..')
@@ -24,16 +26,22 @@ const counters = new Map()
 const lastGood = new Map()
 let viewers = { at: 0, map: new Map() }
 
+const priority = ({ started, exact }) => 2 * started + exact
+
 async function worktrees() {
   const found = []
   for (const block of (await git(repo, 'worktree', 'list', '--porcelain')).split('\n\n')) {
     const path = block.match(/^worktree (.+)$/m)?.[1]
     const branch = block.match(/^branch refs\/heads\/runs\/(.+)$/m)?.[1]
-    if (!path || !branch || !existsSync(join(path, 'runs', branch, 'inputs/prompt.md'))) continue
-    if (only.length && !only.includes(branch)) continue
-    found.push({ id: branch, path, dir: join(path, 'runs', branch) })
+    const id = path && branch && runForBranch(path, branch)
+    if (!id || (only.length && !only.includes(id))) continue
+    const dir = join(path, 'runs', id)
+    const tree = { id, path, dir, started: existsSync(join(dir, 'run.json')), exact: id === branch }
+    const other = found.findIndex(r => r.id === id)
+    if (other < 0) found.push(tree)
+    else if (priority(tree) > priority(found[other])) found[other] = tree
   }
-  for (const id of only) {
+  for (const id of only.length ? only : readdirSync(join(repo, 'runs'))) {
     const dir = join(repo, 'runs', id)
     if (id !== basename(id) || found.some(r => r.id === id) || !json(join(dir, 'run.json'), null)?.endCommit) continue
     found.push({ id, path: repo, dir, archived: true })
@@ -105,14 +113,12 @@ async function readRun({ id, path, dir, archived }, links) {
   lastGood.set(id, { decisions, research })
   const thread = state.pending?.counters?.thread ?? state.initial?.thread
   const usage = tokens(thread)
-  // This checkout has moved on since an archived run, so stop at its last commit.
-  const base = archived ? info.baseCommit : info?.promptCommit
-  const end = archived ? info.endCommit : 'HEAD'
+  const base = info?.promptCommit
   const [log, changed] = await Promise.all([
-    (archived && archiveLog(path, info)) || (base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..' + end) : ''),
+    archived ? archiveLog(path, id, info) : base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..HEAD') : '',
     archived ? '' : git(path, 'status', '--porcelain')])
   return describe({ id, path, dir, archived }, {
-    info, decisions, research, state, usage, log, changed, pinned: only.length > 0,
+    info, decisions, research, state, usage, log, changed,
     viewers: archived ? [] : links.get(path) ?? [],
   })
 }
@@ -152,6 +158,11 @@ createServer(async (request, response) => {
       return path ? send(200, readFileSync(path), type) : send(404, 'Not found')
     }
     if (pathname === '/api') return send(200, await snapshot(), 'application/json')
+    const viewer = pathname.match(/^\/viewer\/([^/]+)$/)
+    if (viewer) {
+      const tree = (await worktrees()).find(w => w.id === decodeURIComponent(viewer[1]) && !w.archived)
+      return tree ? send(200, await viewerAtLastCommit(tree.path, join(repo, 'node_modules')), 'text/html') : send(404, 'Not found')
+    }
     const frame = pathname.match(/^\/frame\/([^/]+)\/([^/]+)$/)
     if (frame) {
       const [id, file] = frame.slice(1).map(decodeURIComponent)

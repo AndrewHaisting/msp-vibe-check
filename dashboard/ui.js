@@ -160,6 +160,9 @@ function finished(entry) {
   </div>`
 }
 
+const viewerLink = r => r.endedAt ? ''
+  : `<a class="open-viewer" href="./viewer/${encodeURIComponent(r.id)}" target="_blank" title="Open the 3D viewer at the last commit">${icon('open')}Open viewer</a>`
+
 export function card(r, latest) {
   if (r.error) return `<h2>${esc(runName(r))}</h2><p class="error">Unable to read this run</p>`
   const counts = `<div class="counters">${counters.map(metric => counter(r, metric)).join('')}</div>`
@@ -171,7 +174,7 @@ export function card(r, latest) {
     </div>
     <a class="token-usage" href="${route(r.id, 'tokens')}"></a>
   </div>
-  ${counts + tasks}`
+  ${counts + tasks + viewerLink(r)}`
 }
 
 export function usageTotal(r, link) {

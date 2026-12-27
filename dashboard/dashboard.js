@@ -28,10 +28,6 @@ by('theme').onclick = () => {
   save('riverTheme', mode)
 }
 
-const byId = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })
-
-// Runs named when starting the server stay visible after they end.
-const visibleRuns = () => data.runs.filter(r => r.pinned || !r.endedAt)
 const cards = new Map()
 let initialized = false
 
@@ -87,7 +83,7 @@ function promote(previous, task) {
 }
 
 function overview() {
-  const runs = visibleRuns().sort((a, b) => a.pinned ? 0 : byId(b, a))
+  const { runs } = data
   for (const [id, el] of cards) {
     if (runs.some(r => r.id === id)) continue
     el.remove()
@@ -644,7 +640,7 @@ function render() {
   by('live').dataset.finished = String(!!run?.endedAt)
   document.title = run ? runName(run) + ' · journal-gui' : 'journal-gui'
   const message = id && !run ? 'This run is unavailable.' : run?.error
-    || (!id && !visibleRuns().length ? archive ? 'No completed runs.' : 'No active runs.' : '')
+    || (!id && !data.runs.length ? archive ? 'No completed runs.' : 'No runs yet.' : '')
   by('message').hidden = !message
   put(by('message'), (id ? '<a href="#/">All runs</a> · ' : '') + esc(message))
   if (!id) {

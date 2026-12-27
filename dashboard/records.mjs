@@ -22,7 +22,15 @@ export function inputPath(tree, file) {
   if (existsSync(path) && realpathSync(path) === join(realpathSync(tree.path), 'runs', tree.id, 'inputs', file)) return path
 }
 
-export function describe({ id, path, dir, archived }, { info, decisions, research, log, pinned, state = {}, usage = {}, changed = '', viewers = [] }) {
+export function runForBranch(path, branch) {
+  const parts = branch.split('-')
+  for (let length = parts.length; length > 0; length--) {
+    const id = parts.slice(0, length).join('-')
+    if (existsSync(join(path, 'runs', id, 'inputs/prompt.md'))) return id
+  }
+}
+
+export function describe({ id, path, dir, archived }, { info, decisions, research, log, state = {}, usage = {}, changed = '', viewers = [] }) {
   const followUps = json(join(dir, 'inputs/follow-ups.json'), [])
   const captioned = new Map(decisions.flatMap(d => d.frames ?? []).map(f => [f.file, f]))
   for (const f of state.pending?.frames ?? []) captioned.set(f.file, f)
@@ -38,7 +46,7 @@ export function describe({ id, path, dir, archived }, { info, decisions, researc
   return {
     schemaVersion: info?.schemaVersion,
     documents: inputs.filter(file => inputPath({ id, path, dir }, file)),
-    id, title: id, pinned, model: info?.model, startedAt: info?.startedAt,
+    id, title: id, model: info?.model, startedAt: info?.startedAt,
     endedAt: info?.endedAt, active: usage.active || null,
     budget: followUps.findLast(f => f.tokenBudget)?.tokenBudget ?? info?.tokenBudget ?? null,
     tokens: c && { spent: c.inputTokens - c.cachedInputTokens + c.outputTokens,
@@ -53,9 +61,4 @@ export function describe({ id, path, dir, archived }, { info, decisions, researc
 
 export function components(repo) {
   return Object.fromEntries(json(join(repo, 'journal/components.json'), []).map(c => [c.id, c.name]))
-}
-
-export function archiveLog(repo, info) {
-  const file = join(repo, 'dashboard/history', info.endCommit + '.tsv')
-  return existsSync(file) ? readFileSync(file, 'utf8').trimEnd() : null
 }

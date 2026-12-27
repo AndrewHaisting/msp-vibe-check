@@ -1,13 +1,13 @@
-import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { archiveLog, components, describe, inputPath, json } from './records.mjs'
+import { archiveLog } from './history.mjs'
+import { components, describe, inputPath, json } from './records.mjs'
 
 const repo = realpathSync(fileURLToPath(new URL('../', import.meta.url)))
 const dashboard = join(repo, 'dashboard')
 const read = path => readFileSync(path, 'utf8')
-export function exportArchive(output, saveHistory = false) {
+export async function exportArchive(output) {
   const runs = []
 
   mkdirSync(output, { recursive: true })
@@ -24,14 +24,9 @@ export function exportArchive(output, saveHistory = false) {
     const info = json(join(dir, 'run.json'), null)
     if (!info?.endCommit || !info.endedAt) continue
     const tree = { id, dir, path: repo, archived: true }
-    const log = archiveLog(repo, info) ?? execFileSync('git', [
-      'log', '--format=%h%x09%cI%x09%s', info.baseCommit + '..' + info.endCommit,
-    ], { cwd: repo, encoding: 'utf8' }).trimEnd()
-    if (saveHistory) {
-      writeFileSync(join(dashboard, 'history', info.endCommit + '.tsv'), log + '\n')
-    }
+    const log = await archiveLog(repo, id, info, { fetchMissing: true })
     const run = describe(tree, {
-      info, log, pinned: true,
+      info, log,
       decisions: JSON.parse(read(join(dir, 'decisions.json'))),
       research: JSON.parse(read(join(dir, 'research.json'))),
     })
@@ -54,5 +49,5 @@ export function exportArchive(output, saveHistory = false) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const output = join(repo, 'dist/viewer/runs')
   rmSync(output, { recursive: true, force: true })
-  exportArchive(output, process.argv.includes('--save-history'))
+  await exportArchive(output)
 }
