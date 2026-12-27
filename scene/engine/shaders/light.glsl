@@ -73,33 +73,35 @@ float openSky(vec3 p, vec3 n, out vec3 bounced, out float wet){
   return 1.-hidden;
 }
 
-vec3 lampLight(int i, vec3 p, vec3 n){
+vec3 lampLight(int i, vec3 p, vec3 n, float close){
   vec4 spot=texelFetch(lampBook,ivec2(0,i),0), glow=texelFetch(lampBook,ivec2(1,i),0), aim=texelFetch(lampBook,ivec2(2,i),0), run=texelFetch(lampBook,ivec2(3,i),0);
   float long2=dot(run.xyz,run.xyz);
   vec3 from=spot.xyz+(long2>1e-6?run.xyz*clamp(dot(p-spot.xyz,run.xyz)/long2,0.,1.):vec3(0.));
   vec3 d=from-p;
-  float r2=dot(d,d), reach=spot.w;
+  float r2=dot(d,d), reach=spot.w, soft=aim.w>0.?aim.w:min(.6,reach*reach*.004);
   if(r2>reach*reach)return vec3(0.);
   vec3 l=d*inversesqrt(r2+1e-6);
   float cone=glow.w<=-1.?1.:smoothstep(glow.w,min(1.,glow.w+.55),dot(-l,aim.xyz));
   float window=1.-r2/(reach*reach);
-  return glow.rgb*cone*window*window/(r2+min(.6,reach*reach*.004))*max(0.,dot(n,l)*.88+.12);
+  return (aim.w>0.?1.-close:1.)*glow.rgb*cone*window*window/(r2+soft)*max(0.,mix(1.,dot(n,l),aim.w>0.?.45:.88));
 }
 
 vec3 lampsAt(vec3 p, vec3 n){
   vec3 sum=vec3(0.);
   if(night<=0.)return sum;
+  vec3 within=(p-closeFrame.xyz)/closeFrame.w, margin=min(within,32.-within);
+  float close=smoothstep(0.,4.,min(margin.x,min(margin.y,margin.z)));
   vec2 cell=floor((p.xz-lampFrame.xy)/lampFrame.z);
   if(all(greaterThanEqual(cell,vec2(0.)))&&all(lessThan(cell,vec2(lampFrame.w))))
     for(int side=0;side<2;side++){
       uvec4 ids=texelFetch(lampCells,ivec2(int(cell.x)+side*int(lampFrame.w),int(cell.y)),0);
-      for(int k=0;k<4;k++){ if(ids[k]==0u)break; sum+=lampLight(int(ids[k])-1,p,n); }
+      for(int k=0;k<4;k++){ if(ids[k]==0u)break; sum+=lampLight(int(ids[k])-1,p,n,close); }
     }
-  vec3 box=floor((p-closeFrame.xyz)/closeFrame.w);
-  if(all(greaterThanEqual(box,vec3(0.)))&&all(lessThan(box,vec3(32.))))
+  vec3 box=floor(within);
+  if(close>0.)
     for(int side=0;side<2;side++){
       uvec4 ids=texelFetch(closeCells,ivec2(int(box.x)+32*int(box.y),int(box.z)+32*side),0);
-      for(int k=0;k<4;k++){ if(ids[k]==0u)break; sum+=lampLight(int(ids[k])-1,p,n); }
+      for(int k=0;k<4;k++){ if(ids[k]==0u)break; sum+=close*lampLight(int(ids[k])-1,p,n,0.); }
     }
   vec2 far=(p.xz-farFrame.xy)/farFrame.z+.5;
   float away=smoothstep(.36,.48,max(abs(p.x-lampFrame.x-lampFrame.z*lampFrame.w*.5),abs(p.z-lampFrame.y-lampFrame.z*lampFrame.w*.5))/(lampFrame.z*lampFrame.w));

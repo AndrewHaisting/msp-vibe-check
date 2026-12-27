@@ -16,7 +16,6 @@ export const dress = count => Object.assign(city => {
     const wall = walls - 1 - Math.floor(i / (rowsPerWall * signsPerRow)), row = Math.floor(i / signsPerRow) % rowsPerWall, column = i % signsPerRow
     const place = city.place(`headroom/${i}`, { origin: toRiver(-45.6 + column * 2.95, wall * spacing), heading })
     fittings(place).signboard({ at: [0, 15.4 + row * 2, 0], width: 2.4, height: 1.2, text: words[(i * 5 + wall) % words.length] })
-    place.radiate({ cell: .8 })
   }
 }, { toString: () => 'headroom ' + count + readFileSync(new URL(import.meta.url)) })
 

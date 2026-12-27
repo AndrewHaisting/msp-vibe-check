@@ -14,8 +14,8 @@ import { noiseBook } from './noise.js'
 
 const roughShare = .009
 export const profiles = {
-  compact: { shadow: 1024, memory: 96e6, tolerance: 2, samples: 4, concurrency: 6, upload: 1.2e6 },
-  desktop: { shadow: 2048, memory: 256e6, tolerance: 1.5, samples: 4, concurrency: 10, upload: 2.5e6 },
+  compact: { shadow: 1024, memory: 96e6, tolerance: 2, samples: 4, concurrency: 6, upload: 1.2e6, lampBudget: .6 },
+  desktop: { shadow: 2048, memory: 256e6, tolerance: 1.5, samples: 4, concurrency: 10, upload: 2.5e6, lampBudget: 1 },
 }
 const reaches = [3, 15, 75, 360, 1800]
 const lampHour = elevation => Math.min(1, Math.max(0, (1.5 - elevation) / 5))
@@ -445,8 +445,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.lens.value = height * camera.projectionMatrix.elements[5] / 2
   }
 
-  const settled = () => (uniforms.sun.value.y < -.03 || cascades.every(c => c.version === version)) && land.every(l => l.version === version)
-  const facing = new Vector3(), counts = {}
+  const settled = () => (uniforms.night.value <= 0 || !lamps.busy && lampVersion === version) && (uniforms.sun.value.y < -.03 || cascades.every(c => c.version === version)) && land.every(l => l.version === version)
+  const facing = new Vector3(), ahead = new Vector3(), counts = {}
   function render(camera, { settle = false } = {}) {
     frame++
     const now = performance.now()
@@ -468,11 +468,15 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     trim()
     castShadows(eye, facing, now, settle)
     surveyLand(eye, now, settle)
-    if (uniforms.night.value > 0 && (settle || now - lampStamp > 200 && (lampVersion !== version || eyeLamp.distanceTo(eye) > 1.5))) {
-      counts.lamps = lamps.update(last.drawn, eye)
-      lampStamp = now
-      lampVersion = version
-      eyeLamp.copy(eye)
+    if (uniforms.night.value > 0) {
+      ahead.copy(eye).addScaledVector(facing, 6)
+      if (settle || !lamps.busy && now - lampStamp > 200 && (lampVersion !== version || eyeLamp.distanceTo(ahead) > 1.5)) {
+        lamps.begin(last.drawn, eye, ahead)
+        lampStamp = now
+        lampVersion = version
+        eyeLamp.copy(ahead)
+      }
+      counts.lamps = lamps.advance(settle ? Infinity : settings.lampBudget) ?? counts.lamps
     }
     view.setFromProjectionMatrix(clip)
     reflect(camera, width, height)

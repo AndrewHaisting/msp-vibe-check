@@ -59,7 +59,9 @@ export function evenly(path, spacing) {
   return Array.from({ length: count }, (_, i) => along(path, (i + .5) * total / count))
 }
 
-export function fittings({ make, letters }) {
+const blend = (a, b) => [16, 8, 0].reduce((sum, shift) => sum | (((a >> shift & 255) + (b >> shift & 255)) >> 1) << shift, 0)
+
+export function fittings({ make, letters, light }) {
   function cap(finish, [x, y, z], radius, tint, sides, seed = 0, wear = 0) {
     make.face(finish, Array.from({ length: sides }, (_, i) => {
       const a = i / sides * 2 * Math.PI
@@ -127,6 +129,8 @@ export function fittings({ make, letters }) {
       letters.write(text, [x, y, face], [1, 0, 0], [0, 1, 0], wide, tall, trim, { depth: .03, glow: 5 })
     }
     for (const u of [x0 + width * .18, x1 - width * .18]) for (const v of [y0 + .2, y1 - .04]) bracket(u, v, z, face - .05)
+    const edge = [[x0 + .1, y0 + .1], [x1 - .1, y0 + .1], [x1 - .1, y1 - .1], [x0 + .1, y1 - .1]].map(([u, v]) => [u, v, face + .09])
+    edge.forEach((from, i) => light?.lamp(from, blend(warm, colour), .05, 1.5, [0, 0, 1], -2, edge[(i + 1) % 4]))
     return { sockets: sockets.length, face }
   }
 
