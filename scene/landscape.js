@@ -1,3 +1,4 @@
+import { bruininks } from './trails/bruininks.js'
 import { weisman } from './trails/weisman.js'
 import { firstStreet } from './trails/first.js'
 import { mainStairs } from './trails/main-stairs.js'
@@ -54,6 +55,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   remembrance(scene, works, field)
   goldMedal(works, field)
   weisman(scene, works, maps, signs, field)
+  bruininks(scene, works, maps, signs, field)
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)

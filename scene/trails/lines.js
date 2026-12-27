@@ -1,3 +1,4 @@
+import { eastBranches } from './campus.js'
 import { garageDrive } from './museum-site.js'
 import { stoneWalks } from './stone-landing.js'
 import { thirdWalks } from './third-grades.js'
@@ -17,6 +18,7 @@ export function strips(visit) {
     })
     visit(kind, width / 20, line, false, true)
   }
+  eastBranches(visit)
   garageDrive(visit)
   streetBridge(visit)
   mainAprons(visit)

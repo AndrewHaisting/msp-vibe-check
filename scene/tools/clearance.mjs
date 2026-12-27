@@ -1,5 +1,5 @@
 import { plazaPoint } from '../trails/museum-site.js'
-import { onCampus, walk, approachLevel, eastEnd, westEnd, terraceGrade, crossGrade } from '../trails/campus.js'
+import { onCampus, walk, approachLevel, transitLane, trainAt, eastEnd, westEnd, terraceGrade, crossGrade } from '../trails/campus.js'
 import { atStone } from '../river/stone-track.js'
 import { streetGrade } from '../river/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../trails/pitch.js'
@@ -148,10 +148,17 @@ function approach(points,grade) {
 }
 approach([[8.75,eastEnd],[10,-159],[19.34,-159.68],plazaPoint(-8,-12.1),plazaPoint(-1.879,-12.9)],terraceGrade)
 approach([[-9.26,eastEnd],[-12.2,-159],[-16,-171],[-14.34,-210],[-16,-213],[-34.72,-217.52]],terraceGrade)
+approach([[-13,-159],[-21,-161],[-28.9,-165.55]],terraceGrade)
 for (const end of [[-26.46,271.38],[20.24,281.13]])
  approach([[-9.26,westEnd],[-9.43,263],[-7.9,273],end],crossGrade)
 for (const t of [-222,-195,-169,266,277,291,305]){
-  for(const u of [-9.2,-3.1,1,8.7])heightAtCampus(u,t,approachLevel(t))
+  for(const u of [-9.2,-3.1,1,8.7])heightAtCampus(transitLane(u,t),t,approachLevel(t))
+}
+for(let i=0;i<=522;i++){
+ const t=-175-i*.5
+ for (const u of [-8.17,-2.55,6.88])heightAtCampus(transitLane(u,t),t,approachLevel(t))
+ const a=trainAt(t),b=trainAt(t-1)
+ assert.ok(Math.abs(Math.hypot(transitLane(0,a)-transitLane(0,b),a-b)-1)<.002)
 }
 const promenadeStart = 61
 for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {

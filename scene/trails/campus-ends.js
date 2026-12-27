@@ -1,6 +1,8 @@
 import {
   onCampus,
   approachLevel,
+  transitEnd,
+  transitLane,
   westEnd,
   eastEnd,
   crossGrade,
@@ -12,6 +14,92 @@ import { markStrip } from './lines.js'
 import { trim } from './craft.js'
 import { deckFloor } from './deck-floor.js'
 import { globe } from './campus-rail.js'
+
+function eastCut(works, skin) {
+  const site = works.site('Washington Avenue · transit cut', ...universityFrame)
+  const at = (d, t, h = 0) => [transitLane(d, t), approachLevel(t) + h, t]
+  const line = [
+    -175,
+    -184,
+    -194,
+    -201,
+    -208,
+    -214,
+    -222,
+    -230,
+    -237,
+    -244,
+    -251,
+    -273,
+    -297,
+    -323,
+    -350,
+    -378,
+    -405,
+    -431,
+    transitEnd,
+  ]
+  const rows = [],
+    bed = []
+  let last
+  for (const [i, t] of line.entries()) {
+    const surface = (d) => onCampus(transitLane(d, t), t, approachLevel(t))
+    const next = skin.row(surface, -10.815, 10.815, t, 6, 0, 0, 0, 0)
+    if (i) skin.connect(last, next)
+    last = next
+    const l = surface(-10.815),
+      r = surface(10.815)
+    rows.push([l, r])
+    bed.push([at(-10.815, t, -0.651), at(10.815, t, -0.651), at(10.815, t, -0.02), at(-10.815, t, -0.02)])
+    if (!i) continue
+    const prev = line[i - 1]
+    const p = (t) => {
+      const [x, , z] = onCampus(transitLane(0, t), t)
+      return { x, z }
+    }
+    markStrip(p(prev), p(t), 12.2)
+    for (const side of [-1, 1]) {
+      const beam = (tint, d, h, w, z, g, b, m) =>
+        site.beam(tint, at(side * d, prev, h), at(side * d, t, h), w, z, g, b, m)
+      for (const d of [1.825, 3.275]) {
+        beam(0x433b36, d, 0.059, 0.166, 0.134)
+        beam(0x948071, d, 0.143, 0.093, 0.062)
+      }
+      beam(0x393432, 2.55, 4.36, 0.037, 0.044)
+      const opening = side < 0 ? t <= -184 && t >= -194 : t <= -194 && t >= -208
+      if (!opening) {
+        beam(0xafa191, 10.878, -0.799, 0.534, 1.732, 1, 0.047, 3)
+        beam(0xcec8be, 10.797, 0.124, 0.509, 0.274)
+        if (t > -350) {
+          beam(0xb9ae9d, 10.923, 0.523, 0.465, 0.711)
+          beam(0xeee7d6, 10.918, 0.913, 0.509, 0.137)
+          if (t <= -214 && t >= -323) {
+            beam(0x63564a, 11.114, 1.423, 0.09, 0.092)
+            const pitch = Math.ceil((prev - t) / 2.24)
+            for (let j = 0; j < pitch; j++) {
+              const [x, y, z] = at(11.114 * side, t + ((prev - t) * j) / pitch, 1.19)
+              site.box(0x594e49, x, y, z, 0.081, 0.567, 0.093)
+            }
+          }
+        }
+      }
+      const support = [-184, -208, -230, -251, -273, -297, -323, -350, -378, -405, -431, -459].includes(t)
+      if (support) {
+        const [x, y] = at(4.38 * side, t)
+        site.box(0x514b48, x, y + 3.51, t, 0.176, 7.04, 0.172)
+        site.box(0xbcb2a3, x, y + 0.31, t, 0.47, 0.641, 0.513)
+        site.box(0x756965, x - 1.31 * side, y + 5.169, t, 2.742, 0.093, 0.101)
+        site.beam(0x685d54, [x, y + 6.016, t], [x - 2.202 * side, y + 5.181, t], 0.068)
+        site.box(0x514d45, x - 1.83 * side, y + 4.771, t, 0.07, 0.822, 0.069)
+        site.box(0xddceb6, x, y + 6.46, t, 1.297, 0.167, 0.372)
+        site.lamp(x + 0.43 * side, y + 6.334, t, 0xffbc71, 0.257, 3.18)
+      }
+    }
+  }
+  deckFloor(rows)
+  site.loft(0x9b9489, bed, 0.813, 0, 3)
+  site.finish()
+}
 
 export function doorsteps(works, site, skin) {
   const details = works.site('West Bank Plaza · railings', ...universityFrame)
@@ -106,7 +194,7 @@ export function doorsteps(works, site, skin) {
   }
   for (const dir of [-1, 1]) {
     const t = dir > 0 ? westEnd : eastEnd
-    const end = dir > 0 ? 313 : -224
+    const end = dir > 0 ? 313 : -175
     const y = (u, z) => approachLevel(z)
     pavement(
       [
@@ -130,19 +218,13 @@ export function doorsteps(works, site, skin) {
       line(0x393432, 2.55, 4.36, 0.037, 0.044)
       line(0xbab6ad, 10.83, 0.432, 0.484, 0.939)
       line(0xcfbca5, 10.923, -1.41, 0.572, 2.86)
-      if (dir < 0)
-        for (let j = 1; j <= 2; j++) {
-          const z = t - 26 * j
-          site.box(0x726965, 4.3 * side, approachLevel(z) + 2.947, z, 0.132, 5.896, 0.145)
-          site.box(0x867d73, 2.98 * side, approachLevel(z) + 4.916, z, 2.678, 0.087, 0.175)
-          site.box(0x675d54, 2.55 * side, approachLevel(z) + 4.656, z, 0.079, 0.522, 0.055)
-        }
       if (dir > 0) {
         line(0xa59c8d, 11.111, 2.821, 0.61, 4.986)
         line(0xffe7ba, 8.65, 4.808, 0.223, 0.085, 0.64, 0.512)
       }
     }
   }
+  eastCut(works, skin)
   markStrip(point(0, 182), point(0, 259), 20.2)
   const west = [
     [-14.21, 12.88, westEnd],
@@ -257,11 +339,34 @@ export function doorsteps(works, site, skin) {
     [11.57, -161],
   ])
     site.box(0xc4b8a7, u, 7, v, 1.12, 7.367, 1.638, 1, 0.017, 3)
-  site.box(0xb2a797,14.85,.654,-160,1.122,5.386,1.639,.89,0,3)
+  site.box(0xb2a797, 14.85, 0.654, -160, 1.122, 5.386, 1.639, 0.89, 0, 3)
   fence(
     [
       [-13.73, eastEnd],
       [-23.6, eastEnd],
+      [-26.36, -155.33],
+      [-28.58, -156.62],
+      [-30.72, -158.37],
+      [-32.34, -159.82],
+    ],
+    terraceGrade,
+  )
+  pavement(
+    [
+      [[-23.64, eastEnd], [-23.64, -187.1], -23.64],
+      [[-26.36, -155.33], [-26.36, -186], -26.36],
+      [[-28.58, -156.62], [-28.58, -184], -28.58],
+      [[-30.72, -158.37], [-30.72, -180.23], -30.72],
+      [[-32.73, -160.01], [-32.73, -175.77], -32.73],
+      [[-33.71, -161.25], [-33.71, -173.8], -33.71],
+    ],
+    terraceGrade,
+  )
+  fence(
+    [
+      [-28.23, -184.39],
+      [-26.36, -186],
+      [-23.6, -187.12],
       [-23.6, -207],
       [-23.6, -210.5],
     ],
@@ -301,5 +406,61 @@ export function doorsteps(works, site, skin) {
     ],
     terraceGrade,
   )
+  fence(
+    [
+      [-15.03, -217.49],
+      [-21.55, -217.49],
+      [-21.55, -219.65],
+      [-31.21, -221.96],
+    ],
+    terraceGrade,
+    false,
+  )
+  fence(
+    [
+      [-11.36, -216.82],
+      [-11.85, -217.49],
+    ],
+    terraceGrade,
+    false,
+  )
+  const foot = -229.44
+  const level = terraceGrade(0, -217.49)
+  const flight = (i, d, h) => {
+    const s = i * 0.345 + (i > 14 ? 1.6 : 0)
+    return [-13.41 + s * 0.256 + d, level - ((level - approachLevel(foot) - 0.163) * i) / 30 + h, -217.49 - s]
+  }
+  const rows = []
+  for (let i = 0; i <= 30; i++) {
+    const width = 1.405
+    const right = flight(i, width, 0),
+      left = flight(i, -width, 0)
+    rows.push([left, right].map(([x, y, z]) => onCampus(x, z, y)))
+    if (!i) {
+      for (const d of [-width, width]) site.beam(0x9b938d, flight(i, d, -0.081), flight(i, d, 1.093), 0.071)
+      continue
+    }
+    const mid = flight(i, 0, 0)
+    mid[2] += 0.171
+    const tread = (p, span) => site.box(0xafa292, p[0], p[1] - 0.24, p[2], width * 2, 0.48, span, 1, 0.053, 3)
+    tread(mid, 0.351)
+    if (i === 15) {
+      const [x, y, z] = flight(14, 0, 0)
+      tread([x + 0.202, y, z - 0.798], 1.608)
+    }
+    for (const d of [-width, width]) {
+      site.beam(0xc3bebb, flight(i - 1, d, 1.088), flight(i, d, 1.088), 0.071, 0.071, 1.17, 0.117)
+      site.beam(0x847666, flight(i - 1, d, -0.17), flight(i, d, -0.17), 0.211, 0.674, 1, 0.015, 3)
+      if (i % 3 === 0 || i === 14) site.beam(0x9b938d, flight(i, d, -0.081), flight(i, d, 1.093), 0.071)
+    }
+  }
+  deckFloor(rows)
+  markStrip(point(-13.367, -218), point(-5.45, -253.1), 2.71)
+  for (let j = 0; j < 5; j++) {
+    const v = -218.6 - j * 5.23
+    const corner = (z, h) => [transitLane(-15.175, z), approachLevel(z) + h, z]
+    site.beam(0xb69c80, corner(v, 0.718), corner(v - 5.23, 0.718), 0.499, 1.593, 1, 0.035, 2.34)
+    site.beam(0xd8cbbc, corner(v, 1.553), corner(v - 5.23, 1.553), 0.615, 0.137, 1, 0.035)
+  }
   trim(details, 176)
 }

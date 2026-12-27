@@ -1,5 +1,5 @@
 import { washington } from './washington.js'
-import { universityFrame, westEnd, eastEnd, approachLevel } from '../trails/campus.js'
+import { universityFrame, westEnd, transitEnd, approachLevel, trainAt, transitLane, onCampus } from '../trails/campus.js'
 import { letters } from './type.js'
 import { sides, signals, approaches } from './spans.js'
 import { web, shaft, sections, pavement, arcade } from './profiles.js'
@@ -311,14 +311,14 @@ function nine(site) {
 const gold=0xffbe38
 
 function greenLine(works) {
-  const { box, beam, lamp, finish } = works.site('Green Line', ...universityFrame)
-  const x = -2.55,
-    y = 4.08,
+  const x = 0,
+    y = 0.187,
     blue = 0x165592,
     silver = 0xd7d9da,
     glass = 0x213446
   for (let car = -1; car <= 1; car++) {
-    const mid = car * 28.84
+    const { box, beam, lamp, finish } = works.site('Green Line', ...universityFrame)
+    const mid = 0
     box(blue, x, y + 0.43, mid, 2.67, 0.89, 27.42)
     box(silver, x, y + 1.96, mid, 2.62, 2.21, 27.31)
     box(gold, x, y + 3.08, mid, 2.72, 0.33, 27.39)
@@ -343,15 +343,22 @@ function greenLine(works) {
     }
     beam(0x343331, [x, y + 3.34, mid], [x, y + 3.74, mid + 1.27], 0.057)
     beam(0x343331, [x, y + 3.74, mid + 1.27], [x, y + 3.97, mid - 0.63], 0.057)
+    const train = finish([transitEnd, westEnd + 43])
+    const level = train.quaternion.clone()
+    train.userData.moving = train.userData.changingView = true
+    works.animations.push((seconds) => {
+      const s = ((seconds * 13.61 + 538) % 961) - 536 + car * 28.84
+      const t = trainAt(s)
+      train.visible = t > transitEnd - 16 && t < westEnd + 59
+      if (!train.visible) return
+      const a = trainAt(s - 9.19),
+        b = trainAt(s + 9.19)
+      const l = transitLane(-2.55, a),
+        r = transitLane(-2.55, b)
+      train.quaternion.copy(level)
+      train.rotateY(Math.atan2(r - l, b - a))
+      train.rotateX(Math.atan2(approachLevel(a) - approachLevel(b), Math.hypot(r - l, b - a)))
+      train.position.fromArray(onCampus((l + r) * 0.5, (a + b) * 0.5, (approachLevel(a) + approachLevel(b)) * 0.5))
+    })
   }
-  const train = finish([eastEnd-55,westEnd+43])
-  const level=train.quaternion.clone()
-  train.userData.moving = train.userData.changingView = true
-  works.animations.push((seconds) => {
-    const t = ((seconds * 13.61 + 271) % 704) - 269
-    train.visible = t < westEnd+83
-    train.quaternion.copy(level)
-    train.rotateX((approachLevel(t-38)-approachLevel(t+38))/76)
-    train.position.set(universityFrame[0] - 0.299 * t, approachLevel(t)-3.743, universityFrame[1] + 0.954 * t)
-  })
 }
