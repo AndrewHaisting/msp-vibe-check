@@ -93,7 +93,7 @@ export function signs(kit) {
     plate(kit, x, z, y + 2.95, [0, -1], .95, .22, 0x1c6040, [['Tyler St NE', 0, .78, .12, 0xffffff]])
     plate(kit, x, z, y + 2.68, [1, 0], .95, .22, 0x1c6040, [['13th Av NE', 0, .78, .12, 0xffffff]])
   }
-  for (const x of [-46.1, -31.8, -20.6, -12.2, 13.4, 18.7]) {
+  for (const x of [-46.1, -31.8, -27.4, -10, 13.4, 18.7]) {
     const y = streetHeight(x, 2)
     make.drum(M.STEEL, x, y - .1, y + 1.05, 2, .035, 0xd8ab1c, 8, 3, 25)
     plate(kit, x, 2, y + 1.3, [0, 1], .32, .46, 0xe9ece6, [['VISITOR', .13, .24, .07, 0x1d6b4a], ['PARKING', .01, .24, .07, 0x1d6b4a], ['ONLY', -.11, .16, .07, 0x1d6b4a]])

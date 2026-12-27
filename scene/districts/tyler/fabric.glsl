@@ -133,13 +133,13 @@ vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out f
   float u=alongX?p.x:p.z, du=alongX?ray.x:ray.z, dd=alongX?-ray.z*n.z:-ray.x*n.x;
   float bay=mode>2.5?3.6:mode>1.5?9.:5.4;
   float storey=mode>1.5&&mode<2.5?8.4:mode>2.5?2.95:4.05;
-  float ground=mode>2.5?13.6:14.25;
+  float ground=mode>2.5?13.6:mode>1.5?13.3:14.25;
   float y=p.y-ground;
   vec2 cell=vec2(floor(u/bay),floor(y/storey));
   vec3 o=vec3(u-cell.x*bay,y-cell.y*storey,0.);
   float deep=mode>1.5&&mode<2.5?11.:6.2;
   vec3 d=vec3(du,ray.y,max(dd,.02));
-  vec3 t=vec3((d.x>0.?bay-o.x:-o.x)/(abs(d.x)<1e-4?1e-4:d.x),(d.y>0.?storey-o.y:-o.y)/(abs(d.y)<1e-4?1e-4:d.y),deep/d.z);
+  vec3 t=vec3((d.x>0.?bay-o.x:-o.x)/(abs(d.x)<1e-4?(d.x>0.?1e-4:-1e-4):d.x),(d.y>0.?storey-o.y:-o.y)/(abs(d.y)<1e-4?(d.y>0.?1e-4:-1e-4):d.y),deep/d.z);
   float hit=min(t.x,min(t.y,t.z));
   vec3 q=o+d*hit;
   float h=dice(cell+seed);
@@ -229,6 +229,7 @@ vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age, float extr
     c=mix(c*.72,gravelly,bare*(.55+.35*mid));
     c*=1.-.4*rim;
   }
+  c=mix(c,vec3(dot(c,vec3(.33,.45,.22)))*vec3(1.,.985,.95),.5);
   float oil=smoothstep(.72,.86,clouded(uv*.62+19.));
   c*=1.-.3*oil;
   relief=vec3((haze2(uv*170.)-.5),(haze2(uv*170.+5.)-.5),0.)*.8*fineFade;

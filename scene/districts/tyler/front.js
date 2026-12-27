@@ -141,10 +141,32 @@ function livefrontRear(make, light) {
   for (const x of [-31.4, -30.1, -28.8]) make.disk(M.GLOW, [x, canopy - .04, -30.2], .07, 0xffe3b8, 12, 1, -1, 70)
   light.lamp([-30.1, 17.8, -30.6], 0xffcf95, 22, 11, [0, -1, -.25], -.2)
   wallPack(make, light, -7.4, 18.6, -37.32, [0, 0, -1])
+  wallPack(make, light, -44.8, 18.8, -34.52, [0, 0, -1])
+  for (const x of [-37.5, -22.4]) {
+    gooseneck(make, light, x, 18.55, -29, -1, false)
+    light.lamp([x, 18.3, -29.7], 0xffc98a, 24, 12, [0, -1, -.45], -.1)
+  }
+  for (const [x, z] of [[-45.5, -40.9], [-34.6, -40.9], [-22, -39.4], [-14.2, -41.2]]) pathLight(make, light, x, z)
   wallPack(make, light, .02, 18.4, -25.5, [1, 0, 0])
   make.tube(M.STEEL, [[.1, 13.9, -26.8], [.1, 22.4, -26.8]], .05, 0x6b675d, 8, 3, 45)
   slab(make, plane('x', 0, 1), M.STEEL, -28.4, -27.6, 15.1, 16.4, .01, .25, 0x7b807f, 8, 20)
   for (const u of [-28.2, -27.8]) make.tube(M.STEEL, [[.12, 16.4, u], [.12, 20.4, u]], .025, 0x858885, 7)
+}
+
+function pathLight(make, light, x, z) {
+  const y = streetHeight(x, z)
+  make.box(M.PLAIN, x - .07, x + .07, y - .05, y + .92, z - .07, z + .07, coal)
+  make.box(M.GLOW, x - .055, x + .055, y + .8, y + .87, z - .075, z + .075, 0xffd9a0, 1, 60, 45)
+  light.lamp([x, y + .84, z], 0xffc98a, 5, 6, [0, -1, 0], -.35)
+}
+
+function satelliteDish(make) {
+  const x = 6.12, y = 17.55, z = .5
+  make.tube(M.STEEL, [[x, y - .3, .06], [x, y - .3, .3], [x, y, .38]], .022, 0x9fa3a2, 8)
+  make.tube(M.STEEL, [[x, y, .4], [x - .02, y + .03, z]], t => .04 + .3 * t, 0xc4c6c1, 20, 3, 25)
+  make.disk(M.STEEL, [x - .02, y + .03, z], .34, 0xb9bbb6, 20, 3, 1, 25)
+  make.tube(M.STEEL, [[x, y - .3, z], [x - .05, y - .2, z + .42]], .012, 0x8a8d8b, 6)
+  make.box(M.PLAIN, x - .1, x, y - .24, y - .14, z + .38, z + .48, 0xd6d6cf)
 }
 
 export function passage({ make, light, letters }) {
@@ -180,6 +202,7 @@ export function passage({ make, light, letters }) {
       { u: 7.92, y: 17.06, w: 1.06, h: .62, frame: 0xaeb2b0, room: 0, lit: 100, seed: 141, edge: .03 },
     ],
   })
+  satelliteDish(make)
   letters.write('1227', [8.45, 17.35, -.36], [1, 0, 0], [0, 1, 0], .4, .17, 0xf2f0e8, { depth: .01 })
   slab(make, street, M.PLAIN, 7.05, 9.85, 17.86, 18.3, .08, .12, 0xd9d8d2)
   make.box(M.PLAIN, 8.36, 8.64, 17.93, 18.23, .12, .126, 0xd96a1f)
