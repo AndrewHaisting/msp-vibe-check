@@ -96,6 +96,7 @@ export function streets(scene, night) {
       half = width
       kind = boom ? 12 : 13
     }
+    if (type === 8 && !span && line[0].x === 785.8) half = 2.39
     radius = half
     join(line, half)
     for (let j = 1; j < line.length; j++) {

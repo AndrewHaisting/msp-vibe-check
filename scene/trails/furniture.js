@@ -1,3 +1,4 @@
+import { station, offset } from './raceway.js'
 import sites from './features.json' with { type: 'json' }
 import { ground } from '../river/ground.js'
 import { surfaceLevel } from '../river/course.js'
@@ -219,6 +220,9 @@ export function furniture(works, field) {
       for (let i = 1; i < line.length; i++) {
         const [x, z] = line[i - 1],
           [u, v] = line[i]
+        const s = station(x, z),
+          d = offset(x, z)
+        if (!rail && s > -28 && s < 70 && d > 3 && d < 57) continue
         if (inPark(x, z, 1) || Math.hypot(x - u, z - v) > 120) continue
         const { beam, box } = tile(x, z)
         const count = Math.ceil(Math.hypot(x - u, z - v) / (rail ? 2.67 : 4.1))

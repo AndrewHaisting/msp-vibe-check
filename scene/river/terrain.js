@@ -1,3 +1,5 @@
+import { refine } from './refine.js'
+import { millReach } from '../trails/raceway.js'
 import { poolsGLSL } from '../trails/light.js'
 import { mapShader } from '../earth.js'
 import { streetsUV } from '../streets.js'
@@ -98,9 +100,9 @@ export function terrain(scene, maps, shadows, night) {
   const [a, b, c] = data.faces.map((t, i) => unpack(t, i === 0))
   const Index = xs.length > 65535 ? Uint32Array : Uint16Array
   const geo = new T.BufferGeometry(),
-    xyz = new Float64Array(xs.length * 3),
-    strata = new Float32Array(xs.length * 4),
-    index = new Index(a.length * 3)
+    original = new Float64Array(xs.length * 3),
+    soil = new Float32Array(xs.length * 4),
+    triangles = new Index(a.length * 3)
   overlays.length = 0
   overlays.push(avenueFloor)
   for (let i = 0; i < xs.length; i++) {
@@ -118,20 +120,21 @@ export function terrain(scene, maps, shadows, night) {
     if (x > -405 && x < 430 && z > 82 && z < 230 && (x >= -75.8 || z < 159))
       y = Math.min(y, 3)
     y = avenueCut(x, z, subgrade(x, z, y))
-    xyz[i * 3] = x
-    xyz[i * 3 + 1] = trackBed(x, z, y)
-    xyz[i * 3 + 2] = z
+    original[i * 3] = x
+    original[i * 3 + 1] = trackBed(x, z, y)
+    original[i * 3 + 2] = z
     const kind = surface[i]
-    strata[i * 4] = y - water
-    strata[i * 4 + 1] = d
-    strata[i * 4 + 2] = kind === 1 ? 1 : kind === 3 ? 1.35 : 0
-    strata[i * 4 + 3] = kind === 2 ? 1 : 0
+    soil[i * 4] = y - water
+    soil[i * 4 + 1] = d
+    soil[i * 4 + 2] = kind === 1 ? 1 : kind === 3 ? 1.35 : 0
+    soil[i * 4 + 3] = kind === 2 ? 1 : 0
   }
   for (let i = 0; i < a.length; i++) {
-    index[i * 3] = a[i]
-    index[i * 3 + 1] = a[i] + c[i]
-    index[i * 3 + 2] = a[i] + b[i]
+    triangles[i * 3] = a[i]
+    triangles[i * 3 + 1] = a[i] + c[i]
+    triangles[i * 3 + 2] = a[i] + b[i]
   }
+  const { xyz, strata, index } = refine(original, soil, triangles, millReach)
   indexGround(xyz, index)
   geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   geo.setAttribute('strata', new T.BufferAttribute(strata, 4))

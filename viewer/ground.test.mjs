@@ -1,3 +1,5 @@
+import { refine } from '../scene/river/refine.js'
+import { millPoint, millReach } from '../scene/trails/raceway.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Float32BufferAttribute } from 'three'
@@ -32,13 +34,21 @@ test('rail embankments stop at the two river channels and leave the underpass op
 
 test('packed cells span negative grid boundaries and retain the first overlapping face', () => {
   const bank = [-96, 1, -48, 96, 5, -48, -96, 7, 48]
-  const duplicate = bank.map((v, i) => i % 3 === 1 ? v + 9 : v)
-  indexGround(new Float64Array([...bank, ...duplicate, 96, 11, 48]), new Uint16Array([0, 1, 2, 3, 4, 5, 2, 1, 6]))
+  const duplicate = bank.map((v, i) => (i % 3 === 1 ? v + 9 : v))
+  indexGround(
+    new Float64Array([...bank, ...duplicate, 96, 11, 48]),
+    new Uint16Array([0, 1, 2, 3, 4, 5, 2, 1, 6]),
+  )
   assert.equal(ground(-96, -48), 1)
   assert.equal(ground(-48, 0), 5)
   assert.equal(ground(0, 0), 6)
   assert.equal(ground(96, 48), 11)
-  for (const [x, z] of [[-97, 48], [97, 42], [0, 54], [6e6, -2e6]]) {
+  for (const [x, z] of [
+    [-97, 48],
+    [97, 42],
+    [0, 54],
+    [6e6, -2e6],
+  ]) {
     assert.equal(ground(x, z), level(x, z) - 1)
   }
 })
@@ -56,5 +66,68 @@ test('packing member data across blocks omits spare slots and fills an existing 
     assert.equal(rows.pack(buffer), buffer)
     assert.deepEqual([...buffer], pairs)
     assert.deepEqual([...rows.pack()], pairs)
+  }
+})
+
+test('local ground refinement shares the new edge between adjacent triangles', () => {
+  const data = new Float64Array([0, 1, 0, 12, 2, 0, 12, 4, 12, 0, 3, 12])
+  const fine = refine(data, new Float32Array(16), [0, 3, 2, 0, 2, 1], {
+    bounds: [0, 0, 12, 12],
+    spacing(x, z) {
+      return x > z ? 1.5 : 2.4
+    },
+    height(x, z, h) {
+      return h - 12 * Math.sin(x * 0.23) * Math.sin(z * 0.23)
+    },
+  })
+  assert.ok(fine.xyz.length > data.length)
+  assert.equal(fine.xyz.length * 4, fine.strata.length * 3)
+  const edges = new Map()
+  let area = 0
+  for (let i = 0; i < fine.index.length; i += 3) {
+    const [a, b, c] = fine.index.slice(i, i + 3)
+    for (const [u, v] of [
+      [a, b],
+      [b, c],
+      [c, a],
+    ]) {
+      const k = [Math.min(u, v), Math.max(u, v)].join('/')
+      edges.set(k, (edges.get(k) ?? 0) + 1)
+    }
+    const p = fine.xyz
+    area +=
+      0.5 *
+      ((p[3 * b + 2] - p[3 * a + 2]) * (p[3 * c] - p[3 * a]) -
+        (p[3 * b] - p[3 * a]) * (p[3 * c + 2] - p[3 * a + 2]))
+  }
+  assert.equal(area, 144)
+  for (const [pair, n] of edges) {
+    const [a, b] = pair.split('/').map(Number)
+    const onBoundary = [0, 2].some(
+      (i) => fine.xyz[3 * a + i] === fine.xyz[3 * b + i] && [0, 12].includes(fine.xyz[3 * a + i]),
+    )
+    assert.equal(n, onBoundary ? 1 : 2)
+  }
+})
+
+test('the lower mill walk clears the tailwater and the canal cuts below it', () => {
+  for (const s of [10, 36, 69, 106, 137, 163]) {
+    const h = (d) => millReach.height(...millPoint(s, d), 0, new Float32Array(4), 0)
+    const water = (d) => level(...millPoint(s, d))
+    const d = 55 + 0.086 * s
+    assert.ok(h(d) < water(d) - 0.3)
+    assert.ok(h(0) > -0.76 && h(0) < 0.1)
+  }
+  for (const [s, d] of [
+    [5.5, 41],
+    [18.2, 38.1],
+    [42.2, 41.4],
+    [35.7, 64.5],
+    [89.7, 75.5],
+  ]) {
+    const p = millPoint(s, d)
+    const h = millReach.height(...p, 0, new Float32Array(4), 0)
+    assert.ok(h < -12.51)
+    assert.ok(level(...p) < -15)
   }
 })
