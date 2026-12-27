@@ -34,12 +34,9 @@ Grain Belt sign with the Hennepin Avenue Bridge in view. They can look around
 and switch between day and night from the same position. The viewer also
 supports free flight for inspection.
 
-Run `npm run viewer` in the run worktree and reload after edits. For a standalone file, rebuild
-with `npm run scene` and open `scene/index.html`.
-
-You may change the server, build and scene code to stream scenery. Load the
-opening view first and have nearby detail ready before the visitor reaches
-it. Release distant detail without stalls, visible pops or holes in the world.
+Run `npm run viewer` in the run worktree and reload after edits. The build
+loads the opening view first, streams nearby detail and releases what's far
+away. Improve it if you see stalls, pops or holes in the world.
 
 For now, focus on the 3D environment itself. Leave cars, other road traffic
 and people out of the scene. Let the river, trees and shifting light bring
@@ -90,36 +87,29 @@ Keep the city recognizable in flight. Check the skyline, bridge profiles, tree
 cover and shoreline as you climb, turn around and descend into a neighborhood.
 Compare renders with photographs taken from similar heights and angles.
 
-On a first visit over a 5 Mbps connection with 100 ms latency, visitors
-should see the river and be able to move within 10 seconds.
-
 Target 60 FPS with zero dropped frames on mobile and desktop while walking,
 flying at full speed, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Use the [scenery helpers](../performance/README.md#adding-scenery) for close detail.
-For detailed neighborhoods, use a [district module](../performance/README.md#adding-a-district)
-and its focus route, as in [Tyler Street](../performance/README.md#tyler-street).
-Keep the skyline clear. Never buy speed with extra fog, shorter sightlines
-or lower resolution.
+Start with the [author guide](../scene/README.md). It shows how to add a place
+and find what already exists. Keep the skyline clear. Never buy speed with
+extra fog, shorter sightlines or lower resolution.
 
-Benchmark before editing the scene and again at the end. The default ride
-includes fast flight and a quick look back. For a new area, add the same
-[focus route](../performance/README.md#focus-route) to both commands.
+Benchmark before editing the scene and again at the end:
 
 ```sh
 mkdir -p .overnight-viewer
 npm run bench -- .overnight-viewer/base.json
 ```
 
-```sh
-npm run bench -- .overnight-viewer/final.json --against .overnight-viewer/base.json
-```
+To learn whether a change made a view slower,
+[compare it with a second checkout](../performance/README.md#before-and-after-a-change).
+For a new area, add a [focus route](../performance/README.md#focus-routes).
+The [targets](../performance/README.md#targets) apply to every run.
 
-Save each report’s `measurements` in the journal decision. Investigate
-failures. Growth warnings are advisory. Verify sustained performance on a
-real phone before promotion.
+Save the measurements in the journal decision and investigate failures.
+Check a real phone before promotion.
 
 ## Create a run
 

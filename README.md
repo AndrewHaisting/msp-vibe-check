@@ -12,6 +12,8 @@ To inspect a specific run, use `npm run dashboard -- 005-one-river`.
 **Open viewer** on a live run shows its last commit in 3D. Close that tab while
 the run is benchmarking, since both use the GPU.
 
+[Add a place, a building or a plant](scene/README.md)
+
 [Deploy the viewer and journals](viewer/DEPLOY.md)
 
 [Benchmark an overnight run without a phone](runs/PROJECT.md#performance-record)
