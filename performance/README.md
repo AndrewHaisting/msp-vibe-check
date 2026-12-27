@@ -1,13 +1,15 @@
 # Measuring performance
 
 All commands need installed Chrome and hardware graphics. Each writes a new
-report file and takes one to three minutes. Close heavy programs first and
+report file, except `bench:first`, which only prints. Expect one to three
+minutes. Close heavy programs first and
 run one at a time. None of them needs a phone.
 
 | Command | Question it answers |
 | --- | --- |
 | `npm run bench -- REPORT.json` | Does the viewer meet its targets? |
 | `npm run bench:capacity -- REPORT.json --against OTHER_CHECKOUT` | Did my change make a view slower? |
+| `npm run bench:first` | Does a first visit pause while shaders compile? |
 | `npm run bench:headroom -- REPORT.json` | How much more detail fits on one block? |
 | `npm run bench:scale -- REPORT.json` | Does a larger city still open and travel well? |
 
@@ -27,6 +29,14 @@ npm run bench:capacity -- .overnight-viewer/change.json --against /path/to/befor
 The two builds take turns in one browser, so a busy computer affects both.
 Trust the `change` column. Two identical builds agree within about 0.1 ms.
 Numbers from separate launches can differ by 2 ms or more.
+
+## First visits
+
+Clearing the browser profile doesn't clear the shader cache that macOS keeps.
+`bench:first` changes the shader text so every pipeline is built again.
+The viewer draws each material once while loading, so later frames don't
+wait for that. When you add a material, add it to `warm` in
+[engine.js](../scene/engine/engine.js) with the render target it uses.
 
 ## Targets
 

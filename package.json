@@ -23,6 +23,7 @@
     "viewer:test": "node --test --test-timeout=60000 scene/**/*.test.mjs viewer/*.test.mjs",
     "bench": "node performance/run.mjs",
     "bench:capacity": "node performance/capacity.mjs",
+    "bench:first": "node performance/first-visit.mjs",
     "bench:headroom": "node performance/headroom.mjs",
     "bench:scale": "node --max-old-space-size=16000 performance/scale.mjs",
     "viewer:export": "node scene/build.mjs --export && node dashboard/export.mjs",

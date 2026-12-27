@@ -371,6 +371,12 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   blur.uniforms = { frameMap: { value: null }, run: { value: new Vector2() }, first: { value: 1 } }
   const smear = triangle(blur)
 
+  function mirrorOf(width, height) {
+    const target = new WebGLRenderTarget(width, height, { type: HalfFloatType, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, resolveDepthBuffer: false })
+    if (deep) target.depthTexture = new DepthTexture(width, height, FloatType)
+    return target
+  }
+
   function paint(target, mesh) {
     stage.children = [mesh]
     renderer.setRenderTarget(target)
@@ -412,8 +418,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const w = Math.round(width / 3), h = Math.round(height / 3)
     if (mirror?.width !== w || mirror.height !== h) {
       mirror?.dispose()
-      mirror = new WebGLRenderTarget(w, h, { type: HalfFloatType, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, resolveDepthBuffer: false })
-      if (deep) mirror.depthTexture = new DepthTexture(w, h, FloatType)
+      mirror = mirrorOf(w, h)
     }
     const m = camera.matrixWorld.elements
     glass.matrixWorld.set(m[0], -m[4], m[8], m[12], -m[1], m[5], -m[9], 2 * level - m[13], m[2], -m[6], m[10], m[14], 0, 0, 0, 1)
@@ -446,7 +451,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.lens.value = height * camera.projectionMatrix.elements[5] / 2
   }
 
-  let opened = false
+  let opened = false, drawable = false
   const sharp = () => last.blur <= roughShare * renderer.domElement.height * 1.05 && !plants.bare
   const settled = () => (uniforms.night.value <= 0 || !lamps.busy && lampVersion === version) && (uniforms.sun.value.y < -.03 || cascades.every(c => c.version === version)) && land.every(l => l.version === version)
   const facing = new Vector3(), ahead = new Vector3(), counts = {}
@@ -471,6 +476,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     plants.wanted((file, bytes, index, part) => want({ file, bytes, model: true, index, part }, part ? 6 : 60))
     stream.pump(Math.min(last.blur, 60) / 8)
     trim()
+    if (!drawable) return true
     castShadows(eye, facing, now, settle)
     surveyLand(eye, now, settle)
     if (uniforms.night.value > 0) {
@@ -516,9 +522,20 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   }
 
   renderer.sortObjects = false
-  renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
-    const fault = [vertex, fragment].map(shader => gl.getShaderInfoLog(shader)).filter(Boolean).join('\n') || gl.getProgramInfoLog(program)
-    queueMicrotask(() => { throw Error('Shader failed to compile. ' + fault) })
+  renderer.debug.checkShaderErrors = false
+  function inspectShaders() {
+    const gl = renderer.getContext()
+    for (const { program } of renderer.info.programs) if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const faults = gl.getAttachedShaders(program).map(shader => gl.getShaderInfoLog(shader)).filter(Boolean)
+      throw Error('Shader failed to compile. ' + (faults.join('\n') || gl.getProgramInfoLog(program)))
+    }
+  }
+
+  async function drawn() {
+    const gl = renderer.getContext(), fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    gl.flush()
+    while (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost()) await new Promise(resolve => setTimeout(resolve, 8))
+    gl.deleteSync(fence)
   }
 
   async function warm() {
@@ -528,24 +545,44 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const shape = shapeOf({ vertices: new Uint32Array(12), indices: new Uint16Array(3) })
     shape.setAttribute('slot', new Uint32BufferAttribute([0, 0, 0], 1))
     const flat = triangle().geometry
-    const scene = new Scene(), camera = new OrthographicCamera()
+    const camera = new OrthographicCamera()
     targets(renderer.domElement.width, renderer.domElement.height)
     const sparkle = new BufferGeometry()
     sparkle.setAttribute('lampAt', whole(new BufferAttribute(new Uint16Array(4), 4)))
     sparkle.setAttribute('flux', whole(new BufferAttribute(new Uint8Array(4), 4)))
     const onto = async (target, list, geometry, Kind = Mesh) => {
-      scene.children = list.map(m => new Kind(geometry, m))
+      const scene = new Scene()
+      scene.children = list.map(m => Object.assign(new Kind(geometry, m), { frustumCulled: false }))
       renderer.setRenderTarget(target)
       const compile = () => renderer.compileAsync(scene, camera)
-      const done = target === film ? reversed(compile) : compile()
+      const done = target === film || target === small ? reversed(compile) : compile()
       renderer.setRenderTarget(null)
-      return done
+      await done
+      trials.push(() => {
+        renderer.setRenderTarget(target)
+        renderer.setScissorTest(!target)
+        if (!target) renderer.setScissor(0, 0, 1, 1)
+        const draw = () => renderer.render(scene, camera)
+        if (target === film || target === small) reversed(draw)
+        else draw()
+        renderer.setScissorTest(false)
+      })
     }
+    const trials = [], small = mirrorOf(4, 4)
     await Promise.all([
+      onto(small, [...kit.layers.slice(0, 5), kit.plant], shape), onto(small, [kit.dome], flat),
       onto(film, [...kit.layers.slice(0, 5), kit.plant], shape), onto(film, [kit.dome], flat), onto(film, [kit.layers[5]], sparkle, Points), onto(depthTarget, [kit.cast, kit.castPlant], shape),
       onto(land[0].target, [kit.land, kit.landWater, kit.landPlant], shape), onto(null, [kit.post], flat), onto(bloom[0], [blur], flat),
     ])
-    renderer.setRenderTarget(null)
+    inspectShaders()
+    for (const trial of trials) {
+      trial()
+      renderer.setRenderTarget(null)
+      await drawn()
+    }
+    small.depthTexture?.dispose()
+    small.dispose()
+    drawable = true
   }
 
   async function refine() {
