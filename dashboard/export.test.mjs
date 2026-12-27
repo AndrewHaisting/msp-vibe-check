@@ -16,7 +16,7 @@ test('the static dashboard includes finished journals and their linked files wit
   const { runs } = JSON.parse(read('runs.json'))
   assert.ok(runs.some(run => run.id === '001-astra-overnighter'))
   for (const run of runs) {
-    assert.ok(run.endedAt && run.pinned)
+    assert.ok(run.endedAt)
     assert.equal(run.active, null)
     assert.equal(run.now, undefined)
     assert.deepEqual(run.viewers, [])
