@@ -48,7 +48,7 @@ function fillRiver({ soup }, geometry) {
   }
 }
 
-const inside = (x, z) => onStrip(x, z) || replaced(x, z) || ringed(x, z)
+const inside = (x, z) => replaced(x, z) || ringed(x, z)
 
 function layStreets({ soup, lamp, make }) {
   const dark = encodeTone(.171, .163, .15), pale = encodeTone(.36, .34, .305)
@@ -62,7 +62,7 @@ function layStreets({ soup, lamp, make }) {
         const cx = x + (u - x) * j / count, cz = z + (v - z) * j / count
         const row = [-1, 1].map(side => {
           const px = cx + side * half * nx, pz = cz + side * half * nz, y = floorHeight(px, pz)
-          return { id: soup.vertex([px, y + .03, pz], [0, 1, 0], kind < 3 ? pale : dark, PATH, code, side < 0 ? 1 : 255, Math.min(255, half * 8)), y, wet: y < surfaceLevel(px, pz) + .2, hidden: inside(px, pz) }
+          return { id: soup.vertex([px, y + .03, pz], [0, 1, 0], kind < 3 ? pale : dark, PATH, code, side < 0 ? 1 : 255, Math.min(255, half * 8)), y, wet: y < surfaceLevel(px, pz) + .2, hidden: inside(px, pz) || kind < 3 && onStrip(px, pz) }
         })
         const blocked = row.some(r => r.wet) || row.every(r => r.hidden)
         if (last && !blocked && Math.abs(row[0].y - last[0].y) < 3) {

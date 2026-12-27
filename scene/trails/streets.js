@@ -125,7 +125,6 @@ export function streets(scene, night) {
     }
   })
   return () => {
-    clearStrips()
     const material = new T.ShaderMaterial({
       uniforms: {
         ...scene.userData.sun,
