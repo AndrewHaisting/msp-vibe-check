@@ -216,7 +216,7 @@
           "description": "Record one claim per finding. Only inconclusive studies may use an empty list.",
           "type": "array", "items": { "$ref": "#/$defs/finding" }
         },
-        "application": { "description": "What happens next, and why? Connect the conclusion to a change, a follow-up or a decision to leave the work alone. If you deferred or rejected the idea, explain why.", "$ref": "#/$defs/text" },
+        "application": { "description": "What specific choice follows from the conclusion, and why? Name the change, the next test or what you left alone. If you deferred or rejected the idea, explain why.", "$ref": "#/$defs/text" },
         "limitations": { "description": "When relevant, explain what remains uncertain and how that limits the conclusion.", "$ref": "#/$defs/text" },
         "outcome": { "description": "How much of the research did you use?", "enum": ["applied", "partially_applied", "rejected", "deferred", "inconclusive", "informational"] },
         "usage": { "$ref": "#/$defs/usage" }
@@ -267,8 +267,8 @@
         "opportunity": { "$ref": "#/$defs/prose", "description": "Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice." },
         "evidence": { "$ref": "#/$defs/prose", "description": "What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess." },
         "approach": { "$ref": "#/$defs/prose", "description": "What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked." },
-        "result": { "$ref": "#/$defs/prose", "description": "What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open." },
-        "researchRefs": { "description": "Link studies that informed this choice by study ID or run/study.", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
+        "result": { "$ref": "#/$defs/prose", "description": "Name the specific change you kept, undid or left alone and the observation that tipped the choice. If unresolved, say what remains open. Mention important tradeoffs." },
+        "researchRefs": { "description": "Link each study that informed the decision by study ID or run/study. Say which choice it informed in the decision text.", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9-]+/)?[a-z0-9-]+$" } },
         "nestedStudyIds": {
           "description": "Local studies recorded during this decision in chronological order, including uncited studies. Omitted when nesting is unknown.",
           "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
