@@ -83,7 +83,11 @@ export function placeInstances(mesh, batch, { size, error, surface, role }) {
       const dest = mesh.instanceMatrix.array
       for (let k = 0; k < length; k++) {
         const i = visible[k]
-        if (finer?.[i] || distances[i] > limit * (active[i] ? 1.69 : 1)) {
+        if (finer?.[i]) {
+          active[i] = 1
+          continue
+        }
+        if (distances[i] > limit * (active[i] ? 1.69 : 1)) {
           active[i] = 0
           continue
         }

@@ -33,14 +33,20 @@ export function place(parent, site, manifest, tools) {
       lighting.set(model, { shading, rows: [] })
       materials[model] = fabric(light, { hardware: shading.uniforms })
     }
-    if (row.page.role === 'body') lighting.get(model).body = row
-    if (row.page.role !== 'shell') lighting.get(model).rows.push(row)
+    if (row.page.role !== 'shell' && row.page.role !== 'proxy') lighting.get(model).rows.push(row)
   }
   const eye = new T.Vector3()
   const casters = [], shadows = []
   const frustum = new T.Frustum(), clip = new T.Matrix4()
-  const filtered = pages.filter(row => row.page.model && (row.page.error || row.page.role === 'shell'))
-  filtered.sort((a, b) => Number(a.page.role === 'shell') - Number(b.page.role === 'shell'))
+  const layers = new Map()
+  for (const row of pages) {
+    const { model, error, role, layer } = row.page
+    if (!model || (!error && role !== 'shell')) continue
+    const id = model + ':' + layer
+    if (!layers.has(id)) layers.set(id, [])
+    layers.get(id).push(row)
+  }
+  for (const rows of layers.values()) rows.sort((a, b) => (a.page.error || Infinity) - (b.page.error || Infinity))
   let mounted = false, changed = false
 
   function detach(row) {
@@ -78,7 +84,7 @@ export function place(parent, site, manifest, tools) {
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[page.lighting ? page.model : page.surface], items)
       mesh.userData.source = { site: site.id, model: page.model, file: page.file, sources: page.sources,
-        error: page.error, role: page.role, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
+        error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, flora: manifest.flora, finishes: manifest.finishes }
       row.meshes.push(mesh)
       if (cast && page.surface !== 'paint') {
@@ -153,12 +159,15 @@ export function place(parent, site, manifest, tools) {
       group.updateMatrixWorld(true)
     }
     const frame = {}
-    for (const { page, meshes } of filtered) {
-      if (!meshes) continue
-      const body = page.role === 'shell' ? lighting.get(page.model).body.meshes : null
-      for (let i = 0; i < meshes.length; i++) {
-        const near = body?.[i]?.userData.active
-        meshes[i].userData.filter(eye, density, page.surface === 'hardware' ? view : null, near, frame)
+    for (const rows of layers.values()) {
+      let finer
+      for (const { page, meshes } of rows) {
+        if (!meshes) continue
+        for (let i = 0; i < meshes.length; i++) {
+          const near = finer?.[i].userData.active
+          meshes[i].userData.filter(eye, density, page.surface === 'hardware' ? view : null, near, frame)
+        }
+        finer = meshes
       }
     }
     changed = false

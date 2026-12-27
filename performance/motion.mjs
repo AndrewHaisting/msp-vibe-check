@@ -1,6 +1,6 @@
 import { frameStats, timingIssue, visibilityIssue } from './score.mjs'
 import { distribution, visit } from './lab.mjs'
-import { motionIssues } from './targets.mjs'
+import { motionIssues, targets } from './targets.mjs'
 
 export async function fly({ poses, fenceEvery, untilReady }) {
   const { renderer, world, view, display, aim } = window.riverBench
@@ -89,7 +89,16 @@ export function analyze({ frames, fences }, poses) {
   if (visibility) issues.push(visibility)
   if (results.some(row => row.skipped)) issues.push('page budget exhausted')
   const gpuPoll = fences.length ? distribution(fences.map(f => f.delay)) : undefined
+  if (gpuPoll?.p95 > targets.fenceP95) issues.push('GPU completion p95 ' + gpuPoll.p95 + ' callbacks')
   return { summary, results, issues, gpuPoll }
+}
+
+export function replayIssues(first, retry, poses) {
+  const timing = timingIssue(first.frames, retry.frames)
+  const stalled = [first, retry].every(run => run.gpuPoll?.p95 > targets.fenceP95)
+  const visibility = visibilityIssue(first.frames, poses) || visibilityIssue(retry.frames, poses)
+  const skipped = [first, retry].some(run => run.results.some(row => row.skipped))
+  return [timing, stalled && 'slow GPU completion twice', visibility, skipped && 'page budget exhausted'].filter(Boolean)
 }
 
 export async function flight(server, profile, poses, options = {}) {
@@ -100,10 +109,7 @@ export async function flight(server, profile, poses, options = {}) {
   const report = await attempt()
   if (options.retry && (report.issues.length || report.summary.lateFrames)) {
     report.retry = await attempt()
-    const issue = timingIssue(report.frames, report.retry.frames)
-    const visibility = visibilityIssue(report.frames, poses) || visibilityIssue(report.retry.frames, poses)
-    const skipped = [report, report.retry].some(run => run.results.some(row => row.skipped))
-    report.issues = [issue, visibility, skipped && 'page budget exhausted'].filter(Boolean)
+    report.issues = replayIssues(report, report.retry, poses)
   }
   return report
 }

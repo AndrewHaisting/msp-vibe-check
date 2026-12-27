@@ -97,3 +97,35 @@ test('a broad continuous support remains in the static shadow bake', () => {
   assert.equal(pages[0].tier, 0)
   assert.ok(pages[1].tier > 0)
 })
+
+test('each layer draws at most once per placement when finer pages arrive out of order', () => {
+  const { pages } = compile(group => group('skin', function lamps({ make }) {
+    make.place('bulkhead', [0, 0, 0], .34)
+  }), () => '')
+  const distances = [.4, 3, 7, 60]
+  for (const layer of [0, .018, .0055]) {
+    const variants = pages.filter(page => page.layer === layer)
+      .sort((a, b) => (a.error || Infinity) - (b.error || Infinity))
+    assert.equal(variants[1].role, 'proxy')
+    assert.equal(variants.length, layer ? 2 : 3)
+    assert.ok(variants[1].triangles <= variants[0].triangles / 2)
+    for (let mask = 1; mask < 1 << variants.length; mask++) {
+      const cellData = cell(distances.flatMap(z => [0, 0, -z, .34, 1, 0, 0, 0]), [{}], 'bulkhead', variants[0].reach)
+      const drawn = [], expected = new Map()
+      const frame = {}
+      let finer
+      for (const [index, page] of variants.entries()) {
+        if (!(mask & (1 << index))) continue
+        const mesh = new InstancedMesh(new BoxGeometry(), undefined, distances.length)
+        placeInstances(mesh, cellData, page)
+        mesh.userData.filter(new Vector3(), 800, null, finer, frame)
+        finer = mesh.userData.active
+        for (let i = 0; i < mesh.count; i++) drawn.push([-mesh.userData.item(i).at[2], index])
+        for (const z of distances)
+          if (!expected.has(z) && (!page.error || z <= page.error * 800 + page.reach * .34))
+            expected.set(z, index)
+      }
+      assert.deepEqual(drawn, [...expected])
+    }
+  }
+})

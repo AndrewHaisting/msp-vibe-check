@@ -1,6 +1,6 @@
 export const targets = {
   startupBytes: 3250000, coldLoadMs: 6500, arrivalMs: 4000,
-  frameTimeP99: 17.5, frameTimeMax: 50.1, lateFraction: .002, submitP95: 6,
+  frameTimeP99: 17.5, frameTimeMax: 50.1, lateFraction: .002, submitP95: 6, fenceP95: 3,
   pointerP95: 8, pointerMax: 50, callbackP95: { desktop: 45, compact: 85 },
   geometryMiB: { desktop: 80, compact: 40 },
 }

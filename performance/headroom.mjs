@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { profiles, visit, withServer, save } from './lab.mjs'
-import { fly, analyze } from './motion.mjs'
+import { fly, analyze, replayIssues } from './motion.mjs'
 import { targets } from './targets.mjs'
-import { timingIssue, frameStats, visibilityIssue } from './score.mjs'
+import { frameStats } from './score.mjs'
 import { block } from './block.mjs'
 import { blockRoute } from './block-route.mjs'
 
@@ -21,7 +21,8 @@ async function examine({ pose, capture }) {
   renderer.renderBufferDirect = function(eye, scene, shape, material, mesh, group) {
     const source = mesh.userData.source
     if (source?.site && eye === camera) {
-      const key = [source.site, source.model ?? 'static', source.role ?? source.error ?? ''].join('/')
+      const stage = source.role === 'proxy' ? 'proxy-' + source.layer : source.role ?? source.layer ?? source.error
+      const key = [source.site, source.model ?? 'static', stage ?? ''].join('/')
       const item = draws[key] ??= { calls: 0, instances: 0, triangles: 0, samples: 0, selfShadow: false }
       const count = mesh.isInstancedMesh ? mesh.count : 1
       item.calls++
@@ -69,7 +70,8 @@ async function replay(server, profile, poses, { capture, audit }) {
 function summarize(report) {
   console.log('arrival', Math.round(report.arrival.total), 'ms', report.arrival.transferred, 'bytes', report.arrival.lateFrames,
     'late, motion', report.summary.peakTriangles, 'tris', report.summary.lateFrames,
-    'late', report.summary.frameTimeMax.toFixed(1), 'worst', report.summary.submitP95.toFixed(1), 'submit', report.issues)
+    'late', report.summary.frameTimeMax.toFixed(1), 'worst', report.summary.submitP95.toFixed(1), 'submit',
+    report.gpuPoll?.p95, 'callbacks', report.issues)
 }
 
 const [folder, ...args] = process.argv.slice(2)
@@ -94,8 +96,8 @@ for (const steps of levels.length ? levels : [0, 1, 4, 15, 30, 60, 120]) {
         const retry = data.retry = await replay(server, name, poses, {})
         summarize(retry)
         issues.splice(0, issues.length, ...[
-          timingIssue(data.frames, retry.frames), visibilityIssue(data.frames, poses), visibilityIssue(retry.frames, poses),
-          ...[...data.issues, ...retry.issues].filter(issue => /page budget|arrival/.test(issue)),
+          ...replayIssues(data, retry, poses),
+          ...[...data.issues, ...retry.issues].filter(issue => /arrival/.test(issue)),
         ].filter(Boolean))
       }
       await save(target + '.json', { ...data, workload, verdict: [...new Set(issues)] })

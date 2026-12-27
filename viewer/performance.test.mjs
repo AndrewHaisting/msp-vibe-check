@@ -4,6 +4,7 @@ import { buildScene } from '../scene/build.mjs'
 import { haze } from '../scene/haze.js'
 import { farPlane } from '../scene/navigation.js'
 import { route } from '../performance/route.mjs'
+import { analyze, replayIssues } from '../performance/motion.mjs'
 import { inputIssues, motionIssues } from '../performance/targets.mjs'
 import { assess, compare, needsReplay, summarize, timingIssue, visibilityIssue } from '../performance/score.mjs'
 
@@ -158,4 +159,19 @@ test('the input probe caps app work and reports touch delivery separately', () =
   data.ready++
   data.results[0].render.max = 60
   assert.equal(inputIssues('compact', data).length, 2)
+})
+
+test('smooth callbacks still fail a repeated GPU backlog', () => {
+  const { poses, results: { compact: { frames } } } = sample()
+  for (const [i, { y, night, districts }] of poses.entries())
+    Object.assign(frames[i], { density: haze(y, night), far: farPlane(y), districts: { ...districts } })
+  function run(delay) {
+    const fences = Array.from({ length: 108 }, () => ({ delay }))
+    return { frames, ...analyze({ frames, fences }, poses) }
+  }
+  const timely = run(3), late = run(4)
+  assert.deepEqual(timely.issues, [])
+  assert.match(late.issues[0], /GPU completion/)
+  assert.deepEqual(replayIssues(late, timely, poses), [])
+  assert.deepEqual(replayIssues(late, late, poses), ['slow GPU completion twice'])
 })

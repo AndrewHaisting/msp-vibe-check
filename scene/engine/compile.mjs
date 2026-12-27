@@ -118,7 +118,7 @@ function modelData(model) {
     bins.get(error).push({ part, span })
   }
   const pages = []
-  function append(batch, error, role) {
+  function append(batch, error, role, layer) {
     const tier = !error ? 0 : error > .08 ? 1 : error > .02 ? 2 : 3
     const bounds = [0, 1, 2, 3, 4, 5].map(i => batch.reduce((v, { span }) =>
       (i < 3 ? Math.min : Math.max)(v, span.bounds[i]), i < 3 ? Infinity : -Infinity))
@@ -126,16 +126,18 @@ function modelData(model) {
     const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
     const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
     const family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
-    pages.push({ model, size, reach, file, lighting, surface: family, bounds, data, tier, error, role,
+    pages.push({ model, size, reach, file, lighting, surface: family, bounds, data, tier, error, role, layer,
       bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
   }
   for (const [error, batch] of bins) {
     const tolerance = size * .046
     const shell = !error && lighting && simplify(batch, tolerance)
-    if (shell) {
-      append(shell, 0, 'shell')
-      append(batch, tolerance, 'body')
-    } else append(batch, error)
+    if (shell) append(shell, 0, 'shell', error)
+    const entry = shell ? tolerance : error
+    const threshold = Math.min(size * .012, entry * .18)
+    const proxy = lighting && threshold && simplify(batch, threshold)
+    if (proxy) append(proxy, entry, 'proxy', error)
+    append(batch, proxy ? threshold * 1.45 : entry, shell ? 'body' : undefined, error)
   }
   return pages
 }
