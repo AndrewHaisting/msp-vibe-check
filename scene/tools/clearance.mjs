@@ -1,3 +1,4 @@
+import { nineEast, nineWest, nineAt } from '../trails/nine.js'
 import { plazaPoint } from '../trails/museum-site.js'
 import { onCampus, walk, approachLevel, transitLane, trainAt, eastEnd, westEnd, terraceGrade, crossGrade } from '../trails/campus.js'
 import { atStone } from '../river/stone-track.js'
@@ -159,6 +160,29 @@ for(let i=0;i<=522;i++){
  for (const u of [-8.17,-2.55,6.88])heightAtCampus(transitLane(u,t),t,approachLevel(t))
  const a=trainAt(t),b=trainAt(t-1)
  assert.ok(Math.abs(Math.hypot(transitLane(0,a)-transitLane(0,b),a-b)-1)<.002)
+}
+for(let j=0;j<=900;j++){
+  const t=nineEast+j*(nineWest-nineEast)/900
+  for (const u of [-3.42,-1.06,1.07,3.42]){
+    p.fromArray(nineAt(t).world(u,.217))
+    constrain(p,q.copy(p))
+    assert.ok(Math.abs(p.y-3.747-eyeHeight)<.102,'Number 9 at '+t+' offset '+u+' height '+p.y)
+  }
+}
+for (const t of [90,97,104,112,-97,-86,5]){
+ p.fromArray(nineAt(t).world(0,-16.6))
+ constrain(p,q.copy(p))
+ assert.ok(p.y< -9,'Number 9 lower path at '+t+' got '+p.y)
+}
+for(const [end,dir] of [[nineWest,1],[nineEast,-1]]){
+ const {world}=nineAt(end)
+ for(let j=0;j<=112;j++){
+   for(const x of [-1.51,0,1.51]){
+     const [a,h,b]=world(x,0,dir*j/8)
+     const floor=flightFloor(a,b)-eyeHeight
+     assert.ok(Math.abs(h-floor)<.107,'Number 9 landing at '+end+' and '+j+' offset '+x+' step '+(h-floor))
+   }
+ }
 }
 const promenadeStart = 61
 for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {

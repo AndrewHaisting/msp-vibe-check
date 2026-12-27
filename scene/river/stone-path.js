@@ -23,9 +23,9 @@ function rhythm(s) {
   return index - 1 + (s - lamps[index - 1]) / (lamps[index] - lamps[index - 1])
 }
 
-function swan(rails, parts, t, sign) {
-  const { point, width } = atStone(t)
-  const u = (width - 0.719) * sign
+export function swan(rails, parts, { point, width }, sign, inset = 0.719, colors) {
+  const u = (width - inset) * sign
+  const [iron, oxide, lacquer, edge] = colors ?? [0x73372c, 0x994931, 0xa45540, 0x572e2a]
   const foot = point(u, 0)
   const post = (tint, r, a, b, gain = 1, glow = 0) =>
     rails.beam(tint, point(u, a), point(u, b), r, r, gain, glow)
@@ -254,7 +254,7 @@ export function archPath(scene, works, signs) {
     }
     phase += n
   }
-  for (const [i, t] of lamps.entries()) swan(frame, section(t), t, i % 2 === 0 ? 1 : -1)
+  for (const [i, t] of lamps.entries()) swan(frame, section(t), atStone(t), i % 2 === 0 ? 1 : -1)
   frame.loft(0x948874, blocks, 0.96, 0, 2.39)
   wingWalls(frame)
   if (signs) stoneSigns(frame, signs)

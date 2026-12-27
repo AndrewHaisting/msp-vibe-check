@@ -1,3 +1,4 @@
+import { numberNine } from './nine-steel.js'
 import { washington } from './washington.js'
 import { universityFrame, westEnd, transitEnd, approachLevel, trainAt, transitLane, onCampus } from '../trails/campus.js'
 import { letters } from './type.js'
@@ -148,7 +149,7 @@ function tenth(site) {
 
 export function university(works,scene,signs) {
   const { site } = works
-  nine(site('Bridge No. 9', 1716, -1010, 0.448, 0.894))
+  numberNine(scene,works,signs,fender)
   washington(scene,works,signs)
   greenLine(works)
   saintAnthony(site('I-35W · St. Anthony Falls', 1458, -810, 0.68, 0.733))
@@ -208,104 +209,6 @@ function fender(site, t) {
       letters(site, label, u + s * 0.13, water + h, t, 0.188, h > 1.8 ? 0x242621 : 0xf6f5dd, s, 0, 0.16)
     lamp(s * 5.02, water + 16.97, t, 0xff3821, 0.28, 12)
   }
-}
-
-function nine(site) {
-  const { box, beam, loft, water, shadow, finish, lamp } = site
-  const y = 3.74,
-    iron = 0x463731,
-    cap = 0x795744,
-    dark = 0x281f1d
-  const axes = [-133.4, -108.7, -81.8, -6.53, 68.76, 97.2, 125.4, 154.25]
-  const off = (t) => -(Math.max(0, t - 81) ** 2) * 0.00267
-  pavement(site, axes[0], axes.at(-1), y, 8.14, {
-    x: off,
-    walk: 0.52,
-    lanes: 1,
-    curb: 0.34,
-    lamps: 0,
-    pole: iron,
-    border: cap,
-  })
-  for (let i = 0; i < axes.length; i++) {
-    const t = axes[i],
-      x = off(t)
-    const top = i >= 2 && i <= 4 ? y - 8.58 : y - 2.91
-    loft(
-      i === 3 ? 0xb9b7a8 : 0x937968,
-      [
-        shaft(water - 1.6, x, t, 13.49, 5.83),
-        shaft(water + 1.7, x, t, 12.81, 5.46),
-        shaft(top, x, t, 9.98, 3.93),
-      ],
-      0.79,
-      0,
-      0.56,
-    )
-    box(0x9a9285, x, top - 0.33, t, 10.4, 1.08, 4.37)
-    for (const s of sides) {
-      box(0x887866, x + s * 4.94, top + 0.6, t, 1.32, 1.89, 3.48)
-      box(0xb6a681, x + s * 4.94, top + 1.52, t, 1.41, 0.26, 3.51)
-    }
-    if (i === 3) fender(site, t)
-    if (i === 2 || i === 4) {
-      for (const u of [-3.5, 0, 3.5]) box(iron, x + u, y - 5.4, t, 1.21, 5.9, 2.12)
-      box(iron, x, y - 3.39, t, 8.71, 1.17, 2.99)
-    }
-    if (i === 0) continue
-    const a = axes[i - 1],
-      n = t - a,
-      main = i === 3 || i === 4
-    if (main) {
-      const h = y - 1.1,
-        b = y - 8.24
-      for (const u of [-3.54, 0, 3.54]) {
-        for (const v of [h, b]) {
-          box(iron, u, v, (a + t) / 2, 0.46, 0.62, n)
-          box(cap, u, v - 0.26, (a + t) / 2, 0.61, 0.12, n)
-        }
-        for (let j = 0; j <= 12; j++) {
-          const z = a + (n * j) / 12,
-            v = z + n / 12
-          box(iron, u, (h + b) / 2, z, 0.29, h - b, 0.39)
-          for (const k of [h, b]) box(iron, u, k, z, 0.56, 0.88, 0.96)
-          if (j === 12) continue
-          const cross = u === 0 || j === 5 || j === 6
-          if (j < 6 || cross) beam(iron, [u, h, z], [u, b, v], 0.305, 0.302)
-          if (j >= 6 || cross) beam(iron, [u, b, z], [u, h, v], 0.267, 0.31)
-          if (!u) continue
-          beam(dark, [u, b, z], [-u, b, v], 0.19)
-          beam(iron, [u, b, z], [-u, h, z], 0.16)
-          box(iron, 0, b + 0.12, z, 7.18, 0.44, 0.31)
-        }
-      }
-    } else {
-      for (const u of [-3.51, -1.17, 1.17, 3.51]) {
-        for (const [h, w, d] of [
-          [y - 2.85, 0.138, 2.26],
-          [y - 2.93, 0.55, 0.161],
-          [y - 0.76, 0.57, 0.18],
-        ])
-          loft(
-            iron,
-            sections(a, t, 4, (v) => web(v, off(v) + u, h, h + d, w)),
-            0.78,
-          )
-      }
-    }
-    for (let z = a + 1; z < t; z += 3.37) box(iron, off(z), y - 0.93, z, 8.17, 0.73, 0.26, 0.53)
-    for (let j = 1, m = Math.ceil(n / 27); j <= m; j++) {
-      const v = a + ((j - 0.5) * n) / m,
-        u = off(v) + 3.65
-      box(dark, u, y + 2.06, v, 0.14, 4.14, 0.14)
-      box(iron, u, y + 4.51, v, 0.59, 0.16, 0.59)
-      lamp(u, y + 4.3, v, 0xffac54, 0.46, 9)
-    }
-  }
-  approaches(site, axes[0], axes.at(-1), y, 8.14, off)
-  signals(site, y - 8.25, 7.81, -44.16, 34.9)
-  shadow(8.46, y)
-  finish()
 }
 
 const gold=0xffbe38

@@ -50,7 +50,31 @@ void main() {
   vec3 pale=vec3(.831,.785,.686);
   vec3 yellow=vec3(.919,.418,.027);
   float pools=lamps.w;
-  if(section.w>4.5){
+  if(section.w>8.5){
+    float seam=ink(repeatLine(s+.046*dust.x,7.184),.018,aa.y);
+    float width=ink(d-1.957,.063,aa.x);
+    float stripe=ink(u,.043,aa.x)*ink(repeatLine(s+1.34,5.928),1.044,aa.y);
+    float cracks=ink(repeatLine(u+.37*dust.y+.082*grain.x,3.361),.009,aa.x)*smoothstep(-.054,.166,dust.x);
+    float wear2=clamp(.684-.83*dust.x-.61*grain.y,0.,1.);
+    base=vec3(.269,.246,.218);
+    base*=.974+.467*(aggregateLight-.19)+.057*grain.y;
+    base*=1.-close*(.521*seam+.581*cracks+.31*ink(u-.07,.012,aa.x));
+    base=mix(base,mix(pale,yellow,stripe),max(width,stripe)*wear2*(1.-smoothstep(.054,.364,aa.x)));
+    base*=.819+.161*smoothstep(.021,.62,3.78-d);
+    float ray=(3.796-u*sign(lamps.y))/max(.001,abs(lamps.y));
+    float h=ray*sun.y;
+    float p=lamps.w+ray*lamps.z*.417;
+    float blur=.009+fwidth(p)*.51;
+    float bars=ink(repeatLine(p,.052632),.0075,blur);
+    bars=mix(bars,.277,smoothstep(.016,.054,blur));
+    float beam=ink(h-1.372,.048,.031)+ink(h-1.173,.065,.026)+ink(h-.305,.047,.02)+ink(h-.157,.047,.02);
+    float rail=max(ink(repeatLine(p,1.),.031,blur),bars*smoothstep(.27,.32,h)*(1.-smoothstep(1.17,1.21,h)));
+    light=min(light,1.-.79*min(1.,beam+rail)*(1.-smoothstep(1.406,1.47,h)));
+    vec2 phase=24.*vec2(repeatLine(lamps.x-1.,2.),repeatLine(lamps.x,2.));
+    vec2 delta=vec2(u-2.65,u+2.65);
+    vec2 bulb=1./(1.+.051*(delta*delta+phase*phase));
+    pools=1.11*dot(bulb,bulb)+.115*(bulb.x+bulb.y);
+  }else if(section.w>4.5){
     float side=1.-smoothstep(-.09,.09,u);
     if(section.w<5.5){
       float outside=smoothstep(4.65,4.96,d);
