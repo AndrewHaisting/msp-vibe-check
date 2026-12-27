@@ -1,3 +1,5 @@
+import { westMills } from './trails/mills.js'
+import { station, offset } from './trails/raceway.js'
 import { islandHouse } from './trails/houses.js'
 import * as T from 'three'
 import { batch, seedRandom, surface, mesh } from './model.js'
@@ -242,7 +244,17 @@ export function city(scene, m, maps, shadows) {
     if (islandHouse(outline)) occluders.block(outline,base,top,floors,hue,kind)
     else if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
   }
-  district(buildings, city.block, occluders.block)
+  function neighborhood(path, ...rest) {
+    let x = 0, z = 0
+    for (const [u, v] of path) {
+      x += u / path.length
+      z += v / path.length
+    }
+    const custom = westMills(station(x, z), -offset(x, z))
+    const group = custom ? occluders : city
+    group.block(path, ...rest)
+  }
+  district(buildings, neighborhood, occluders.block)
   occluders.finish(true)
   const mail = postOffice(scene, m.stone.map)
   const wing = school(scene, m)

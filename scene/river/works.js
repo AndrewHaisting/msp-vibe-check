@@ -11,6 +11,7 @@ const vertexShader = `
   #ifndef USE_INSTANCING
     attribute vec3 coating;
   #endif
+  varying vec2 unitPanel;
   varying vec3 site,face,tint;
   varying vec4 paint;
   #ifdef RIVETED
@@ -21,6 +22,7 @@ const vertexShader = `
     #ifdef USE_INSTANCING
       mat4 transform=modelMatrix*instanceMatrix;
       tint=instanceColor;
+      unitPanel=vec2(0.);
       #ifdef RIVETED
         vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vec3 uvw=(position+.5)*size;
@@ -29,6 +31,8 @@ const vertexShader = `
     #else
       mat4 transform=modelMatrix;
       tint=coating;
+      int k=gl_VertexID%4;
+      unitPanel=vec2(k==1 || k==2?1.:0.,k>=2?1.:0.);
     #endif
     site=(transform*vec4(position,1.)).xyz;
     face=normalize(mat3(transform)*normal);
@@ -47,6 +51,12 @@ const fragmentShader = sunGLSL + `
   uniform sampler2D noiseMap;
   uniform vec3 sun;
   uniform float night;
+  varying vec2 unitPanel;
+  float speckle(vec2 p) {
+    vec3 q=fract(p.xyx*vec3(.123,.187,.107));
+    q+=dot(q,q.yzx+19.03);
+    return fract((q.x+q.z)*q.y);
+  }
   void main(){
     vec2 st=vec2(site.x*.72+site.z*.63,site.y);
     vec3 grain=texture2D(noiseMap,st/vec2(19.,34.)).rgb;
@@ -86,7 +96,48 @@ const fragmentShader = sunGLSL + `
     vec3 accent=paint.x<0.?vec3(.022,.152,1.):vec3(1.);
     float grazing=paint.x<0.?mix(1.,.082,abs(face.y)):1.;
     color+=accent*tint*abs(paint.x)*night*grazing;
-    if(paint.z>0.) {
+    if(paint.z<=-2.) {
+      vec3 view=normalize(site-cameraPosition);
+      vec3 mirror=reflect(view,face);
+      float skyline=smoothstep(-.125,.032,mirror.y+.095*(grain.x-.5));
+      float horizon=1.-smoothstep(.04,.5,abs(mirror.y));
+      vec3 blue=mix(vec3(.032,.048,.048),vec3(.102,.167,.315)+vec3(.25,.217,.162)*horizon,skyline);
+      float fresnel=pow(1.-abs(dot(face,view)),3.);
+      vec2 uv=unitPanel;
+      vec2 edge=min(uv,1.-uv);
+      vec2 bars=abs(fract(uv*vec2(2.,-paint.z)+.5)-.5);
+      float aa=max(fwidth(uv.x),fwidth(uv.y));
+      float close=1.-smoothstep(.016,.18,aa);
+      float aperture=smoothstep(.018,.054,min(edge.x,edge.y));
+      float mullion=smoothstep(.006,.045,min(bars.x,bars.y));
+      vec3 glass=blue*(.14+.60*fresnel)*mix(1.,.083,night);
+      float falloff=.56+.55*smoothstep(.05,.93,uv.y);
+      color=(color*falloff*mix(.63,1.,night)+glass)*mix(.89,aperture*(.29+.71*mullion),close);
+    }
+    if(paint.z>=2.) {
+      vec2 uv=abs(face.y)>.5?site.xz:vec2(dot(site.xz,vec2(.885,-.466))+dot(site.xz,vec2(.466,.885)),site.y);
+      float wash=texture2D(noiseMap,uv/vec2(4.8,69.)).z;
+      vec3 chip=texture2D(noiseMap,uv/2.32).bga*8.-4.;
+      color*=clamp(1.+.055*chip.z+.042*chip.x+.49*(wash-.5)+.34*(streak-.5),.58,1.33);
+      if(paint.z<3.) {
+        float bond=paint.z-2.;
+        vec2 grid=uv/vec2(bond*2.55,bond);
+        float close=1.-smoothstep(.13,.76,max(fwidth(grid.x),fwidth(grid.y)));
+        grid+=chip.xy*.012*close;
+        grid.x+=speckle(vec2(7.,floor(grid.y)))*2.;
+        vec2 lip=abs(fract(grid)-.5);
+        float seam=smoothstep(.443,.496,max(lip.y,lip.x*1.018));
+        float raised=lip.y*lip.y*sign(fract(grid.y)-.5);
+        float variation=speckle(floor(grid))-.5;
+        color*=1.+close*(.39*variation-.42*seam+.41*raised+.052*chip.x);
+      }else{
+        float vertical=texture2D(noiseMap,uv/vec2(7.,190.)).b;
+        color*=mix(vec3(.72,.655,.59),vec3(1.07),smoothstep(.27,.55,vertical));
+        color*=.72+.28*smoothstep(-.34,3.,site.y+grain.y-.5);
+        float iron=fract((site.y+.013*dust)/1.3);
+        color*=.91+.09*smoothstep(.002,.034,min(iron,1.-iron));
+      }
+    }else if(paint.z>0.) {
       float course=fract((site.y+grain.r*.015)/paint.z);
       float edge=min(course,1.-course);
       float seam=fract((st.x+.73*floor(site.y/paint.z))/(2.35*paint.z));
@@ -166,29 +217,37 @@ export function workshop(scene) {
       center = new T.Vector3()
     let a = Array.from({ length: 4 }, () => new T.Vector3())
     let b = a.map(() => new T.Vector3())
+    function vertex(v, glow, light, stone, n = normal) {
+      const i = verts.next()
+      const block = verts.block
+      v.toArray(block, i)
+      n.toArray(block, i + 3)
+      color.toArray(block, i + 6)
+      block[i + 9] = glow
+      block[i + 10] = light
+      block[i + 11] = stone
+      block[i + 12] = water
+    }
+    function panel(tint, corners, light = 1, glow = 0, stone = 0, normals) {
+      color.set(tint)
+      const [p, q, r] = a
+      for (let i = 0; i < 4; i++) a[i].fromArray(corners[i] ?? corners[2])
+      if (!normals) normal.crossVectors(d1.subVectors(q, p), d2.subVectors(r, p)).normalize()
+      winding.push(false)
+      for (let i = 0; i < 4; i++) vertex(a[i], glow, light, stone, normals?.[i])
+    }
     function loft(tint, sections, light = 1, glow = 0, stone = 0) {
       if (sections.length < 2) return
       color.set(tint)
-      function vertex(v, glow) {
-        const i = verts.next()
-        const block = verts.block
-        v.toArray(block, i)
-        normal.toArray(block, i + 3)
-        color.toArray(block, i + 6)
-        block[i + 9] = glow
-        block[i + 10] = light
-        block[i + 11] = stone
-        block[i + 12] = water
-      }
       function face(a, b, c, d, brightness, far = brightness) {
         normal.crossVectors(d1.subVectors(b, a), d2.subVectors(c, a)).normalize()
         const reverse = normal.dot(d1.subVectors(a, center)) < 0
         if (reverse) normal.negate()
         winding.push(reverse)
-        vertex(a, brightness)
-        vertex(b, brightness)
-        vertex(c, far)
-        vertex(d, far)
+        vertex(a, brightness, light, stone)
+        vertex(b, brightness, light, stone)
+        vertex(c, far, light, stone)
+        vertex(d, far, light, stone)
       }
       for (let j = 0; j < 4; j++) a[j].fromArray(sections[0][j])
       const last = sections.length - 1
@@ -269,7 +328,7 @@ export function workshop(scene) {
     function shadow(width, height) {
       shadows.push({ x, z, dx, dz, width, height })
     }
-    return { box, beam, lamp, water, finish, shadow, loft }
+    return { box, beam, lamp, water, finish, shadow, loft, panel }
   }
   return {
     site,
