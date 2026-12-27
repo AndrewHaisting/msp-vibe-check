@@ -50,5 +50,9 @@ export function alignment(frame, plan, profile) {
     const [u, m] = curve(plan, t)
     return [(l - u) * Math.sqrt(1 + m * m), t]
   }
-  return { at, local, frame }
+  function distance(u, v) {
+    const [x, m] = curve(plan, v)
+    return Math.abs(u - x) / Math.sqrt(1 + m * m)
+  }
+  return { at, local, frame, distance }
 }

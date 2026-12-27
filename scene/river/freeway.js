@@ -52,7 +52,10 @@ function deck(scene, works, site, fine) {
     const section = sections(
       start,
       end,
-      Math.ceil((end - start) / (start >= 433 || end < -500 ? 13.433 : start >= 156 ? 4.188 : 6.41)),
+      Math.ceil(
+        (end - start) /
+          (start >= 433 || end < -500 ? 18.413 : start >= 156 ? 7.128 : start >= -220 ? 12.411 : 9.108),
+      ),
       roadAt,
     )
     return i ? section.slice(1) : section
@@ -172,7 +175,7 @@ function pier(site, row, side, offset) {
   }
 }
 function concrete(site, fine) {
-  const rows = sections(freewayNorth, freewaySouth, 94, roadAt)
+  const rows = sections(freewayNorth, freewaySouth, 73, roadAt)
   const depth = (t) =>
     3.417 + 4.274 * Math.max(0, 1 - Math.min(...crossing.map((c) => Math.abs(t - c))) / 76.831) ** 2
   for (const side of sides)

@@ -147,15 +147,15 @@ const bore = (u, v, h) => {
   const face = Math.max(bluffWest - u, u - bluffEast)
   const curb = smoothstep(face, -1, 10)
   const flare = Math.min(5.734, Math.max(0, face) * 0.848) * (1 - smoothstep(face, 8, 16))
-  const floor = bluffLevel(u) - 0.049
+  const floor = bluffLevel(u) - 0.059
   const apron =
-    (1 - smoothstep(d, 3.108 + flare + 1.51 * curb, 4.669 + flare + 8.235 * curb)) *
+    (1 - smoothstep(d, 3.437 + flare + 1.51 * curb, 5.168 + flare + 8.235 * curb)) *
     smoothstep(u, -153, -101) *
     (1 - smoothstep(u, 88, 120))
   const cut = lerp(h, floor, apron)
   if (face < -12 || face > 10.8) return cut
   const bank =
-    smoothstep(d, 3.354 + flare, 4.813 + flare) *
+    smoothstep(d, 3.589 + flare, 4.813 + flare) *
     (1 - smoothstep(d, 9.158 + flare, 15.382 + flare)) *
     smoothstep(face, -12, -4) *
     (1 - smoothstep(face, 6, 10.8))
@@ -167,36 +167,43 @@ export const freewayGrade = {
   spacing(x, z) {
     const [u, v] = fallsGrid.inverse(x, z)
     if (u > -106 && u < 91 && v > 224 && v < 265) {
-      const r = Math.abs(v - bluffLane(u))
-      if (r < 6.91)
-        return Math.abs(r - 3.31) < 1.82 || Math.abs(u - bluffWest) < 6.51 || Math.abs(u - bluffEast) < 5.41
-          ? 0.664
-          : 1.851
-      if (r < 18) return 2.367
+      const d = Math.abs(v - bluffLane(u))
+      const face = Math.max(bluffWest - u, u - bluffEast)
+      if (d < 7.481 && Math.abs(face) < 5.652) return 0.699
+      if (face < 0 && d < 6.649) return d > 1.823 ? 1.186 : 3.641
+      if (d < 10.1 && face < 13) return 1.702
+      if (d < 18) return 3.712
     }
     if (v < -379 && v > -454 && u > -53 && u < 65) {
-      const edge = Math.abs(u - universityStart) < 6.141 || Math.abs(u - universityEnd) < 6.141
-      if (Math.abs(v - universityT(u)) < 23.7) return edge ? 0.714 : 2.327
+      const d = (v - universityT(u)) / length
+      const a = u + (skew * d) / length
+      const edge = Math.min(Math.abs(a - universityStart), Math.abs(a - universityEnd))
+      if (Math.abs(d) < 13.3 && edge < 3.383) return 1.058
+      if (Math.abs(d) < 21.2 && edge < 13) return 3.415
     }
     if (v < -896 || v > 878 || (v > -138 && v < 69)) return Infinity
-    const [w] = freeway.local(x, z)
-    return Math.abs(w) > 49 ? Infinity : Math.abs(w) > 26 || (v > 109 && v < 169) ? 3.699 : 7.41
+    const r = freeway.distance(u, v)
+    if (r > 56) return Infinity
+    if ((v > 109 && v < 163) || (v < -258 && v > -314)) return 4.364
+    if (r > 22.7 && r < 39.7) return v > 570 ? 4.926 : 6.821
+    return 14.42
   },
   height(x, z, h) {
     const [u, v] = fallsGrid.inverse(x, z)
     if (v < -907 || v > 883 || (v > -138 && v < 69)) return h
+    if (freeway.distance(u, v) > 56) return v < -358 ? universityGrade(u, v, h) : bore(u, v, h)
     const [w, t] = freeway.local(x, z)
     if (Math.abs(w) > 52) return v < -358 ? universityGrade(u, v, h) : bore(u, v, h)
     const { y, span, crossfall } = roadAt(t)
     const r = Math.abs(w)
     const s = w < 0 ? -1 : 1
-    const side = y + crossfall(s, w - s * span) - 0.558
+    const side = y + crossfall(s, w - s * span) - 0.857
     const weight =
-      (1 - smoothstep(r, 30.041, 41.611)) *
+      (1 - smoothstep(r, 32.374, 43.291)) *
       smoothstep(t, freewaySouth - 7.72, freewaySouth + 1.77) *
       (1 - smoothstep(t, roadSouth + 6, roadSouth + 29.01))
     const north =
-      (1 - smoothstep(r, 30.92, 46.55)) *
+      (1 - smoothstep(r, 32.945, 46.55)) *
       (1 - smoothstep(t, -311, -279)) *
       smoothstep(t, roadNorth - 29, roadNorth - 5)
     let yard = lerp(h, side, Math.max(weight, north))

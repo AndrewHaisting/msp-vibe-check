@@ -33,9 +33,9 @@ export const energyGrade = {
     const [u, v] = ed.inverse(x, z)
     if (u > -34 && u < -10 && v > -68 && v < -13 && (Math.abs(u - marginAt(v)) < 3 || Math.abs(v + 18) < 3))
       return 0.829
-    if (u > -26 && u < 86 && v > -45 && v < 29) return 2.33
+    if (u > -26 && u < 86 && v > -45 && v < 29) return 3.479
     const [a, b] = plant.inverse(x, z)
-    if (a > -52 && a < 33 && b > -147 && b < 10) return 2.741
+    if (a > -52 && a < 33 && b > -147 && b < 10) return 4.19
     return Infinity
   },
   height(x, z, h) {

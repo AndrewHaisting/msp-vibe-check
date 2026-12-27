@@ -18,8 +18,8 @@ export const flatsGrade = {
   bounds: [1797, -984, 2088, -838],
   spacing(x, z) {
     const [u, v] = flatsGrid.inverse(x, z)
-    if (v > 0 && v < 11 && u > -56 && u < 94) return v < 6.41 ? 1.118 : 2.198
-    if (v > 9 && v < 82) return 3.456
+    if (v > 0 && v < 11 && u > -56 && u < 94) return v < 4.65 ? 1.421 : 4.089
+    if (v > 9 && v < 82) return 6.885
     return Infinity
   },
   height(x, z, y) {
