@@ -63,6 +63,10 @@ float skyOpen(vec3 p, vec3 n){
   return mix(a,layers.a,clamp((y-8.)/6.,0.,1.));
 }
 
+ivec2 lampAddress(int i){
+  return ivec2((i&255)*4,i>>8);
+}
+
 vec3 lampsAt(vec3 p, vec3 n){
   vec3 sum=vec3(0.);
   vec2 cell=(p.xz-skyExtent.xy)/4.;
@@ -71,18 +75,17 @@ vec3 lampsAt(vec3 p, vec3 n){
   int row=int(cell.y)+int(layer*lampLevels.w);
   for(int side=0;side<2;side++){
     vec4 near=texelFetch(lampCells,ivec2(2*int(cell.x)+side,row),0);
+    if(near.x<.5)break;
     for(int k=0;k<4;k++){
       int i=int(near[k])-1;
-      if(i<0)return sum;
-      int columns=textureSize(lampBook,0).x/4;
-      ivec2 address=ivec2(4*(i%columns),i/columns);
+      if(i<0)break;
+      ivec2 address=lampAddress(i);
       vec4 spot=texelFetch(lampBook,address,0), tint=texelFetch(lampBook,address+ivec2(1,0),0), aim=texelFetch(lampBook,address+ivec2(2,0),0);
       vec3 d=spot.xyz-p;
       float r2=dot(d,d), reach=spot.w;
-      if(r2>reach*reach)continue;
       vec3 l=d*inversesqrt(r2+.0001);
       float cone=aim.w< -1.?1.:smoothstep(aim.w,min(1.,aim.w+.55),dot(-l,aim.xyz));
-      float window=1.-r2/(reach*reach);
+      float window=max(0.,1.-r2/(reach*reach));
       float light=max(0.,dot(n,l)*.88+.12);
       if(vTrait.x==30.){
         vec3 halfway=normalize(l-normalize(vRay));
@@ -104,11 +107,10 @@ float fittingShadow(vec3 p,vec3 n,inout vec3 color){
   if(any(lessThan(cell,ivec3(0)))||any(greaterThanEqual(cell,ivec3(side))))return 1.;
   vec4 near=texelFetch(contactMap,ivec2(cell.x,cell.y+side*cell.z),0);
   float occlusion=0., shade=0.;
-  int columns=textureSize(lampBook,0).x/4;
   for(int k=0;k<4;k++){
     int i=int(near[k])-1;
     if(i<0)break;
-    ivec2 addr=ivec2(4*(i%columns),i/columns);
+    ivec2 addr=lampAddress(i);
     vec3 face=texelFetch(lampBook,addr+ivec2(2,0),0).xyz;
     if(dot(face,n)<.94)continue;
     vec4 mount=texelFetch(lampBook,addr+ivec2(3,0),0);
