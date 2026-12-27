@@ -29,10 +29,15 @@ function frameStats(frames) {
   }
 }
 
-export function summarize(frames, poses, coldLoadMs, sizes) {
+export function summarize(frames, poses, loads, sizes) {
   if (!frames.length || frames.length !== poses.length) throw Error('Incomplete replay')
+  const totals = loads.map(({ transfers }) => {
+    if (transfers[0]?.path !== '/' || transfers[0].bytes !== sizes.gzip) throw Error('Missing or mismatched startup HTML')
+    return transfers.reduce((sum, transfer) => sum + transfer.bytes, 0)
+  })
   return {
-    bundleBytesRaw: sizes.raw, bundleBytesGzip: sizes.gzip, coldLoadMs,
+    bundleBytesRaw: sizes.raw, bundleBytesGzip: sizes.gzip,
+    startupBytes: Math.max(...totals), coldLoadMs: loads.at(-1).ms,
     ...frameStats(frames),
   }
 }
@@ -50,7 +55,7 @@ export function assess(name, data, summary) {
   if (!data.gpu || /swiftshader|llvmpipe|software|lavapipe|^WebKit WebGL$/i.test(data.gpu))
     issues.push('hardware GPU unconfirmed')
   for (const [key, cap] of Object.entries({
-    ...budget, bundleBytesGzip: 5000000, coldLoadMs: 10000,
+    ...budget, startupBytes: 5000000, coldLoadMs: 10000,
   })) {
     if (!Number.isFinite(summary[key]) || summary[key] > cap)
       issues.push(key + ' ' + summary[key] + ' exceeds ' + cap)

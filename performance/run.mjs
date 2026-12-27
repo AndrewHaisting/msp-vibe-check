@@ -27,13 +27,24 @@ async function cold(page, url) {
   await session.send('Network.emulateNetworkConditions', {
     offline: false, latency: 100, downloadThroughput: 625000, uploadThroughput: 625000,
   })
+  const requests = []
+  page.on('request', request => {
+    if (/^https?:/.test(request.url())) requests.push(request)
+  })
   const response = await page.goto(url)
   if (response.headers()['content-encoding'] !== 'gzip') throw Error('Expected gzip')
   await page.waitForSelector('#controls:not([hidden])', { state: 'attached' })
   const before = await page.textContent('#altitude span')
   await page.keyboard.down('e')
   await page.waitForFunction(value => document.querySelector('#altitude span').textContent !== value, before)
-  return page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(performance.now()))))
+  const ms = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(performance.now()))))
+  const transfers = await Promise.all(requests.map(async request => {
+    const result = await request.response()
+    const length = result?.headers()['content-length']
+    if (!result?.ok() || !/^\d+$/.test(length)) throw Error('Unmeasured startup request ' + request.url())
+    return { path: new URL(request.url()).pathname, bytes: Number(length) }
+  }))
+  return { ms, transfers }
 }
 
 async function measure(browser, server, html, profile) {
@@ -53,8 +64,8 @@ async function measure(browser, server, html, profile) {
     }
   }
   const load = () => visit(page => cold(page, server.url))
-  const firstLoad = await load()
-  const coldLoadMs = firstLoad > 10000 ? await load() : firstLoad
+  const loads = [await load()]
+  if (loads[0].ms > 10000) loads.push(await load())
   const result = await visit(async page => {
     await page.route(server.url + '/', route => route.fulfill({ contentType: 'text/html', body: html }))
     await page.goto(server.url)
@@ -67,30 +78,30 @@ async function measure(browser, server, html, profile) {
     if (needsReplay(run.frames)) run.retry = (await play()).frames
     return run
   })
-  return { ...result, coldLoadMs, firstLoad }
+  return { ...result, loads }
 }
 
-const html = await buildScene({ journal: true })
+const html = await buildScene({ journal: true, assets: new Map() })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
 try {
   const server = await serve({ preview: true })
   try {
     const report = {
-      version: 2, warnings: [], date: new Date().toISOString(), host: [platform(), release(), cpus()[0].model],
+      version: 3, warnings: [], date: new Date().toISOString(), host: [platform(), release(), cpus()[0].model],
       chrome: browser.version(), digest: createHash('sha256').update(html).digest('hex'),
       sizes: server.sizes, poses, results: {}, issues: [], measurements: [],
     }
     console.log(report.host, report.chrome, report.sizes)
     for (const [name, profile] of Object.entries(profiles)) {
       const data = await measure(browser, server, html, profile)
-      const summary = summarize(data.frames, poses, data.coldLoadMs, server.sizes)
+      const summary = summarize(data.frames, poses, data.loads, server.sizes)
       report.results[name] = { ...profile, ...data, summary }
-      console.log(name, data.width + '×' + data.height, Math.round(data.coldLoadMs) + ' ms load',
+      console.log(name, data.width + '×' + data.height, summary.startupBytes + ' startup bytes', Math.round(summary.coldLoadMs) + ' ms load',
         summary.frameTimeP99.toFixed(1) + ' ms p99', summary.peakCalls + ' draws', summary.peakTriangles + ' triangles')
       report.issues.push(...assess(name, data, summary).map(issue => name + ' ' + issue))
       const visibility = visibilityIssue(data.frames, poses) || (data.retry && visibilityIssue(data.retry, poses))
       if (visibility) report.issues.push(name + ' ' + visibility)
-      if (data.firstLoad > 10000) report.warnings.push(name + ' retried slow load of ' + data.firstLoad + ' ms')
+      if (data.loads.length > 1) report.warnings.push(name + ' retried slow load of ' + data.loads[0].ms + ' ms')
       if (data.retry) {
         const issue = timingIssue(data.frames, data.retry)
         if (issue) report.issues.push(name + ' ' + issue)
@@ -99,11 +110,11 @@ try {
       const context = [report.date, report.digest.slice(0, 12), report.host.join(' '), data.gpu,
         'Chrome ' + report.chrome, name === 'compact' ? 'compact proxy' : 'desktop',
         profile.viewport.width + 'x' + profile.viewport.height, 'DPR ' + profile.deviceScaleFactor,
-        data.width + 'x' + data.height, 'River v2 day to night ' + poses.length + ' frames'].join(', ')
+        data.width + 'x' + data.height, 'River v' + report.version + ' day to night ' + poses.length + ' frames'].join(', ')
       for (const [metric, value] of Object.entries(summary)) {
-        if (!/^(bundle|cold|frameTime|worst)/.test(metric)) continue
-        const unit = metric.startsWith('bundle') ? 'bytes' : /^(cold|frameTime)/.test(metric) ? 'ms' : 'count'
-        const state = metric === 'coldLoadMs' ? 'empty cache gzip 5 Mbps 100 ms to altitude change + RAF' : 'warm route'
+        if (!/^(bundle|startup|cold|frameTime|worst)/.test(metric)) continue
+        const unit = /^(bundle|startup)/.test(metric) ? 'bytes' : /^(cold|frameTime)/.test(metric) ? 'ms' : 'count'
+        const state = /^(cold|startup)/.test(metric) ? 'empty cache gzip 5 Mbps 100 ms to altitude change + RAF' : 'warm route'
         report.measurements.push({ metric, value, unit, context: context + ', ' + state })
       }
     }

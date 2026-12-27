@@ -1,17 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { buildScene } from '../scene/build.mjs'
 import { serve } from './server.mjs'
 
-test('only the self-contained page is served', async t => {
+test('standalone builds embed both skies and the server exposes only viewer assets', async t => {
   const server = await serve()
   t.after(() => server.close())
   const response = await fetch(server.url)
   assert.equal(response.status, 200)
   assert.match(response.headers.get('cache-control'), /no-store/)
   const html = await response.text()
-  for (const type of ['webp', 'avif', 'jpeg']) {
-    assert.ok(html.includes('data:image/' + type + ';base64,'), type)
+  const standalone = await buildScene()
+  for (const id of ['sky.avif', 'sky.jpg']) {
+    assert.ok(standalone.includes('riverImages.get("' + id + '")'))
+    assert.ok(!html.includes('riverImages.get("' + id + '")'))
+    const name = html.match(new RegExp('[a-f0-9]{16}-sky[.]' + id.split('.')[1]))[0]
+    const asset = await fetch(server.url + '/' + name)
+    assert.equal(asset.headers.get('content-type'), id === 'sky.jpg' ? 'image/jpeg' : 'image/avif')
+    assert.equal((await asset.arrayBuffer()).byteLength, Number(asset.headers.get('content-length')))
   }
   assert.ok(html.includes('three.js authors'))
   assert.ok(html.includes('MN_CentralMissRiver_4_B22'))
@@ -35,7 +42,9 @@ async function open(t, options) {
     if (message.type() === 'error') errors.push(message.text())
   })
   page.on('request', request => {
-    if (request.url() !== server.url + '/') errors.push(request.url().slice(0, 90))
+    const url = new URL(request.url())
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-sky\.(?:avif|jpg))?$/.test(url.pathname))
+      errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
   await page.goto(server.url)
@@ -154,6 +163,28 @@ test('preview serves the same prebuilt scene with gzip or identity encoding', as
   const disabled = await get('gzip;q=0, *;q=1')
   assert.equal(disabled.headers.get('content-encoding'), null)
   await disabled.body.cancel()
+})
+
+test('a small texture limit fetches only the fallback sky', async t => {
+  const server = await serve({ preview: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const get = WebGL2RenderingContext.prototype.getParameter
+    WebGL2RenderingContext.prototype.getParameter = function (key) {
+      return key === this.MAX_TEXTURE_SIZE ? 4096 : get.call(this, key)
+    }
+  })
+  const images = []
+  page.on('request', request => {
+    if (request.resourceType() === 'image') images.push(request.url())
+  })
+  await page.goto(server.url)
+  await page.locator('#altitude').waitFor()
+  assert.equal(images.length, 1)
+  assert.match(images[0], /-sky\.jpg$/)
 })
 
 test('geometry starts during transfer and the river waits for the last image', async t => {

@@ -21,12 +21,15 @@ test('the same route runs on each tier and focus adds coverage', () => {
   assert.throws(() => route([{ ...extra[0], night: 'yes' }]))
 })
 
+const sizes = { raw: 7000000, gzip: 4500000 }
+const loads = [{ ms: 8000, transfers: [{ path: '/', bytes: sizes.gzip }] }]
+
 function sample() {
   const poses = route()
   const frames = poses.map(() => ({
     interval: 16.7, submit: 3, calls: 200, triangles: 1000, textures: 10, programs: 5, geometries: 12,
   }))
-  const summary = summarize(frames, poses, 8000, { raw: 7000000, gzip: 4500000 })
+  const summary = summarize(frames, poses, loads, sizes)
   const compact = { frames, summary, gpu: 'Apple M1 Max', width: 560, height: 1113, compact: true }
   return { poses, results: { compact } }
 }
@@ -36,7 +39,7 @@ test('slowest frame counters stay paired even when peaks differ', () => {
   frames[3].calls = 300
   frames[12].interval = 50
   frames[12].triangles = 500
-  const summary = summarize(frames, poses, 8000, {})
+  const summary = summarize(frames, poses, loads, sizes)
   assert.equal(summary.worstDrawCalls, 200)
   assert.equal(summary.worstTriangles, 500)
   assert.equal(summary.peakCalls, 300)
@@ -61,7 +64,7 @@ test('growth warns within budget and an incompatible baseline skips comparison',
   assert.deepEqual(compare(base, next), [])
   data.frames[220].calls = 240
   data.frames[220].textures = 12
-  data.summary = summarize(data.frames, next.poses, 8000, { gzip: 4500000 })
+  data.summary = summarize(data.frames, next.poses, loads, sizes)
   assert.deepEqual(assess('compact', data, data.summary), [])
   assert.match(compare(base, next).join(' '), /peakTextures.*walk peakCalls/)
   next.poses.pop()
@@ -102,4 +105,15 @@ test('extra haze and shorter clipping fail independently of timing', () => {
   frames[540].density = 0
   frames[900].far -= 1
   assert.match(visibilityIssue(frames, poses), /return frame 900/)
+})
+
+test('startup budget includes separate requests and keeps the larger transfer on retry', () => {
+  const { poses, results: { compact } } = sample()
+  const asset = { path: '/detail', bytes: 250001 }
+  const first = { ms: 10500, transfers: [...loads[0].transfers, asset, asset] }
+  const metrics = summarize(compact.frames, poses, [first, ...loads], sizes)
+  assert.equal(metrics.coldLoadMs, 8000)
+  assert.equal(metrics.startupBytes, 5000002)
+  assert.deepEqual(assess('compact', compact, metrics), ['startupBytes 5000002 exceeds 5000000'])
+  assert.throws(() => summarize(compact.frames, poses, [{ transfers: [asset] }], sizes), /startup HTML/)
 })
