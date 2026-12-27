@@ -1028,5 +1028,73 @@
     "commits": [],
     "id": "shade-distant-surfaces-with-fewer-lookups",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "leaves",
+      "canopy",
+      "renderer"
+    ],
+    "disciplines": [
+      "performance",
+      "geometry"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom",
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "opportunity": "Triangle and shading cuts hadn't helped, so I removed one part of the frame at a time to see what was left.",
+    "evidence": "Trees cost 3.0 of 8.9 ms in the main view and 0.6 in the reflection, spread evenly from near to far. Flat-coloured leaves barely help, so the cost is cut-out leaves stacked behind each other.",
+    "approach": "Trees more than about four heights away skip leaves on the far side of the crown. Closer trees keep every leaf. Each leaf card now has a single normal, because cards with fanned normals could be half hidden and stretch toward the trunk.",
+    "result": "I kept it. The rooftops drop from 9.0 to 8.1 ms, with small gains at Stone Arch and in flight. The views look the same, and turning past the trees flickers no more than before. The rooftops still cost more than the old viewer's 6.1 ms. I also noticed hard-edged pale triangles on the riverbank. They were there before this change.",
+    "measurements": [
+      {
+        "metric": "Rooftop frame before",
+        "value": 9,
+        "unit": "ms",
+        "context": "desktop, day, alternating builds"
+      },
+      {
+        "metric": "Rooftop frame after",
+        "value": 8.1,
+        "unit": "ms",
+        "context": "desktop, day, alternating builds"
+      },
+      {
+        "metric": "Paired change at Stone Arch",
+        "value": -0.3,
+        "unit": "ms",
+        "context": "desktop, day, alternating builds"
+      }
+    ],
+    "nextIdeas": [
+      "Trim the empty corners of leaf cards",
+      "Fix the hard-edged triangles on the riverbank"
+    ],
+    "startedAt": "2026-12-27T20:29:12.049Z",
+    "timestamp": "2026-12-27T20:35:46.572Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1153971,
+      "cachedInputTokens": 1120433,
+      "outputTokens": 12646
+    },
+    "nestedStudyIds": [],
+    "title": "Find what else fills the rooftop frame and cut it",
+    "commits": [
+      "4c16e0fd40c30b04f3f710585413d44ecd514a04"
+    ],
+    "id": "find-what-else-fills-the-rooftop-frame-and-cut-it",
+    "researchRefs": []
   }
 ]
