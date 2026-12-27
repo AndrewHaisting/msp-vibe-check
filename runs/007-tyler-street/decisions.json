@@ -1,0 +1,1071 @@
+[
+  {
+    "components": [
+      "tyler-street",
+      "buildings",
+      "renderer",
+      "viewer"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "lighting",
+      "geography",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "The brief asks for a street someone who works there would recognize. The teleport opened on generic blocks standing in grass.",
+    "evidence": "The baseline views had no Shed, lot or Livefront entrance. Aerials, lidar and photos gave me enough to model the actual buildings, as the survey study explains.",
+    "approach": "I built the block from Tyler Street west to Central Avenue and east to the tracks, then compared the baseline cameras by day and night. This one interval ran too long. It also holds the performance work, which I recorded separately afterward.",
+    "result": "I kept the surveyed block because the entrance, Shed and lot now match the photos and aerial from the baseline cameras. Buildings outside the block are still generic and look sparse from above. The painted wing reads by day and night.",
+    "attempts": [
+      {
+        "trial": "Placed the Shed ridge and Bauhaus front from the first reading of the lidar, with a geometric mural facing the lot.",
+        "outcome": "The ridge and front disagreed with the lidar and photos, and no photo showed the mural.",
+        "reason": "I rebuilt both and removed the mural."
+      },
+      {
+        "trial": "Drew the rooms behind the glass in the shader.",
+        "outcome": "Black specks and bright strips appeared in some windows.",
+        "reason": "I corrected the ray direction and the brewery floor level. Neither fault appeared in the repeated views."
+      }
+    ],
+    "researchRefs": [
+      "crown-center-survey",
+      "crown-iron-history"
+    ],
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "nextIdeas": [
+      "Model the surrounding blocks from the map and lidar to see whether the horizon still looks empty from the street."
+    ],
+    "startedAt": "2026-12-27T16:18:07.615Z",
+    "timestamp": "2026-12-27T16:50:46.420Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 13131732,
+      "cachedInputTokens": 12573453,
+      "outputTokens": 189307
+    },
+    "nestedStudyIds": [
+      "crown-center-survey",
+      "crown-iron-history"
+    ],
+    "title": "Replace the generic blocks on Tyler Street with the surveyed Crown Center",
+    "commits": [
+      "4ae0c65f10724fd35c330ba1e051a5cbe07c65f8",
+      "5ae6193321e5ebb234d7e388e24f2bc31476040d",
+      "dc227d502617b821f457720d9bcb705e124fe1e7",
+      "dda9df17cfeb053e11bcc00373883a035bc8a17e",
+      "3bb9b9f8aede4ebfab6b82dc619ac7596f0b1996",
+      "76c56dec546ffc36e5ffe23144312082ccf2279e"
+    ],
+    "frames": [
+      {
+        "file": "base-arrive.webp",
+        "role": "before",
+        "caption": "The Livefront address starts as a generic orange block standing on grass.",
+        "pair": "arrival"
+      },
+      {
+        "file": "after-arrive.webp",
+        "role": "after",
+        "caption": "The same camera now shows tan brick, the Livefront entrance and the patched parking strip.",
+        "pair": "arrival"
+      },
+      {
+        "file": "base-shed.webp",
+        "role": "before",
+        "caption": "Two generic blocks fill the place where the Shed entrance belongs.",
+        "pair": "shed"
+      },
+      {
+        "file": "after-shed.webp",
+        "role": "after",
+        "caption": "The open steel gable, CROWN sign and yellow posts now frame a view through the Shed.",
+        "pair": "shed"
+      },
+      {
+        "file": "base-lot.webp",
+        "role": "before",
+        "caption": "The Livefront lot is bare grass between generic blocks.",
+        "pair": "lot"
+      },
+      {
+        "file": "after-lot.webp",
+        "role": "after",
+        "caption": "Stall lines, sealed cracks and patches cover the lot in front of Bauhaus Brew Labs.",
+        "pair": "lot"
+      },
+      {
+        "file": "after-arriveN.webp",
+        "role": "diagnostic",
+        "caption": "At night the globe lights and navy walls show through the Livefront windows."
+      },
+      {
+        "file": "after-wingN.webp",
+        "role": "diagnostic",
+        "caption": "The painted half wing runs away from the crane, legible under the patio lights."
+      }
+    ],
+    "id": "replace-the-generic-blocks-on-tyler-street-with-the-surveyed-crown-center"
+  },
+  {
+    "title": "Extend the Tyler Street benchmark through the lot and Shed",
+    "reconstructed": true,
+    "commits": [
+      "3766b77ed3a4e6f96f62a8b23f3fd11b68a2c6e1"
+    ],
+    "components": [
+      "tyler-street",
+      "camera",
+      "renderer"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "The brief asks for gains on the Tyler focus route. The route needed to pass through the places I was about to fill with detail.",
+    "evidence": "The existing route circled the teleport but did not walk through the lot or Shed.",
+    "approach": "I added passes through the street, lot, patio and Shed by day and night, then ran the baseline before changing the scene.",
+    "result": "I kept the longer route and used it for the baseline. The baseline passed on this computer, with a physical phone still untested.",
+    "researchRefs": [],
+    "measurements": [
+      {
+        "metric": "Peak draw calls",
+        "value": 361,
+        "unit": "calls",
+        "context": "baseline, compact profile, Tyler focus route"
+      },
+      {
+        "metric": "Peak triangles",
+        "value": 2113630,
+        "unit": "triangles",
+        "context": "baseline, compact profile, Tyler focus route"
+      },
+      {
+        "metric": "p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "baseline, compact profile, Tyler focus route"
+      },
+      {
+        "metric": "Peak draw calls",
+        "value": 522,
+        "unit": "calls",
+        "context": "baseline, desktop profile, Tyler focus route"
+      },
+      {
+        "metric": "Peak triangles",
+        "value": 3939473,
+        "unit": "triangles",
+        "context": "baseline, desktop profile, Tyler focus route"
+      },
+      {
+        "metric": "p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "baseline, desktop profile, Tyler focus route"
+      }
+    ],
+    "id": "extend-the-tyler-street-benchmark-through-the-lot-and-shed",
+    "timestamp": "2026-12-27T16:51:22.333Z",
+    "usage": null
+  },
+  {
+    "title": "Spread the Tyler Street build across frames",
+    "reconstructed": true,
+    "commits": [
+      "dda9df17cfeb053e11bcc00373883a035bc8a17e"
+    ],
+    "components": [
+      "renderer",
+      "tyler-street"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "regression",
+    "opportunity": "The new block caused a repeated stall as visitors approached, which breaks the brief's smoothness target.",
+    "evidence": "The benchmark failed near frame 1198 in both profiles and both plays. Each slow frame was one build step that ran past its frame.",
+    "approach": "I split geometry building, uploads and the sky-light bake into short steps, then flew the approach again with a short script.",
+    "result": "I kept the smaller steps. The cluster near frame 1198 fell to one 33 ms frame in each cached run. The full benchmark has not been repeated on this version.",
+    "researchRefs": [],
+    "measurements": [
+      {
+        "metric": "Slow frames near the build",
+        "value": 5,
+        "unit": "frames",
+        "context": "before, compact retry, frames 1198 to 1222, full benchmark"
+      },
+      {
+        "metric": "Slow frames near the build",
+        "value": 1,
+        "unit": "frames",
+        "context": "after, compact, cached shaders, approach script only"
+      }
+    ],
+    "id": "spread-the-tyler-street-build-across-frames",
+    "timestamp": "2026-12-27T16:51:22.630Z",
+    "usage": null
+  },
+  {
+    "title": "Shorten the first-visit shader stall at Tyler Street",
+    "reconstructed": true,
+    "commits": [
+      "3bb9b9f8aede4ebfab6b82dc619ac7596f0b1996"
+    ],
+    "components": [
+      "renderer",
+      "tyler-street"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "performance",
+      "materials",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "partially_kept",
+    "origin": "agent_observation",
+    "opportunity": "A first visitor would feel this stall even though a repeated benchmark play hides it.",
+    "evidence": "The first compact play had a 783 ms frame that vanished on the retry. Changing the shader text to defeat the cache brought back a 767 ms frame.",
+    "approach": "I replaced computed noise with a small texture, dropped unused leaf and window code from each material, and drew one new material per frame. I timed the uncached approach after each step.",
+    "result": "I kept all three changes because the longest uncached frame fell from 767 to 133 ms. The stall is now three shorter ones, still far above the 25 ms target. Close views looked the same.",
+    "researchRefs": [],
+    "attempts": [
+      {
+        "trial": "Replaced computed noise with a texture.",
+        "outcome": "The longest uncached frame fell to 333 ms.",
+        "measurements": [
+          {
+            "metric": "Longest frame",
+            "value": 333,
+            "unit": "ms",
+            "context": "compact, uncached shaders, approach script"
+          }
+        ]
+      },
+      {
+        "trial": "Split the materials and introduced them one per frame.",
+        "outcome": "The longest uncached frame fell to 133 ms, with two more at 133 and 117 ms.",
+        "measurements": [
+          {
+            "metric": "Longest frame",
+            "value": 133,
+            "unit": "ms",
+            "context": "compact, uncached shaders, approach script"
+          }
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Longest frame",
+        "value": 767,
+        "unit": "ms",
+        "context": "before, compact, uncached shaders, approach script"
+      },
+      {
+        "metric": "Longest frame",
+        "value": 133,
+        "unit": "ms",
+        "context": "after, compact, uncached shaders, approach script"
+      }
+    ],
+    "nextIdeas": [
+      "Time a plain material on an uncached first draw to see how much of the remaining stall the block's shader causes."
+    ],
+    "id": "shorten-the-first-visit-shader-stall-at-tyler-street",
+    "timestamp": "2026-12-27T16:51:22.925Z",
+    "usage": null
+  },
+  {
+    "components": [
+      "tyler-street",
+      "buildings",
+      "canopy",
+      "renderer"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "geometry",
+      "geography",
+      "performance"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "opportunity": "The brief asks for a street recognizable in every direction. Once the block was detailed, the bare ground behind it was the least convincing part of every long view.",
+    "evidence": "The baseline views south and from above showed a few generic boxes on green ground. The neighborhood study found enough mapped buildings and crowns to fill them.",
+    "approach": "I extruded the mapped buildings to their lidar heights and added roads, lots and light trees, all loaded with the district. I compared the same cameras, ran the tests and ran the full Tyler benchmark.",
+    "result": "I kept the neighborhood because it closes the street views and stays within the draw and triangle limits. The benchmark still fails on one repeated slow frame in each profile, when the district starts building or a visitor jumps in. Wall colors and windows out there are inferred.",
+    "attempts": [
+      {
+        "trial": "Set each roof ridge from the highest lidar returns over the building.",
+        "outcome": "Overhanging trees produced absurdly steep roofs.",
+        "reason": "I limited the pitch by the width of the house."
+      },
+      {
+        "trial": "Left one compass sector with no buildings in it.",
+        "outcome": "A viewer test failed because leaving Tyler Street crashed while clearing the empty sector.",
+        "reason": "I skipped empty sectors. All 100 viewer tests then passed."
+      }
+    ],
+    "researchRefs": [
+      "which-mapped-buildings-and-trees-should-be-visible-from-tyler-street-beyond-the-modeled-block"
+    ],
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion",
+      "still"
+    ],
+    "measurements": [
+      {
+        "metric": "Peak draw calls",
+        "value": 361,
+        "unit": "calls",
+        "context": "after, compact profile, Tyler focus route"
+      },
+      {
+        "metric": "Peak triangles",
+        "value": 2139322,
+        "unit": "triangles",
+        "context": "after, compact profile, Tyler focus route"
+      },
+      {
+        "metric": "p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "after, compact profile, Tyler focus route"
+      },
+      {
+        "metric": "Startup transfer",
+        "value": 4818293,
+        "unit": "bytes",
+        "context": "after, compact profile"
+      },
+      {
+        "metric": "Cold load",
+        "value": 8383,
+        "unit": "ms",
+        "context": "after, compact profile, 5 Mbps and 100 ms"
+      },
+      {
+        "metric": "Peak draw calls",
+        "value": 522,
+        "unit": "calls",
+        "context": "after, desktop profile, Tyler focus route"
+      },
+      {
+        "metric": "Peak triangles",
+        "value": 3968940,
+        "unit": "triangles",
+        "context": "after, desktop profile, Tyler focus route"
+      },
+      {
+        "metric": "p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "after, desktop profile, Tyler focus route"
+      },
+      {
+        "metric": "Longest repeated frame",
+        "value": 33,
+        "unit": "ms",
+        "context": "after, compact profile, frame 2160 in both plays"
+      }
+    ],
+    "nextIdeas": [
+      "Add lamps along the outer streets and check whether the night view above the block still falls dark past the edge."
+    ],
+    "startedAt": "2026-12-27T16:51:29.719Z",
+    "timestamp": "2026-12-27T17:09:12.338Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7102017,
+      "cachedInputTokens": 7005136,
+      "outputTokens": 33210
+    },
+    "nestedStudyIds": [
+      "which-mapped-buildings-and-trees-should-be-visible-from-tyler-street-beyond-the-modeled-block"
+    ],
+    "title": "Replace the empty horizon around Tyler Street with the mapped neighborhood",
+    "commits": [
+      "d66bd2adf014f3628cb89242324e68b424b2ea5b",
+      "6a9e0844b10ed0fb8c729853ff3224cba1f1d45e"
+    ],
+    "frames": [
+      {
+        "file": "ring-upS-before.webp",
+        "role": "before",
+        "caption": "Beyond the modeled block the ground turns to blurred green with a few generic boxes.",
+        "pair": "above"
+      },
+      {
+        "file": "ring-upS-after.webp",
+        "role": "after",
+        "caption": "Mapped streets, houses and tree crowns now continue toward downtown.",
+        "pair": "above"
+      },
+      {
+        "file": "ring-south-before.webp",
+        "role": "before",
+        "caption": "Looking south past the apartments, the street ends at an empty horizon.",
+        "pair": "south"
+      },
+      {
+        "file": "ring-south-after.webp",
+        "role": "after",
+        "caption": "Trees and mapped buildings now close the same view down the street.",
+        "pair": "south"
+      },
+      {
+        "file": "ring-night.webp",
+        "role": "diagnostic",
+        "caption": "At night lit windows continue past the block, though the streets out there have no lamps."
+      }
+    ],
+    "id": "replace-the-empty-horizon-around-tyler-street-with-the-mapped-neighborhood"
+  },
+  {
+    "components": [
+      "renderer",
+      "tyler-street"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "regression",
+    "opportunity": "The Tyler benchmark was still failing. The two remaining slow frames came as the block started loading and when a visitor jumped to the Livefront.",
+    "evidence": "Step timing showed the noise texture taking 21 to 47 ms in one call, and being rebuilt on every return.",
+    "approach": "I built the noise once in slices and let each frame take steps until it had used 4 ms. I timed the approach and the jump, then ran the full benchmark.",
+    "result": "I kept both changes because the full benchmark passes, with a phone still unverified. After a jump the finished block now appears in about 1.2 s instead of 3.6 s. A first visitor with no cached shaders still gets three frames of 100 to 150 ms.",
+    "attempts": [
+      {
+        "trial": "Sliced the noise by row but kept one build step per frame.",
+        "outcome": "The jump stall went away, but the block took 438 frames to load instead of 298.",
+        "reason": "I added the 4 ms allowance, which brought it to 216 frames."
+      },
+      {
+        "trial": "Drew all the random numbers for the finest noise layer at once.",
+        "outcome": "The benchmark still failed at frame 1209, where that call took 13.6 ms.",
+        "reason": "I sliced the draw as well, and the next benchmark passed."
+      }
+    ],
+    "researchRefs": [],
+    "conditions": [
+      "motion"
+    ],
+    "measurements": [
+      {
+        "metric": "Longest repeated frame",
+        "value": 33,
+        "unit": "ms",
+        "context": "before, compact, frame 2160 in both plays, full benchmark"
+      },
+      {
+        "metric": "Repeated slow frames",
+        "value": 0,
+        "unit": "frames",
+        "context": "after, compact and desktop, full benchmark"
+      },
+      {
+        "metric": "p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "after, compact and desktop, full benchmark"
+      },
+      {
+        "metric": "Time from jump to finished block",
+        "value": 3616,
+        "unit": "ms",
+        "context": "before, 640 by 360 window, checked every 1.2 s"
+      },
+      {
+        "metric": "Time from jump to finished block",
+        "value": 1207,
+        "unit": "ms",
+        "context": "after, 640 by 360 window, checked every 1.2 s"
+      }
+    ],
+    "startedAt": "2026-12-27T17:09:12.896Z",
+    "timestamp": "2026-12-27T17:23:51.482Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3512742,
+      "cachedInputTokens": 3489891,
+      "outputTokens": 9837
+    },
+    "nestedStudyIds": [],
+    "title": "Remove the last repeated slow frames at Tyler Street",
+    "commits": [
+      "8b45ed8e7dcca282d2c6eedd899f9a533ae1e4cb",
+      "e9c580ed6600d2015f87bf612076788f905a75e1"
+    ],
+    "id": "remove-the-last-repeated-slow-frames-at-tyler-street"
+  },
+  {
+    "components": [
+      "tyler-street",
+      "buildings"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "materials",
+      "rendering",
+      "geometry"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "opportunity": "The Livefront address is where visitors arrive, and people who work there know the office best. Close views showed several things they would spot at once.",
+    "evidence": [
+      "The ",
+      {
+        "text": "office photographs",
+        "cite": "livefront-office"
+      },
+      " show white and navy walls, pale oak slats, timber ceiling grids and planters. The ",
+      {
+        "text": "2026 aerial",
+        "cite": "hennepin-aerial-2026"
+      },
+      " shows a fairly even street surface, while mine copied the heavy scabs of an older photo."
+    ],
+    "approach": "I redrew the rooms behind the Livefront glass, opened up the entrance, softened the street surface and gave the gate mesh a distant form. I compared the same close cameras by day and night and ran the viewer tests.",
+    "result": "I kept the changes because the windows and doors now match the photos, and all 100 tests pass. The Shed walls are still darker than in the photo. I have not rerun the full benchmark for this change.",
+    "researchRefs": [
+      "crown-center-survey"
+    ],
+    "viewpoints": [
+      "close"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "nextIdeas": [
+      "Compare the Shed's daylight against the photo taken from inside to see how much light the open roof should add."
+    ],
+    "startedAt": "2026-12-27T17:23:52.075Z",
+    "timestamp": "2026-12-27T17:26:45.824Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1723619,
+      "cachedInputTokens": 1698108,
+      "outputTokens": 6786
+    },
+    "nestedStudyIds": [],
+    "title": "Bring the Livefront lot and Shed closer to the photographs up close",
+    "commits": [
+      "bb85fcd4c1a1d168053cac7dc41190f2494848a3"
+    ],
+    "frames": [
+      {
+        "file": "entrance-before.webp",
+        "role": "before",
+        "caption": "The Livefront doors are a flat navy panel with handles.",
+        "pair": "entrance"
+      },
+      {
+        "file": "entrance-after.webp",
+        "role": "after",
+        "caption": "Glass doors now show the timber ceiling, globe lights and planters inside.",
+        "pair": "entrance"
+      },
+      {
+        "file": "gate-before.webp",
+        "role": "before",
+        "caption": "The mesh gate at the far end of the Shed breaks into large diamonds.",
+        "pair": "gate"
+      },
+      {
+        "file": "gate-after.webp",
+        "role": "after",
+        "caption": "The same gate now reads as an even screen, and the brick beside it is easier to see.",
+        "pair": "gate"
+      },
+      {
+        "file": "office-night.webp",
+        "role": "diagnostic",
+        "caption": "Oak slats, a navy wall and a timber ceiling grid show through a Livefront window at night."
+      }
+    ],
+    "id": "bring-the-livefront-lot-and-shed-closer-to-the-photographs-up-close"
+  },
+  {
+    "components": [
+      "tyler-street",
+      "buildings",
+      "renderer"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "lighting",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "opportunity": "The brief puts the courtyard through to Bauhaus first. My patio wall and parking lot front did not match the photographs, and the big doors opened onto a blank room.",
+    "evidence": [
+      "The ",
+      {
+        "text": "2014 photographs",
+        "cite": "bauhaus-2014"
+      },
+      " and ",
+      {
+        "text": "2015 photographs",
+        "cite": "bauhaus-2015"
+      },
+      " show two wide open bays, a painted lintel and house front, a yellow crane and long tables. One lot view shows four tall windows under the sign and a red door."
+    ],
+    "approach": "I rebuilt both walls from the photos. One shader now draws a single taproom at a fixed position, so the tables, crane and tanks line up through every opening without adding triangles. I compared day and night views, ran the viewer tests and repeated the full benchmark.",
+    "result": "I kept it because the wall and taproom now match the photos, and the final benchmark had no slow frames. Bay widths come from one oblique photo, so they are estimates. The far left of the lot front is out of frame and remains a guess. The photos are over ten years old, so newer paint or signs may be missing.",
+    "attempts": [
+      {
+        "trial": "Drew the first taproom with pale walls and reflective glass in the patio bays.",
+        "outcome": "At night it looked like a white office, and the window bars came out inverted.",
+        "reason": "I darkened the walls and tanks and made the bays open air."
+      },
+      {
+        "trial": "Added two lamps without changing how lamps are sorted.",
+        "outcome": "The benchmark failed on one 33 ms frame near 1270 in both profiles. Sorting the lamps took 16.6 ms in one call.",
+        "reason": "I sorted them in slices, and the next benchmark had no slow frames."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Slow frames over 18 ms",
+        "value": 0,
+        "unit": "frames",
+        "context": "after, first play, compact and desktop, full benchmark"
+      },
+      {
+        "metric": "p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "after, compact and desktop, full benchmark"
+      },
+      {
+        "metric": "Peak draws",
+        "value": 361,
+        "unit": "draws",
+        "context": "after, compact, unchanged from before"
+      }
+    ],
+    "researchRefs": [
+      "crown-center-survey"
+    ],
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still",
+      "motion"
+    ],
+    "nextIdeas": [
+      "Photograph the patio wall and the left end of the lot front today to replace the guesses."
+    ],
+    "startedAt": "2026-12-27T17:26:55.128Z",
+    "timestamp": "2026-12-27T17:40:23.215Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3553786,
+      "cachedInputTokens": 3371424,
+      "outputTokens": 27839
+    },
+    "nestedStudyIds": [],
+    "title": "Match the Bauhaus patio and taproom to the evening photographs",
+    "commits": [
+      "d874dd01786d991303432e488ca6d0bc49f48589",
+      "6ffe84c2b375b6d64ab458ac7fb2526cbbe032ae"
+    ],
+    "frames": [
+      {
+        "file": "taproom-before.webp",
+        "role": "before",
+        "caption": "Behind the patio doors is an empty beige room with office strip lights.",
+        "pair": "taproom"
+      },
+      {
+        "file": "taproom-after.webp",
+        "role": "after",
+        "caption": "The same doorway now opens onto long tables, pendant lamps and the yellow crane beam.",
+        "pair": "taproom"
+      },
+      {
+        "file": "patio-mural-night.webp",
+        "role": "diagnostic",
+        "caption": "The painted arrow, BAHAUS panel and orange house frame the patio door beside the lettered lintel."
+      },
+      {
+        "file": "bauhaus-lot-night.webp",
+        "role": "diagnostic",
+        "caption": "From the lot, four tall windows sit below the sign and look into the same taproom as the patio."
+      }
+    ],
+    "id": "match-the-bauhaus-patio-and-taproom-to-the-evening-photographs"
+  },
+  {
+    "components": [
+      "tyler-street",
+      "renderer"
+    ],
+    "promptRefs": [
+      "conclude-early",
+      "launch"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering",
+      "tooling"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "user_feedback",
+    "opportunity": "You asked me to stop early, check the result and record what the next run on rendering architecture should know.",
+    "evidence": "I looked at 20 views from arrival, the lot, the courtyard, the surrounding streets and the air, six of them at night. The only fault I fixed was the Bauhaus roof glass, where random blocks lit up at night.",
+    "approach": "I pointed the roof glass at the shared taproom, ran all 134 tests and repeated the first benchmark on the same route.",
+    "result": "The final benchmark passed. One compact frame took 33 ms and did not repeat. Peak draws did not change and peak triangles rose by about 1%, because the river still sets both peaks. Around Tyler Street itself, compact triangles rose from about 0.4 to 1.2 million in the first approach. A real phone remains untested. The next ideas list the limits I ran into.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7251763,
+        "unit": "bytes",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4513369,
+        "unit": "bytes",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 4818324,
+        "unit": "bytes",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8350.799999952316,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.799999999995634,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 33.39999999999418,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 37,
+        "unit": "count",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route. Reading at the slowest frame, not the peak"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 771555,
+        "unit": "count",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 3780 frames, warm route. Reading at the slowest frame, not the peak"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 7251763,
+        "unit": "bytes",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 4513369,
+        "unit": "bytes",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 4818324,
+        "unit": "bytes",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 8432.800000011921,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000004366,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 328,
+        "unit": "count",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route. Reading at the slowest frame, not the peak"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 2191033,
+        "unit": "count",
+        "context": "2026-12-27T17:42:21.728Z, c685b8cf5f3c, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 3780 frames, warm route. Reading at the slowest frame, not the peak"
+      },
+      {
+        "metric": "peakCalls",
+        "value": 361,
+        "unit": "draws",
+        "context": "before the run, compact, whole route"
+      },
+      {
+        "metric": "peakTriangles",
+        "value": 2113630,
+        "unit": "triangles",
+        "context": "before the run, compact, whole route"
+      },
+      {
+        "metric": "peakTextures",
+        "value": 69,
+        "unit": "textures",
+        "context": "before the run, compact, whole route"
+      },
+      {
+        "metric": "peakGeometries",
+        "value": 581,
+        "unit": "geometries",
+        "context": "before the run, compact, whole route"
+      },
+      {
+        "metric": "peakCalls",
+        "value": 522,
+        "unit": "draws",
+        "context": "before the run, desktop, whole route"
+      },
+      {
+        "metric": "peakTriangles",
+        "value": 3939473,
+        "unit": "triangles",
+        "context": "before the run, desktop, whole route"
+      },
+      {
+        "metric": "peakTextures",
+        "value": 69,
+        "unit": "textures",
+        "context": "before the run, desktop, whole route"
+      },
+      {
+        "metric": "peakGeometries",
+        "value": 645,
+        "unit": "geometries",
+        "context": "before the run, desktop, whole route"
+      },
+      {
+        "metric": "peakCalls",
+        "value": 361,
+        "unit": "draws",
+        "context": "after the run, compact, whole route"
+      },
+      {
+        "metric": "peakTriangles",
+        "value": 2139322,
+        "unit": "triangles",
+        "context": "after the run, compact, whole route"
+      },
+      {
+        "metric": "peakTextures",
+        "value": 77,
+        "unit": "textures",
+        "context": "after the run, compact, whole route"
+      },
+      {
+        "metric": "peakGeometries",
+        "value": 621,
+        "unit": "geometries",
+        "context": "after the run, compact, whole route"
+      },
+      {
+        "metric": "peakCalls",
+        "value": 522,
+        "unit": "draws",
+        "context": "after the run, desktop, whole route"
+      },
+      {
+        "metric": "peakTriangles",
+        "value": 3968940,
+        "unit": "triangles",
+        "context": "after the run, desktop, whole route"
+      },
+      {
+        "metric": "peakTextures",
+        "value": 77,
+        "unit": "textures",
+        "context": "after the run, desktop, whole route"
+      },
+      {
+        "metric": "peakGeometries",
+        "value": 685,
+        "unit": "geometries",
+        "context": "after the run, desktop, whole route"
+      }
+    ],
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still",
+      "motion"
+    ],
+    "nextIdeas": [
+      "First-visit shader cost is the worst stall left. With no cached shaders, three frames took 133 to 167 ms as the block appeared. The benchmark route runs warm and usually hides this. Try smaller shaders per material, or draw them once behind the loading screen.",
+      "One shader holds every Tyler material, so each new look makes all of them slower to compile. Test splitting glass and interiors from brick and ground.",
+      "The detailed block is built in JavaScript on the main thread. I had to cut noise, lamp sorting, shadows and geometry into slices by hand, and each uncut step became a slow frame. Try building in a worker or shipping finished geometry.",
+      "The block has one level of detail. The distant version is separate code with its own shapes. Deriving both from one source would remove duplicate work and the visible swap.",
+      "Sun shadows and sky light are baked once for one sun position and cover only 384 by 296 m. Real dates and times would need a new bake each time. Streets outside that area have no shadows or lamps, so they look flat by day and dark at night.",
+      "Each district can hold 255 lamps, with eight per 4 m cell. A larger lit area would need another scheme.",
+      "Startup uses 4.82 of the 5 MB allowance because all shared scenery ships in one HTML file. Stream it by neighborhood before adding more shared data.",
+      "Leaving Tyler Street and returning releases and rebuilds its geometry correctly, but nothing is kept. Measure a small cache of recent districts.",
+      "Read peakCalls and peakTriangles in benchmark reports. The saved worstDrawCalls and worstTriangles describe the slowest frame, which can be an easy view."
+    ],
+    "startedAt": "2026-12-27T17:40:23.814Z",
+    "timestamp": "2026-12-27T17:46:51.817Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1619103,
+      "cachedInputTokens": 1595368,
+      "outputTokens": 6607
+    },
+    "nestedStudyIds": [],
+    "title": "Inspect the finished Tyler Street and run the final benchmark",
+    "commits": [
+      "f2cc7ceb1ab679717e263f670867b3bbdaa9cbfc"
+    ],
+    "frames": [
+      {
+        "file": "roof-glass-before.webp",
+        "role": "before",
+        "caption": "Beige blocks light up at random across the Bauhaus roof glass.",
+        "pair": "roof-glass"
+      },
+      {
+        "file": "roof-glass-after.webp",
+        "role": "after",
+        "caption": "The roof glass is now evenly dark from the lot.",
+        "pair": "roof-glass"
+      },
+      {
+        "file": "skylight-night.webp",
+        "role": "diagnostic",
+        "caption": "From above, the taproom lamps and yellow crane beam show through the same roof glass."
+      },
+      {
+        "file": "arrival.webp",
+        "role": "diagnostic",
+        "caption": "This is the first view after choosing Livefront in the teleport menu."
+      },
+      {
+        "file": "block-from-air.webp",
+        "role": "diagnostic",
+        "caption": "The rebuilt block meets the mapped buildings and trees around it without an empty edge."
+      }
+    ],
+    "id": "inspect-the-finished-tyler-street-and-run-the-final-benchmark",
+    "researchRefs": []
+  }
+]

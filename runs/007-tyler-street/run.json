@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 3,
+  "id": "007-tyler-street",
+  "model": "claude-opus-5-6",
+  "purpose": "Make Tyler Street NE the most convincing street-level environment in Minneapolis, starting at the Livefront teleport, recognizable in every direction, day and night.",
+  "startedAt": "2026-12-27T16:08:31.188Z",
+  "baseCommit": "92682d1467e9b4d64769b9526aeb4366b3c97248",
+  "promptCommit": "19a662581b87374fcc1a9f632b96910d4da4c419",
+  "usage": {
+    "basis": "measured",
+    "inputTokens": 37448661,
+    "cachedInputTokens": 36334470,
+    "outputTokens": 321993
+  },
+  "effort": "low",
+  "endedAt": "2026-12-27T17:46:57.692Z",
+  "endCommit": "f2cc7ceb1ab679717e263f670867b3bbdaa9cbfc",
+  "compactions": [
+    "2026-12-27T16:23:52.094Z",
+    "2026-12-27T16:45:50.862Z",
+    "2026-12-27T17:27:15.261Z"
+  ]
+}

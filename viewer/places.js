@@ -13,7 +13,7 @@ export const stops = [
   [
     'Islands and east bank',
     [
-      ['Livefront', -664.99, 10, -1995.01, 0.5121, 0.076],
+      ['Livefront', -677.38, 15.11, -2005.62, 0.239, 0.07],
       ['Plymouth underpass', -1011.15, 4.076, 93.22, -1.389, -0.076],
       ['Boom Island Park', -1053.9, 4.18, -6, 0.36, -0.11],
       ['Grove Street Flats', -147.67, 8.764, 12, -0.715, 0.205],

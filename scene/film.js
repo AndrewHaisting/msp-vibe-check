@@ -150,7 +150,7 @@ export function film(renderer) {
     night,
   })
   const size = new T.Vector2()
-  return (scene, camera, isNight) => {
+  function draw(scene, camera, isNight) {
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x, size.y)
     night.value = Number(isNight)
@@ -174,4 +174,6 @@ export function film(renderer) {
     renderer.setRenderTarget(null)
     renderer.render(merge, lens)
   }
+  draw.target = target
+  return draw
 }

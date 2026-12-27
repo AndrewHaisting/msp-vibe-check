@@ -145,7 +145,9 @@ export function cityBlocks(scene, maps, shadows) {
     blocks.userData.sectioned = true
     blocks.userData.sunCaster = true
     scene.add(blocks)
-    return (value) => (night.value = Number(value))
+    const illuminate = (value) => (night.value = Number(value))
+    illuminate.mesh = blocks
+    return illuminate
   }
   return { block, finish }
 }
