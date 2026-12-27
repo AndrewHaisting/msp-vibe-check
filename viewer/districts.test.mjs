@@ -200,7 +200,9 @@ test('plant identities can share one mesh, keep evidence local and leave generic
   const [flower, oxeye, silver, amur, grass] = placements
   assert.equal(flower.model, oxeye.model)
   assert.notEqual(flower.disk, oxeye.disk)
-  assert.equal(pages.filter(p => p.model === flower.model).length, 1)
+  const heads = pages.filter(p => p.model === flower.model)
+  assert.equal(heads.filter(page => !page.role).length, 1)
+  assert.equal(heads.filter(page => page.role === 'proxy').length, 1)
   assert.equal(amur.model, silver.model)
   assert.ok(flower.observation && !oxeye.observation && !grass.species)
   assert.equal(flora[amur.species].scientific, 'Acer ginnala')

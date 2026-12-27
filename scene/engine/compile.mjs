@@ -139,8 +139,8 @@ function modelData(model) {
     const shell = !error && lighting && simplify(batch, tolerance)
     if (shell) append(shell, 0, 'shell', error)
     const entry = shell ? tolerance : error
-    const threshold = Math.min(size * .012, entry * .18)
-    const proxy = lighting && threshold && simplify(batch, threshold)
+    const threshold = Math.min(size * (lighting ? .012 : .005), entry * .18)
+    const proxy = (lighting || detail) && threshold && simplify(batch, threshold)
     if (proxy) append(proxy, entry, 'proxy', error)
     append(batch, proxy ? threshold * 1.45 : entry, shell ? 'body' : undefined, error)
   }

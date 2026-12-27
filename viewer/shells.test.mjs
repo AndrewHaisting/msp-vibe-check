@@ -49,15 +49,18 @@ function score(shapes, size, direction) {
   return shared / area
 }
 
-test('coarse hardware retains material boundaries and projected area', () => {
+test('coarse hardware and flower heads retain material boundaries and projected area', () => {
   const data = []
   const { pages } = compile(group => group('skin', function lamps({ make }) {
     make.place('bulkhead', [0, 0, 0], .34)
     make.place('bistro', [3, 0, 0], .143)
+    make.plant('oxeye', [0, 0, 1], .78)
   }), packet => data.push(decode(gunzipSync(packet))) - 1)
-  for (const model of ['bulkhead', 'bistro']) {
-    const [shell, body] = ['shell', 'body'].map(role => pages.find(p => p.model === model && p.role === role))
-    assert.ok(!shell.tier && body.tier > 0 && body.triangles > shell.triangles * 4)
+  for (const model of ['bulkhead', 'bistro', 'rays']) {
+    const roles = model === 'rays' ? ['proxy', undefined] : ['shell', 'body']
+    const [shell, body] = roles.map(role => pages.find(p => p.model === model && p.role === role))
+    if (model === 'rays') assert.ok(shell.error > body.error && body.triangles > shell.triangles * 2)
+    else assert.ok(!shell.tier && body.tier > 0 && body.triangles > shell.triangles * 4)
     const shapes = [shell, body].map(page => data[page.url])
     const kinds = shapes.map(({ traits }) => new Set(traits.filter((_, i) => i % 8 === 4)))
     assert.deepEqual(kinds[0], kinds[1])
