@@ -1580,5 +1580,59 @@
       "b0ae681725e781ce0f47cad20014c89a510165dd"
     ],
     "id": "build-crowded-blocks-on-every-processor-core"
+  },
+  {
+    "components": [
+      "renderer",
+      "viewer"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "researchRefs": [
+      "how-does-the-engine-hold-up-as-the-city-grows-ten-and-a-hundred-times"
+    ],
+    "opportunity": "With 100 neighborhoods, 1.34 MB of the startup download was only the list of tiles.",
+    "evidence": "Each entry took about 165 bytes, mostly long file names, exact bounds and numbers the engine never reads.",
+    "approach": "Entries now keep only what the engine uses. Bounds are stored relative to the parent tile, rounded outward to 10 cm, and file names are shorter.",
+    "result": "I kept it. The startup index falls from 416 to 125 KB in the ordinary city and from 1,336 to 394 KB with 100 neighborhoods. In one run each at 5 Mbps, the ordinary desktop view opened in 5.6 seconds instead of 6.1, and the large city in 10.1 instead of 10.8.",
+    "measurements": [
+      {
+        "metric": "Startup index, ordinary city, before",
+        "value": 416,
+        "unit": "KB"
+      },
+      {
+        "metric": "Startup index, ordinary city, after",
+        "value": 125,
+        "unit": "KB"
+      }
+    ],
+    "startedAt": "2026-12-27T22:18:25.435Z",
+    "timestamp": "2026-12-27T22:22:23.169Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 563409,
+      "cachedInputTokens": 552347,
+      "outputTokens": 6094
+    },
+    "nestedStudyIds": [],
+    "title": "Shrink the index of city tiles",
+    "commits": [
+      "97583f0fa1f4b9868edeb619e22fcda5971cc8b9"
+    ],
+    "id": "shrink-the-index-of-city-tiles"
   }
 ]
