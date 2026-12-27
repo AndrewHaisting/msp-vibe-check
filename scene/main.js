@@ -57,18 +57,17 @@ export async function createWorld(renderer) {
   lens.layers.enable(1)
   sky.update(0, true)
   const { root, release } = primer(scene, renderer, programs)
-  if (!renderer.getContext().isContextLost()) {
-    renderer.setRenderTarget(draw.target ?? null)
-    renderer.compile(root, lens, scene)
-    renderer.setRenderTarget(null)
-    renderer.getContext().flush()
-  }
+  draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
   sun.gather(local)
   const textures = Promise.all(pending)
   const reflect = sky.finish(local, shadows)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
+  const districts = stream(local, { renderer, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
+  const close = detailController(scene, renderer)
+  const detail = fittings(scene, renderer, local)
+  draw.compile(scene, lens)
   await skyReady
   if (!renderer.getContext().isContextLost()) {
     local.visible = false
@@ -80,9 +79,6 @@ export async function createWorld(renderer) {
   }
   release()
   await textures
-  const districts = stream(local, { renderer, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
-  const close = detailController(scene, renderer)
-  const detail = fittings(scene, renderer, local)
   let night
   return {
     ready,

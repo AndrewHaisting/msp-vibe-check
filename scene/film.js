@@ -80,11 +80,23 @@ export function samples(renderer, hdr) {
 }
 
 export function film(renderer) {
-  let warm = false
-  renderer.domElement.addEventListener('webglcontextrestored', () => { warm = false })
+  let warm = false, compiled = false
+  renderer.domElement.addEventListener('webglcontextrestored', () => { warm = compiled = false })
+  function prepare(draw, target = null) {
+    draw.target = target
+    draw.compile = (root, lens, scene) => {
+      if (renderer.getContext().isContextLost()) return
+      renderer.setRenderTarget(target)
+      renderer.compile(root, lens, scene)
+      renderer.setRenderTarget(null)
+      renderer.getContext().flush()
+      if (!scene) compiled = true
+    }
+    return draw
+  }
   function paint(scene, camera) {
     if (warm) return renderer.render(scene, camera)
-    renderer.compile(scene, camera)
+    if (!compiled) renderer.compile(scene, camera)
     const forced = []
     const seen = [new Set(), new Set()]
     scene.traverseVisible((obj) => {
@@ -105,7 +117,7 @@ export function film(renderer) {
   const capable = renderer.extensions.has('EXT_color_buffer_float')
   if (!capable) {
     renderer.toneMapping = T.ACESFilmicToneMapping
-    return paint
+    return prepare(paint)
   }
   const quad = new T.BufferGeometry()
   quad.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
@@ -174,6 +186,5 @@ export function film(renderer) {
     renderer.setRenderTarget(null)
     renderer.render(merge, lens)
   }
-  draw.target = target
-  return draw
+  return prepare(draw, target)
 }
