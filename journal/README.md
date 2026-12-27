@@ -56,7 +56,7 @@ node "$J" end river-night-02 - <<'JSON_DECISION'
   "opportunity": "The brief asks for smooth flight. Turns under the deck were the only place I could reproduce a stall.",
   "evidence": "During each stall the trace showed separate draw calls for identical bolts.",
   "approach": "I grouped identical bolts into instances and repeated the same warm flight before and after the change.",
-  "result": "I kept the change. Slow frames got shorter and every bolt was still visible up close.",
+  "result": "I kept the instanced bolts because slow frames got shorter and every bolt was still visible up close.",
   "measurements": [
     {"metric":"SYNTHETIC p99 frame time","value":24.2,"unit":"ms","context":"before, warm flight, illustrative"},
     {"metric":"SYNTHETIC p99 frame time","value":15.8,"unit":"ms","context":"after, warm flight, illustrative"}
@@ -201,8 +201,8 @@ tells a reader more than “Performance pass”.
 | `opportunity` | Required | Why spend time on this now? Connect the problem to a goal, a request or something a visitor would notice. If another option competed for time, say what tipped the choice. |
 | `evidence` | Required | What did you see, measure or read that informed the choice? Give the specific observation and where to find it. Say when a cause is still a guess. |
 | `approach` | Required | What did you try and how did you check it? Name the change and the comparison that would reveal whether it worked. |
-| `result` | Required | What changed, what did you keep or undo, and why? Mention any important tradeoff or question the check left open. |
-| `researchRefs` | Defaults to [] | Link studies that informed this choice by study ID or run/study. |
+| `result` | Required | Name the specific change you kept, undid or left alone and the observation that tipped the choice. If unresolved, say what remains open. Mention important tradeoffs. |
+| `researchRefs` | Defaults to [] | Link each study that informed the decision by study ID or run/study. Say which choice it informed in the decision text. |
 | `nestedStudyIds` | Automatic | Local studies recorded during this decision in chronological order, including uncited studies. Omitted when nesting is unknown. |
 | `frames` | Optional | Images attached to the decision. Capture adds these automatically. |
 | `frames[].file` | Required | Unique image filename. |
@@ -216,12 +216,21 @@ four short sentences. If the brief set the priority, say so. If you chose it,
 give the reason you had at the time. Leave out imagined alternatives and
 claims you couldn't check.
 
+Before saving, check whether a reader can point to the choice you made
+and the evidence that tipped it. For example, “The roof is visible” reports
+an observation. “I kept the 78 cm grid because the school roof stayed
+visible through the canopy” explains the decision.
+
 **Example of a rejected trial**
 
 - `opportunity` — Leaf shimmer draws the eye away from the bridge during the opening pan.
-- `evidence` — The edges still flashed with wind disabled, so I suspected the leaf texture.
+- `evidence` — The edges still flashed with wind disabled, so I left the wind settings alone and tested the leaf texture.
 - `approach` — I lowered texture detail and replayed the same pan with wind off.
 - `result` — The edges still flashed and the canopy blurred. I restored the original texture.
+
+If the [wind study](#short-examples) returned the ID `wind`, include
+`"researchRefs": ["wind"]` in this decision. The study explains why you
+tested texture detail. The pan explains why you reverted the change.
 
 If feedback `pan-2` flagged the shimmer, use `"origin": "user_feedback"` and
 `"promptRefs": ["pan-2"]`. If you spotted it yourself, `agent_observation`
@@ -310,7 +319,7 @@ before this field was added remain valid without one. Leave them as they are.
 | `findings[].citations[].cite` | Required | Shared source ID, optionally followed by # and a locator ID. |
 | `findings[].citations[].via` | Optional | How did you find this source? Use unknown if you cannot tell. `prompt`, `agent`, `reference`, `previous_run`, `unknown` |
 | `findings[].citations[].accessedAt` | Optional | Date you consulted the source. |
-| `application` | Required | What happens next, and why? Connect the conclusion to a change, a follow-up or a decision to leave the work alone. If you deferred or rejected the idea, explain why. |
+| `application` | Required | What specific choice follows from the conclusion, and why? Name the change, the next test or what you left alone. If you deferred or rejected the idea, explain why. |
 | `limitations` | Optional | When relevant, explain what remains uncertain and how that limits the conclusion. |
 | `outcome` | Required | How much of the research did you use? `applied`, `partially_applied`, `rejected`, `deferred`, `inconclusive`, `informational` |
 
