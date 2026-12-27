@@ -58,9 +58,10 @@ export function drape(emit) {
   }
 }
 
-export function join(line, half) {
+export function join(line, radius) {
   for (let i = 0; i < line.length; i++) {
     const b = line[i], a = line[i - 1] || b, c = line[i + 1] || b
+    const half = b.half ?? radius
     const before = b.station - a.station, after = c.station - b.station
     const u = (b.x - a.x) / (before || 1), v = (b.z - a.z) / (before || 1)
     const x = (c.x - b.x) / (after || 1), z = (c.z - b.z) / (after || 1)

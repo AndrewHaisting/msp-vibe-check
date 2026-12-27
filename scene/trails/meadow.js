@@ -41,7 +41,7 @@ export function meadow(scene, night, clock) {
   const random = seedRandom(2639)
   const cells = new Map()
   strips((type, half, line) => {
-    if (type === 6 || line[0].y !== null) return
+    if (type === 6 || type === 16 || line[0].y !== null) return
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1],
         b = line[i]
@@ -52,7 +52,8 @@ export function meadow(scene, night, clock) {
       for (const side of [-1, 1]) {
         for (let t = random() * 0.3; t < length; t += 0.14 + random() * 0.23) {
           const wide = random() ** 3
-          const offset = side * (half + 0.025 + wide * 2.46)
+          const width = (a.half ?? half) * (1 - t / length) + (b.half ?? half) * t / length
+          const offset = side * (width + 0.025 + wide * 2.46)
           const x = a.x + t * dx - dz * offset,
             z = a.z + t * dz + dx * offset
           if (inPark(x, z) || onStrip(x, z, 0.935)) continue

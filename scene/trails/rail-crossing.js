@@ -1,4 +1,5 @@
 import { markStrip } from './lines.js'
+import { seedRandom } from '../model.js'
 import { railHeight, islandRail, islandCrossings } from '../river/rail-bed.js'
 import { sides } from '../river/spans.js'
 import { drum } from './fabrication.js'
@@ -187,6 +188,7 @@ function signal(site, field, tiles, { center, skew, half }, s) {
 export function crossings(works, field, markers) {
   const site = works.site('Island Avenue · BNSF crossings', ...islandRail)
   const tiles = signs(markers)
+  paintedCut(markers, field)
   for (const lane of islandCrossings) {
     meeting(site, lane)
     for (const s of sides) signal(site, field, tiles, lane, s)
@@ -205,4 +207,40 @@ export function crossings(works, field, markers) {
   }
   field.dab(-178.65, -233.73, 2.18, 0.93)
   site.finish()
+}
+
+function paintedCut({ stamp }, field) {
+  const random = seedRandom(14729)
+  const dark = ['#272125', '#382934', '#212227', '#172524', '#291d24']
+  const paint = ['#bac2c1', '#a8a2b1', '#f2ebd9', '#858585', '#936155', '#d0a58e', '#ccc7bc']
+  for (let i = 0; i < 6; i++) {
+    const t = -230 + i * 11.26
+    const tile = stamp('cut' + i, 424, 56, (ctx, w, h) => {
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      for (let x = 12; x < w - 26; x += 10 + random() * 27) {
+        const tag = new Path2D()
+        const k = 0.37 + random() * 0.71
+        tag.moveTo(x, 45)
+        for (let j = 0; j < 8; j++) tag.lineTo(x + random() * 49, 48 - k * random() * 39)
+        for (const [color, weight] of [
+          [dark[i % 5], 9.6],
+          [paint[Math.floor(random() * 7)], 6],
+          [dark[(i + 1) % 5], 1.67],
+        ]) {
+          ctx.strokeStyle = color
+          ctx.lineWidth = weight
+          ctx.globalAlpha = 0.78
+          ctx.stroke(tag)
+        }
+      }
+    })
+    const h = Math.min(0.963, 0.25 + 0.154 * i)
+    facing(tile, [6.551, railHeight(t) + h * 0.56, t], 11.226, 1.05 + h, -1, 0)
+    for (let j = -1; j <= 1; j++) {
+      const [x, z] = world(7.81 + random() * 0.91, t + 3.72 * j)
+      field.gardens.push([x, z, 2.34 + random() * 1.57, 2.86])
+      field.dab(x, z, 2.78, 0.61)
+    }
+  }
 }

@@ -1,5 +1,5 @@
 import { fieldGrade } from './pitch.js'
-import { islandCrossings, railHeight, railOffset, alongRail } from '../river/rail-bed.js'
+import { streetGrade, islandCrossings, railHeight, railOffset, alongRail } from '../river/rail-bed.js'
 import { islandGrade } from './island-grade.js'
 import { MathUtils } from 'three'
 import { millReach } from './raceway.js'
@@ -67,8 +67,30 @@ const aprons = islandCrossings.map(({ center, skew, low, high }, i) => ({
   },
 }))
 
+const streetCut = {
+  bounds: [-336, -119, -136, -86],
+  spacing(x, z) {
+    const t = x + 216
+    if (Math.abs(t) < 8) return Infinity
+    if (Math.abs(t) < 28 || t > 54) return 1.61
+    return Math.abs(z + 102.56) < 10 ? 2.29 : 3.88
+  },
+  height(x, z, y) {
+    const t = x + 216
+    if (Math.abs(t) <= 9) return y
+    const center = -102.56 + t * (t < 0 ? 0.012 : -0.002)
+    const d = Math.abs(z - center)
+    const side = t < 0 ? 8.58 : 6.79
+    const edge = t > 0 ? smoothstep(t, 12, 18.8) : smoothstep(-t, 10.5, 17.5)
+    const blend =
+      edge * smoothstep(t, -118, -94) * (1 - smoothstep(t, 70, 79)) * (1 - smoothstep(d, side, 14.42))
+    const crown = 0.112 * smoothstep(d, 3.78, 4.76)
+    return lerp(y, streetGrade(t) + crown, blend)
+  },
+}
+
 export function grades(...extra) {
-  const layers = [millReach, islandGrade, fieldGrade, ...aprons, summit, memorial, ...extra]
+  const layers = [millReach, islandGrade, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
   const bounds = millReach.bounds.map((q, i) =>
     (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
   )

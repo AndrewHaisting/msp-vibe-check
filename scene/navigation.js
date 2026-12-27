@@ -1,3 +1,4 @@
+import { nicolletStreetFloor } from './river/rail-bed.js'
 import { climb, fieldOfView } from './ascent.js'
 import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
 import { MathUtils, Vector3 } from 'three'
@@ -48,7 +49,8 @@ export function constrain(position, previous) {
     position.y = Math.max(position.y, eyeHeight)
     return
   }
-  position.y = Math.max(position.y, flightFloor(position.x, position.z))
+  const street = nicolletStreetFloor(position.x, position.z, position.y)
+  position.y = Math.max(position.y, flightFloor(position.x, position.z), street + eyeHeight)
   if (position.z < -45 || position.z > 255) return
 
   posts(position)

@@ -1,3 +1,4 @@
+import { streetGrade } from '../river/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../trails/pitch.js'
 import { build } from 'esbuild'
 import { Scene, Vector3 } from 'three'
@@ -22,10 +23,9 @@ const bundle = await build({
   write: false,
   minify: true,
 })
-const { structures, terrain, crossings, flightFloor, constrain, slope } =
-  await import(
-    'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
-  )
+const { structures, terrain, crossings, flightFloor, constrain, slope } = await import(
+  'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
+)
 const scene = new Scene()
 const { geo: land } = terrain(scene)
 structures(scene)
@@ -79,7 +79,22 @@ for (let i = -52; i <= 52; i++) {
     assert.ok(Math.abs(offset) < 0.03, 'Playing surface at ' + i + ', ' + j)
   }
 }
+for (const edge of [-5.32, 0, 5.32]) {
+  for (let i = -188; i <= 134; ++i) {
+    const t = i / 2
+    const x = t - 216,
+      z = -102.56 + t * 0.006 + edge
+    const grade = streetGrade(t)
+    p.set(x, grade + 0.52, z)
+    constrain(p, q.copy(p))
+    const dy = p.y - grade - eyeHeight
+    assert.ok(Math.abs(dy) < 0.38, 'Nicollet street clearance at ' + x + ', ' + z + ' offset ' + dy)
+  }
+}
 assert.ok(flightFloor(-220, -100) < 10)
+p.set(-215.4, 8.12, -102)
+constrain(p, q.copy(p))
+assert.ok(p.y < 10)
 assert.ok(flightFloor(126, edgeZ(126)) >= walkY(126) + eyeHeight)
 const promenadeStart = 61
 for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {

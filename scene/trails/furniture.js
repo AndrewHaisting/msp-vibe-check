@@ -102,6 +102,11 @@ export function furniture(works, field) {
     field.pool(x, z, h / 4.26)
   }
   for (const [x, z] of sites.street_lamp) lamp(x, z)
+  for (const s of sides) {
+    for (const x of [-363,-332,-305,-277,-251,-185,-156])
+      lamp(x, -103 + s * (x > -200 ? 7.22 : 8.83))
+    for (const x of [-227,-200.6]) field.pool(x,-102.56+s*5.81,1.32)
+  }
   strips((type, half, line, bridge, extra) => {
     if (bridge || line[0].y !== null || type === 6) return
     let next = 9 + random() * 18

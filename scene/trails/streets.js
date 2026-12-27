@@ -19,7 +19,7 @@ import paving from './paving.glsl'
 export function streets(scene, night) {
   clearStrips()
   const groups = new Map()
-  let batch, origin, dx, dz, radius, kind
+  let batch, origin, dx, dz, radius, kind, taper = 0
   function vertex(p, i) {
     const u = p[i] - origin.x,
       v = p[i + 2] - origin.z
@@ -30,7 +30,7 @@ export function streets(scene, night) {
     out[j + 2] = p[i + 2]
     out[j + 3] = v * dx - u * dz
     out[j + 4] = origin.station + u * dx + v * dz
-    out[j + 5] = radius
+    out[j + 5] = radius + taper * (u * dx + v * dz)
     out[j + 6] = kind
   }
   const draw = drape((p, n) => {
@@ -104,7 +104,7 @@ export function streets(scene, night) {
       kind = boom ? 12 : 13
     }
     if (type === 8 && !span && line[0].x === 785.8) half = 2.39
-    radius = half
+    const surface = kind
     join(line, half)
     for (let j = 1; j < line.length; j++) {
       const a = line[j - 1],
@@ -112,7 +112,11 @@ export function streets(scene, night) {
       const x = (a.x + b.x) * 0.5,
         z = (a.z + b.z) * 0.5
       if (inPark(x, z, 0.5)) continue
-      markStrip(a, b, half + 0.94)
+      kind = a.surface ?? surface
+      radius = a.half ?? half
+      const endRadius = b.half ?? half
+      taper = (endRadius - radius) / (b.station - a.station)
+      markStrip(a, b, Math.max(radius, endRadius) + 0.94)
       select(x, z)
       origin = a
       dx = (b.x - a.x) / (b.station - a.station)

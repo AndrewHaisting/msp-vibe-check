@@ -37,11 +37,42 @@ export function roadside(x, z) {
   return center + (z < center ? -8.8 : 8.8)
 }
 
+const profile = [
+  [-111, 10.67],
+  [-94.7, 10.915],
+  [-86, 11.23],
+  [-66, 12.65],
+  [-40, 14.63],
+  [-28, 15.31],
+  [-20, 15.49],
+  [-12, 15.55],
+  [-4, 15.41],
+  [4, 14.998],
+  [12, 14.35],
+  [22, 13.603],
+  [38, 12.085],
+  [50, 11.21],
+  [62, 10.2],
+  [70, 9.668],
+  [77, 9.473],
+]
+export const deckSections = [-20, -12, -4, 4, 12, 22]
 export function streetGrade(t) {
-  if (t < -38) return 14.754 + (t + 38) * 0.067
-  if (t < -16) return 15.634 + (t + 16) * 0.04
-  if (t > 21) return 14.006 - (t - 21) * 0.093
-  return 14.93 - 0.044 * t
+  for (let i = 1; i < profile.length; i++) {
+    const [end, y] = profile[i]
+    if (t > end) continue
+    const [start, h] = profile[i - 1]
+    return h + ((t - start) / (end - start)) * (y - h)
+  }
+  return 9.473
+}
+
+export function nicolletStreetFloor(x, z, y) {
+  const t = x + 216
+  if (t < -20 || t > 22 || y < 11.85) return -Infinity
+  const d = Math.abs(z + 102.56 - 0.006 * t)
+  if (d > 6.68) return -Infinity
+  return streetGrade(t) + (d > 4.29 ? 0.163 : 0.026)
 }
 
 export function railGround(x, z) {
@@ -55,7 +86,7 @@ export function railGround(x, z) {
   }
   const dx = x + 216
   const d = Math.abs(z + 102.56 - 0.006 * dx)
-  if (d < 12 && dx >= -88 && dx <= 74 && (dx < -9.07 || dx > 11.55))
-    height = Math.max(height, streetGrade(dx) + 0.16 - Math.max(0, d - 6.7) * 0.97)
+  if (d < 6.68 && dx >= -20 && dx <= 22 && (dx < -9.07 || dx > 11.55))
+    height = Math.max(height, streetGrade(dx) + (d > 4.29 ? 0.163 : 0.026))
   return height
 }

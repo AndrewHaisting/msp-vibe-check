@@ -1,3 +1,4 @@
+import { streetBridge } from './nicollet-street.js'
 import features from './features.json' with { type: 'json' }
 import paths from './paths.json' with { type: 'json' }
 import packed from './paving.json' with { type: 'json' }
@@ -6,12 +7,13 @@ import { unpack } from '../river/encoding.js'
 export function strips(visit) {
   for (const [kind, width, points] of paths) {
     let station = 0
-    const line = points.map(([x, z], i) => {
+    const line = points.map(([x, z, span, surface], i) => {
       if (i) station += Math.hypot(x - points[i - 1][0], z - points[i - 1][1])
-      return { x, z, station, y: null }
+      return { x, z, station, y: null, half: span && span / 20, surface }
     })
     visit(kind, width / 20, line, false, true)
   }
+  streetBridge(visit)
   const words = unpack(packed, false)
   let x = 0,
     z = 0
