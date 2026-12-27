@@ -1,20 +1,10 @@
+import { instanceGroups } from './instances.js'
 import * as T from 'three'
-import { surfaces } from '../library/fabric.js'
+import { partLight } from '../library/part-light.js'
+import { fabric, surfaces } from '../library/fabric.js'
 import { blockLight } from '../library/light.js'
 import { letterer } from '../library/letters.js'
 import { assemble } from './mesh.js'
-
-function groups(placements) {
-  const models = new Map()
-  for (const item of placements) {
-    if (!models.has(item.model)) models.set(item.model, new Map())
-    const cells = models.get(item.model)
-    const cell = Math.floor(item.at[0] / 128) + ':' + Math.floor(item.at[2] / 128)
-    if (!cells.has(cell)) cells.set(cell, [])
-    cells.get(cell).push(item)
-  }
-  return models
-}
 
 export function place(parent, site, manifest, tools) {
   const { renderer, night, compact, toSun, grain } = tools
@@ -25,13 +15,24 @@ export function place(parent, site, manifest, tools) {
   group.matrix.copy(site.frame)
   const standin = parent.userData.standins?.[site.id]
   const turn = new T.Matrix4().makeRotationY(site.heading)
-  const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain })
+  const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain, fixtures: manifest.fixtures })
   const letters = manifest.lettering.length ? letterer() : null
   const materials = surfaces(light, letters?.map ?? null)
-  const models = groups(manifest.placements)
+  const models = instanceGroups(manifest.placements)
   const pages = manifest.pages.map(page => ({
     page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
   }))
+  const lighting = new Map()
+  for (const row of pages) {
+    const { model, lighting: profile } = row.page
+    if (!profile) continue
+    if (!lighting.has(model)) {
+      const shading = partLight(light, profile, renderer, compact)
+      lighting.set(model, { shading, rows: [] })
+      materials[model] = fabric(light, { hardware: shading.uniforms })
+    }
+    lighting.get(model).rows.push(row)
+  }
   const eye = new T.Vector3()
   let mounted = false, glyphs, changed = false
 
@@ -43,15 +44,19 @@ export function place(parent, site, manifest, tools) {
     row.meshes = null
   }
 
-  function select(pool, position, pixels, distance) {
+  let density
+  function select(pool, position, pixels) {
+    density = pixels
     eye.copy(position).applyMatrix4(site.inverse)
     for (const row of pages) {
       const { page } = row
-      const depth = page.model ? distance : row.bounds.distanceToPoint(eye)
+      const model = models.get(page.model)
+      const depth = (model?.bounds ?? row.bounds).distanceToPoint(eye)
       const priority = page.tier * 10000 + depth
-      const projected = page.error * pixels / Math.max(1, depth)
+      const projected = page.error * pixels * (model ? model.scale / page.size : 1) / Math.max(.05, depth)
       if (!page.tier || projected >= (row.meshes ? .7 : 1)) {
         row.entry = pool.want(page, priority)
+        for (const mesh of row.meshes ?? []) mesh.userData.filter?.(eye, pixels)
       } else {
         row.entry = null
         if (row.meshes) detach(row)
@@ -61,12 +66,13 @@ export function place(parent, site, manifest, tools) {
 
   function attach(row, cast) {
     const { page, entry } = row
-    const instances = page.model ? models.get(page.model).values() : [null]
+    const instances = page.model ? models.get(page.model).cells.values() : [null]
     row.meshes = []
     for (const items of instances) {
-      const mesh = assemble(page, entry.value, materials[page.surface], items)
+      const mesh = assemble(page, entry.value, materials[page.lighting ? page.model : page.surface], items)
       mesh.userData.source = { site: site.id, model: page.model, file: page.file, sources: page.sources,
         ends: page.ends, items, flora: manifest.flora, finishes: manifest.finishes }
+      mesh.userData.filter?.(eye, density)
       row.meshes.push(mesh)
       if (cast && page.surface !== 'paint') light.cast(mesh, page.surface !== 'foliage')
       group.add(mesh)
@@ -77,7 +83,6 @@ export function place(parent, site, manifest, tools) {
   function* build() {
     light.open()
     yield
-    for (const args of manifest.fixtures) light.lamp(...args)
     while (light.sortLamps()) yield
     if (manifest.lettering.length) {
       const sources = [], ends = []
@@ -120,7 +125,12 @@ export function place(parent, site, manifest, tools) {
       if (!row.meshes && row.entry?.value && !row.entry.blocked && performance.now() < deadline && count++ < 4)
         attach(row, false)
     }
-    if (changed) group.updateMatrixWorld(true)
+    if (changed) {
+      for (const { rows, shading } of lighting.values()) {
+        if (rows.every(row => row.meshes && row.entry?.value)) shading.project(rows.map(row => row.entry.value))
+      }
+      group.updateMatrixWorld(true)
+    }
     changed = false
     return pages.every(row => !row.entry || row.entry.blocked || row.meshes)
   }
@@ -131,6 +141,7 @@ export function place(parent, site, manifest, tools) {
     for (const row of pages) detach(row)
     glyphs?.geometry.dispose()
     for (const material of Object.values(materials)) material.dispose()
+    for (const { shading } of lighting.values()) shading.dispose()
     letters?.map.dispose()
     light.dispose()
   }

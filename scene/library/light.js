@@ -1,5 +1,6 @@
+import { lampGrid } from './lamp-grid.js'
 import * as T from 'three'
-export function blockLight({ renderer, toSun, night, turn, compact, extent, floor, grain }) {
+export function blockLight({ renderer, toSun, night, turn, compact, extent, floor, grain, fixtures }) {
   const layers = [1, 4, 8, 14].map(v => floor + v)
   const ceiling = floor + 31, base = floor - 9
   const scale = Math.min(1, Math.hypot(extent[2], extent[3]) / 480)
@@ -19,48 +20,19 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
   lens.lookAt(center)
   lens.updateMatrixWorld()
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
-  const lamps = []
-  const lampBook = new T.DataTexture(new Float32Array(255 * 12), 3, 255, T.RGBAFormat, T.FloatType)
-  const cellsWide = extent[2] / 4, cellsDeep = extent[3] / 4
-  const lampCells = new T.DataTexture(new Uint8Array(cellsWide * 2 * cellsDeep * 4), cellsWide * 2, cellsDeep)
+  const { book: lampBook, cells: lampCells, advance: sortLamps } = lampGrid(extent, fixtures)
   const uniforms = {
     night,
     localFloor: { value: floor },
     noiseBook: { value: grain },
     blockDepth: { value: sunMap },
     blockSun: { value: project },
+    localSun: { value: sun },
     blockSky: { value: skyTarget.texture },
     skyExtent: { value: new T.Vector4(...extent) },
     blockTurn: { value: new T.Matrix3().setFromMatrix4(turn) },
     lampBook: { value: lampBook },
     lampCells: { value: lampCells },
-  }
-
-  function lamp(spot, tint, power, reach, aim = [0, -1, 0], spread = -.2) {
-    if (lamps.length === 255) throw Error('Too many district lamps')
-    const color = new T.Color(tint).multiplyScalar(power)
-    const direction = new T.Vector3(...aim).normalize()
-    lampBook.image.data.set([...spot, reach, color.r, color.g, color.b, 0, direction.x, direction.y, direction.z, spread], lamps.length * 12)
-    lamps.push({ spot, power, reach })
-  }
-
-  let sortedRows = 0
-  function sortLamps() {
-    const { data } = lampCells.image
-    const last = Math.min(cellsDeep, sortedRows + 8)
-    for (let row = sortedRows; row < last; row++) for (let column = 0; column < cellsWide; column++) {
-      const x = extent[0] + column * 4 + 2, z = extent[1] + row * 4 + 2
-      const near = lamps.map(({ spot, power, reach }, i) => {
-        const distance = Math.max(0, Math.hypot(spot[0] - x, spot[2] - z) - 2.9)
-        return { i, gain: distance < reach ? power * (1 - (distance / reach) ** 2) ** 2 / (distance ** 2 + 4) : 0 }
-      }).filter(({ gain }) => gain > .004).sort((a, b) => b.gain - a.gain).slice(0, 8)
-      near.forEach(({ i }, k) => {
-        data[(row * cellsWide * 2 + column + (k > 3 ? cellsWide : 0)) * 4 + k % 4] = i + 1
-      })
-    }
-    sortedRows = last
-    if (sortedRows < cellsDeep) return true
-    lampBook.needsUpdate = lampCells.needsUpdate = true
   }
 
   const depth = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
@@ -197,5 +169,5 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     freeScratch()
     for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells]) thing.dispose()
   }
-  return { uniforms, lamp, open, cast, sortLamps, bake, dispose }
+  return { uniforms, open, cast, sortLamps, bake, dispose, offscreen, sun, depth }
 }

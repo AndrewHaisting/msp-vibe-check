@@ -101,7 +101,7 @@ export async function createWorld(renderer) {
       shadows.bake()
       sun.bake()
       const height = Math.max(0, eye.position.y)
-      const near = nearPlane(eye.position)
+      const near = Math.min(nearPlane(eye.position), districts.near(eye.position))
       const far = farPlane(height)
       if (eye.near !== near || eye.far !== far) {
         eye.near = near

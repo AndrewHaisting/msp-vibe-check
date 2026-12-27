@@ -24,13 +24,8 @@ export function drainpipe(make, x, z, bottom, top, tint = 0x4c4a45) {
 
 export function wallPack(make, light, x, y, z, normal, lamp = true, tint = 0xffd9a0) {
   const [nx, , nz] = normal
-  const along = Math.abs(nz) > .5
-  const w = .17, d = .2
-  const x0 = along ? x - w : Math.min(x, x + nx * d), x1 = along ? x + w : Math.max(x, x + nx * d)
-  const z0 = along ? Math.min(z, z + nz * d) : z - w, z1 = along ? Math.max(z, z + nz * d) : z + w
-  make.box(M.PLAIN, x0, x1, y, y + .22, z0, z1, 0x2c2d2e)
-  make.box(M.GLOW, x0 + .02, x1 - .02, y - .05, y, z0 + .02, z1 - .02, 0xfff0d0, 1, 60, 55)
-  if (lamp) light.lamp([x + nx * .4, y - .1, z + nz * .4], tint, 26, 16, [nx * .55, -1, nz * .55], -.05)
+  make.place('bulkhead', [x, y + .1, z], .34, 0, 1, { yaw: Math.atan2(nx, nz) })
+  if (lamp) light.lamp([x + nx * .29, y + .1, z + nz * .29], tint, 5.3, 10, normal, -2, 3.5, [.29, .076, .056, .15])
 }
 
 export function gooseneck(make, light, x, y, z, normalZ, lamp, tint = 0x17191b) {

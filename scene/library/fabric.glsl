@@ -1,4 +1,5 @@
 uniform float night, localFloor;
+uniform vec3 localSun;
 uniform sampler2D noiseBook;
 uniform highp sampler2DShadow blockDepth;
 uniform mat4 blockSun;
@@ -55,24 +56,59 @@ vec3 lampsAt(vec3 p, vec3 n){
   vec2 cell=(p.xz-skyExtent.xy)/4.;
   if(any(lessThan(cell,vec2(0.)))||any(greaterThanEqual(cell,skyExtent.zw/4.)))return sum;
   for(int side=0;side<2;side++){
-    vec4 near=texelFetch(lampCells,ivec2(int(cell.x)+side*int(skyExtent.z/4.),int(cell.y)),0);
+    vec4 near=texelFetch(lampCells,ivec2(2*int(cell.x)+side,int(cell.y)),0);
     for(int k=0;k<4;k++){
-      int i=int(near[k]*255.+.5);
-      if(i==0)return sum;
-      vec4 spot=texelFetch(lampBook,ivec2(0,i-1),0), tint=texelFetch(lampBook,ivec2(1,i-1),0), aim=texelFetch(lampBook,ivec2(2,i-1),0);
+      int i=int(near[k])-1;
+      if(i<0)return sum;
+      int columns=textureSize(lampBook,0).x/4;
+      ivec2 address=ivec2(4*(i%columns),i/columns);
+      vec4 spot=texelFetch(lampBook,address,0), tint=texelFetch(lampBook,address+ivec2(1,0),0), aim=texelFetch(lampBook,address+ivec2(2,0),0);
       vec3 d=spot.xyz-p;
       float r2=dot(d,d), reach=spot.w;
       if(r2>reach*reach)continue;
       vec3 l=d*inversesqrt(r2+.0001);
-      float cone=smoothstep(aim.w,min(1.,aim.w+.55),dot(-l,aim.xyz));
+      float cone=aim.w< -1.?1.:smoothstep(aim.w,min(1.,aim.w+.55),dot(-l,aim.xyz));
       float window=1.-r2/(reach*reach);
-      sum+=tint.rgb*cone*window*window/(r2+.6)*max(0.,dot(n,l)*.88+.12);
+      sum+=tint.rgb*cone*window*window/(r2+tint.w)*max(0.,dot(n,l)*.88+.12);
     }
   }
   return sum;
 }
 
 #ifndef LEAVES
+float fittingShadow(vec3 p,vec3 n,inout vec3 color){
+  float fade=1.-smoothstep(2.,5.,length(vRay));
+  if(fade==0.)return 1.;
+  vec2 cell=(p.xz-skyExtent.xy)/4.;
+  if(any(lessThan(cell,vec2(0.)))||any(greaterThanEqual(cell,skyExtent.zw/4.)))return 1.;
+  int columns=textureSize(lampBook,0).x/4;
+  for(int side=0;side<2;side++){
+    vec4 near=texelFetch(lampCells,ivec2(2*int(cell.x)+side,int(cell.y)),0);
+    for(int k=0;k<4;k++){
+      int i=int(near[k])-1;
+      if(i<0)return 1.;
+      ivec2 addr=ivec2(4*(i%columns),i/columns);
+      vec4 mount=texelFetch(lampBook,addr+ivec2(3,0),0);
+      if(mount.x==0.)continue;
+      vec3 d=p-texelFetch(lampBook,addr,0).xyz;
+      if(dot(d,d)>1.)continue;
+      vec3 face=texelFetch(lampBook,addr+ivec2(2,0),0).xyz;
+      if(dot(face,n)<.94)continue;
+      d+=face*mount.x;
+      d.y-=clamp(d.y,-mount.z,mount.z);
+      float gap=length(d)-mount.y;
+      color*=1.-.67*fade*exp(-max(gap,0.)*36.);
+      float along=dot(localSun,face);
+      if(along<=.0)return 1.;
+      vec3 ray=localSun/along-face;
+      float h=clamp(-dot(d,ray)/max(.0001,dot(ray,ray)),0.,mount.w);
+      float shade=1.-smoothstep(mount.y-.008,mount.y+.006,length(d+ray*h));
+      return 1.-shade*fade;
+    }
+  }
+  return 1.;
+}
+
 vec3 skyward(vec3 r){
   float h=clamp(r.y,0.,1.);
   vec3 day=mix(vec3(.78,.83,.86),vec3(.17,.36,.72),pow(h,.52));
@@ -98,7 +134,10 @@ vec3 brickwork(vec2 uv, float px, vec3 tint, float seed, float age){
   float near=1.-smoothstep(.022,.085,px);
   vec2 q=vec2(abs(fract(x)-.5)*span,abs(fract(uv.y/course)-.5)*course);
   vec2 inner=vec2(span,course)*.5-vec2(.0048,.0052);
-  float aa=max(.0012,px*.75);
+  float tooling=1.-smoothstep(.001,.004,px);
+  float chips=haze2(uv*310.)*.63+haze2(uv*57.)*.37;
+  q+=tooling*vec2(.0034*(chips-.49),.0037*(chips-.53)+.0013*sin(uv.x*85.));
+  float aa=max(.00037,px*.75);
   float joint=max(smoothstep(inner.x-aa,inner.x+aa,q.x),smoothstep(inner.y-aa,inner.y+aa,q.y));
   float value=.74+.5*h.x;
   vec3 fired=tint*value;
@@ -107,12 +146,19 @@ vec3 brickwork(vec2 uv, float px, vec3 tint, float seed, float age){
   fired=mix(fired,vec3(dot(fired,vec3(.4,.45,.15)))*vec3(1.06,.98,.9),.16+.2*h.y);
   fired*=.86+.28*haze2(uv*vec2(95.,130.));
   vec3 mortar=mix(vec3(.46,.42,.36),tint*.92,.42)*(.86+.24*haze2(uv*70.));
+  float sand=haze2(uv*1050.);
+  float pores=smoothstep(.65,.89,sand*.73+chips*.41);
+  fired*=1.+tooling*((sand-.5)*.38-pores*.57);
+  float edge=min(inner.x-q.x,inner.y-q.y);
+  mortar*=1.+tooling*(.83*(sand-.72)+.32*(chips-.68));
   vec3 close=mix(fired,mortar,joint);
+  close*=1.-tooling*.35*(1.-smoothstep(.0,.0015,abs(edge+.0002)));
   float broad=.93+.15*haze2(cell*vec2(.31,.5));
   vec3 c=mix(mix(tint,vec3(dot(tint,vec3(.4,.45,.15))),.22)*.95*broad,close,near);
   float detail=1.-smoothstep(.003,.012,px);
   vec2 lip=vec2(sign(fract(x)-.5)*smoothstep(inner.x-.006,inner.x,q.x),sign(fract(uv.y/course)-.5)*smoothstep(inner.y-.006,inner.y,q.y));
   relief=vec3(lip*.8+(vec2(haze2(uv*160.),haze2(uv*160.+9.))-.5)*.35,0.)*detail;
+  relief.xy+=tooling*vec2(sand-.5,pores-.16)*.48;
   float streak=haze2(vec2(uv.x*2.6+seed,uv.y*.16))*.62+haze2(vec2(uv.x*9.,uv.y*.42))*.38;
   float grime=smoothstep(.48,.86,streak)*(.16+.5*age);
   c*=1.-grime*.55;
@@ -357,6 +403,10 @@ vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age, float extr
   return c;
 }
 
+#ifdef HARDWARE
+#include <hardware>
+#endif
+
 void dress(out vec3 albedo){
   float kind=floor(vTrait.x+.5), seed=vTrait.y, age=vTrait.z/100., extra=vTrait.w/100.;
   vec3 n=normalize(vFace), p=vBlock;
@@ -366,6 +416,12 @@ void dress(out vec3 albedo){
   float px=max(length(dFdx(uv)),length(dFdy(uv)));
   vec3 tint=vPaint*vPaint;
   albedo=tint;
+  #ifdef HARDWARE
+    if(kind>=24.){
+      dressHardware(kind,tint,seed,age,albedo);
+      return;
+    }
+  #endif
   if(kind==1.){
     albedo=brickwork(uv,px,tint,seed,age); grit=.93;
   }else if(kind==2.||kind==13.){

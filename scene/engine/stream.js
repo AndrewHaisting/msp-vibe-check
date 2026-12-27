@@ -80,6 +80,14 @@ export function stream(parent, tools, catalog = sites) {
 
   return {
     prepare, retry: cache.retry,
+    near(position) {
+      let limit = Infinity
+      for (const site of search(position)) {
+        const distance = Math.max(site.box.distanceToPoint(position), position.y - site.floor - 13)
+        limit = Math.min(limit, .085 + Math.max(0, distance) * .032)
+      }
+      return limit
+    },
     inspect(ray) {
       const hits = []
       ray.layers.set(1)

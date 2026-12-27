@@ -1,3 +1,4 @@
+import { strand } from '../../library/bistro.mjs'
 import { M, plane, slab, panel, wall, coping, wallPack, hvac, bollard, streetHeight } from './tyler-kit.js'
 import { layer } from './ground.js'
 
@@ -200,9 +201,17 @@ export function patio({ make, light, letters }) {
   for (let i = 0; i < 6; i++) picnic(make, -43 + i * 3.6, -110.6 + (i % 2) * 2.7, i % 2 ? 0xe0ad10 : orange)
   for (const [x, z] of [[-47.4, -79], [-62.6, -91], [-47.4, -103]]) for (let i = 0; i < 6; i++) {
     const across = x < -55 ? -47.4 : -62.6
-    festoon(make, [x, 20.6, z + (i - 2.5) * .12], [across, 20.4, -79.6 - i * 4.6], 1.05, 34)
+    const lift = z === -79 ? 0 : z === -91 ? -.45 : -.9
+    const first = [x, 20.6 + lift, z === -103 ? z + .6 - i * .12 : z - .3 - i * .12]
+    const last = [across, 20.4 + lift, -79.6 - i * 4.6 + (z === -103 ? .17 : 0)]
+    for (const [u, y, v] of [first, last]) {
+      const beam = u < -55 ? -62.45 : -47.75
+      make.tube(M.STEEL, [[beam, 21.33, v], [u, 21.23, v], [u, y, v]], .011, 0x534337, 7, i, 35)
+      make.drum(M.STEEL, beam, 21.27, 21.32, v, .038, 0x5e4b3a, 8, i, 35)
+      make.drum(M.STEEL, u, y - .016, y + .015, v, .022, 0x918470, 8, i, 25)
+    }
+    strand(make, first, last, 1.05, 34)
   }
-  for (const z of [-82, -89.5, -97]) light.lamp([-55, 19.2, z], 0xffbd74, 34, 15, [0, -1, 0], -.6)
   for (const [x, z] of [[-62, -91.4], [-62, -100.5], [-48, -103]]) heater(make, x, z)
   const g = streetHeight(-62.8, -84)
   make.box(M.WOOD, -63, -62.85, g, g + 1.15, -103.2, -78.6, 0x8f653b, 4)
@@ -234,16 +243,6 @@ function picnic(make, x, z, tint) {
     const u = x + s * .7
     make.box(M.STEEL, u - .025, u + .025, y + .37, y + .42, z - .82, z + .82, 0x232527, 4, 15)
     for (const k of [-1, 1]) make.beam(M.STEEL, [u, y, z + k * .74], [u, y + .72, z + k * .24], .05, .05, 0x232527, 4, undefined, 15)
-  }
-}
-
-export function festoon(make, a, b, sag, bulbs, lit = 90) {
-  const at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]
-  make.tube(M.PLAIN, Array.from({ length: 13 }, (_, i) => at(i / 12)), .009, 0x111212, 4)
-  for (let i = 0; i < bulbs; i++) {
-    const [x, y, z] = at((i + .5) / bulbs)
-    make.tube(M.PLAIN, [[x, y, z], [x, y - .07, z]], .017, 0x161717, 5)
-    make.ball(M.GLOW, x, y - .11, z, .055, 0xffd08a, 3, lit)
   }
 }
 

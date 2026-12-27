@@ -1,3 +1,5 @@
+import { caseModel } from './bulkhead.mjs'
+import { bistro } from './bistro.mjs'
 import { rays } from './rays.mjs'
 import { tree, shrub, grass, tuft, random } from './plants.js'
 import * as M from './mason.js'
@@ -21,7 +23,9 @@ function canopy(make) {
 const crown = (stems, seed, options) => make => tree(make, 0, 0, 6, .8, seed, { stems, density: .76, ...options })
 
 export const models = {
-  rays: { draw: rays, size: .78, file: 'scene/library/rays.mjs' },
+  bulkhead: caseModel,
+  bistro,
+  rays: { draw: rays, size: .78, detail: .08, file: 'scene/library/rays.mjs' },
   canopy: { draw: canopy },
   broadleaf: { draw: crown(1, 18), size: 6 },
   clump: { draw: crown(2, 37), size: 6 },

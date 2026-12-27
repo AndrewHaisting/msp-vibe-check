@@ -1,5 +1,6 @@
 export const PLAIN = 0, BRICK = 1, CONCRETE = 2, RIBBED = 3, STEEL = 4, GLASS = 5, ASPHALT = 6, CORTEN = 7, WOOD = 8,
-  GLOW = 9, MEMBRANE = 10, GRANITE = 11, PAINT = 12, STONE = 13, BLOCK = 14, SOIL = 15, TURF = 16, BALLAST = 17, LEAF = 18, BLADE = 19, BARK = 20, MESH = 21, PETAL = 22, FLORET = 23
+  GLOW = 9, MEMBRANE = 10, GRANITE = 11, PAINT = 12, STONE = 13, BLOCK = 14, SOIL = 15, TURF = 16, BALLAST = 17, LEAF = 18, BLADE = 19, BARK = 20, MESH = 21, PETAL = 22, FLORET = 23,
+  ENAMEL = 24, GALVANIZED = 25, OPAL = 26, RUBBER = 27, FILAMENT = 28
 
 const linear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4
 const tones = new Map()
@@ -119,6 +120,22 @@ export function mason() {
     }
   }
 
+  function loft(kind, rings, tint, seed = 0, a = 0, b = 0) {
+    const color = tone(tint), sides = rings[0].length
+    const offset = vertices
+    for (let j = 0; j < rings.length; j++) {
+      const ring = rings[j], low = rings[Math.max(0, j - 1)], high = rings[Math.min(rings.length - 1, j + 1)]
+      for (let i = 0; i < sides; i++) {
+        const tangent = minus(ring[(i + 1) % sides], ring[(i + sides - 1) % sides])
+        const n = unit(cross(tangent, minus(high[i], low[i])))
+        vertex(ring[i], n, color, kind, seed, a, b)
+        if (!j) continue
+        const p = offset + (j - 1) * sides + i, q = offset + (j - 1) * sides + (i + 1) % sides
+        join(p, q, q + sides, p, q + sides, p + sides)
+      }
+    }
+  }
+
   function disk(kind, center, radius, tint, sides = 12, seed = 0, facing = 1, a = 0) {
     const points = Array.from({ length: sides }, (_, i) => {
       const angle = -facing * i / sides * 2 * Math.PI
@@ -146,6 +163,14 @@ export function mason() {
     }
   }
 
+  let tolerance
+  function detail(size, draw) {
+    const previous = tolerance
+    tolerance = size
+    draw()
+    tolerance = previous
+  }
+
   function record(draw) {
     return (...args) => {
       const start = vertices, first = corners
@@ -160,7 +185,7 @@ export function mason() {
           bounds[k + 3] = Math.max(bounds[k + 3], v)
         }
       }
-      spans.push({ start, first, vertices: vertices - start, corners: corners - first, bounds, kind: args[0] })
+      spans.push({ tolerance, start, first, vertices: vertices - start, corners: corners - first, bounds, kind: args[0] })
     }
   }
 
@@ -171,7 +196,7 @@ export function mason() {
     }
   }
 
-  const tools = Object.fromEntries(Object.entries({ face, box, beam, tube, disk, drum, ball })
+  const tools = Object.fromEntries(Object.entries({ face, box, beam, tube, disk, drum, ball, loft })
     .map(([name, draw]) => [name, record(draw)]))
-  return { ...tools, finish }
+  return { ...tools, finish, detail }
 }

@@ -81,39 +81,56 @@ export function compile(recipe, store, coverage) {
     if (vertices) flush()
   }
   pages.push(...modelPages(placements, store))
-  return { pages, fixtures, lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
+  return { pages, fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
 }
 
 function modelPages(placements, store) {
-  const groups = new Map()
-  for (const item of placements) {
-    if (!Object.hasOwn(models, item.model)) throw Error('Unknown model ' + item.model)
-    if (!groups.has(item.model)) groups.set(item.model, [])
-    groups.get(item.model).push(item)
-  }
   const pages = []
-  for (const [model, instances] of groups) {
-    const { draw, size = 1, surface = 'foliage', file = 'scene/library/models.mjs' } = models[model]
+  for (const model of new Set(placements.map(item => item.model))) {
+    if (!Object.hasOwn(models, model)) throw Error('Unknown model ' + model)
+    const { draw, size = 1, surface = 'foliage', file = 'scene/library/models.mjs', lighting, detail } = models[model]
     const make = M.mason()
     draw(make)
     const part = make.finish()
-    const bins = [[], []]
+    const bins = new Map()
     for (const span of part.spans) {
       const width = Math.max(...span.bounds.slice(0, 3).map((v, k) => span.bounds[k + 3] - v))
       const twig = span.kind === M.BARK && width < size * .16
-      const small = model === 'rays' || span.kind === M.BLADE || twig
-      bins[small ? 1 : 0].push({ part, span })
+      const error = span.tolerance ?? detail ?? (twig ? .18 : span.kind === M.BLADE ? .16 : 0)
+      if (!bins.has(error)) bins.set(error, [])
+      bins.get(error).push({ part, span })
     }
-    for (const [tier, batch] of bins.entries()) {
-      if (!batch.length) continue
+    for (const [error, batch] of bins) {
+      const tier = !error ? 0 : error > .08 ? 1 : error > .02 ? 2 : 3
       const bounds = [0, 1, 2, 3, 4, 5].map(i => batch.reduce((v, { span }) =>
         (i < 3 ? Math.min : Math.max)(v, span.bounds[i]), i < 3 ? Infinity : -Infinity))
       const data = gzipSync(encode(batch, bounds))
       const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
       const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
-      pages.push({ model, size, file, surface, bounds, url: store(data), tier, error: errors[tier],
+      pages.push({ model, size, file, lighting, surface, bounds, url: store(data), tier, error,
         bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
     }
   }
   return pages
+}
+
+function pools(placements) {
+  const lights = new Map()
+  for (const { at, model, height, yaw = 0, width } of placements) {
+    const { lighting, size } = models[model]
+    if (!lighting?.spill) continue
+    const [dx, dy, dz] = lighting.emitter
+    const [tint, power, reach] = lighting.spill
+    const scale = height / size
+    const x = at[0] + scale * width * (Math.cos(yaw) * dx + Math.sin(yaw) * dz)
+    const y = at[1] + scale * dy
+    const z = at[2] + scale * width * (Math.cos(yaw) * dz - Math.sin(yaw) * dx)
+    const group = [model, Math.floor(x / 4), Math.floor(y / 4), Math.floor(z / 4)].join('/')
+    if (!lights.has(group)) lights.set(group, [[0, 0, 0], tint, 0, reach, [0, -1, 0], -1.1, 2])
+    const entry = lights.get(group)
+    const q = power / (power + entry[2])
+    entry[0] = entry[0].map((v, k) => v * (1 - q) + [x, y, z][k] * q)
+    entry[2] += power
+  }
+  return [...lights.values()]
 }

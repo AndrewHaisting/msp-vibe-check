@@ -1,3 +1,4 @@
+import { placeInstances } from './instances.js'
 import * as T from 'three'
 import { decode } from './codec.js'
 import { bindTraits } from '../library/fabric.js'
@@ -14,25 +15,9 @@ export function geometry(page, data) {
   return shape
 }
 
-export function placeInstances(mesh, items, size) {
-  const matrix = new T.Matrix4()
-  const scale = new T.Vector3()
-  const color = new T.Color()
-  for (const [i, { at, height, width, seed, yaw }] of items.entries()) {
-    const y = height / size
-    matrix.makeRotationY(yaw ?? seed * 2.399963)
-    matrix.scale(scale.set(width * y, y, width * y))
-    matrix.setPosition(...at)
-    mesh.setMatrixAt(i, matrix)
-    if (items[i].disk !== undefined) mesh.setColorAt(i, color.setHex(items[i].disk))
-  }
-  mesh.computeBoundingBox()
-  mesh.computeBoundingSphere()
-}
-
 export function assemble(page, shape, material, items) {
   const mesh = items ? new T.InstancedMesh(shape, material, items.length) : new T.Mesh(shape, material)
-  if (items) placeInstances(mesh, items, page.size)
+  if (items) placeInstances(mesh, items, page)
   mesh.layers.set(1)
   if (page.surface === 'paint') mesh.renderOrder = 1 + page.tier
   return mesh
