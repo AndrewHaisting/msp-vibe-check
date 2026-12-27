@@ -1,3 +1,4 @@
+import { layerBytes } from '../library/probe.js'
 import { layout } from './poses.js'
 import { Box3, Vector3 } from 'three'
 
@@ -48,7 +49,7 @@ function reserve(pages, length) {
   return length * (bytes + (dynamic ? 76 : 0))
 }
 
-export function encodeManifest({ placements, fixtures, ...manifest }) {
+export function encodeManifest({ placements, fixtures, reflections = [], ...manifest }) {
   const meta = table(), settings = table()
   const models = []
   const data = new Float32Array(placements.length * columns + fixtures.length * 4)
@@ -81,7 +82,9 @@ export function encodeManifest({ placements, fixtures, ...manifest }) {
     ...manifest, models, lamps, styles: meta.records, settings: settings.records,
   }))
   const offset = 8 + pad(header.length)
-  const body = new Uint8Array(offset + data.byteLength)
+  const maps = offset + data.byteLength
+  const body = new Uint8Array(maps + reflections.length * layerBytes)
+  for (const [i, layer] of reflections.entries()) body.set(layer, maps + i * layerBytes)
   new Uint32Array(body.buffer, 0, 2).set([magic, header.length])
   body.set(header, 8)
   new Float32Array(body.buffer, offset).set(data)
@@ -115,7 +118,10 @@ export function decodeManifest(bytes) {
   const offset = 8 + pad(size)
   if (tag !== magic || offset > bytes.length) throw Error('Invalid place description')
   const { models, lamps, styles, settings, ...manifest } = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + size)))
-  const data = new Float32Array(bytes.buffer, bytes.byteOffset + offset, (bytes.length - offset) / 4)
+  const maps = bytes.length - (manifest.rooms?.length ?? 0) * layerBytes
+  if (maps < offset) throw Error('Truncated reflection atlas')
+  manifest.reflections = bytes.subarray(maps)
+  const data = new Float32Array(bytes.buffer, bytes.byteOffset + offset, (maps - offset) / 4)
   const groups = new Map()
   let cursor = 0
   for (const { id, cells, reach } of models) {

@@ -43,7 +43,7 @@ export function inspector(canvas, camera, districts, close) {
     write('code', source)
     if (file) write('code', file + ' · ' + model)
     if (species) write('code', 'scene/library/species.mjs · ' + item.species)
-    const shader = finish === 'window' ? 'window.js' :
+    const shader = finish === 'window' ? 'window.js' : finish === 'stainless' ? 'probe.glsl' :
       ['galvanized', 'enamel', 'opal', 'filament', 'rubber'].includes(finish) ? 'hardware.glsl' : 'fabric.glsl'
     write('code', 'scene/library/' + shader + ' · ' + finish)
     const position = item?.at ?? point

@@ -81,7 +81,13 @@ vec3 lampsAt(vec3 p, vec3 n){
       vec3 l=d*inversesqrt(r2+.0001);
       float cone=aim.w< -1.?1.:smoothstep(aim.w,min(1.,aim.w+.55),dot(-l,aim.xyz));
       float window=1.-r2/(reach*reach);
-      sum+=tint.rgb*cone*window*window/(r2+tint.w)*max(0.,dot(n,l)*.88+.12);
+      float light=max(0.,dot(n,l)*.88+.12);
+      if(vTrait.x==30.){
+        vec3 halfway=normalize(l-normalize(vRay));
+        float specular=pow(max(0.,dot(halfway,n)),68.);
+        light+=2.8*specular;
+      }
+      sum+=tint.rgb*cone*window*window/(r2+tint.w)*light;
     }
   }
   return sum;
@@ -183,6 +189,7 @@ vec3 rusted(vec2 uv, vec3 tint, float age, float seed){
 }
 
 #ifndef LEAVES
+#include <probe>
 vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out float burning){
   bool alongX=abs(n.z)>.5;
   float u=alongX?p.x:p.z, du=alongX?ray.x:ray.z, dd=alongX?-ray.z*n.z:-ray.x*n.x;
@@ -471,6 +478,9 @@ void dress(out vec3 albedo){
     albedo=tint*.8;grit=.6;
   }
 #ifndef LEAVES
+  else if(kind==30.){
+    albedo=stainless(p,n,tint,seed);
+  }
   else if(kind==5.){
     vec3 ray=normalize(vRay);
     float burning;

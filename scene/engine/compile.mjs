@@ -1,3 +1,4 @@
+import { bake } from './bake.mjs'
 import { simplify } from './simplify.mjs'
 import { models } from '../library/models.mjs'
 import { gzipSync } from 'node:zlib'
@@ -46,7 +47,7 @@ export function compile(recipe, store, coverage) {
   return pack(author(recipe), store, coverage)
 }
 
-export function pack({ parts, fixtures, lettering, placements, flora }, store, coverage, shared = new Map()) {
+export function pack({ parts, fixtures, lettering, placements, flora, rooms = [] }, store, coverage, shared = new Map()) {
   const bins = new Map()
   for (const part of parts) for (const span of part.spans) {
     const surface = span.kind === M.WINDOW ? 'window' : part.surface
@@ -89,7 +90,7 @@ export function pack({ parts, fixtures, lettering, placements, flora }, store, c
     if (vertices) flush()
   }
   pages.push(...modelPages(placements, store, shared))
-  return { pages, fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
+  return { pages, rooms, reflections: bake(parts, rooms), fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
 }
 
 function modelPages(placements, store, shared) {

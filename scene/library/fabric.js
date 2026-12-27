@@ -3,12 +3,13 @@ import { surface } from '../river/survey.js'
 import { focusUniforms } from './focus.js'
 import { Fittings } from '../engine/poses.js'
 import { partUniforms } from './part-light.js'
+import probe from './probe.glsl'
 import reflection from './reflection.glsl'
 import { windowGlass } from './window.js'
 import hardwareCode from './hardware.glsl'
 import fabricCode from './fabric.glsl'
 
-const code = fabricCode.replace('#include <hardware>', hardwareCode).replace('#include <reflection>', reflection)
+const code = fabricCode.replace('#include <hardware>', hardwareCode).replace('#include <reflection>', reflection).replace('#include <probe>', probe)
 const scenery = '!defined(LEAVES) && !defined(USE_MAP) && !defined(HARDWARE)'
 const boundary = `
   #if ${scenery}
@@ -169,7 +170,7 @@ export function primer(scene, renderer, programs) {
     cityMatrix: new T.Matrix4(), toSun: new T.Vector3(0, 1, 0),
     night: 0, localFloor: 0, noiseBook: map, blockDepth: depth, blockSun: new T.Matrix4(), blockSky: map,
     skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), localSun: new T.Vector3(0, 1, 0), lampBook: lamps, lampCells: map,
-    contactMap: map, contactCorner: new T.Vector4(0, 0, 0, 0),
+    roomCount: 0, firstRoom: 0, probes: null, contactMap: map, contactCorner: new T.Vector4(0, 0, 0, 0),
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
   Object.assign(uniforms, focusUniforms(depth))

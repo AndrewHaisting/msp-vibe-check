@@ -16,7 +16,8 @@ export function place(parent, site, manifest, tools) {
   group.matrix.copy(site.frame)
   const standin = parent.userData.standins?.[site.id]
   const turn = new T.Matrix4().makeRotationY(site.heading)
-  const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain, fixtures: manifest.fixtures })
+  const { fixtures, rooms, reflections } = manifest
+  const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain, fixtures, rooms, reflections })
   Object.assign(light.uniforms, tools.survey, {
     surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
   })

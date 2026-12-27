@@ -1,7 +1,8 @@
 import { shadowTarget, focusUniforms } from './focus.js'
+import { probeMap } from './probe.js'
 import { lampGrid } from './lamp-grid.js'
 import * as T from 'three'
-export function blockLight({ renderer, toSun, night, turn, compact, extent, floor, grain, fixtures }) {
+export function blockLight({ renderer, toSun, night, turn, compact, extent, floor, grain, fixtures, rooms = [], reflections }) {
   const ceiling = floor + 31, base = floor - 9
   const scale = Math.min(1, Math.hypot(extent[2], extent[3]) / 480)
   const widthLimit = Math.min(renderer.capabilities.maxTextureSize, compact ? 1536 : 3072)
@@ -18,7 +19,8 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
   lens.lookAt(center)
   lens.updateMatrixWorld()
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
-  const { book: lampBook, cells: lampCells, contacts, advance: sortLamps } = lampGrid(extent, fixtures)
+  const { book: lampBook, cells: lampCells, contacts, advance: sortLamps } = lampGrid(extent, fixtures, rooms)
+  const probes = probeMap(rooms, reflections)
   const uniforms = {
     ...focusUniforms(sunMap),
     night,
@@ -31,6 +33,9 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     skyExtent: { value: new T.Vector4(...extent) },
     blockTurn: { value: new T.Matrix3().setFromMatrix4(turn) },
     lampBook: { value: lampBook },
+    probes: { value: probes },
+    firstRoom: { value: fixtures.length },
+    roomCount: { value: rooms.length },
     lampCells: { value: lampCells },
     contactMap: { value: contacts.map },
     contactCorner: { value: contacts.corner },
@@ -173,6 +178,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
 
   function dispose() {
     freeScratch()
+    probes?.dispose()
     for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells, contacts.map]) thing.dispose()
   }
   const bytes = sunTarget.width * sunTarget.height * 3 + width * height * 4 + contacts.map.image.data.byteLength

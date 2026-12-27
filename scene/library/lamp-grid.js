@@ -3,17 +3,23 @@ import { Color, DataTexture, FloatType, RGBAFormat, Vector3 } from 'three'
 
 const texture = (w, h) => new DataTexture(new Float32Array(w * h * 4), w, h, RGBAFormat, FloatType)
 
-export function lampGrid(extent, lamps) {
+export function lampGrid(extent, lamps, rooms = []) {
   const [left, top, width, depth] = extent
   const wide = Math.ceil(width / 4), deep = Math.ceil(depth / 4)
-  const columns = Math.max(1, Math.min(256, lamps.length))
-  const book = texture(columns * 4, Math.max(1, Math.ceil(lamps.length / columns)))
+  const records = lamps.length + rooms.length
+  const columns = Math.max(1, Math.min(256, records))
+  const book = texture(columns * 4, Math.max(1, Math.ceil(records / columns)))
   const cells = texture(wide * 2, deep)
   const contacts = contactGrid()
   const ids = cells.image.data
   const gains = new Float32Array(ids.length)
   const tint = new Color(), axis = new Vector3()
   let cursor = 0
+  for (const [i, bounds] of rooms.entries()) {
+    const offset = (lamps.length + i) * 16
+    book.image.data.set(bounds.slice(0, 3), offset)
+    book.image.data.set(bounds.slice(3), offset + 4)
+  }
 
   function insert(i, [spot, color, power, reach, aim = [0, -1, 0], spread = -.2, softness = .6, backing = [0, 0, 0, 0]]) {
     tint.setHex(color).multiplyScalar(power)

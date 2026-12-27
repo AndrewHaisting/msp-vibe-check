@@ -5,7 +5,8 @@ import { species } from '../library/species.mjs'
 export function author(recipe) {
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
-  const light = { lamp: (...args) => fixtures.push(args) }
+  const rooms = []
+  const light = { lamp: (...args) => fixtures.push(args), room: bounds => rooms.push(bounds) }
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
     const file = typeof builders[0] === 'string' ? builders.shift() : ''
@@ -36,5 +37,5 @@ export function author(recipe) {
     }
   }
   recipe(group)
-  return { fixtures, lettering, parts, placements, flora }
+  return { fixtures, lettering, parts, placements, flora, rooms }
 }

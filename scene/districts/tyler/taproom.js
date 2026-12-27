@@ -1,4 +1,4 @@
-import { BRICK, CONCRETE, GLOW, PLAIN, RIBBED, STEEL, WOOD } from '../../library/mason.js'
+import { BRICK, CONCRETE, GLOW, PLAIN, RIBBED, STAINLESS, STEEL, WOOD } from '../../library/mason.js'
 
 const floor = 15.31
 const oak = 0x93613d, coal = 0x2a2d2c, red = 0xa23422, crane = 0xe3a329
@@ -77,23 +77,6 @@ function pendant({ make, light }, x, z, y, i) {
   light.lamp([x, y - .09, z], 0xffdcaa, 13, 10, [0, -1, 0], -.48, 2.4)
 }
 
-function tank(make, x, z) {
-  const silver = 0xc9c7b9
-  for (const i of [-1, 1]) for (const j of [-1, 1]) {
-    make.drum(STEEL, x + i * .726, floor, 16.83, z + j * .726, .074, 0x8b8a83, 10)
-    make.drum(STEEL, x + i * .726, floor, floor + .052, z + j * .726, .13, 0x777572, 10)
-  }
-  make.tube(STEEL, [[x, 15.71, z], [x, 16.85, z]], t => .18 + t * 1.07, silver, 24)
-  make.tube(STEEL, [[x, 16.85, z], [x, 20.45, z]], 1.25, silver, 24, 1, 4)
-  make.tube(STEEL, [[x, 20.45, z], [x, 20.88, z]], t => 1.25 - t, silver, 24)
-  make.drum(STEEL, x, 20.88, 21.17, z, .258, silver, 14)
-  for (const y of [16.85, 18.65, 20.45])
-    make.tube(STEEL, [[x, y - .022, z], [x, y + .022, z]], 1.269, 0x787879, 24)
-  make.tube(STEEL, [[x, 15.72, z], [x, 15.55, z], [x, 15.5, z + 1.12], [x, 15.59, z + 1.49]], .052, silver)
-  make.tube(STEEL, [[x, 20.88, z], [x, 21.51, z], [x, 21.72, z - .2], [x, 21.72, z - 1.77]], .07, silver)
-  make.box(PLAIN, x - .12, x + .12, 15.63, 15.68, z + 1.28, z + 1.32, 0xc13324)
-}
-
 function bar({ make, letters }) {
   const slats = [0x663416, 0x985332, 0x9c6a3c, 0x65381e, 0x995735, 0x854127, 0x4e3120, 0xa7704b]
   make.box(WOOD, -25.86, -24.66, floor, 18.16, -101.55, -93.65, oak, 42, 33)
@@ -140,6 +123,7 @@ function bar({ make, letters }) {
 
 export function taproom(tools) {
   const { make } = tools
+  tools.light.room([-46.8, floor, -103, 6.3, 25.8, -88.2])
   shed(make)
   services(tools)
   bar(tools)
@@ -153,9 +137,11 @@ export function taproom(tools) {
     }
     pendant(tools, x, z, 19.93, i * 4 + row)
   }
+  make.tube(STAINLESS, [[-19.1, 21.72, -102.49], [1.57, 21.72, -102.49]], .102, 0xbdbbb1, 16)
   for (let i = 0; i < 6; i++) {
     const x = -19 + i * 4.1
-    tank(make, x, -100.72)
+    make.place('fermenter', [x, floor, -100.72], 5.662, i, 1, { yaw: 0 })
+    make.tube(STAINLESS, [[x, 20.88, -100.72], [x, 21.51, -100.72], [x, 21.72, -100.92], [x, 21.72, -102.49]], .067, 0xbdbbb1)
     pendant(tools, x, -94.2, 21.65, 21 + i)
   }
 }
