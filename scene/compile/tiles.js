@@ -4,7 +4,7 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import { boundsOf, byLayer, pack } from './pack.js'
 import { distill, sparkBlock } from './glow.js'
 import { stride } from './soup.js'
-import { survivors, weld } from './weld.js'
+import { rods, survivors, weld } from './weld.js'
 
 export const limits = { triangles: 20000, coarse: 20000, smallest: 4, finest: 1400 }
 export const pageDepth = 3
@@ -91,7 +91,8 @@ function reduce({ position, traits, index }, error) {
   }
   let result = run(error, 0)
   for (let tolerance = error * 1.6; result.index.length > limits.coarse * 3 && tolerance < error * 30; tolerance *= 1.6) result = run(tolerance, 0)
-  return { ...compact(position, traits, result.index), error: result.error }
+  const slim = rods({ position, traits, index }, result.index, Math.max(error, result.error))
+  return { ...compact(slim.position, slim.traits, slim.index), error: result.error }
 }
 
 const chance = (x, z) => {

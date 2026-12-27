@@ -4,7 +4,7 @@ import { PLAIN } from '../library/finishes.js'
 import { unpack } from '../engine/unpack.js'
 import { Soup } from './soup.js'
 import { grow, ready } from './tiles.js'
-import { weld } from './weld.js'
+import { rods, weld } from './weld.js'
 
 await ready
 const faces = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]]
@@ -91,4 +91,16 @@ test('welding shares creased corners and leaves smooth normals alone', () => {
   const smooth = weld(sheet.take())
   assert.equal(new Set(smooth.index).size, 4)
   assert.ok(smooth.traits[1] > 250)
+})
+
+test('a thin hanger that simplifies away returns as a rod of the same length', () => {
+  const soup = new Soup()
+  box(soup, [5, 10, 5], [.04, 20, .04], [40, 90, 80])
+  box(soup, [9, 1, 9], [2, 2, 2], [90, 90, 90])
+  const content = soup.take(), block = content.index.slice(36)
+  const { position, index } = rods(content, block, .3)
+  const heights = [...new Set(index)].filter(i => Math.abs(position[i * 3] - 5) < .1).map(i => position[i * 3 + 1])
+  assert.equal(heights.length, 6)
+  assert.ok(Math.max(...heights) > 19.9 && Math.min(...heights) < .1)
+  assert.equal(index.length, 36 + 18)
 })

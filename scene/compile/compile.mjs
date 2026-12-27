@@ -84,10 +84,9 @@ function fingerprint(code, sources, extra) {
   return hash.digest('hex').slice(0, 16)
 }
 
-function tool() {
-  const hash = createHash('sha256')
-  for (const name of ['tiles.js', 'pack.js', 'glow.js', 'worker.mjs']) hash.update(readFileSync(join(own, name)))
-  return hash.update(JSON.stringify(speciesNames)).digest('hex')
+async function tool() {
+  const { outputFiles: [worker] } = await build({ entryPoints: [join(own, 'worker.mjs')], bundle: true, write: false, platform: 'node', format: 'esm', packages: 'external', minify: true })
+  return createHash('sha256').update(worker.contents).update(JSON.stringify(speciesNames)).digest('hex')
 }
 
 function digest(message, contents, seed) {
@@ -243,7 +242,7 @@ export async function compile({ sources = places, extra, quiet = false } = {}) {
   const sources_ = city.soups.map(({ name, marks, soup }) => ({ name, vertices: soup.vertices, marks: marks.length }))
   city.soups.length = 0
   log(`sorted into ${cells.length} cells`)
-  const team = crew(tool(), city.landmarks)
+  const team = crew(await tool(), city.landmarks)
   let level = await Promise.all(cells.map(async ({ i, j, pieces, instances, lamps }) => {
     const { merge } = await import('./tiles.js')
     const content = { ...merge(pieces), instances, lamps, sparks: [] }
