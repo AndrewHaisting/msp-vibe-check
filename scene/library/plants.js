@@ -123,7 +123,7 @@ function daisy(make, soup, seed, share, order) {
   const leaves = Math.max(3, Math.round(16 * share)), heads = order > 2 ? 2 : 4
   for (let i = 0; i < leaves; i++) blade(soup, 0, 0, roll() * 6.283, .5 + roll() * .5, .32 + roll() * .22, .035 * (16 / leaves) ** .6, Math.floor(roll() * 255))
   for (let i = 0; i < heads; i++) {
-    const a = i * 2.4 + roll(), out = .06 + roll() * .16, top = .78 + roll() * .2
+    const spot = random(seed * 31 + i), a = i * 2.4 + spot(), out = .06 + spot() * .16, top = .78 + spot() * .2
     const x = Math.cos(a) * out, z = Math.sin(a) * out
     if (order < 3) make.tube(BLADE, [[x * .1, 0, z * .1], [x * .6, top * .55, z * .6], [x, top, z]], .006, 0xffffff, 3 + (order ? 0 : 2), 40, 0, 160)
     const petals = [13, 9, 6, 4, 3][order], length = .1, width = [.034, .05, .08, .13, .18][order]

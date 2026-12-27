@@ -2,7 +2,8 @@ import { DataTexture, DynamicDrawUsage, FloatType, InstancedBufferAttribute, Ins
 
 const across = 1024, rows = 256
 const resort = .02
-const steps = [440, 170, 64, 26]
+const steps = { woody: [440, 170, 64, 26], fine: [120, 48, 20, 9] }
+const fine = new Set(['grass', 'daisy'])
 
 export function speciesBook(species) {
   const data = new Float32Array(species.length * 5 * 4), color = new Color()
@@ -28,7 +29,7 @@ export function garden(renderer, uniforms, catalog) {
   uniforms.speciesBook = { value: speciesBook(catalog.species) }
   let crowded = 0, arrivals = 0
   const spare = [[0, across * rows]]
-  const models = catalog.models.map(entry => ({ ...entry, held: [], levels: [] }))
+  const models = catalog.models.map(entry => ({ ...entry, steps: fine.has(entry.name) ? steps.fine : steps.woody, held: [], levels: [] }))
   const asked = new Set()
 
   function take(count) {
@@ -127,7 +128,8 @@ export function garden(renderer, uniforms, catalog) {
         const pixels = where[i * 4 + 3] * scale / Math.sqrt(dx * dx + dy * dy + dz * dz + .01)
         if (pixels < smallest) continue
         let order = coarsest
-        while (order < 4 && pixels < steps[order]) order++
+        const limits = models[kinds[i]].steps
+        while (order < 4 && pixels < limits[order]) order++
         order = closest(kinds[i], order)
         if (order < 0) continue
         const key = kinds[i] * 8 + order
