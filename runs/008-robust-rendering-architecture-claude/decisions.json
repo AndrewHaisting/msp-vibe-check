@@ -2164,5 +2164,115 @@
     ],
     "id": "give-authors-one-short-guide-with-working-examples",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry",
+      "performance"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "close"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "On the river path, grass a few metres away was four giant blades and flower heads floated without stems.",
+    "evidence": "The distances for switching to simpler models were tuned for trees. A knee-high tuft 4 m away already used its third-simplest version.",
+    "approach": "Grass and flowers now have their own switching distances, about 3.5 times farther. Flower heads take their positions from a separate random sequence, so they stay put when detail changes.",
+    "result": "I kept it. Stems and fine blades show at walking distance for 1.4% more triangles on the path. Frame cost changed by at most 0.1 ms in the six benchmark views, though none of them has a meadow up close.",
+    "measurements": [
+      {
+        "metric": "triangles drawn on the river path",
+        "value": 10410228,
+        "unit": "triangles",
+        "context": "was 10,270,183 before the change"
+      }
+    ],
+    "startedAt": "2026-12-27T23:34:18.602Z",
+    "timestamp": "2026-12-27T23:36:52.792Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 812552,
+      "cachedInputTokens": 799819,
+      "outputTokens": 4041
+    },
+    "nestedStudyIds": [],
+    "title": "Keep small plants whole at walking distance",
+    "commits": [
+      "bc97a7626bbdfe197fedcdbf52553f49ea6afc9a"
+    ],
+    "id": "keep-small-plants-whole-at-walking-distance",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "shoreline",
+      "vegetation"
+    ],
+    "disciplines": [
+      "geometry"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "Sharp tan patches broke through the pale river path under the Plymouth Avenue Bridge.",
+    "evidence": "The tracing tool and a height check showed two copies of the same path, one from the trail survey and one from the citywide streets, 2 to 19 mm apart.",
+    "approach": "The trail code erased its record of paved strips before the street layer could check it. I keep that record now, and citywide footpaths stop wherever a surveyed trail already runs.",
+    "result": "I kept it. The river path shows one clean surface and the parkway keeps its asphalt and yellow line. About 15% less riverfront grass grows, because plants now also stay off paving. Most remaining overlap is roads over roads, which I left alone.",
+    "attempts": [
+      {
+        "trial": "Tested points slightly inside the path edge",
+        "outcome": "rejected",
+        "reason": "The patches stayed, because the record of trails was already empty."
+      },
+      {
+        "trial": "Made roads give way to surveyed trails too",
+        "outcome": "rejected",
+        "reason": "The parkway lost its asphalt and center line."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "doubled paving within 1.2 km of the sign",
+        "value": 109798,
+        "unit": "m2",
+        "context": "was 154,086 before the change"
+      }
+    ],
+    "nextIdeas": [
+      "Sort out the 110,000 m2 where two road layers still overlap."
+    ],
+    "startedAt": "2026-12-27T23:36:53.571Z",
+    "timestamp": "2026-12-27T23:43:19.819Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2315392,
+      "cachedInputTokens": 2288899,
+      "outputTokens": 7356
+    },
+    "nestedStudyIds": [],
+    "title": "Remove the tan patches from the river paths",
+    "commits": [
+      "06b4048209a5805076b1fae42ca041acd4deb489"
+    ],
+    "id": "remove-the-tan-patches-from-the-river-paths",
+    "researchRefs": []
   }
 ]

@@ -40,5 +40,11 @@
     "kind": "instruction",
     "text": "Resume run 008 now, starting with your planned fine-detail capacity tests. Continue working autonomously until Andrew explicitly tells you to stop or you encounter a genuine blocker that requires his input. Natural stopping points are checkpoints for committing, journaling and reporting progress. Immediately proceed to the next task afterward. Do not end your turn simply because you completed a milestone. Preserve this instruction across context compactions.",
     "timestamp": "2026-12-27T21:33:21.205Z"
+  },
+  {
+    "id": "wind-down",
+    "kind": "instruction",
+    "text": "User requests graceful wind-down of your 008 run now, superseding previous keep-going instructions. Finish current increment only, no new features. Aim to stop by 17:49 Chicago today. Save work, finish and verify journal per guide, preserve honest gaps if incomplete. Report first milestone coverage, promotion blockers, visual evidence, and next priority in your terminal, then stay idle. No promotion or merge.",
+    "timestamp": "2026-12-27T23:43:20.321Z"
   }
 ]
