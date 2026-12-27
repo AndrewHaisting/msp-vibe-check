@@ -28,12 +28,12 @@ function cloudRow(x, y) {
   return half - 1 - Math.floor((half * v) / (1 + k * (1 - v)))
 }
 
-function probesFor(texture) {
+function probesFor(image) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = half
   const ctx = canvas.getContext('2d')
-  ctx.drawImage(texture.image, 0, 0, w, half)
+  ctx.drawImage(image, 0, 0, w, half)
   const encoded = ctx.getImageData(0, 0, w, half).data
   return [skyProbe(encoded, 0), skyProbe(encoded, 1)]
 }
@@ -70,9 +70,9 @@ function skyProbe(encoded, index) {
   return map
 }
 
-export function skyDome(scene, renderer, night, time, maps) {
+export function skyDome(scene, renderer, night, time, maps, illumination) {
   const sky = maps.cloudField.value
-  const probes = renderer.extensions.has('EXT_color_buffer_float') ? probesFor(sky) : [null, null]
+  const probes = renderer.extensions.has('EXT_color_buffer_float') ? probesFor(illumination) : [null, null]
   const uniforms = {
     ...maps,
     geographyFrame: { value: new T.Matrix4() },

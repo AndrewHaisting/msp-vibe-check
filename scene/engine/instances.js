@@ -11,7 +11,7 @@ function transform(mesh, i, item, size) {
   matrix.scale(scale.set(width * y, y, width * y))
   matrix.setPosition(...at)
   mesh.setMatrixAt(i, matrix)
-  if (item.disk !== undefined) mesh.setColorAt(i, color.setHex(item.disk))
+  if (mesh.instanceColor) mesh.setColorAt(i, color.setHex(item.disk ?? 0xffffff))
 }
 
 export function instanceGroups(placements) {
@@ -31,7 +31,8 @@ export function instanceGroups(placements) {
   return models
 }
 
-export function placeInstances(mesh, items, { size, error }) {
+export function placeInstances(mesh, items, { size, error, surface }) {
+  if (surface === 'plant') mesh.setColorAt(0, color.setHex(0xffffff))
   for (let i = 0; i < items.length; i++) transform(mesh, i, items[i], size)
   mesh.computeBoundingBox()
   mesh.computeBoundingSphere()

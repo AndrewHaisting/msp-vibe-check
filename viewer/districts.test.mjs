@@ -20,6 +20,7 @@ test('compile each primitive into one detail band, preserve millimetre relief an
   }), packet => data.push(gunzipSync(packet)) - 1)
   assert.equal(block.placements.length, 12)
   assert.equal(block.pages.filter(p => p.model).length, 1)
+  assert.equal(block.pages.find(p => p.model).surface, 'plant')
   const [wall, bolt] = block.pages
   assert.equal(wall.tier, 0)
   assert.equal(bolt.tier, 3)

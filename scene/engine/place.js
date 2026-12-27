@@ -74,7 +74,7 @@ export function place(parent, site, manifest, tools) {
         ends: page.ends, items, flora: manifest.flora, finishes: manifest.finishes }
       mesh.userData.filter?.(eye, density)
       row.meshes.push(mesh)
-      if (cast && page.surface !== 'paint') light.cast(mesh, page.surface !== 'foliage')
+      if (cast && page.surface !== 'paint') light.cast(mesh, page.surface !== 'foliage' && page.surface !== 'plant')
       group.add(mesh)
     }
     changed = true

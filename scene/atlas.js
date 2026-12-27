@@ -1,5 +1,5 @@
 import { RepeatWrapping, Texture } from 'three'
-import { charts, overview } from './charts.js'
+import { charts, overview, skylight } from './charts.js'
 import smallSkyURL from './assets/sky.jpg'
 
 function layer(name) {
@@ -41,6 +41,7 @@ export function atlas(renderer) {
     if (!renderer.getContext().isContextLost()) renderer.initTexture(texture)
   }
   const sky = renderer.capabilities.maxTextureSize < 6144 ? smallSkyURL : charts.cloudField
+  const illumination = openImage(skylight)
   const skyReady = openImage(sky, 'high').catch(() => openImage(smallSkyURL, 'high'))
     .then(image => upload(maps.cloudField.value, image))
   const opening = Object.entries(overview).map(async ([name, packet]) => upload(maps[name].value, await openImage(packet)))
@@ -97,5 +98,5 @@ export function atlas(renderer) {
     }
     if (failed) throw Error('Flight maps unavailable')
   }
-  return { maps, ready, skyReady, approach, settle, retry, get failed() { return failed } }
+  return { maps, ready, skyReady, illumination, approach, settle, retry, get failed() { return failed } }
 }

@@ -1,3 +1,4 @@
+import { programs } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
 import { stream } from './engine/stream.js'
 import { nearbyController } from './nearby.js'
@@ -50,27 +51,33 @@ export async function createWorld(renderer) {
   const phase = { value: 0 }
   const sun = riverSun(renderer, toSun)
   local.userData.sun = sun.uniforms
+  const sky = atmosphere(scene, renderer, maps, phase, await imagery.illumination)
+  const lens = new PerspectiveCamera()
+  lens.layers.enable(1)
+  sky.update(0, true)
+  const { root, release } = primer(scene, renderer, programs)
+  if (!renderer.getContext().isContextLost()) {
+    renderer.setRenderTarget(draw.target ?? null)
+    renderer.compile(root, lens, scene)
+    renderer.setRenderTarget(null)
+    renderer.getContext().flush()
+  }
   const land = landscape(local, m, texture, maps, shadows, phase)
   sun.gather(local)
   const textures = Promise.all(pending)
-  await skyReady
-  const sky = atmosphere(scene, renderer, local, maps, shadows, phase)
+  const reflect = sky.finish(local, shadows)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
+  await skyReady
   if (!renderer.getContext().isContextLost()) {
-    const { root, release } = primer(scene, renderer)
-    const lens = new PerspectiveCamera()
-    lens.layers.enable(1)
-    sky.update(0, true)
     local.visible = false
     renderer.setRenderTarget(draw.target ?? null)
-    renderer.compile(root, lens, scene)
     renderer.render(scene, lens)
     renderer.setRenderTarget(null)
     renderer.shadowMap.needsUpdate = true
     local.visible = true
-    release()
   }
+  release()
   await textures
   const districts = stream(local, { renderer, toSun, compact, night: phase })
   const close = detailController(scene, renderer)
@@ -129,7 +136,7 @@ export async function createWorld(renderer) {
       const loading = districts.update(eye)
       const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, view, settle)
       local.visible = visible
-      if (visible) sky.reflect(scene, eye)
+      if (visible) reflect(scene, eye)
       draw(scene, eye, night)
       return loading || pendingDetail || globalMaps
     },

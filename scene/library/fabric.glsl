@@ -407,6 +407,56 @@ vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age, float extr
 #include <hardware>
 #endif
 
+void signPaint(float kind,vec2 uv,vec3 tint,float seed,float age,float extra,out vec3 albedo){
+  if(kind==9.){
+    albedo=tint*.5;
+    radiant=tint*mix(age*.35,extra*12.,night);
+    grit=.4;
+  }else{
+    grit=.55+.3*clouded(uv*9.);
+    albedo=tint*(.9+.16*clouded(uv*3.+seed));
+  }
+}
+
+void botanical(float kind,vec3 tint,float seed,float age,vec3 p,float px,out vec3 albedo){
+  albedo=tint;
+#ifdef LEAVES
+  if(kind==18.){
+    vec3 q=p/.105, cell=floor(q);
+    float keep=9., pick=0.;
+    for(int i=0;i<2;i++){
+      vec3 c=cell+(i==0?vec3(0.):sign(fract(q)-.5));
+      float r=dice(c.xz+c.y*17.3), s=dice(c.zy+c.x*11.7);
+      vec3 d=q-c-vec3(.25+.5*r,.25+.5*s,.25+.5*fract(r*7.));
+      vec3 axis=normalize(vec3(cos(r*6.28),s*1.2-.6,sin(r*6.28)));
+      float along=dot(d,axis);
+      float size=length(d-axis*along)*1.75+abs(along)*.62;
+      if(size<keep){keep=size;pick=r;}
+    }
+    if(keep>mix(.5,.9,smoothstep(.02,.09,px)))discard;
+    albedo=tint*(.62+.75*pick)*(.8+.4*haze2(p.xz*.7+seed));
+    grit=.72; bounce=1.;
+  }
+  else
+#endif
+  if(kind==19.){
+    albedo=tint*(.6+.6*dice(vec2(age,seed)));
+    grit=.85;
+  }
+  else if(kind==22.||kind==23.){
+    float freckles=haze2((p.xz+p.y*.3)*850.+seed);
+    albedo=tint*(.8+.42*freckles);
+    grit=.76;
+    radiant=albedo*(kind==22.?.27:.06)*(1.-night);
+  }
+  else if(kind==20.){
+    float ridge=haze2(vec2((p.x+p.z)*34.,p.y*5.)), plate=clouded(vec2((p.x-p.z)*9.,p.y*3.));
+    albedo=tint*(.5+.55*ridge+.35*plate);
+    relief=vec3(ridge-.5,0.,0.)*1.4*(1.-smoothstep(.01,.05,px));
+    grit=.97;
+  }
+}
+
 void dress(out vec3 albedo){
   float kind=floor(vTrait.x+.5), seed=vTrait.y, age=vTrait.z/100., extra=vTrait.w/100.;
   vec3 n=normalize(vFace), p=vBlock;
@@ -416,12 +466,13 @@ void dress(out vec3 albedo){
   float px=max(length(dFdx(uv)),length(dFdy(uv)));
   vec3 tint=vPaint*vPaint;
   albedo=tint;
-  #ifdef HARDWARE
-    if(kind>=24.){
-      dressHardware(kind,tint,seed,age,albedo);
-      return;
-    }
-  #endif
+#ifdef HARDWARE
+  dressHardware(kind,tint,seed,age,albedo);
+#elif defined(PLANT)
+  botanical(kind,tint,seed,age,p,px,albedo);
+#elif defined(USE_MAP)
+  signPaint(kind,uv,tint,seed,age,extra,albedo);
+#else
   if(kind==1.){
     albedo=brickwork(uv,px,tint,seed,age); grit=.93;
   }else if(kind==2.||kind==13.){
@@ -515,39 +566,8 @@ void dress(out vec3 albedo){
     relief=vec3(a-.5,haze2(uv*71.)-.5,0.)*1.7*(1.-smoothstep(.01,.06,px));
     grit=1.;
   }
-#ifdef LEAVES
-  else if(kind==18.){
-    vec3 q=p/.105, cell=floor(q);
-    float keep=9., pick=0.;
-    for(int i=0;i<2;i++){
-      vec3 c=cell+(i==0?vec3(0.):sign(fract(q)-.5));
-      float r=dice(c.xz+c.y*17.3), s=dice(c.zy+c.x*11.7);
-      vec3 d=q-c-vec3(.25+.5*r,.25+.5*s,.25+.5*fract(r*7.));
-      vec3 axis=normalize(vec3(cos(r*6.28),s*1.2-.6,sin(r*6.28)));
-      float along=dot(d,axis);
-      float size=length(d-axis*along)*1.75+abs(along)*.62;
-      if(size<keep){keep=size;pick=r;}
-    }
-    if(keep>mix(.5,.9,smoothstep(.02,.09,px)))discard;
-    albedo=tint*(.62+.75*pick)*(.8+.4*haze2(p.xz*.7+seed));
-    grit=.72; bounce=1.;
-  }
-#endif
-  else if(kind==19.){
-    albedo=tint*(.6+.6*dice(vec2(age,seed)));
-    grit=.85;
-  }
-  else if(kind==22.||kind==23.){
-    float freckles=haze2((p.xz+p.y*.3)*850.+seed);
-    albedo=tint*(.8+.42*freckles);
-    grit=.76;
-    radiant=albedo*(kind==22.?.27:.06)*(1.-night);
-  }
-  else if(kind==20.){
-    float ridge=haze2(vec2((p.x+p.z)*34.,p.y*5.)), plate=clouded(vec2((p.x-p.z)*9.,p.y*3.));
-    albedo=tint*(.5+.55*ridge+.35*plate);
-    relief=vec3(ridge-.5,0.,0.)*1.4*(1.-smoothstep(.01,.05,px));
-    grit=.97;
+  else if(kind>=18.&&kind<=23.&&kind!=21.){
+    botanical(kind,tint,seed,age,p,px,albedo);
   }else if(kind==21.){
     vec2 q=vec2(uv.x+uv.y,uv.x-uv.y)/.075;
     vec2 g=abs(fract(q)-.5);
@@ -556,10 +576,6 @@ void dress(out vec3 albedo){
     float stipple=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))));
     if(px>.016?stipple>.36:wire>thick)discard;
     albedo=tint*.8;grit=.6;
-  }else if(kind==9.){
-    albedo=tint*.5;
-    radiant=tint*mix(age*.35,extra*12.,night);
-    grit=.4;
   }
 #ifndef LEAVES
   else if(kind==5.){
@@ -577,10 +593,8 @@ void dress(out vec3 albedo){
     albedo=vec3(ajar?0.:.012); grit=ajar?1.:.09;
   }
 #endif
-  else{
-    grit=.55+.3*clouded(uv*9.); 
-    albedo*=.9+.16*clouded(uv*3.+seed);
-  }
+  else signPaint(kind,uv,tint,seed,age,extra,albedo);
+#endif
 }
 
 vec3 raise(vec3 n){

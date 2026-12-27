@@ -22,13 +22,13 @@ function textureStream(assets) {
       builder.onLoad({ filter: /engine\/catalog\.js$/ }, async () => {
         const entry = fileURLToPath(new URL('./engine/export.mjs', import.meta.url))
         const { stdout } = await promisify(execFile)(process.execPath, [entry], { maxBuffer: 128 * 1024 ** 2 })
-        const { sites, packets } = JSON.parse(stdout)
+        const { sites, packets, programs } = JSON.parse(stdout)
         const embedded = {}
         for (const [name, encoded] of Object.entries(packets)) {
           if (assets) assets.set(name, { body: Buffer.from(encoded, 'base64'), type: 'application/octet-stream' })
           else embedded['./' + name] = encoded
         }
-        return { contents: 'export const sites=' + JSON.stringify(sites) +
+        return { contents: 'export const sites=' + JSON.stringify(sites) + ', programs=' + JSON.stringify(programs) +
           ', embedded=' + JSON.stringify(embedded) }
       })
       builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
@@ -50,6 +50,7 @@ function textureStream(assets) {
   async function scripts(code) {
     const order = [...images.keys()].sort()
     const priority = (id) => {
+      if (id === 'skylight.avif') return -1
       if (id === 'sky.avif') return 0
       if (!id.endsWith('.avif')) return 1
       return id === 'meridian.avif' ? 2 : 3

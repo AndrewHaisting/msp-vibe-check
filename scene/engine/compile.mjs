@@ -6,6 +6,7 @@ import * as M from '../library/mason.js'
 
 const finishes = Object.fromEntries(Object.entries(M).filter(([, value]) => typeof value === 'number')
   .map(([name, value]) => [value, name.toLowerCase()]))
+const botanical = new Set([M.LEAF, M.BLADE, M.BARK, M.PETAL, M.FLORET])
 const foundation = new Set([M.GLASS, M.MEMBRANE, M.BRICK, M.BLOCK, M.ASPHALT, M.TURF, M.SOIL])
 const widths = [1024, 384, 112, 64]
 const errors = [0, .55, .16, .045]
@@ -88,7 +89,7 @@ function modelPages(placements, store) {
   const pages = []
   for (const model of new Set(placements.map(item => item.model))) {
     if (!Object.hasOwn(models, model)) throw Error('Unknown model ' + model)
-    const { draw, size = 1, surface = 'foliage', file = 'scene/library/models.mjs', lighting, detail } = models[model]
+    const { draw, size = 1, surface, file = 'scene/library/models.mjs', lighting, detail } = models[model]
     const make = M.mason()
     draw(make)
     const part = make.finish()
@@ -107,7 +108,8 @@ function modelPages(placements, store) {
       const data = gzipSync(encode(batch, bounds))
       const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
       const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
-      pages.push({ model, size, file, lighting, surface, bounds, url: store(data), tier, error,
+      const family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
+      pages.push({ model, size, file, lighting, surface: family, bounds, url: store(data), tier, error,
         bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
     }
   }

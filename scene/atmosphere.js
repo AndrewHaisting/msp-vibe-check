@@ -4,7 +4,7 @@ import { river } from './water.js'
 import { stableShadows } from './shadows.js'
 import { canopyLight } from './parkway/dapple.js'
 
-export function atmosphere(scene, renderer, local, maps, shadows, night) {
+export function atmosphere(scene, renderer, maps, night, illumination) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
   const ambient = new T.HemisphereLight(0xcfe5ff, 0x9b8e7a, 1.7)
   sun.target.position.set(186, 6, 101)
@@ -22,10 +22,13 @@ export function atmosphere(scene, renderer, local, maps, shadows, night) {
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   const time = { value: 0 }
-  const { focus, light } = skyDome(scene, renderer, night, time, maps)
-  canopyLight(local, renderer, time, night)
-  const reflect = river(local, renderer, night, time, shadows)
-  stableShadows(scene)
+  const { focus, light } = skyDome(scene, renderer, night, time, maps, illumination)
+  function finish(local, shadows) {
+    canopyLight(local, renderer, time, night)
+    const reflect = river(local, renderer, night, time, shadows)
+    stableShadows(scene)
+    return reflect
+  }
   let lighting
   const accent = new T.PointLight(0xff9743, 80, 23)
   accent.position.set(1.5, 16, 5.6)
@@ -43,5 +46,5 @@ export function atmosphere(scene, renderer, local, maps, shadows, night) {
     ambient.color.set(n ? 0x96bfff : 0xb5d4ff)
     scene.fog = new T.FogExp2(n ? 0x414965 : 0xa7b1bb, n ? 0.00119 : 0.00096)
   }
-  return { update, focus, reflect }
+  return { update, focus, finish }
 }

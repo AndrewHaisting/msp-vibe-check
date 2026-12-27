@@ -1,3 +1,4 @@
+export { default as skylight } from './assets/skylight.avif'
 import cloudField from './assets/sky.avif'
 import meridian from './assets/flight/meridian.avif'
 import land from './assets/flight/earth.avif'

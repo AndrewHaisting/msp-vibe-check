@@ -5,9 +5,10 @@ import fabricCode from './fabric.glsl'
 
 const code = fabricCode.replace('#include <hardware>', hardwareCode)
 
-export function fabric(light, { leaves = false, hardware, ...options } = {}) {
+export function fabric(light, { leaves = false, plant = false, hardware, ...options } = {}) {
   const material = new T.MeshStandardMaterial({ color: 0xffffff, ...options })
   if (hardware) material.defines.HARDWARE = 1
+  if (plant) material.defines.PLANT = 1
   const inked = Boolean(options.map)
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, light.uniforms, hardware)
@@ -58,7 +59,7 @@ export function fabric(light, { leaves = false, hardware, ...options } = {}) {
       .replace('#include <color_fragment>', `
         dress(diffuseColor.rgb);
         float mountSun=1.;
-        #ifndef LEAVES
+        #if !defined(LEAVES) && !defined(HARDWARE) && !defined(USE_MAP)
           if(vTrait.x==1.||vTrait.x==14.||vTrait.x==3.)mountSun=fittingShadow(vBlock,normalize(vFace),diffuseColor.rgb);
         #endif
       `)
@@ -85,7 +86,7 @@ export function fabric(light, { leaves = false, hardware, ...options } = {}) {
         #endif
       `)
   }
-  material.customProgramCacheKey = () => 'district-fabric' + inked + leaves + Boolean(hardware)
+  material.customProgramCacheKey = () => 'district-fabric' + inked + leaves + plant + Boolean(hardware)
   return material
 }
 
@@ -95,11 +96,12 @@ export function surfaces(light, map) {
     skin: fabric(light),
     paint: fabric(light, offset),
     foliage: fabric(light, { side: T.DoubleSide, leaves: true }),
+    plant: fabric(light, { side: T.DoubleSide, leaves: true, plant: true }),
     glyphs: fabric(light, { map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
   }
 }
 
-export function primer(scene, renderer) {
+export function primer(scene, renderer, programs) {
   const depth = new T.DepthTexture(4, 4, T.UnsignedShortType)
   depth.compareFunction = T.LessEqualCompare
   depth.minFilter = depth.magFilter = T.LinearFilter
@@ -119,24 +121,18 @@ export function primer(scene, renderer) {
   for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
   const root = new T.Group()
   root.position.y = -1e7
-  for (const material of Object.values(materials)) {
-    const mesh = new T.Mesh(geometry, material)
-    mesh.frustumCulled = false
-    mesh.layers.set(1)
-    root.add(mesh)
-  }
   materials.hardware = fabric({ uniforms }, { hardware: partUniforms(depth) })
-  for (const material of [materials.foliage, materials.skin, materials.hardware]) {
-    const mesh = new T.InstancedMesh(geometry, material, 1)
+  for (const program of programs) {
+    const name = program.split('/').at(-1)
+    const material = materials[name]
+    const mesh = program.startsWith('instance/')
+      ? new T.InstancedMesh(geometry, material, 1)
+      : new T.Mesh(geometry, material)
+    if (name === 'plant') mesh.setColorAt(0, new T.Color())
     mesh.frustumCulled = false
     mesh.layers.set(1)
     root.add(mesh)
   }
-  const flower = new T.InstancedMesh(geometry, materials.foliage, 1)
-  flower.setColorAt(0, new T.Color())
-  flower.frustumCulled = false
-  flower.layers.set(1)
-  root.add(flower)
   scene.add(root)
   function release() {
     root.removeFromParent()
