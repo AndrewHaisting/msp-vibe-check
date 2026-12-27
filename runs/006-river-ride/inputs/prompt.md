@@ -1,4 +1,4 @@
-# I know this ride
+# Detailed bike paths
 
 Stop me anywhere along the bike path, even with the landmarks out of
 sight. I want to know exactly where I am and what’s around the bend.
