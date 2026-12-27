@@ -1,4 +1,4 @@
-import { refine } from '../scene/river/refine.js'
+import { gradeLayers, refine } from '../scene/river/refine.js'
 import { millPoint, millReach } from '../scene/trails/raceway.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -132,4 +132,24 @@ test('the lower mill walk clears the tailwater and the canal cuts below it', () 
     assert.ok(h < -12.51)
     assert.ok(level(...p) < -15)
   }
+})
+
+test('overlapping grade layers preserve order and boundaries in negative and positive cells', () => {
+  const field = gradeLayers([
+    { bounds: [-96, -96, 48, 0], spacing: () => 2, height: (x, z, y) => y + 3 },
+    { bounds: [-48, -48, 96, 48], spacing: () => 1, height: (x, z, y) => y * 2 },
+  ])
+  const soil = [77, 88]
+  assert.deepEqual(field.bounds, [-96, -96, 96, 48])
+  for (const [x, z, expected, spacing] of [
+    [-96, -96, 4, 2], [-48, -48, 8, 1], [48, 0, 8, 1], [96, 48, 2, 1],
+  ]) {
+    assert.equal(field.spacing(x, z), spacing)
+    assert.equal(field.height(x, z, 1, soil, 1), expected)
+    assert.equal(soil[1], expected - level(x, z))
+    assert.equal(soil[0], 77)
+  }
+  assert.equal(field.spacing(-97, -48), Infinity)
+  assert.equal(field.height(96.01, 0, 1, soil, 0), 1)
+  assert.equal(soil[0], 77)
 })

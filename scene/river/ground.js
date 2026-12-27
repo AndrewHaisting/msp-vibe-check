@@ -5,7 +5,8 @@ export let ground = belowPool
 export let nearbyFaces
 
 export function indexGround(xyz, faces) {
-  const bin = n => Math.floor(n / 48)
+  const step = 24
+  const bin = n => Math.floor(n / step)
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
   for (let i = 0; i < xyz.length; i += 3) {
     const x = bin(xyz[i]), z = bin(xyz[i + 2])
@@ -45,7 +46,7 @@ export function indexGround(xyz, faces) {
           const a = 3 * faces[p], b = 3 * faces[p + 1], c = 3 * faces[p + 2]
           const u = Math.min(xyz[a], xyz[b], xyz[c])
           const v = Math.min(xyz[a + 2], xyz[b + 2], xyz[c + 2])
-          if ((x > col && u < x * 48) || (z > row && v < z * 48)) continue
+          if ((x > col && u < x * step) || (z > row && v < z * step)) continue
           if (u > x1 || v > z1 || Math.max(xyz[a], xyz[b], xyz[c]) < x0 ||
               Math.max(xyz[a + 2], xyz[b + 2], xyz[c + 2]) < z0) continue
           visit(xyz, a, b, c)

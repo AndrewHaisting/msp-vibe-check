@@ -19,7 +19,7 @@ import { tylerGrade } from '../tyler/ground.js'
 import { ringGrade } from '../tyler/ring.js'
 import { MathUtils } from 'three'
 import { millReach } from './raceway.js'
-import { level } from '../river/course.js'
+import { gradeLayers } from '../river/refine.js'
 
 const { lerp, smoothstep } = MathUtils
 const dist = (x, z) => Math.hypot(x - 1206.4, z + 201.05)
@@ -106,21 +106,5 @@ const streetCut = {
 }
 
 export function grades(...extra) {
-  const layers = [ringGrade, tylerGrade, millReach, plazaGrade, ...plymouthEnds, ...riceGrades, flatsGrade, freewayGrade, ...tenthLandings, nineGrade, energyGrade, campusGrades, museumGrade, ...stoneLandings, millService, theaterGrade, mainLanding, firstLanding, islandGrade, ...islandYards, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
-  const bounds = millReach.bounds.map((q, i) =>
-    (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
-  )
-  const inside = (x, z, [l, a, r, b]) => x >= l && x <= r && z >= a && z <= b
-  function spacing(x, z) {
-    let d = Infinity
-    for (const layer of layers) if (inside(x, z, layer.bounds)) d = Math.min(d, layer.spacing(x, z))
-    return d
-  }
-  function height(x, z, y, soil, i) {
-    let h = y
-    for (const layer of layers) if (inside(x, z, layer.bounds)) h = layer.height(x, z, h, soil, i)
-    if (h !== y) soil[i] = h - level(x, z)
-    return h
-  }
-  return { bounds, spacing, height }
+  return gradeLayers([ringGrade, tylerGrade, millReach, plazaGrade, ...plymouthEnds, ...riceGrades, flatsGrade, freewayGrade, ...tenthLandings, nineGrade, energyGrade, campusGrades, museumGrade, ...stoneLandings, millService, theaterGrade, mainLanding, firstLanding, islandGrade, ...islandYards, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra])
 }
