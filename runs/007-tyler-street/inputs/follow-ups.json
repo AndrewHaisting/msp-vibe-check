@@ -1,0 +1,14 @@
+[
+  {
+    "id": "journal-check",
+    "kind": "question",
+    "text": "uhhh... are you journaling this stuff with the journal spec and CLI?",
+    "timestamp": "2026-12-27T16:49:14.818Z"
+  },
+  {
+    "id": "conclude-early",
+    "kind": "instruction",
+    "text": "We're going to conclude this run early so we can begin an\novernight rendering architecture run using your work as its\nstarting point.\n\nFinish your current improvement, then transition into finalization.\nDo not begin substantial new scenery work.\n\nInspect the result, fix meaningful regressions, run the final\nbenchmarks, complete and verify the journal, and archive the run\nusing existing PR #21.\n\nRecord any remaining architectural limitations and performance\nbottlenecks in the journal so the next run can benefit from your\nexperience.\n\nDo not promote or merge anything.\n\nput the archived run on the currently open Pr and open another that promotes your work to showcase that we'll merge with a merge commit.",
+    "timestamp": "2026-12-27T17:39:37.421Z"
+  }
+]
