@@ -15,7 +15,7 @@ void main(){
   vec3 n=normalize(face), albedo=tint;
   float through=.0;
   if(trait.x==18.){
-    vec2 uv=leafAt(trait,mix(vec2(.02),vec2(.98),card));
+    vec2 uv=leafAt(trait,mix(vec2(.02,.98),vec2(.98,.02),card));
     vec4 leaf=texture(sprays,uv,-.7);
     float level=max(0.,log2(max(length(dFdx(uv)),length(dFdy(uv)))*1280.));
     if(leaf.a*(1.+level*.22)<.42)discard;

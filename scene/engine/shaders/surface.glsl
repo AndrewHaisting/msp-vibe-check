@@ -104,7 +104,7 @@ void main(){
   vec2 wave=(vec2(haze2(uv*1.3+seed*5.),haze2(uv*1.3+seed*5.+31.))-.5)*(1.-smoothstep(.1,.6,px));
   vec3 mirror=reflect(look,normalize(n+.018*vec3(wave.x,wave.y,wave.x)));
   float fresnel=.055+.945*pow(1.-clamp(-dot(look,n),0.,1.),5.);
-  if(kind==23.)fresnel=fresnel*.7+(floor(seed/16.)==3.||floor(seed/16.)>=7.?.3:.1);
+  if(kind==23.)fresnel=fresnel*.45+(floor(seed/16.)==3.||floor(seed/16.)>=7.?.16:.03);
   vec3 bounced; float wet;
   float open=openSky(site,n,bounced,wet);
   vec3 above=skyAt(vec3(mirror.x,max(.01,mirror.y),mirror.z));

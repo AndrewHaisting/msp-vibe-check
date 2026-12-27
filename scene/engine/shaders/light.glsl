@@ -21,13 +21,14 @@ vec3 skyAt(vec3 ray){
   float angle=acos(clamp(dot(flatRay,to),-1.,1.))/3.14159265;
   vec2 size=vec2(textureSize(skyBook,0));
   vec3 c=textureLod(skyBook,(vec2(angle,sqrt(up))*(size-1.)+.5)/size,0.).rgb;
-  return c+night*(vec3(.008,.017,.05)*(.55+.45*up)+vec3(.05,.036,.04)*exp(-up*6.));
+  return c+night*(vec3(.012,.027,.066)*(.55+.45*up)+vec3(.045,.04,.045)*exp(-up*6.));
 }
 
 vec3 ambientAt(vec3 n){
   vec3 w=n*n;
   vec3 c=ambient[0]*(n.y>0.?w.y:0.)+ambient[n.x>0.?1:2]*2.*w.x*.8+ambient[n.z>0.?3:4]*2.*w.z*.8;
-  return c*1.7+night*(vec3(.022,.034,.066)*(.55+.45*n.y)+vec3(.014,.01,.008));
+  c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.06,1.,.93),.45);
+  return c*1.45+night*(vec3(.045,.068,.118)*(.6+.4*n.y)+vec3(.026,.018,.014));
 }
 
 float shadowed(vec3 p, vec3 n, float turnBy){
@@ -37,9 +38,10 @@ float shadowed(vec3 p, vec3 n, float turnBy){
     vec2 at=(q.xy-box.xy)/box.z;
     if(max(abs(at.x),abs(at.y))>.96)continue;
     float texel=box.z*2./sunSpan;
-    vec3 lifted=sunTurn*(p+n*texel*1.6-anchor);
+    vec3 lifted=sunTurn*(p+n*texel*2.4-anchor);
     at=(lifted.xy-box.xy)/box.z;
     float deep=(lifted.z-box.w)/spans[i]*-1.+.5-texel*.8/spans[i];
+    if(deep>1.||deep<0.)continue;
     vec2 cell=vec2(float(i%3),float(i/3));
     vec2 grid=vec2(3.,2.);
     vec2 uv=(cell+at*.5+.5)/grid;

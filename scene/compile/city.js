@@ -1,4 +1,5 @@
 import { Soup, mason } from './soup.js'
+import { radiate } from './glow.js'
 import { writer } from './letters.js'
 import { Color, ShapeUtils, Vector2 } from 'three'
 
@@ -27,6 +28,7 @@ export function city({ type, species }) {
     }
     return {
       soup, lamp, grow, make: mason(soup), light: { lamp }, letters: { write: writer(soup, type) }, shapes: { triangulate },
+      radiate(options) { radiate(soup, lamps, options) },
       from(source) { marks.push({ source, vertex: soup.vertices }) },
     }
   }

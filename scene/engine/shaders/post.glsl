@@ -12,6 +12,7 @@ vec3 mapped(vec3 x){
 void main(){
   vec2 uv=at*.5+.5;
   vec3 c=texture(frameMap,uv).rgb+texture(bloomMap,uv).rgb*bloomGain;
+  c=max(vec3(0.),mix(vec3(dot(c,vec3(.25,.6,.15))),c,1.14));
   c=mapped(c*1.25);
   c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
   float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;

@@ -9,7 +9,7 @@ import { avenue, avenueMarks, avenueShops, avenueFurniture, avenueTrees } from '
 import { yards, streets, homes, grove, sectors } from '../../districts/tyler/around.js'
 import { utilities, signs, rearFence, tracks, wildEdge, lawns } from '../../districts/tyler/works.js'
 
-const sections = {
+export const sections = {
   ground: [openGround, pavement, avenue, lotMarks, frontMarks, wingLoft, avenueMarks],
   front: [livefront, passage, northRow], shed: [shed], bauhaus: [bauhaus, patio, lotLight, alley],
   row: [frost, westSheds, stacks], works: [utilities, signs, tracks, rearFence],

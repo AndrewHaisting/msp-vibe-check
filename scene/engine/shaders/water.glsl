@@ -8,7 +8,7 @@ uniform sampler2D mirrorMap;
 uniform mat4 mirrorView;
 uniform vec2 mirrorLevel;
 float swell(vec2 p){
-  return clouded(p*.11+clock*vec2(.012,.008))*1.1+clouded(p*.47-clock*vec2(.03,-.02))*.42+haze2(p*1.9+clock*vec2(.5,.31))*.07;
+  return clouded(p*.11+clock*vec2(.012,.008))*1.1+clouded(p*.47-clock*vec2(.03,-.02))*.42+haze2(p*vec2(1.6,2.2)+clock*vec2(.5,.31))*.075+haze2(p*4.7-clock*vec2(.6,-.9))*.022;
 }
 
 void main(){
@@ -24,7 +24,7 @@ void main(){
   }
   float px=far*.0012/max(.06,-ray.y), e=max(.18,px);
   float h=swell(site.xz);
-  vec2 slope=vec2(swell(site.xz+vec2(e,0.))-h,swell(site.xz+vec2(0.,e))-h)/e*.13/(1.+px*.5);
+  vec2 slope=vec2(swell(site.xz+vec2(e,0.))-h,swell(site.xz+vec2(0.,e))-h)/e*.19/(1.+px*.5);
   vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
   vec3 mirror=reflect(ray,n);
   mirror.y=abs(mirror.y)+.004;
@@ -36,9 +36,10 @@ void main(){
   if(held>0.&&at.w>0.){
     vec2 uv=at.xy/at.w*.5+.5;
     uv+=vec2(slope.x*.35+slope.y*.2,-abs(slope.x+slope.y)*1.1-(slope.y-slope.x)*.35)*min(.5,2.5/(1.+far*.06));
+    uv=clamp(uv,vec2(.004),vec2(.996));
     vec3 glass=vec3(0.);
     for(int i=-2;i<=2;i++)glass+=textureLod(mirrorMap,uv+vec2(0.,float(i)*.006),1.5).rgb*.2;
-    seen=mix(seen,glass,held*smoothstep(1.,.97,abs(uv.x*2.-1.)));
+    seen=mix(seen,glass,held);
   }
   float turnBy=dice(gl_FragCoord.xy)*6.283;
   float lit=sun.y>0.?shadowed(site,vec3(0.,1.,0.),turnBy):0.;

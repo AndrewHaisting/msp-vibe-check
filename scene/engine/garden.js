@@ -1,7 +1,7 @@
 import { DataTexture, DynamicDrawUsage, FloatType, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RGBAFormat, Color } from 'three'
 
 const across = 1024, rows = 256
-const steps = [520, 230, 90, 34]
+const steps = [440, 170, 64, 26]
 
 export function speciesBook(species) {
   const data = new Float32Array(species.length * 5 * 4), color = new Color()

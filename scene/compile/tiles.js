@@ -2,11 +2,13 @@ import { createHash } from 'node:crypto'
 import { existsSync, writeFileSync } from 'node:fs'
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import { boundsOf, byLayer, pack } from './pack.js'
+import { distill, sparkBlock } from './glow.js'
 import { stride } from './soup.js'
 
 export const limits = { triangles: 20000, coarse: 26000, smallest: 4, finest: 1400 }
 export const pageDepth = 3
-const none = () => ({ position: new Float32Array(), traits: new Uint8Array(), index: new Uint32Array(), instances: [], lamps: [], error: 0 })
+const finestGlow = .02
+const none = () => ({ position: new Float32Array(), traits: new Uint8Array(), index: new Uint32Array(), instances: [], lamps: [], sparks: [], error: 0 })
 export const ready = Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready])
 
 export function saver(folder) {
@@ -21,7 +23,7 @@ export function saver(folder) {
 export function merge(parts) {
   let points = 0, corners = 0
   for (const p of parts) { points += p.position.length; corners += p.index.length }
-  const out = { position: new Float32Array(points), traits: new Uint8Array(points / 3 * stride), index: new Uint32Array(corners), instances: [], lamps: [], error: 0 }
+  const out = { position: new Float32Array(points), traits: new Uint8Array(points / 3 * stride), index: new Uint32Array(corners), instances: [], lamps: [], sparks: [], error: 0 }
   let at = 0, corner = 0
   for (const p of parts) {
     out.position.set(p.position, at)
@@ -31,6 +33,7 @@ export function merge(parts) {
     at += p.position.length
     out.instances.push(...p.instances)
     out.lamps.push(...p.lamps)
+    out.sparks.push(...p.sparks ?? [])
     out.error = Math.max(out.error, p.error)
   }
   return out
@@ -146,12 +149,12 @@ function lampBlock(lamps) {
 }
 
 export function describe(content, save, kinds, children) {
-  const { position, traits, index, instances, lamps, error } = content
+  const { position, traits, index, instances, lamps, sparks, error } = content
   const plants = instanceBlock(instances, kinds)
   const lights = lampBlock(lamps)
   const packed = pack(position, traits, byLayer(index, traits), {
     instances: { count: plants.count, origin: plants.origin.map(v => Number.isFinite(v) ? v : 0), step: plants.step || 1 }, lamps: lamps.length,
-  }, [plants.data, lights])
+  }, [plants.data, lights, sparkBlock(sparks)])
   const [low, high] = boundsOf(position)
   for (const { x, y, z, height, spread, grown = 1 } of instances) {
     const r = height * grown * .45 * Math.max(1, spread)
@@ -180,8 +183,9 @@ export function paginate(node, save, depth = pageDepth) {
 export function combine(results, size, save, kinds) {
   const merged = merge(results.map(r => r.content))
   const error = size / limits.finest
-  const small = reduce(merged, error)
-  const content = { ...small, instances: thin(merged.instances, error), lamps: gather(merged.lamps, size), error: small.error + merged.error }
+  const lit = error > finestGlow ? distill(merged, Math.max(.15, error * 3)) : merged
+  const small = reduce(lit, error)
+  const content = { ...small, sparks: lit.sparks, instances: thin(merged.instances, error), lamps: gather(merged.lamps, size), error: small.error + merged.error }
   return { content, node: describe(content, save, kinds, results.map(r => r.node)) }
 }
 
@@ -189,7 +193,7 @@ export function grow(content, x, z, size, save, kinds) {
   const { position, traits, index, instances, lamps } = content
   const triangles = index.length / 3
   if (!triangles && !instances.length && !lamps.length) return
-  if (size <= limits.smallest || triangles <= limits.triangles && instances.length < 6000) return { content: { ...content, error: 0 }, node: describe({ ...content, error: 0 }, save, kinds) }
+  if (size <= limits.smallest || triangles <= limits.triangles && instances.length < 6000) return { content: { ...content, sparks: [], error: 0 }, node: describe({ ...content, sparks: [], error: 0 }, save, kinds) }
   const half = size / 2, cx = x + half, cz = z + half
   const quarter = (u, v) => (u >= cx ? 1 : 0) + (v >= cz ? 2 : 0)
   const which = new Uint8Array(triangles), counts = [0, 0, 0, 0]
@@ -203,7 +207,7 @@ export function grow(content, x, z, size, save, kinds) {
     for (let k = 0; k < 3; k++) lists[q][at[q]++] = index[i * 3 + k]
   }
   const parts = lists.map((list, q) => ({
-    ...compact(position, traits, list), error: 0,
+    ...compact(position, traits, list), sparks: [], error: 0,
     instances: instances.filter(p => quarter(p.x, p.z) === q), lamps: lamps.filter(l => quarter(l.spot[0], l.spot[2]) === q),
   }))
   const results = parts.map((part, q) => grow(part, q & 1 ? cx : x, q & 2 ? cz : z, half, save, kinds)).filter(Boolean)

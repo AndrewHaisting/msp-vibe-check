@@ -81,6 +81,7 @@ void main(){
   face=n;
   vec4 view=viewMatrix*vec4(p,1.);
   float reach=length(view.xyz);
-  view.xyz*=1.-min(.5,pull/max(reach,.01));
+  float rank=trait.x!=25.?1.:trait.y>=33.?1.35:trait.y==30.?1.7:1.;
+  view.xyz*=1.-min(.5,pull*rank/max(reach,.01));
   gl_Position=projectionMatrix*view;
 }

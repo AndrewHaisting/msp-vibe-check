@@ -94,7 +94,7 @@ export function glowMap(uniforms, size = 512) {
         gl_Position=vec4((lampAt.xz-farFrame.xy)/farFrame.z*2.,0.,1.);
         float wide=max(3.,lampAt.w*1.4/farFrame.w);
         gl_PointSize=wide;
-        glow=lampGlow.rgb*lampAt.w*.0011*min(9.,pow(lampAt.w*1.4/farFrame.w/wide,2.));
+        glow=lampGlow.rgb*lampAt.w*.003*min(9.,pow(lampAt.w*1.4/farFrame.w/wide,2.));
       }`,
     fragmentShader: `precision highp float;
       in vec3 glow; out vec4 color;

@@ -1,6 +1,6 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DepthTexture, Frustum, HalfFloatType, ImageBitmapLoader,
-  LessEqualCompare, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Plane, RedFormat, RepeatWrapping, Scene, Texture,
+  BufferAttribute, BufferGeometry, Color, DepthTexture, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute,
+  LessEqualCompare, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Plane, Points, RedFormat, RepeatWrapping, Scene, Texture,
   UnsignedIntType, UnsignedShortType, Uint32BufferAttribute, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from 'three'
 import { choose, prepare } from './selection.js'
@@ -57,7 +57,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   }))
   const uniforms = {
     sun: { value: new Vector3(0, 1, 0) }, sunColor: { value: new Vector3() }, ambient: { value: Array.from({ length: 5 }, () => new Vector3()) },
-    night: { value: 0 }, clock: { value: 0 }, season: { value: 219 }, exposure: { value: 1 }, noiseBook: { value: noiseBook() }, skyBook: { value: book.map },
+    night: { value: 0 }, clock: { value: 0 }, lens: { value: 1 }, season: { value: 219 }, exposure: { value: 1 }, noiseBook: { value: noiseBook() }, skyBook: { value: book.map },
     sunDepth: { value: depthMap }, cascades: { value: reaches.map(() => new Vector4(0, 0, .001, 0)) }, sunTurn: { value: new Matrix3() }, sunSpan: { value: settings.shadow }, spans: { value: reaches.map(() => 1) }, anchor: { value: new Vector3() },
     mirrorMap: { value: null }, mirrorView: { value: new Matrix4() }, mirrorLevel: { value: new Vector2() },
     nearLand: { value: land[0].target.texture }, farLand: { value: land[1].target.texture },
@@ -101,7 +101,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.season.value = yearDay(date)
     const { sunColor, ambient } = uniforms
     const level = sunColor.value.y * Math.max(0, to[1]) / 3.14 + ambient.value[0].y * 1.7
-    uniforms.exposure.value = 1 / (level * .55 + .5)
+    uniforms.exposure.value = .92 / (level * .55 + .5)
     uniforms.bloomGain.value = .015 + .075 * uniforms.night.value
     sunMoved = true
     sky = { ...position, night: uniforms.night.value }
@@ -109,7 +109,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   }
 
   function adopt(node, content) {
-    const { origin, step, groups, vertices, indices, instances } = content
+    const { origin, step, groups, vertices, indices, instances, sparks } = content
     const center = [0, 1, 2].map(k => (node.low[k] + node.high[k]) / 2)
     const meshes = []
     let shape
@@ -128,7 +128,15 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
         meshes.push({ mesh, layer, triangles: count / 3 })
       }
     }
-    const bytes = vertices.byteLength + indices.byteLength
+    if (sparks.length) {
+      const points = new Points(new BufferGeometry(), kit.layers[5]), buffer = new InterleavedBuffer(sparks, 7)
+      points.geometry.setAttribute('lampAt', new InterleavedBufferAttribute(buffer, 4, 0))
+      points.geometry.setAttribute('energy', new InterleavedBufferAttribute(buffer, 3, 4))
+      points.geometry.setDrawRange(0, sparks.length / 7)
+      points.frustumCulled = points.matrixAutoUpdate = points.matrixWorldAutoUpdate = false
+      meshes.push({ mesh: points, layer: 5, triangles: 0 })
+    }
+    const bytes = vertices.byteLength + indices.byteLength + sparks.byteLength
     node.tile = { meshes, shape, bytes, plants: plants.plant(instances, content.plants), lamps: content.lamps }
     memory += bytes
     version++
@@ -286,7 +294,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       view.setFromProjectionMatrix(clip.multiplyMatrices(above.projectionMatrix, above.matrixWorldInverse))
       const near = last.drawn.filter(({ low, high }) => high[0] > level.center.x - half && low[0] < level.center.x + half && high[2] > level.center.y - half && low[2] < level.center.y + half)
       const meshes = []
-      for (const { tile } of near) for (const { mesh, layer } of tile.meshes) if (layer !== 3) {
+      for (const { tile } of near) for (const { mesh, layer } of tile.meshes) if (layer !== 3 && layer < 5) {
         mesh.material = layer === 4 ? kit.landWater : kit.land
         meshes.push(mesh)
       }
@@ -333,9 +341,9 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const meshes = []
     let triangles = 0
     for (const { tile } of tiles) for (const { mesh, layer, triangles: n } of tile.meshes) {
-      if (layer === skip) continue
+      if (layer === skip || layer === 5 && !uniforms.night.value) continue
       mesh.material = kit.layers[layer]
-      mesh.renderOrder = [0, 2, 1, 3, 4][layer]
+      mesh.renderOrder = [0, 2, 1, 3, 4, 10][layer]
       meshes.push(mesh)
       triangles += n
     }
@@ -379,12 +387,14 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const { meshes } = dress(seen, 4)
     sideBeds.fill(seen, eye, scale, { coarsest: 1, smallest: 3 })
     meshes.push(...sideBeds.meshes(kit.plant, 3), dome)
+    uniforms.lens.value = scale
     uniforms.mirrorMap.value = null
     stage.children = meshes
     renderer.setRenderTarget(mirror)
     renderer.clear()
     renderer.render(stage, glass)
     uniforms.mirrorMap.value = mirror.texture
+    uniforms.lens.value = height * camera.projectionMatrix.elements[5] / 2
   }
 
   const facing = new Vector3(), counts = {}
@@ -398,6 +408,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     targets(width, height)
     receive(settle ? Infinity : settings.upload)
     const scale = height * camera.projectionMatrix.elements[5] / 2
+    uniforms.lens.value = scale
     const eye = camera.position
     uniforms.anchor.value.copy(eye)
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -460,22 +471,25 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const flat = triangle().geometry
     const scene = new Scene(), camera = new OrthographicCamera()
     targets(renderer.domElement.width, renderer.domElement.height)
-    const onto = async (target, list, geometry) => {
-      scene.children = list.map(m => new Mesh(geometry, m))
+    const sparkle = new BufferGeometry()
+    sparkle.setAttribute('lampAt', new BufferAttribute(new Float32Array(4), 4))
+    sparkle.setAttribute('energy', new BufferAttribute(new Float32Array(3), 3))
+    const onto = async (target, list, geometry, Kind = Mesh) => {
+      scene.children = list.map(m => new Kind(geometry, m))
       renderer.setRenderTarget(target)
       const done = renderer.compileAsync(scene, camera)
       renderer.setRenderTarget(null)
       return done
     }
     await Promise.all([
-      onto(film, [...kit.layers, kit.plant], shape), onto(film, [kit.dome], flat), onto(depthTarget, [kit.cast, kit.castPlant], shape),
+      onto(film, [...kit.layers.slice(0, 5), kit.plant], shape), onto(film, [kit.dome], flat), onto(film, [kit.layers[5]], sparkle, Points), onto(depthTarget, [kit.cast, kit.castPlant], shape),
       onto(land[0].target, [kit.land, kit.landWater, kit.landPlant], shape), onto(null, [kit.post], flat), onto(bloom[0], [blur], flat),
     ])
     renderer.setRenderTarget(null)
   }
 
   function survey() {
-    return loadImage(images.meridian, { size: profile === 'compact' ? 2048 : 4096, flip: true }).then(map => {
+    return loadImage(images.meridian, { size: profile === 'compact' ? 2048 : 4096 }).then(map => {
       renderer.initTexture(map)
       uniforms.meridian.value = map
       uniforms.meridianReady.value = 1

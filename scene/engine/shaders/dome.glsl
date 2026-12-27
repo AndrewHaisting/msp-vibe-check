@@ -2,6 +2,11 @@ in vec2 at;
 uniform mat3 lookAlong;
 layout(location=0) out vec4 color;
 
+float cover(vec2 q){
+  float bank=clouded(q*.7);
+  return bank*.42+clouded(q*2.1+vec2(3.,9.))*.26+clouded(q*5.6)*.17+haze2(q*17.)*.09+haze2(q*37.)*.06;
+}
+
 void main(){
   vec3 ray=normalize(lookAlong*vec3(at,1.));
   const float radius=6371008.8;
@@ -28,12 +33,14 @@ void main(){
     float veil=0.;
     if(ray.y>.015){
       vec2 q=ray.xz/(ray.y+.09);
-      float puff=clouded(q*.9+clock*.0007)*.62+clouded(q*2.3+3.)*.27+clouded(q*6.1)*.12;
-      veil=smoothstep(.47,.72,puff)*smoothstep(.015,.14,ray.y)*(1.-high);
-      vec3 lit=sunColor*(.055+.1*pow(max(0.,dot(ray,sun)),6.))+ambient[0]*1.5+night*vec3(.007,.0045,.003);
-      result=mix(result,lit*(1.12-.45*smoothstep(.55,.85,puff)),veil*.72);
+      vec2 drift=q+vec2(clock*.0007,0.);
+      float puff=cover(drift), toward=cover(drift+normalize(sun.xz+1e-4)*.09);
+      veil=smoothstep(.5,.66,puff)*smoothstep(.015,.12,ray.y)*(1.-high);
+      float edge=clamp(.62+(puff-toward)*5.5,.12,1.35);
+      vec3 lit=sunColor*(.085*edge+.12*pow(max(0.,dot(ray,sun)),6.))+ambient[0]*(.75+.45*edge)+night*vec3(.022,.02,.024);
+      result=mix(result,lit,veil*.86);
       vec2 grain=floor(ray.xz/(ray.y+.35)*210.);
-      float star=step(.9975,dice(grain))*dice(grain+7.);
+      float star=step(.9985,dice(grain))*dice(grain+7.);
       result+=star*.03*smoothstep(-.06,-.2,sun.y)*(1.-veil);
     }
     result=mix(result,vec3(.0005),high*smoothstep(-.0,.2,ray.y));

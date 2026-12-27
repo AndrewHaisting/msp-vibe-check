@@ -1,9 +1,9 @@
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { compile } from './compile/compile.mjs'
+import { compile, tileStore } from './compile/compile.mjs'
 
 const viewer = new URL('../viewer/', import.meta.url)
 const images = {
@@ -50,7 +50,7 @@ export async function exportSite(folder, options) {
   const ours = /^[0-9a-f]{12}-/
   for (const name of await readdir(folder)) if (ours.test(name)) await rm(join(folder, name))
   for (const [name, { body }] of files) await writeFile(join(folder, name), body)
-  await cp(tiles, join(folder, 'city'), { recursive: true, filter: source => !/(city|facts)\.json$/.test(source) })
+  for (const name of JSON.parse(await readFile(join(tiles, 'files.json'), 'utf8'))) await copyFile(join(tileStore, name), join(folder, 'city', name))
   await writeFile(join(folder, '_headers'), '/city/*\n  Cache-Control: public, max-age=31536000, immutable\n')
   await writeFile(join(folder, 'index.html'), html)
 }

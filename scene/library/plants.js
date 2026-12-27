@@ -11,13 +11,13 @@ export const random = seed => () => {
 const unit = v => { const l = Math.hypot(...v) || 1; return v.map(n => n / l) }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const plain = tone(0xffffff)
-const thinning = [1, .36, .12, .036, .01]
+const thinning = [1, .4, .15, .045, .012]
 
 const habits = {
-  oval: { stems: 1, trunk: .3, lean: .72, rise: .62, branches: 5, forks: 3, depth: 3, reach: .34, spray: .105, droop: .02, seat: .55 },
-  spreading: { stems: 1, trunk: .27, lean: 1.02, rise: .5, branches: 5, forks: 3, depth: 3, reach: .37, spray: .11, droop: .0, seat: .52 },
-  vase: { stems: 1, trunk: .3, lean: .6, rise: .95, branches: 5, forks: 3, depth: 3, reach: .36, spray: .1, droop: -.16, seat: .6 },
-  multistem: { stems: 4, trunk: .24, lean: .34, rise: .85, branches: 3, forks: 3, depth: 2, reach: .3, spray: .13, droop: .03, seat: .5 },
+  oval: { stems: 1, trunk: .3, lean: .72, rise: .62, branches: 5, forks: 3, depth: 3, reach: .34, spray: .082, droop: .02, seat: .55 },
+  spreading: { stems: 1, trunk: .27, lean: 1.02, rise: .5, branches: 5, forks: 3, depth: 3, reach: .37, spray: .086, droop: .0, seat: .52 },
+  vase: { stems: 1, trunk: .3, lean: .6, rise: .95, branches: 5, forks: 3, depth: 3, reach: .36, spray: .08, droop: -.16, seat: .6 },
+  multistem: { stems: 4, trunk: .24, lean: .34, rise: .85, branches: 3, forks: 3, depth: 2, reach: .3, spray: .1, droop: .03, seat: .5 },
   shrub: { stems: 6, trunk: .16, lean: .7, rise: .5, branches: 3, forks: 2, depth: 1, reach: .34, spray: .34, droop: 0, seat: .4 },
 }
 
@@ -84,7 +84,7 @@ function woody(kind) {
       make.tube(BARK, line, t => radius * (1 - t * .5), 0xffffff, [7, 5, 4, 3, 3][Math.min(4, order + (depth > 1 ? 1 : 0))], seed & 255)
     }
     const center = [0, habit.seat, 0]
-    const total = Math.round((kind === 'shrub' ? 90 : kind === 'multistem' ? 420 : 900))
+    const total = Math.round((kind === 'shrub' ? 90 : kind === 'multistem' ? 600 : 1500))
     const kept = Math.max(6, Math.round(total * share)), scale = Math.sqrt(total / kept) ** .92
     const pick = random(seed + 77)
     for (let i = 0; i < kept; i++) {

@@ -161,7 +161,7 @@ vec3 clad(float kind, float seed, float age, float extra, vec3 tint, vec3 p, vec
     grit=.98;
   }else if(kind==16.){
     float a=haze2(uv*vec2(82.,64.)), b=clouded(uv*.45+seed), c=clouded(uv*3.1);
-    albedo=mix(tint,vec3(.33,.29,.13),smoothstep(.42,.72,b)*.55);
+    albedo=mix(tint,vec3(.33,.29,.13),smoothstep(.42,.72,b)*mix(.55,.2,smoothstep(.05,.5,px)));
     albedo*=.45+.55*a+.6*c;
     relief=vec3(a-.5,haze2(uv*71.)-.5,0.)*1.7*(1.-smoothstep(.01,.06,px));
     grit=1.;

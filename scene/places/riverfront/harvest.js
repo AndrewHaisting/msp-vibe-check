@@ -58,7 +58,7 @@ function painter(mesh) {
   const smooth = material.metalness > .3 || material.roughness < .5
   const finish = textured ?? (material.metalness > .3 ? F.STEEL : F.PLAIN)
   const base = material.color
-  const worn = finish === F.STEEL ? (smooth ? 12 : 38) : 25
+  const worn = finish === F.STEEL ? (smooth ? 4 : 14) : 18
   return (i, instance, tint) => {
     const color = material.vertexColors && at.color ? [at.color.getX(i), at.color.getY(i), at.color.getZ(i)] : [1, 1, 1]
     const rgb = [base.r * color[0] * tint.r * swatch[0], base.g * color[1] * tint.g * swatch[1], base.b * color[2] * tint.b * swatch[2]]

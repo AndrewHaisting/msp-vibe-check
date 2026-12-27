@@ -14,7 +14,7 @@ self.onmessage = async ({ data: { id, url, cancel } }) => {
   open.set(id, stop)
   try {
     const content = await unpack(await download(url, stop.signal))
-    self.postMessage({ id, content }, [content.vertices.buffer, content.indices.buffer, content.plants.buffer, content.lamps.buffer])
+    self.postMessage({ id, content }, [content.vertices.buffer, content.indices.buffer, content.plants.buffer, content.lamps.buffer, content.sparks.buffer])
   } catch (error) {
     self.postMessage({ id, error: String(error.message ?? error), aborted: stop.signal.aborted })
   } finally {

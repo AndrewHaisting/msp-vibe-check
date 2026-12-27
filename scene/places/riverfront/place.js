@@ -5,6 +5,7 @@ import { assembleRiverfront } from './world.js'
 import { harvest } from './harvest.js'
 import { floorHeight } from '../../river/ground.js'
 import { surfaceLevel } from '../../river/course.js'
+import { bend, origin, skew } from '../../alignment.js'
 import { onStrip } from '../../trails/lines.js'
 import { replaced } from '../../tyler/masses.js'
 import { ringed } from '../../tyler/ring.js'
@@ -51,7 +52,7 @@ function layStones({ soup }, cells) {
 
 function fillRiver({ soup }, geometry) {
   const { position } = geometry.attributes, index = geometry.index
-  const tint = encodeTone(.06, .085, .075)
+  const tint = encodeTone(.075, .072, .05)
   const first = soup.vertices
   for (let i = 0; i < position.count; i++) soup.vertex([position.getX(i), position.getY(i), position.getZ(i)], [0, 1, 0], tint, WATER, 1)
   for (let i = 0; i < (index?.count ?? position.count); i += 3) {
@@ -66,7 +67,7 @@ function fillRiver({ soup }, geometry) {
 const inside = (x, z) => onStrip(x, z) || replaced(x, z) || ringed(x, z)
 
 function layStreets({ soup, lamp, make }) {
-  const dark = encodeTone(.095, .092, .088), pale = encodeTone(.36, .34, .305)
+  const dark = encodeTone(.171, .163, .15), pale = encodeTone(.36, .34, .305)
   walkStreets(streetData, (path, kind, width, lanes) => {
     const half = width / 2, code = kind > 7 ? 30 : kind < 3 ? 31 : 32 + Math.min(6, Math.max(1, Math.abs(lanes)))
     let last, travelled = 0
@@ -100,6 +101,14 @@ function layStreets({ soup, lamp, make }) {
   })
 }
 
+function floodTowers({ lamp }) {
+  const c = Math.cos(skew), s = Math.sin(skew)
+  for (const along of [-20.76, 169.5]) for (const across of [-21.31, -10.9, 0, 10.9, 21.31]) for (const face of [-1, 1]) {
+    const z = along + face * 4.2, x = across + bend(z)
+    lamp([origin + x * c + z * s, 11.6, z * c - x * s], 0xffc47c, 151, 34, [-face * s * .14, 1, -face * c * .14], .35)
+  }
+}
+
 export default function riverfront(city, { type }) {
   const signs = signPrinter(type)
   const { root, trees, tufts, stones, pools, water } = assembleRiverfront(pretendBrowser(type), signs)
@@ -107,6 +116,8 @@ export default function riverfront(city, { type }) {
   const skipped = harvest(root, place.soup)
   if (process.env.VERBOSE) console.log(Object.fromEntries(skipped))
   signs.print(place.soup)
+  place.radiate()
+  floodTowers(place)
   layStones(place, stones)
   fillRiver(place, water)
   layStreets(place)

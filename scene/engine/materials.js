@@ -1,4 +1,4 @@
-import { DoubleSide, FrontSide, GLSL3, RawShaderMaterial } from 'three'
+import { AdditiveBlending, DoubleSide, FrontSide, GLSL3, RawShaderMaterial } from 'three'
 import vertex from './shaders/vertex.glsl'
 import noise from './shaders/noise.glsl'
 import light from './shaders/light.glsl'
@@ -11,6 +11,7 @@ import water from './shaders/water.glsl'
 import dome from './shaders/dome.glsl'
 import post from './shaders/post.glsl'
 import blur from './shaders/blur.glsl'
+import spark from './shaders/spark.glsl'
 import taproom from '../places/tyler-street/taproom.glsl'
 
 const precise = 'precision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler2DShadow;\n'
@@ -29,7 +30,7 @@ void main(){
 #ifdef PLANT
   if(trait.x==18.){
     float tile=floor(trait.z/4.);
-    if(texture(sprays,(vec2(mod(tile,4.),floor(tile/4.))+mix(vec2(.02),vec2(.98),card))/4.,-1.).a<.3)discard;
+    if(texture(sprays,(vec2(mod(tile,4.),floor(tile/4.))+mix(vec2(.02,.98),vec2(.98,.02),card))/4.,-1.).a<.3)discard;
   }
 #endif
   color=vec4(tint*COVER,site.y);
@@ -51,6 +52,7 @@ export function materials(uniforms, cascades) {
       make('glass', siteFirst(glazed), { defines: { GLASS: 1 }, side: FrontSide }),
       make('mesh', plain, { defines: { CUT: 1 }, side: DoubleSide }),
       make('water', lit + water, { side: DoubleSide }),
+      make('spark', precise + 'in vec3 glow;\nlayout(location=0) out vec4 color;\nvoid main(){ vec2 d=gl_PointCoord*2.-1.; color=vec4(glow*exp(-3.*dot(d,d)),0.); }', { vertexShader: precise + spark, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }),
     ],
     plant: make('plant', lit + plant, plants),
     cast: make('cast', nothing + 'void main(){}', { side: DoubleSide, colorWrite: false }),
