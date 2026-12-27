@@ -55,6 +55,7 @@ function pavement(parent, m, castStone, night) {
 
 export function walkway(parent, m, night) {
   const castStone = concrete(m, night)
+  castStone.userData.sunCaster = true
   const enamel = railPaint(m, night)
   const zinc = surface(0x8f8979, { metalness: 0.78, roughness: 0.44 })
   pavement(parent, m, castStone, night)

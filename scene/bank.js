@@ -82,8 +82,7 @@ export function slope(parent, map) {
     uv = [],
     index = []
   const across = [
-    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22, 29,
-    33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
+    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13,
   ]
   const rows = across.length
   const step = compact ? 1 : 0.5
@@ -91,7 +90,7 @@ export function slope(parent, map) {
     const x = i * step - 348
     for (const [j, d] of across.entries()) {
       const z = shore(x) - d
-      const h = bed(x, d)
+      const h = bed(x, d) - 2.4 * T.MathUtils.smoothstep(d, 7.5, 13)
       positions.push(x, h, z)
       const wet = T.MathUtils.smoothstep(h, 0, 0.8),
         field = T.MathUtils.smoothstep(d, 2, 8)
@@ -116,7 +115,7 @@ export function slope(parent, map) {
   geo.computeVertexNormals()
   const profile = new T.BufferGeometry()
   for (const [key, attr] of Object.entries(geo.attributes)) profile.setAttribute(key, attr)
-  const section = [0, 2, 4, 6, 8, 10, 12, 14, 17, 19, 21, 23, 26, 30, 33, rows - 1]
+  const section = [0, 2, 4, 6, 8, 10, 12, 14, rows - 1]
   const faces = []
   const stride = (2 / step) * rows
   for (let i = stride; i < geo.attributes.position.count; i += stride) {

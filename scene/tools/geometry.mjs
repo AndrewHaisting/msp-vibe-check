@@ -16,7 +16,6 @@ export async function study() {
   export { parkFloor, inPark } from './parkway/grade.js'
   export { streets } from './trails/streets.js'
   export { slope } from './bank.js'
-  export { hillside } from './east-approach.js'
 `,
     },
     bundle: true,
@@ -37,7 +36,6 @@ function model(lib) {
     other = new Scene()
   lib.terrain(other)
   lib.slope(other, null)
-  lib.hillside(other, { stone: { map: null } })
   lib.structures(scene)
   const m = lib.materials(() => new Texture())
   lib.city(scene, m, {}, { cast() {} })

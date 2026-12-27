@@ -449,4 +449,5 @@ export function woodland(scene, atlas, bark, time, night) {
       b.data.needsUpdate = true
     }
   }
+  return shadow.tree
 }

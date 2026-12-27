@@ -58,7 +58,8 @@ export function riverSun(renderer, toSun) {
   function gather(root) {
     root.updateMatrixWorld()
     root.traverseVisible((obj) => {
-      if (!obj.isMesh || !obj.userData.sunCaster || obj.userData.moving) return
+      if (!obj.isMesh || obj.userData.moving) return
+      if (!obj.userData.sunCaster && !obj.material.userData?.sunCaster) return
       const material = obj.userData.sunCaster === 'terrain' ? grade : solid
       const caster = obj.isInstancedMesh
         ? new T.InstancedMesh(obj.geometry, material, 0)

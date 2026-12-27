@@ -117,7 +117,7 @@ export function terrain(scene, maps, shadows, night) {
       const reach = Math.min(35, 3 + d * 1.5)
       y = Math.max(y, level(x - reach, z - reach) + 0.32, level(x - reach, z + reach) + 0.32)
     }
-    if (x >= -348 && x <= 236 && z > shore(x) - 52 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
+    if (x >= -348 && x <= 236 && z > shore(x) - 13 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
     if (x > -405 && x < 430 && z > 82 && z < 230 && (x >= -75.8 || z < 159))
       y = Math.min(y, 3)
     y = avenueCut(x, z, subgrade(x, z, y))

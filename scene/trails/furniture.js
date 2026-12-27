@@ -17,6 +17,10 @@ const green = 0x21483f,
 const sides = [-1, 1]
 
 export function furniture(works, field) {
+  for(const side of sides) {
+    field.pool(60.73+side*12.5,-31,1.4)
+    field.pool(60.73+side*25.2,-37.9,.95)
+  }
   const batches = new Map(),
     random = seedRandom(1612)
   function tile(x, z, range = 235) {

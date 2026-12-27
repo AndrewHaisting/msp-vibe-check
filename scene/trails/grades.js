@@ -1,3 +1,4 @@
+import { islandGrade } from './island-grade.js'
 import { MathUtils } from 'three'
 import { millReach } from './raceway.js'
 import { level } from '../river/course.js'
@@ -45,7 +46,7 @@ const memorial = {
   },
 }
 export function grades(...extra) {
-  const layers = [millReach, summit, memorial, ...extra]
+  const layers = [millReach, islandGrade, summit, memorial, ...extra]
   const bounds = millReach.bounds.map((q, i) =>
     (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
   )

@@ -3,13 +3,15 @@ export function refine(original, soil, triangles, { bounds, spacing, height }) {
   const size = original.length / 3
   const vertices = [],
     samples = [],
-    faces = []
+    faces = [],
+    leaves = []
   const midpoints = new Map()
   const x = (i) => (i < size ? original[i * 3] : vertices[(i - size) * 3])
   const z = (i) => (i < size ? original[i * 3 + 2] : vertices[(i - size) * 3 + 2])
   const inside = (u, v) => u >= left && u <= right && v >= top && v <= bottom
+  const edgeKey = (a, b) => Math.min(a, b) * 16777216 + Math.max(a, b)
   function between(a, b) {
-    const key = Math.min(a, b) * 16777216 + Math.max(a, b)
+    const key = edgeKey(a, b)
     const id = midpoints.get(key)
     if (id !== undefined) return id
     const add = size + vertices.length / 3
@@ -33,24 +35,34 @@ export function refine(original, soil, triangles, { bounds, spacing, height }) {
       h = z(b)
     const p = (u + w) * 0.5,
       q = (v + h) * 0.5
-    if (!inside(p, q)) return 0
-    const n = spacing(p, q)
+    const n = inside(p, q) ? spacing(p, q) : Infinity
     const l = (u - w) ** 2 + (v - h) ** 2
-    return l > n * n ? l : 0
+    return l > n * n ? l : -l
   }
   function divide(a, b, c) {
     const i = edge(a, b),
       j = edge(b, c),
       k = edge(c, a)
-    if (!i && !j && !k) return faces.push(a, b, c)
-    if (i >= j && i >= k) split(a, b, c)
-    else if (j >= k) split(b, c, a)
+    if (Math.max(i, j, k) <= 0) return leaves.push(a, b, c)
+    const longest = Math.max(Math.abs(i), Math.abs(j), Math.abs(k))
+    if (longest === Math.abs(i)) split(a, b, c)
+    else if (longest === Math.abs(j)) split(b, c, a)
     else split(c, a, b)
   }
   function split(a, b, c) {
     const center = between(a, b)
     divide(a, center, c)
     divide(center, b, c)
+  }
+  function join(a, b, c) {
+    const m = midpoints.get(edgeKey(a, b))
+    if (m === undefined) return false
+    conform(a, m, c)
+    conform(m, b, c)
+    return true
+  }
+  function conform(a, b, c) {
+    if (!join(a, b, c) && !join(b, c, a) && !join(c, a, b)) faces.push(a, b, c)
   }
   for (let i = 0; i < triangles.length; i += 3) {
     const a = triangles[i],
@@ -62,9 +74,10 @@ export function refine(original, soil, triangles, { bounds, spacing, height }) {
       Math.max(z(a), z(b), z(c)) < top ||
       Math.min(z(a), z(b), z(c)) > bottom
     )
-      faces.push(a, b, c)
+      leaves.push(a, b, c)
     else divide(a, b, c)
   }
+  for (let i = 0; i < leaves.length; i += 3) conform(leaves[i], leaves[i + 1], leaves[i + 2])
   const xyz = new Float64Array(original.length + vertices.length)
   xyz.set(original)
   xyz.set(vertices, original.length)

@@ -9,7 +9,6 @@ const bundle = await build({
     export { terrain } from './river/terrain.js'
     export { crossings } from './reach.js'
     export { slope } from './bank.js'
-    export { hillside } from './east-approach.js'
     export { flightFloor,constrain } from './navigation.js'
   `,
     resolveDir: import.meta.dirname + '/..',
@@ -22,12 +21,12 @@ const bundle = await build({
   write: false,
   minify: true,
 })
-const { structures, terrain, crossings, flightFloor, constrain, slope, hillside } =
+const { structures, terrain, crossings, flightFloor, constrain, slope } =
   await import(
     'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
   )
 const scene = new Scene()
-terrain(scene)
+const { geo: land } = terrain(scene)
 structures(scene)
 const basic = { uuid: 'test' }
 crossings(scene, { stone: basic, mortar: basic, dark: basic })
@@ -35,8 +34,7 @@ const p = new Vector3(),
   q = new Vector3()
 const grids = new Scene()
 slope(grids, null)
-hillside(grids, { stone: { map: null } })
-for (const { geometry } of grids.children) {
+for (const geometry of [...grids.children.map((obj) => obj.geometry), land]) {
   const index = geometry.index.array,
     points = geometry.attributes.position
   let samples = 0,
@@ -46,6 +44,7 @@ for (const { geometry } of grids.children) {
     for (let k = 1; k < 3; k++) p.add(q.fromBufferAttribute(points, index[j + k]))
     p.multiplyScalar(1 / 3)
     if (p.y < 0) continue
+    if (geometry === land && (p.x < -180 || p.x > 210 || p.z < -264 || p.z > -44)) continue
     const h = p.y
     p.y = 0
     constrain(p, q.copy(p))
