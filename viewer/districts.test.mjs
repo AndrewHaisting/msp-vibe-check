@@ -6,6 +6,7 @@ import { publish } from '../scene/engine/world.mjs'
 import { compile } from '../scene/engine/compile.mjs'
 import { geometry } from '../scene/engine/mesh.js'
 import { decode } from '../scene/engine/codec.js'
+import { decodeManifest, encodeManifest } from '../scene/engine/manifest.js'
 import { admission, pool } from '../scene/engine/pool.js'
 import { spatialIndex } from '../scene/engine/space.js'
 import { STEEL, GLASS } from '../scene/library/mason.js'
@@ -196,9 +197,9 @@ test('publishing validates place frames, emits a shared mesh once and retains pe
   assert.equal(store.size, 3)
   assert.deepEqual(programs, ['skin'])
   const roots = sites.map(site => {
-    const json = gunzipSync(store.get(site.url.slice(2)))
-    const { pages } = JSON.parse(json)
-    assert.equal(site.memory, json.length * 3)
+    const bytes = gunzipSync(store.get(site.url.slice(2)))
+    const { pages } = decodeManifest(bytes)
+    assert.ok(site.memory >= bytes.length)
     assert.equal(site.baseMemory, site.memory + pages[0].memory)
     return pages[0].url
   })
@@ -208,4 +209,48 @@ test('publishing validates place frames, emits a shared mesh once and retains pe
     { coverage: [8, 3, 7, 5] }]) {
     assert.throws(() => publish(() => {}, [{ ...square, ...patch }]), /Invalid/)
   }
+})
+
+test('packed place tables preserve the chosen setting, transform, seed and evidence at each instance', () => {
+  const observation = { credit: 'A park record', url: 'https://example.org/trees/1' }
+  const source = compile(group => group('foliage', 'a-site.mjs', function stand({ make, light }) {
+    make.plant('silver', [-1, 14, 8], 6, .01234567891, { width: 1.2, yaw: Math.PI / 2, observation })
+    make.plant('amur', [2, 13, 6], 4, 9)
+    make.plant('amur', [281, 10, -41], 2, 7)
+    for (let x = 0; x < 512; x++) light.lamp([x, 21, 7], 0xeedd77, 4 + x % 3, 13, [0, -1, 0], .1)
+  }), () => '')
+  const { body, memory } = encodeManifest(source)
+  const { groups, fixtures } = decodeManifest(body)
+  assert.equal(fixtures.length, 512)
+  assert.deepEqual(fixtures.at(511), source.fixtures[511])
+  const { cells } = groups.get('clump')
+  assert.equal(cells.length, 3)
+  const first = cells[0].item(0)
+  assert.deepEqual(first.at, [-1, 14, 8])
+  assert.equal(first.source, 'a-site.mjs · stand')
+  assert.deepEqual(first.observation, observation)
+  assert.equal(first.species, 'silver')
+  assert.equal(first.seed, .01234567891)
+  assert.equal(first.model, 'clump')
+  assert.ok(Math.abs(first.width - 1.2) < .00001)
+  assert.ok(Math.abs(cells[0].data[4]) < 1e-6)
+  assert.ok(Math.abs(cells[0].data[5] - 1.2) < .00001)
+  assert.equal(cells[1].item(0).species, 'amur')
+  assert.equal(cells[1].item(0).observation, undefined)
+  assert.ok(memory > body.length)
+  assert.throws(() => decodeManifest(body.slice(0, 4)), /Truncated/)
+  const bad = body.slice()
+  bad[0] = 0
+  assert.throws(() => decodeManifest(bad), /Invalid/)
+  assert.throws(() => decodeManifest(body.slice(0, -4)), /Invalid/)
+})
+
+test('a broad model contributes its full radius to the batch regardless of nominal height', () => {
+  const stand = compile(group => group('foliage', function hedge({ make }) {
+    make.place('shrub', [12, 5, 3], 1, 3, 2)
+  }), () => '')
+  const { groups } = decodeManifest(encodeManifest(stand).body)
+  const { bounds, cells } = groups.get('shrub')
+  assert.ok(cells[0].reach > 1.8)
+  assert.ok(bounds.containsPoint(new Vector3(15.6, 5, 3)))
 })

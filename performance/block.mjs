@@ -1,4 +1,5 @@
 import { gunzipSync } from 'node:zlib'
+import { decodeManifest } from '../scene/engine/manifest.js'
 import { strand } from '../scene/library/bistro.mjs'
 import { STEEL, GALVANIZED, WOOD } from '../scene/library/mason.js'
 import { places } from '../scene/engine/world.mjs'
@@ -79,11 +80,11 @@ export function block(steps) {
   } : site)
   const catalog = scenario(sites)
   const site = catalog.sites.find(item => item.id === 'tyler')
-  const { pages, placements, fixtures } = JSON.parse(gunzipSync(catalog.packets.get(site.url.slice(2))))
+  const { pages, groups, fixtures } = decodeManifest(gunzipSync(catalog.packets.get(site.url.slice(2))))
   const counts = {}
-  for (const row of placements) counts[row.model] = (counts[row.model] ?? 0) + 1
+  for (const [model, { cells }] of groups) counts[model] = cells.reduce((n, cell) => n + cell.length, 0)
   const workload = {
-    steps, bays, counts, placements: placements.length, lights: fixtures.length, pages: pages.length,
+    steps, bays, counts, placements: Object.values(counts).reduce((a, b) => a + b, 0), lights: fixtures.length, pages: pages.length,
     baseMemory: site.baseMemory, manifest: site.bytes,
     compressed: pages.reduce((sum, p) => sum + p.bytes, site.bytes),
     staticTriangles: pages.reduce((sum, p) => sum + (p.model ? 0 : p.triangles), 0),

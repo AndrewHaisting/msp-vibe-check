@@ -41,7 +41,7 @@ export function lampGrid(extent, lamps) {
 
   function advance() {
     const end = Math.min(lamps.length, cursor + 128)
-    for (; cursor < end; cursor++) insert(cursor, lamps[cursor])
+    for (; cursor < end; cursor++) insert(cursor, lamps.at(cursor))
     if (cursor < lamps.length) return true
     book.needsUpdate = cells.needsUpdate = true
     return false

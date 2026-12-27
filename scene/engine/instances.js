@@ -1,77 +1,47 @@
-import { Box3, Color, DynamicDrawUsage, Matrix4, Sphere, Vector3 } from 'three'
+import { Color, DynamicDrawUsage, Sphere } from 'three'
 
 const sphere = new Sphere()
-const matrix = new Matrix4()
-const scale = new Vector3()
 const color = new Color()
 
-function transform(mesh, i, item, size) {
-  const { at, height, width, seed, yaw } = item
-  const y = height / size
-  matrix.makeRotationY(yaw ?? seed * 2.399963)
-  matrix.scale(scale.set(width * y, y, width * y))
-  matrix.setPosition(...at)
-  mesh.setMatrixAt(i, matrix)
-  if (mesh.instanceColor) mesh.setColorAt(i, color.setHex(item.disk ?? 0xffffff))
-}
-
-export function instanceGroups(placements) {
-  const models = new Map()
-  for (const item of placements) {
-    if (!models.has(item.model)) models.set(item.model, { cells: new Map(), bounds: new Box3(), scale: 0 })
-    const group = models.get(item.model)
-    const [x, y, z] = item.at
-    const key = Math.floor(x / 128) + ':' + Math.floor(z / 128)
-    if (!group.cells.has(key)) group.cells.set(key, [])
-    group.cells.get(key).push(item)
-    const radius = item.height * Math.max(item.width, 1)
-    group.bounds.expandByPoint(scale.set(x - radius, y - radius, z - radius))
-    group.bounds.expandByPoint(scale.set(x + radius, y + radius, z + radius))
-    group.scale = Math.max(group.scale, radius)
-  }
-  return models
-}
-
-const prepared = new WeakMap()
-
-function transforms(items, size) {
-  const cached = prepared.get(items)
-  if (cached) return cached
-  const count = items.length
-  const matrices = new Float32Array(count * 16)
-  const radii = new Float32Array(count), distances = new Float32Array(count)
-  const visible = new Uint32Array(count)
-  const bounds = new Box3()
-  let radius = 0
-  for (let i = 0; i < count; i++) {
-    const { at, height, width, seed, yaw } = items[i]
-    const vertical = height / size
-    const spin = yaw ?? seed * 2.399963
-    const c = Math.cos(spin) * width * vertical, s = Math.sin(spin) * width * vertical
-    const offset = i * 16
+function writeTransforms(batch, size, matrices) {
+  const { data, length } = batch
+  for (let i = 0; i < length; i++) {
+    const offset = i * 16, k = i * 8
+    const h = data[k + 3] / size
+    const c = h * data[k + 4], s = h * data[k + 5]
     matrices[offset] = matrices[offset + 10] = c
     matrices[offset + 2] = -s
-    matrices[offset + 5] = vertical
+    matrices[offset + 5] = h
     matrices[offset + 8] = s
-    matrices.set(at, offset + 12)
+    matrices[offset + 12] = data[k]
+    matrices[offset + 13] = data[k + 1]
+    matrices[offset + 14] = data[k + 2]
     matrices[offset + 15] = 1
-    radii[i] = height * Math.max(1, width)
-    radius = Math.max(radius, radii[i])
-    bounds.expandByPoint(scale.fromArray(at))
   }
-  bounds.expandByScalar(radius * 1.2)
-  const record = { matrices, bounds, radius, visible, distances, length: 0, select }
+}
+
+function prepare(batch, size) {
+  const { data, length, bounds } = batch
+  const matrices = new Float32Array(length * 16)
+  const radii = new Float32Array(length), distances = new Float32Array(length)
+  const visible = new Uint32Array(length)
+  writeTransforms(batch, size, matrices)
+  for (let i = 0; i < length; i++) {
+    const k = i * 8
+    radii[i] = data[k + 3] * Math.max(1, Math.hypot(data[k + 4], data[k + 5]))
+  }
+  const record = { matrices, visible, distances, length: 0, select }
   function select(eye, frustum, turn) {
     if (turn !== undefined && record.turn === turn) return
     record.turn = turn
     let n = 0
     if (!frustum || frustum.intersectsBox(bounds)) {
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < length; i++) {
         const offset = i * 16, r = radii[i]
         const x = matrices[offset + 12], y = matrices[offset + 13], z = matrices[offset + 14]
         if (frustum) {
           sphere.center.set(x, y, z)
-          sphere.radius = r * 1.2
+          sphere.radius = r * batch.reach
           if (!frustum.intersectsSphere(sphere)) continue
         }
         const dx = x - eye.x, dy = y - eye.y, dz = z - eye.z
@@ -81,38 +51,35 @@ function transforms(items, size) {
     }
     record.length = n
   }
-  prepared.set(items, record)
   return record
 }
 
-export function placeInstances(mesh, items, { size, error, surface, role }) {
+export function placeInstances(mesh, batch, { size, error, surface, role }) {
+  const { data, styles, length, bounds, radius } = batch
+  const tint = i => color.setHex(styles[data[i * 8 + 7]].disk ?? 0xffffff)
   if (surface === 'plant') mesh.setColorAt(0, color.setHex(0xffffff))
+  mesh.boundingBox = bounds
+  mesh.boundingSphere = bounds.getBoundingSphere(new Sphere())
   if (!error && role !== 'shell') {
-    for (let i = 0; i < items.length; i++) transform(mesh, i, items[i], size)
-    mesh.computeBoundingBox()
-    mesh.computeBoundingSphere()
+    writeTransforms(batch, size, mesh.instanceMatrix.array)
+    if (mesh.instanceColor) for (let i = 0; i < length; i++) mesh.setColorAt(i, tint(i))
+    mesh.userData.item = batch.item
     return
   }
-  const batch = transforms(items, size)
-  if (!error) mesh.instanceMatrix.array.set(batch.matrices)
-  if (surface === 'hardware') {
-    mesh.boundingBox = batch.bounds
-    mesh.boundingSphere = batch.bounds.getBoundingSphere(new Sphere())
-  } else {
-    for (let i = 0; i < items.length; i++) transform(mesh, i, items[i], size)
-    mesh.computeBoundingBox()
-    mesh.computeBoundingSphere()
-  }
-  const active = mesh.userData.active = new Uint8Array(items.length)
-  const displayed = []
+  const records = batch.prepared ??= prepare(batch, size)
+  if (!error) mesh.instanceMatrix.array.set(records.matrices)
+  const active = mesh.userData.active = new Uint8Array(length)
+  const displayed = new Uint32Array(length)
+  mesh.userData.item = i => batch.item(displayed[i])
   mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+  let previous = 0
   mesh.userData.filter = (eye, pixels, frustum, finer, turn) => {
-    const range = error ? pixels * error / size + 1 : Infinity
+    const range = error ? pixels * error / size + batch.reach : Infinity
     const limit = range * range
     let count = 0, changed = false
-    if (mesh.boundingBox.distanceToPoint(eye) <= range * 1.5 * batch.radius) {
-      batch.select(eye, frustum, turn)
-      const { matrices, visible, distances, length } = batch
+    if (bounds.distanceToPoint(eye) <= range * 1.5 * radius) {
+      records.select(eye, frustum, turn)
+      const { matrices, visible, distances, length } = records
       const dest = mesh.instanceMatrix.array
       for (let k = 0; k < length; k++) {
         const i = visible[k]
@@ -121,11 +88,10 @@ export function placeInstances(mesh, items, { size, error, surface, role }) {
           continue
         }
         active[i] = 1
-        const item = items[i]
-        if (displayed[count] !== item) {
+        if (count >= previous || displayed[count] !== i) {
           for (let j = 0; j < 16; j++) dest[count * 16 + j] = matrices[i * 16 + j]
-          if (mesh.instanceColor) mesh.setColorAt(count, color.setHex(item.disk ?? 0xffffff))
-          displayed[count] = item
+          if (mesh.instanceColor) mesh.setColorAt(count, tint(i))
+          displayed[count] = i
           changed = true
         }
         count++
@@ -137,9 +103,7 @@ export function placeInstances(mesh, items, { size, error, surface, role }) {
       mesh.instanceMatrix.needsUpdate = true
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     }
-    displayed.length = count
-    mesh.count = count
+    previous = mesh.count = count
     mesh.visible = count > 0
-    mesh.userData.source.items = displayed
   }
 }

@@ -1,9 +1,10 @@
 import { placeInstances } from './instances.js'
 import * as T from 'three'
 import { decode } from './codec.js'
+import { decodeManifest } from './manifest.js'
 
 export function geometry(page, data) {
-  if (!page.surface) return JSON.parse(new TextDecoder().decode(data))
+  if (!page.surface) return decodeManifest(data)
   const { position, normal, traits, index } = decode(data)
   const shape = new T.BufferGeometry()
   shape.setAttribute('position', new T.BufferAttribute(position, 3))

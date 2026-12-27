@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { BoxGeometry, InstancedMesh, Vector3 } from 'three'
 import { lampGrid } from '../scene/library/lamp-grid.js'
 import { guardClearance } from '../scene/library/bulkhead.mjs'
+import { cell } from '../scene/engine/manifest.js'
 import { placeInstances } from '../scene/engine/instances.js'
 import { author } from '../scene/engine/author.mjs'
 import tyler from '../scene/tyler/recipe.mjs'
@@ -34,18 +35,17 @@ test('a bright source beyond lamp 255 wins a slot and the next cell remains dark
 
 test('a nearby fastener can appear without submitting all copies on the block', () => {
   const mesh = new InstancedMesh(new BoxGeometry(), undefined, 3)
-  const items = [0, 50, 100].map(x => ({ at: [x, 0, 0], seed: 0, width: 1, height: 1 }))
-  mesh.userData.source = {}
+  const items = cell([0, 50, 100].flatMap(x => [x, 0, 0, 1, 1, 0, 0, 0]), [{}], 'example')
   placeInstances(mesh, items, { size: 1, error: .01 })
   const visit = x => mesh.userData.filter(new Vector3(x, 0, 0), 1000)
   visit(50)
   assert.equal(mesh.count, 1)
-  assert.equal(mesh.userData.source.items[0], items[1])
+  assert.equal(mesh.userData.item(0).at[0], 50)
   visit(63)
   assert.equal(mesh.count, 1)
   visit(68)
   assert.equal(mesh.count, 0)
   visit(0)
   assert.equal(mesh.count, 1)
-  assert.equal(mesh.userData.source.items[0], items[0])
+  assert.equal(mesh.userData.item(0).at[0], 0)
 })

@@ -29,7 +29,7 @@ async function examine({ pose, capture }) {
       item.triangles += count * (shape.index?.count ?? shape.attributes.position.count) / 3
       item.selfShadow ||= Boolean(source.shadow?.value)
       if (mesh.isInstancedMesh) for (let i = 0; i < count; i++)
-        if (source.items[i].source.startsWith('performance/')) item.samples++
+        if (mesh.userData.item(i).source.startsWith('performance/')) item.samples++
     }
     return render.apply(this, arguments)
   }

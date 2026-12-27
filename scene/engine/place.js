@@ -1,4 +1,3 @@
-import { instanceGroups } from './instances.js'
 import * as T from 'three'
 import { partLight } from '../library/part-light.js'
 import { fabric, surfaces } from '../library/fabric.js'
@@ -21,7 +20,7 @@ export function place(parent, site, manifest, tools) {
   })
   const letters = manifest.lettering.length ? letterer() : null
   const materials = surfaces(light, letters?.map ?? null)
-  const models = instanceGroups(manifest.placements)
+  const models = manifest.groups
   const pages = manifest.pages.map(page => ({
     page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
   }))
@@ -52,10 +51,9 @@ export function place(parent, site, manifest, tools) {
     row.meshes = null
   }
 
-  let density, view, turnIndex = 0
+  let density, view
   function select(pool, position, pixels, camera) {
     view = camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
-    turnIndex++
     density = pixels
     eye.copy(position).applyMatrix4(site.inverse)
     for (const row of pages) {
@@ -81,7 +79,7 @@ export function place(parent, site, manifest, tools) {
       const mesh = assemble(page, entry.value, materials[page.lighting ? page.model : page.surface], items)
       mesh.userData.source = { site: site.id, model: page.model, file: page.file, sources: page.sources,
         error: page.error, role: page.role, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
-        ends: page.ends, items, flora: manifest.flora, finishes: manifest.finishes }
+        ends: page.ends, flora: manifest.flora, finishes: manifest.finishes }
       row.meshes.push(mesh)
       if (cast && page.surface !== 'paint') {
         light.cast(mesh, page.surface !== 'foliage' && page.surface !== 'plant')
@@ -151,12 +149,13 @@ export function place(parent, site, manifest, tools) {
       }
       group.updateMatrixWorld(true)
     }
+    const frame = {}
     for (const { page, meshes } of filtered) {
       if (!meshes) continue
       const body = page.role === 'shell' ? lighting.get(page.model).body.meshes : null
       for (let i = 0; i < meshes.length; i++) {
         const near = body?.[i]?.userData.active
-        meshes[i].userData.filter(eye, density, page.surface === 'hardware' ? view : null, near, turnIndex)
+        meshes[i].userData.filter(eye, density, page.surface === 'hardware' ? view : null, near, frame)
       }
     }
     changed = false

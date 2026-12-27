@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib'
 import { BoxGeometry, Frustum, InstancedMesh, PerspectiveCamera, Vector3 } from 'three'
 import { decode } from '../scene/engine/codec.js'
 import { compile } from '../scene/engine/compile.mjs'
+import { cell } from '../scene/engine/manifest.js'
 import { placeInstances } from '../scene/engine/instances.js'
 import { WOOD } from '../scene/library/mason.js'
 
@@ -70,23 +71,22 @@ test('coarse hardware retains material boundaries and projected area', () => {
 test('a loaded body fully replaces its shell and offscreen copies no longer draw', () => {
   const camera = new PerspectiveCamera(65, 1, .08, 400)
   const frustum = new Frustum().setFromProjectionMatrix(camera.projectionMatrix)
-  const items = [-1, -60, 2].map(z => ({ at: [0, 0, z], height: .34, seed: 0, width: 1 }))
+  const items = cell([-1, -60, 2].flatMap(z => [0, 0, z, .34, 1, 0, 0, 0]), [{}], 'example')
   const [body, shell] = ['body', 'shell'].map(role => {
     const mesh = new InstancedMesh(new BoxGeometry(), undefined, items.length)
-    mesh.userData.source = {}
     placeInstances(mesh, items, { size: .34, error: role === 'body' ? .017 : 0, surface: 'hardware', role })
-    return mesh.userData
+    return { ...mesh.userData, depths: () => Array.from({ length: mesh.count }, (_, i) => mesh.userData.item(i).at[2]) }
   })
   shell.filter(camera.position, 800, frustum)
-  assert.deepEqual(shell.source.items, items.slice(0, 2))
+  assert.deepEqual(shell.depths(), [-1, -60])
   body.filter(camera.position, 800, frustum)
   shell.filter(camera.position, 800, frustum, body.active)
-  assert.deepEqual(body.source.items, [items[0]])
-  assert.deepEqual(shell.source.items, [items[1]])
+  assert.deepEqual(body.depths(), [-1])
+  assert.deepEqual(shell.depths(), [-60])
   body.filter(camera.position, 4800, frustum)
   shell.filter(camera.position, 4800, frustum, body.active)
-  assert.deepEqual(body.source.items, items.slice(0, 2))
-  assert.deepEqual(shell.source.items, [])
+  assert.deepEqual(body.depths(), [-1, -60])
+  assert.deepEqual(shell.depths(), [])
 })
 
 test('a broad continuous support remains in the static shadow bake', () => {

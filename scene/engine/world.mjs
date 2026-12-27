@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { sampleGround } from './paving.mjs'
 import { pack } from './compile.mjs'
+import { encodeManifest } from './manifest.js'
 import { author } from './author.mjs'
 import graco from '../graco/recipe.mjs'
 import tyler from '../tyler/recipe.mjs'
@@ -44,9 +45,8 @@ export function publish(write, sources = places, compose = author) {
     const { roofs, ...manifest } = pack(content, data => store('mesh.bin', data), site.coverage, shared)
     for (const page of manifest.pages) programs.add((page.model ? 'instance/' : '') + page.surface)
     if (manifest.lettering.length) programs.add('glyphs')
-    const body = Buffer.from(JSON.stringify(manifest))
+    const { body, memory } = encodeManifest(manifest)
     const data = gzipSync(body)
-    const memory = body.length * 3
     const baseMemory = manifest.pages.reduce((total, page) => total + (page.tier ? 0 : page.memory), memory)
     const url = store(site.id + '.bin', data)
     const pavingGrid = sampleGround(content.parts, site)

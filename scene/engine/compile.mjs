@@ -105,6 +105,10 @@ function modelData(model) {
   const make = M.mason()
   draw(make)
   const part = make.finish()
+  let reach = 0
+  for (let k = 0; k < part.position.length; k += 3)
+    reach = Math.max(reach, Math.hypot(part.position[k], part.position[k + 1], part.position[k + 2]) / size)
+  reach = Math.ceil(reach * 1000 + 1) / 1000
   const bins = new Map()
   for (const span of part.spans) {
     const width = Math.max(...span.bounds.slice(0, 3).map((v, k) => span.bounds[k + 3] - v))
@@ -122,7 +126,7 @@ function modelData(model) {
     const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
     const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
     const family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
-    pages.push({ model, size, file, lighting, surface: family, bounds, data, tier, error, role,
+    pages.push({ model, size, reach, file, lighting, surface: family, bounds, data, tier, error, role,
       bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
   }
   for (const [error, batch] of bins) {
