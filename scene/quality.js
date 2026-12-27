@@ -113,7 +113,7 @@ export function fittings(scene, renderer, local = scene) {
     if (twigs) stems.push({ obj, sphere, ends: obj.userData.branchEnds })
   })
   const foliage = local.userData.foliage ?? []
-  return (camera) => {
+  return (camera, settle) => {
     for (const obj of moving) obj.updateMatrixWorld()
     camera.layers.enable(1)
     const buildingShadows = renderer.shadowMap.needsUpdate
@@ -122,7 +122,7 @@ export function fittings(scene, renderer, local = scene) {
     const pixels = renderer.domElement.height * lens * 0.5
     const eye = camera.position
     local.userData.woodland?.(camera, lens)
-    local.userData.meadow?.(camera)
+    const planting = local.userData.meadow?.(camera, settle)
     local.userData.talus?.(camera, lens)
     for (const { obj, sphere, near, proxy, focus } of silhouettes)
       obj.geometry = buildingShadows || sphere.distanceToPoint(eye) < focus * pixels ? near : proxy
@@ -180,5 +180,6 @@ export function fittings(scene, renderer, local = scene) {
       camera.updateMatrixWorld()
       scene.userData.trim(camera)
     }
+    return planting
   }
 }

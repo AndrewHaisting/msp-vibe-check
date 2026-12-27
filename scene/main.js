@@ -127,10 +127,10 @@ export async function createWorld(renderer) {
       cover(height)
       const globalMaps = approach(eye.position)
       const visible = sky.focus(eye)
-      let view
+      let view, planting
       if (visible || renderer.shadowMap.needsUpdate) {
         local.visible = true
-        detail(eye)
+        planting = detail(eye, settle)
         view = close(eye)
       }
       const loading = districts.update(eye)
@@ -138,7 +138,7 @@ export async function createWorld(renderer) {
       local.visible = visible
       if (visible) reflect(scene, eye)
       draw(scene, eye, night)
-      return loading || pendingDetail || globalMaps
+      return Boolean(loading || pendingDetail || globalMaps || planting)
     },
   }
 }

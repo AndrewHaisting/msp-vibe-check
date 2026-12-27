@@ -4,12 +4,12 @@ import { ground } from '../river/ground.js'
 import { surfaceLevel } from '../river/course.js'
 import { compact } from '../quality.js'
 import { seedRandom } from '../model.js'
+import { verge } from '../library/verge.js'
 import { gust } from '../wind.js'
 import { shadeGLSL } from '../river/shade.js'
 import { onStrip, strips } from './lines.js'
 import { inPark } from '../parkway/grade.js'
 
-const key = (x, z) => Math.floor(x / 16) * 1024 + Math.floor(z / 16)
 const vertexShader =
   gust +
   shadeGLSL +
@@ -40,47 +40,25 @@ const vertexShader =
 
 export function meadow(scene, night, clock) {
   const random = seedRandom(2639)
-  const cells = new Map()
+  const grasses = verge((x, z) => {
+    if (x > 561 && x < 618 && z > 51 && z < 91) {
+      const [u, v] = plazaLocal(x, z)
+      if (u > -29 && u < 25 && v > (u < 5 ? -6.62 : -4.22) && v < 12) return
+    }
+    if (inPark(x, z) || onStrip(x, z, .935)) return
+    const y = ground(x, z)
+    if (y >= surfaceLevel(x, z) + .07) return y
+  })
   strips((type, half, line) => {
     if (type === 6 || type === 16 || line[0].y !== null) return
     for (let i = 1; i < line.length; i++) {
-      const a = line[i - 1],
-        b = line[i]
+      const a = line[i - 1]
       if (a.x < -1160 || a.x > 2310 || a.z < -1540 || a.z > 510) continue
-      const length = b.station - a.station
-      const dx = (b.x - a.x) / length,
-        dz = (b.z - a.z) / length
-      for (const side of [-1, 1]) {
-        for (let t = random() * 0.3; t < length; t += 0.14 + random() * 0.23) {
-          const wide = random() ** 3
-          const width = (a.half ?? half) * (1 - t / length) + (b.half ?? half) * t / length
-          const offset = side * (width + 0.025 + wide * 2.46)
-          const x = a.x + t * dx - dz * offset,
-            z = a.z + t * dz + dx * offset
-          if (x > 561 && x < 618 && z > 51 && z < 91) {
-            const [u,v]=plazaLocal(x,z)
-            if (u > -29 && u < 25 && v > (u<5 ? -6.62 : -4.22) && v < 12) continue
-          }
-          if (inPark(x, z) || onStrip(x, z, 0.935)) continue
-          const y = ground(x, z)
-          if (y < surfaceLevel(x, z) + 0.07) continue
-          const tuft = Math.sin(x * 0.52 + z * 0.17) + Math.cos(z * 0.41 - x * 0.16)
-          const tall = type >= 3 && wide > 0.12 && tuft > 0.67
-          const height = (tall ? 0.19 + 0.25 * random() : 0.049 + 0.067 * random()) * (0.86 + 0.14 * tuft)
-          const k = key(x, z)
-          if (!cells.has(k)) cells.set(k, [])
-          const angle = 6.28 * random()
-          cells.get(k).push(x, y, z, height, Math.cos(angle), Math.sin(angle))
-        }
-      }
+      grasses.edge(a, line[i], half, type >= 3)
     }
   })
-  for (const [x, z, height, angle] of scene.userData.grasses) {
-    const k = key(x, z)
-    if (!cells.has(k)) cells.set(k, [])
-    cells.get(k).push(x, ground(x, z), z, -height, Math.cos(angle), Math.sin(angle))
-  }
-  for (const [k, list] of cells) cells.set(k, new Float32Array(list))
+  for (const [x, z, height, angle] of scene.userData.grasses)
+    grasses.plant(x, ground(x, z), z, height, angle)
   const geometry = new T.InstancedBufferGeometry()
   const positions = []
   for (let j = 0; j < (compact ? 9 : 16); j++) {
@@ -147,35 +125,27 @@ export function meadow(scene, night, clock) {
   mesh.frustumCulled = false
   mesh.name = 'Grass along the paths'
   scene.add(mesh)
-  let lastX, lastZ
-  scene.userData.meadow = ({ position: { x, y, z } }) => {
+  let lastX, lastZ, filling
+  scene.userData.meadow = ({ position: { x, y, z } }, settle) => {
     if (y > 57) {
       mesh.visible = false
       return
     }
-    if (Math.abs(x - lastX) < 1.5 && Math.abs(z - lastZ) < 1.5) {
+    if (!filling && Math.abs(x - lastX) < 1.5 && Math.abs(z - lastZ) < 1.5) {
       mesh.visible = geometry.instanceCount > 0
       return
     }
     lastX = x
     lastZ = z
-    let n = 0
-    for (let r = 0; r <= 3; r++)
-      for (let i = -r; i <= r; i++)
-        for (let j = -r; j <= r; j++) {
-          if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue
-          const row = cells.get(key(x + i * 16, z + j * 16))
-          if (!row) continue
-          for (let p = 0; p < row.length && n < data.array.length; p += 6) {
-            if ((x - row[p]) ** 2 + (z - row[p + 2]) ** 2 > 37 ** 2) continue
-            for (let k = 0; k < 6; k++) data.array[n++] = row[p + k]
-          }
-        }
-    geometry.instanceCount = n / 6
-    mesh.visible = n > 0
-    if (!n) return
-    data.clearUpdateRanges()
-    data.addUpdateRange(0, n)
-    data.needsUpdate = true
+    const { count, pending } = grasses.collect(x, z, data.array, settle ? Infinity : performance.now() + 1)
+    filling = pending
+    geometry.instanceCount = count
+    mesh.visible = count > 0
+    if (count) {
+      data.clearUpdateRanges()
+      data.addUpdateRange(0, count * 6)
+      data.needsUpdate = true
+    }
+    return pending
   }
 }
