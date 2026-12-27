@@ -1,4 +1,4 @@
-import { archiveLog, components, describe, inputPath, json } from './records.mjs'
+import { archiveLog, components, describe, inputPath, json, runForBranch } from './records.mjs'
 import { execFile } from 'node:child_process'
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -24,14 +24,20 @@ const counters = new Map()
 const lastGood = new Map()
 let viewers = { at: 0, map: new Map() }
 
+const priority = ({ started, exact }) => 2 * started + exact
+
 async function worktrees() {
   const found = []
   for (const block of (await git(repo, 'worktree', 'list', '--porcelain')).split('\n\n')) {
     const path = block.match(/^worktree (.+)$/m)?.[1]
     const branch = block.match(/^branch refs\/heads\/runs\/(.+)$/m)?.[1]
-    if (!path || !branch || !existsSync(join(path, 'runs', branch, 'inputs/prompt.md'))) continue
-    if (only.length && !only.includes(branch)) continue
-    found.push({ id: branch, path, dir: join(path, 'runs', branch) })
+    const id = path && branch && runForBranch(path, branch)
+    if (!id || (only.length && !only.includes(id))) continue
+    const dir = join(path, 'runs', id)
+    const tree = { id, path, dir, started: existsSync(join(dir, 'run.json')), exact: id === branch }
+    const other = found.findIndex(r => r.id === id)
+    if (other < 0) found.push(tree)
+    else if (priority(tree) > priority(found[other])) found[other] = tree
   }
   for (const id of only) {
     const dir = join(repo, 'runs', id)

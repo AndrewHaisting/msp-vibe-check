@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { detail } from './journal.js'
 import { exportArchive } from './export.mjs'
+import { runForBranch } from './records.mjs'
 
 test('the static dashboard includes finished journals and their linked files without live state', t => {
   const output = mkdtempSync(join(tmpdir(), 'journal-export-'))
@@ -27,6 +28,13 @@ test('the static dashboard includes finished journals and their linked files wit
       }
     }
   }
+})
+
+test('a worktree branch with a suffix still finds its run folder', () => {
+  const repo = join(import.meta.dirname, '..')
+  assert.equal(runForBranch(repo, '005-one-river'), '005-one-river')
+  assert.equal(runForBranch(repo, '005-one-river-overnight'), '005-one-river')
+  assert.equal(runForBranch(repo, '999-missing'), undefined)
 })
 
 test('the decision view groups interleaved shots and puts before first', () => {
