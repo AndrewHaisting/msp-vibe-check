@@ -1759,5 +1759,73 @@
       "678f4b5769b5c64a11219d07169a0d9c28ea8158"
     ],
     "id": "set-performance-targets-from-what-i-measured"
+  },
+  {
+    "components": [
+      "renderer",
+      "viewer"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "motion"
+    ],
+    "researchRefs": [
+      "how-does-the-new-viewer-compare-with-the-one-it-replaces"
+    ],
+    "opportunity": "On a true first visit the page froze while shaders finished compiling, for up to 658 ms before the first desktop view and 465 ms after opening on the phone profile.",
+    "evidence": "Compiling ahead wasn't enough. The graphics driver finishes each shader when it first draws, and Three.js then makes the page wait for it.",
+    "approach": "While scenery downloads, the viewer draws every material once with nothing visible, and waits without blocking the page. A new benchmark forces shaders to compile again.",
+    "result": "I kept it. The longest pause on the first tour is now 44 ms. On a local connection the first view takes about 3 seconds either way on desktop, and 3.0 instead of 2.4 on the phone profile. At 5 Mbps it still opens in 5.5 seconds, because the downloads take longer.",
+    "attempts": [
+      {
+        "trial": "Draw all the trial materials from one shared scene",
+        "outcome": "Fixed. Each trial replaced the previous one, so only the last material was drawn.",
+        "reason": "A 1.3 second pause appeared right after opening."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Longest pause on a first visit, before",
+        "value": 658,
+        "unit": "ms",
+        "context": "desktop, new shaders"
+      },
+      {
+        "metric": "Longest pause on a first visit, after",
+        "value": 44,
+        "unit": "ms",
+        "context": "desktop, new shaders, after opening"
+      }
+    ],
+    "startedAt": "2026-12-27T22:44:06.549Z",
+    "timestamp": "2026-12-27T22:51:55.701Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2612074,
+      "cachedInputTokens": 2583058,
+      "outputTokens": 15160
+    },
+    "nestedStudyIds": [],
+    "title": "Stop the freezes on a first visit",
+    "commits": [
+      "98d2b7e860cb6b6ef5ae2dc101abcf3cdaff52a1"
+    ],
+    "id": "stop-the-freezes-on-a-first-visit"
   }
 ]
