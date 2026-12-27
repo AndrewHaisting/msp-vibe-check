@@ -50,6 +50,11 @@ the place to life.
 The **showcase world** is the 3D model of Minneapolis on `main`.
 Your run is a chance to improve it.
 
+Build on the existing scenery and streaming systems. When a feature recurs
+across Minneapolis, make its geometry or materials reusable and keep local
+details in the district. Improve the shared tools when they limit what
+visitors can see or how smoothly they can explore.
+
 Treat this as a sustained creative and engineering assignment.
 Take ownership of the result. Research, build, inspect, measure,
 and iterate. Exercise your own judgment about where to invest
