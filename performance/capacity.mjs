@@ -72,10 +72,14 @@ export async function capacity({ url, profile, names, frames = 24, rounds = 5 })
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   try {
     const page = await browser.newPage(profiles[profile])
+    const faults = []
+    page.on('pageerror', error => faults.push(error.message))
     await page.goto(url)
     await page.waitForFunction(() => window.cityBench ?? window.riverBench)
     const chosen = Object.fromEntries(Object.entries(stations).filter(([name]) => !names || names.includes(name)))
-    return await page.evaluate(measure, { stations: chosen, frames, rounds })
+    const result = await page.evaluate(measure, { stations: chosen, frames, rounds })
+    if (faults.length) throw Error(faults.join('\n'))
+    return result
   } finally {
     await browser.close()
   }

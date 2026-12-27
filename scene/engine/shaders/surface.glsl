@@ -8,7 +8,7 @@ vec3 lookIn(vec3 p, vec3 n, vec3 ray, vec2 uv, float px, float age, float extra,
   float burning;
   float mode=floor(age*100.+.5);
   vec3 inside;
-  if(mode>3.5)inside=taproomSeen(extra,burning);
+  if(mode>3.5&&px<.16)inside=taproomSeen(extra,burning);
   else if(px<.16)inside=interior(p,n,ray,mode,extra,seed,burning);
   else inside=mix(vec3(.05,.052,.05)*(1.-night),vec3(1.,.72,.42)*.3*step(dice(floor(uv/vec2(3.6,3.4))+seed),extra),night);
   return inside;
@@ -81,9 +81,9 @@ vec4 laneMarks(vec2 at, float half_, float kind, vec3 base, vec2 uv, float px, o
 void main(){
   float kind=trait.x, seed=trait.y, age=trait.z/100., extra=trait.w/100.;
   vec3 ray=site-cameraPosition;
-  vec3 across=cross(dFdx(site),dFdy(site));
-  float spread=length(across);
-  vec3 flatN=spread>1e-12?across/spread:-normalize(ray);
+  vec3 facet=cross(dFdx(site),dFdy(site));
+  float breadth=length(facet);
+  vec3 flatN=breadth>1e-12?facet/breadth:-normalize(ray);
   if(dot(flatN,ray)>0.)flatN=-flatN;
   vec3 n=dot(face,face)<.8?flatN:normalize(face);
 #ifdef CUT

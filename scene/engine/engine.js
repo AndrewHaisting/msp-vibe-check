@@ -478,6 +478,11 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     return last.missing > 0 || stream.pending > 0
   }
 
+  renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+    const fault = [vertex, fragment].map(shader => gl.getShaderInfoLog(shader)).filter(Boolean).join('\n') || gl.getProgramInfoLog(program)
+    queueMicrotask(() => { throw Error('Shader failed to compile. ' + fault) })
+  }
+
   async function warm() {
     const [sprays, bark] = await Promise.all([loadImage(images.leaves), loadImage(images.bark)])
     uniforms.sprays.value = sprays
