@@ -11,7 +11,7 @@ uniform vec4 skyExtent;
 uniform mat3 blockTurn;
 uniform sampler2D lampBook;
 uniform highp sampler2D lampCells, contactMap;
-uniform vec4 contactCorner;
+uniform vec4 contactCorner, lampLevels;
 varying vec3 vBlock, vFace, vRay, vPaint;
 flat varying vec4 vTrait;
 
@@ -67,8 +67,10 @@ vec3 lampsAt(vec3 p, vec3 n){
   vec3 sum=vec3(0.);
   vec2 cell=(p.xz-skyExtent.xy)/4.;
   if(any(lessThan(cell,vec2(0.)))||any(greaterThanEqual(cell,skyExtent.zw/4.)))return sum;
+  float layer=clamp(floor((p.y-lampLevels.x)/lampLevels.y),0.,lampLevels.z-1.);
+  int row=int(cell.y)+int(layer*lampLevels.w);
   for(int side=0;side<2;side++){
-    vec4 near=texelFetch(lampCells,ivec2(2*int(cell.x)+side,int(cell.y)),0);
+    vec4 near=texelFetch(lampCells,ivec2(2*int(cell.x)+side,row),0);
     for(int k=0;k<4;k++){
       int i=int(near[k])-1;
       if(i<0)return sum;

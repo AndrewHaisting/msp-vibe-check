@@ -145,9 +145,15 @@ export function decodeManifest(bytes) {
     groups.set(id, { scale, bounds, cells: batches })
   }
   if (cursor !== lamps || cursor > data.length || (data.length - cursor) % 4) throw Error('Invalid light table')
-  for (let i = lamps + 3; i < data.length; i += 4)
+  let low = Infinity, high = -Infinity
+  for (let i = lamps + 3; i < data.length; i += 4) {
     if (!settings[data[i]]) throw Error('Invalid lamp profile')
+    const height = data[i - 2]
+    low = Math.min(low, height)
+    high = Math.max(high, height)
+  }
   const fixtures = {
+    low, high,
     length: (data.length - lamps) / 4,
     at(i) {
       const k = lamps + 4 * i

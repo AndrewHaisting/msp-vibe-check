@@ -19,7 +19,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
   lens.lookAt(center)
   lens.updateMatrixWorld()
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
-  const { book: lampBook, cells: lampCells, contacts, advance: sortLamps } = lampGrid(extent, fixtures, rooms)
+  const { book: lampBook, cells: lampCells, levels, contacts, advance: sortLamps } = lampGrid(extent, fixtures, rooms)
   const probes = probeMap(rooms, reflections)
   const shade = shadeMap(rooms, floors)
   const uniforms = {
@@ -39,6 +39,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     firstRoom: { value: fixtures.length },
     roomCount: { value: rooms.length },
     lampCells: { value: lampCells },
+    lampLevels: { value: levels },
     contactMap: { value: contacts.map },
     contactCorner: { value: contacts.corner },
   }

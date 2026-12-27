@@ -96,3 +96,27 @@ test('close mounts stay in the camera grid even when brighter lamps own the ligh
   assert.equal(corner.w, 0)
   assert.equal(map.version, version)
 })
+
+test('stacked floors do not evict each other from the light list', () => {
+  const lamps = Array.from({ length: 32 }, (_, i) => [[2, 9 + Math.floor(i / 8) * 4, 2], 0xff0000, 5, 15])
+  const grid = lampGrid([0, 0, 8, 4], lamps)
+  while (grid.advance()) {}
+  assert.deepEqual(grid.levels.toArray(), [7, 4, 4, 1])
+  const selected = grid.cells.image.data
+  for (let i = 0; i < 4; i++) {
+    const ids = new Set([...selected.subarray(i * 16, i * 16 + 8)])
+    assert.equal(ids.size, 8)
+    assert.ok([...ids].every(id => Math.floor((id - 1) / 8) === i))
+  }
+})
+
+test('sparse tall lights occupy bounded storage and a dark block still has a valid lookup', () => {
+  for (const lamps of [[], [[[1, -10, 1], 0xffffff, 4, 5], [[1, 300, 1], 0xffffff, 4, 5]]]) {
+    const grid = lampGrid([0, 0, 448, 480], lamps)
+    while (grid.advance()) {}
+    assert.ok(grid.cells.image.height <= 2048)
+    assert.ok(grid.cells.image.data.byteLength <= 120000 * 32)
+    assert.ok(grid.levels.toArray().every(Number.isFinite))
+    assert.ok(grid.cells.image.data.every(id => id <= lamps.length))
+  }
+})
