@@ -1,0 +1,133 @@
+import * as T from 'three'
+import { surfaces } from '../library/fabric.js'
+import { blockLight } from '../library/light.js'
+import { letterer } from '../library/letters.js'
+import { assemble } from './mesh.js'
+
+function groups(placements) {
+  const models = new Map()
+  for (const item of placements) {
+    if (!models.has(item.model)) models.set(item.model, new Map())
+    const cells = models.get(item.model)
+    const cell = Math.floor(item.at[0] / 128) + ':' + Math.floor(item.at[2] / 128)
+    if (!cells.has(cell)) cells.set(cell, [])
+    cells.get(cell).push(item)
+  }
+  return models
+}
+
+export function place(parent, site, manifest, tools) {
+  const { renderer, night, compact, toSun, grain } = tools
+  const { floor, extent } = site
+  const group = new T.Group()
+  group.name = site.id
+  group.matrixAutoUpdate = false
+  group.matrix.copy(site.frame)
+  const standin = parent.userData.standins?.[site.id]
+  const turn = new T.Matrix4().makeRotationY(site.heading)
+  const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain })
+  const letters = letterer()
+  const materials = surfaces(light, letters.map)
+  const models = groups(manifest.placements)
+  const pages = manifest.pages.map(page => ({
+    page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
+  }))
+  const eye = new T.Vector3()
+  let mounted = false, glyphs, changed = false
+
+  function detach(row) {
+    for (const mesh of row.meshes ?? []) {
+      mesh.removeFromParent()
+      if (mesh.isInstancedMesh) mesh.dispose()
+    }
+    row.meshes = null
+  }
+
+  function select(pool, position, pixels, distance) {
+    eye.copy(position).applyMatrix4(site.inverse)
+    for (const row of pages) {
+      const { page } = row
+      const depth = page.model ? distance : row.bounds.distanceToPoint(eye)
+      const priority = page.tier * 10000 + depth
+      const projected = page.error * pixels / Math.max(1, depth)
+      if (!page.tier || projected >= (row.meshes ? .7 : 1)) {
+        row.entry = pool.want(page, priority)
+      } else {
+        row.entry = null
+        if (row.meshes) detach(row)
+      }
+    }
+  }
+
+  function attach(row, cast) {
+    const { page, entry } = row
+    const instances = page.model ? models.get(page.model).values() : [null]
+    row.meshes = []
+    for (const items of instances) {
+      const mesh = assemble(page, entry.value, materials[page.surface], items)
+      mesh.userData.source = { site: site.id, model: page.model, sources: page.sources, items }
+      row.meshes.push(mesh)
+      if (cast && page.surface !== 'paint') light.cast(mesh, page.surface !== 'foliage')
+      group.add(mesh)
+    }
+    changed = true
+  }
+
+  function* build() {
+    light.open()
+    yield
+    for (const args of manifest.fixtures) light.lamp(...args)
+    while (light.sortLamps()) yield
+    if (manifest.lettering.length) {
+      for (const args of manifest.lettering) letters.write(...args)
+      glyphs = letters.finish(materials.glyphs, group)
+      renderer.initTexture(letters.map)
+      yield
+    }
+    const required = new Set(pages.filter(row => !row.page.tier))
+    while (required.size) {
+      for (const row of required) {
+        if (!row.entry?.value || row.entry.blocked) continue
+        attach(row, true)
+        required.delete(row)
+        yield
+      }
+      if (required.size) yield false
+    }
+    while (light.bake()) yield
+    parent.add(group)
+    group.updateMatrixWorld(true)
+    if (standin) standin.visible = false
+    mounted = true
+    changed = false
+  }
+
+  const builder = build()
+  function advance(deadline) {
+    let count = 0
+    while (!mounted && performance.now() < deadline && count++ < 4) {
+      if (builder.next().value === false) return
+    }
+    if (!mounted) return
+    for (const row of pages) {
+      if (row.meshes && (!row.entry || row.entry.blocked)) detach(row)
+      if (!row.meshes && row.entry?.value && !row.entry.blocked && performance.now() < deadline && count++ < 4)
+        attach(row, false)
+    }
+    if (changed) group.updateMatrixWorld(true)
+    changed = false
+    return pages.every(row => !row.entry || row.entry.blocked || row.meshes)
+  }
+
+  function dispose() {
+    if (standin) standin.visible = true
+    group.removeFromParent()
+    for (const row of pages) detach(row)
+    glyphs?.geometry.dispose()
+    for (const material of Object.values(materials)) material.dispose()
+    letters.map.dispose()
+    light.dispose()
+  }
+
+  return { select, advance, dispose, group, get mounted() { return mounted } }
+}

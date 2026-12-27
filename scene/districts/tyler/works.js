@@ -1,6 +1,6 @@
 import { M, streetHeight } from './tyler-kit.js'
 
-import { access } from './letters.js'
+import { access } from '../../library/letters.js'
 import { chainFence } from './central.js'
 import { layer, vergeAt } from './ground.js'
 import { tree, shrub, grass, random } from './plants.js'

@@ -1,7 +1,9 @@
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { basename, dirname, extname } from 'node:path'
+import { basename, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const viewer = new URL('../viewer/', import.meta.url)
@@ -17,18 +19,17 @@ function textureStream(assets) {
   const plugin = {
     name: 'river-assets',
     setup(builder) {
-      builder.onLoad({ filter: /\/districts\/[^/]+\.js$/ }, async ({ path, suffix }) => {
-        if (suffix !== '?district') return
-        if (!assets) return {
-          resolveDir: dirname(path),
-          contents: `export default () => import("./${basename(path)}")`,
+      builder.onLoad({ filter: /engine\/catalog\.js$/ }, async () => {
+        const entry = fileURLToPath(new URL('./engine/export.mjs', import.meta.url))
+        const { stdout } = await promisify(execFile)(process.execPath, [entry], { maxBuffer: 128 * 1024 ** 2 })
+        const { sites, packets } = JSON.parse(stdout)
+        const embedded = {}
+        for (const [name, encoded] of Object.entries(packets)) {
+          if (assets) assets.set(name, { body: Buffer.from(encoded, 'base64'), type: 'application/octet-stream' })
+          else embedded['./' + name] = encoded
         }
-        const bundle = await build({
-          entryPoints: [path], bundle: true, format: 'esm', minify: true, target: 'es2022', write: false,
-          loader: { '.webp': 'dataurl', '.jpg': 'dataurl', '.avif': 'dataurl', '.bin': 'binary', '.glsl': 'text' },
-        })
-        const url = asset(basename(path), bundle.outputFiles[0].contents, 'text/javascript')
-        return { contents: `export default retry => { const url = "${url}" + (retry ? "?retry=" + retry : ""); return import(url) }` }
+        return { contents: 'export const sites=' + JSON.stringify(sites) +
+          ', embedded=' + JSON.stringify(embedded) }
       })
       builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
         const id = basename(path)

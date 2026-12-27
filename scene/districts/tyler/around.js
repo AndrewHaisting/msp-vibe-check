@@ -1,14 +1,12 @@
 import data from './around.json' with { type: 'json' }
 import { ring, ringHeight } from '../../tyler/ring.js'
 import { M } from './tyler-kit.js'
-import { random } from './plants.js'
 
 const edge = { left: -200, right: 120, top: -160, bottom: 136 }
 const modeled = (x, z) => x > edge.left && x < edge.right && z > edge.top && z < edge.bottom
 const houseTints = [0xd9d5c8, 0xc9c2ae, 0xb7bfb4, 0xa3adb5, 0xd8c9a4, 0x9d8f7c, 0xe2dfd6, 0x8f9a8a, 0xb99f86, 0x7f8c97]
 const roofTints = [0x4d4a47, 0x5b5148, 0x3f4144, 0x665a4e, 0x54403a]
 const blockTints = [0x8c5a43, 0xa78a68, 0x9a948a, 0x7a4a39, 0xb6a98f, 0x8a7a66]
-const crownTints = [0x46552f, 0x515e33, 0x3e4e2b, 0x5c6539, 0x42542c, 0x4e5d35]
 const pairs = flat => Array.from({ length: flat.length / 2 }, (_, i) => [flat[i * 2] / 10, flat[i * 2 + 1] / 10])
 const center = path => path.reduce(([a, b], [x, z]) => [a + x / path.length, b + z / path.length], [0, 0])
 
@@ -166,30 +164,14 @@ function building(make, item, triangulate) {
   else for (const triangle of triangulate(path)) make.face(M.MEMBRANE, triangle.map(i => [path[i][0], eave, path[i][1]]), 0x6d6860, id & 255, 0, 0, [0, 1, 0])
 }
 
-export const homes = sector => function* ({ make }, { triangulate }) {
+export const homes = sector => function* houses({ make }, { triangulate }) {
   for (const item of buildings[sector]) {
     building(make, item, triangulate)
     yield
   }
 }
 
-export const grove = sector => function* ({ make }) {
-  for (const [order, [x, z, height]] of trees[sector].entries()) {
-    const roll = random(Math.round(x * 13 + z * 101)), base = ringHeight(x, z) - .2
-    const tint = crownTints[Math.floor(roll() * crownTints.length)]
-    const lean = [(roll() - .5) * .6, (roll() - .5) * .6]
-    make.tube(M.BARK, [[x, base, z], [x + lean[0], base + height * .4, z + lean[1]], [x + lean[0] * 2, base + height * .72, z + lean[1] * 2]], t => height * .018 * (1.2 - t), 0x5f564a, 5, order & 255)
-    const reach = height * (.24 + roll() * .08), middle = base + height * .63
-    for (let i = 0; i < 38; i++) {
-      const a = roll() * 6.283, v = roll() * 2 - 1, r = reach * (.45 + .55 * Math.sqrt(roll()))
-      const flat = Math.sqrt(1 - v * v), n = [Math.cos(a) * flat, v * .8 + .35, Math.sin(a) * flat]
-      const p = [x + lean[0] * 1.6 + Math.cos(a) * flat * r, middle + v * height * .36, z + lean[1] * 1.6 + Math.sin(a) * flat * r]
-      const size = height * (.09 + roll() * .05), spin = roll() * 6.283, tip = (roll() - .5) * 1.8
-      const u = [Math.cos(spin) * size, 0, Math.sin(spin) * size]
-      const w = [-Math.sin(spin) * Math.sin(tip) * size, Math.cos(tip) * size, Math.cos(spin) * Math.sin(tip) * size]
-      const at = (s, t) => p.map((value, k) => value + u[k] * s + w[k] * t)
-      make.face(M.LEAF, [at(-.8, -.5), at(.2, -.9), at(.9, .1), at(.1, .9), at(-.7, .5)], tint, i * 7 & 255, 0, 0, n.map(value => value / Math.hypot(...n)))
-    }
-    yield
-  }
+export const grove = sector => function canopy({ make }) {
+  for (const [x, z, height] of trees[sector])
+    make.place('canopy', [x, ringHeight(x, z) - .2, z], height, Math.round(x * 13 + z * 101))
 }

@@ -1,0 +1,124 @@
+export async function unpack(url, embedded, signal) {
+  const response = embedded[url]
+    ? new Response(Uint8Array.from(atob(embedded[url]), c => c.charCodeAt(0)))
+    : await fetch(url, { signal })
+  if (!response.ok) throw Error('Scenery download failed ' + response.status)
+  const body = response.body.pipeThrough(new DecompressionStream('gzip'), { signal })
+  return new Uint8Array(await new Response(body).arrayBuffer())
+}
+
+export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500 }) {
+  const entries = new Map()
+  let pending = 0, memory = 0, peak = 0, received = 0, evicted = 0, epoch = 0
+
+  function want(page, priority) {
+    let entry = entries.get(page.url)
+    if (!entry) {
+      entry = { page, attempts: 0, priority, retry: 0 }
+      entries.set(page.url, entry)
+    }
+    entry.priority = entry.epoch === epoch ? Math.min(priority, entry.priority) : priority
+    entry.epoch = epoch
+    return entry
+  }
+
+  function free(entry) {
+    entry.request?.abort()
+    if (entry.value) {
+      entry.value.dispose?.()
+      entry.value = null
+      memory -= entry.page.memory
+      evicted++
+    }
+    entries.delete(entry.page.url)
+  }
+
+  function begin() {
+    epoch++
+  }
+
+  async function request(entry) {
+    const control = new AbortController()
+    entry.request = control
+    pending++
+    const timer = setTimeout(() => control.abort(), timeout)
+    try {
+      const data = await fetch(entry.page, control.signal)
+      if (entries.get(entry.page.url) !== entry) return
+      control.signal.throwIfAborted()
+      entry.data = data
+      received += entry.page.bytes
+    } catch (error) {
+      fail(entry, error)
+    } finally {
+      clearTimeout(timer)
+      pending--
+      entry.request = null
+    }
+  }
+
+  function fail(entry, error) {
+    entry.error = error.message
+    entry.retry = performance.now() + 500 * 2 ** entry.attempts++
+    entry.data = null
+  }
+
+  function advance(budget = 2) {
+    const start = performance.now()
+    const wanted = [], spare = []
+    for (const entry of entries.values()) {
+      if (entry.epoch === epoch) wanted.push(entry)
+      else if (entry.value) spare.push(entry)
+      else free(entry)
+    }
+    wanted.sort((a, b) => a.priority - b.priority)
+    spare.sort((a, b) => b.epoch - a.epoch)
+    let reserved = 0, waiting = 0, failed = 0, skipped = 0, uploads = 0
+    for (const entry of wanted) {
+      const size = entry.page.memory
+      if (reserved + size > capacity) {
+        entry.blocked = true
+        skipped++
+        continue
+      }
+      entry.blocked = false
+      reserved += size
+    }
+    for (const entry of wanted)
+      if (entry.blocked && (entry.value || entry.data || entry.request)) free(entry)
+    for (const entry of wanted) {
+      if (entry.blocked) continue
+      if (entry.value) continue
+      if (entry.attempts >= 3) {
+        failed++
+        continue
+      }
+      if (entry.data && (uploads === 0 || performance.now() - start < budget) && uploads < 3) {
+        while (memory + entry.page.memory > capacity && spare.length) free(spare.pop())
+        try {
+          entry.value = decode(entry.page, entry.data)
+          entry.data = null
+          memory += entry.page.memory
+          peak = Math.max(peak, memory)
+          uploads++
+          continue
+        } catch (error) {
+          fail(entry, error)
+        }
+      }
+      if (!entry.request && !entry.data && pending < concurrency && entry.retry <= start) request(entry)
+      waiting++
+    }
+    while (spare.length && (memory > capacity * .65 || epoch - spare.at(-1).epoch > 300)) free(spare.pop())
+    return { waiting, failed, skipped, uploads, memory, peak, pending, received, evicted, entries: entries.size }
+  }
+
+  function retry() {
+    for (const entry of entries.values()) {
+      entry.attempts = entry.retry = 0
+      entry.error = null
+    }
+  }
+
+  return { begin, want, advance, retry, clear: () => entries.forEach(free) }
+}

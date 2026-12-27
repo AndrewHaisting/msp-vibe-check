@@ -1,6 +1,6 @@
 import { streetHeight } from '../../tyler/ground.js'
-import * as M from './mason.js'
-import { plane, slab, panel, wall, sash } from './wall.js'
+import * as M from '../../library/mason.js'
+import { plane, slab, panel, wall, sash } from '../../library/wall.js'
 
 export { M, plane, slab, panel, wall, sash, streetHeight }
 

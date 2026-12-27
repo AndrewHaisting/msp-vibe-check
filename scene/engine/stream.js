@@ -1,0 +1,98 @@
+import { sites, embedded } from './catalog.js'
+import { pool, unpack } from './pool.js'
+import { spatialIndex } from './space.js'
+import { geometry } from './mesh.js'
+import { place } from './place.js'
+import { noiseBook, fillNoise } from '../library/noise.js'
+
+export function stream(parent, tools, catalog = sites) {
+  const { compact, renderer } = tools
+  const search = spatialIndex(catalog, 580)
+  const active = new Map()
+  const cache = pool({
+    fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry,
+    capacity: (compact ? 40 : 80) * 1024 ** 2,
+  })
+  const grain = noiseBook()
+  let noiseReady = false, preparing = false, stats = {}, failed = false
+  let start = 0, pending = false
+  const idle = { state: 'ready' }
+
+  function select(position, pixels) {
+    cache.begin()
+    const candidates = []
+    for (const site of search(position)) {
+      const distance = site.box.distanceToPoint(position)
+      if (distance < (active.has(site) ? 580 : 490)) candidates.push({ site, distance })
+    }
+    candidates.sort((a, b) => a.distance - b.distance)
+    candidates.length = Math.min(candidates.length, compact ? 2 : 4)
+    for (const [site, job] of active) {
+      if (!candidates.some(item => site === item.site)) {
+        job.place?.dispose()
+        active.delete(site)
+      }
+    }
+    for (const { site, distance } of candidates) {
+      const entry = cache.want({ ...site, memory: site.bytes * 8 }, distance - 10000)
+      if (!active.has(site)) active.set(site, {})
+      const job = active.get(site)
+      if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain })
+      job.place?.select(cache, position, pixels, distance)
+    }
+    return candidates
+  }
+
+  function tick(position, pixels) {
+    const deadline = performance.now() + 3
+    const candidates = select(position, pixels)
+    if (!noiseReady && candidates.length) {
+      do {
+        noiseReady = !fillNoise(grain)
+      } while (!noiseReady && performance.now() < deadline)
+    }
+    stats = cache.advance(Math.max(0, deadline - performance.now()))
+    let unfinished = false
+    for (const { site } of candidates) {
+      const job = active.get(site)
+      if (!job.place?.advance(deadline)) unfinished = true
+    }
+    failed = Boolean(stats.failed || stats.skipped)
+    const waiting = stats.waiting > 0 || (unfinished && !failed)
+    if (waiting && !pending) start = performance.now()
+    pending = waiting
+    return pending
+  }
+
+  async function prepare(position, pixels = 1800) {
+    preparing = true
+    try {
+      const until = performance.now() + 25000
+      while (tick(position, pixels)) {
+        if (performance.now() > until) throw Error('Timed out preparing view')
+        await new Promise(requestAnimationFrame)
+      }
+      if (failed) throw Error('Scenery unavailable')
+    } finally {
+      preparing = false
+    }
+  }
+
+  return {
+    prepare, retry: cache.retry,
+    update(camera) {
+      if (preparing) return true
+      return tick(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2)
+    },
+    get mounted() {
+      return Object.fromEntries(catalog.map(site => [site.id, false]).concat(
+        [...active].map(([site, job]) => [site.id, Boolean(job.place?.mounted)])))
+    },
+    get status() {
+      if (failed) return { state: 'failed' }
+      if (!pending || performance.now() - start < 300) return idle
+      return { state: 'loading', remaining: stats.waiting }
+    },
+    get stats() { return stats },
+  }
+}

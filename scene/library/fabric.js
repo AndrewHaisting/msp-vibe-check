@@ -1,6 +1,7 @@
+import * as T from 'three'
 import code from './fabric.glsl'
 
-export function fabric(T, light, { leaves = false, ...options } = {}) {
+export function fabric(light, { leaves = false, ...options } = {}) {
   const material = new T.MeshStandardMaterial({ color: 0xffffff, ...options })
   const inked = Boolean(options.map)
   material.onBeforeCompile = shader => {
@@ -16,7 +17,11 @@ export function fabric(T, light, { leaves = false, ...options } = {}) {
       vFace=normal;
       vPaint=paint.rgb;
       vTrait=trait;
-      vRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
+      #ifdef USE_INSTANCING
+        vBlock=(instanceMatrix*vec4(position,1.)).xyz;
+        vFace=normalize(mat3(instanceMatrix)*normal);
+      #endif
+      vRay=(modelMatrix*vec4(vBlock,1.)).xyz-cameraPosition;
       vRay=vRay*mat3(modelMatrix);
     `)
     const lights = T.ShaderChunk.lights_fragment_begin.replace(
@@ -48,17 +53,17 @@ export function fabric(T, light, { leaves = false, ...options } = {}) {
   return material
 }
 
-export function surfaces(T, light, map) {
+export function surfaces(light, map) {
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false }
   return {
-    skin: fabric(T, light),
-    paint: fabric(T, light, offset),
-    foliage: fabric(T, light, { side: T.DoubleSide, leaves: true }),
-    glyphs: fabric(T, light, { map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
+    skin: fabric(light),
+    paint: fabric(light, offset),
+    foliage: fabric(light, { side: T.DoubleSide, leaves: true }),
+    glyphs: fabric(light, { map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
   }
 }
 
-export function primer(T, scene, renderer) {
+export function primer(scene, renderer) {
   const depth = new T.DepthTexture(4, 4, T.UnsignedShortType)
   depth.compareFunction = T.LessEqualCompare
   depth.minFilter = depth.magFilter = T.LinearFilter
@@ -69,11 +74,11 @@ export function primer(T, scene, renderer) {
   const map = new T.DataTexture(new Uint8Array(4), 1, 1)
   map.needsUpdate = true
   const values = {
-    night: 0, noiseBook: map, blockDepth: depth, blockSun: new T.Matrix4(), blockSky: map,
+    night: 0, localFloor: 0, noiseBook: map, blockDepth: depth, blockSun: new T.Matrix4(), blockSky: map,
     skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), lampBook: lamps, lampCells: map,
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
-  const materials = surfaces(T, { uniforms }, map)
+  const materials = surfaces({ uniforms }, map)
   const geometry = new T.PlaneGeometry(1, 1)
   for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
   const root = new T.Group()
@@ -84,9 +89,16 @@ export function primer(T, scene, renderer) {
     mesh.layers.set(1)
     root.add(mesh)
   }
+  for (const material of [materials.foliage, materials.skin]) {
+    const mesh = new T.InstancedMesh(geometry, material, 1)
+    mesh.frustumCulled = false
+    mesh.layers.set(1)
+    root.add(mesh)
+  }
   scene.add(root)
   return () => {
     root.removeFromParent()
+    for (const mesh of root.children) if (mesh.isInstancedMesh) mesh.dispose()
     geometry.dispose()
     map.dispose()
     depth.dispose()
@@ -95,7 +107,7 @@ export function primer(T, scene, renderer) {
   }
 }
 
-export function bindTraits(T, shape, bytes) {
+export function bindTraits(shape, bytes) {
   const packed = new T.InterleavedBuffer(bytes, 12)
   const signed = new T.InterleavedBuffer(new Int8Array(packed.array.buffer), 12)
   shape.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 0, true))

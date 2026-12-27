@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { GLOW, PLAIN, tone } from './mason.js'
 
 const width = 2048, height = 1024, line = 92
@@ -25,7 +26,7 @@ function drawAccess(pen, w, h) {
   pen.fill()
 }
 
-export function letterer(T) {
+export function letterer() {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height

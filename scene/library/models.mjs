@@ -1,0 +1,31 @@
+import { tree, shrub, grass, random } from './plants.js'
+import * as M from './mason.js'
+
+function canopy(make) {
+  const roll = random(972)
+  make.tube(M.BARK, [[0, 0, 0], [.015, .45, .015], [0, .7, .03]], t => .019 * (1.2 - t), 0x5f564a, 5)
+  const palette = [0x46552f, 0x515e33, 0x3e4e2b, 0x5c6539, 0x42542c]
+  for (let i = 0; i < 38; i++) {
+    const a = roll() * Math.PI * 2, v = roll() * 2 - 1, r = .28 * (.45 + .55 * Math.sqrt(roll()))
+    const flat = Math.sqrt(1 - v * v), n = [Math.cos(a) * flat, v * .8 + .35, Math.sin(a) * flat]
+    const p = [Math.cos(a) * flat * r, .63 + v * .36, Math.sin(a) * flat * r]
+    const size = .09 + roll() * .05, spin = roll() * 6.283, tip = (roll() - .5) * 1.8
+    const u = [Math.cos(spin) * size, 0, Math.sin(spin) * size]
+    const w = [-Math.sin(spin) * Math.sin(tip) * size, Math.cos(tip) * size, Math.cos(spin) * Math.sin(tip) * size]
+    const at = (s, t) => p.map((value, k) => value + u[k] * s + w[k] * t)
+    make.face(M.LEAF, [at(-.8, -.5), at(.2, -.9), at(.9, .1), at(.1, .9), at(-.7, .5)], palette[i % palette.length], i * 7 & 255, 0, 0, n.map(value => value / Math.hypot(...n)))
+  }
+}
+
+const crown = (stems, seed, options) => make => tree(make, 0, 0, 6, .8, seed, { stems, density: .76, ...options })
+
+export const models = {
+  canopy: { draw: canopy },
+  broadleaf: { draw: crown(1, 18), size: 6 },
+  clump: { draw: crown(2, 37), size: 6 },
+  birch: { draw: crown(3, 55, { bark: 0xc9c2b2, palette: [0x7d8f3e, 0x93a04a, 0x6c8238] }), size: 6 },
+  shrub: { draw: make => shrub(make, 0, 0, 0, 1, 73) },
+  flowerBed: { draw: make => shrub(make, 0, 0, 0, 1, 91, [0x6d7f3d, 0x8d5f8f, 0xc9992f]) },
+  grass: { draw: make => grass(make, 0, 0, 0, 1, 28, 0x78804b, 22) },
+  straw: { draw: make => grass(make, 0, 0, 0, 1, 44, 0x9a8f52, 16) },
+}

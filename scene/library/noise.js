@@ -1,3 +1,4 @@
+import * as T from 'three'
 const size = 512, cells = 64, slice = 256
 const gains = [.5, .27, .15, .08]
 const data = new Uint8Array(size * size * 4)
@@ -49,7 +50,7 @@ export function fillNoise(map) {
   map.needsUpdate = true
 }
 
-export function noiseBook(T) {
+export function noiseBook() {
   const map = new T.DataTexture(data, size, size)
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.magFilter = T.LinearFilter

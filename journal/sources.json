@@ -998,5 +998,19 @@
     "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
     "publisher": "Three.js",
     "type": "other"
+  },
+  {
+    "id": "guerrilla-stream",
+    "title": "Streaming the World of Horizon Zero Dawn",
+    "url": "https://www.guerrilla-games.com/read/Streaming-the-World-of-Horizon-Zero-Dawn",
+    "publisher": "Guerrilla",
+    "type": "other"
+  },
+  {
+    "id": "meshopt-readme",
+    "title": "meshoptimizer",
+    "url": "https://github.com/zeux/meshoptimizer/blob/master/README.md",
+    "publisher": "Arseny Kapoulkine",
+    "type": "other"
   }
 ]

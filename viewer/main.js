@@ -78,6 +78,23 @@ async function start() {
     world.update(elapsed, isNight)
     return world.render(camera)
   }
+  const stream = document.querySelector('#stream')
+  const status = stream.querySelector('span')
+  const retry = stream.querySelector('button')
+  retry.onclick = () => {
+    world.districts.retry()
+    dirty = true
+    canvas.focus()
+  }
+  let previous
+  function feedback() {
+    const { state } = world.districts.status
+    if (state === previous) return
+    previous = state
+    stream.hidden = state === 'ready'
+    retry.hidden = state !== 'failed'
+    status.textContent = state === 'failed' ? 'Some scenery is unavailable.' : 'Loading nearby detail…'
+  }
   const gl = renderer.getContext()
   let last
   function draw(now) {
@@ -91,6 +108,7 @@ async function start() {
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
     dirty = render(night)
+    feedback()
   }
   function pause() {
     release()
@@ -136,7 +154,7 @@ async function start() {
       eye.fov = shot.fov ?? camera.fov
       eye.updateProjectionMatrix()
       const light = shot.night ?? night
-      await world.districts.prepare(eye.position)
+      await world.districts.prepare(eye.position, canvas.height * eye.projectionMatrix.elements[5] / 2)
       world.update(0, light)
       world.render(eye, true)
       return {

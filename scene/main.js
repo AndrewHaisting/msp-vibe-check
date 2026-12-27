@@ -1,7 +1,6 @@
-import { primer, surfaces } from './library/fabric.js'
-import { districtController } from './districts.js'
-import { catalog } from './districts/catalog.js'
-import { nearbyController, sharedGeometry } from './nearby.js'
+import { primer } from './library/fabric.js'
+import { stream } from './engine/stream.js'
+import { nearbyController } from './nearby.js'
 import { toSun } from './sky.js'
 import { riverSun } from './trails/sun.js'
 import { haze } from './haze.js'
@@ -11,10 +10,9 @@ import { cityShadows } from './city-shadows.js'
 import { streets } from './streets.js'
 import { detailController } from './detail.js'
 import { compact, fittings } from './quality.js'
-import * as shapes from './district-shapes.js'
-import { Group, ImageLoader, PerspectiveCamera, Scene, Texture } from 'three'
+import { Group, ImageLoader, Scene, Texture } from 'three'
 import { camera, constrain, nearPlane, farPlane } from './navigation.js'
-import { batch, canvasMap, materials, seedRandom, surface, V } from './model.js'
+import { materials } from './model.js'
 import { bridge } from './bridge.js'
 import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
@@ -56,19 +54,8 @@ export async function createWorld(renderer) {
   const sky = atmosphere(scene, renderer, local, maps, shadows, phase)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
-  const lens = new PerspectiveCamera()
-  lens.layers.enable(1)
-  function warm(root) {
-    root.updateMatrixWorld(true)
-    const bound = renderer.getRenderTarget()
-    if (draw.target) renderer.setRenderTarget(draw.target)
-    const compiled = renderer.compileAsync(root, lens, scene)
-    renderer.setRenderTarget(bound)
-    return compiled
-  }
-  let primed = primer(shapes, scene, renderer)
-  const tools = { surfaces, T: shapes, renderer, warm, budget: 4, toSun, compact, batch, canvasMap, materials: m, night: phase, seedRandom, sharedGeometry, surface, V }
-  const districts = districtController(local, nearby, tools, catalog)
+  let primed = primer(scene, renderer)
+  const districts = stream(local, { renderer, toSun, compact, night: phase })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   let night
@@ -113,7 +100,7 @@ export async function createWorld(renderer) {
         detail(eye)
         view = close(eye)
       }
-      const loading = districts.update(eye.position, settle)
+      const loading = districts.update(eye)
       const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, view, settle)
       local.visible = visible
       if (visible) sky.reflect(scene, eye)

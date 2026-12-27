@@ -1,4 +1,4 @@
-uniform float night;
+uniform float night, localFloor;
 uniform sampler2D noiseBook;
 uniform highp sampler2DShadow blockDepth;
 uniform mat4 blockSun;
@@ -31,7 +31,7 @@ float line(float d, float w, float aa){ return 1.-smoothstep(w-aa,w+aa,abs(d)); 
 float sunThrough(vec3 p, vec3 n){
   vec3 q=(blockSun*vec4(p+n*.05,1.)).xyz*.5+.5;
   if(any(lessThan(q.xy,vec2(0.)))||any(greaterThan(q.xy,vec2(1.))))return 1.;
-  q.z-=.00022;
+  q.z-=.00022+max(n.y,0.)*1.2/float(textureSize(blockDepth,0).y);
   vec2 s=1.1/vec2(textureSize(blockDepth,0));
   float turnBy=dice(gl_FragCoord.xy)*6.283;
   vec2 a=vec2(cos(turnBy),sin(turnBy))*s, b=vec2(-a.y,a.x);
@@ -44,7 +44,7 @@ float skyOpen(vec3 p, vec3 n){
   vec2 spot=(q.xz-skyExtent.xy)/skyExtent.zw;
   if(any(lessThan(spot,vec2(0.)))||any(greaterThan(spot,vec2(1.))))return .85;
   vec4 layers=texture2D(blockSky,spot);
-  float y=q.y;
+  float y=q.y-localFloor+14.;
   float a=mix(layers.r,layers.g,clamp((y-15.)/3.,0.,1.));
   a=mix(a,layers.b,clamp((y-18.)/4.,0.,1.));
   return mix(a,layers.a,clamp((y-22.)/6.,0.,1.));

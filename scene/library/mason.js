@@ -1,5 +1,3 @@
-import { bindTraits } from '../../library/fabric.js'
-
 export const PLAIN = 0, BRICK = 1, CONCRETE = 2, RIBBED = 3, STEEL = 4, GLASS = 5, ASPHALT = 6, CORTEN = 7, WOOD = 8,
   GLOW = 9, MEMBRANE = 10, GRANITE = 11, PAINT = 12, STONE = 13, BLOCK = 14, SOIL = 15, TURF = 16, BALLAST = 17, LEAF = 18, BLADE = 19, BARK = 20, MESH = 21
 
@@ -19,11 +17,10 @@ const unit = v => {
   return v.map(n => n / length)
 }
 
-export function mason(T) {
+export function mason() {
   let vertices = 0, corners = 0, room = 4096, slots = 8192
   let position = new Float32Array(room * 3), bytes = new Uint8Array(room * 12), index = new Uint32Array(slots)
-  const queue = []
-  let next = 0
+  const spans = []
 
   function widen() {
     const wider = new Float32Array(room * 6), more = new Uint8Array(room * 24)
@@ -149,36 +146,32 @@ export function mason(T) {
     }
   }
 
-  function build(milliseconds = Infinity) {
-    const limit = performance.now() + milliseconds
-    while (next < queue.length) {
-      const end = Math.min(queue.length, next + 48)
-      for (; next < end; next++) queue[next][0](...queue[next][1])
-      if (performance.now() > limit) break
+  function record(draw) {
+    return (...args) => {
+      const start = vertices, first = corners
+      draw(...args)
+      if (corners === first) return
+      const bounds = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
+      for (let i = start * 3; i < vertices * 3; i += 3) {
+        for (let k = 0; k < 3; k++) {
+          const v = position[i + k]
+          if (!Number.isFinite(v)) throw Error('Nonfinite vertex')
+          bounds[k] = Math.min(bounds[k], v)
+          bounds[k + 3] = Math.max(bounds[k + 3], v)
+        }
+      }
+      spans.push({ start, first, vertices: vertices - start, corners: corners - first, bounds, kind: args[0] })
     }
-    if (next < queue.length) return false
-    queue.length = next = 0
-    return true
   }
 
-  function finish(material, parent) {
-    build()
-    if (!corners) return
-    const shape = new T.BufferGeometry()
-    shape.setAttribute('position', new T.BufferAttribute(position.slice(0, vertices * 3), 3))
-    bindTraits(T, shape, bytes.slice(0, vertices * 12))
-    const used = index.subarray(0, corners)
-    shape.setIndex(new T.BufferAttribute(vertices > 65535 ? used.slice() : new Uint16Array(used), 1))
-    shape.computeBoundingSphere()
-    shape.computeBoundingBox()
-    const mesh = new T.Mesh(shape, material)
-    mesh.layers.set(1)
-    parent.add(mesh)
-    vertices = corners = 0
-    return mesh
+  function finish() {
+    return {
+      position: position.slice(0, vertices * 3), bytes: bytes.slice(0, vertices * 12),
+      index: index.slice(0, corners), spans,
+    }
   }
 
-  const later = Object.fromEntries(Object.entries({ face, box, beam, tube, disk, drum, ball })
-    .map(([name, draw]) => [name, (...details) => { queue.push([draw, details]) }]))
-  return { ...later, build, finish }
+  const tools = Object.fromEntries(Object.entries({ face, box, beam, tube, disk, drum, ball })
+    .map(([name, draw]) => [name, record(draw)]))
+  return { ...tools, finish }
 }

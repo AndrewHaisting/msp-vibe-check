@@ -1,19 +1,18 @@
-import { fillNoise, noiseBook } from './noise.js'
-
-const extent = [-232, -160, 384, 296]
-const layers = [15, 18, 22, 28]
-const ceiling = 45, base = 5
-
-export function blockLight({ T, renderer, toSun, night, turn, compact }) {
+import * as T from 'three'
+export function blockLight({ renderer, toSun, night, turn, compact, extent, floor, grain }) {
+  const layers = [1, 4, 8, 14].map(v => floor + v)
+  const ceiling = floor + 31, base = floor - 9
   const sunMap = new T.DepthTexture(...(compact ? [4096, 1536] : [8192, 3072]), T.UnsignedShortType)
   sunMap.minFilter = sunMap.magFilter = T.LinearFilter
   sunMap.compareFunction = T.LessEqualCompare
   const sunTarget = new T.WebGLRenderTarget(sunMap.image.width, sunMap.image.height, { format: T.RedFormat, depthTexture: sunMap })
   const skyTarget = new T.WebGLRenderTarget(extent[2], extent[3], { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false })
   const sun = toSun.clone().applyMatrix4(turn.clone().invert())
-  const lens = new T.OrthographicCamera(-196, 196, 68, -72, 1, 520)
-  const center = new T.Vector3(-40, 15, -8)
-  lens.position.copy(center).addScaledVector(sun, 260)
+  const half = Math.hypot(extent[2], extent[3]) * .5
+  const rise = half * Math.abs(sun.y) + 30
+  const lens = new T.OrthographicCamera(-half, half, rise, -rise, 1, 2 * half + 100)
+  const center = new T.Vector3(extent[0] + extent[2] / 2, floor + 1, extent[1] + extent[3] / 2)
+  lens.position.copy(center).addScaledVector(sun, half + 50)
   lens.lookAt(center)
   lens.updateMatrixWorld()
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
@@ -21,9 +20,9 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   const lampBook = new T.DataTexture(new Float32Array(255 * 12), 3, 255, T.RGBAFormat, T.FloatType)
   const cellsWide = extent[2] / 4, cellsDeep = extent[3] / 4
   const lampCells = new T.DataTexture(new Uint8Array(cellsWide * 2 * cellsDeep * 4), cellsWide * 2, cellsDeep)
-  const grain = noiseBook(T)
   const uniforms = {
     night,
+    localFloor: { value: floor },
     noiseBook: { value: grain },
     blockDepth: { value: sunMap },
     blockSun: { value: project },
@@ -81,10 +80,13 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
     const { autoClear } = renderer, bound = renderer.getRenderTarget(), refresh = renderer.shadowMap.needsUpdate
     renderer.autoClear = false
     renderer.shadowMap.needsUpdate = false
-    work()
-    renderer.setRenderTarget(bound)
-    renderer.autoClear = autoClear
-    renderer.shadowMap.needsUpdate = refresh
+    try {
+      work()
+    } finally {
+      renderer.setRenderTarget(bound)
+      renderer.autoClear = autoClear
+      renderer.shadowMap.needsUpdate = refresh
+    }
   }
 
   function open() {
@@ -97,9 +99,11 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   }
 
   function cast(mesh, solid = true) {
-    const copy = new T.Mesh(mesh.geometry, depth)
-    copy.frustumCulled = false
-    plain.add(copy)
+    const original = mesh.material
+    mesh.material = depth
+    mesh.frustumCulled = false
+    mesh.layers.set(0)
+    plain.add(mesh)
     offscreen(() => {
       renderer.setRenderTarget(sunTarget)
       renderer.render(plain, lens)
@@ -108,7 +112,10 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
         renderer.render(plain, camera)
       }
     })
-    plain.remove(copy)
+    plain.remove(mesh)
+    mesh.material = original
+    mesh.layers.set(1)
+    mesh.frustumCulled = true
   }
 
   const march = new T.ShaderMaterial({
@@ -155,10 +162,6 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   const sheet = new T.Scene()
   sheet.add(quad)
 
-  function prepare() {
-    return renderer.compileAsync(sheet, over)
-  }
-
   const bands = 16
   let band = 0
   function bake() {
@@ -171,6 +174,13 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
     })
     if (++band < bands) return true
     skyTarget.scissorTest = false
+    freeScratch()
+  }
+
+  let freed = false
+  function freeScratch() {
+    if (freed) return
+    freed = true
     quad.geometry.dispose()
     march.dispose()
     for (const target of heights) {
@@ -180,7 +190,8 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   }
 
   function dispose() {
-    for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells, grain]) thing.dispose()
+    freeScratch()
+    for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells]) thing.dispose()
   }
-  return { uniforms, lamp, open, cast, prepare, sortLamps, bake, dispose, texture: () => fillNoise(grain) }
+  return { uniforms, lamp, open, cast, sortLamps, bake, dispose }
 }

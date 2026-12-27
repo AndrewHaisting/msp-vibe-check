@@ -339,7 +339,7 @@ test('the controls and both sheets fit narrow and landscape phones', async t => 
   }
 })
 
-test('Livefront loads one district on demand and direct journal shots wait for it', async t => {
+test('Livefront requests its manifest once on demand and direct journal shots wait for it', async t => {
   const server = await serve({ preview: true, journal: true })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
@@ -347,7 +347,7 @@ test('Livefront loads one district on demand and direct journal shots wait for i
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
   const modules = []
   page.on('request', request => {
-    if (request.url().includes('-tyler.js')) modules.push(request.url())
+    if (request.url().includes('-tyler.bin')) modules.push(request.url())
   })
   await page.goto(server.url)
   await page.waitForFunction(() => window.journalShot !== undefined)
@@ -363,4 +363,30 @@ test('Livefront loads one district on demand and direct journal shots wait for i
   await page.getByRole('button', { name: 'Livefront' }).click()
   await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
   assert.equal(modules.length, 1)
+})
+
+test('a failed manifest keeps the view usable, supports retry at rest and releases on Home', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
+  let offline = true
+  await page.route('**/*-tyler.bin', route => offline ? route.abort() : route.continue())
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  await page.click('#altitude')
+  await page.getByRole('button', { name: 'Livefront' }).click()
+  await page.getByText('Loading nearby detail…').waitFor()
+  const retry = page.getByRole('button', { name: 'Retry' })
+  await retry.waitFor()
+  assert.equal(await page.evaluate(() => window.riverBench.world.districts.mounted.tyler), false)
+  await page.click('[data-light=night]')
+  offline = false
+  await retry.click()
+  await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
+  await page.locator('#stream').waitFor({ state: 'hidden' })
+  await page.keyboard.press('Home')
+  await page.waitForFunction(() => !window.riverBench.world.districts.mounted.tyler)
+  assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
 })
