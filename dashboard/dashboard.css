@@ -155,6 +155,9 @@ h1 { font-size:28px; line-height:1.25; letter-spacing:-.025em; font-weight:600 }
 .study-sources li { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
 .study-sources li + li { margin-top:6px }
 
+.open-viewer { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px; padding:10px; border:1px solid var(--line); border-radius:9px; color:var(--copy); font-size:14px; font-weight:500 }
+.open-viewer:hover { color:var(--ink); background:var(--hover) }
+.open-viewer .icon { width:16px; height:16px }
 .counters { display:grid; grid-template-columns:repeat(3,1fr); margin:16px 0 12px; padding-block:8px; border-block:1px solid var(--line) }
 .counter { border-radius:5px; position:relative; text-align:center; padding:5px 0; color:var(--category, var(--ink)) }
 .counter strong { line-height:32px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:22px; font-weight:600 }

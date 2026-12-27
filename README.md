@@ -7,7 +7,8 @@ We promote the best changes to the [showcase world](runs/PROJECT.md#your-assignm
 
 Browse completed journals at `/runs` on the deployed site. For live worktrees, run
 `npm run dashboard` and open http://127.0.0.1:4600/. To inspect a specific run,
-use `npm run dashboard -- 005-one-river`.
+use `npm run dashboard -- 005-one-river`. **Open viewer** on a live run shows its
+last commit in 3D. Close that tab while the run is benchmarking, since both use the GPU.
 
 [Deploy the viewer and journals](viewer/DEPLOY.md)
 
