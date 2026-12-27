@@ -72,10 +72,11 @@ export function pack({ parts, fixtures, lettering, placements, flora }, store, c
         for (let i = 0; i < 6; i++)
           bounds[i] = (i < 3 ? Math.min : Math.max)(bounds[i], span.bounds[i])
       }
-      const data = gzipSync(encode(batch, bounds), { level: 6 })
+      const { data: raw, memory } = encode(batch, bounds)
+      const data = gzipSync(raw)
       const url = store(data)
       pages.push({ url, bounds, surface, tier, error: errors[tier], sources, ends,
-        bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
+        bytes: data.length, memory, triangles })
       batch = []
       vertices = 0
     }
@@ -122,12 +123,12 @@ function modelData(model) {
     const tier = !error ? 0 : error > .08 ? 1 : error > .02 ? 2 : 3
     const bounds = [0, 1, 2, 3, 4, 5].map(i => batch.reduce((v, { span }) =>
       (i < 3 ? Math.min : Math.max)(v, span.bounds[i]), i < 3 ? Infinity : -Infinity))
-    const data = gzipSync(encode(batch, bounds))
+    const { data: raw, memory } = encode(batch, bounds)
+    const data = gzipSync(raw)
     const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
-    const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
     const family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
     pages.push({ model, size, reach, file, lighting, surface: family, bounds, data, tier, error, role, layer,
-      bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
+      bytes: data.length, memory, triangles })
   }
   for (const [error, batch] of bins) {
     const tolerance = size * .046

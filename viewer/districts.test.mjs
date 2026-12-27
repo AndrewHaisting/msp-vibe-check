@@ -47,6 +47,37 @@ test('compile each primitive into one detail band, preserve millimetre relief an
   assert.throws(() => decode(new Uint8Array(1)), /Truncated/)
 })
 
+test('welding shares aligned paving while retaining normals, paint, material and source boundaries', () => {
+  const raw = []
+  function panel(make, x, tint = 0x444444, kind = STEEL, facing = 1, wear = 0) {
+    make.face(kind, [[x, 0, 2], [x + 2, 0, 2], [x + 2, 0, 0], [x, 0, 0]],
+      tint, 17, wear, 0, [0, facing, 0])
+  }
+  const { pages } = compile(group => {
+    group('skin', function left({ make }) {
+      panel(make, 0)
+    }, function right({ make }) {
+      panel(make, 2)
+      panel(make, 0, 0x333333)
+      panel(make, 0, undefined, GLASS)
+      panel(make, 0, undefined, undefined, -1)
+      panel(make, 0, undefined, undefined, 1, 99)
+    })
+  }, packet => raw.push(gunzipSync(packet)) - 1)
+  assert.equal(pages.length, 1)
+  const page = pages[0]
+  const { position, index, traits, normal } = decode(raw[page.url])
+  assert.deepEqual(page.ends, [2, 12])
+  assert.deepEqual(page.sources, ['left', 'right'])
+  assert.equal(position.length / 3, 22)
+  assert.equal(page.memory, 22 * 24 + 36 * 2)
+  assert.equal(index[1], index[6])
+  assert.equal(index[2], index[11])
+  assert.equal(normal[index[24] * 4 + 1], -127)
+  assert.equal(traits[index[18] * 8 + 4], GLASS)
+  assert.equal(traits[index[30] * 8 + 6], 99)
+})
+
 test('the spatial index ignores remote places and includes rotated boxes at negative coordinates', () => {
   const sites = Array.from({ length: 10000 }, (_, i) => ({
     id: i, origin: [i * 2200 - 520, -10], extent: [0, 0, 300, 20], floor: 5, heading: Math.PI / 2,
