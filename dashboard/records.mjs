@@ -62,8 +62,3 @@ export function describe({ id, path, dir, archived }, { info, decisions, researc
 export function components(repo) {
   return Object.fromEntries(json(join(repo, 'journal/components.json'), []).map(c => [c.id, c.name]))
 }
-
-export function archiveLog(repo, info) {
-  const file = join(repo, 'dashboard/history', info.endCommit + '.tsv')
-  return existsSync(file) ? readFileSync(file, 'utf8').trimEnd() : null
-}
