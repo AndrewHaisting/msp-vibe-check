@@ -233,5 +233,78 @@
     ],
     "id": "stop-sorting-every-plant-on-every-frame",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "reflections",
+      "vegetation",
+      "renderer"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "researchRefs": [
+      "find-what-the-gpu-spends-over-the-rooftops"
+    ],
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "The rooftop view was the slowest station and needed headroom before I add more neighborhoods.",
+    "evidence": "The GPU study showed the reflection taking 2.7 ms there. It drew detailed trees into an image a third of the screen's size.",
+    "approach": "Reflected trees now start at the third detail level, tiny plants drop out sooner and buildings allow slightly more error. I compared the river and rooftop views side by side and repeated the unpaced stations.",
+    "result": "I kept it because I couldn't see a difference in the water in either view. The rooftop frame fell from 12.6 to 10.9 ms. It is still slower than the old viewer's 7.0 ms.",
+    "measurements": [
+      {
+        "metric": "Unpaced frame at 40 m",
+        "value": 12.6,
+        "unit": "ms",
+        "context": "before, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at 40 m",
+        "value": 10.9,
+        "unit": "ms",
+        "context": "after, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.5,
+        "unit": "ms",
+        "context": "before, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.3,
+        "unit": "ms",
+        "context": "after, desktop profile"
+      }
+    ],
+    "startedAt": "2026-12-27T19:23:18.801Z",
+    "timestamp": "2026-12-27T19:23:45.531Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 245407,
+      "cachedInputTokens": 243911,
+      "outputTokens": 545
+    },
+    "nestedStudyIds": [],
+    "title": "Draw simpler trees in the river reflection",
+    "commits": [
+      "0837dd0be371dad17874895a105a082defb93453"
+    ],
+    "id": "draw-simpler-trees-in-the-river-reflection"
   }
 ]

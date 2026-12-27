@@ -106,5 +106,40 @@
       "outputTokens": 8653
     },
     "id": "what-should-a-minneapolis-engine-started-today-be-built-on"
+  },
+  {
+    "question": "Find what the GPU spends over the rooftops",
+    "conclusion": "Trees cost the most in the main view, and the river reflection costs almost as much. The reflection draws detailed trees into an image a third of the screen's size.",
+    "components": [
+      "renderer",
+      "reflections",
+      "vegetation"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "At 40 m over the bank a frame takes 12.3 ms. Leaving out the reflection saves 2.7 ms, and leaving trees out of the main view saves 4.3 ms."
+      },
+      {
+        "basis": "observed",
+        "text": "With nothing in the main view the frame still takes 7.4 ms there, but 2.0 ms from 150 m."
+      },
+      {
+        "basis": "observed",
+        "text": "Trees are 2.06 million of the 2.92 million triangles in the main view."
+      }
+    ],
+    "application": "Simplify the reflected trees first because nobody can see that detail. Then test cheaper trees in the main view.",
+    "outcome": "informational",
+    "startedAt": "2026-12-27T19:22:50.258Z",
+    "timestamp": "2026-12-27T19:23:18.470Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 241118,
+      "cachedInputTokens": 239221,
+      "outputTokens": 1888
+    },
+    "id": "find-what-the-gpu-spends-over-the-rooftops"
   }
 ]
