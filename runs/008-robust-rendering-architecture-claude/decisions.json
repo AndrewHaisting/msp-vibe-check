@@ -134,6 +134,7 @@
       }
     ],
     "nextIdeas": [
+      "Bring back the thin hangers, fuller bank trees and livelier water, which the old viewer does better in the opening view.",
       "Profile where the 40 m frame goes. A CPU sample shows about 2 ms spent scanning 81,331 plants each frame."
     ],
     "startedAt": "2026-12-27T18:27:56.649Z",
@@ -163,7 +164,7 @@
       {
         "file": "one-tree-opening.webp",
         "role": "after",
-        "caption": "The same view from compiled tiles. The sign lettering, bridge hangers and far bank all come from one tree of tiles.",
+        "caption": "The same view from compiled tiles. The sign and bridge hold up, but most of the thin bridge hangers are missing and the trees and water look plainer than before.",
         "pair": "opening"
       }
     ],
