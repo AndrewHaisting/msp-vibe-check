@@ -65,5 +65,6 @@ export function detailController(scene, renderer) {
     camera.updateMatrixWorld()
     view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     for (const update of groups) update(camera.position, scale, !warming)
+    return view
   }
 }

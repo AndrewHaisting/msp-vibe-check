@@ -1,9 +1,16 @@
 import { Group } from 'three'
 
 const registrations = new WeakMap()
+const shared = new WeakSet()
 const cellSize = 256
 const capacity = 32
 const maxScale = 3
+const retention = 1.25
+
+export function sharedGeometry(shape) {
+  shared.add(shape)
+  return shape
+}
 
 export function nearby(parent, bounds, range, build) {
   if (!Number.isFinite(range) || range <= 0 || bounds.isEmpty() ||
@@ -17,7 +24,7 @@ function release(group) {
   const shapes = new Set()
   group.traverse(obj => {
     if (obj.isInstancedMesh) obj.dispose()
-    if (obj.geometry) shapes.add(obj.geometry)
+    if (obj.geometry && !shared.has(obj.geometry)) shapes.add(obj.geometry)
   })
   for (const shape of shapes) shape.dispose()
 }
@@ -32,7 +39,7 @@ export function nearbyController(scene) {
     for (const model of registrations.get(parent) ?? []) {
       const bounds = model.bounds.clone().applyMatrix4(parent.matrixWorld)
       const entry = { ...model, parent, bounds }
-      const reach = bounds.clone().expandByScalar(model.range * maxScale)
+      const reach = bounds.clone().expandByScalar(model.range * maxScale * retention)
       for (let x = cell(reach.min.x); x <= cell(reach.max.x); x++) {
         for (let z = cell(reach.min.z); z <= cell(reach.max.z); z++) {
           const key = x + ',' + z
@@ -43,26 +50,26 @@ export function nearbyController(scene) {
     }
   })
 
-  return (eye, lens, settle = false) => {
+  return (eye, lens, view, settle = false) => {
     const scale = Math.min(maxScale, lens)
     const wanted = []
     const candidates = scale ? cells.get(cell(eye.x) + ',' + cell(eye.z)) : null
     if (!candidates && !active.size) return false
     for (const model of candidates ?? []) {
       const distance = model.bounds.distanceToPoint(eye)
-      if (distance <= model.range * scale) {
-        model.distance = distance
-        wanted.push(model)
-      }
+      const range = model.range * scale
+      const resident = active.has(model)
+      if (distance > range * (resident ? retention : 1)) continue
+      model.inRange = distance <= range
+      model.inView = model.inRange && view.intersectsBox(model.bounds)
+      model.rank = resident ? distance / retention : distance
+      wanted.push(model)
     }
-    wanted.sort((a, b) => a.distance - b.distance)
+    wanted.sort((a, b) => b.inRange - a.inRange || b.inView - a.inView || a.rank - b.rank)
     const selected = new Set(wanted.slice(0, capacity))
-    let spare = capacity - selected.size
     for (const [model, group] of active) {
-      group.visible = selected.has(model)
-      if (group.visible) continue
-      if (scale && spare && model.bounds.distanceToPoint(eye) <= model.range * scale * 1.25) {
-        spare--
+      if (selected.has(model)) {
+        group.visible = model.inRange
         continue
       }
       release(group)

@@ -37,13 +37,9 @@ supports free flight for inspection.
 Run `npm run viewer` in the run worktree and reload after edits. For a standalone file, rebuild
 with `npm run scene` and open `scene/index.html`.
 
-The viewer currently bundles the whole scene into one HTML page and returns
-404 for every other path. You don't have to keep it that way. You may change
-the server, build and scene code to split up the scene and stream it in as
-needed. Load the opening view first, then fetch nearby scenery and finer
-detail before the visitor reaches them. Release what they leave behind when
-memory gets tight. Loading should never cause a stall, a visible pop or a
-hole in the world.
+You may change the server, build and scene code to stream scenery. Load the
+opening view first and have nearby detail ready before the visitor reaches
+it. Release distant detail without stalls, visible pops or holes in the world.
 
 For now, focus on the 3D environment itself. Leave cars, other road traffic
 and people out of the scene. Let the river, trees and shifting light bring
@@ -97,13 +93,13 @@ flying at full speed, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Use the [scenery helpers](../performance/STRATEGY.md) for close detail.
+Use the [scenery helpers](../performance/README.md#adding-scenery) for close detail.
 Keep the skyline clear. Never buy speed with extra fog, shorter sightlines
 or lower resolution.
 
 Benchmark before editing the scene and again at the end. The default ride
-includes full-speed flight and a quick look back. For a new area, add the
-same [focus route](../performance/README.md) to both commands.
+includes fast flight and a quick look back. For a new area, add the same
+[focus route](../performance/README.md#focus-route) to both commands.
 
 ```sh
 mkdir -p .overnight-viewer

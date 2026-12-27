@@ -89,12 +89,13 @@ export async function createWorld(renderer) {
       scene.fog.density = haze(height, night)
       cover(height)
       const visible = sky.focus(eye)
+      let view
       if (visible || renderer.shadowMap.needsUpdate) {
         local.visible = true
         detail(eye)
-        close(eye)
+        view = close(eye)
       }
-      const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, settle)
+      const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, view, settle)
       local.visible = visible
       if (visible) sky.reflect(scene, eye)
       draw(scene, eye, night)
