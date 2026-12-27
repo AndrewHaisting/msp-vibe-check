@@ -31,7 +31,7 @@ export function exportArchive(output, saveHistory = false) {
       writeFileSync(join(dashboard, 'history', info.endCommit + '.tsv'), log + '\n')
     }
     const run = describe(tree, {
-      info, log, pinned: true,
+      info, log,
       decisions: JSON.parse(read(join(dir, 'decisions.json'))),
       research: JSON.parse(read(join(dir, 'research.json'))),
     })

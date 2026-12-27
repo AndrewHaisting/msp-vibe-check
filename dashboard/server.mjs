@@ -40,7 +40,7 @@ async function worktrees() {
     if (other < 0) found.push(tree)
     else if (priority(tree) > priority(found[other])) found[other] = tree
   }
-  for (const id of only) {
+  for (const id of only.length ? only : readdirSync(join(repo, 'runs'))) {
     const dir = join(repo, 'runs', id)
     if (id !== basename(id) || found.some(r => r.id === id) || !json(join(dir, 'run.json'), null)?.endCommit) continue
     found.push({ id, path: repo, dir, archived: true })
@@ -119,7 +119,7 @@ async function readRun({ id, path, dir, archived }, links) {
     (archived && archiveLog(path, info)) || (base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..' + end) : ''),
     archived ? '' : git(path, 'status', '--porcelain')])
   return describe({ id, path, dir, archived }, {
-    info, decisions, research, state, usage, log, changed, pinned: only.length > 0,
+    info, decisions, research, state, usage, log, changed,
     viewers: archived ? [] : links.get(path) ?? [],
   })
 }
