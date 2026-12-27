@@ -2056,5 +2056,66 @@
     "commits": [],
     "id": "count-startup-downloads-up-to-the-first-view-only",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer",
+      "sky",
+      "controls"
+    ],
+    "disciplines": [
+      "interaction",
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "The engine could place the sun for any date, but the viewer offered only one afternoon and one night.",
+    "evidence": "The brief asks for accurate sun angles on real Minneapolis dates and says a small demo is enough.",
+    "approach": "A clock button opens two sliders, for the date and the time, with shortcuts for sunrise, sunset and now. A line says how high the sun is and in which direction.",
+    "result": "I kept it. Solstice sunrise and sunset match published times within two minutes, and shadows, lamps, leaves and flowers follow the chosen date. Dragging the time takes about 7 ms per step and stays smooth on desktop.",
+    "measurements": [
+      {
+        "metric": "work for each time step",
+        "value": 6.9,
+        "unit": "ms",
+        "context": "desktop, median of 60 steps"
+      },
+      {
+        "metric": "frame time while dragging",
+        "value": 15.3,
+        "unit": "ms",
+        "context": "desktop, median of 60 frames"
+      }
+    ],
+    "nextIdeas": [
+      "Snow and bare winter ground aren't modeled, so December shows bare trees over summer grass."
+    ],
+    "startedAt": "2026-12-27T23:27:25.204Z",
+    "timestamp": "2026-12-27T23:29:24.773Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 623743,
+      "cachedInputTokens": 605123,
+      "outputTokens": 6127
+    },
+    "nestedStudyIds": [],
+    "title": "Choose any Minneapolis date and time of day",
+    "commits": [
+      "95f4af38806741545f7bdfa96f9591c5c8b89d63"
+    ],
+    "id": "choose-any-minneapolis-date-and-time-of-day",
+    "researchRefs": []
   }
 ]
