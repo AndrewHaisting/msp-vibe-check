@@ -209,7 +209,13 @@ vec3 frontage(float kind, float seed, float level, float light) {
 void main(){
   float kind=facade.x, seed=facade.y;
   float light=cityLight(world);
-  vec3 color=kind< -1.5 ? rooftop(seed,light) : frontage(kind,seed,facade.z,light);
+  vec3 color;
+  if(kind< -2.5){
+    float grit=hash(floor(world.xz*32.));
+    float wear=hash(floor(world.xz*1.1));
+    float strength=.33+max(0.,toSun.y)*1.7*light;
+    color=base*(.89+.11*grit+.1*wear)*mix(vec3(1.05,.99,.88)*strength,vec3(.06,.09,.18),night);
+  }else color=kind< -1.5 ? rooftop(seed,light) : frontage(kind,seed,facade.z,light);
   vec3 delta=world-cameraPosition;
   float range=length(delta);
   vec3 d=delta/range;

@@ -21,6 +21,13 @@ export function stream(parent, tools, catalog = sites) {
   let start = 0, pending = false
   const idle = { state: 'ready' }
 
+  function release(job) {
+    if (!job.apron) return
+    job.apron.removeFromParent()
+    job.apron.geometry.dispose()
+    job.apron = null
+  }
+
   function select(position, pixels) {
     cache.begin()
     const candidates = []
@@ -31,13 +38,19 @@ export function stream(parent, tools, catalog = sites) {
     const { admitted, deferred } = admission(candidates, compact ? 2 : 4, capacity)
     for (const [site, job] of active) {
       if (!admitted.some(item => site === item.site)) {
+        release(job)
         job.place?.dispose()
         active.delete(site)
       }
     }
     for (const { site, distance } of admitted) {
       const entry = cache.want(site, distance - 10000)
-      if (!active.has(site)) active.set(site, {})
+      if (!active.has(site)) {
+        const mass = parent.userData.standins?.[site.id]
+        const apron = mass?.userData.apron?.(site)
+        if (apron) mass.add(apron)
+        active.set(site, { apron })
+      }
       const job = active.get(site)
       if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain })
       job.place?.select(cache, position, pixels, distance)
@@ -61,6 +74,7 @@ export function stream(parent, tools, catalog = sites) {
       const job = active.get(site)
       if (job.place && !job.place.advance(deadline)) unfinished = true
       if (job.place?.mounted) {
+        release(job)
         job.place.distance = distance
         blocks.push(job.place)
       }
@@ -90,7 +104,10 @@ export function stream(parent, tools, catalog = sites) {
 
   renderer.domElement.addEventListener('webglcontextlost', () => {
     focus.reset()
-    for (const job of active.values()) job.place?.dispose()
+    for (const job of active.values()) {
+      release(job)
+      job.place?.dispose()
+    }
     active.clear()
     pending = failed = false
   })

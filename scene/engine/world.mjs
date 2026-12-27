@@ -1,24 +1,31 @@
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
+import { sampleGround } from './paving.mjs'
 import { pack } from './compile.mjs'
 import { author } from './author.mjs'
 import graco from '../graco/recipe.mjs'
 import tyler from '../tyler/recipe.mjs'
+import { ring } from '../tyler/ring.js'
 import { heading, origin } from '../tyler/frame.js'
 
 export const places = [
-  { id: 'tyler', coverage: [-190, -112, 101, 100], recipe: tyler, origin, heading, extent: [-232, -160, 384, 296], floor: 14 },
+  {
+    id: 'tyler', recipe: tyler, origin, heading, extent: [-232, -160, 384, 296], floor: 14,
+    coverage: [-190, -112, 101, 100], surround: [ring.left, ring.top, ring.right, ring.bottom],
+  },
   { id: 'graco', recipe: graco, origin: [-1137, 60], heading: 0, extent: [-36, -32, 72, 64], floor: 1 },
 ]
 
-function validate({ id, origin, heading, floor, extent, coverage }, ids) {
+function validate({ id, origin, heading, floor, extent, coverage, surround }, ids) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || ids.has(id)) throw Error('Invalid or duplicate place ' + id)
   if (origin?.length !== 2 || extent?.length !== 4 ||
       ![...origin, heading, floor, ...extent].every(Number.isFinite) ||
       extent.slice(2).some(n => n <= 0 || !Number.isInteger(n)))
     throw Error('Invalid frame or extent for ' + id)
-  if (coverage && (coverage.length !== 4 || !coverage.every(Number.isFinite) ||
-      coverage[0] >= coverage[2] || coverage[1] >= coverage[3])) throw Error('Invalid coverage for ' + id)
+  for (const area of [coverage, surround]) {
+    if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
+        area[0] >= area[2] || area[1] >= area[3])) throw Error('Invalid coverage for ' + id)
+  }
   ids.add(id)
 }
 
@@ -41,7 +48,8 @@ export function publish(write, sources = places, compose = author) {
     const memory = body.length * 3
     const baseMemory = manifest.pages.reduce((total, page) => total + (page.tier ? 0 : page.memory), memory)
     const url = store(site.id + '.bin', data)
-    sites.push({ ...site, roofs, url, bytes: data.length, memory, baseMemory })
+    const pavingGrid = sampleGround(content.parts, site)
+    sites.push({ ...site, roofs, pavingGrid, url, bytes: data.length, memory, baseMemory })
   }
   return { sites, programs: [...programs] }
 }

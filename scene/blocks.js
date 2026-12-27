@@ -12,12 +12,28 @@ const vertex = `
   varying vec2 room;
   varying vec3 base, facade, outside, world;
   void main() {
-    room=uv;
-    world=position;
-    base=paint;
-    facade=front;
-    outside=normal;
-    vec4 eye=modelViewMatrix*vec4(position,1.);
+    vec4 p=vec4(position,1.);
+    #ifdef USE_INSTANCING
+      p=instanceMatrix*p;
+      vec3 span=vec3(instanceMatrix[0].x,instanceMatrix[1].y,instanceMatrix[2].z);
+      bool roof=abs(normal.y)>.5;
+      float width=abs(normal.x)>.5?span.z:span.x;
+      float rise=max(1.,span.y-4.);
+      float floors=max(1.,round(rise/3.9));
+      float level=clamp(1.+(p.y-instanceMatrix[3].y-span.y*.5)/rise,0.,1.);
+      room=roof?p.xz:vec2(uv.x*max(1.,round(width/3.25)),(1.+(p.y-instanceMatrix[3].y-span.y*.5)/rise)*floors);
+      base=floors>=4.?vec3(.33,.33,.31):vec3(.182,.098,.068);
+      facade=vec3(roof?-2.:0.,abs(dot(instanceMatrix[3].xz,vec2(.87,.521))),level);
+      outside=mat3(modelMatrix)*normal;
+      world=(modelMatrix*p).xyz;
+    #else
+      room=uv;
+      world=position;
+      base=paint;
+      facade=front;
+      outside=normal;
+    #endif
+    vec4 eye=modelViewMatrix*p;
     gl_Position=projectionMatrix*eye;
   }
 `

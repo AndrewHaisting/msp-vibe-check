@@ -14,8 +14,8 @@ import { district } from './district.js'
 import { energyBlock } from './trails/energy-site.js'
 import { bruininksBlock } from './trails/campus.js'
 import { museumBlock } from './trails/museum-site.js'
-import { replaced, standins } from './tyler/masses.js'
-import { ringed } from './tyler/ring.js'
+import { sites } from './engine/catalog.js'
+import { parcels, silhouettes } from './engine/coverage.js'
 import { cityBlocks } from './blocks.js'
 import { school } from './school.js'
 import plan from './plan.json'
@@ -232,8 +232,15 @@ function highRises(scene, m, block, details) {
 export function city(scene, m, maps, shadows) {
   const city = cityBlocks(scene, maps, shadows)
   const occluders = cityBlocks(scene, maps, shadows)
-  const tyler = cityBlocks(scene, maps, shadows)
-  standins(tyler.block)
+  const locate = parcels(sites)
+  const context = new Map()
+  function districtGroup(x, z) {
+    const owner = locate(x, z)
+    if (!owner) return city
+    if (owner.replaced) return
+    if (!context.has(owner.id)) context.set(owner.id, cityBlocks(scene, maps, shadows))
+    return context.get(owner.id)
+  }
   const random = seedRandom(9392)
   const details = batch(scene)
   const tints = [0xad907b, 0x9b8776, 0x965f44, 0xa6977f, 0xb29b80, 0x876557, 0x957465, 0xcebc9c]
@@ -255,7 +262,10 @@ export function city(scene, m, maps, shadows) {
     const kind = random() > 0.4 ? 0 : 1
     if (id === 1499667524 || id === 324307572) continue
     if (id === 39771719 || id === 80313504 || islandHouse(outline) || campusBlock(id) || cinemaBlock(id)) occluders.block(outline,base,top,floors,hue,kind)
-    else if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
+    else if (id !== 23125944 && outline.some(([, z]) => z <= 80)) {
+      const mean = axis => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length
+      districtGroup(mean(0), mean(1))?.block(outline, base, top, floors, hue, kind)
+    }
   }
   function neighborhood(path, ...rest) {
     let x = 0, z = 0
@@ -264,10 +274,10 @@ export function city(scene, m, maps, shadows) {
       z += v / path.length
     }
     const s = station(x, z), v = -offset(x, z)
-    if ((x === 606 && z === 71.625) || replaced(x, z)) return
+    if (x === 606 && z === 71.625) return
     const custom = energyBlock(x,z) || bruininksBlock(x,z) || museumBlock(x, z) || shopsBlock(x, z) || millBlock(x, z) || westMills(s, v) || guthrieBlock(s, v)
-    const group = custom ? occluders : ringed(x, z) ? tyler : city
-    group.block(path, ...rest)
+    const group = custom ? occluders : districtGroup(x, z)
+    group?.block(path, ...rest)
   }
   district(buildings, neighborhood, occluders.block)
   occluders.finish(true)
@@ -276,11 +286,10 @@ export function city(scene, m, maps, shadows) {
   const crowns = highRises(scene, m, city.block, details)
   details.finish()
   const lights = city.finish()
-  const tylerLights = tyler.finish()
-  scene.userData.standins = { tyler: tylerLights.mesh }
+  const distant = silhouettes(scene, shadows, lights.mesh.material, sites, context)
   return (n) => {
     lights(n)
-    tylerLights(n)
+    distant(n)
     crowns(n)
     wing(n)
     mail(n)

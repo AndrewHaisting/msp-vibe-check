@@ -49,7 +49,7 @@ function bounds(scene) {
     for (const row of list) {
       const { obj, box } = row
       if (!obj.visible || !obj.layers.test(camera.layers)) continue
-      if (obj.userData.sectioned ? land(box) : visible(box) && !(obj.userData.workshop && behindHaze(box))) continue
+      if (obj.userData.sectioned ? land(box) : visible(box) && !((obj.userData.workshop || obj.userData.fogCull) && behindHaze(box))) continue
       row.mask = obj.layers.mask
       obj.layers.disableAll()
       masked.push(row)

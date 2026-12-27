@@ -1,3 +1,4 @@
+import { district } from './river/survey.js'
 import { programs } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
 import { stream } from './engine/stream.js'
@@ -79,7 +80,7 @@ export async function createWorld(renderer) {
   }
   release()
   await textures
-  const districts = stream(local, { renderer, toSun, compact, night: phase })
+  const districts = stream(local, { renderer, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   let night

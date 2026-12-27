@@ -2,11 +2,7 @@ import { sunGLSL } from '../trails/sun.js'
 import { refine } from './refine.js'
 import { grades } from '../trails/grades.js'
 import { poolsGLSL } from '../trails/light.js'
-import { mapShader } from '../earth.js'
-import { streetsUV } from '../streets.js'
-import cityDepth from '../city-depth.glsl'
-import upland from './upland.glsl'
-import { toSun } from '../sky.js'
+import { district, surface } from './survey.js'
 import { subgrade } from '../parkway/grade.js'
 import { tylerFloor } from '../tyler/ground.js'
 import { ringFloor } from '../tyler/ring.js'
@@ -23,22 +19,7 @@ import { shore } from '../bank.js'
 
 import { unpack } from './encoding.js'
 
-function district(maps, shadows, night) {
-  return {
-    ...shadows.uniforms, toSun: { value: toSun }, night,
-    meridian: maps.meridian, lamps: maps.lamps, streetMap: maps.streetMap,
-  }
-}
-
-const projection = `
-  uniform sampler2D streetMap;
-  uniform float night;
-  uniform vec3 toSun;
-  ${streetsUV}
-  ${mapShader}
-  ${cityDepth}
-  ${upland}
-`
+const projection = 'uniform float night;\n' + surface
 
 export function surveyPatches(scene, maps, shadows, night) {
   const amount = { value: 0 }

@@ -16,6 +16,9 @@ export function place(parent, site, manifest, tools) {
   const standin = parent.userData.standins?.[site.id]
   const turn = new T.Matrix4().makeRotationY(site.heading)
   const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain, fixtures: manifest.fixtures })
+  Object.assign(light.uniforms, tools.survey, {
+    surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
+  })
   const letters = manifest.lettering.length ? letterer() : null
   const materials = surfaces(light, letters?.map ?? null)
   const models = instanceGroups(manifest.placements)

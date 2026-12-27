@@ -31,8 +31,14 @@ export function cityShadows(renderer) {
       attribute vec3 paint;
       varying vec4 roof;
       void main() {
-        roof=vec4(position.y/300.,sqrt(paint));
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        vec4 p=vec4(position,1.);
+        #ifdef USE_INSTANCING
+          p=instanceMatrix*p;
+          roof=vec4(p.y/300.,.54,.38,.27);
+        #else
+          roof=vec4(p.y/300.,sqrt(paint));
+        #endif
+        gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
     fragmentShader: `
       varying vec4 roof;
@@ -47,6 +53,14 @@ export function cityShadows(renderer) {
     roofs: { value: roofs.texture },
     cast(geometry) {
       casters.add(new T.Mesh(geometry, depth))
+    },
+    instances(mesh) {
+      const block = new T.InstancedMesh(mesh.geometry, depth, 0)
+      block.matrixAutoUpdate = false
+      block.matrix.copy(mesh.matrix)
+      block.instanceMatrix = mesh.instanceMatrix
+      block.count = mesh.count
+      casters.add(block)
     },
     bake() {
       if (!dirty) return
