@@ -921,5 +921,64 @@
     ],
     "id": "find-and-cut-the-pixel-cost-over-the-rooftops",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer",
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "unchanged",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "I couldn't tell a 1 ms improvement from noise, which makes every small performance decision a guess.",
+    "evidence": "The same code measured 10.1 and 12.4 ms over the rooftops in separate launches. A backup was running on the laptop at the time.",
+    "approach": "The benchmark can now open two builds in one browser and alternate them round by round. It waits for shadows to finish and reports the middle difference between paired rounds.",
+    "result": "The scene is unchanged, and I kept the benchmark in commit 4735291. Two copies of one build agree within 0.1 ms. Earlier numbers from separate launches could be off by up to 2 ms. The journal wouldn't close this entry as kept, because it only counts scene and viewer commits. By then I had started testing a shader change, so this interval includes that first test.",
+    "measurements": [
+      {
+        "metric": "Largest difference between identical builds",
+        "value": 0.1,
+        "unit": "ms",
+        "context": "sign and rooftops, day and night, desktop"
+      },
+      {
+        "metric": "Rooftop frame, old viewer",
+        "value": 6.1,
+        "unit": "ms",
+        "context": "desktop, day, alternating"
+      },
+      {
+        "metric": "Rooftop frame, new viewer",
+        "value": 8.8,
+        "unit": "ms",
+        "context": "desktop, day, alternating"
+      }
+    ],
+    "startedAt": "2026-12-27T20:26:03.839Z",
+    "timestamp": "2026-12-27T20:27:55.226Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 293684,
+      "cachedInputTokens": 286042,
+      "outputTokens": 4136
+    },
+    "nestedStudyIds": [],
+    "title": "Compare two builds side by side in the benchmark",
+    "commits": [],
+    "id": "compare-two-builds-side-by-side-in-the-benchmark",
+    "researchRefs": []
   }
 ]
