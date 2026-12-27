@@ -95,7 +95,16 @@ const fragmentShader = sunGLSL + `
     #endif
     vec3 accent=paint.x<0.?vec3(.022,.152,1.):vec3(1.);
     float grazing=paint.x<0.?mix(1.,.082,abs(face.y)):1.;
-    color+=accent*tint*abs(paint.x)*night*grazing;
+    float courseType=paint.z;
+    float emission=abs(paint.x);
+    if(courseType>=6.) {
+      courseType-=4.;
+      vec2 q=unitPanel;
+      float falloff=exp(-abs(q.x-.5)*mix(3.8,9.,q.y)-2.85*(1.-q.y));
+      emission*=falloff;
+      accent=vec3(1.,.673,.313);
+    }
+    color+=accent*tint*emission*night*grazing;
     if(paint.z<=-10.) {
       vec2 uv=abs(unitPanel-.5);
       float d=length(vec2(.5-uv.y,uv.x*1.55));
@@ -119,12 +128,12 @@ const fragmentShader = sunGLSL + `
       float falloff=.56+.55*smoothstep(.05,.93,uv.y);
       color=(color*falloff*mix(.63,1.,night)+glass)*mix(.89,aperture*(.29+.71*mullion),close);
     }
-    if(paint.z>=5.) {
+    if(courseType>=5.) {
       vec2 uv=site.xz+site.y*.28;
       float chip=texture2D(ballast,uv*.435).r;
       float mixin=texture2D(ballast,uv.yx*.91).g;
       color*=clamp(.233+2.56*chip+1.14*mixin,.29,1.94)*(.42+1.22*dust);
-    }else if(paint.z>=4.) {
+    }else if(courseType>=4.) {
       vec2 uv=vec2(dot(site.xz,vec2(1.351,.419)),site.y);
       vec2 grid=uv/vec2(5.53,.924);
       vec2 cell=floor(grid);
@@ -143,13 +152,13 @@ const fragmentShader = sunGLSL + `
       float pool=pow(.5+.5*sin(uv.x*.497+.69*streak),4.);
       color+=night*height*vec3(.004,.017,.157)*pool*(1.-abs(face.y));
       color*=.86+.18*grain.y+near*(strip*.11-.48*max(band,seam));
-    }else if(paint.z>=2.) {
+    }else if(courseType>=2.) {
       vec2 uv=abs(face.y)>.5?site.xz:vec2(dot(site.xz,vec2(.885,-.466))+dot(site.xz,vec2(.466,.885)),site.y);
       float wash=texture2D(noiseMap,uv/vec2(4.8,69.)).z;
       vec3 chip=texture2D(noiseMap,uv/2.32).bga*8.-4.;
       color*=clamp(1.+.055*chip.z+.042*chip.x+.49*(wash-.5)+.34*(streak-.5),.58,1.33);
-      if(paint.z<3.) {
-        float bond=paint.z-2.;
+      if(courseType<3.) {
+        float bond=courseType-2.;
         vec2 grid=uv/vec2(bond*2.55,bond);
         float close=1.-smoothstep(.13,.76,max(fwidth(grid.x),fwidth(grid.y)));
         grid+=chip.xy*.012*close;
@@ -166,12 +175,12 @@ const fragmentShader = sunGLSL + `
         float iron=fract((site.y+.013*dust)/1.3);
         color*=.91+.09*smoothstep(.002,.034,min(iron,1.-iron));
       }
-    }else if(paint.z>0.) {
-      float course=fract((site.y+grain.r*.015)/paint.z);
+    }else if(courseType>0.) {
+      float course=fract((site.y+grain.r*.015)/courseType);
       float edge=min(course,1.-course);
-      float seam=fract((st.x+.73*floor(site.y/paint.z))/(2.35*paint.z));
+      float seam=fract((st.x+.73*floor(site.y/courseType))/(2.35*courseType));
       float gap=min(edge,min(seam,1.-seam)*2.35);
-      color*=mix(1.,.55+.45*smoothstep(.005,.052,gap),1.-smoothstep(.02,.32,fwidth(site.y/paint.z)));
+      color*=mix(1.,.55+.45*smoothstep(.005,.052,gap),1.-smoothstep(.02,.32,fwidth(site.y/courseType)));
     }
     vec3 air=mix(vec3(.386,.44,.497),vec3(.053,.067,.13),night);
     float fog=depth*${hazeGLSL};

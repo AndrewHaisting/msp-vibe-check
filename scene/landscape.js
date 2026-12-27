@@ -1,3 +1,4 @@
+import { pillsbury } from './trails/pillsbury.js'
 import { schoolGrounds } from './trails/delasalle.js'
 import { stadium } from './trails/stadium.js'
 import { netting } from './trails/netting.js'
@@ -41,6 +42,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   village(works, field)
   ruins(works, field)
   mills(works, field)
+  pillsbury(works, field)
   guthrie(scene, works, field)
   remembrance(scene, works, field)
   goldMedal(works, field)

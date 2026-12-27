@@ -1,3 +1,4 @@
+import { mainAprons } from './main-street.js'
 import { streetBridge } from './nicollet-street.js'
 import features from './features.json' with { type: 'json' }
 import paths from './paths.json' with { type: 'json' }
@@ -14,6 +15,7 @@ export function strips(visit) {
     visit(kind, width / 20, line, false, true)
   }
   streetBridge(visit)
+  mainAprons(visit)
   const words = unpack(packed, false)
   let x = 0,
     z = 0

@@ -9,7 +9,7 @@ float band(float distanceToLine, float halfWidth, float aa) {
 
 void main() {
   float d = abs(section.x), s = section.y, edge = section.z - d;
-  float kind = section.w==12.?8.:section.w;
+  float kind = section.w==12.?8.:section.w==17.?5.:section.w;
   vec2 aa = max(vec2(.001),fwidth(section.xy)*.68);
   vec2 noise = texture2D(grit, site.xz*.038).ba-.5;
   vec2 dust = texture2D(grit, site.xz*.27).ba-.5;
@@ -47,6 +47,7 @@ void main() {
   } else if (kind < 5.5) {
     base = vec3(.386,.348,.28);
     float joint = band(abs(fract(s/1.54)-.5)*1.54,.009,aa.y);
+    if(section.w==17.) joint=max(joint,band(abs(fract(d/1.82)-.5)*1.82,.01,aa.x));
     base *= (1.-.51*joint*close)*(.91+.09*smoothstep(.005,.047,edge));
     base *= 1.+.06*sin(floor(s/1.54+.5)*73.17)*close;
   } else if (kind < 6.5) {
