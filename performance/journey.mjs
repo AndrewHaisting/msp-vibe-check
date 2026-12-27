@@ -1,3 +1,4 @@
+import { uniqueShaders } from './cold.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { serve } from '../viewer/server.mjs'
@@ -87,19 +88,7 @@ try {
       const errors = []
       page.on('pageerror', e => errors.push(e.message))
       page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
-      const nonce = Math.floor(Math.random() * 10000000) + 1
-      await page.addInitScript(value => {
-        const gl = WebGL2RenderingContext.prototype
-        const source = gl.shaderSource
-        window.districtShaders = 0
-        gl.shaderSource = function(shader, code) {
-          if (code.includes('vTrait') && code.includes('gl_FragColor')) {
-            window.districtShaders++
-            code = code.replace(/void main\s*\(\s*\)\s*\{/, match => match + 'if(gl_FragCoord.x < -' + value + '.) discard;')
-          }
-          source.call(this, shader, code)
-        }
-      }, nonce)
+      const nonce = await uniqueShaders(page)
       await page.goto(server.url)
       await page.waitForFunction(() => window.riverBench)
       const session = await page.context().newCDPSession(page)

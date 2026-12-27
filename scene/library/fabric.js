@@ -44,6 +44,61 @@ export function fabric(T, light, { leaves = false, ...options } = {}) {
         if(night>.5)reflectedLight.directDiffuse+=diffuseColor.rgb*lampsAt(vBlock,normalize(blockFace+(blockFace.y>.7?vec3(relief.x,0.,relief.y):vec3(0.))*.3));
       `)
   }
-  material.customProgramCacheKey = () => 'tyler-fabric' + inked + leaves
+  material.customProgramCacheKey = () => 'district-fabric' + inked + leaves
   return material
+}
+
+export function surfaces(T, light, map) {
+  const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false }
+  return {
+    skin: fabric(T, light),
+    paint: fabric(T, light, offset),
+    foliage: fabric(T, light, { side: T.DoubleSide, leaves: true }),
+    glyphs: fabric(T, light, { map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
+  }
+}
+
+export function primer(T, scene, renderer) {
+  const depth = new T.DepthTexture(4, 4, T.UnsignedShortType)
+  depth.compareFunction = T.LessEqualCompare
+  depth.minFilter = depth.magFilter = T.LinearFilter
+  const target = new T.WebGLRenderTarget(4, 4, { depthTexture: depth, format: T.RedFormat })
+  renderer.initRenderTarget(target)
+  const lamps = new T.DataTexture(new Float32Array(12), 3, 1, T.RGBAFormat, T.FloatType)
+  lamps.needsUpdate = true
+  const map = new T.DataTexture(new Uint8Array(4), 1, 1)
+  map.needsUpdate = true
+  const values = {
+    night: 0, noiseBook: map, blockDepth: depth, blockSun: new T.Matrix4(), blockSky: map,
+    skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), lampBook: lamps, lampCells: map,
+  }
+  const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
+  const materials = surfaces(T, { uniforms }, map)
+  const geometry = new T.PlaneGeometry(1, 1)
+  for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
+  const root = new T.Group()
+  root.position.y = -1e7
+  for (const material of Object.values(materials)) {
+    const mesh = new T.Mesh(geometry, material)
+    mesh.frustumCulled = false
+    mesh.layers.set(1)
+    root.add(mesh)
+  }
+  scene.add(root)
+  return () => {
+    root.removeFromParent()
+    geometry.dispose()
+    map.dispose()
+    depth.dispose()
+    lamps.dispose()
+    target.dispose()
+  }
+}
+
+export function bindTraits(T, shape, bytes) {
+  const packed = new T.InterleavedBuffer(bytes, 12)
+  const signed = new T.InterleavedBuffer(new Int8Array(packed.array.buffer), 12)
+  shape.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 0, true))
+  shape.setAttribute('paint', new T.InterleavedBufferAttribute(packed, 4, 4, true))
+  shape.setAttribute('trait', new T.InterleavedBufferAttribute(packed, 4, 8))
 }

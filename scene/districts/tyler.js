@@ -1,6 +1,5 @@
 import { heading, toBlock, toRiver } from '../tyler/frame.js'
 import { mason } from './tyler/mason.js'
-import { fabric } from './tyler/fabric.js'
 import { blockLight } from './tyler/light.js'
 import { letterer } from './tyler/letters.js'
 import { openGround, pavement, lotMarks, frontMarks } from './tyler/ground.js'
@@ -13,7 +12,7 @@ import { avenue, avenueMarks, avenueShops, avenueFurniture, avenueTrees } from '
 import { yards, streets, homes, grove, sectors } from './tyler/around.js'
 import { utilities, signs, rearFence, tracks, wildEdge, lawns } from './tyler/works.js'
 
-export default function tyler({ T, root, renderer, toSun, night, compact, stage }) {
+export default function tyler({ T, root, surfaces, renderer, toSun, night, compact, stage }) {
   const block = new T.Group()
   const turn = new T.Matrix4().makeRotationY(heading)
   const [x, z] = toRiver(0, 0)
@@ -22,10 +21,7 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   root.add(block)
   const make = mason(T), letters = letterer(T)
   const light = blockLight({ T, renderer, toSun, night, turn, compact })
-  const skin = fabric(T, light)
-  const paint = fabric(T, light, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false })
-  const foliage = fabric(T, light, { side: T.DoubleSide, leaves: true })
-  const glyphs = fabric(T, light, { map: letters.map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })
+  const { skin, paint, foliage, glyphs } = surfaces(T, light, letters.map)
   const tools = { make, light, letters }
   const shapes = { triangulate: path => T.ShapeUtils.triangulateShape(path.map(([x, z]) => new T.Vector2(x, z)), []) }
 

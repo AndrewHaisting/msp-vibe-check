@@ -1,3 +1,4 @@
+import { uniqueShaders } from './cold.mjs'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release } from 'node:os'
 import { createHash } from 'node:crypto'
@@ -30,6 +31,7 @@ async function throttle(page) {
 }
 
 async function cold(page, url) {
+  const nonce = await uniqueShaders(page)
   await throttle(page)
   const requests = []
   page.on('request', request => {
@@ -48,7 +50,7 @@ async function cold(page, url) {
     if (!result?.ok() || !/^\d+$/.test(length)) throw Error('Unmeasured startup request ' + request.url())
     return { path: new URL(request.url()).pathname, bytes: Number(length) }
   }))
-  return { ms, transfers }
+  return { ms, transfers, nonce, shaders: await page.evaluate(() => window.districtShaders) }
 }
 
 async function measure(browser, server, html, profile) {

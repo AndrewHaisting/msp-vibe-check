@@ -1,3 +1,5 @@
+import { bindTraits } from '../../library/fabric.js'
+
 export const PLAIN = 0, BRICK = 1, CONCRETE = 2, RIBBED = 3, STEEL = 4, GLASS = 5, ASPHALT = 6, CORTEN = 7, WOOD = 8,
   GLOW = 9, MEMBRANE = 10, GRANITE = 11, PAINT = 12, STONE = 13, BLOCK = 14, SOIL = 15, TURF = 16, BALLAST = 17, LEAF = 18, BLADE = 19, BARK = 20, MESH = 21
 
@@ -163,12 +165,8 @@ export function mason(T) {
     build()
     if (!corners) return
     const shape = new T.BufferGeometry()
-    const packed = new T.InterleavedBuffer(bytes.slice(0, vertices * 12), 12)
-    const signed = new T.InterleavedBuffer(new Int8Array(packed.array.buffer), 12)
     shape.setAttribute('position', new T.BufferAttribute(position.slice(0, vertices * 3), 3))
-    shape.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 0, true))
-    shape.setAttribute('paint', new T.InterleavedBufferAttribute(packed, 4, 4, true))
-    shape.setAttribute('trait', new T.InterleavedBufferAttribute(packed, 4, 8))
+    bindTraits(T, shape, bytes.slice(0, vertices * 12))
     const used = index.subarray(0, corners)
     shape.setIndex(new T.BufferAttribute(vertices > 65535 ? used.slice() : new Uint16Array(used), 1))
     shape.computeBoundingSphere()

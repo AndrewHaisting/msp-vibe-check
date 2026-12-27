@@ -1,3 +1,4 @@
+import { primer, surfaces } from './library/fabric.js'
 import { districtController } from './districts.js'
 import { catalog } from './districts/catalog.js'
 import { nearbyController, sharedGeometry } from './nearby.js'
@@ -65,7 +66,8 @@ export async function createWorld(renderer) {
     renderer.setRenderTarget(bound)
     return compiled
   }
-  const tools = { T: shapes, renderer, warm, budget: 4, toSun, compact, batch, canvasMap, materials: m, night: phase, seedRandom, sharedGeometry, surface, V }
+  let primed = primer(shapes, scene, renderer)
+  const tools = { surfaces, T: shapes, renderer, warm, budget: 4, toSun, compact, batch, canvasMap, materials: m, night: phase, seedRandom, sharedGeometry, surface, V }
   const districts = districtController(local, nearby, tools, catalog)
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
@@ -116,6 +118,8 @@ export async function createWorld(renderer) {
       local.visible = visible
       if (visible) sky.reflect(scene, eye)
       draw(scene, eye, night)
+      primed?.()
+      primed = null
       return loading || pendingDetail
     },
   }
