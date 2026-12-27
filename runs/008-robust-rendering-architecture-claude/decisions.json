@@ -1202,5 +1202,46 @@
     "commits": [],
     "id": "draw-a-cheaper-river-reflection",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "shoreline",
+      "renderer"
+    ],
+    "disciplines": [
+      "materials",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "regression",
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "Hard-edged dark triangles showed along the sandy riverbank. I noticed them while comparing tree changes.",
+    "evidence": "The new ground shader read sand, distance inland and wetness once per triangle, so each triangle got one flat value.",
+    "approach": "I blended sand and distance first, which didn't remove the triangles. The cause was wetness, so I now blend that across each triangle too.",
+    "result": "I kept it. The bank fades smoothly into the water from both views I checked, and frame cost stays within 0.1 ms. All 91 tests pass.",
+    "startedAt": "2026-12-27T20:40:55.840Z",
+    "timestamp": "2026-12-27T20:42:50.696Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 652218,
+      "cachedInputTokens": 638666,
+      "outputTokens": 2944
+    },
+    "nestedStudyIds": [],
+    "title": "Blend the sand and grass on the riverbank",
+    "commits": [
+      "4104975f734f5e9630ca2ae1e123d252c9a9c6cd"
+    ],
+    "id": "blend-the-sand-and-grass-on-the-riverbank",
+    "researchRefs": []
   }
 ]
