@@ -1,7 +1,7 @@
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
 import { cpus } from 'node:os'
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { deserialize, serialize } from 'node:v8'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -210,12 +210,63 @@ function sort({ soups, instances, lamps }, catalog) {
   return [...cells.values()]
 }
 
+const alive = pid => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return error.code === 'EPERM'
+  }
+}
+
+const wait = ms => new Promise(done => setTimeout(done, ms))
+
+export async function alone(file, work, { pause = 200, waiting = () => {} } = {}) {
+  const mine = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}`
+  writeFileSync(mine, String(process.pid))
+  try {
+    for (let told = false; ; await wait(pause)) {
+      try {
+        linkSync(mine, file)
+        break
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error
+      }
+      let holder
+      try { holder = Number(readFileSync(file, 'utf8')) } catch { continue }
+      if (!alive(holder)) {
+        const stale = mine + '.stale'
+        try { renameSync(file, stale) } catch { continue }
+        if (Number(readFileSync(stale, 'utf8')) !== holder) try { linkSync(stale, file) } catch {}
+        rmSync(stale, { force: true })
+        continue
+      }
+      if (!told) waiting(holder)
+      told = true
+    }
+  } finally {
+    rmSync(mine, { force: true })
+  }
+  try {
+    return await work()
+  } finally {
+    rmSync(file, { force: true })
+  }
+}
+
 export const places = ['./places/riverfront/place.js', './places/tyler-street/place.js']
 
 export async function compile({ sources = places, extra, quiet = false } = {}) {
+  mkdirSync(cache, { recursive: true })
   const codes = await Promise.all(sources.map(bundlePlace))
   const folder = join(cache, fingerprint(Buffer.concat(codes), sources, extra))
-  if (existsSync(join(folder, 'city.json'))) return folder
+  const built = () => existsSync(join(folder, 'city.json'))
+  if (built()) return folder
+  const waiting = pid => quiet || console.log(`waiting for the build in process ${pid}`)
+  return alone(join(cache, 'building'), () => built() ? folder : assemble({ folder, codes, sources, extra, quiet }), { waiting })
+}
+
+async function assemble({ folder, codes, sources, extra, quiet }) {
   const started = performance.now(), log = (...words) => quiet || console.log(`${((performance.now() - started) / 1000).toFixed(1).padStart(6)} s`, ...words)
   const work = folder + '.partial'
   rmSync(work, { recursive: true, force: true })
