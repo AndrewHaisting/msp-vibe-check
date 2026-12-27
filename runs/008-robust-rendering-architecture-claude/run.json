@@ -6,6 +6,21 @@
   "startedAt": "2026-12-27T18:18:18.978Z",
   "baseCommit": "2923080b284dba8c6e7ef42884eff513f9931411",
   "promptCommit": "3d8ee32d3907f8bd0c9b5a38c8405f4fd6f3fbf0",
-  "usage": null,
-  "effort": "low"
+  "usage": {
+    "basis": "measured",
+    "inputTokens": 85351385,
+    "cachedInputTokens": 83058443,
+    "outputTokens": 639007
+  },
+  "effort": "low",
+  "endedAt": "2026-12-27T23:45:46.614Z",
+  "endCommit": "4eb04a7022628398786dcb56b22f39c402f54101",
+  "compactions": [
+    "2026-12-27T18:28:30.803Z",
+    "2026-12-27T18:44:28.299Z",
+    "2026-12-27T19:11:05.492Z",
+    "2026-12-27T20:20:16.187Z",
+    "2026-12-27T21:56:43.072Z",
+    "2026-12-27T23:02:22.821Z"
+  ]
 }
