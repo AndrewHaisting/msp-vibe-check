@@ -1,3 +1,5 @@
+import { profiles, throttle } from './lab.mjs'
+import { targets } from './targets.mjs'
 import { uniqueShaders } from './cold.mjs'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release } from 'node:os'
@@ -16,20 +18,6 @@ const base = against && JSON.parse(readFileSync(against))
 if (!output?.endsWith('.json')) throw Error('Use npm run bench -- REPORT.json [--focus FOCUS.json] [--against BASE.json]')
 if (existsSync(output)) throw Error('Choose a fresh report path. Already exists: ' + output)
 const poses = route(focus ? JSON.parse(readFileSync(focus)) : [])
-const profiles = {
-  compact: { viewport: { width: 448, height: 891 }, deviceScaleFactor: 2.25, hasTouch: true, isMobile: true },
-  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
-}
-
-async function throttle(page) {
-  const session = await page.context().newCDPSession(page)
-  await session.send('Network.enable')
-  await session.send('Network.setCacheDisabled', { cacheDisabled: true })
-  await session.send('Network.emulateNetworkConditions', {
-    offline: false, latency: 100, downloadThroughput: 625000, uploadThroughput: 625000,
-  })
-}
-
 async function cold(page, url) {
   const nonce = await uniqueShaders(page)
   await throttle(page)
@@ -71,7 +59,7 @@ async function measure(browser, server, html, profile) {
   }
   const load = () => visit(page => cold(page, server.url))
   const loads = [await load()]
-  if (loads[0].ms > 10000) loads.push(await load())
+  if (loads[0].ms > targets.coldLoadMs) loads.push(await load())
   const play = () => visit(async page => {
     await page.route(server.url + '/', route => route.fulfill({ contentType: 'text/html', body: html }))
     await page.goto(server.url)
@@ -111,7 +99,7 @@ try {
       if (data.retry) {
         const issue = timingIssue(data.frames, data.retry)
         if (issue) report.issues.push(name + ' ' + issue)
-        else report.warnings.push(name + ' timing miss did not repeat')
+        else report.warnings.push(name + ' timing miss did not repeat, inspect both attempts')
       }
       const context = [report.date, report.digest.slice(0, 12), report.host.join(' '), data.gpu,
         'Chrome ' + report.chrome, name === 'compact' ? 'compact proxy' : 'desktop',

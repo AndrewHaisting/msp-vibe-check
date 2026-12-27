@@ -1110,5 +1110,33 @@
     "url": "https://tivolilighting.com/wp-content/uploads/Tivoli_Assets/Product_SpecSheet_Files/3077-ADAPT%20Commercial%20String%20Light_SS_10-16-25%20v2.pdf",
     "publisher": "Tivoli Lighting",
     "type": "other"
+  },
+  {
+    "id": "web-dev-rendering",
+    "title": "Rendering performance",
+    "url": "https://web.dev/articles/rendering-performance",
+    "publisher": "Google",
+    "type": "other"
+  },
+  {
+    "id": "web-dev-inp",
+    "title": "Interaction to Next Paint (INP)",
+    "url": "https://web.dev/articles/inp",
+    "publisher": "Google",
+    "type": "other"
+  },
+  {
+    "id": "mdn-clientwaitsync",
+    "title": "WebGL2RenderingContext: clientWaitSync() method",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/clientWaitSync",
+    "publisher": "MDN Web Docs",
+    "type": "other"
+  },
+  {
+    "id": "mdn-webgl-budget",
+    "title": "WebGL best practices",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices",
+    "publisher": "MDN Web Docs",
+    "type": "other"
   }
 ]

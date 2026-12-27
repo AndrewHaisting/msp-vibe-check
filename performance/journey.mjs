@@ -1,7 +1,5 @@
-import { uniqueShaders } from './cold.mjs'
+import { profiles, save, visit, withServer } from './lab.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { chromium } from 'playwright-core'
-import { serve } from '../viewer/server.mjs'
 import { streetHeight } from '../scene/tyler/ground.js'
 import { toBlock } from '../scene/tyler/frame.js'
 
@@ -9,10 +7,6 @@ const folder = process.argv[2]
 if (!folder) throw Error('Supply a new results directory')
 await mkdir(folder)
 const ground = streetHeight(...toBlock(-661.66, -1998.2))
-const profiles = {
-  compact: { viewport: { width: 448, height: 891 }, deviceScaleFactor: 2.25, hasTouch: true, isMobile: true },
-  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
-}
 
 async function journey(ground) {
   const { renderer, world, view } = window.riverBench
@@ -79,36 +73,15 @@ async function journey(ground) {
   return { results, images }
 }
 
-const server = await serve({ journal: true, preview: true })
-try {
-  for (const [name, profile] of Object.entries(profiles)) {
-    const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--disable-gpu-shader-disk-cache', '--enable-precise-memory-info', '--js-flags=--expose-gc'] })
-    try {
-      const page = await browser.newPage(profile)
-      const errors = []
-      page.on('pageerror', e => errors.push(e.message))
-      page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
-      const nonce = await uniqueShaders(page)
-      await page.goto(server.url)
-      await page.waitForFunction(() => window.riverBench)
-      const session = await page.context().newCDPSession(page)
-      await session.send('Network.enable')
-      await session.send('Network.emulateNetworkConditions', {
-        offline: false, latency: 100, downloadThroughput: 625000, uploadThroughput: 625000,
-      })
-      const { results, images } = await page.evaluate(journey, ground)
-      if (errors.length) throw Error(errors.join('\n'))
-      for (const [label, data] of Object.entries(images))
-        await writeFile(folder + '/' + name + '-' + label + '.webp', Buffer.from(data, 'base64'))
-      const shaders = await page.evaluate(() => window.districtShaders)
-      if (!shaders) throw Error('No district shader observed')
-      const report = { shaders, nonce, chrome: browser.version(), profile, ground, results }
-      await writeFile(folder + '/' + name + '.json', JSON.stringify(report, null, 2) + '\n')
-      console.table(results.map(({ name, ready, max, stalls, peakTriangles, geometries }) => ({ name, ready, max, stalls, peakTriangles, geometries })))
-    } finally {
-      await browser.close()
-    }
+await withServer(async server => {
+  for (const name of Object.keys(profiles)) {
+    const { images, ...report } = await visit(server, name, async page => ({
+      ground, ...await page.evaluate(journey, ground),
+    }))
+    for (const [label, data] of Object.entries(images))
+      await writeFile(folder + '/' + name + '-' + label + '.webp', Buffer.from(data, 'base64'))
+    await save(folder + '/' + name + '.json', report)
+    console.table(report.results.map(({ name, ready, max, stalls, peakTriangles, geometries }) =>
+      ({ name, ready, max, stalls, peakTriangles, geometries })))
   }
-} finally {
-  server.close()
-}
+}, { root: process.argv[3] })

@@ -4,6 +4,7 @@ import { buildScene } from '../scene/build.mjs'
 import { haze } from '../scene/haze.js'
 import { farPlane } from '../scene/navigation.js'
 import { route } from '../performance/route.mjs'
+import { inputIssues, motionIssues } from '../performance/targets.mjs'
 import { assess, compare, needsReplay, summarize, timingIssue, visibilityIssue } from '../performance/score.mjs'
 
 test('renderer access stays out of production', async () => {
@@ -21,8 +22,8 @@ test('the same route runs on each tier and focus adds coverage', () => {
   assert.throws(() => route([{ ...extra[0], night: 'yes' }]))
 })
 
-const sizes = { raw: 7000000, gzip: 4500000 }
-const loads = [{ ms: 8000, transfers: [{ path: '/', bytes: sizes.gzip }] }]
+const sizes = { raw: 7000000, gzip: 3000000 }
+const loads = [{ ms: 6000, transfers: [{ path: '/', bytes: sizes.gzip }] }]
 
 function sample() {
   const poses = route()
@@ -52,8 +53,8 @@ test('reject software, quality cuts and absolute budget failures', () => {
   const { results: { compact } } = sample()
   assert.deepEqual(assess('compact', compact, compact.summary), [])
   const bad = { ...compact, gpu: 'ANGLE SwiftShader', width: 400 }
-  const metrics = { ...compact.summary, peakTriangles: 2350001, peakCalls: 451, coldLoadMs: 10001 }
-  assert.equal(assess('compact', bad, metrics).length, 5)
+  const metrics = { ...compact.summary, startupBytes: 3250001, coldLoadMs: 6501 }
+  assert.equal(assess('compact', bad, metrics).length, 4)
 })
 
 test('growth warns within budget and an incompatible baseline skips comparison', () => {
@@ -84,7 +85,7 @@ test('only repeatable stalls or sustained timing misses fail', () => {
   assert.match(timingIssue(frames, retry), /frame 20/)
   for (const frame of [...frames, ...retry]) frame.interval = 20
   assert.equal(needsReplay(frames), true)
-  assert.match(timingIssue(frames, retry), /p99/)
+  assert.match(timingIssue(frames, retry), /P99/)
 })
 
 test('full speed flight reverses in half a second and returns at night', () => {
@@ -112,9 +113,9 @@ test('startup budget includes separate requests and keeps the larger transfer on
   const asset = { path: '/detail', bytes: 250001 }
   const first = { ms: 10500, transfers: [...loads[0].transfers, asset, asset] }
   const metrics = summarize(compact.frames, poses, [first, ...loads], sizes)
-  assert.equal(metrics.coldLoadMs, 8000)
-  assert.equal(metrics.startupBytes, 5000002)
-  assert.deepEqual(assess('compact', compact, metrics), ['startupBytes 5000002 exceeds 5000000'])
+  assert.equal(metrics.coldLoadMs, 6000)
+  assert.equal(metrics.startupBytes, 3500002)
+  assert.deepEqual(assess('compact', compact, metrics), ['startupBytes 3500002 exceeds 3250000'])
   assert.throws(() => summarize(compact.frames, poses, [{ transfers: [asset] }], sizes), /startup HTML/)
 })
 
@@ -131,4 +132,30 @@ test('Tyler Street checks arrival, departure and reentry at focus endpoints', as
   away.districts.tyler = false
   frames.at(-1).districts = { other: true }
   assert.match(visibilityIssue(frames, poses), /expected tyler loaded/)
+})
+
+test('counts identify growth while CPU time and missed frames bound motion', () => {
+  const { results: { compact } } = sample()
+  const rich = { ...compact.summary, peakTriangles: 38000000, peakCalls: 1234 }
+  assert.deepEqual(assess('compact', compact, rich), [])
+  assert.deepEqual(motionIssues(rich, 1080), [])
+  for (const [key, value] of Object.entries({ frameTimeP99: 18, frameTimeMax: 51, lateFrames: 3, submitP95: 6.1 })) {
+    assert.match(motionIssues({ ...rich, [key]: value }, 1080)[0], new RegExp(key))
+  }
+  const { frames } = compact
+  const copy = structuredClone(frames)
+  for (const i of [4, 185, 606]) {
+    frames[i].interval = 33
+    copy[i + 26].interval = 33
+  }
+  assert.match(timingIssue(frames, copy), /lateFrames/)
+})
+
+test('the input probe caps app work and reports touch delivery separately', () => {
+  const data = { ready: 4000, results: [{ phase: 'first', render: { p95: 8, max: 25 }, next: { p95: 66 } }] }
+  assert.deepEqual(inputIssues('compact', data), [])
+  assert.match(inputIssues('desktop', data)[0], /callbackP95/)
+  data.ready++
+  data.results[0].render.max = 60
+  assert.equal(inputIssues('compact', data).length, 2)
 })

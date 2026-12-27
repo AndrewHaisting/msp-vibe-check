@@ -1,3 +1,4 @@
+import { exceeded, motionIssues, targets } from './targets.mjs'
 import { segmentFrames } from './route.mjs'
 import { earthRadius } from '../scene/globe.js'
 
@@ -17,7 +18,7 @@ export function visibilityIssue(frames, poses) {
   return null
 }
 
-function frameStats(frames) {
+export function frameStats(frames) {
   const peak = key => Math.max(...frames.map(frame => frame[key]))
   const sorted = key => frames.map(frame => frame[key]).sort((a, b) => a - b)
   const percentile = (values, p) => values[Math.ceil(p * frames.length) - 1]
@@ -47,32 +48,31 @@ export function summarize(frames, poses, loads, sizes) {
 }
 
 const limits = {
-  compact: { width: 560, height: 1113, peakCalls: 450, peakTriangles: 2350000 },
-  desktop: { width: 2190, height: 1369, peakCalls: 590, peakTriangles: 5000000 },
+  compact: { width: 560, height: 1113 },
+  desktop: { width: 2190, height: 1369 },
 }
 
 export function assess(name, data, summary) {
-  const { width, height, ...budget } = limits[name]
+  const { width, height } = limits[name]
   const issues = []
   if (data.compact !== (name === 'compact') || data.width !== width || data.height !== height)
     issues.push('wrong tier or drawing resolution')
   if (!data.gpu || /swiftshader|llvmpipe|software|lavapipe|^WebKit WebGL$/i.test(data.gpu))
     issues.push('hardware GPU unconfirmed')
-  for (const [key, cap] of Object.entries({
-    ...budget, startupBytes: 5000000, coldLoadMs: 10000,
-  })) {
-    if (!Number.isFinite(summary[key]) || summary[key] > cap)
-      issues.push(key + ' ' + summary[key] + ' exceeds ' + cap)
-  }
+  issues.push(...exceeded(summary, { startupBytes: targets.startupBytes, coldLoadMs: targets.coldLoadMs }))
   return issues
 }
 
 export function needsReplay(frames) {
-  return frameStats(frames).frameTimeP99 > 17 || frames.some(f => f.interval > 25)
+  return motionIssues(frameStats(frames), frames.length).length > 0 || frames.some(f => f.interval > 25)
 }
 
 export function timingIssue(frames, retry) {
-  if (frameStats(frames).frameTimeP99 > 17 && frameStats(retry).frameTimeP99 > 17) return 'p99 exceeded 17 ms twice'
+  if (retry.length !== frames.length) return 'incomplete timing retry'
+  const misses = set => motionIssues(frameStats(set), set.length)
+  const first = misses(frames)
+  const second = misses(retry)
+  if (first.length && second.length) return 'missed timing twice (' + first.join(', ') + ' / ' + second.join(', ') + ')'
   const index = frames.findIndex((f, i) => f.interval > 25 &&
     retry.slice(Math.max(0, i - 2), i + 3).some(other => other.interval > 25))
   return index < 0 ? null : 'repeated stall near frame ' + index
