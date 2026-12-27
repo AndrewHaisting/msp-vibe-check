@@ -4,7 +4,7 @@ const iron = 0x3a3d3f, zinc = 0x9a9d9b, porcelain = 0xd9d5c8, warm = 0xffc98a
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const lerp = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t)
 
-const glass = [[.026, .014], [.038, .021], [.05, .0225], [.061, .017], [.068, .008], [.07, .001]]
+const glass = [[.026, .014], [.038, .021], [.05, .0225], [.061, .017], [.068, .008], [.07, 0]]
 export const socketReach = .034, tubeRadius = .0075, clipReach = .014
 
 export function along(path, distance) {

@@ -166,6 +166,28 @@ test('no view draws an invalid pixel, by day or night', async t => {
   assert.deepEqual(bad, [])
 })
 
+test('a browser without reversed depth falls back to the tuned near plane', async t => {
+  const page = await browser.newPage({ viewport: { width: 640, height: 400 }, reducedMotion: 'reduce' }), errors = []
+  t.after(() => page.close())
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.addInitScript(() => {
+    const get = WebGL2RenderingContext.prototype.getExtension
+    WebGL2RenderingContext.prototype.getExtension = function (name) { return name === 'EXT_clip_control' ? null : get.call(this, name) }
+  })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.cityBench)
+  await nextFrame(page)
+  const shown = async () => ({ picture: await scene(page), deep: await page.evaluate(() => cityBench.engine.deep), near: await page.evaluate(() => cityBench.camera.near) })
+  const plain = await shown()
+  const usual = await open(t, { viewport: { width: 640, height: 400 } })
+  assert.equal(plain.deep, false)
+  assert.ok(plain.near > .08)
+  assert.deepEqual(await usual.evaluate(() => [cityBench.engine.deep, cityBench.camera.near]), [true, .04])
+  await same(page, plain.picture, await scene(usual))
+  assert.deepEqual(errors, [])
+})
+
 test('a graphics reset brings back the same night view', async t => {
   const page = await open(t, { viewport: { width: 1024, height: 640 } })
   await page.getByRole('button', { name: 'Night' }).click()

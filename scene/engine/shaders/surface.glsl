@@ -1,4 +1,5 @@
-in vec3 site, face, tint;
+in vec3 ahead, face, tint;
+vec3 site;
 in vec3 along;
 flat in vec4 trait;
 flat in float frame;
@@ -45,7 +46,7 @@ vec3 frontage(float kind, float seed, vec2 room, vec3 base, vec3 n, out vec3 pan
 vec4 laneMarks(vec2 at, float half_, float kind, vec3 base, vec2 uv, float px, out float cover){
   float u=at.x*half_, d=half_-abs(u);
   float aa=max(.004,fwidth(u)*.7);
-  vec2 gx=dFdx(site.xz), gy=dFdy(site.xz);
+  vec2 gx=dFdx(ahead.xz), gy=dFdy(ahead.xz);
   float ux=dFdx(u), uy=dFdy(u);
   float det=gx.x*gy.y-gx.y*gy.x;
   vec2 slope=abs(det)>1e-9?normalize(vec2(ux*gy.y-uy*gx.y,uy*gx.x-ux*gy.x)/det+1e-6):vec2(1.,0.);
@@ -80,8 +81,9 @@ vec4 laneMarks(vec2 at, float half_, float kind, vec3 base, vec2 uv, float px, o
 
 void main(){
   float kind=trait.x, seed=trait.y, age=trait.z/100., extra=trait.w/100.;
-  vec3 ray=site-cameraPosition;
-  vec3 facet=cross(dFdx(site),dFdy(site));
+  site=ahead+cameraPosition;
+  vec3 ray=ahead;
+  vec3 facet=cross(dFdx(ahead),dFdy(ahead));
   float breadth=length(facet);
   vec3 flatN=breadth>1e-12?facet/breadth:-normalize(ray);
   if(dot(flatN,ray)>0.)flatN=-flatN;

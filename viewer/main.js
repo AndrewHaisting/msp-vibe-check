@@ -14,7 +14,7 @@ import { compact } from './profile.js'
 import { teleport } from './teleport.js'
 
 const swipeDistance = 24
-const slowArrival = 700
+const slowArrival = 700, closest = .04
 const bookmark = 'view before graphics reset'
 export const hours = { day: chicago(2026, 8, 7, 18), night: chicago(2026, 8, 7, 22, 30) }
 const notice = document.querySelector('#notice')
@@ -84,7 +84,7 @@ async function start() {
   }
 
   function lens(eye) {
-    eye.near = ground?.nearPlane(eye.position) ?? .1
+    eye.near = engine.deep ? closest : ground?.nearPlane(eye.position) ?? .1
     eye.far = farPlane(eye.position.y)
     eye.updateProjectionMatrix()
   }

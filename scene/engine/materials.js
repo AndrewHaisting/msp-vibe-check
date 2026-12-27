@@ -36,14 +36,14 @@ void main(){
   color=vec4(tint*COVER,site.y);
 }`
 
-export function materials(uniforms, cascades) {
+export function materials(uniforms, cascades, deep) {
   const make = (name, fragmentShader, { defines = {}, vertexShader = vertex, ...options } = {}) => new RawShaderMaterial({ name, glslVersion: GLSL3, vertexShader, fragmentShader, uniforms, defines, ...options })
   const lit = precise + '#define CASCADES ' + cascades + '\n' + noise + light
   const sheet = lit + survey + fabric + surface
   const never = 'vec3 lookIn('
   const plain = sheet.replace(sheet.slice(sheet.indexOf(never), sheet.indexOf('vec4 laneMarks(')), '')
   const glazed = lit + survey + fabric.replace(/vec3 clad\([\s\S]*$/, '') + rooms + taproom + surface
-  const siteFirst = code => code.replace('uniform vec3 cameraPosition', 'in vec3 site;\nuniform vec3 cameraPosition').replace('\nin vec3 site, face, tint;', '\nin vec3 face, tint;')
+  const siteFirst = code => code.replace('uniform vec3 cameraPosition', 'vec3 site;\nuniform vec3 cameraPosition').replace('\nin vec3 ahead, face, tint;\nvec3 site;', '\nin vec3 ahead, face, tint;')
   const plants = { defines: { PLANT: 1 }, side: DoubleSide }
   return {
     layers: [
@@ -60,7 +60,7 @@ export function materials(uniforms, cascades) {
     land: make('land', shape, { defines: { COVER: '1.' }, side: DoubleSide }),
     landWater: make('land water', shape, { defines: { COVER: 'vec3(-3.,1.,1.)' }, side: DoubleSide }),
     landPlant: make('land plant', shape, { defines: { PLANT: 1, COVER: '1.' }, side: DoubleSide }),
-    dome: make('sky', lit + survey + dome, { vertexShader: screen.replace('DEPTH', '.9999999'), depthWrite: false }),
+    dome: make('sky', lit + survey + dome, { vertexShader: screen.replace('DEPTH', deep ? '1e-9' : '.9999999'), depthWrite: false }),
     blur: make('blur', precise + blur, { vertexShader: screen.replace('DEPTH', '0.'), depthTest: false, depthWrite: false }),
     post: make('post', precise + post, { vertexShader: screen.replace('DEPTH', '0.'), depthTest: false, depthWrite: false }),
   }

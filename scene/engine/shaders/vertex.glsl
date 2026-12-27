@@ -10,7 +10,7 @@ uniform highp sampler2D garden;
 uniform highp sampler2D speciesBook;
 uniform float season, clock;
 #endif
-out vec3 site, face, tint;
+out vec3 site, ahead, face, tint;
 #ifdef PLANT
 out vec2 card;
 #endif
@@ -85,6 +85,7 @@ void main(){
   tint*=tint.r>=0.?1.:0.;
 #endif
   site=p;
+  ahead=p-cameraPosition;
   face=n;
   vec4 view=viewMatrix*vec4(p,1.);
   float reach=length(view.xyz);

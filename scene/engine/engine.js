@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DepthTexture, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, IntType,
+  BufferAttribute, BufferGeometry, Color, DepthTexture, FloatType, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, IntType,
   LessEqualCompare, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Plane, Points, RedFormat, RepeatWrapping, Scene, Texture,
   UnsignedIntType, UnsignedShortType, Uint32BufferAttribute, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from 'three'
@@ -47,6 +47,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   const gl = renderer.getContext()
   if (!gl.getExtension('EXT_color_buffer_float')) gl.getExtension('EXT_color_buffer_half_float')
   gl.getExtension('OES_texture_float_linear')
+  const deep = renderer.extensions.has('EXT_clip_control')
 
   const book = skyTable()
   const depthMap = new DepthTexture(settings.shadow * 3, settings.shadow * 2, profile === 'compact' ? UnsignedShortType : UnsignedIntType)
@@ -67,7 +68,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     meridian: { value: null }, meridianReady: { value: 0 }, sprays: { value: null }, bark: { value: null },
     lookAlong: { value: new Matrix3() }, frameMap: { value: null }, bloomMap: { value: null }, bloomGain: { value: 0 },
   }
-  const kit = materials(uniforms, reaches.length)
+  const kit = materials(uniforms, reaches.length, deep)
   const lamps = lampGrid(uniforms), glow = glowMap(uniforms)
   const plants = garden(renderer, uniforms, catalog)
   const mainBeds = plants.lists(), sideBeds = plants.lists(), mirrorBeds = plants.lists()
@@ -333,12 +334,35 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     }
   }
 
+  const pupil = new PerspectiveCamera()
+  pupil.matrixAutoUpdate = pupil.matrixWorldAutoUpdate = false
+  pupil._reversedDepth = deep
+  function reversed(work) {
+    if (!deep) return work()
+    renderer.state.buffers.depth.setReversed(true)
+    const result = work()
+    renderer.state.buffers.depth.setReversed(false)
+    return result
+  }
+  function look(target, camera) {
+    pupil.matrixWorld.copy(camera.matrixWorld)
+    pupil.matrixWorldInverse.copy(camera.matrixWorldInverse)
+    const from = camera.projectionMatrix.elements, to = pupil.projectionMatrix.copy(camera.projectionMatrix).elements
+    if (deep) for (let i = 0; i < 4; i++) to[i * 4 + 2] = (from[i * 4 + 3] - from[i * 4 + 2]) / 2
+    renderer.setRenderTarget(target)
+    reversed(() => {
+      renderer.clear()
+      renderer.render(stage, pupil)
+    })
+  }
+
   let film, bloom = []
   function targets(width, height) {
     if (film?.width === width && film.height === height) return
     film?.dispose()
     bloom.forEach(b => b.dispose())
-    film = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: settings.samples, magFilter: LinearFilter, minFilter: LinearFilter, generateMipmaps: false })
+    film = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: settings.samples, magFilter: LinearFilter, minFilter: LinearFilter, generateMipmaps: false, resolveDepthBuffer: false })
+    if (deep) film.depthTexture = new DepthTexture(width, height, FloatType)
     const small = [Math.max(2, width >> 2), Math.max(2, height >> 2)]
     bloom = [0, 1].map(() => new WebGLRenderTarget(...small, { type: HalfFloatType, depthBuffer: false, magFilter: LinearFilter, minFilter: LinearFilter }))
   }
@@ -387,7 +411,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const w = Math.round(width / 3), h = Math.round(height / 3)
     if (mirror?.width !== w || mirror.height !== h) {
       mirror?.dispose()
-      mirror = new WebGLRenderTarget(w, h, { type: HalfFloatType, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true })
+      mirror = new WebGLRenderTarget(w, h, { type: HalfFloatType, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, resolveDepthBuffer: false })
+      if (deep) mirror.depthTexture = new DepthTexture(w, h, FloatType)
     }
     const m = camera.matrixWorld.elements
     glass.matrixWorld.set(m[0], -m[4], m[8], m[12], -m[1], m[5], -m[9], 2 * level - m[13], m[2], -m[6], m[10], m[14], 0, 0, 0, 1)
@@ -415,9 +440,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.lens.value = scale
     uniforms.mirrorMap.value = null
     stage.children = inTurn(meshes)
-    renderer.setRenderTarget(mirror)
-    renderer.clear()
-    renderer.render(stage, glass)
+    look(mirror, glass)
     uniforms.mirrorMap.value = mirror.texture
     uniforms.lens.value = height * camera.projectionMatrix.elements[5] / 2
   }
@@ -461,9 +484,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     aimDome(camera)
     meshes.push(dome)
     stage.children = inTurn(meshes)
-    renderer.setRenderTarget(film)
-    renderer.clear()
-    renderer.render(stage, camera)
+    look(film, camera)
     if (uniforms.bloomGain.value > .02) {
       const { frameMap, run, first } = blur.uniforms
       frameMap.value = film.texture
@@ -506,7 +527,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const onto = async (target, list, geometry, Kind = Mesh) => {
       scene.children = list.map(m => new Kind(geometry, m))
       renderer.setRenderTarget(target)
-      const done = renderer.compileAsync(scene, camera)
+      const compile = () => renderer.compileAsync(scene, camera)
+      const done = target === film ? reversed(compile) : compile()
       renderer.setRenderTarget(null)
       return done
     }
@@ -532,7 +554,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   }
 
   return {
-    warm, refine, render, setTime, uniforms, counts, settings,
+    deep, warm, refine, render, setTime, uniforms, counts, settings,
     tick(seconds) { uniforms.clock.value = seconds % 3600 },
     get status() { return { sharp: last.blur <= roughShare * renderer.domElement.height * 1.05 && !plants.bare, missing: last.missing, blur: last.blur, settled: settled(), pending: stream.pending, failing: stream.failing, downloaded: stream.downloaded } },
     get sky() { return sky },
