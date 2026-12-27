@@ -1,4 +1,4 @@
-import { usageTotal, card, esc, frameUrl, icon, route, runName, runSpend, updateClocks, words } from './ui.js'
+import { usageTotal, card, esc, frameUrl, icon, pullLink, route, runName, runSpend, updateClocks, words } from './ui.js'
 import { tokenDetail, detail, entriesFor, item, pager } from './journal.js'
 
 const by = id => document.getElementById(id)
@@ -7,7 +7,7 @@ const get = (key, fallback) => { try { return JSON.parse(localStorage[key]) ?? f
 const save = (key, value) => { try { localStorage[key] = JSON.stringify(value) } catch { /* private browsing */ } }
 const read = new Set(get('readEntries', []))
 const archive = document.documentElement.hasAttribute('data-archive')
-let data, lastSync, inFlight
+let data, lastSync, inFlight, checkingPulls = archive
 
 // Keep stable content mounted while durations, counters and usage change.
 function put(el, html) {
@@ -135,7 +135,7 @@ function overview() {
     }
     el.counts = counts
   })
-  initialized = true
+  initialized = !checkingPulls
   by('updates').textContent = announcements.join('. ')
 }
 $cards.addEventListener('animationend', e => {
@@ -197,6 +197,7 @@ async function showDocument(link) {
       markdown.replaceChildren(pre)
     } else markdown.innerHTML = new Marked({ renderer }).parse(source)
     markdown.scrollTop = 0
+    download.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(source)
     copy.disabled = false
     copy.onclick = async () => {
       let message = 'Copied'
@@ -638,8 +639,9 @@ function render() {
   $run.hidden = !run || !!run.error
   by('sync').hidden = !$run.hidden
   by('live').dataset.finished = String(!!run?.endedAt)
+  put(by('pull'), run ? pullLink(run) : '')
   document.title = run ? runName(run) + ' · journal-gui' : 'journal-gui'
-  const message = id && !run ? 'This run is unavailable.' : run?.error
+  const message = id && !run ? checkingPulls ? 'Loading run…' : 'This run is unavailable.' : run?.error
     || (!id && !data.runs.length ? archive ? 'No completed runs.' : 'No runs yet.' : '')
   by('message').hidden = !message
   put(by('message'), (id ? '<a href="#/">All runs</a> · ' : '') + esc(message))
@@ -648,7 +650,7 @@ function render() {
   } else if (!$run.hidden) {
     put(by('run-heading'), esc(runName(run)))
     put(by('documents'), (run.documents || []).map(file =>
-      `<a href="./input/${encodeURIComponent(id)}/${esc(file)}" aria-haspopup="dialog">${icon('file')}${esc(file === 'schema.json' ? 'Schema v' + run.schemaVersion : docLabels[file])}</a>`).join(''))
+      `<a href="${esc(run.documentBase ?? './input/' + encodeURIComponent(id))}/${esc(file)}" aria-haspopup="dialog">${icon('file')}${esc(file === 'schema.json' ? 'Schema v' + run.schemaVersion : docLabels[file])}</a>`).join(''))
     renderRun(run, parts)
   }
   tick()
@@ -717,7 +719,24 @@ async function load() {
   render()
 }
 
-load()
+async function addRunsInReview() {
+  if (!data) return
+  let problem = ''
+  try {
+    const { fetchRunsInReview } = await import('./open-pulls.js')
+    const { runs, failed } = await fetchRunsInReview(new Set(data.runs.map(run => run.id)))
+    data.runs.unshift(...runs)
+    if (failed.length) problem = 'Unable to load runs in review: ' + failed.join(', ')
+  } catch {
+    problem = 'Unable to check GitHub for runs in review.'
+  }
+  by('sync').textContent = problem
+  checkingPulls = false
+  render()
+}
+
+await load()
+if (archive) addRunsInReview()
 if (!archive) {
   document.addEventListener('visibilitychange', load)
   setInterval(load, 5000)

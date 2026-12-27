@@ -11,7 +11,7 @@ export function exportArchive(output, saveHistory = false) {
   const runs = []
 
   mkdirSync(output, { recursive: true })
-  for (const file of ['dashboard.css', 'dashboard.js', 'journal.js', 'ui.js']) {
+  for (const file of ['dashboard.css', 'dashboard.js', 'journal.js', 'open-pulls.js', 'summary.js', 'ui.js']) {
     copyFileSync(join(dashboard, file), join(output, file))
   }
   copyFileSync(join(repo, 'node_modules/marked/lib/marked.esm.js'), join(output, 'marked.js'))

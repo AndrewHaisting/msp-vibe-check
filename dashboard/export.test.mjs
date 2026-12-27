@@ -13,6 +13,7 @@ test('the static dashboard includes finished journals and their linked files wit
   exportArchive(output)
   const read = file => readFileSync(join(output, file), 'utf8')
   assert.match(read('index.html'), /<html data-archive /)
+  for (const file of ['open-pulls.js', 'summary.js']) assert.ok(existsSync(join(output, file)))
   const { runs } = JSON.parse(read('runs.json'))
   assert.ok(runs.some(run => run.id === '001-astra-overnighter'))
   for (const run of runs) {

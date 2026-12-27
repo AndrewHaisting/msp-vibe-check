@@ -22,7 +22,7 @@ export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => `&#${c.
 export const words = s => s.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
 export const quantity = n => n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 })
 export const clock = t => t ? new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Time unknown'
-export const frameUrl = (id, f) => `./frame/${encodeURIComponent(id)}/${encodeURIComponent(f.file)}${f.at ? '?v=' + Math.round(f.at) : ''}`
+export const frameUrl = (id, f) => f.url ?? `./frame/${encodeURIComponent(id)}/${encodeURIComponent(f.file)}${f.at ? '?v=' + Math.round(f.at) : ''}`
 export const galleryAttrs = (run, frame) => `aria-haspopup="dialog" data-run="${esc(run.id)}" data-file="${esc(frame.file)}"`
 export const route = (...parts) => '#/runs/' + parts.map(encodeURIComponent).join('/')
 
@@ -33,6 +33,8 @@ export function duration(ms) {
 }
 
 export const runName = r => r.id
+export const pullLink = ({ pull }) => pull
+  ? `<span>In PR</span> <a href="${esc(pull.url)}" target="_blank" rel="noreferrer">#${pull.number}${pull.draft ? ' · Draft' : ''}</a>` : ''
 
 function elapsed(start) {
   return `<span class="elapsed" data-start="${Date.parse(start)}"></span>`
@@ -168,6 +170,7 @@ export function card(r, latest) {
   const counts = `<div class="counters">${counters.map(metric => counter(r, metric)).join('')}</div>`
   const tasks = `<div class="task">${finished(latest)}${activity(r)}</div>`
   return `<div class="identity">
+    ${r.pull ? `<div class="pull">${pullLink(r)}</div>` : ''}
     <div class="headline">
       <h2><a href="${route(r.id)}">${esc(runName(r))}</a></h2>
       <span class="run-spend"></span>
