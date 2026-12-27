@@ -14,7 +14,7 @@ out vec3 site, face, tint;
 #ifdef PLANT
 out vec2 card;
 #endif
-out vec2 along;
+out vec3 along;
 flat out vec4 trait;
 flat out float frame;
 
@@ -39,8 +39,8 @@ void main(){
   uint corner=words.z>>24;
   trait=vec4(byteAt(words.w,0),byteAt(words.w,8),byteAt(words.w,16),byteAt(words.w,24));
   frame=float(corner)/255.*1.5707963;
-  along=trait.zw;
-  if(trait.x==23.)along+=vec2(float(corner&15u),float(corner>>4))*256.;
+  along=trait.zwy;
+  if(trait.x==23.)along.xy+=vec2(float(corner&15u),float(corner>>4))*256.;
 #ifdef PLANT
   ivec2 at=ivec2(int(slot&1023u)*2,int(slot>>10));
   vec4 root=texelFetch(garden,at,0), way=texelFetch(garden,at+ivec2(1,0),0);

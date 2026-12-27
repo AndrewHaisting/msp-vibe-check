@@ -16,9 +16,9 @@ import taproom from '../places/tyler-street/taproom.glsl'
 
 const precise = 'precision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler2DShadow;\n'
 const screen = 'precision highp float;\nin vec3 position;\nout vec2 at;\nvoid main(){ at=position.xy; gl_Position=vec4(position.xy,DEPTH,1.); }\n'
-const nothing = 'precision highp float;\nin vec3 site, face, tint;\nin vec2 along;\nflat in vec4 trait;\nflat in float frame;\n'
+const nothing = 'precision highp float;\nin vec3 site, face, tint;\nin vec3 along;\nflat in vec4 trait;\nflat in float frame;\n'
 const shape = `${precise}in vec3 site, face, tint;
-in vec2 along;
+in vec3 along;
 flat in vec4 trait;
 flat in float frame;
 #ifdef PLANT

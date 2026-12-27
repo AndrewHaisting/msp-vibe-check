@@ -1,5 +1,5 @@
 in vec3 site, face, tint;
-in vec2 along;
+in vec3 along;
 flat in vec4 trait;
 flat in float frame;
 layout(location=0) out vec4 color;
@@ -101,7 +101,7 @@ void main(){
   float through=0., metal=0.;
 #ifdef GLASS
   vec3 inside; float clear=1.; vec3 wall=vec3(0.);
-  if(kind==23.)wall=frontage(floor(seed/16.),mod(seed,16.),along,tint,n,inside,clear);
+  if(kind==23.)wall=frontage(floor(seed/16.),mod(seed,16.),along.xy,tint,n,inside,clear);
   else inside=lookIn(p,m,vec3(look.x*c-look.z*s,look.y,look.x*s+look.z*c),uv,px,age,extra,seed,tint);
   vec2 wave=(vec2(haze2(uv*1.3+seed*5.),haze2(uv*1.3+seed*5.+31.))-.5)*(1.-smoothstep(.1,.6,px));
   vec3 mirror=reflect(look,normalize(n+.018*vec3(wave.x,wave.y,wave.x)));
@@ -141,14 +141,14 @@ void main(){
   albedo=tint*.8;grit=.6;
   #else
   if(kind==22.){
-    float dry=smoothstep(.0,.22,(seed-127.)/127.), inland=smoothstep(20.,120.,trait.z);
+    float dry=smoothstep(.0,.22,(along.z-127.)/127.), inland=smoothstep(20.,120.,along.x);
     float broad=clouded(site.xz*.021), mid=clouded(site.xz*.13), fine=mix(.5,haze2(site.xz*17.),1.-smoothstep(.01,.12,px));
     vec3 grass=mix(vec3(.052,.072,.021),vec3(.118,.135,.046),mid*.8+broad*.4)*(.7+.6*fine);
     vec3 soil=mix(vec3(.13,.105,.075),vec3(.24,.2,.145),mid)*(.75+.5*fine);
     albedo=mix(soil,grass,smoothstep(.36,.5,broad*.6+mid*.4+inland*.1));
     vec3 rock=mix(vec3(.21,.175,.13),vec3(.36,.31,.235),clouded(vec2(site.x+site.z,site.y*3.)*.3))*(.7+.5*haze2(vec2((site.x+site.z)*.7,site.y*5.)));
     albedo=mix(albedo,rock,smoothstep(.86,.7,n.y+.12*(mid-.5)));
-    albedo=mix(albedo,vec3(.44,.36,.25)*(.8+.4*fine),smoothstep(.2,.8,trait.w/100.));
+    albedo=mix(albedo,vec3(.44,.36,.25)*(.8+.4*fine),smoothstep(.2,.8,along.y/100.));
     albedo*=mix(.55,1.,dry);
     vec3 aerial=surveyed(site.xz);
     if(aerial.r>=0.)albedo=mix(albedo,aerial*(.8+.4*fine),mix(.3,.92,smoothstep(.02,.5,px))*inland);

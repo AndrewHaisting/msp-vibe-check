@@ -1,5 +1,5 @@
 in vec3 site, face, tint;
-in vec2 along;
+in vec3 along;
 flat in vec4 trait;
 flat in float frame;
 layout(location=0) out vec4 color;
