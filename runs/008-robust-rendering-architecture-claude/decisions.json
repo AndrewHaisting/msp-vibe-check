@@ -404,5 +404,98 @@
     ],
     "id": "keep-thin-bridge-hangers-and-railings-visible-from-the-river",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "vegetation",
+      "canopy",
+      "leaves"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "regression",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "The old viewer's bank looked fuller in the opening view. All woody plants share a few models, so one fix here reaches trees across the city.",
+    "evidence": "Side by side, my trees were smooth clumps on tall bare trunks. The old crowns hung low toward the water with bright leaves against dark gaps.",
+    "approach": "I started branches lower, let half the sprays hang below the canopy, tilted each spray's lighting and raised leaf contrast. I compared the opening, 40 m, 150 m and night views and repeated the frame timings.",
+    "result": "I kept it because the bank reads as leaves from the water and stays full from above. The river frame took 6.1 ms, within run to run variation of the earlier 6.4. The 150 m check also showed a small black block near the far bridge, which I'm tracing separately.",
+    "attempts": [
+      {
+        "trial": "Lower the branches and let more light through the leaves, without tilting the sprays",
+        "outcome": "Not enough. Trunks were still bare and the clumps still looked smooth."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.4,
+        "unit": "ms",
+        "context": "before, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.1,
+        "unit": "ms",
+        "context": "after, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at 40 m",
+        "value": 11.3,
+        "unit": "ms",
+        "context": "before, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at 40 m",
+        "value": 11.1,
+        "unit": "ms",
+        "context": "after, desktop profile"
+      }
+    ],
+    "startedAt": "2026-12-27T19:26:00.816Z",
+    "timestamp": "2026-12-27T19:27:36.623Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1097354,
+      "cachedInputTokens": 1080995,
+      "outputTokens": 5669
+    },
+    "nestedStudyIds": [],
+    "title": "Give the riverbank trees fuller, livelier crowns",
+    "commits": [
+      "3b6fe7276971d022e1426ce9450965a0444cf257"
+    ],
+    "frames": [
+      {
+        "file": "crowns-before.webp",
+        "role": "before",
+        "caption": "Smooth clumps of leaves sit on bare trunks along the bank.",
+        "pair": "crowns"
+      },
+      {
+        "file": "crowns.webp",
+        "role": "after",
+        "caption": "Crowns hang lower and individual sprays catch the light.",
+        "pair": "crowns"
+      }
+    ],
+    "id": "give-the-riverbank-trees-fuller-livelier-crowns",
+    "researchRefs": []
   }
 ]
