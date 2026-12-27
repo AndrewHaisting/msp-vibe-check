@@ -760,5 +760,44 @@
     ],
     "id": "retire-the-old-renderer-and-keep-the-tests-that-still-protect-the-city",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer",
+      "camera"
+    ],
+    "disciplines": [
+      "interaction"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "regression",
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "night",
+      "still"
+    ],
+    "opportunity": "Phones can drop the graphics context at any time. The old viewer came back to the same view, and mine sent visitors to the start.",
+    "evidence": "While porting the browser tests I found that the new viewer reloads the page after a reset and forgets the position, zoom and time.",
+    "approach": "The viewer saves those before it reloads and restores them once. I added a test that zooms, climbs at night, drops the context and compares the view before and after.",
+    "result": "I kept it because height, place and picture match after the reset. The page still reloads, so visitors see a short loading pause.",
+    "startedAt": "2026-12-27T19:36:57.301Z",
+    "timestamp": "2026-12-27T19:37:22.012Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 715183,
+      "cachedInputTokens": 710577,
+      "outputTokens": 2032
+    },
+    "nestedStudyIds": [],
+    "title": "Return visitors to their view after a graphics reset",
+    "commits": [
+      "1193a386c224ea92aaefe7b19c3818453e28c570"
+    ],
+    "id": "return-visitors-to-their-view-after-a-graphics-reset",
+    "researchRefs": []
   }
 ]
