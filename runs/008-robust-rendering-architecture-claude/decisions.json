@@ -1423,5 +1423,71 @@
       "8ef771e3905abdbbeb7f9b4e5319b54a56fc491d"
     ],
     "id": "light-every-sign-on-a-crowded-block"
+  },
+  {
+    "components": [
+      "sign-structure",
+      "enamel",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "rendering"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "researchRefs": [
+      "how-much-fine-detail-can-one-block-carry-before-frames-run-late"
+    ],
+    "opportunity": "From 150 m, signs in the middle of the 1,024-sign block lost their red panels.",
+    "evidence": "When a tile has too many triangles, the compiler simplifies it harder and removes whole thin slabs. It already brought back thin poles, but not flat panels.",
+    "approach": "A lost flat panel now returns as one two-sided rectangle. The rule only applies to solid surfaces with one color and finish.",
+    "result": "I kept it. All the panels stay visible from 150 and 215 m. Rooftop, flight and skyline views take at most 0.1 ms longer, and the ordinary city's tiles grow from 78.6 to 79.4 MB.",
+    "attempts": [
+      {
+        "trial": "Replace any lost flat piece",
+        "outcome": "Discarded. A wire fence turned into a solid wall."
+      },
+      {
+        "trial": "Require every vertex detail to match",
+        "outcome": "Discarded. It rejected the signs.",
+        "reason": "Their front and sides have different wear."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "City tile size before",
+        "value": 78.6,
+        "unit": "MB"
+      },
+      {
+        "metric": "City tile size after",
+        "value": 79.4,
+        "unit": "MB"
+      }
+    ],
+    "startedAt": "2026-12-27T21:56:31.019Z",
+    "timestamp": "2026-12-27T22:05:19.874Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1855092,
+      "cachedInputTokens": 1729655,
+      "outputTokens": 16786
+    },
+    "nestedStudyIds": [],
+    "title": "Keep repeated signs visible from the air",
+    "commits": [
+      "0a947f6fc33f8c848b63d0ef3caa47604de03287"
+    ],
+    "id": "keep-repeated-signs-visible-from-the-air"
   }
 ]
