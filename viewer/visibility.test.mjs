@@ -107,3 +107,14 @@ test('fixed bridges keep their world transforms while a moving train advances wi
   prepare(new PerspectiveCamera())
   assert.deepEqual(coach.matrixWorld.elements.slice(12, 15), [110, 7, 15])
 })
+
+test('reflection reach masks distant geometry only during the mirror pass', () => {
+  const { mesh, place, scene, camera } = hardware(2)
+  place(260)
+  const mask = mesh.layers.mask
+  assert.ok(mask)
+  scene.userData.trim(camera, 190)
+  assert.equal(mesh.layers.mask, 0)
+  scene.userData.trim(camera)
+  assert.equal(mesh.layers.mask, mask)
+})

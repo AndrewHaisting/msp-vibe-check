@@ -183,15 +183,16 @@ export function reflection(renderer, time, night) {
     uniforms.otherImage.value = dual ? other.texture : target.texture
     uniforms.otherRange.value = dual ? other.depthTexture : target.depthTexture
     const previous = renderer.getRenderTarget()
+    const reach = 2.05 / (s.fog?.density ?? 0)
     water.visible = false
     try {
-      s.userData.trim(mirror)
+      s.userData.trim(mirror, reach)
       renderer.setRenderTarget(target)
       renderer.render(s, mirror)
       if (dual) {
         other.setSize(width, height)
         frame(mirror, c, null, viewport, rise, pools.y)
-        s.userData.trim(mirror)
+        s.userData.trim(mirror, reach)
         renderer.setRenderTarget(other)
         renderer.render(s, mirror)
       }

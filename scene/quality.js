@@ -6,7 +6,7 @@ function bounds(scene) {
     masked = []
   const matrix = new Matrix4()
   const frustum = new Frustum()
-  scene.userData.trim = (camera) => {
+  scene.userData.trim = (camera, reach = Infinity) => {
     for (const row of masked) row.obj.layers.mask = row.mask
     masked.length = 0
     if (!camera) return
@@ -27,6 +27,7 @@ function bounds(scene) {
       const { obj, box } = row
       if (!obj.visible || !obj.layers.test(camera.layers)) continue
       if (
+        (reach === Infinity || box.distanceToPoint(camera.position) < reach) &&
         !(sx > 0 ? box.max.x < m[12] : sx < 0 && box.min.x > m[12]) &&
         !(sz > 0 ? box.max.z < m[14] : sz < 0 && box.min.z > m[14]) &&
         frustum.intersectsBox(box)
@@ -66,7 +67,7 @@ export function fittings(scene, renderer, local = scene) {
         const shape = obj.isInstancedMesh ? obj : obj.geometry
         if (!shape.boundingSphere) shape.computeBoundingSphere()
         const sphere = shape.boundingSphere.clone().applyMatrix4(obj.matrixWorld)
-        details.push({ obj, sphere, reach: Math.max(330, sphere.radius * 26) })
+        details.push({ obj, sphere, reach: Math.max(245, sphere.radius * 21), widths: sortParts(obj) })
       }
       return
     }
@@ -99,8 +100,11 @@ export function fittings(scene, renderer, local = scene) {
     local.userData.talus?.(camera, lens)
     for (const { obj, sphere, near, proxy, focus } of silhouettes)
       obj.geometry = buildingShadows || sphere.distanceToPoint(eye) < focus * pixels ? near : proxy
-    for (const { obj, sphere, reach } of details)
-      obj.visible = buildingShadows || sphere.distanceToPoint(eye) < reach * scale
+    for (const { obj, sphere, reach, widths } of details) {
+      const distance = buildingShadows ? 0 : sphere.distanceToPoint(eye)
+      if (widths) obj.count = partCount(widths, distance / pixels * .64 - .019)
+      obj.visible = distance < reach * scale && (!widths || obj.count > 0)
+    }
 
     for (const { obj, sphere, widths } of reflected) {
       const d = buildingShadows ? 0 : sphere.distanceToPoint(eye)
