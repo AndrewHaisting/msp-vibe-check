@@ -18,14 +18,48 @@ const unit = v => {
 }
 
 export function mason(T) {
-  let position = [], normal = [], paint = [], trait = [], index = []
+  let vertices = 0, corners = 0, room = 4096, slots = 8192
+  let position = new Float32Array(room * 3), bytes = new Uint8Array(room * 12), index = new Uint32Array(slots)
+  const queue = []
+  let next = 0
+
+  function widen() {
+    const wider = new Float32Array(room * 6), more = new Uint8Array(room * 24)
+    wider.set(position)
+    more.set(bytes)
+    position = wider
+    bytes = more
+    room *= 2
+  }
+
+  function join(...list) {
+    if (corners + list.length > slots) {
+      slots *= 2
+      const longer = new Uint32Array(slots)
+      longer.set(index)
+      index = longer
+    }
+    for (const corner of list) index[corners++] = corner
+  }
 
   function vertex(p, n, color, kind, seed, a, b) {
-    position.push(p[0], p[1], p[2])
-    normal.push(n[0] * 127, n[1] * 127, n[2] * 127, 0)
-    paint.push(color[0], color[1], color[2], 255)
-    trait.push(kind, seed, a, b)
-    return position.length / 3 - 1
+    if (vertices === room) widen()
+    const i = vertices * 3, k = vertices * 12
+    position[i] = p[0]
+    position[i + 1] = p[1]
+    position[i + 2] = p[2]
+    bytes[k] = n[0] * 127
+    bytes[k + 1] = n[1] * 127
+    bytes[k + 2] = n[2] * 127
+    bytes[k + 4] = color[0]
+    bytes[k + 5] = color[1]
+    bytes[k + 6] = color[2]
+    bytes[k + 7] = 255
+    bytes[k + 8] = kind
+    bytes[k + 9] = seed
+    bytes[k + 10] = a
+    bytes[k + 11] = b
+    return vertices++
   }
 
   function face(kind, points, tint, seed = 0, a = 0, b = 0, facing) {
@@ -34,7 +68,7 @@ export function mason(T) {
     if (facing && across[0] * n[0] + across[1] * n[1] + across[2] * n[2] < 0) points = points.slice().reverse()
     const color = tone(tint)
     const first = points.map(p => vertex(p, n, color, kind, seed, a, b))[0]
-    for (let i = 2; i < points.length; i++) index.push(first, first + i - 1, first + i)
+    for (let i = 2; i < points.length; i++) join(first, first + i - 1, first + i)
   }
 
   function box(kind, x0, x1, y0, y1, z0, z1, tint, seed = 0, a = 0, b = 0, skip = '') {
@@ -80,7 +114,7 @@ export function mason(T) {
         ring.push(vertex(path[i].map((value, k) => value + n[k] * r), n, color, kind, seed, a, b))
       }
       if (before) for (let j = 0; j < sides; j++) {
-        index.push(before[j], before[j + 1], ring[j + 1], before[j], ring[j + 1], ring[j])
+        join(before[j], before[j + 1], ring[j + 1], before[j], ring[j + 1], ring[j])
       }
       before = ring
     }
@@ -101,7 +135,7 @@ export function mason(T) {
 
   function ball(kind, x, y, z, radius, tint, seed = 0, a = 0) {
     const color = tone(tint), rows = 5, sides = 8
-    const first = position.length / 3
+    const first = vertices
     for (let i = 0; i <= rows; i++) for (let j = 0; j <= sides; j++) {
       const p = i / rows * Math.PI, q = j / sides * 2 * Math.PI
       const n = [Math.sin(p) * Math.cos(q), Math.cos(p), Math.sin(p) * Math.sin(q)]
@@ -109,27 +143,44 @@ export function mason(T) {
     }
     for (let i = 0; i < rows; i++) for (let j = 0; j < sides; j++) {
       const k = first + i * (sides + 1) + j
-      index.push(k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1)
+      join(k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1)
     }
   }
 
+  function build(milliseconds = Infinity) {
+    const limit = performance.now() + milliseconds
+    while (next < queue.length) {
+      const end = Math.min(queue.length, next + 48)
+      for (; next < end; next++) queue[next][0](...queue[next][1])
+      if (performance.now() > limit) break
+    }
+    if (next < queue.length) return false
+    queue.length = next = 0
+    return true
+  }
+
   function finish(material, parent) {
-    if (!index.length) return
+    build()
+    if (!corners) return
     const shape = new T.BufferGeometry()
-    shape.setAttribute('position', new T.BufferAttribute(new Float32Array(position), 3))
-    shape.setAttribute('normal', new T.BufferAttribute(new Int8Array(normal), 4, true))
-    shape.setAttribute('paint', new T.BufferAttribute(new Uint8Array(paint), 4, true))
-    shape.setAttribute('trait', new T.BufferAttribute(new Uint8Array(trait), 4))
-    const Index = position.length / 3 > 65535 ? Uint32Array : Uint16Array
-    shape.setIndex(new T.BufferAttribute(new Index(index), 1))
+    const packed = new T.InterleavedBuffer(bytes.slice(0, vertices * 12), 12)
+    const signed = new T.InterleavedBuffer(new Int8Array(packed.array.buffer), 12)
+    shape.setAttribute('position', new T.BufferAttribute(position.slice(0, vertices * 3), 3))
+    shape.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 0, true))
+    shape.setAttribute('paint', new T.InterleavedBufferAttribute(packed, 4, 4, true))
+    shape.setAttribute('trait', new T.InterleavedBufferAttribute(packed, 4, 8))
+    const used = index.subarray(0, corners)
+    shape.setIndex(new T.BufferAttribute(vertices > 65535 ? used.slice() : new Uint16Array(used), 1))
     shape.computeBoundingSphere()
     shape.computeBoundingBox()
     const mesh = new T.Mesh(shape, material)
     mesh.layers.set(1)
     parent.add(mesh)
-    position = []; normal = []; paint = []; trait = []; index = []
+    vertices = corners = 0
     return mesh
   }
 
-  return { face, box, beam, tube, disk, drum, ball, finish }
+  const later = Object.fromEntries(Object.entries({ face, box, beam, tube, disk, drum, ball })
+    .map(([name, draw]) => [name, (...details) => { queue.push([draw, details]) }]))
+  return { ...later, build, finish }
 }

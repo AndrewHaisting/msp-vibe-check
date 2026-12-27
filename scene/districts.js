@@ -38,8 +38,18 @@ export function districtLayer(parent, index, tools, bounds, load, standin) {
   }
 
   function advance(job, settle) {
-    do job.stages.shift()?.()
-    while (settle && job.stages.length)
+    if (job.waiting) return false
+    do {
+      const result = job.stages[0]?.()
+      if (result === true) continue
+      job.stages.shift()
+      if (result?.then && !settle) {
+        job.waiting = true
+        const resume = () => { job.waiting = false }
+        result.then(resume, resume)
+        return false
+      }
+    } while (settle && job.stages.length)
     if (job.stages.length) return false
     if (settle || !tools.warm || !job.root.children.length) return true
     job.warming ??= tools.warm(job.root).then(() => { job.ready = true }, () => { job.ready = true })

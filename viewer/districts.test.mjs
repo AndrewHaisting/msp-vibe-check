@@ -200,6 +200,26 @@ test('stages build one per frame and warm up before the standin gives way', asyn
   assert.equal(log.at(-1), 'disposed')
 })
 
+test('a stage repeats while it reports more work and later stages wait for its promise', async () => {
+  const log = []
+  let resolve
+  const { layer, visit } = fixture(async () => ({ default({ root, stage }) {
+    let rounds = 0
+    stage(() => { log.push('slice'); return ++rounds < 3 })
+    stage(() => new Promise(done => { resolve = done }))
+    stage(() => { log.push('last'); root.add(new Mesh()) })
+  } }))
+  await layer.prepare(origin)
+  for (let i = 0; i < 6; i++) visit(origin)
+  assert.deepEqual(log, ['slice', 'slice', 'slice'])
+  resolve()
+  await Promise.resolve()
+  await Promise.resolve()
+  visit(origin)
+  assert.equal(log.at(-1), 'last')
+  assert.ok(layer.mounted)
+})
+
 test('leaving mid-build abandons the work and a settled update finishes every stage', async () => {
   const log = []
   const { parent, layer, visit } = fixture(async () => ({ default({ root, stage }) {

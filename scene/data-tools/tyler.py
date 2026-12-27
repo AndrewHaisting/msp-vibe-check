@@ -4,7 +4,8 @@ Usage: python scene/data-tools/tyler.py LOCAL.npy scene/tyler/ground.json
 
 LOCAL.npy holds one row per return in the block frame described in
 scene/tyler/frame.js: x south along Tyler, elevation in River metres,
-z toward the street, then the ASPRS class.
+z toward the street, then the ASPRS class. SHIFT_X and SHIFT_Z move the
+returns onto the OpenStreetMap and county aerial positions of the same walls.
 """
 import json
 import sys
@@ -17,7 +18,11 @@ from scipy.spatial import cKDTree
 LEFT, TOP, STEP, COLUMNS, ROWS = -252, -180, 4, 107, 85
 DATUM, UNIT = 11, .02
 
+SHIFT_X, SHIFT_Z = 2.2, -2.2
+
 points = np.load(sys.argv[1])
+points[:, 0] += SHIFT_X
+points[:, 2] += SHIFT_Z
 ground = points[points[:, 3] == 2]
 x = LEFT + STEP * np.arange(COLUMNS)
 z = TOP + STEP * np.arange(ROWS)

@@ -1,6 +1,6 @@
 import { M, plane, slab, panel, wall, coping, drainpipe, wallPack, gooseneck, bollard, streetHeight, lowest } from './tyler-kit.js'
 
-const tan = 0xa98556, brown = 0x927148, orange = 0xb27a45, red = 0x7c3b2c, cream = 0xb7a272, lime = 0xbdb39d, coal = 0x17191b
+const tan = 0xa98556, brown = 0x927148, orange = 0xb27a45, red = 0x683327, cream = 0xb09363, lime = 0xbdb39d, coal = 0x17191b
 const street = plane('z', 0, 1)
 
 function roof(make, x0, x1, z0, z1, y, tint) {
@@ -12,7 +12,7 @@ function shellWalls(make, sites, options) {
 }
 
 export function livefront({ make, light, letters }) {
-  const steel = { columns: 3, rows: [.68], frame: coal, room: 1, lit: 78, depth: .26, sill: M.STONE }
+  const steel = { columns: 3, rows: [.5], frame: coal, room: 1, lit: 78, depth: .26, sill: M.STONE }
   wall(make, street, {
     from: -47.4, to: -37.8, bottom: 13.4, top: 23.5, kind: M.BRICK, tint: orange, seed: 21, wear: 45,
     openings: [
@@ -88,8 +88,13 @@ function entrance(make, light, u, letters) {
     make.tube(M.STEEL, [[x, sill + .5, .3], [x, sill + .5, .9], [x, sill - rise * 3 + .5, 1.85]], .014, coal, 8)
   }
   slab(make, street, M.PLAIN, u - .05, u + w + .05, 17.98, 18.56, .05, .16, 0x15223f, 1)
-  letters.write('LIVEFRONT', [u + w / 2, 18.27, .165], [1, 0, 0], [0, 1, 0], 2.7, .36, 0xffffff, { depth: .03, glow: 45 })
+  livefrontMark(make, letters, u + w / 2, 18.27)
   letters.write('1229', [u + w + .98, 16.75, .012], [1, 0, 0], [0, 1, 0], .72, .3, 0xe9e6dc, { depth: .02 })
+}
+
+function livefrontMark(make, letters, x, y) {
+  letters.write('LIVEFRONT', [x, y, .165], [1, 0, 0], [0, 1, 0], 2.6, .32, 0xffffff, { depth: .03, glow: 45, weight: 600 })
+  make.beam(M.GLOW, [x - 1.28, y - .2, .19], [x + 1.36, y + .2, .19], .02, .035, 0xff9a4d, 3, [0, 0, 1])
 }
 
 function livefrontRear(make, light) {
@@ -146,8 +151,8 @@ export function passage({ make, light, letters }) {
   const four = { columns: 4, rows: 1, frame: 0x222628, depth: .3, room: 0, lit: 45, bar: .07 }
   const openings = [{ u: .6, y: 13.2, w: 5.4, h: 5.05, open: true, depth: .5 }]
   for (let i = 0; i < 5; i++) openings.push({ ...four, u: .75 + i * 4.18, y: 19.55, w: 3.15, h: 1.95, seed: 120 + i })
-  openings.push({ u: 7.1, y: 14.82, w: 2.7, h: 3.0, open: true, depth: .42, lining: M.GRANITE, liningTint: 0x5c3428 })
-  for (let i = 0; i < 3; i++) openings.push({ ...four, u: 11.15 + i * 3.55, y: 15.85, w: 2.95, h: 1.95, seed: 130 + i })
+  openings.push({ u: 7.1, y: 14.82, w: 2.7, h: 3.0, open: true, depth: .42, lining: M.GRANITE, liningTint: 0x4b2a22 })
+  for (let i = 0; i < 3; i++) openings.push({ ...four, u: 11.15 + i * 3.55, y: 15.85, w: 2.95, columns: 5, h: 1.95, seed: 130 + i })
   wall(make, street, { from: 0, to: 21.8, bottom: 13.2, top: 23, kind: M.BRICK, tint: cream, seed: 41, wear: 35, openings })
   slab(make, street, M.STONE, .5, 21.1, 21.5, 21.72, -.2, .09, lime, 5, 45)
   slab(make, street, M.STONE, .5, 21.1, 19.28, 19.55, -.28, .1, lime, 6, 60)
@@ -162,9 +167,9 @@ export function passage({ make, light, letters }) {
     slab(make, street, M.STONE, u0, u1, 15.85, 17.8, 0, .06, lime, 14 + i, 35)
   }
   slab(make, street, M.STONE, 10.85, 21.1, 17.8, 18.12, 0, .06, lime, 19, 35)
-  slab(make, street, M.GRANITE, 6.05, 7.1, 13.6, 18.12, 0, .07, 0x6b3b2d, 2)
-  slab(make, street, M.GRANITE, 9.8, 10.85, 13.6, 18.12, 0, .07, 0x6b3b2d, 3)
-  slab(make, street, M.GRANITE, 7.1, 9.8, 17.82, 18.12, 0, .07, 0x6b3b2d, 4)
+  slab(make, street, M.GRANITE, 6.05, 7.1, 13.6, 18.12, 0, .07, 0x53302a, 2)
+  slab(make, street, M.GRANITE, 9.8, 10.85, 13.6, 18.12, 0, .07, 0x53302a, 3)
+  slab(make, street, M.GRANITE, 7.1, 9.8, 17.82, 18.12, 0, .07, 0x53302a, 4)
   coping(make, street, 0, 21.8, 23, 0xd4d2c9, .1)
   const inner = plane('z', -.42, 1)
   wall(make, inner, {
@@ -177,8 +182,9 @@ export function passage({ make, light, letters }) {
   })
   letters.write('1227', [8.45, 17.35, -.36], [1, 0, 0], [0, 1, 0], .4, .17, 0xf2f0e8, { depth: .01 })
   slab(make, street, M.PLAIN, 7.05, 9.85, 17.86, 18.3, .08, .12, 0xd9d8d2)
-  letters.write('McMonigal', [7.98, 18.08, .125], [1, 0, 0], [0, 1, 0], 1.4, .19, 0x202224, { depth: .008 })
-  letters.write('Architects', [9.26, 18.06, .125], [1, 0, 0], [0, 1, 0], .95, .14, 0x202224, { depth: .008 })
+  make.box(M.PLAIN, 8.36, 8.64, 17.93, 18.23, .12, .126, 0xd96a1f)
+  letters.write('McMonigal', [7.72, 18.08, .125], [1, 0, 0], [0, 1, 0], 1.12, .18, 0x202224, { depth: .008 })
+  letters.write('Architects', [9.2, 18.07, .125], [1, 0, 0], [0, 1, 0], .98, .15, 0x202224, { depth: .008 })
   make.tube(M.STEEL, [[8.86, 15.8, -.28], [8.86, 16.2, -.28]], .015, 0xd2d4d2, 8)
   for (let i = 0; i < 3; i++) {
     const top = 14.82 - i * .27

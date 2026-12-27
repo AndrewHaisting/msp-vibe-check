@@ -52,11 +52,11 @@ export function planting({ make }) {
   planter(make, 8.7, 9.7, -54.3, -47.5, .7)
   for (let i = 0; i < 14; i++) grass(make, 9.2, streetHeight(9.2, -48) + .55, -54 + i * .48, .8, 500 + i, i % 2 ? 0x9c9253 : 0x77853f, 24)
   for (const [x, z] of [[-34.5, -36], [-24, -37.2], [-13, -40]]) bench(make, x, z)
-  for (const [a, b] of [[-62.4, -59], [-51.2, -47.8]]) {
-    for (let i = 0; i < 7; i++) {
+  for (const [z0, z1] of [[-15.5, -10.5], [-23.5, -18.5], [-34, -26.5]]) {
+    for (let z = z0 + .5; z < z1 - .3; z += .62) for (const x of [-60.6, -59.5, -58.4]) {
       seed++
-      const x = a + .3 + i * .46
-      grass(make, x, streetHeight(x, 2.8) + .6, 2.85, i % 2 ? .95 : .7, seed, i % 2 ? 0xb39f62 : 0x84904c, 28)
+      if (seed % 3) grass(make, x + Math.sin(seed) * .25, streetHeight(x, z) + .64, z, .55 + (seed % 5) * .09, seed, seed % 2 ? 0x76824a : 0x9c9253, 22)
+      else shrub(make, x, streetHeight(x, z) + .6, z, .36, seed, undefined, 11)
     }
   }
   for (const [x, z, h, s] of [[-54.6, -40.8, 6.8, 1], [-52.3, -46.4, 8.2, 2], [-54.2, -51, 7.4, 3], [-52.6, -60.6, 7.8, 4], [-53.6, -66, 6.6, 5], [-52.4, -71.4, 7.6, 6]]) {
@@ -64,7 +64,7 @@ export function planting({ make }) {
     for (const [p, q, r, t] of [[-1.05, 1.05, -1.05, -.98], [-1.05, 1.05, .98, 1.05], [-1.05, -.98, -1.05, 1.05], [.98, 1.05, -1.05, 1.05]]) pen.area(M.CORTEN, x + p, x + q, z + r, z + t, 0x7a4326, .03, 5)
     tree(make, x, z, h, .72, s * 77, { stems: 3, bark: 0xc9c2b2, palette: [0x7d8f3e, 0x93a04a, 0x6c8238], density: .8 })
   }
-  for (const [x, z] of [[-60.4, -8], [-51, -9.5], [-60.2, -17], [-50.6, -24], [-60, -31], [-50.4, -40.5], [-59.6, -48], [-59.8, -58], [-50.2, -55], [-59.6, -68]]) {
+  for (const [x, z] of [[-61.2, -2.4], [-59, -3.1], [-56.8, -2.2], [-60.8, -7.6], [-50.4, -40.5], [-59.6, -48], [-59.8, -58], [-50.2, -55], [-59.6, -68]]) {
     tree(make, x, z, 3.1, .7, Math.round(x * 13 + z * 7), { base: streetHeight(x, z) + .9, stems: 2, density: .5 })
   }
 }

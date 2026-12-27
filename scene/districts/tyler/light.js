@@ -53,48 +53,60 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
     lampBook.needsUpdate = lampCells.needsUpdate = true
   }
 
-  const casters = new T.Scene(), solids = new T.Scene()
   const depth = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
-  function cast(mesh, solid = true) {
-    const copy = new T.Mesh(mesh.geometry, depth)
-    copy.layers.enableAll()
-    casters.add(copy)
-    if (!solid) return
-    const plan = new T.Mesh(mesh.geometry, depth)
-    solids.add(plan)
+  const plain = new T.Scene()
+  const [left, top, width, height] = extent
+  const heights = [0, 1].map(() => {
+    const map = new T.DepthTexture(width * 2, height * 2, T.UnsignedShortType)
+    return new T.WebGLRenderTarget(width * 2, height * 2, { format: T.RedFormat, depthTexture: map })
+  })
+  const overhead = (y, up, gaze) => {
+    const camera = new T.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0, ceiling - base)
+    camera.position.set(left + width / 2, y, top + height / 2)
+    camera.up.set(0, 0, up)
+    camera.lookAt(left + width / 2, gaze, top + height / 2)
+    return camera
+  }
+  const over = overhead(ceiling, -1, 0), under = overhead(base, 1, 100)
+
+  function offscreen(work) {
+    const { autoClear } = renderer, bound = renderer.getRenderTarget(), refresh = renderer.shadowMap.needsUpdate
+    renderer.autoClear = false
+    renderer.shadowMap.needsUpdate = false
+    work()
+    renderer.setRenderTarget(bound)
+    renderer.autoClear = autoClear
+    renderer.shadowMap.needsUpdate = refresh
   }
 
-  function bake() {
-    sortLamps()
-    const previous = renderer.getRenderTarget()
-    const refresh = renderer.shadowMap.needsUpdate
-    renderer.shadowMap.needsUpdate = false
-    renderer.setRenderTarget(sunTarget)
-    renderer.clear()
-    renderer.render(casters, lens)
-    const heights = [0, 1].map(() => {
-      const map = new T.DepthTexture(extent[2] * 2, extent[3] * 2, T.UnsignedShortType)
-      return new T.WebGLRenderTarget(extent[2] * 2, extent[3] * 2, { format: T.RedFormat, depthTexture: map })
+  function open() {
+    offscreen(() => {
+      for (const target of [sunTarget, skyTarget, ...heights]) {
+        renderer.setRenderTarget(target)
+        renderer.clear()
+      }
     })
-    const [left, top, width, height] = extent
-    const over = new T.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0, ceiling - base)
-    over.position.set(left + width / 2, ceiling, top + height / 2)
-    over.up.set(0, 0, -1)
-    over.lookAt(left + width / 2, 0, top + height / 2)
-    renderer.setRenderTarget(heights[0])
-    renderer.clear()
-    renderer.render(solids, over)
-    const under = new T.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0, ceiling - base)
-    under.position.set(left + width / 2, base, top + height / 2)
-    under.up.set(0, 0, 1)
-    under.lookAt(left + width / 2, 100, top + height / 2)
-    renderer.setRenderTarget(heights[1])
-    renderer.clear()
-    renderer.render(solids, under)
-    const march = new T.ShaderMaterial({
-      uniforms: { above: { value: heights[0].depthTexture }, below: { value: heights[1].depthTexture } },
-      depthTest: false, depthWrite: false,
-      vertexShader: 'varying vec2 at; void main(){ at=uv; gl_Position=vec4(position.xy*2.,0.,1.); }',
+  }
+
+  function cast(mesh, solid = true) {
+    const copy = new T.Mesh(mesh.geometry, depth)
+    copy.frustumCulled = false
+    plain.add(copy)
+    offscreen(() => {
+      renderer.setRenderTarget(sunTarget)
+      renderer.render(plain, lens)
+      if (solid) for (const [i, camera] of [over, under].entries()) {
+        renderer.setRenderTarget(heights[i])
+        renderer.render(plain, camera)
+      }
+    })
+    plain.remove(copy)
+  }
+
+  const march = new T.ShaderMaterial({
+    uniforms: { above: { value: heights[0].depthTexture }, below: { value: heights[1].depthTexture } },
+    depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 at; void main(){ at=uv; gl_Position=vec4(position.xy*2.,0.,1.); }',
       fragmentShader: `
         varying vec2 at;
         uniform sampler2D above, below;
@@ -129,13 +141,29 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
           vec2 p=at*vec2(${width}.,${height}.);
           gl_FragColor=vec4(open(p,${layers[0]}.),open(p,${layers[1]}.),open(p,${layers[2]}.),open(p,${layers[3]}.));
         }`,
+  })
+  const quad = new T.Mesh(new T.PlaneGeometry(1, 1), march)
+  quad.frustumCulled = false
+  const sheet = new T.Scene()
+  sheet.add(quad)
+
+  function prepare() {
+    return renderer.compileAsync(sheet, over)
+  }
+
+  const bands = 16
+  let band = 0
+  function bake() {
+    if (!band) sortLamps()
+    const depthOf = height / bands
+    skyTarget.scissorTest = true
+    skyTarget.scissor.set(0, band * depthOf, width, depthOf)
+    offscreen(() => {
+      renderer.setRenderTarget(skyTarget)
+      renderer.render(sheet, over)
     })
-    const quad = new T.Mesh(new T.PlaneGeometry(1, 1), march)
-    quad.frustumCulled = false
-    renderer.setRenderTarget(skyTarget)
-    renderer.render(quad, over)
-    renderer.setRenderTarget(previous)
-    renderer.shadowMap.needsUpdate = refresh
+    if (++band < bands) return true
+    skyTarget.scissorTest = false
     quad.geometry.dispose()
     march.dispose()
     for (const target of heights) {
@@ -147,5 +175,5 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   function dispose() {
     for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells]) thing.dispose()
   }
-  return { uniforms, lamp, cast, bake, dispose }
+  return { uniforms, lamp, open, cast, prepare, bake, dispose }
 }

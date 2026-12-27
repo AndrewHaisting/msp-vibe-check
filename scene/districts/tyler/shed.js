@@ -1,9 +1,9 @@
 import { M, plane, slab, panel, wall, bollard, streetHeight } from './tyler-kit.js'
 
-const left = -63.2, right = -47, crest = -58, eave = 25.4, ridge = 26.9
+const left = -63.2, right = -47, crest = -55.3, eave = 25.4, ridge = 26.9
 const rust = 0x5d3f32, silver = 0x9c9d98, iron = 0x5a4a43
-const roofY = x => x < crest ? eave - .5 + (ridge - eave + .5) * (x - left) / (crest - left) : ridge - (ridge - eave) * (x - crest) / (right - crest)
-const openBays = [[-21, -10], [-73, -38]]
+const roofY = x => ridge - (ridge - eave) * Math.abs(x - crest) / (x < crest ? crest - left : right - crest)
+const openBays = [[-79, -36, -59.4, -50], [-29, -6.2, -54.4, -49.4]]
 
 export function shed({ make, light, letters }) {
   portal(make, light, letters)
@@ -18,16 +18,23 @@ export function shed({ make, light, letters }) {
     make.face(M.RIBBED, [p(x0, z1, .03), p(x1, z1, .03), p(x1, z0, .03), p(x0, z0, .03)], silver, seed, 38, 0)
     make.face(M.RIBBED, [p(x0, z0, 0), p(x1, z0, 0), p(x1, z1, 0), p(x0, z1, 0)], 0x8b847a, seed, 60, 0)
   }
-  sheet(left - .3, crest, -103.8, 0, 11)
-  sheet(crest, -56, -103.8, 0, 12)
-  sheet(-50, right + .3, -103.8, 0, 13)
-  let from = -103.8
-  for (const [a, b] of [...openBays].reverse()) {
-    sheet(-56, -50, from, a, 14)
-    from = b
+  const strip = (z0, z1, x0, x1, seed) => {
+    if (x0 < crest && x1 > crest) {
+      sheet(x0, crest, z0, z1, seed)
+      sheet(crest, x1, z0, z1, seed + 1)
+    } else sheet(x0, x1, z0, z1, seed)
   }
-  sheet(-56, -50, from, 0, 15)
-  for (const [a, b] of openBays) for (const x of [-56, -50]) make.box(M.RIBBED, x - .03, x + .03, roofY(x) - .2, roofY(x) + .16, a, b, silver, 5, 40)
+  let from = -103.8
+  for (const [z0, z1, x0, x1] of openBays) {
+    strip(from, z0, left - .3, right + .3, 11)
+    strip(z0, z1, left - .3, x0, 14)
+    strip(z0, z1, x1, right + .3, 16)
+    for (let z = z0 + 1.3; z < z1; z += 1.72) for (const [a, b] of [[x0, Math.min(x1, crest)], [Math.max(x0, crest), x1]]) if (b > a) {
+      make.beam(M.STEEL, [a, roofY(a) - .05, z], [b, roofY(b) - .05, z], .06, .1, rust, 5, undefined, 60)
+    }
+    from = z1
+  }
+  strip(from, .4, left - .3, right + .3, 12)
   crane(make, light, letters)
   sides(make, light)
   floor(make)
@@ -46,7 +53,7 @@ function truss(make, z) {
   member([left + .3, low], [right - .3, low], .15)
   member([left + .3, roofY(left) - .28], [crest, ridge - .28], .15)
   member([crest, ridge - .28], [right - .3, roofY(right) - .28], .15)
-  const nodes = [left + 1.4, left + 3.3, crest, crest + 2.7, crest + 5.4, crest + 8.1, right - .5]
+  const nodes = [left + .6, left + 2.9, left + 5.4, crest, crest + 2.7, crest + 5.2, right - .6]
   for (let i = 0; i < nodes.length; i++) {
     const x = nodes[i], up = roofY(x) - .28
     member([x, low], [x, up], .07)
@@ -97,38 +104,78 @@ function crane(make, light, letters) {
 }
 
 function portal(make, light, letters) {
-  const front = plane('z', 0, 1), g = streetHeight(-55, 1)
-  wall(make, front, {
-    from: left, to: right, bottom: g - .4, top: 20.6, kind: M.BRICK, tint: 0xa5804f, seed: 141, wear: 60,
-    openings: [{ u: left + 1.9, y: g - .4, w: right - left - 3.8, h: 20.1 - g - .1, open: true, depth: .6 }],
-  })
-  slab(make, front, M.STEEL, left, right, 19.75, 20.35, -.2, .09, rust, 6, 55)
-  for (const y of [19.75, 20.31]) slab(make, front, M.STEEL, left, right, y, y + .04, 0, .2, rust, 6, 55)
-  for (let x = left + .5; x < right; x += .62) make.beam(M.STEEL, [x, 20.05, .08], [x, 20.05, .112], .04, .04, 0x4a332a, 2, undefined, 60)
-  const gable = x => roofY(x) - .02
-  const cladding = [[left, 20.6, .02], [right, 20.6, .02], [right, gable(right), .02], [crest, ridge, .02], [left, gable(left), .02]]
-  make.face(M.RIBBED, cladding, 0x86857e, 21, 42, 0)
-  for (const [a, b] of [[left - .3, crest], [crest, right + .3]]) make.beam(M.RIBBED, [a, gable(a) + .06, .06], [b, gable(b) + .06, .06], .22, .18, 0x55534e, 4, undefined, 40)
-  const cy = 22.65, h = 1.9
-  const word = [['C', -61.1], ['R', -58.5], ['O', -55.5], ['W', -52.2], ['N', -49.1]]
-  for (const [letter, x] of word) {
-    if (letter !== 'O') letters.write(letter, [x, cy, .1], [1, 0, 0], [0, 1, 0], letter === 'W' ? 2.35 : 1.5, h, 0xbfc1bd, { depth: .13, weight: 800 })
+  const front = plane('z', 0, 1), g = streetHeight(-55, 1), sill = 19.9
+  const brick = { bottom: g - .5, top: 23.2, kind: M.BRICK, wear: 60 }
+  wall(make, front, { ...brick, from: left, to: left + .6, tint: 0xa5804f, seed: 141 })
+  for (let u = left + .6, i = 0; u < right - .3; u += 1.86, i++) {
+    slab(make, front, M.STEEL, u, Math.min(right, u + 1.84), sill, sill + 1.05, -.06, .04, 0x8b8677, 60 + i, 62)
+    slab(make, front, M.STEEL, u - .05, u + .05, sill - .05, sill + 1.1, -.06, .1, rust, 6, 70)
   }
-  const lime = 0x9bc53a, ox = -55.5
+  for (const y of [sill - .04, sill + 1.05]) slab(make, front, M.STEEL, left + .5, right, y, y + .07, -.1, .16, rust, 6, 60)
+  slab(make, front, M.RIBBED, left + .6, right, sill - .85, sill - .02, -.05, 0, 0x8d7462, 21, 62, 9)
+  slab(make, front, M.STEEL, left + .6, right, sill - 1.02, sill - .84, -.12, .1, rust, 6, 65)
+  const posts = [left + .85, left + 5.45, left + 10.1, right - .35]
+  for (const [i, x] of posts.entries()) {
+    make.box(M.STEEL, x - .16, x + .16, g - .3, sill - .95, -.32, 0, rust, 7, 55)
+    const pad = i === 3 ? .12 : .23
+    make.box(M.STEEL, x - pad, x + pad, g - .1, g + 1.95, -.06, .34, 0xe8b70e, 5, 26)
+  }
+  meshScreen(make, posts[0] + .16, posts[2] - .16, g, sill - 1)
+  for (const x of [left + 3.2, left + 5.5, crest, crest + 2.8, right - 3.1]) make.beam(M.STEEL, [x, sill + 1.1, -.25], [x, roofY(x) - .1, -.25], .13, .13, rust, 5, undefined, 58)
+  for (const y of [22, 23.05, 24.1]) make.beam(M.STEEL, [left + .3, y, -.2], [right - .3, y, -.2], .09, .06, rust, 5, undefined, 58)
+  for (const [a, b] of [[left - .3, crest], [crest, right + .3]]) {
+    make.beam(M.STEEL, [a, roofY(a) - .08, .3], [b, roofY(b) - .08, .3], .1, .26, 0x6b4d3c, 4, undefined, 55)
+    make.beam(M.RIBBED, [a, roofY(a) + .07, .2], [b, roofY(b) + .07, .2], .5, .04, 0x7b7c77, 4, undefined, 45)
+  }
+  crownSign(make, light, letters)
+  const drive = Math.min(streetHeight(left, 3), streetHeight(-56, 3))
+  steelPlanter(make, left - .9, left + .7, 1.4, 3.2, drive - .05, 1.4)
+  steelPlanter(make, left + 1.1, left + 5.9, 1.9, 3.4, drive - .05, 1.5)
+  make.box(M.STEEL, right + .1, right + .55, 23.7, 24.15, -.2, .25, 0x5a5d5e, 4, 20)
+  make.box(M.GLOW, right + .14, right + .5, 23.74, 24.1, .25, .27, 0xfff0d2, 1, 60, 50)
+}
+
+function meshScreen(make, x0, x1, g, top) {
+  const n = 7
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * i / n
+    make.box(M.STEEL, x - .035, x + .035, g, top, -.2, -.13, 0x393b3b, 4, 20)
+  }
+  for (const y of [g + .12, g + 2.2, top - .06]) make.box(M.STEEL, x0, x1, y - .025, y + .025, -.19, -.14, 0x393b3b, 4, 20)
+  const screen = [[x0, g + .1, -.165], [x1, g + .1, -.165], [x1, top, -.165], [x0, top, -.165]]
+  make.face(M.MESH, screen, 0x5a5d5b)
+  make.face(M.MESH, screen.slice().reverse(), 0x5a5d5b)
+}
+
+function crownSign(make, light, letters) {
+  const y = 23.55, z = .12, size = 1.12, grey = 0xb4bcc4, lime = 0xa9cf3f
+  for (const [letter, x, w] of [['C', -58.6, .98], ['R', -57.15, .92], ['W', -52.15, 1.35], ['N', -50.4, .98]]) {
+    letters.write(letter, [x, y, z], [1, 0, 0], [0, 1, 0], w, size, grey, { depth: .11, weight: 500, glow: 5 })
+    letters.write(letter, [x, y, z - .01], [-1, 0, 0], [0, 1, 0], w, size, 0x3d4042, { depth: .01, weight: 500 })
+    make.tube(M.PLAIN, [[x, y + size / 2, z], [x, roofY(x) - .2, z]], .008, 0x1a1a1a, 4)
+  }
+  const ox = -54.75
+  const circle = r => Array.from({ length: 33 }, (_, i) => [ox + Math.cos(i * .19635) * r, y + Math.sin(i * .19635) * r, z + .05])
+  make.tube(M.GLOW, circle(.5), .085, lime, 8, 3, 55, 5)
   for (let i = 0; i < 16; i++) {
-    const a = i / 16 * Math.PI * 2, r0 = .86, r1 = i % 2 ? 1.16 : 1.38
-    make.beam(M.PLAIN, [ox + Math.cos(a) * r0, cy + Math.sin(a) * r0, .2], [ox + Math.cos(a) * r1, cy + Math.sin(a) * r1, .2], .15, .12, lime, 3, [0, 0, 1])
+    const a = i * Math.PI / 8, long = i % 2 === 0
+    for (const [r, s] of long ? [[.78, .062], [.95, .05], [1.11, .085]] : [[.76, .05], [.9, .062]]) make.ball(M.GLOW, ox + Math.cos(a) * r, y + Math.sin(a) * r, z + .05, s, lime, 3, 55, 5)
+    if (long) make.beam(M.PLAIN, [ox + Math.cos(a) * .55, y + Math.sin(a) * .55, z + .05], [ox + Math.cos(a) * 1.1, y + Math.sin(a) * 1.1, z + .05], .02, .02, 0x3d4042)
   }
-  const ring = Array.from({ length: 37 }, (_, i) => [ox + Math.cos(i * .17453) * .78, cy + Math.sin(i * .17453) * .78, .2])
-  make.tube(M.PLAIN, ring, .1, lime, 8)
-  light.lamp([ox, 23.1, 3.4], 0xfff0d8, 52, 12, [0, -.1, -1], .25)
-  for (const x of [-60.4, -50.6]) {
-    make.tube(M.PLAIN, [[x, 24.6, .1], [x, 24.75, 1.1], [x, 24.55, 1.3]], .025, 0x1b1c1d, 6)
-    make.box(M.GLOW, x - .28, x + .28, 24.44, 24.5, 1.15, 1.4, 0xfff1da, 1, 60, 48)
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4
+    make.beam(M.PLAIN, [ox, y, z + .03], [ox + Math.cos(a) * (i % 2 ? .19 : .3), y + Math.sin(a) * (i % 2 ? .19 : .3), z + .03], .045, .03, grey, 3, [0, 0, 1])
   }
-  for (const x of [left + 1.1, left + 2.9, -57.6, -55, -52.4, right - 2.9, right - 1.1]) bollard(make, x, 1.6)
-  for (const [a, b] of [[-62.4, -59], [-51.2, -47.8]]) planter(make, a, b, 2.4, 3.3, .72)
-  letters.write('THE SHED', [-60.9, 18.1, .012], [1, 0, 0], [0, 1, 0], 1.1, .24, 0xe7e2d5, { depth: .02 })
+  light.lamp([-54.7, 21.7, 2.4], 0xfff0d8, 34, 9, [0, .75, -1], .1)
+  make.box(M.PLAIN, -55.1, -54.3, 21.1, 21.25, .2, .5, 0x2a2c2d)
+  make.box(M.GLOW, -55.05, -54.35, 21.25, 21.27, .24, .46, 0xfff0d8, 1, 40, 40)
+}
+
+function steelPlanter(make, x0, x1, z0, z1, base, height) {
+  const t = .012, top = base + height
+  for (const [a, b, c, d] of [[x0, x1, z0, z0 + t], [x0, x1, z1 - t, z1], [x0, x0 + t, z0, z1], [x1 - t, x1, z0, z1]]) make.box(M.CORTEN, a, b, base, top, c, d, 0x8a4a28, x0 * 9 & 255)
+  for (const [a, b, c, d] of [[x0, x1, z0, z0 + .06], [x0, x1, z1 - .06, z1], [x0, x0 + .06, z0, z1], [x1 - .06, x1, z0, z1]]) make.box(M.CORTEN, a, b, top - .015, top, c, d, 0x7a4326, 7)
+  make.box(M.SOIL, x0 + t, x1 - t, top - .24, top - .12, z0 + t, z1 - t, 0x4a3a2b, 5)
 }
 
 export function planter(make, x0, x1, z0, z1, height, soilTint = 0x4a3a2b) {
@@ -170,8 +217,21 @@ function sides(make, light) {
 }
 
 function floor(make) {
-  for (const [x, z] of [[-60.4, -8], [-51, -9.5], [-60.2, -17], [-50.6, -24], [-60, -31], [-50.4, -40.5], [-59.6, -48], [-59.8, -58], [-50.2, -55], [-59.6, -68]]) concretePot(make, x, z)
-  for (const [x, z] of [[-58.6, -12.6], [-52.6, -17.2], [-58, -27], [-53, -33]]) bench(make, x, z)
+  for (const [x, z] of [[-61.2, -2.4], [-59, -3.1], [-56.8, -2.2], [-60.8, -7.6], [-50.4, -40.5], [-59.6, -48], [-59.8, -58], [-50.2, -55], [-59.6, -68]]) concretePot(make, x, z)
+  sidePlanters(make)
+  for (const [x, z] of [[-55.6, -13], [-55.6, -21], [-55.4, -30]]) bench(make, x, z)
+}
+
+function sidePlanters(make) {
+  for (const [z0, z1] of [[-15.5, -10.5], [-23.5, -18.5], [-34, -26.5]]) {
+    const y = streetHeight(-59.5, z0)
+    make.box(M.CONCRETE, -61.4, -57.6, y - .1, y + .62, z0, z1, 0x9a9080, z0 & 255, 60, 90)
+    make.box(M.SOIL, -61.2, -57.8, y + .55, y + .66, z0 + .2, z1 - .2, 0x43362a, 6)
+  }
+  for (let z = -3; z > -76; z -= 5.18) {
+    const y = streetHeight(-48.3, z)
+    make.box(M.STEEL, -48.05, -47.65, y, y + 1.5, z - .2, z + .2, 0xe8b70e, 5, 30)
+  }
 }
 
 function concretePot(make, x, z) {

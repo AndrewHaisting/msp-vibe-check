@@ -921,5 +921,61 @@
     "type": "other",
     "publisher": "ENTER, AIA Minnesota",
     "url": "https://www.entermn.com/articles/water-works-park-pavilion"
+  },
+  {
+    "id": "crown-renovation",
+    "title": "Crown Center renovation story",
+    "type": "other",
+    "publisher": "Hillcrest Development",
+    "url": "https://www.hillcrestdevelopment.com/crown-center-renovation-story"
+  },
+  {
+    "id": "crown-mcmonigal",
+    "title": "Crown Iron Works Studio",
+    "type": "other",
+    "publisher": "McMonigal Architects",
+    "url": "https://www.mcmonigal.com/architects/commercial/crown-iron-works-studio/"
+  },
+  {
+    "id": "crown-tcdaily",
+    "title": "Craft brewer(ie)s, furniture showrooms: many Northeast developments are underway",
+    "type": "other",
+    "publisher": "Twin Cities Daily Planet",
+    "url": "https://www.tcdailyplanet.net/craft-brewerie-furniture-showrooms-many-northeast-developments-are-underway/"
+  },
+  {
+    "id": "livefront-office",
+    "title": "Livefront Offices, Minneapolis",
+    "type": "photograph",
+    "publisher": "Office Snapshots",
+    "url": "https://officesnapshots.com/2026/10/06/livefront-offices-minneapolis/"
+  },
+  {
+    "id": "bauhaus-2014",
+    "title": "Bauhaus Brew Labs",
+    "type": "blog_post",
+    "publisher": "Where Should We Go, MSP?",
+    "url": "https://whereshouldwegomsp.blogspot.com/2014/09/bauhaus-brew-labs.html"
+  },
+  {
+    "id": "bauhaus-2015",
+    "title": "Beering in Mind, March 2015",
+    "type": "blog_post",
+    "publisher": "Beering in Mind",
+    "url": "https://beeringinmind.blogspot.jp/2015/03/"
+  },
+  {
+    "id": "hennepin-aerial-2026",
+    "title": "UTM Aerial 2026 image service",
+    "type": "geospatial_dataset",
+    "publisher": "Hennepin County",
+    "url": "https://gis.hennepin.us/arcgis/rest/services/Imagery/UTM_Aerial_2026/MapServer"
+  },
+  {
+    "id": "hennepin-aerial-1953",
+    "title": "UTM Aerial 1953 image service",
+    "type": "geospatial_dataset",
+    "publisher": "Hennepin County",
+    "url": "https://gis.hennepin.us/arcgis/rest/services/Imagery/UTM_Aerial_1953/MapServer"
   }
 ]

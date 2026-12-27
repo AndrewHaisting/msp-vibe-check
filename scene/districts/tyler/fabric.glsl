@@ -202,7 +202,7 @@ vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out f
   return glass;
 }
 
-vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age){
+vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age, float extra){
   float fineFade=1.-smoothstep(.004,.022,px);
   float broad=clouded(uv*.13+seed), mid=clouded(uv*.9+seed);
   float specks=haze2(uv*210.)*.55+haze2(uv*92.)*.45;
@@ -224,6 +224,13 @@ vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age){
   float aa=max(.004,px*.6);
   float cracked=(1.-smoothstep(.004*age,.004*age+aa,seam))*smoothstep(.5,.78,clouded(uv*.21+4.)+age*.3);
   c*=1.-cracked*.6*(1.-smoothstep(.02,.09,px));
+  if(extra>.1){
+    float scab=clouded(uv*vec2(.34,.5)+seed*2.7)+.16*(haze2(uv*3.7)-.5)+.05*(haze2(uv*19.)-.5);
+    float bare=smoothstep(.5,.525,scab), rim=smoothstep(.47,.5,scab)-bare;
+    vec3 gravelly=vec3(.37,.335,.285)*(.62+.72*specks);
+    c=mix(c*.72,gravelly,bare*(.55+.35*mid));
+    c*=1.-.4*rim;
+  }
   float oil=smoothstep(.72,.86,clouded(uv*.62+19.));
   c*=1.-.3*oil;
   relief=vec3((haze2(uv*170.)-.5),(haze2(uv*170.+5.)-.5),0.)*.8*fineFade;
@@ -289,7 +296,7 @@ void dress(out vec3 albedo){
     albedo*=1.-.5*line(fract(uv.y/.14)-.5,.0,.03)*0.;
     grit=.8;
   }else if(kind==6.){
-    albedo=groundCover(uv,px,tint,seed,age);
+    albedo=groundCover(uv,px,tint,seed,age,extra);
   }else if(kind==10.){
     float seams=line(fract(uv.x/1.95)-.5,.012,max(.004,px*.4));
     albedo=tint*(.76+.4*clouded(uv*.33+seed))*(1.-.2*seams);

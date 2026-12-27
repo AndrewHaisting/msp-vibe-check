@@ -28,19 +28,24 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   const tools = { make, light, letters }
 
   const built = []
-  const grown = (surface, solid) => (...parts) => stage(() => {
-    for (const part of parts) part(tools)
-    const mesh = make.finish(surface, block)
-    light.cast(mesh, solid)
-    built.push(mesh)
-  })
-  const section = grown(skin, true), garden = grown(foliage, false)
-  const marking = part => stage(() => {
-    part(tools)
-    const mesh = make.finish(paint, block)
-    mesh.renderOrder = 1
-    built.push(mesh)
-  })
+  function assemble(surface, parts, settle) {
+    let stepped = false
+    stage(() => {
+      if (!stepped) for (const part of parts) part(tools)
+      stepped = true
+      return !make.build(3)
+    })
+    stage(() => {
+      const mesh = make.finish(surface, block)
+      built.push(mesh)
+      settle?.(mesh)
+    })
+  }
+  const section = (...parts) => assemble(skin, parts, mesh => light.cast(mesh))
+  const garden = (...parts) => assemble(foliage, parts, mesh => light.cast(mesh, false))
+  const marking = part => assemble(paint, [part], mesh => { mesh.renderOrder = 1 })
+  stage(light.prepare)
+  stage(light.open)
   section(openGround, pavement, avenue)
   marking(lotMarks)
   marking(frontMarks)
@@ -65,7 +70,8 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   garden(avenueTrees)
   garden(wildEdge, lawns)
   stage(() => built.push(letters.finish(glyphs, block)))
-  stage(() => light.bake())
+  stage(() => renderer.initTexture(letters.map))
+  stage(light.bake)
   return () => {
     for (const mesh of built) mesh.geometry.dispose()
     for (const thing of [skin, paint, foliage, glyphs, letters.map, light]) thing.dispose()
