@@ -5,18 +5,22 @@ export function layout(length) {
   return [width * 2, Math.ceil(length / width)]
 }
 
-export function poseTable(cells, size) {
-  const [width, height] = layout(cells.reduce((sum, cell) => sum + cell.length, 0))
+export function poseTable(groups) {
+  let length = 0
+  for (const group of groups.values()) for (const cell of group.cells) length += cell.length
+  if (!length) return null
+  const [width, height] = layout(length)
   const data = new Float32Array(width * height * 4)
   let cursor = 0
-  for (const cell of cells) {
+  for (const { cells, size } of groups.values()) for (const cell of cells) {
     cell.first = cursor / 8
     data.set(cell.data, cursor)
     for (let i = 0; i < cell.length; i++, cursor += 8) {
-      const scale = data[cursor + 3] / size
+      const scale = cell.data[i * 8 + 3] / size
       data[cursor + 3] = scale
       data[cursor + 4] *= scale
       data[cursor + 5] *= scale
+      data[cursor + 7] = cell.styles[data[cursor + 7]].disk ?? 0xffffff
     }
   }
   const texture = new DataTexture(data, width, height, RGBAFormat, FloatType)
@@ -24,7 +28,7 @@ export function poseTable(cells, size) {
   return texture
 }
 
-export class Fittings extends Mesh {
+export class InstanceBatch extends Mesh {
   constructor(source, material, cell, size) {
     const shape = new InstancedBufferGeometry()
     shape.attributes = { ...source.attributes }

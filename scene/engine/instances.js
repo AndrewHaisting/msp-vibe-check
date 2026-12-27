@@ -1,7 +1,6 @@
-import { Color, DynamicDrawUsage, Sphere } from 'three'
+import { DynamicDrawUsage, Sphere } from 'three'
 
 const sphere = new Sphere()
-const color = new Color()
 
 export function writeTransforms(batch, size, matrices) {
   const { data, length } = batch
@@ -52,28 +51,18 @@ function prepare(batch) {
   return record
 }
 
-export function placeInstances(mesh, batch, { size, error, surface, role }) {
-  const { data, styles, length, bounds, radius } = batch
-  const tint = i => color.setHex(styles[data[i * 8 + 7]].disk ?? 0xffffff)
-  if (surface === 'plant') mesh.setColorAt(0, color.setHex(0xffffff))
+export function placeInstances(mesh, batch, { size, error, role }) {
+  const { length, bounds, radius, first } = batch
   mesh.boundingBox = bounds
   mesh.boundingSphere = bounds.getBoundingSphere(new Sphere())
-  const placement = mesh.geometry.attributes.placement
   if (!error && role !== 'shell') {
-    if (!placement) writeTransforms(batch, size, mesh.instanceMatrix.array)
-    if (mesh.instanceColor) for (let i = 0; i < length; i++) mesh.setColorAt(i, tint(i))
     mesh.userData.item = batch.item
     return
   }
   const records = batch.prepared ??= prepare(batch)
-  if (!placement && !records.matrices) {
-    records.matrices = new Float32Array(16 * length)
-    writeTransforms(batch, size, records.matrices)
-  }
   const active = mesh.userData.active = new Uint8Array(length)
-  const displayed = placement?.array ?? new Uint32Array(length)
-  const first = placement ? batch.first : 0
-  const buffer = placement ?? mesh.instanceMatrix
+  const buffer = mesh.geometry.attributes.placement
+  const displayed = buffer.array
   mesh.userData.item = i => batch.item(displayed[i] - first)
   buffer.setUsage(DynamicDrawUsage)
   let previous = 0
@@ -83,7 +72,7 @@ export function placeInstances(mesh, batch, { size, error, surface, role }) {
     let count = 0, changed = false
     if (bounds.distanceToPoint(eye) <= range * 1.5 * radius) {
       records.select(eye, frustum, turn)
-      const { matrices, visible, distances, length } = records
+      const { visible, distances, length } = records
       for (let k = 0; k < length; k++) {
         const i = visible[k]
         if (finer?.[i]) {
@@ -96,8 +85,6 @@ export function placeInstances(mesh, batch, { size, error, surface, role }) {
         }
         active[i] = 1
         if (count >= previous || displayed[count] !== first + i) {
-          if (!placement) for (let j = 0; j < 16; j++) buffer.array[count * 16 + j] = matrices[i * 16 + j]
-          if (mesh.instanceColor) mesh.setColorAt(count, tint(i))
           displayed[count] = first + i
           changed = true
         }
@@ -108,7 +95,6 @@ export function placeInstances(mesh, batch, { size, error, surface, role }) {
       buffer.clearUpdateRanges()
       buffer.addUpdateRange(0, count * buffer.itemSize)
       buffer.needsUpdate = true
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     }
     previous = mesh.count = count
     mesh.visible = count > 0

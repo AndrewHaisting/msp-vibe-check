@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { surface } from '../river/survey.js'
 import { focusUniforms } from './focus.js'
-import { Fittings } from '../engine/poses.js'
+import { InstanceBatch } from '../engine/poses.js'
 import { partUniforms } from './part-light.js'
 import probe from './probe.glsl'
 import reflection from './reflection.glsl'
@@ -33,18 +33,21 @@ const boundary = `
   #endif
 `
 
-export function fabric(light, { leaves = false, plant = false, hardware, ...options } = {}) {
+export function fabric(light, { leaves = false, plant = false, placed = false, hardware, ...options } = {}) {
   const material = new T.MeshStandardMaterial({ color: 0xffffff, ...options })
+  if (hardware || placed) material.defines.PLACED = 1
   if (hardware) material.defines.HARDWARE = 1
   if (plant) material.defines.PLANT = 1
   const inked = Boolean(options.map)
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, light.uniforms, hardware)
     shader.vertexShader = `
-      #ifdef HARDWARE
+      #ifdef PLACED
         #define USE_INSTANCING
         attribute uint placement;
         uniform sampler2D poses;
+      #endif
+      #ifdef HARDWARE
         uniform mat4 partProjection[4];
         varying vec3 vPart, vPartFace, vPartRay, vProjected;
         flat varying float vPatina;
@@ -56,12 +59,13 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
       varying vec3 vBlock, vFace, vRay, vPaint;
       flat varying vec4 vTrait;
     ` + shader.vertexShader.replace('#include <beginnormal_vertex>', `
-      #ifdef HARDWARE
+      #ifdef PLACED
         int w=textureSize(poses,0).x;
         int id=int(placement)*2;
         ivec2 uv=ivec2(id%w,id/w);
         vec4 p=texelFetch(poses,uv,0);
-        vec2 turn=texelFetch(poses,uv+ivec2(1,0),0).xy;
+        vec4 pose=texelFetch(poses,uv+ivec2(1,0),0);
+        vec2 turn=pose.xy;
         mat4 instanceMatrix=mat4(turn.x,0.,-turn.y,0., 0.,p.w,0.,0., turn.y,0.,turn.x,0., p.xyz,1.);
       #endif
       #include <beginnormal_vertex>
@@ -76,8 +80,11 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
         mat3 basis=mat3(instanceMatrix);
         vec3 scale2=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));
         vFace=normalize(basis*(normal/scale2));
-        #ifdef USE_INSTANCING_COLOR
-          if(trait.x==23.)vPaint*=sqrt(instanceColor);
+        #ifdef PLANT
+          if(trait.x==23.){
+            vec3 rgb=mod(floor(pose.w/vec3(65536.,256.,1.)),256.)/255.;
+            vPaint*=sqrt(mix(rgb/12.92,pow((rgb+.055)/1.055,vec3(2.4)),step(.04045,rgb)));
+          }
         #endif
       #endif
       vFocus=(focusSun*modelMatrix*vec4(vBlock+vFace*.025,1.)).xyz;
@@ -143,7 +150,7 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
         #endif
       `)
   }
-  material.customProgramCacheKey = () => 'district-fabric' + inked + leaves + plant + Boolean(hardware)
+  material.customProgramCacheKey = () => 'district-fabric' + inked + leaves + plant + placed + Boolean(hardware)
   return material
 }
 
@@ -158,7 +165,8 @@ export function surfaces(light) {
     window: windowGlass(light),
     paint: fabric(light, offset),
     foliage: fabric(light, { side: T.DoubleSide, leaves: true }),
-    plant: fabric(light, { side: T.DoubleSide, leaves: true, plant: true }),
+    'instance/plant': fabric(light, { side: T.DoubleSide, leaves: true, plant: true, placed: true }),
+    'instance/skin': fabric(light, { placed: true }),
   }
 }
 
@@ -176,7 +184,7 @@ export function primer(scene, renderer, programs) {
     surveyBounds: new T.Vector4(0, 0, 0, 0), meridian: map, lamps: map, streetMap: map, cityDepth: depth,
     cityMatrix: new T.Matrix4(), toSun: new T.Vector3(0, 1, 0),
     night: 0, localFloor: 0, noiseBook: map, blockDepth: depth, blockSun: new T.Matrix4(), blockSky: map,
-    skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), localSun: new T.Vector3(0, 1, 0), lampBook: lamps, lampCells: map, lampLevels: new T.Vector4(0, 4, 1, 1),
+    skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), localSun: new T.Vector3(0, 1, 0), poses: lamps, lampBook: lamps, lampCells: map, lampLevels: new T.Vector4(0, 4, 1, 1),
     roomCount: 0, firstRoom: 0, probes: null, floorShade: null, contactMap: map, contactCorner: new T.Vector4(0, 0, 0, 0),
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
@@ -187,15 +195,11 @@ export function primer(scene, renderer, programs) {
   for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
   const root = new T.Group()
   root.position.y = -1e7
-  materials.hardware = fabric({ uniforms }, { hardware: { ...partUniforms(depth), poses: { value: lamps } } })
+  materials['instance/hardware'] = fabric({ uniforms }, { hardware: partUniforms(depth) })
   for (const program of programs) {
-    const name = program.split('/').at(-1)
-    const material = materials[name]
-    let mesh
-    if (name === 'hardware') mesh = new Fittings(geometry, material, { first: 0, length: 1 }, 1)
-    else if (program.startsWith('instance/')) mesh = new T.InstancedMesh(geometry, material, 1)
-    else mesh = new T.Mesh(geometry, material)
-    if (name === 'plant') mesh.setColorAt(0, new T.Color())
+    const material = materials[program]
+    const mesh = program.startsWith('instance/') ?
+      new InstanceBatch(geometry, material, { first: 0, length: 1 }, 1) : new T.Mesh(geometry, material)
     mesh.frustumCulled = false
     mesh.layers.set(1)
     root.add(mesh)

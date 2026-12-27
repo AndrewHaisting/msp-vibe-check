@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BoxGeometry, Frustum, InstancedMesh, PerspectiveCamera, Vector3 } from 'three'
+import { BoxGeometry, Frustum, PerspectiveCamera, Vector3 } from 'three'
 import { lampGrid } from '../scene/library/lamp-grid.js'
 import { guardClearance } from '../scene/library/bulkhead.mjs'
 import { cell } from '../scene/engine/manifest.js'
-import { placeInstances } from '../scene/engine/instances.js'
+import { assemble } from '../scene/engine/mesh.js'
+import { poseTable } from '../scene/engine/poses.js'
 import { author } from '../scene/engine/author.mjs'
 import tyler from '../scene/tyler/recipe.mjs'
 
@@ -34,9 +35,8 @@ test('a bright source beyond lamp 255 wins a slot and the next cell remains dark
 })
 
 test('a nearby fastener can appear without submitting all copies on the block', () => {
-  const mesh = new InstancedMesh(new BoxGeometry(), undefined, 3)
   const items = cell([0, 50, 100].flatMap(x => [x, 0, 0, 1, 1, 0, 0, 0]), [{}], 'example')
-  placeInstances(mesh, items, { size: 1, error: .01 })
+  const mesh = assemble({ size: 1, error: .01 }, new BoxGeometry(), undefined, items)
   const visit = x => mesh.userData.filter(new Vector3(x, 0, 0), 1000)
   visit(50)
   assert.equal(mesh.count, 1)
@@ -51,10 +51,10 @@ test('a nearby fastener can appear without submitting all copies on the block', 
 })
 
 test('an about-face keeps the species and disk tint of each visible plant', () => {
-  const mesh = new InstancedMesh(new BoxGeometry(), undefined, 2)
   const items = cell([0, 0, -5, 1, 1, 0, 0, 0, 0, 0, 6, 1, 1, 0, 0, 1],
     [{ species: 'susan', disk: 0x391a16 }, { species: 'oxeye', disk: 0xdf8322 }], 'rays')
-  placeInstances(mesh, items, { size: .78, error: .08, surface: 'plant' })
+  const table = poseTable([{ cells: [items], size: .78 }])
+  const mesh = assemble({ size: .78, error: .08, surface: 'plant' }, new BoxGeometry(), undefined, items)
   const camera = new PerspectiveCamera(62, 1, .1, 100)
   for (const i of [0, 1, 0]) {
     camera.rotation.y = Math.PI * i
@@ -63,9 +63,11 @@ test('an about-face keeps the species and disk tint of each visible plant', () =
     mesh.userData.filter(camera.position, 1000, new Frustum().setFromProjectionMatrix(clip))
     assert.equal(mesh.count, 1)
     assert.deepEqual(mesh.userData.item(0), items.item(i))
-    assert.equal(mesh.instanceMatrix.array[14], items.item(i).at[2])
-    assert.equal(mesh.instanceColor.array[0] > .5, i === 1)
+    const start = mesh.geometry.attributes.placement.array[0] * 8
+    assert.equal(table.image.data[start + 2], items.item(i).at[2])
+    assert.equal(table.image.data[start + 7], items.item(i).disk)
   }
+  table.dispose()
 })
 
 test('close mounts stay in the camera grid even when brighter lamps own the lighting cell', () => {

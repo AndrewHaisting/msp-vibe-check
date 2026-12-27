@@ -1,4 +1,4 @@
-import { Fittings } from './poses.js'
+import { InstanceBatch } from './poses.js'
 import { placeInstances } from './instances.js'
 import * as T from 'three'
 import { decode } from './codec.js'
@@ -20,10 +20,7 @@ export function geometry(page, data) {
 }
 
 export function assemble(page, shape, material, items) {
-  let mesh
-  if (page.lighting) mesh = new Fittings(shape, material, items, page.size)
-  else if (items) mesh = new T.InstancedMesh(shape, material, items.length)
-  else mesh = new T.Mesh(shape, material)
+  const mesh = items ? new InstanceBatch(shape, material, items, page.size) : new T.Mesh(shape, material)
   if (items) placeInstances(mesh, items, page)
   mesh.layers.set(1)
   if (page.surface === 'paint') mesh.renderOrder = 1 + page.tier

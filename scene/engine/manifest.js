@@ -33,20 +33,9 @@ function cluster(placements) {
 }
 
 function reserve(pages, length) {
-  if (pages[0].lighting) {
-    const [w, h] = layout(length)
-    const dynamic = pages.filter(p => p.error || p.role === 'shell').length
-    return w * h * 16 + length * (64 + 12 + pages.length * 4 + dynamic)
-  }
-  let bytes = 0, dynamic = false
-  for (const page of pages) {
-    bytes += page.surface === 'plant' ? 76 : 64
-    if (page.error || page.role === 'shell') {
-      dynamic = true
-      bytes += 5
-    }
-  }
-  return length * (bytes + (dynamic ? 76 : 0))
+  const dynamic = pages.filter(p => p.error || p.role === 'shell').length
+  const shadows = pages.filter(p => !p.tier).length
+  return length * (64 * shadows + (dynamic ? 12 : 0) + pages.length * 4 + dynamic)
 }
 
 export function encodeManifest({ placements, fixtures, reflections = [], floors = [], ...manifest }) {
@@ -69,8 +58,12 @@ export function encodeManifest({ placements, fixtures, reflections = [], floors 
       cells.push([offset, items.length])
     }
     resident += reserve(pages, (cursor - start) / columns)
-    const { reach } = pages[0]
-    models.push({ id, cells, reach })
+    const { reach, size } = pages[0]
+    models.push({ id, cells, reach, size })
+  }
+  if (placements.length) {
+    const [w, h] = layout(placements.length)
+    resident += w * h * 16
   }
   const lamps = cursor
   for (const [at, ...args] of fixtures) {
@@ -112,7 +105,7 @@ export function cell(data, styles, model, reach = 1) {
     return { model, at: [data[k], data[k + 1], data[k + 2]], height: data[k + 3],
       width: Math.hypot(data[k + 4], data[k + 5]), seed: data[k + 6], ...style }
   }
-  return { model, length, data, styles, radius, reach, bounds, item }
+  return { model, first: 0, length, data, styles, radius, reach, bounds, item }
 }
 
 export function decodeManifest(bytes) {
@@ -131,7 +124,7 @@ export function decodeManifest(bytes) {
   const data = new Float32Array(bytes.buffer, bytes.byteOffset + offset, (maps - offset) / 4)
   const groups = new Map()
   let cursor = 0
-  for (const { id, cells, reach } of models) {
+  for (const { id, cells, reach, size } of models) {
     let scale = 0
     const bounds = new Box3(), batches = []
     for (const [start, count] of cells) {
@@ -142,7 +135,7 @@ export function decodeManifest(bytes) {
       scale = Math.max(scale, batch.radius)
       bounds.union(batch.bounds)
     }
-    groups.set(id, { scale, bounds, cells: batches })
+    groups.set(id, { scale, size, bounds, cells: batches })
   }
   if (cursor !== lamps || cursor > data.length || (data.length - cursor) % 4) throw Error('Invalid light table')
   let low = Infinity, high = -Infinity

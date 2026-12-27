@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
-import { BoxGeometry, Frustum, InstancedMesh, PerspectiveCamera, Vector3 } from 'three'
+import { BoxGeometry, Frustum, PerspectiveCamera, Vector3 } from 'three'
 import { decode } from '../scene/engine/codec.js'
 import { compile } from '../scene/engine/compile.mjs'
 import { cell } from '../scene/engine/manifest.js'
-import { placeInstances } from '../scene/engine/instances.js'
+import { assemble } from '../scene/engine/mesh.js'
 import { WOOD } from '../scene/library/mason.js'
 
 function coverage({ position, index }, size, normal) {
@@ -76,8 +76,8 @@ test('a loaded body fully replaces its shell and offscreen copies no longer draw
   const frustum = new Frustum().setFromProjectionMatrix(camera.projectionMatrix)
   const items = cell([-1, -60, 2].flatMap(z => [0, 0, z, .34, 1, 0, 0, 0]), [{}], 'example')
   const [body, shell] = ['body', 'shell'].map(role => {
-    const mesh = new InstancedMesh(new BoxGeometry(), undefined, items.length)
-    placeInstances(mesh, items, { size: .34, error: role === 'body' ? .017 : 0, surface: 'hardware', role })
+    const page = { size: .34, error: role === 'body' ? .017 : 0, surface: 'hardware', role }
+    const mesh = assemble(page, new BoxGeometry(), undefined, items)
     return { ...mesh.userData, depths: () => Array.from({ length: mesh.count }, (_, i) => mesh.userData.item(i).at[2]) }
   })
   shell.filter(camera.position, 800, frustum)
@@ -119,8 +119,7 @@ test('each layer draws at most once per placement when finer pages arrive out of
       let finer
       for (const [index, page] of variants.entries()) {
         if (!(mask & (1 << index))) continue
-        const mesh = new InstancedMesh(new BoxGeometry(), undefined, distances.length)
-        placeInstances(mesh, cellData, page)
+        const mesh = assemble(page, new BoxGeometry(), undefined, cellData)
         mesh.userData.filter(new Vector3(), 800, null, finer, frame)
         finer = mesh.userData.active
         for (let i = 0; i < mesh.count; i++) drawn.push([-mesh.userData.item(i).at[2], index])
