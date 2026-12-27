@@ -14,7 +14,7 @@ export function structures(scene, cast = () => () => {}) {
   const works = workshop(scene)
   north(works)
   nicollet(works)
-  third(works)
+  third(works,scene)
   locks(works)
   stone(scene, works)
   university(works)
