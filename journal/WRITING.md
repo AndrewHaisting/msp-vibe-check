@@ -21,7 +21,7 @@ node "$J" begin river-night-02 'Reduce stalls under the bridge'
 Build, test and commit the change or revert the trial. If a diagnostic helps, attach it before ending the decision.
 
 ```sh
-node "$J" capture river-night-02 /path/to/span.png diagnostic 'Look for the row of bolts along the lower edge of the girder'
+node "$J" capture river-night-02 /path/to/span.webp diagnostic 'Look for the row of bolts along the lower edge of the girder'
 node "$J" end river-night-02 - <<'JSON_DECISION'
 {
   "components": [
@@ -186,15 +186,15 @@ For a comparison, show the same subject before the edit and after the retained c
 Use `--pair` to link two shots in one decision. If you abandon the comparison, `end` warns and saves the remaining image on its own. Give each comparison its own name and point to the same detail in both captions.
 
 ```sh
-node "$J" capture river-night-02 sign-old.jpg before 'The top of the lettering disappears into the sky.' --pair sign
-node "$J" capture river-night-02 sign-new.jpg after 'The dark outline separates the letters from the sky.' --pair sign
+node "$J" capture river-night-02 sign-old.webp before 'The top of the lettering disappears into the sky.' --pair sign
+node "$J" capture river-night-02 sign-new.webp after 'The dark outline separates the letters from the sky.' --pair sign
 ```
 
-Use any capture method. For a repeatable view without controls, the optional Chrome tool prints its camera settings. Save them before editing and replay them afterward.
+Use any capture method, but `capture` only accepts WebP files to keep the repository small. For a repeatable view without controls, the optional Chrome tool prints its camera settings. Save them before editing and replay them afterward.
 
 ```sh
-node journal/shot.mjs /tmp/old.png > /tmp/view.json
-node journal/shot.mjs /tmp/new.png /tmp/view.json
+node journal/shot.mjs /tmp/old.webp > /tmp/view.json
+node journal/shot.mjs /tmp/new.webp /tmp/view.json
 ```
 
 Run the tool from a worktree with the matching viewer and journal tooling. The default is the opening view at 1920×1080. Adjust `position`, `rotation` (quaternion), `fov` (degrees), `night`, `width` or `height` in the view file. You can also import `shoot(file, view, compose)` and navigate in an async `compose(page)` callback.
