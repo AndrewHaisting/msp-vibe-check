@@ -3,14 +3,14 @@ import { mason } from './tyler/mason.js'
 import { fabric } from './tyler/fabric.js'
 import { blockLight } from './tyler/light.js'
 import { letterer } from './tyler/letters.js'
-import { pavement, lotMarks, frontMarks } from './tyler/ground.js'
+import { openGround, pavement, lotMarks, frontMarks } from './tyler/ground.js'
 import { livefront, passage, northRow } from './tyler/front.js'
 import { shed } from './tyler/shed.js'
 import { bauhaus, patio, wingLoft } from './tyler/bauhaus.js'
 import { lotLight, planting, alley } from './tyler/yard.js'
 import { frost, westSheds, stacks, stacksYard } from './tyler/row.js'
 import { avenue, avenueMarks, avenueShops, avenueFurniture, avenueTrees } from './tyler/central.js'
-import { utilities, signs, tracks, wildEdge, lawns } from './tyler/works.js'
+import { utilities, signs, rearFence, tracks, wildEdge, lawns } from './tyler/works.js'
 
 export default function tyler({ T, root, renderer, toSun, night, compact, stage }) {
   const block = new T.Group()
@@ -41,7 +41,7 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
     mesh.renderOrder = 1
     built.push(mesh)
   })
-  section(pavement, avenue)
+  section(openGround, pavement, avenue)
   marking(lotMarks)
   marking(frontMarks)
   marking(wingLoft)
@@ -57,7 +57,7 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   section(westSheds)
   section(stacks)
   section(utilities, signs)
-  section(tracks)
+  section(tracks, rearFence)
   section(avenueShops)
   section(avenueFurniture)
   garden(planting)

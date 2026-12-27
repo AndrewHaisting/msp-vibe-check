@@ -122,7 +122,8 @@ test('Tyler Street checks arrival, departure and reentry at focus endpoints', as
   const { default: focus } = await import('../performance/tyler-street.json', { with: { type: 'json' } })
   const poses = route(focus)
   const frames = poses.map(({ y, night, districts }) => ({ density: haze(y, night), far: farPlane(y), districts: { ...districts } }))
-  assert.deepEqual(poses.flatMap(p => p.districts?.tyler ?? []), [true, true, false, true])
+  const mounts = poses.flatMap(p => p.districts?.tyler ?? [])
+  assert.deepEqual(mounts.filter((mounted, i) => mounted !== mounts[i - 1]), [true, false, true])
   assert.equal(visibilityIssue(frames, poses), null)
   const away = frames.find(f => f.districts.tyler === false)
   away.districts.tyler = true

@@ -1,7 +1,8 @@
 import { M, streetHeight } from './tyler-kit.js'
 
 import { access } from './letters.js'
-import { layer } from './ground.js'
+import { chainFence } from './central.js'
+import { layer, vergeAt } from './ground.js'
 import { tree, shrub, grass, random } from './plants.js'
 
 const timber = 0x5e4d3d
@@ -131,15 +132,22 @@ export function tracks({ make }) {
   }
 }
 
+export function rearFence({ make }) {
+  const path = []
+  for (let z = -156; z <= -20; z += 6) path.push([vergeAt(z) + .6, z])
+  chainFence(make, path, 1.85)
+  chainFence(make, [[47.6, -121.4], [95.4, -121.4], [95.4, -91.6], [47.6, -91.6], [47.6, -121.4]], 1.5)
+}
+
 export function wildEdge({ make }) {
   const roll = random(17)
-  for (let i = 0; i < 26; i++) {
-    const t = i / 26 + roll() * .03, side = i % 3 ? 15 + roll() * 9 : -12 - roll() * 10
+  for (let i = 0; i < 44; i++) {
+    const t = i / 44 + roll() * .03, side = i % 3 ? 15 + roll() * 9 : -12 - roll() * 10
     const dx = railEnd[0] - railStart[0], dz = railEnd[1] - railStart[1], l = Math.hypot(dx, dz)
     const x = railStart[0] + dx * t - dz / l * side, z = railStart[1] + dz * t + dx / l * side
     if (x > -180 && z > -36) continue
     if (i % 4 === 1) for (let k = 0; k < 4; k++) shrub(make, x + roll() * 5, streetHeight(x, z), z + roll() * 5, 1 + roll(), i * 40 + k, undefined, 26)
-    else tree(make, x, z, 7 + roll() * 6, .85, 900 + i, { stems: i % 2 ? 1 : 2, density: .8 })
+    else tree(make, x, z, 8 + roll() * 8, .9, 900 + i, { stems: i % 2 ? 1 : 2, density: .8 })
   }
   for (const [x, z, h] of [[88, -12, 11], [94, -28, 10], [90, -44, 12], [97, -58, 9], [62, -99, 9], [15, -108, 12], [21, -112, 10], [-6, 21.3, 6.5]]) tree(make, x, z, h, .9, Math.round(x * 11 + z), { density: 1 })
 }
@@ -147,7 +155,7 @@ export function wildEdge({ make }) {
 export function lawns({ make }) {
   const pen = layer(make)
   pen.area(M.TURF, 84.5, 99, -66, -1, 0x66703c, .03, 9)
-  pen.area(M.TURF, 50, 96, -111.5, -84, 0x66703c, .03, 10)
+  pen.area(M.TURF, 48, 95, -121, -92, 0x66703c, .03, 10)
   pen.area(M.TURF, -200, -186, -100, -60, 0x7c7646, .02, 11)
   const roll = random(5)
   for (let i = 0; i < 46; i++) {

@@ -7,7 +7,7 @@ export const random = seed => () => {
   return ((t ^ t >>> 14) >>> 0) / 4294967296
 }
 
-const greens = [0x5e7434, 0x6d8038, 0x4f6830, 0x7a8740, 0x56702f]
+const greens = [0x56653a, 0x63703c, 0x4a5c33, 0x707844, 0x4e6234]
 
 function card(make, x, y, z, size, roll, tint, seed) {
   const a = roll() * 6.283, b = (roll() - .5) * 2.2
@@ -67,6 +67,8 @@ export function grass(make, x, y, z, height, seed, tint = 0x9a8f52, blades = 30)
     const mid = [p[0] + Math.cos(a) * lean * .35, y + h * .62, p[2] + Math.sin(a) * lean * .35]
     const tip = [p[0] + Math.cos(a) * lean, y + h, p[2] + Math.sin(a) * lean]
     const n = [Math.cos(a) * .4, .85, Math.sin(a) * .4]
-    make.face(M.BLADE, [[p[0] - s[0], y, p[2] - s[2]], [p[0] + s[0], y, p[2] + s[2]], [mid[0] + s[0] * .8, mid[1], mid[2] + s[2] * .8], tip, [mid[0] - s[0] * .8, mid[1], mid[2] - s[2] * .8]], tint, seed & 255, i * 5, 0, n)
+    const near = [mid[0] - s[0] * .8, mid[1], mid[2] - s[2] * .8], far = [mid[0] + s[0] * .8, mid[1], mid[2] + s[2] * .8]
+    make.face(M.BLADE, [[p[0] - s[0], y, p[2] - s[2]], [p[0] + s[0], y, p[2] + s[2]], far, near], tint, seed & 255, i * 5, 0, n)
+    make.face(M.BLADE, [near, far, tip], tint, seed & 255, i * 5, 0, n)
   }
 }

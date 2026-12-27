@@ -29,7 +29,9 @@ export function mason(T) {
   }
 
   function face(kind, points, tint, seed = 0, a = 0, b = 0, facing) {
-    const n = facing ?? unit(cross(minus(points[1], points[0]), minus(points[2], points[0])))
+    const across = cross(minus(points[1], points[0]), minus(points[2], points[0]))
+    const n = facing ?? unit(across)
+    if (facing && across[0] * n[0] + across[1] * n[1] + across[2] * n[2] < 0) points = points.slice().reverse()
     const color = tone(tint)
     const first = points.map(p => vertex(p, n, color, kind, seed, a, b))[0]
     for (let i = 2; i < points.length; i++) index.push(first, first + i - 1, first + i)

@@ -8,11 +8,11 @@ const origin = new Vector3()
 const away = new Vector3(600, 0, 0)
 const view = { intersectsBox: () => true }
 
-function fixture(load) {
+function fixture(load, tools = {}, standin) {
   const parent = new Scene()
   const index = nearbyController(parent)
   const bounds = new Box3(new Vector3(-10, -10, -10), new Vector3(10, 10, 10))
-  const layer = districtLayer(parent, index, {}, bounds, load)
+  const layer = districtLayer(parent, index, tools, bounds, load, standin)
   function visit(position) {
     const loading = layer.update(position)
     index(position, 1, view, true)
@@ -173,4 +173,46 @@ test('interactive mount failure rolls back the root and runs district cleanup', 
   assert.equal(parent.children.length, 0)
   assert.equal(disposed, 1)
   assert.throws(() => layer.update(origin, true), /index failed/)
+})
+
+test('stages build one per frame and warm up before the standin gives way', async () => {
+  const log = [], standin = { visible: true }
+  let warmed
+  const tools = { warm: () => new Promise(done => { warmed = done }) }
+  const { parent, layer, visit } = fixture(async () => ({ default({ root, stage }) {
+    for (const name of ['walls', 'roof']) stage(() => { log.push(name); root.add(new Mesh()) })
+    return () => log.push('disposed')
+  } }), tools, standin)
+  await layer.prepare(origin)
+  assert.equal(visit(origin), true)
+  assert.deepEqual(log, ['walls'])
+  assert.equal(visit(origin), true)
+  assert.deepEqual(log, ['walls', 'roof'])
+  assert.equal(visit(origin), true)
+  assert.deepEqual([parent.children.length, standin.visible], [0, true])
+  warmed()
+  await Promise.resolve()
+  await Promise.resolve()
+  visit(origin)
+  assert.deepEqual([parent.children.length, standin.visible, layer.mounted], [1, false, true])
+  visit(away)
+  assert.deepEqual([parent.children.length, standin.visible], [0, true])
+  assert.equal(log.at(-1), 'disposed')
+})
+
+test('leaving mid-build abandons the work and a settled update finishes every stage', async () => {
+  const log = []
+  const { parent, layer, visit } = fixture(async () => ({ default({ root, stage }) {
+    for (let i = 0; i < 3; i++) stage(() => { log.push(i); root.add(new Mesh()) })
+    return () => log.push('disposed')
+  } }))
+  await layer.prepare(origin)
+  visit(origin)
+  visit(away)
+  assert.deepEqual(log, [0, 'disposed'])
+  assert.equal(parent.children.length, 0)
+  await layer.prepare(origin)
+  layer.update(origin, true)
+  assert.deepEqual(log, [0, 'disposed', 0, 1, 2])
+  assert.ok(layer.mounted)
 })

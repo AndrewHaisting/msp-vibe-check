@@ -44,17 +44,45 @@ export function layer(make) {
 const white = 0xcfcabb, yellow = 0xc99a22
 const asphalt = 0x6f6a60, oldAsphalt = 0x7d7568, freshAsphalt = 0x4d4b47, slabTone = 0x9c9383
 
+const verge = [[-160, -58], [-140, -72], [-118, -88], [-92, -104], [-83, -120], [-44, -174], [-18, -200]]
+export function vergeAt(z) {
+  if (z >= -18) return -200
+  for (let i = 1; i < verge.length; i++) if (z <= verge[i][0]) {
+    const [z0, x0] = verge[i - 1], [z1, x1] = verge[i]
+    return x0 + (x1 - x0) * Math.max(0, (z - z0) / (z1 - z0))
+  }
+  return -200
+}
+
+function rearYard(make) {
+  const at = (x, z) => [x, streetHeight(x, z), z]
+  for (let z = -160; z < 0; z += 2) {
+    const west = [vergeAt(z), vergeAt(z + 2)]
+    const east = z >= -56 ? z >= -28 ? -175 : -125 : z >= -76 ? -86 : z >= -104 ? -63.2 : 120
+    const steps = Math.ceil((east - Math.min(...west)) / 4)
+    for (let i = 0; i < steps; i++) {
+      const p = k => west.map(w => w + (east - w) * k / steps)
+      const [a, b] = p(i), [c, d] = p(i + 1)
+      make.face(M.ASPHALT, [at(b, z + 2), at(d, z + 2), at(c, z), at(a, z)], oldAsphalt, 5, 80, 0, [0, 1, 0])
+    }
+  }
+}
+
+export function openGround({ make }) {
+  for (let x = -232; x < 152; x += 4) for (let z = -160; z < 136; z += 4) {
+    if (x > -120 && x < 96 && z > -100 && z < 60) continue
+    const p = (u, v) => [u, streetHeight(u, v) - .09, v]
+    make.face(M.TURF, [p(x, z + 4), p(x + 4, z + 4), p(x + 4, z), p(x, z)], 0x716f43, 9, 0, 0, [0, 1, 0])
+  }
+}
+
 export function pavement({ make }) {
   const { area } = layer(make)
+  rearYard(make)
   const west = (x0, x1, z0, z1, kind, tint, seed, a, b) => area(kind, x0, x1, z0, z1, tint, 0, seed, a, b)
   west(-200, 120, 0, 23.4, M.ASPHALT, 0x79736a, 3, 60)
-  west(-200, -183, -80, 0, M.ASPHALT, oldAsphalt, 4, 75)
-  west(-183, -63.2, -112, -76.7, M.ASPHALT, oldAsphalt, 5, 80)
-  west(-183, -86, -76.7, -55.1, M.ASPHALT, oldAsphalt, 5, 80)
-  west(-183, -125.7, -55.1, -28, M.ASPHALT, oldAsphalt, 5, 80)
-  west(-183, -175, -28, 0, M.ASPHALT, oldAsphalt, 5, 70)
   west(-63.2, -47, -103.6, 0, M.CONCRETE, 0x9b9184, 6, 60, 0)
-  west(-63.2, 120, -112, -103, M.ASPHALT, oldAsphalt, 7, 75)
+  west(-63.2, 120, -104, -103, M.ASPHALT, oldAsphalt, 5, 80)
   west(6.3, 120, -103, -87.5, M.ASPHALT, oldAsphalt, 8, 75)
   west(-47, 13, -87.5, -43.5, M.ASPHALT, 0x827a6c, 9, 85)
   west(13, 120, -87.5, -77, M.ASPHALT, oldAsphalt, 10, 75)
