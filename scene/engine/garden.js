@@ -1,6 +1,7 @@
 import { DataTexture, DynamicDrawUsage, FloatType, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RGBAFormat, Color } from 'three'
 
 const across = 1024, rows = 256
+const resort = .02
 const steps = [440, 170, 64, 26]
 
 export function speciesBook(species) {
@@ -25,7 +26,7 @@ export function garden(renderer, uniforms, catalog) {
   map.needsUpdate = true
   uniforms.garden = { value: map }
   uniforms.speciesBook = { value: speciesBook(catalog.species) }
-  let crowded = 0
+  let crowded = 0, arrivals = 0
   const spare = [[0, across * rows]]
   const models = catalog.models.map(entry => ({ ...entry, held: [], levels: [] }))
   const asked = new Set()
@@ -50,6 +51,7 @@ export function garden(renderer, uniforms, catalog) {
 
   function adopt(index, part, shape, groups, grid) {
     models[index].held[part] = true
+    arrivals++
     for (const group of groups) models[index].levels[group.order] = { shape, group, grid }
   }
 
@@ -98,7 +100,7 @@ export function garden(renderer, uniforms, catalog) {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, column * 2, row, run * 2, 1, gl.RGBA, gl.FLOAT, data, done * 8)
       done += run
     }
-    return { first, count, where, kinds, free: () => give(first, count) }
+    return { first, count, where, kinds, sorted: new Map(), free: () => give(first, count) }
   }
 
   function lists() {
@@ -118,36 +120,52 @@ export function garden(renderer, uniforms, catalog) {
       }
       return beds.get(key)
     }
-    function fill(tiles, eye, scale, { coarsest = 0, smallest = 2.2, visible, within = Infinity } = {}) {
+    function sort({ where, kinds, first, count }, eye, scale, coarsest, smallest) {
+      const sorted = new Map()
+      for (let i = 0; i < count; i++) {
+        const dx = where[i * 4] - eye.x, dy = where[i * 4 + 1] - eye.y, dz = where[i * 4 + 2] - eye.z
+        const pixels = where[i * 4 + 3] * scale / Math.sqrt(dx * dx + dy * dy + dz * dz + .01)
+        if (pixels < smallest) continue
+        let order = coarsest
+        while (order < 4 && pixels < steps[order]) order++
+        order = closest(kinds[i], order)
+        if (order < 0) continue
+        const key = kinds[i] * 8 + order
+        if (!sorted.has(key)) sorted.set(key, [])
+        sorted.get(key).push(first + i)
+      }
+      return [...sorted].map(([key, slots]) => [key, Uint32Array.from(slots)])
+    }
+
+    function fill(tiles, eye, scale, { coarsest = 0, smallest = 2.2 } = {}) {
       for (const b of beds.values()) b.count = 0
+      const view = [Math.round(scale), coarsest, smallest, arrivals].join()
       let total = 0
       for (const { tile, low, high } of tiles) {
         const { plants } = tile
-        if (!plants || visible && !visible({ low, high })) continue
-        const { where, kinds, first, count } = plants
-        for (let i = 0; i < count; i++) {
-          const dx = where[i * 4] - eye.x, dy = where[i * 4 + 1] - eye.y, dz = where[i * 4 + 2] - eye.z
-          const height = where[i * 4 + 3], d2 = dx * dx + dy * dy + dz * dz
-          if (d2 > within * within) continue
-          const pixels = height * scale / Math.sqrt(d2 + .01)
-          if (pixels < smallest) continue
-          const model = kinds[i]
-          let order = coarsest
-          while (order < 4 && pixels < steps[order]) order++
-          order = closest(model, order)
-          if (order < 0) continue
-          const b = bed(model, order)
-          if (b.count === b.slots.length) {
-            const wider = new Uint32Array(b.count * 2)
+        if (!plants) continue
+        const u = Math.max(low[0] - eye.x, 0, eye.x - high[0]), v = Math.max(low[1] - eye.y, 0, eye.y - high[1]), w = Math.max(low[2] - eye.z, 0, eye.z - high[2])
+        const slack = resort * Math.max(4, Math.sqrt(u * u + v * v + w * w))
+        let known = plants.sorted.get(beds)
+        if (!known || known.view !== view || Math.hypot(known.x - eye.x, known.y - eye.y, known.z - eye.z) > slack) {
+          known = { view, x: eye.x, y: eye.y, z: eye.z, groups: sort(plants, eye, scale, coarsest, smallest) }
+          plants.sorted.set(beds, known)
+        }
+        for (const [key, slots] of known.groups) {
+          const b = bed(key >> 3, key & 7)
+          if (b.count + slots.length > b.slots.length) {
+            const wider = new Uint32Array(Math.max(b.slots.length * 2, b.count + slots.length))
             wider.set(b.slots)
             b.slots = wider
           }
-          b.slots[b.count++] = first + i
-          total++
+          b.slots.set(slots, b.count)
+          b.count += slots.length
+          total += slots.length
         }
       }
       return total
     }
+
     function meshes(material, order) {
       const out = []
       for (const b of beds.values()) {
