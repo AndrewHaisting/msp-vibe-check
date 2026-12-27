@@ -5,22 +5,35 @@ const brick = 0x8c5a40, coal = 0x17191b
 const front = plane('z', -88.2, 1)
 
 export function bauhaus({ make, light, letters }) {
-  const small = { h: 1.35, columns: 2, rows: [.5], frame: coal, room: 2, lit: 80, depth: .24, sill: M.STONE }
-  const door = { w: 4, h: 3.5, columns: 4, rows: [.25, .5, .75], frame: 0x24282a, room: 2, lit: 100, depth: .22, bar: .06, edge: .08 }
+  const small = { h: 1.35, columns: 2, rows: [.5], frame: coal, room: 4, lit: 80, depth: .24, sill: M.STONE }
+  const door = { w: 4, h: 3.5, columns: 4, rows: [.25, .5, .75], frame: 0x24282a, room: 4, lit: 100, depth: .22, bar: .06, edge: .08 }
   const openings = []
   ;[-43.6, -38.4, -33.2].forEach((u, i) => openings.push({ ...door, u, y: 15.3, seed: 400 + i }))
-  openings.push({ u: -27.6, y: 15.32, w: 1.9, h: 2.45, columns: 2, frame: coal, room: 2, lit: 100, depth: .3, edge: .09, seed: 9 })
-  for (let i = 0; i < 9; i++) openings.push({ ...small, u: -44.4 + i * 5.3, y: 19.35, w: 2.2, seed: 410 + i })
-  for (let i = 0; i < 5; i++) openings.push({ ...small, u: -23 + i * 4.55, y: 16.3, w: 1.5, seed: 424 + i })
-  openings.push({ u: 1.6, y: 15.2, w: 3.2, h: 3.5, fill: M.RIBBED, fillTint: 0x92968f, fillWear: 25, frame: 0x4b5051, seed: 8 })
+  openings.push({ u: -27.6, y: 15.32, w: 1.9, h: 2.45, columns: 2, frame: coal, room: 4, lit: 100, depth: .3, edge: .09, seed: 9 })
+  for (let i = 0; i < 4; i++) openings.push({ ...small, u: -44.4 + i * 5.3, y: 19.35, w: 2.2, seed: 410 + i })
+  ;[-20.6, -17.1, -14.7].forEach((u, i) => openings.push(
+    { ...small, u: u - .6, y: 17.6, w: 1.2, h: 1.45, seed: 414 + i },
+    { ...small, u: u + (i ? -.5 : -.75), y: 15.75, w: 1, h: 1.15, columns: 1, seed: 424 + i },
+  ))
+  openings.push({ u: -19.45, y: 15.3, w: 1.05, h: 2.15, fill: M.PLAIN, fillTint: 0xb3231c, frame: 0x7c1a15, edge: .06, seed: 3 })
+  tallWindows.forEach((u, i) => openings.push({ u: u - 1.15, y: 15.3, w: 2.3, h: 3.8, columns: 4, rows: [.2, .4, .6, .8], frame: coal, bar: .05, room: 4, lit: 100, depth: .24, sill: M.STONE, seed: 430 + i }))
   wall(make, front, { from: -46.8, to: 6.3, bottom: 14, top: eaves, kind: M.BRICK, tint: brick, seed: 111, wear: 62, openings })
-  for (let u = -46.8; u < 6; u += 5.3) slab(make, front, M.BRICK, u, u + .42, 14, eaves - .3, 0, .09, brick, 112, 60)
+  for (let u = -46.8; u < -22; u += 5.3) slab(make, front, M.BRICK, u, u + .42, 14, eaves - .3, 0, .09, brick, 112, 60)
   slab(make, front, M.CONCRETE, -46.8, 6.3, 14, 15.42, 0, .04, 0x8f8878, 5, 80)
   slab(make, front, M.BRICK, -46.8, 6.3, eaves - .3, eaves, 0, .12, brick, 113, 60)
-  for (let i = 0; i < 20; i++) letters.write('BAUHAUS BREW LABS'[i] ?? ' ', [-19.4 + i * 1.12, 21.5, front.point(0, 0, .02)[2]], [1, 0, 0], [0, 1, 0], 'WM'.includes('BAUHAUS BREW LABS'[i]) ? .86 : .62, .78, 0x1d1a18, { depth: .1, weight: 500, family: 'Futura, "Century Gothic", sans-serif' })
+  Array.from('BAUHAUS BREW LABS').forEach((letter, i) => {
+    if (letter !== ' ') letters.write(letter, [-11.4 + i * 1.03, 20.5, front.point(0, 0, .02)[2]], [1, 0, 0], [0, 1, 0], 'WM'.includes(letter) ? .95 : .7, .98, 0x1d1a18, { depth: .1, weight: 500, family: 'Futura, "Century Gothic", sans-serif' })
+  })
+  paleHeaders(make)
+  redDoorCanopy(make)
+  for (const u of [-9.75, .85]) {
+    const z = front.point(0, 0, .09)[2]
+    make.tube(M.STEEL, [[u, 14.3, z], [u, eaves, z]], .065, 0x3a2f2a, 8, 5, 6)
+    make.box(M.STEEL, u - .16, u + .16, eaves - .35, eaves, z - .1, z + .12, 0x3a2f2a, 5, 40)
+  }
   glassSlope(make)
   awning(make, light)
-  for (const u of [-24.2, -10.6, .2]) {
+  for (const u of [-24.2, -18.9, -9.2, 1.4]) {
     const z = front.point(0, 0, 0)[2]
     make.tube(M.PLAIN, [[u, 22.1, z], [u, 22.35, z + .4], [u, 22.25, z + .95]], .02, coal, 6)
     make.tube(M.PLAIN, [[u, 22.25, z + .95], [u, 22.05, z + .95]], t => .05 + .16 * t, coal, 12)
@@ -32,20 +45,35 @@ export function bauhaus({ make, light, letters }) {
   frontYard(make, letters)
 }
 
+const tallWindows = [-12.4, -7.1, -1.8, 3.5]
 const eaves = 22.55, crestZ = -90.4, crestY = 26.05
+
+function paleHeaders(make) {
+  const rows = 4
+  for (let row = 0; row < rows; row++) for (let i = 0; i < 26; i++) {
+    const u = -23.4 + i * .44 + (row % 2) * .22, y = 20.02 + row * .33
+    panel(make, front, M.PLAIN, u, u + .13, y, y + .1, .006, 0xe2cf9f, i)
+  }
+}
+
+function redDoorCanopy(make) {
+  slab(make, front, M.STEEL, -20.1, -17.75, 17.42, 17.52, 0, .95, 0x2c2624, 4, 40)
+  slab(make, front, M.STEEL, -20.1, -17.75, 17.28, 17.52, .9, .95, 0x2c2624, 4, 40)
+}
 
 function glassSlope(make) {
   const z0 = front.point(0, 0, -.1)[2], x0 = -46.8, x1 = 6.3
   const at = (x, t, d = 0) => [x, eaves + (crestY - eaves) * t + d * .46, z0 + (crestZ - z0) * t + d * .88]
   make.face(M.GLASS, [at(x0, 0), at(x1, 0), at(x1, 1), at(x0, 1)], 0x5a666c, 7, 2, 60, [0, .46, .888])
-  for (let i = 0; i <= 44; i++) {
-    const x = x0 + (x1 - x0) * i / 44
-    make.beam(M.PLAIN, at(x, 0, .02), at(x, 1, .02), .055, .07, 0x202325)
+  for (let i = 0; i <= 40; i++) {
+    const x = x0 + (x1 - x0) * i / 40, bay = i % 4 === 0
+    make.beam(bay ? M.STEEL : M.PLAIN, at(x, 0, .02), at(x, 1, .02), bay ? .2 : .05, .09, bay ? 0x3a2a22 : 0x202325, 5)
   }
   for (const t of [0, .5, 1]) make.beam(M.PLAIN, at(x0, t, .03), at(x1, t, .03), .07, .09, 0x202325)
   make.face(M.BRICK, [[x1, eaves, z0], [x1, eaves, crestZ], [x1, crestY, crestZ]], brick, 113, 50, 0, [1, 0, 0])
   make.box(M.BRICK, x0 - .05, x0 + .3, eaves - 1, crestY + .1, crestZ - .4, z0, brick, 114, 70)
-  for (const [x, w] of [[2.1, 1.5], [4.6, 1.3]]) {
+  make.face(M.RIBBED, [at(5, 0, .04), at(x1, 0, .04), at(x1, 1, .04), at(5, 1, .04)], 0x33302e, 5, 40, 0, [0, .46, .888])
+  for (const [x, w] of [[3.75, 1.45]]) {
     make.box(M.BRICK, x, x + w, eaves - .4, 27.4, z0 - 1.75, z0 - .05, brick, 115, 85)
     make.box(M.STONE, x - .08, x + w + .08, 27.4, 27.56, z0 - 1.83, z0 + .03, 0xa79d8a, 7, 70)
     make.box(M.PLAIN, x + .3, x + w - .3, 27.56, 27.6, z0 - 1.4, z0 - .4, 0x15120f)
@@ -110,7 +138,7 @@ function frontYard(make, letters) {
   const g = streetHeight(-37.6, -86)
   make.box(M.RIBBED, -39.4, -36.2, g, g + 1.05, -88, -85.9, 0x4e5355, 5, 20)
   make.box(M.WOOD, -39.5, -36.1, g + 1.05, g + 1.11, -88.05, -85.8, 0xa6794b, 5)
-  for (const x of [-20, -15.4, 1.6, 5.8]) bollard(make, x, -87.2)
+  for (const x of [-20.6, -17.2]) bollard(make, x, -87.2)
   for (let i = 0; i < 5; i++) {
     const x = -33.7 + i * .72
     make.tube(M.STEEL, [[x, g, -87.1], [x, g + .82, -87.1], [x + .1, g + .9, -87.1], [x + .38, g + .9, -87.1], [x + .48, g + .82, -87.1], [x + .48, g, -87.1]], .025, 0x2d3032, 8)
@@ -119,17 +147,21 @@ function frontYard(make, letters) {
 
 function patioFront(make) {
   const site = plane('x', -46.8, -1)
-  const open = { columns: 4, rows: [.25, .5, .75], frame: 0x24282a, room: 2, lit: 100, depth: .25, bar: .06 }
+  const open = { y: 15.3, h: 5, w: 3.9, columns: 1, rows: 1, frame: 0x241f1d, room: 5, lit: 100, depth: .35, bar: .06, edge: .1 }
   wall(make, site, {
-    from: -103, to: -88.2, bottom: 13.8, top: 25.2, kind: M.BRICK, tint: brick, seed: 116, wear: 60,
+    from: -103, to: -88.2, bottom: 13.8, top: 22, kind: M.BRICK, tint: 0xa88a5e, seed: 116, wear: 70,
     openings: [
-      { ...open, u: -101.8, y: 15.3, w: 3.9, h: 4, seed: 442 },
-      { ...open, u: -97.2, y: 15.3, w: 3.9, h: 4, seed: 443 },
-      { u: -91.4, y: 15.3, w: 1.1, h: 2.3, fill: M.PLAIN, fillTint: 0xd4581c, frame: 0x17181a, edge: .08, seed: 3 },
+      { ...open, u: -102.7, seed: 442 },
+      { ...open, u: -98.2, seed: 443 },
+      { ...open, u: -92.12, w: 1.04, h: 2.6, rows: [.35], room: 4, seed: 444 },
+      { ...open, u: -90.3, w: 1.75, h: 4.7, columns: 3, rows: [.2, .4, .6, .8], room: 4, seed: 445 },
     ],
   })
-  slab(make, site, M.WOOD, -102.2, -92.9, 19.75, 20.95, 0, .05, 0x8a6a4c, 5)
-  slab(make, site, M.STEEL, -102.2, -92.9, 19.5, 19.76, 0, .16, 0x5b4337, 5, 60)
+  panel(make, site, M.BRICK, -103, -88.2, 22, 25.2, 0, brick, 116, 80)
+  for (const [u, w] of [[-103, .3], [-98.8, .6], [-94.3, .32]]) slab(make, site, M.STEEL, u, u + w, 14.8, 20.75, 0, .12, 0x2b2320, 5, 55)
+  slab(make, site, M.STEEL, -103, -93.98, 20.28, 20.5, 0, .1, 0x2b2320, 5, 55)
+  slab(make, site, M.STEEL, -103, -88.2, 21.95, 22.7, 0, .22, 0x57402f, 5, 85)
+  slab(make, site, M.WOOD, -101.4, -99.4, 20.6, 20.72, 0, .16, 0x4a3527, 5)
   paintedHouse(make, site)
 }
 
@@ -140,21 +172,25 @@ function paintedHouse(make, site) {
     const nu = -(q[1] - p[1]) / length * width / 2, ny = (q[0] - p[0]) / length * width / 2
     shape([[p[0] - nu, p[1] - ny], [p[0] + nu, p[1] + ny], [q[0] + nu, q[1] + ny], [q[0] - nu, q[1] - ny]], tint, d)
   })
-  const green = 0x2f7d57, orange = 0xe0641f, black = 0x17181a, red = 0xa8392a
-  const field = [[-92.7, 15.4], [-88.4, 15.4], [-88.4, 21.4], [-90.5, 23], [-92.7, 21.4]]
-  shape([[-92.7, 15.4], [-91.6, 15.4], [-91.6, 21.4], [-92.7, 21.4]], green, .012)
-  shape([[-90.1, 15.4], [-88.4, 15.4], [-88.4, 21.4], [-90.1, 21.4]], red, .012)
-  shape([[-92.7, 21.4], [-88.4, 21.4], [-90.5, 23]], green, .012)
-  outline(field, .12, black, .02)
-  const house = [[-91.7, 15.4], [-90, 15.4], [-90, 18.1], [-89.7, 18.1], [-90.85, 19.2], [-92, 18.1], [-91.7, 18.1]]
-  shape([[-91.7, 17.6], [-90, 17.6], [-90, 18.1], [-91.7, 18.1]], orange, .016)
-  shape([[-92, 18.1], [-89.7, 18.1], [-90.85, 19.2]], orange, .016)
-  outline(house, .1, black, .024)
-  slab(make, site, M.PLAIN, -92, -89.7, 19.45, 20.85, .02, .12, 0xe59a26, 3)
-  outline([[-92, 19.45], [-89.7, 19.45], [-89.7, 20.85], [-92, 20.85]], .09, black, .13)
-  const wheel = Array.from({ length: 21 }, (_, i) => site.point(-90.55 + Math.cos(i * .31416) * .56, 21.75 + Math.sin(i * .31416) * .56, .05))
-  make.tube(M.PLAIN, wheel, .045, orange, 6)
-  for (let i = 0; i < 4; i++) make.beam(M.PLAIN, site.point(-90.55 + Math.cos(i * .785) * .55, 21.75 + Math.sin(i * .785) * .55, .05), site.point(-90.55 - Math.cos(i * .785) * .55, 21.75 - Math.sin(i * .785) * .55, .05), .04, .03, orange)
+  const teal = 0x1f9c80, orange = 0xe0501f, black = 0x17181a, plum = 0x7a2350, amber = 0xe59a26
+  shape([[-92.95, 20.1], [-88.2, 20.1], [-88.2, 20.75], [-92.95, 20.75]], plum, .012)
+  const arrow = [[-93.9, 15.3], [-93, 15.3], [-93, 20.4], [-92.6, 20.4], [-93.45, 21.4], [-94.3, 20.4], [-93.9, 20.4]]
+  shape(arrow.slice(0, 3).concat([[-93.9, 20.4]]), teal, .13)
+  shape(arrow.slice(3, 6), teal, .13)
+  outline(arrow, .07, black, .137)
+  shape([[-92.75, 15.3], [-92.12, 15.3], [-92.12, 17.9], [-92.75, 17.9]], orange, .016)
+  shape([[-91.08, 15.3], [-90.45, 15.3], [-90.45, 17.9], [-91.08, 17.9]], orange, .016)
+  shape([[-92.75, 17.9], [-90.45, 17.9], [-90.45, 18.1], [-92.75, 18.1]], orange, .016)
+  shape([[-93, 18.1], [-90.2, 18.1], [-91.6, 19.25]], orange, .016)
+  outline([[-92.75, 15.3], [-90.45, 15.3], [-90.45, 18.1], [-90.2, 18.1], [-91.6, 19.25], [-93, 18.1], [-92.75, 18.1]], .09, black, .024)
+  slab(make, site, M.PLAIN, -92.95, -90.35, 19.3, 20.85, .02, .15, amber, 3)
+  outline([[-92.95, 19.3], [-90.35, 19.3], [-90.35, 20.85], [-92.95, 20.85]], .09, black, .16)
+  const badge = (radius, from, to) => Array.from({ length: to - from + 1 }, (_, i) => [-91.35 + Math.cos((from + i) * .31416) * radius, 21.36 + Math.sin((from + i) * .31416) * radius])
+  shape(badge(.5, 0, 19), black, .02)
+  shape(badge(.42, 0, 19), 0xb08d5a, .028)
+  shape([[-91.35, 21.1], [-91.05, 21.6], [-91.35, 21.6]], teal, .036)
+  shape([[-91.35, 21.1], [-91.35, 21.6], [-91.65, 21.6]], orange, .036)
+  shape([[-91.65, 21.6], [-91.05, 21.6], [-91.2, 21.72], [-91.5, 21.72]], amber, .036)
 }
 
 export function patio({ make, light, letters }) {
@@ -164,7 +200,7 @@ export function patio({ make, light, letters }) {
   for (let i = 0; i < 6; i++) picnic(make, -43 + i * 3.6, -110.6 + (i % 2) * 2.7, i % 2 ? 0xe0ad10 : orange)
   for (const [x, z] of [[-47.4, -79], [-62.6, -91], [-47.4, -103]]) for (let i = 0; i < 6; i++) {
     const across = x < -55 ? -47.4 : -62.6
-    festoon(make, [x, 20.6, z + (i - 2.5) * .12], [across, 20.4, -79.6 - i * 4.6], 1.05, 19)
+    festoon(make, [x, 20.6, z + (i - 2.5) * .12], [across, 20.4, -79.6 - i * 4.6], 1.05, 34)
   }
   for (const z of [-82, -89.5, -97]) light.lamp([-55, 19.2, z], 0xffbd74, 34, 15, [0, -1, 0], -.6)
   for (const [x, z] of [[-62, -91.4], [-62, -100.5], [-48, -103]]) heater(make, x, z)
@@ -172,8 +208,18 @@ export function patio({ make, light, letters }) {
   make.box(M.WOOD, -63, -62.85, g, g + 1.15, -103.2, -78.6, 0x8f653b, 4)
   for (let z = -103; z < -78; z += 2.4) make.box(M.STEEL, -63.05, -62.95, g - .1, g + 1.2, z - .04, z + .04, 0x2a2c2d, 5, 30)
   cornhole(make, -44, -105.4)
-  letters.write('B·H·S', [-46.93, 20.15, -90.85], [0, 0, 1], [0, 1, 0], 1.95, .86, 0x17181a, { depth: .012, weight: 800, family: 'Futura, "Century Gothic", sans-serif' })
-  letters.write('Geschmackvolles Bier & Flüssigkeit', [-46.86, 20.35, -97.55], [0, 0, 1], [0, 1, 0], 8.4, .72, 0x4a1f38, { depth: .012, weight: 400, family: '"Snell Roundhand", "Brush Script MT", cursive', wear: 5 })
+  const mural = (text, z, y, wide, tall, tint, d, family, weight = 700) => letters.write(text, [-46.8 - d, y, z], [0, 0, 1], [0, 1, 0], wide, tall, tint, { depth: .012, weight, family })
+  const poster = 'Futura, "Century Gothic", sans-serif', marker = '"Marker Felt", "Comic Sans MS", cursive'
+  mural('B', -92.5, 20.08, .6, 1.05, 0x17181a, .17, poster, 800)
+  mural('A', -92.02, 20.2, .32, .42, 0x17181a, .17, poster, 800)
+  mural('H', -91.6, 20.08, .54, 1.05, 0x17181a, .17, poster, 800)
+  mural('AU', -91.13, 20.2, .42, .42, 0x17181a, .17, poster, 800)
+  mural('S', -90.7, 20.08, .46, 1.05, 0x17181a, .17, poster, 800)
+  mural('Gemütlichkeit', -100.4, 21.2, 3.5, .8, 0x4b2028, .02, marker)
+  mural('Bilden', -97.4, 21.15, 1.7, .8, 0x6d1f30, .02, marker)
+  mural('Flüssigkeit', -95.4, 21, 1.8, .62, 0x7a2350, .02, marker)
+  mural('DANKE', -89.65, 21.12, 1.8, .5, 0x7a2350, .02, marker)
+  wallPack(make, light, -47, 21.55, -93.45, [-1, 0, 0])
   ladder(make, -60.6, -99.8)
 }
 
@@ -197,7 +243,7 @@ export function festoon(make, a, b, sag, bulbs, lit = 90) {
   for (let i = 0; i < bulbs; i++) {
     const [x, y, z] = at((i + .5) / bulbs)
     make.tube(M.PLAIN, [[x, y, z], [x, y - .07, z]], .017, 0x161717, 5)
-    make.ball(M.GLOW, x, y - .11, z, .042, 0xffd08a, 3, lit)
+    make.ball(M.GLOW, x, y - .11, z, .055, 0xffd08a, 3, lit)
   }
 }
 
