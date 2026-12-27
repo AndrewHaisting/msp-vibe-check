@@ -53,3 +53,40 @@ export function blockRoute(fast = false) {
   }
   return poses
 }
+
+export function adjacentRoute(fast = false) {
+  const stations = [
+    ['street', [-46.6, 10.7, grade + 1.65, .54, .04], 0, true],
+    ['40 m', [-46.6, 10.7, grade + 40, .82, -.51], 68, true],
+    ['150 m', [34, -45, 164, .85, -.88], 126, true],
+    ['400 m', [152, -160, 414, .08, -1.536], 240, true],
+    ['turn', [152, -160, 414, Math.PI, -1.51], 84],
+    ['cross', [274, -224, 164, Math.PI + .36, -1.04], 240],
+    ['approach', [337.4, -285.3, grade + 40, Math.PI + .76, -.48], 126],
+    ['far street', [337.4, -285.3, grade + 1.65, Math.PI, .07], 68, true],
+  ]
+  const poses = []
+  const all = { tyler: true, 'sample-1': true, 'sample-2': true, 'sample-3': true }
+  function add(name, [u, v, y, angle, pitch], night, sample = false) {
+    const [x, z] = localGrid(u, v)
+    const districts = name === '400 m' ? all : name === 'street' ? { tyler: true }
+      : name === 'far street' ? { 'sample-3': true } : undefined
+    poses.push({ name: (night ? 'night ' : 'day ') + name, x, y, z, yaw: angle - heading, pitch, night, districts, sample })
+  }
+  let start = stations[0][1]
+  for (const night of [false, true]) for (let k = 0; k < stations.length; k++) {
+    const i = night ? stations.length - k - 1 : k
+    const [name, end, frames, inspect] = stations[i]
+    const count = Math.ceil((!k ? 0 : night ? stations[i + 1][2] : frames) / (fast ? 4 : 1))
+    for (let j = 1; j <= count; j++) {
+      const t = j / count, f = t * t * (3 - 2 * t)
+      add('to ' + name, start.map((a, index) => a + (end[index] - a) * f), night)
+    }
+    if (inspect) {
+      const hold = fast ? 10 : 36
+      for (let j = 0; j < hold; j++) add(name, end, night, j === 0)
+    }
+    start = end
+  }
+  return poses
+}

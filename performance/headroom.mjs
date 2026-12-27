@@ -4,7 +4,7 @@ import { fly, analyze, replayIssues } from './motion.mjs'
 import { targets } from './targets.mjs'
 import { frameStats } from './score.mjs'
 import { block } from './block.mjs'
-import { blockRoute } from './block-route.mjs'
+import { blockRoute, adjacentRoute } from './block-route.mjs'
 
 async function examine({ pose, capture }) {
   const { renderer, world, view, aim } = window.riverBench
@@ -61,6 +61,12 @@ async function replay(server, profile, poses, { capture, audit }) {
     if (audit) for (const pose of poses.filter(p => p.sample)) {
       const { image, ...sample } = await page.evaluate(examine, { pose, capture: Boolean(capture) })
       if (image) await writeFile(capture + '-' + pose.name.replaceAll(' ', '-') + '.webp', Buffer.from(image.split(',')[1], 'base64'))
+      if (pose.name.endsWith('400 m')) {
+        for (const id of Object.keys(pose.districts)) {
+          if (!Object.keys(sample.draws).some(key => key.startsWith(id + '/')))
+            data.issues.push('missing draws for ' + id + ' at ' + pose.name)
+        }
+      }
       samples.push(sample)
     }
     return { ...data, samples }
@@ -76,13 +82,14 @@ function summarize(report) {
 
 const [folder, ...args] = process.argv.slice(2)
 if (!folder) throw Error('Supply a new output directory and optional lamp counts per bay')
-const poses = blockRoute(args.includes('--fast'))
+const adjacent = args.includes('--adjacent')
+const poses = (adjacent ? adjacentRoute : blockRoute)(args.includes('--fast'))
 const levels = args.filter(arg => !arg.startsWith('--')).map(Number)
 const selected = Object.keys(profiles).filter(name => args.includes('--' + name))
 await mkdir(folder)
 await save(folder + '/poses.json', poses)
 for (const steps of levels.length ? levels : [0, 1, 4, 15, 30, 60, 120]) {
-  const { catalog, workload } = block(steps)
+  const { catalog, workload } = block(steps, { adjacent })
   console.log(steps, workload.fullTriangles, 'source triangles,', workload.compressed, 'bytes')
   await withServer(async server => {
     for (const name of selected.length ? selected : Object.keys(profiles)) {
@@ -97,7 +104,7 @@ for (const steps of levels.length ? levels : [0, 1, 4, 15, 30, 60, 120]) {
         summarize(retry)
         issues.splice(0, issues.length, ...[
           ...replayIssues(data, retry, poses),
-          ...[...data.issues, ...retry.issues].filter(issue => /arrival/.test(issue)),
+          ...[...data.issues, ...retry.issues].filter(issue => /arrival|missing draws/.test(issue)),
         ].filter(Boolean))
       }
       await save(target + '.json', { ...data, workload, verdict: [...new Set(issues)] })

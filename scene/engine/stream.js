@@ -35,7 +35,7 @@ export function stream(parent, tools, catalog = sites) {
       const distance = site.box.distanceToPoint(position)
       if (distance < (active.has(site) ? 580 : 490)) candidates.push({ site, distance })
     }
-    const { admitted, deferred } = admission(candidates, compact ? 2 : 4, capacity)
+    const { admitted, deferred } = admission(candidates, 4, capacity)
     for (const [site, job] of active) {
       if (!admitted.some(item => site === item.site)) {
         release(job)

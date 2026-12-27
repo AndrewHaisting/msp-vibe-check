@@ -3,10 +3,10 @@ import { places, publish } from '../scene/engine/world.mjs'
 
 const tyler = places.find(site => site.id === 'tyler')
 
-function vary(template, index) {
+function vary(template, index, resize = true) {
   if (index === 0) return template
   const salt = (index * 109) & 255
-  const size = 1 + (salt - 128) * .00025
+  const size = resize ? 1 + (salt - 128) * .00025 : 1
   const scale = (v, i) => i % 3 === 1 ? 14 + (v - 14) * size : v * size
   const parts = template.parts.map(part => {
     const bytes = part.bytes.slice()
@@ -62,4 +62,21 @@ export function distributed(count) {
     }
   }
   return copies(origins.slice(0, count - 1))
+}
+
+export function quarters(site) {
+  function interior(group) {
+    site.recipe((surface, file, ...builders) => {
+      if (!file.endsWith('/around.js')) group(surface, file, ...builders)
+    })
+  }
+  const [x, z, width, depth] = site.extent
+  const origins = [[0, 0], [width, 0], [0, -depth], [width, -depth]]
+  const blocks = origins.map(([u, v], i) => ({
+    ...site, recipe: interior, id: i ? 'sample-' + i : site.id, origin: localGrid(u, v),
+    coverage: [x, z, x + width, z + depth], surround: undefined,
+  }))
+  const index = new Map(blocks.map((block, i) => [block.id, i]))
+  const template = author(interior)
+  return scenario(blocks, (_, block) => vary(template, index.get(block.id), false))
 }

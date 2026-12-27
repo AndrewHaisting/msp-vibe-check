@@ -5,7 +5,7 @@ import { strand } from '../scene/library/bistro.mjs'
 import { STEEL, GALVANIZED, WOOD } from '../scene/library/mason.js'
 import { places } from '../scene/engine/world.mjs'
 import { streetHeight } from '../scene/tyler/ground.js'
-import { scenario } from './scenarios.mjs'
+import { scenario, quarters } from './scenarios.mjs'
 
 const columns = [0, -4, 4, -2, 2, -6, 6, -1, 1, -3, 3, -5, 5, -7, 7]
 const rows = [0, 1, -1, 2, -2, 3, -3, 4]
@@ -72,7 +72,7 @@ function festival(steps) {
   }
 }
 
-export function block(steps) {
+export function block(steps, { adjacent = false } = {}) {
   const sites = places.map(site => site.id === 'tyler' && steps ? {
     ...site,
     recipe(group) {
@@ -80,17 +80,31 @@ export function block(steps) {
       group('skin', 'performance/block.mjs', festival(steps))
     },
   } : site)
-  const catalog = scenario(sites)
-  const site = catalog.sites.find(item => item.id === 'tyler')
-  const { pages, groups, fixtures } = decodeManifest(gunzipSync(catalog.packets.get(site.url.slice(2))))
-  const counts = {}
-  for (const [model, { cells }] of groups) counts[model] = cells.reduce((n, cell) => n + cell.length, 0)
+  const catalog = adjacent ? quarters(sites.find(site => site.id === 'tyler')) : scenario(sites)
+  const test = catalog.sites.filter(site => site.id === 'tyler' || site.id.startsWith('sample-'))
+  const counts = {}, packets = new Map()
+  let baseMemory = 0, manifest = 0, fullTriangles = 0, staticTriangles = 0, lights = 0
+  for (const site of test) {
+    const { pages, groups, fixtures } = decodeManifest(gunzipSync(catalog.packets.get(site.url.slice(2))))
+    baseMemory += site.baseMemory
+    manifest += site.bytes
+    lights += fixtures.length
+    const local = new Map()
+    for (const [model, { cells }] of groups) {
+      const n = cells.reduce((sum, cell) => sum + cell.length, 0)
+      local.set(model, n)
+      counts[model] = (counts[model] ?? 0) + n
+    }
+    for (const { url, role, model, triangles, bytes } of pages) {
+      packets.set(url, bytes)
+      if (!model) staticTriangles += triangles
+      if (role !== 'shell' && role !== 'proxy') fullTriangles += triangles * (model ? local.get(model) : 1)
+    }
+  }
   const workload = {
-    steps, bays, counts, placements: Object.values(counts).reduce((a, b) => a + b, 0), lights: fixtures.length, pages: pages.length,
-    baseMemory: site.baseMemory, manifest: site.bytes,
-    compressed: pages.reduce((sum, p) => sum + p.bytes, site.bytes),
-    staticTriangles: pages.reduce((sum, p) => sum + (p.model ? 0 : p.triangles), 0),
-    fullTriangles: pages.reduce((sum, p) => sum + p.triangles * (p.role === 'shell' || p.role === 'proxy' ? 0 : p.model ? counts[p.model] : 1), 0),
+    steps, bays: bays * test.length, counts, placements: Object.values(counts).reduce((a, b) => a + b, 0),
+    lights, pages: packets.size, baseMemory, manifest, staticTriangles, fullTriangles,
+    compressed: [...packets.values()].reduce((sum, n) => sum + n, manifest),
   }
   return { catalog, workload }
 }
