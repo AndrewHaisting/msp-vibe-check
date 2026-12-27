@@ -977,5 +977,26 @@
     "type": "geospatial_dataset",
     "publisher": "Hennepin County",
     "url": "https://gis.hennepin.us/arcgis/rest/services/Imagery/UTM_Aerial_1953/MapServer"
+  },
+  {
+    "id": "epic-hlod",
+    "title": "World Partition - Hierarchical Level of Detail",
+    "url": "https://dev.epicgames.com/documentation/unreal-engine/world-partition-hierarchical-level-of-detail-in-unreal-engine",
+    "publisher": "Epic Games",
+    "type": "other"
+  },
+  {
+    "id": "nasa-tiles",
+    "title": "3DTilesRendererJS",
+    "url": "https://github.com/NASA-AMMOS/3DTilesRendererJS",
+    "publisher": "NASA-AMMOS",
+    "type": "other"
+  },
+  {
+    "id": "three-compile",
+    "title": "WebGLRenderer",
+    "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+    "publisher": "Three.js",
+    "type": "other"
   }
 ]
