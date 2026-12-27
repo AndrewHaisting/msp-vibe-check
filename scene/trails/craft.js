@@ -49,3 +49,35 @@ export function guard(site, plan, y, scale, tint, spacing = 0.18) {
       site.beam(tint, [x * scale, y + h, z * scale], [u * scale, y + h, v * scale], 0.075, 0.058)
   })
 }
+
+export function orient(site, x, z, dx, dz) {
+  const len = Math.hypot(dx, dz)
+  const c = dz / len,
+    s = dx / len
+  const turn = ([u, y, v]) => [x + c * u + s * v, y, z - s * u + c * v]
+  function box(tint, u, y, v, w, h, d, ...style) {
+    if (d > w) site.beam(tint, turn([u, y, v - d * 0.5]), turn([u, y, v + d * 0.5]), w, h, ...style)
+    else site.beam(tint, turn([u - w * 0.5, y, v]), turn([u + w * 0.5, y, v]), d, h, ...style)
+  }
+  function panel(tint, corners, light, glow, finish, normals) {
+    site.panel(
+      tint,
+      corners.map(turn),
+      light,
+      glow,
+      finish,
+      normals?.map((n) => n.clone().set(c * n.x + s * n.z, n.y, -s * n.x + c * n.z)),
+    )
+  }
+  function beam(tint, start, end, ...style) {
+    site.beam(tint, turn(start), turn(end), ...style)
+  }
+  function loft(tint, rings, ...style) {
+    site.loft(
+      tint,
+      rings.map((r) => r.map(turn)),
+      ...style,
+    )
+  }
+  return { box, beam, loft, panel, turn }
+}

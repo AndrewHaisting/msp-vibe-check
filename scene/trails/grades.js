@@ -1,3 +1,4 @@
+import { fieldGrade } from './pitch.js'
 import { islandCrossings, railHeight, railOffset, alongRail } from '../river/rail-bed.js'
 import { islandGrade } from './island-grade.js'
 import { MathUtils } from 'three'
@@ -67,7 +68,7 @@ const aprons = islandCrossings.map(({ center, skew, low, high }, i) => ({
 }))
 
 export function grades(...extra) {
-  const layers = [millReach, islandGrade, ...aprons, summit, memorial, ...extra]
+  const layers = [millReach, islandGrade, fieldGrade, ...aprons, summit, memorial, ...extra]
   const bounds = millReach.bounds.map((q, i) =>
     (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
   )

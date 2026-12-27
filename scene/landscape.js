@@ -1,3 +1,6 @@
+import { schoolGrounds } from './trails/delasalle.js'
+import { stadium } from './trails/stadium.js'
+import { netting } from './trails/netting.js'
 import { crossings as railCrossings } from './trails/rail-crossing.js'
 import { markers } from './trails/markers.js'
 import { goldMedal } from './trails/medal.js'
@@ -29,7 +32,10 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const works = structures(scene, trussShade(scene))
   const field = lightField(scene)
   const signs = markers(scene, night)
+  const wire = netting(scene, night)
   railCrossings(works, field, signs)
+  stadium(works, field, wire)
+  schoolGrounds(works, field, signs)
   furniture(works, field)
   boom(works, field)
   village(works, field)
@@ -48,6 +54,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const clock = { value: 0 }
   meadow(scene, night, clock)
   signs.finish()
+  wire.finish()
   addPaving()
   let phase
   return (t, n) => {

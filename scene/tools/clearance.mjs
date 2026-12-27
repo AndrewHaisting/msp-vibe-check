@@ -1,3 +1,4 @@
+import { fieldPoint, fieldElevation } from '../trails/pitch.js'
 import { build } from 'esbuild'
 import { Scene, Vector3 } from 'three'
 import { edgeZ, eyeHeight, inlandZ, walkY, junction } from '../parkway/profile.js'
@@ -69,6 +70,13 @@ for (const [start, z, grade, slope] of [
     assert.ok(Math.abs(h - grade) < 0.19, 'Island crossing at ' + x + ', ' + z + ' height ' + h)
     assert.ok(previous === null || Math.abs(h - previous) < 0.1)
     previous = h
+  }
+}
+for (let i = -52; i <= 52; i++) {
+  for (let j = -25; j <= 25; j++) {
+    const { x, z } = fieldPoint(i, j)
+    const offset = flightFloor(x, z) - eyeHeight - fieldElevation(i, j)
+    assert.ok(Math.abs(offset) < 0.03, 'Playing surface at ' + i + ', ' + j)
   }
 }
 assert.ok(flightFloor(-220, -100) < 10)

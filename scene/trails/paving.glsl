@@ -54,6 +54,9 @@ void main() {
     coating = pale;
   } else if (kind < 7.5) {
     base = vec3(.244,.174,.103)*(.81+pebble);
+  } else if(kind>14.5) {
+    vec2 local=mat2(.99046,-.13781,.13781,.99046)*(site.xz+vec2(135.82,160.44));
+    base=naturalTurf(local,noise,dust,pebble);
   } else if(kind>13.5) {
     base=vec3(.352,.294,.23)*(.72+pebble+.55*dust.y);
   } else if(kind>12.5) {

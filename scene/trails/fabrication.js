@@ -18,7 +18,20 @@ export function rectangle(site, map, tint, center, y, w, h, depth, light = 1, gl
   )
 }
 
-export function drum(site, x, z, radius, bottom, top, tint, light = 1, steps = 24, lid = tint, finish = 0) {
+export function drum(
+  site,
+  x,
+  z,
+  radius,
+  bottom,
+  top,
+  tint,
+  light = 1,
+  steps = 24,
+  lid = tint,
+  finish = 0,
+  glow = 0,
+) {
   function edge(i) {
     const a = (i * 2 * Math.PI) / steps
     const n = new Vector3(Math.cos(a), 0, Math.sin(a))
@@ -29,8 +42,8 @@ export function drum(site, x, z, radius, bottom, top, tint, light = 1, steps = 2
   let a = edge(0)
   for (let i = 1; i <= steps; i++) {
     const b = edge(i)
-    site.panel(tint, [a.b, a.t, b.t, b.b], light, 0, finish, [a.n, a.n, b.n, b.n])
-    if (lid != null) site.panel(lid, [b.t, a.t, [x, top, z]], light)
+    site.panel(tint, [a.b, a.t, b.t, b.b], light, glow, finish, [a.n, a.n, b.n, b.n])
+    if (lid != null) site.panel(lid, [b.t, a.t, [x, top, z]], light, glow)
     a = b
   }
 }

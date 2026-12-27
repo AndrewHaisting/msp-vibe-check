@@ -1,3 +1,5 @@
+import { fieldTurf } from './pitch.js'
+import pitch from './pitch.glsl'
 import { shoulders } from './rail-crossing.js'
 import { sunGLSL } from './sun.js'
 import { islandDeck } from './island-trusses.js'
@@ -45,8 +47,8 @@ export function streets(scene, night) {
   }
   const ballast = []
   shoulders((loop) => ballast.push([...loop, loop[0]]))
-  for (const polygon of [...features.parking, ...features.sand, ...ballast]) {
-    kind = ballast.includes(polygon) ? 14 : features.sand.includes(polygon) ? 11 : 10
+  for (const polygon of [...features.parking, ...features.sand, ...ballast, fieldTurf]) {
+    kind = polygon === fieldTurf ? 15 : ballast.includes(polygon) ? 14 : features.sand.includes(polygon) ? 11 : 10
     const points = polygon.slice(0, -1).map(([x, z]) => new T.Vector2(x, z))
     if (points.length < 3) continue
     let length = 0
@@ -143,7 +145,7 @@ export function streets(scene, night) {
           gl_Position = projectionMatrix * (modelViewMatrix * vec4(position,1.));
         }`,
       fragmentShader:
-        sunGLSL + poolsGLSL + shadeGLSL + '\n#define density ' + hazeGLSL.trim().replaceAll('\n', '') + '\n' + paving,
+        sunGLSL + poolsGLSL + shadeGLSL + '\n#define density ' + hazeGLSL.trim().replaceAll('\n', '') + '\n' + pitch + paving,
     })
     for (const batch of groups.values()) {
       if (!batch.count) continue
