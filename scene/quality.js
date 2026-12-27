@@ -60,7 +60,16 @@ export function fittings(scene, renderer, local = scene) {
   const register = bounds(scene)
   scene.traverse((obj) => {
     if (obj.userData.moving) moving.push(obj)
-    if (!obj.isMesh || !obj.frustumCulled || obj.layers.mask !== 1) return
+    if (!obj.isMesh || !obj.frustumCulled) return
+    if (obj.layers.mask !== 1) {
+      if (obj.userData.skipReflection && obj.material.isMeshStandardMaterial && !obj.material.userData.keepLights) {
+        const shape = obj.isInstancedMesh ? obj : obj.geometry
+        if (!shape.boundingSphere) shape.computeBoundingSphere()
+        const sphere = shape.boundingSphere.clone().applyMatrix4(obj.matrixWorld)
+        details.push({ obj, sphere, reach: Math.max(330, sphere.radius * 26) })
+      }
+      return
+    }
     register(obj)
     if (obj.isInstancedMesh) {
       if (!obj.boundingSphere) obj.computeBoundingSphere()
@@ -95,6 +104,11 @@ export function fittings(scene, renderer, local = scene) {
     for (const { obj, sphere, widths } of reflected) {
       const d = buildingShadows ? 0 : sphere.distanceToPoint(eye)
       const threshold = d / pixels
+      const fitting = obj.material.isMeshStandardMaterial && !obj.material.userData.keepLights
+      if (fitting && d > 190 * scale && sphere.radius < threshold * 7) {
+        obj.layers.disableAll()
+        continue
+      }
       if (widths) {
         obj.count = partCount(widths, threshold * 0.445 - 0.023)
         if (!obj.count) {
@@ -102,7 +116,8 @@ export function fittings(scene, renderer, local = scene) {
           continue
         }
       }
-      obj.layers.set(d > camera.far || (widths && widths[0] < threshold * 1.28 - 0.046) ? 1 : 0)
+      const minor = fitting && d > 174 * scale && sphere.radius < threshold * 184
+      obj.layers.set(minor || d > camera.far || (widths && widths[0] < threshold * 1.28 - 0.046) ? 1 : 0)
     }
     for (const { obj, sphere, count } of sprays) {
       const d = buildingShadows ? 0 : sphere.distanceToPoint(eye)
