@@ -38,7 +38,7 @@ export async function withServer(task, { root, ...options } = {}) {
   }
 }
 
-export async function visit(server, name, task, { cold = true, limitOpening = false, query = '' } = {}) {
+export async function visit(server, name, task, { cold = true, limitOpening = false, query = '', instrument } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', args: [
     '--enable-gpu', '--disable-gpu-shader-disk-cache', '--enable-precise-memory-info', '--js-flags=--expose-gc',
   ] })
@@ -48,6 +48,7 @@ export async function visit(server, name, task, { cold = true, limitOpening = fa
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+    if (instrument) await page.addInitScript(instrument)
     const nonce = cold && await uniqueShaders(page)
     const session = limitOpening && await throttle(page)
     await page.goto(server.url + query)
