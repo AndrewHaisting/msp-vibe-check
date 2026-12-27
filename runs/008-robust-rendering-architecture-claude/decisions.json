@@ -2117,5 +2117,52 @@
     ],
     "id": "choose-any-minneapolis-date-and-time-of-day",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer",
+      "vegetation",
+      "buildings"
+    ],
+    "disciplines": [
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night"
+    ],
+    "opportunity": "Future runs need one short page that shows how to add a place, and the project notes still pointed at tools I had replaced.",
+    "evidence": "While writing the example I found that a new place asking for ground height got one metre below the river, because only the riverfront prepared the land.",
+    "approach": "The guide has one 20-line example and a table linking real places. A test builds the example straight from the page. I split the land's shape from its old material code so any place can call groundHeight.",
+    "result": "I kept it. The example makes a brick diner with a lit bulb sign, a maple and flowers that hold up from 1.5 to 40 m, by day and at night. Every existing tile stayed identical. I also updated the project notes and removed an unused leaf atlas and its two scripts.",
+    "nextIdeas": [
+      "Neighborhood ground outside Tyler Street is still a plain blurred texture."
+    ],
+    "startedAt": "2026-12-27T23:29:27.000Z",
+    "timestamp": "2026-12-27T23:33:48.772Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2910868,
+      "cachedInputTokens": 2864857,
+      "outputTokens": 12697
+    },
+    "nestedStudyIds": [],
+    "title": "Give authors one short guide with working examples",
+    "commits": [
+      "9e8a0dc10835ff29eb9cb9bfe6f87d92de8f3a1a"
+    ],
+    "id": "give-authors-one-short-guide-with-working-examples",
+    "researchRefs": []
   }
 ]
