@@ -69,14 +69,14 @@ export async function prepare() {
       const submit = (performance.now() - start) / frames
       flush()
       const { calls, triangles } = renderer.info.render
-      return { ms: (performance.now() - start) / frames, submit, calls, triangles }
+      return { ms: (performance.now() - start) / frames, submit, calls, triangles, memory: engine?.counts.memory, relaxed: engine?.counts.relaxed }
     },
   }
 }
 
 const middle = values => values.toSorted((a, b) => a - b)[values.length >> 1]
 
-export async function capacity({ urls, profile, names, frames = 24, rounds = 7 }) {
+export async function capacity({ urls, profile, names, views = stations, frames = 24, rounds = 7 }) {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   try {
     const faults = [], pages = []
@@ -89,7 +89,7 @@ export async function capacity({ urls, profile, names, frames = 24, rounds = 7 }
       pages.push(page)
     }
     const results = urls.map(() => ({}))
-    for (const [name, pose] of Object.entries(stations)) {
+    for (const [name, pose] of Object.entries(views)) {
       if (names && !names.includes(name)) continue
       for (const night of [false, true]) {
         const settled = []
@@ -104,7 +104,7 @@ export async function capacity({ urls, profile, names, frames = 24, rounds = 7 }
           const costs = taken.map(s => s.ms)
           results[i][name + (night ? ' night' : '')] = {
             ms: middle(costs), fastest: Math.min(...costs), slowest: Math.max(...costs), submit: middle(taken.map(s => s.submit)),
-            calls: taken[0].calls, triangles: taken[0].triangles, settled: settled[i],
+            calls: taken[0].calls, triangles: taken[0].triangles, memory: taken[0].memory, relaxed: taken[0].relaxed, settled: settled[i],
             ...(i && { change: middle(costs.map((ms, round) => ms - samples[0][round].ms)) }),
           }
         })
