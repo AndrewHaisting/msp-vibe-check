@@ -28,8 +28,6 @@ by('theme').onclick = () => {
   save('riverTheme', mode)
 }
 
-
-// Runs named when starting the server stay visible after they end.
 const cards = new Map()
 let initialized = false
 
