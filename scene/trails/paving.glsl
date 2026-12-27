@@ -104,6 +104,7 @@ void main() {
     float steel=texture2D(trussShade,vec2(s/80.,(section.w<12.5?.25:.75)+section.x/32.)).r;
     light*=mix(vec3(.24,.32,.43),vec3(1.),smoothstep(.3,.97,steel));
   }
+  if(section.w<11.5) light*=mix(vec3(.26,.355,.486),vec3(1.),pathSun(site,vec3(0.,1.,0.)));
   vec3 color = base * textureGain * mix(light,dusk,night);
   vec2 field = pathExposure(site.xz);
   color += night*base*textureGain*vec3(1.65,1.04,.46)*field.y;

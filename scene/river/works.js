@@ -1,3 +1,4 @@
+import { sunGLSL } from '../trails/sun.js'
 import { hazeGLSL } from '../haze.js'
 import * as T from 'three'
 import { waveMap } from '../current.js'
@@ -36,7 +37,7 @@ const vertexShader = `
     depth=-eye.z;
     gl_Position=projectionMatrix*eye;
   }`
-const fragmentShader = `
+const fragmentShader = sunGLSL + `
   varying vec3 site,face,tint;
   varying vec4 paint;
   #ifdef RIVETED
@@ -56,7 +57,8 @@ const fragmentShader = `
     float direct=max(0.,dot(face,sun));
     float sky=.66+.34*face.y;
     float light=paint.y;
-    vec3 day=vec3(.31,.402,.53)*sky+vec3(1.97,1.43,.935)*direct;
+    float lightAtPoint=pathSun(site,face);
+    vec3 day=vec3(.31,.402,.53)*sky*(.77+.23*lightAtPoint)+vec3(1.97,1.43,.935)*direct*lightAtPoint;
     day+=vec3(.077,.069,.043)*(1.-abs(face.y));
     vec3 dusk=vec3(.034,.058,.122)*sky+vec3(.03,.041,.069)*direct;
     float patina=.65+grain.z*.28+dust*.26+streak*.16;
@@ -109,7 +111,7 @@ export function workshop(scene) {
   const material = new T.ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { sun: { value: toSun }, noiseMap: { value: waveMap }, night },
+    uniforms: { ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, night },
   })
   const riveted = new T.ShaderMaterial({
     defines: { RIVETED: 1 },
@@ -231,6 +233,7 @@ export function workshop(scene) {
       const object = new T.InstancedMesh(geo, surface, colors.count)
       matrices.pack(object.instanceMatrix.array)
       object.instanceColor = new T.InstancedBufferAttribute(colors.pack(), 3)
+      object.userData.sunCaster = !clip
       object.name = name
       object.position.set(x, 0, z)
       object.rotation.y = Math.atan2(dx, dz)
@@ -255,6 +258,7 @@ export function workshop(scene) {
         }
         geometry.setIndex(new T.BufferAttribute(indices, 1))
         const body = new T.Mesh(geometry, material)
+        body.userData.sunCaster = true
         body.name = name + ' · profiles'
         body.position.copy(object.position)
         body.rotation.copy(object.rotation)

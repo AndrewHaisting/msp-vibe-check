@@ -1,3 +1,4 @@
+import { sunGLSL } from './sun.js'
 import { islandDeck } from './island-trusses.js'
 import features from './features.json' with { type: 'json' }
 import { poolsGLSL } from './light.js'
@@ -117,6 +118,7 @@ export function streets(scene, night) {
     clearStrips()
     const material = new T.ShaderMaterial({
       uniforms: {
+        ...scene.userData.sun,
         night,
         grit: { value: waveMap },
         aggregate: { value: scene.userData.gravel },
@@ -137,7 +139,7 @@ export function streets(scene, night) {
           gl_Position = projectionMatrix * (modelViewMatrix * vec4(position,1.));
         }`,
       fragmentShader:
-        poolsGLSL + shadeGLSL + '\n#define density ' + hazeGLSL.trim().replaceAll('\n', '') + '\n' + paving,
+        sunGLSL + poolsGLSL + shadeGLSL + '\n#define density ' + hazeGLSL.trim().replaceAll('\n', '') + '\n' + paving,
     })
     for (const batch of groups.values()) {
       if (!batch.count) continue

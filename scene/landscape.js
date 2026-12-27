@@ -1,3 +1,4 @@
+import { trussShade } from './trails/truss-shade.js'
 import { ruins } from './trails/ruins.js'
 import { village } from './trails/houses.js'
 import { boom } from './trails/boom.js'
@@ -18,7 +19,7 @@ import { city } from './city.js'
 export function landscape(scene, m, texture, maps, shadows, night) {
   const { geo } = terrain(scene, maps, shadows, night)
   const addPaving = streets(scene, night)
-  const works = structures(scene)
+  const works = structures(scene, trussShade(scene))
   const field = lightField(scene)
   furniture(works, field)
   boom(works, field)

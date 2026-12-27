@@ -1,3 +1,4 @@
+import { sunGLSL } from '../trails/sun.js'
 import { refine } from './refine.js'
 import { millReach } from '../trails/raceway.js'
 import { poolsGLSL } from '../trails/light.js'
@@ -143,6 +144,7 @@ export function terrain(scene, maps, shadows, night) {
   const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, district(maps, shadows, night))
+    Object.assign(s.uniforms,scene.userData.sun)
     s.uniforms.pathLight = { value: scene.userData.pathLight }
     s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
     s.uniforms.grit = { value: waveMap }
@@ -157,7 +159,7 @@ export function terrain(scene, maps, shadows, night) {
         '#include <begin_vertex>\nsite=position;slope=normal;soil=strata;',
       )
     s.fragmentShader =
-      poolsGLSL + shadeGLSL +
+      sunGLSL + poolsGLSL + shadeGLSL +
       rockGLSL +
       vary +
       `
@@ -184,6 +186,7 @@ export function terrain(scene, maps, shadows, night) {
       )
   }
   const land = new T.Mesh(geo, mat)
+  land.userData.sunCaster = 'terrain'
   land.receiveShadow = true
   scene.add(land)
   return { geo, xyz, surface, dist }
@@ -206,6 +209,8 @@ const panorama = `
     gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
   }
   float rangeFade=1.-smoothstep(175.,520.,distance(cameraPosition,site));
+  float sunlight=pathSun(site,n);
+  gl_FragColor.rgb*=mix(vec3(.39,.49,.62),vec3(1.),max(sunlight,night));
   gl_FragColor.rgb+=night*rangeFade*vec3(.133,.085,.033)*fieldLight.y;
   gl_FragColor.rgb*=1.-.62*fieldLight.x*rangeFade;
 `
