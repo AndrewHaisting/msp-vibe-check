@@ -452,6 +452,10 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1040, height: 720 }, hasTouch: true })
+  const warnings = []
+  page.on('console', message => {
+    if (message.type() === 'error' || message.text().includes('texture units')) warnings.push(message.text())
+  })
   await page.goto(server.url)
   await page.waitForFunction(() => window.riverBench)
   for (const [eye, target, builder, detail] of [
@@ -476,6 +480,7 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
     await page.keyboard.press('Escape')
     assert.ok(await page.locator('#source').isHidden())
   }
+  assert.deepEqual(warnings, [])
 })
 
 test('failure during ascent preserves the opening map and retries only missing coverage', async t => {

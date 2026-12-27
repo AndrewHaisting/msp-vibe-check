@@ -70,7 +70,9 @@ export async function visit(server, name, task, { cold = true, limitOpening = fa
     const page = await browser.newPage(profile)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+    page.on('console', msg => {
+      if (msg.type() === 'error' || msg.text().includes('texture units')) errors.push(msg.text())
+    })
     if (instrument) await page.addInitScript(instrument)
     const nonce = cold && await uniqueShaders(page)
     const session = (limitOpening || testStartup) && await throttle(page)

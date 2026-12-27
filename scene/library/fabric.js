@@ -11,8 +11,9 @@ import fabricCode from './fabric.glsl'
 
 const code = fabricCode.replace('#include <hardware>', hardwareCode).replace('#include <reflection>', reflection).replace('#include <probe>', probe)
 const scenery = '!defined(LEAVES) && !defined(USE_MAP) && !defined(HARDWARE)'
+const ground = scenery + ' && !defined(PLACED)'
 const boundary = `
-  #if ${scenery}
+  #if ${ground}
     uniform vec4 surveyBounds;
     ${surface}
     vec3 border(vec3 color) {
@@ -42,6 +43,7 @@ export function fabric(light, { leaves = false, plant = false, placed = false, h
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, light.uniforms, hardware)
     shader.vertexShader = `
+      #undef USE_SHADOWMAP
       #ifdef PLACED
         #define USE_INSTANCING
         attribute uint placement;
@@ -105,10 +107,10 @@ export function fabric(light, { leaves = false, plant = false, placed = false, h
       'getDirectionalLightInfo( directionalLight, directLight );',
       'getDirectionalLightInfo( directionalLight, directLight );\ndirectLight.color*=sunlit;',
     )
-    shader.fragmentShader = (leaves ? '#define LEAVES\n' : '') + code + boundary + shader.fragmentShader
+    shader.fragmentShader = '#undef USE_SHADOWMAP\n' + (leaves ? '#define LEAVES\n' : '') + code + boundary + shader.fragmentShader
       .replace('#include <fog_fragment>', `
         #include <fog_fragment>
-        #if ${scenery}
+        #if ${ground}
           gl_FragColor.rgb=border(gl_FragColor.rgb);
         #endif
       `)
