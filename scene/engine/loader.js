@@ -40,11 +40,13 @@ export function loader({ base, workers, concurrency = 8 }) {
           job.cancelled = true
           job.worker.postMessage({ id: job.id, cancel: true })
         }
-      } else if (job.id === undefined && job.waitUntil <= now && (job.urgency >= least || !active.size)) idle.push(job)
+      } else if (job.id === undefined && job.waitUntil <= now) idle.push(job)
       job.wanted = false
     }
     if (active.size >= concurrency || !idle.length) return
     idle.sort((a, b) => b.urgency - a.urgency)
+    const patient = idle.findIndex(job => job.urgency < least)
+    if (patient >= 0 && (patient || active.size)) idle.length = patient
     for (const job of idle.slice(0, concurrency - active.size)) {
       job.id = next++
       job.worker = workers[job.id % workers.length]

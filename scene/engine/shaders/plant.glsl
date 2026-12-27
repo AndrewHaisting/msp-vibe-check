@@ -34,5 +34,5 @@ void main(){
     through=.45;
     albedo*=.55+.45*along.y/255.;
   }
-  color=vec4(hazed(shade(site,n,n,albedo,.8,0.,vec3(0.),through),site)*exposure,1.);
+  color=vec4(hazed(shadeLeaf(site,n,albedo,through),site)*exposure,1.);
 }

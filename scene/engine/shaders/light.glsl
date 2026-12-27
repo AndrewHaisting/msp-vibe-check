@@ -150,3 +150,18 @@ vec3 shade(vec3 p, vec3 n, vec3 smoothN, vec3 albedo, float rough, float metal, 
   spec+=seen*(base+(1.-base)*glance)*open*(1.-rough*.75);
   return albedo*(1.-metal)*diffuse+spec+glow;
 }
+
+vec3 shadeLeaf(vec3 p, vec3 n, vec3 albedo, float through){
+  float turnBy=dice(gl_FragCoord.xy)*6.283;
+  vec4 around=landAt(p.xz+n.xz*4.,4.);
+  float open=1.-.34*clamp((around.a-p.y-.4)/6.,0.,1.);
+  float lit=sun.y>-.03?shadowed(p,n,turnBy):0.;
+  float facing=dot(n,sun);
+  vec3 sunE=sunColor/3.14159;
+  vec3 diffuse=ambientAt(n)*open+sunE*lit*(max(0.,facing)+through*max(0.,-facing*.7+.3));
+  diffuse+=abs(around.rgb)*(sunE*max(0.,sun.y)*.62+ambient[0]*1.4)*(.5-.5*n.y)*(.35+.65*open);
+  diffuse+=lampsAt(p,n);
+  vec3 view=normalize(cameraPosition-p);
+  float sheen=pow(1.-max(.05,dot(n,view)),5.);
+  return albedo*diffuse+(ambient[0]*(.02+.1*sheen))*open+sunColor*lit*pow(max(0.,dot(n,normalize(view+sun))),12.)*.012;
+}

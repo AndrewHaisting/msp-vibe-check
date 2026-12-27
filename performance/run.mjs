@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { profiles } from './profiles.mjs'
 import { replay, route } from './route.mjs'
 import { assess, bySegment, summarize, visibilityIssue } from './score.mjs'
 
@@ -14,10 +15,6 @@ if (!output?.endsWith('.json')) throw Error('Use npm run bench -- REPORT.json [-
 if (existsSync(output)) throw Error('Choose a fresh report path. Already exists: ' + output)
 const { serve } = await import(pathToFileURL(join(resolve(site ?? '.'), 'viewer/server.mjs')).href)
 const poses = route(segments?.split(','), focus ? JSON.parse(readFileSync(focus)) : [])
-const profiles = {
-  compact: { viewport: { width: 448, height: 891 }, deviceScaleFactor: 2.25, hasTouch: true, isMobile: true },
-  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
-}
 const rate = { offline: false, latency: 100, downloadThroughput: 625000, uploadThroughput: 625000 }
 
 async function throttle(page) {

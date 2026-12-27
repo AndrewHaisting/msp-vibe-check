@@ -85,7 +85,7 @@ export async function replay(poses) {
     if (query) gl.endQuery(timer.TIME_ELAPSED_EXT)
     const submit = performance.now() - start
     const { calls, triangles } = renderer.info.render
-    const frame = { submit, calls, triangles, ...renderer.info.memory, programs: renderer.info.programs.length, far: camera.far, ...engine && { missing: Number(engine.status.blur > 12), blur: engine.status.blur, pending: engine.status.pending, memory: engine.counts.memory, relaxed: engine.counts.relaxed } }
+    const frame = { submit, calls, triangles, ...renderer.info.memory, programs: renderer.info.programs.length, far: camera.far, ...engine && { missing: Number(!engine.status.sharp), blur: engine.status.blur, pending: engine.status.pending, memory: engine.counts.memory, relaxed: engine.counts.relaxed } }
     if (query) waiting.push({ query, frame })
     if (timer) collect(false)
     const next = await tick()
