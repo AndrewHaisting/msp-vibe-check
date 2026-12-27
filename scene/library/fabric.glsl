@@ -322,7 +322,7 @@ void signPaint(float kind,vec2 uv,vec3 tint,float seed,float age,float extra,out
 
 void botanical(float kind,vec3 tint,float seed,float age,vec3 p,float px,out vec3 albedo){
   albedo=tint;
-#ifdef LEAVES
+#if defined(LEAVES) && defined(CUTOUT)
   if(kind==18.){
     vec3 q=p/.105, cell=floor(q);
     float keep=9., pick=0.;
@@ -436,12 +436,16 @@ void dress(out vec3 albedo){
     vec2 q=abs(fract(uv/vec2(1.5,.82))-.5)*vec2(1.5,.82);
     albedo*=1.-.5*max(step(.745,q.x),step(.405,q.y))*(1.-smoothstep(.004,.03,px));
     grit=.32; shine=.05;
-  }else if(kind==12.){
+  }
+  #ifdef CUTOUT
+  else if(kind==12.){
     float wear=clouded(uv*7.+seed)*.62+haze2(uv*66.)*.38;
     if(wear<age*(.55+.5*clouded(uv*.6+2.)))discard;
     albedo=tint*(.8+.25*wear);
     grit=.85;
-  }else if(kind==14.){
+  }
+  #endif
+  else if(kind==14.){
     vec2 cell=vec2(uv.x/.406+.5*mod(floor(uv.y/.203),2.),uv.y/.203);
     vec2 q=abs(fract(cell)-.5)*vec2(.406,.203);
     float aa=max(.002,px*.7);
@@ -470,7 +474,9 @@ void dress(out vec3 albedo){
   }
   else if(kind>=18.&&kind<=23.&&kind!=21.){
     botanical(kind,tint,seed,age,p,px,albedo);
-  }else if(kind==21.){
+  }
+  #ifdef CUTOUT
+  else if(kind==21.){
     vec2 q=vec2(uv.x+uv.y,uv.x-uv.y)/.075;
     vec2 g=abs(fract(q)-.5);
     float wire=.5-max(g.x,g.y);
@@ -479,6 +485,7 @@ void dress(out vec3 albedo){
     if(px>.016?stipple>.36:wire>thick)discard;
     albedo=tint*.8;grit=.6;
   }
+  #endif
 #ifndef LEAVES
   else if(kind==30.){
     albedo=stainless(p,n,tint,seed);

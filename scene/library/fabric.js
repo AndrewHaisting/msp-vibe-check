@@ -34,11 +34,12 @@ const boundary = `
   #endif
 `
 
-export function fabric(light, { leaves = false, plant = false, placed = false, hardware, ...options } = {}) {
+export function fabric(light, { leaves = false, plant = false, placed = false, cutout = false, hardware, ...options } = {}) {
   const material = new T.MeshStandardMaterial({ color: 0xffffff, ...options })
   if (hardware || placed) material.defines.PLACED = 1
   if (hardware) material.defines.HARDWARE = 1
   if (plant) material.defines.PLANT = 1
+  if (cutout) material.defines.CUTOUT = 1
   const inked = Boolean(options.map)
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, light.uniforms, hardware)
@@ -152,7 +153,7 @@ export function fabric(light, { leaves = false, plant = false, placed = false, h
         #endif
       `)
   }
-  material.customProgramCacheKey = () => 'district-fabric' + inked + leaves + plant + placed + Boolean(hardware)
+  material.customProgramCacheKey = () => 'district-fabric' + inked + leaves + plant + placed + cutout + Boolean(hardware)
   return material
 }
 
@@ -164,10 +165,13 @@ export function surfaces(light) {
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false }
   return {
     skin: fabric(light),
+    cutout: fabric(light, { cutout: true }),
     window: windowGlass(light),
-    paint: fabric(light, offset),
-    foliage: fabric(light, { side: T.DoubleSide, leaves: true }),
-    'instance/plant': fabric(light, { side: T.DoubleSide, leaves: true, plant: true, placed: true }),
+    paint: fabric(light, { cutout: true, ...offset }),
+    foliage: fabric(light, { side: T.DoubleSide, leaves: true, cutout: true }),
+    'instance/plant': fabric(light, { side: T.DoubleSide, leaves: true, plant: true, placed: true, cutout: true }),
+    'instance/stems': fabric(light, { side: T.DoubleSide, leaves: true, plant: true, placed: true }),
+    'instance/cutout': fabric(light, { placed: true, cutout: true }),
     'instance/skin': fabric(light, { placed: true }),
   }
 }

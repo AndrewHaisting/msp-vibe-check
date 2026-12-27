@@ -39,7 +39,7 @@ export function inspector(canvas, camera, districts, close) {
         write('p', 'Observed nearby · estimated placement')
         write('a', record.credit + ' ↗', record.url)
       } else write('p', 'Artistic species choice')
-    } else if (item && surface === 'plant') write('p', 'Generic model')
+    } else if (item && (surface === 'plant' || surface === 'stems')) write('p', 'Generic model')
     write('code', source)
     if (model) write('code', 'scene/library/models.mjs · ' + model)
     if (file && file !== 'scene/library/models.mjs') write('code', file)

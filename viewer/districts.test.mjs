@@ -9,10 +9,26 @@ import { decode } from '../scene/engine/codec.js'
 import { decodeManifest, encodeManifest } from '../scene/engine/manifest.js'
 import { admission, pool } from '../scene/engine/pool.js'
 import { spatialIndex } from '../scene/engine/space.js'
-import { STEEL, GLASS } from '../scene/library/mason.js'
+import { STEEL, GLASS, MESH, PAINT } from '../scene/library/mason.js'
 
 const next = () => new Promise(resolve => setImmediate(resolve))
 const page = url => ({ url, memory: 10, bytes: 2 })
+
+test('opaque structures and stems avoid fragment rejection while foliage, fences and paint keep it', () => {
+  const { pages } = compile(group => {
+    group('skin', ({ make }) => {
+      make.box(STEEL, 0, 3, 0, 3, 0, 1, 0x404040)
+      make.box(MESH, 0, 3, 0, 3, 2, 3, 0x555555)
+      make.place('canopy', [-3, 0, 0], 5)
+      make.place('rays', [1, 0, 4], .69)
+    })
+    group('paint', ({ make }) => make.box(PAINT, 0, 3, 0, .02, 0, .1, 0xffee22))
+  }, () => '')
+  const surfaces = model => new Set(pages.filter(p => p.model === model).map(p => p.surface))
+  assert.deepEqual(surfaces(undefined), new Set(['skin', 'cutout', 'paint']))
+  assert.deepEqual(surfaces('canopy'), new Set(['plant']))
+  assert.deepEqual(surfaces('rays'), new Set(['stems']))
+})
 
 test('compile each primitive into one detail band, preserve millimetre relief and share trees', () => {
   const data = []

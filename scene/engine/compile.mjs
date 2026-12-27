@@ -10,6 +10,7 @@ import * as M from '../library/mason.js'
 const finishes = Object.fromEntries(Object.entries(M).filter(([, value]) => typeof value === 'number')
   .map(([name, value]) => [value, name.toLowerCase()]))
 const botanical = new Set([M.LEAF, M.BLADE, M.BARK, M.PETAL, M.FLORET])
+const cutout = new Set([M.PAINT, M.MESH])
 const foundation = new Set([M.GLASS, M.WINDOW, M.MEMBRANE, M.BRICK, M.BLOCK, M.ASPHALT, M.TURF, M.SOIL])
 const widths = [1024, 384, 112, 64]
 const errors = [0, .55, .16, .045]
@@ -51,7 +52,8 @@ export function compile(recipe, store, coverage) {
 export function pack({ parts, fixtures, lettering, placements, flora, rooms = [] }, store, coverage, shared = new Map()) {
   const bins = new Map()
   for (const part of parts) for (const span of part.spans) {
-    const surface = span.kind === M.WINDOW ? 'window' : part.surface
+    const surface = span.kind === M.WINDOW ? 'window' :
+      part.surface === 'skin' && cutout.has(span.kind) ? 'cutout' : part.surface
     const tier = band(span, surface)
     const cell = k => Math.floor(.5 + (span.bounds[k] + span.bounds[k + 3]) / (2 * widths[tier]))
     const key = [tier, cell(0), cell(2), surface].join('/')
@@ -130,7 +132,9 @@ function modelData(model) {
     const { data: raw, memory } = encode(batch, bounds)
     const data = gzipSync(raw)
     const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
-    const family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
+    let family = surface ?? (batch.every(({ span }) => botanical.has(span.kind)) ? 'plant' : 'skin')
+    if (family === 'plant' && !batch.some(({ span }) => span.kind === M.LEAF)) family = 'stems'
+    if (family === 'skin' && batch.some(({ span }) => cutout.has(span.kind))) family = 'cutout'
     pages.push({ model, size, reach, file, lighting, surface: family, bounds, data, tier, error, role, layer,
       bytes: data.length, memory, triangles })
   }

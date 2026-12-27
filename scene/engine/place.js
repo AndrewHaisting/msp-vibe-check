@@ -101,7 +101,7 @@ export function place(parent, site, manifest, tools) {
           caster.boundingSphere = mesh.boundingSphere
           shadows.push(caster)
         }
-        light.cast(caster, page.surface !== 'foliage' && page.surface !== 'plant')
+        light.cast(caster, !['foliage', 'plant', 'stems'].includes(page.surface))
         if (page.model) caster.matrixWorld.copy(site.frame)
         casters.push(caster)
       }
