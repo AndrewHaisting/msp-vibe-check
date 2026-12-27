@@ -70,7 +70,7 @@ float openSky(vec3 p, vec3 n, out vec3 bounced, out float wet){
   wet=clamp(-around.r*8.,0.,1.);
   bounced=abs(mix(around.rgb,wide.rgb,.4));
   bounced*=1.-smoothstep(6.,60.,p.y-around.a);
-  return 1.-hidden;
+  return 1.-hidden*.88;
 }
 
 vec3 lampLight(int i, vec3 p, vec3 n, float close){
@@ -130,7 +130,7 @@ vec3 shade(vec3 p, vec3 n, vec3 smoothN, vec3 albedo, float rough, float metal, 
   vec3 diffuse=ambientAt(n)*open+sunE*lit*(max(0.,facing)+through*max(0.,-facing*.7+.3));
   float under=.5-.5*n.y;
   vec3 sunGround=sunE*max(0.,sun.y)*.62+ambient[0]*1.4;
-  diffuse+=bounced*sunGround*under*(.35+.65*open)*(1.-wet*.7);
+  diffuse+=bounced*sunGround*(under*(.35+.65*open)+(1.-open)*.85)*(1.-wet*.7);
   if(wet>0.&&sun.y>0.){
     vec3 mirrored=vec3(sun.x,-sun.y,sun.z);
     vec2 q=p.xz+sun.xz/max(sun.y,.12)*.0+p.y*vec2(.6,.4);
@@ -161,7 +161,7 @@ vec3 shadeLeaf(vec3 p, vec3 n, vec3 albedo, float through){
   float facing=dot(n,sun);
   vec3 sunE=sunColor/3.14159;
   vec3 diffuse=ambientAt(n)*open+sunE*lit*(max(0.,facing)+through*max(0.,-facing*.7+.3));
-  diffuse+=abs(around.rgb)*(sunE*max(0.,sun.y)*.62+ambient[0]*1.4)*(.5-.5*n.y)*(.35+.65*open);
+  diffuse+=abs(around.rgb)*(sunE*max(0.,sun.y)*.62+ambient[0]*1.4)*((.5-.5*n.y)*(.35+.65*open)+(1.-open)*.85);
   diffuse+=lampsAt(p,n);
   vec3 view=normalize(cameraPosition-p);
   float sheen=pow(1.-max(.05,dot(n,view)),5.);
