@@ -3,6 +3,7 @@ import { compact } from './quality.js'
 import * as T from 'three'
 import { nearDetail } from './detail.js'
 import { sprig } from './sprig.js'
+import { canopyTransmission } from './library/transmission.js'
 import { gust } from './wind.js'
 import { V, seedRandom } from './model.js'
 import { toSun } from './sky.js'
@@ -59,28 +60,7 @@ function transmittance(stands, park) {
   }
   for (const [item, tip] of candidates) item.individual = eyes.some((eye) => visible(tip, eye))
 
-  const data = new Uint8Array(density.length * 2).fill(255)
-  const across = -toSun.x >= toSun.z
-  const major = across ? -toSun.x : toSun.z
-  const next = 2 * (across ? -1 : slice)
-  const side = 2 * (across ? slice : -1)
-  const f = (across ? toSun.z : -toSun.x) / major
-  const rise = toSun.y / major
-  for (let z = depth - 2; z >= 0; z--)
-    for (let y = height - 2; y >= 0; y--) {
-      for (let x = 1; x < width; x++) {
-        const i = x + y * width + z * slice
-        const at = i * 2
-        const a = at + 1 + next
-        const b = a + 2 * width
-        const sun =
-          (data[a] * (1 - f) + data[a + side] * f) * (1 - rise) +
-          (data[b] * (1 - f) + data[b + side] * f) * rise
-        const d = density[i]
-        data[at] = Math.round(data[at + 2 * width] * Math.exp(-d * 0.77))
-        data[at + 1] = Math.round(sun * Math.exp(-d / major))
-      }
-    }
+  const data = canopyTransmission(density, width, height, depth, toSun)
   const tex = new T.Data3DTexture(data, width, height, depth)
   tex.format = T.RGFormat
   tex.minFilter = tex.magFilter = T.LinearFilter

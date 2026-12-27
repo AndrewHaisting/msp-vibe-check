@@ -269,7 +269,7 @@ export function woodland(scene, atlas, bark, time, night) {
     vertexShader: vertex,
     fragmentShader: fragment,
   })
-  const shadow = shadowField()
+  const shadow = shadowField(toSun)
   scene.userData.woodlandShade = shadow.map
   const cells = new Map(),
     rng = seedRandom(46420),
