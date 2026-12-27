@@ -2,9 +2,34 @@ import { layerBytes, floorSize } from '../library/probe.js'
 import { layout } from './poses.js'
 import { Box3, Vector3 } from 'three'
 
-const magic = 0x314e534d
+const magic = 0x324e534d
 const columns = 8
 const pad = n => 4 * Math.ceil(n / 4)
+
+function arrange(bytes, data, lamps, read) {
+  const words = new Int32Array(data.buffer, data.byteOffset, data.length)
+  function fields(start, end, stride) {
+    const n = (end - start) / stride
+    for (let column = 0; column < stride; column++) {
+      let previous = 0, k = start * 4 + column * n * 4
+      for (let i = start + column; i < end; i += stride, k++) {
+        if (read) {
+          const step = bytes[k] | bytes[k + n] << 8 | bytes[k + 2 * n] << 16 | bytes[k + 3 * n] << 24
+          previous = words[i] = (previous + step) | 0
+        } else {
+          const step = words[i] - previous
+          previous = words[i]
+          bytes[k] = step
+          bytes[k + n] = step >>> 8
+          bytes[k + 2 * n] = step >>> 16
+          bytes[k + 3 * n] = step >>> 24
+        }
+      }
+    }
+  }
+  fields(0, lamps, columns)
+  fields(lamps, words.length, 4)
+}
 
 function table() {
   const records = [], ids = new Map()
@@ -83,7 +108,7 @@ export function encodeManifest({ placements, fixtures, reflections = [], floors 
   for (const [i, layer] of reflections.entries()) body.set(layer, maps + i * layerBytes)
   new Uint32Array(body.buffer, 0, 2).set([magic, header.length])
   body.set(header, 8)
-  new Float32Array(body.buffer, offset).set(data)
+  arrange(body.subarray(offset, maps), data, lamps, false)
   return { body, memory: body.length + header.length * 3 + resident }
 }
 
@@ -119,9 +144,13 @@ export function decodeManifest(bytes) {
   const floorStart = bytes.length - rooms.length * width * height
   const maps = floorStart - rooms.length * layerBytes
   if (maps < offset) throw Error('Truncated reflection atlas')
-  manifest.reflections = bytes.subarray(maps, floorStart)
-  manifest.floors = bytes.subarray(floorStart)
-  const data = new Float32Array(bytes.buffer, bytes.byteOffset + offset, (maps - offset) / 4)
+  const images = new Uint8Array(bytes.subarray(maps))
+  manifest.reflections = images.subarray(0, floorStart - maps)
+  manifest.floors = images.subarray(floorStart - maps)
+  const data = new Float32Array((maps - offset) / 4)
+  if (!Number.isSafeInteger(lamps) || lamps < 0 || lamps % columns || lamps > data.length || data.length % 4)
+    throw Error('Invalid light table')
+  arrange(bytes.subarray(offset, maps), data, lamps, true)
   const groups = new Map()
   let cursor = 0
   for (const { id, cells, reach, size } of models) {
@@ -137,7 +166,7 @@ export function decodeManifest(bytes) {
     }
     groups.set(id, { scale, size, bounds, cells: batches })
   }
-  if (cursor !== lamps || cursor > data.length || (data.length - cursor) % 4) throw Error('Invalid light table')
+  if (cursor !== lamps) throw Error('Invalid light table')
   let low = Infinity, high = -Infinity
   for (let i = lamps + 3; i < data.length; i += 4) {
     if (!settings[data[i]]) throw Error('Invalid lamp profile')

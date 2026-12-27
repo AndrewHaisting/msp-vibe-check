@@ -287,3 +287,25 @@ test('a broad model contributes its full radius to the batch regardless of nomin
   assert.ok(cells[0].reach > 1.8)
   assert.ok(bounds.containsPoint(new Vector3(15.6, 5, 3)))
 })
+
+test('differencing retains every Float32 bit across sign changes, rotations and offset buffers', () => {
+  const source = compile(group => group('skin', function row({ make, light }) {
+    for (let i = 0; i < 1025; i++) {
+      const y = i === 0 ? -0 : Math.sin(i * 1.2) * 8
+      const at = [i / 9, y, 10 + Math.cos(i)]
+      make.place('seat', at, .45 + i % 7 * .004, i - 512, .95, { yaw: 2.6 * i })
+      light.lamp(at, 0xecc99a, .1, 3)
+    }
+  }), () => '')
+  const { body } = encodeManifest(source)
+  const padded = Buffer.alloc(body.length + 16)
+  padded.set(body, 12)
+  const bytes = padded.subarray(12, -4)
+  const { groups, fixtures } = decodeManifest(bytes)
+  assert.deepEqual(new Uint8Array(bytes), body)
+  const [{ data }] = groups.get('seat').cells
+  const expected = new Float32Array(source.placements.flatMap(({ at, height, seed, width, yaw }) =>
+    [...at, height, width * Math.cos(yaw), width * Math.sin(yaw), seed, 0]))
+  assert.deepEqual(new Uint32Array(data.buffer, data.byteOffset, data.length), new Uint32Array(expected.buffer))
+  for (let i = 0; i < fixtures.length; i++) assert.deepEqual(fixtures.at(i)[0], source.fixtures[i][0].map(Math.fround))
+})

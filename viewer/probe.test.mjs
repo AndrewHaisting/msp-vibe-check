@@ -18,7 +18,7 @@ test('a window enters only its own room and the sash interrupts its reflection',
     make.box(STEEL, 5.8, 6.2, .5, 7.5, .1, .2, 0x444444)
   }), () => '')
   const { body } = encodeManifest(data)
-  const { rooms, reflections, fixtures } = decodeManifest(body)
+  const { rooms, reflections, fixtures, floors } = decodeManifest(body)
   const pane = (room, u) => reflections[layerBytes * room + ((4 * probeRows + probeRows / 2) * probeSize + u) * 4 + 3]
   assert.equal(rooms.length, 2)
   assert.equal(pane(0, 0), 0)
@@ -32,7 +32,8 @@ test('a window enters only its own room and the sash interrupts its reflection',
   assert.ok(grid.cells.image.data.every(id => id <= 1))
   const map = probeMap(rooms, reflections)
   assert.equal(map.image.depth, 2)
-  assert.equal(map.image.data.buffer, body.buffer)
+  assert.equal(map.image.data.buffer, floors.buffer)
+  assert.notEqual(map.image.data.buffer, body.buffer)
   assert.equal(probeMap([], new Uint8Array()), null)
   assert.throws(() => decodeManifest(body.subarray(0, -layerBytes)), /reflection/)
   assert.throws(() => bake([], [[0, 0, 0, 0, 1, 1]]), /positive/)
