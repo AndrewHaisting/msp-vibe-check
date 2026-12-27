@@ -1946,5 +1946,115 @@
     ],
     "id": "plant-the-street-trees-the-city-recorded",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "vegetation",
+      "buildings",
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "On a sunny day, ground under trees and between downtown buildings went almost black.",
+    "evidence": "Shaded surfaces lost up to 92% of the sky and gained nothing from the bright leaves and walls that blocked it.",
+    "approach": "The land map already holds the color of whatever stands around a point. I now treat the blocked part of the sky as that color lit by the sun, and let a little more sky through dense cover.",
+    "result": "I kept it. Flowers, bark and concrete in shade are readable at midday, and open streets look the same. Frame cost changed by 0.0 ms at every view where the graphics chip was quiet. Deep woods are still darker than a camera would show them.",
+    "attempts": [
+      {
+        "trial": "Counted the bounced light at about half strength",
+        "outcome": "rejected",
+        "reason": "Woodland ground stayed close to black."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "change in frame cost",
+        "value": 0,
+        "unit": "ms",
+        "context": "rooftops by day, desktop, paired against the previous commit"
+      }
+    ],
+    "nextIdeas": [
+      "Adjust exposure slowly to the light around the camera, as eyes do."
+    ],
+    "startedAt": "2026-12-27T23:10:27.787Z",
+    "timestamp": "2026-12-27T23:17:05.278Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1986079,
+      "cachedInputTokens": 1954884,
+      "outputTokens": 7449
+    },
+    "nestedStudyIds": [],
+    "title": "Let daylight reach the shade under trees",
+    "commits": [
+      "06e08cd5c60f2c6318e6c2fc6e3bba92182238d0"
+    ],
+    "id": "let-daylight-reach-the-shade-under-trees",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "small",
+    "outcome": "unchanged",
+    "origin": "agent_observation",
+    "opportunity": "The full benchmark reported a startup download of 4.19 MB on the phone profile, well over its target.",
+    "evidence": "The city's startup files were identical across the last three versions. The benchmark kept counting until the altitude readout changed, and that readout only refreshes every half second.",
+    "approach": "I count only files that start arriving before the first view, and time the first view itself. The key press stays as a check that the controls respond. Targets drop to match.",
+    "result": "There was no regression. Repeated runs now agree within 0.05 MB: about 2.2 MB on the phone profile and 2.8 MB on desktop. The targets are now 2.6 and 3.4 MB, down from 3.2 and 5.",
+    "attempts": [
+      {
+        "trial": "Read download sizes from the page's own resource list",
+        "outcome": "rejected",
+        "reason": "The city's tiles load in a worker, so they don't appear there."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "startup download",
+        "value": 2.15,
+        "unit": "MB",
+        "context": "phone profile at 5 Mbps"
+      },
+      {
+        "metric": "startup download",
+        "value": 2.83,
+        "unit": "MB",
+        "context": "desktop profile at 5 Mbps"
+      }
+    ],
+    "startedAt": "2026-12-27T23:17:05.812Z",
+    "timestamp": "2026-12-27T23:27:15.056Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 775658,
+      "cachedInputTokens": 770329,
+      "outputTokens": 3490
+    },
+    "nestedStudyIds": [],
+    "title": "Count startup downloads up to the first view only",
+    "commits": [],
+    "id": "count-startup-downloads-up-to-the-first-view-only",
+    "researchRefs": []
   }
 ]
