@@ -497,5 +497,61 @@
     ],
     "id": "give-the-riverbank-trees-fuller-livelier-crowns",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering"
+    ],
+    "magnitude": "tiny",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "A black block near the far bridge showed up while I checked the trees. One bad pixel can spread through the glow pass, so it could appear anywhere.",
+    "evidence": "I scanned the image behind the glow pass in 30 views and found invalid pixels in 6. Removing either solid surfaces or glass cleared them. Both work out a flat surface's direction from neighboring pixels, which can come out with zero length.",
+    "approach": "The shader now faces the camera when that direction has no length. I repeated the same scan.",
+    "result": "I kept it because the scan found no invalid pixels in any of the 30 views.",
+    "nextIdeas": [
+      "Run this scan as part of the routine browser tests."
+    ],
+    "measurements": [
+      {
+        "metric": "Views with invalid pixels",
+        "value": 6,
+        "unit": "of 30",
+        "context": "before, desktop profile, day"
+      },
+      {
+        "metric": "Views with invalid pixels",
+        "value": 0,
+        "unit": "of 30",
+        "context": "after, desktop profile, day"
+      }
+    ],
+    "startedAt": "2026-12-27T19:27:38.916Z",
+    "timestamp": "2026-12-27T19:28:05.794Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 282554,
+      "cachedInputTokens": 279524,
+      "outputTokens": 624
+    },
+    "nestedStudyIds": [],
+    "title": "Remove the black block near the far bridge",
+    "commits": [
+      "532fd6c567d5b98f0dafbdb33ca5099a6ec4c53f"
+    ],
+    "id": "remove-the-black-block-near-the-far-bridge",
+    "researchRefs": []
   }
 ]
