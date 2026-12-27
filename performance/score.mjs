@@ -4,8 +4,8 @@ import { earthRadius } from '../scene/globe.js'
 export const targets = {
   frameTimeP99: 17.5, frameTimeMax: 50, submitP95: 5,
   firstVisitSeconds: 3, returnSeconds: .5, longestGapMs: 50, lapGrowth: 1.1,
-  compact: { frameCost: 5, startupBytes: 3_200_000, coldLoadMs: 5000, peakMemory: 110e6 },
-  desktop: { frameCost: 10, startupBytes: 5_000_000, coldLoadMs: 6500, peakMemory: 280e6 },
+  compact: { frameCost: 5, startupBytes: 2_600_000, coldLoadMs: 5000, peakMemory: 110e6 },
+  desktop: { frameCost: 10, startupBytes: 3_400_000, coldLoadMs: 6500, peakMemory: 280e6 },
 }
 
 const percentile = (values, p) => values[Math.max(0, Math.ceil(p * values.length) - 1)]

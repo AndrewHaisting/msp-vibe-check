@@ -49,7 +49,7 @@ The numbers are in [score.mjs](score.mjs). `bench` and `bench:scale` check them.
 | Longest pause | 50 ms | 50 ms | Three frames, short enough to keep steering. |
 | Script time per frame, 95th percentile | 5 ms | 5 ms | Leaves time for input and the browser. |
 | First view at 5 Mbps | 6.5 s | 5 s | The replaced viewer took 8.6 s on desktop. |
-| Startup download | 5 MB | 3.2 MB | Includes files still arriving when the controls first respond. |
+| Startup download | 3.4 MB | 2.6 MB | Counts files that start arriving before the first view. |
 | First visit to a place at 25 Mbps | 3 s | 3 s | The brief asks for 3 to 5 s. |
 | Return visit | 0.5 s | 0.5 s | Recent places stay in memory. |
 | Loaded scenery | 280 MB | 110 MB | The engine aims for 256 and 96 MB. The rest covers tiles in use while others are released. |

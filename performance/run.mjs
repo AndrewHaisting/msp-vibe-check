@@ -40,15 +40,15 @@ async function visit(browser, profile, url, test) {
 }
 
 async function cold(page, url) {
-  let bytes = 0, open = true
-  page.on('response', response => { if (open) bytes += Number(response.headers()['content-length'] ?? 0) })
+  const arrivals = []
+  page.on('response', response => arrivals.push([Date.now(), Number(response.headers()['content-length'] ?? 0)]))
   await page.goto(url, { waitUntil: 'commit' })
   await page.waitForSelector('#controls:not([hidden])', { state: 'attached' })
   const before = await page.textContent('#altitude span')
   await page.keyboard.down('e')
   await page.waitForFunction(value => document.querySelector('#altitude span').textContent !== value, before)
-  open = false
-  return { coldLoadMs: await page.evaluate(() => performance.now()), startupBytes: bytes }
+  const { coldLoadMs, origin } = await page.evaluate(() => ({ coldLoadMs: performance.getEntriesByName('first view')[0]?.startTime ?? performance.now(), origin: performance.timeOrigin }))
+  return { coldLoadMs, startupBytes: arrivals.reduce((sum, [time, bytes]) => time <= origin + coldLoadMs ? sum + bytes : sum, 0) }
 }
 
 const journey = async (page, url) => {
