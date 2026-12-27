@@ -12,4 +12,8 @@ Connect this GitHub repository to [Cloudflare Workers Builds](https://developers
 | Build command | `npm run viewer:export` |
 | Deploy command | `npx wrangler deploy` |
 
-Every push to `main`, including a merge, triggers a production build. Pushes to other branches create or update a separate preview for each branch. Both serve only the exported viewer from `dist/viewer/` at `/`.
+Every push to `main`, including a merge, triggers a production build. Pushes to other branches create or update a separate preview for each branch. Both serve the viewer at `/` and the completed run archive at `/runs/` from `dist/viewer/`. Run `npm run viewer:export` and `npx wrangler dev` to preview both routes locally.
+
+The archive reads finished journals from the checkout. It includes the four dashboard instruction documents when present, cited sources, frames and recorded usage. The live dashboard and session logs stay local.
+
+When adding a finished run, run `node dashboard/export.mjs --save-history` in a checkout with its Git history and commit the new file in `dashboard/history/`. Each file stores the short hash, commit date and subject for the run’s base-to-end range. This keeps the commit list available in shallow builds and after deleting run branches. Run `node --test dashboard/export.test.mjs` to check the archive.
