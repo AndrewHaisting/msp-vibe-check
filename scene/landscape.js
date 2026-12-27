@@ -1,3 +1,5 @@
+import { lightField } from './trails/light.js'
+import { furniture } from './trails/furniture.js'
 import { meadow } from './trails/meadow.js'
 import { streets } from './trails/streets.js'
 import { parkway } from './parkway/terrain.js'
@@ -14,6 +16,8 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const { geo } = terrain(scene, maps, shadows, night)
   const addPaving = streets(scene, night)
   const works = structures(scene)
+  const field = lightField(scene)
+  furniture(works, field)
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)

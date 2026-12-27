@@ -55,3 +55,9 @@ The study used location photos, images and videos as references. The live viewer
 
 [Rebuild the flight survey](data-tools/README.md#rebuild). The maps are resampled
 and color adjusted. Lighting, weather and perspective effects are simulated.
+
+### Riverfront paths and furniture
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The derived databases in `trails/paths.json` and `trails/features.json` use the local projection in `data-tools/map.py`. The four API map extracts used longitude and latitude bounds of −93.274, 44.987 to −93.258, 44.998, −93.272, 44.979 to −93.250, 44.990, −93.260, 44.973 to −93.238, 44.987 and −93.249, 44.968 to −93.227, 44.984. Paths store the paving code, width in decimeters and centerline in meters. Exact edge matches with the existing paving layer were omitted. Features group points and polygon or line vertices by tag. Heights, materials, unmapped light spacing and parking stripes are estimates. Some fixtures shift sideways to clear the modeled pavement.
+
+The [Boom Island Park gallery](https://www.minneapolisparks.org/parks-destinations/parks-lakes/boom_island_park/) informed the park furniture and planting. The [Mill Ruins Park history](https://www.minneapolisparks.org/parks-destinations/parks-lakes/mill_ruins_park/) describes the oak plank road.

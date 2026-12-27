@@ -1,3 +1,4 @@
+import { poolsGLSL } from '../trails/light.js'
 import { mapShader } from '../earth.js'
 import { streetsUV } from '../streets.js'
 import cityDepth from '../city-depth.glsl'
@@ -139,6 +140,7 @@ export function terrain(scene, maps, shadows, night) {
   const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, district(maps, shadows, night))
+    s.uniforms.pathLight = { value: scene.userData.pathLight }
     s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
     s.uniforms.grit = { value: waveMap }
     s.uniforms.cut = { value: scene.userData.cut }
@@ -152,7 +154,7 @@ export function terrain(scene, maps, shadows, night) {
         '#include <begin_vertex>\nsite=position;slope=normal;soil=strata;',
       )
     s.fragmentShader =
-      shadeGLSL +
+      poolsGLSL + shadeGLSL +
       rockGLSL +
       vary +
       `
@@ -186,6 +188,7 @@ export function terrain(scene, maps, shadows, night) {
 
 const panorama = `
   #include <fog_fragment>
+  vec2 fieldLight=pathExposure(site.xz);
   float inland=smoothstep(28.,118.,soil.y);
   float high=smoothstep(86.,260.,cameraPosition.y);
   float approach=max(inland,high);
@@ -199,6 +202,9 @@ const panorama = `
     district=mix(district,turf,verge*mix(.34+.54*green,.32,night));
     gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
   }
+  float rangeFade=1.-smoothstep(175.,520.,distance(cameraPosition,site));
+  gl_FragColor.rgb+=night*rangeFade*vec3(.133,.085,.033)*fieldLight.y;
+  gl_FragColor.rgb*=1.-.62*fieldLight.x*rangeFade;
 `
 
 const sediment = `

@@ -54,6 +54,12 @@ void main() {
     coating = pale;
   } else if (kind < 7.5) {
     base = vec3(.244,.174,.103)*(.81+pebble);
+  } else if (kind>9.5) {
+    float aisle = abs(fract(section.x/17.8+.5)-.5)*17.8;
+    float stripe = abs(fract(s/2.72)-.5)*2.72;
+    paint = max(band(stripe,.047,aa.y)*(1.-smoothstep(5.24,5.33,aisle)),band(aisle,.067,aa.x));
+    coating = pale;
+    base *= .88;
   } else if (kind > 8.5) {
     vec2 st = vec2(section.x,s)/vec2(.286,.143);
     st.x += mod(floor(st.y),2.)*.5;
@@ -88,6 +94,9 @@ void main() {
   vec3 light = mix(vec3(.29,.354,.429),vec3(1.47,1.251,1.01),pow(shade.x*shade.y,.65));
   vec3 dusk = vec3(.046,.074,.143)*(.52+.48*shade.x);
   vec3 color = base * textureGain * mix(light,dusk,night);
+  vec2 field = pathExposure(site.xz);
+  color += night*base*textureGain*vec3(1.65,1.04,.46)*field.y;
+  color *= 1.-.59*field.x;
   float dist = distance(cameraPosition, site);
   float fog = 1.-exp(-density*density*dist*dist);
   gl_FragColor = vec4(mix(color, mix(vec3(.476,.621,.712),vec3(.012,.026,.066),night),fog),1.);
