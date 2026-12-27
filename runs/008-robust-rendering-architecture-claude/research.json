@@ -188,5 +188,52 @@
       "outputTokens": 8476
     },
     "id": "how-much-fine-detail-can-one-block-carry-before-frames-run-late"
+  },
+  {
+    "question": "How does the engine hold up as the city grows ten and a hundred times?",
+    "conclusion": "Moving around stays smooth and memory stays within budget with 100 detailed neighborhoods. Startup gets worse, because the browser downloads more of the tile index and heavier rough tiles.",
+    "components": [
+      "renderer",
+      "viewer",
+      "tyler-street"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "I spread rotated copies of the whole Tyler Street neighborhood across the 16 km map. With 100, the city has 49.1 million source triangles and 358 MB of tiles, up from 8.9 million and 79 MB."
+      },
+      {
+        "basis": "observed",
+        "text": "I visited eight places three times, then flew 2.7 km in five seconds, for each size and profile. At most one frame per run was late, and the longest gap was 47 ms."
+      },
+      {
+        "basis": "observed",
+        "text": "Loaded tiles stopped growing after the first lap, at 256 MB on desktop and 95 MB on the phone profile. The JavaScript heap also stayed level, at about 290 and 130 MB."
+      },
+      {
+        "basis": "observed",
+        "text": "At 25 Mbps with 100 neighborhoods, the first jump took 4.8 seconds to look clear on desktop. The other first visits took 0.9 to 2.0 seconds, and return visits 0.6 or less."
+      },
+      {
+        "basis": "observed",
+        "text": "At 5 Mbps the first desktop view went from 6.1 to 10.8 seconds, and from 3.3 to 6.2 MB. The phone profile went from 4.9 to 6.9 seconds."
+      },
+      {
+        "basis": "observed",
+        "text": "In that desktop view the tile index grew from 0.42 to 1.34 MB, and rough tiles from 2.6 to 4.45 MB."
+      }
+    ],
+    "application": "Shrink the tile index first, then make the opening view need fewer heavy tiles.",
+    "outcome": "informational",
+    "startedAt": "2026-12-27T22:08:07.577Z",
+    "timestamp": "2026-12-27T22:18:23.218Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1336391,
+      "cachedInputTokens": 1304557,
+      "outputTokens": 12971
+    },
+    "id": "how-does-the-engine-hold-up-as-the-city-grows-ten-and-a-hundred-times"
   }
 ]
