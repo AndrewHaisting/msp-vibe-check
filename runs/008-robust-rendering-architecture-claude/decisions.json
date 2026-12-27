@@ -852,5 +852,74 @@
     "commits": [],
     "id": "lower-the-frame-cost-over-the-rooftops",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer",
+      "canopy",
+      "vegetation"
+    ],
+    "disciplines": [
+      "performance",
+      "rendering"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom",
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "The rejected tree level showed that triangles weren't the main cost over the rooftops, so I looked at pixel work.",
+    "evidence": "Halving the resolution cut the frame from 9.7 to 4.7 ms. Flat colours saved 3.6 ms on solid surfaces but only 1.1 ms on leaves that kept their cut-outs. Nothing was drawn in distance order, so near leaves often covered pixels already shaded.",
+    "approach": "I sort tiles by distance, draw the nearest trees before buildings, then buildings, then distant trees. I alternated old and new orders inside one browser page.",
+    "result": "I kept it. The sign view gains about 0.6 ms. The rooftop gain was 1.2 ms in one test and 0.2 in the next, where identical versions differed by 0.6, so I can't put a firm number on it. The phone profile barely changes. The pictures look the same. Separate benchmark launches differ by up to 2 ms for the same code, so I'll fix the benchmark next.",
+    "measurements": [
+      {
+        "metric": "Sign frame, old order",
+        "value": 4.16,
+        "unit": "ms",
+        "context": "desktop, day, median of 12 alternating samples"
+      },
+      {
+        "metric": "Sign frame, new order",
+        "value": 3.3,
+        "unit": "ms",
+        "context": "desktop, day, median of 12 alternating samples, first test"
+      },
+      {
+        "metric": "Rooftop frame, old order",
+        "value": 10.42,
+        "unit": "ms",
+        "context": "desktop, day, first test; 11.25 in the second"
+      },
+      {
+        "metric": "Rooftop frame, new order",
+        "value": 9.2,
+        "unit": "ms",
+        "context": "desktop, day, first test; 10.75 to 11.32 in the second"
+      }
+    ],
+    "startedAt": "2026-12-27T20:20:34.717Z",
+    "timestamp": "2026-12-27T20:26:01.506Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1112224,
+      "cachedInputTokens": 990181,
+      "outputTokens": 15535
+    },
+    "nestedStudyIds": [],
+    "title": "Find and cut the pixel cost over the rooftops",
+    "commits": [
+      "132aa98d20eb217a685b73c2a8226884e39cc6f9"
+    ],
+    "id": "find-and-cut-the-pixel-cost-over-the-rooftops",
+    "researchRefs": []
   }
 ]
