@@ -2,6 +2,7 @@ import { MathUtils, WebGLRenderer } from 'three'
 import { opening } from '../scene/opening.js'
 import { farPlane } from '../scene/globe.js'
 import { createEngine } from '../scene/engine/engine.js'
+import { daylight } from './daylight.js'
 import { chicago } from '../scene/engine/sun.js'
 import { surfaceLevel } from '../scene/river/course.js'
 import { controls } from './controls.js'
@@ -70,10 +71,12 @@ async function start() {
   teleport({ canvas, camera, aim, home: opening.position, framePlace, release, close })
   const display = instruments({ camera, aim })
   const lights = document.querySelectorAll('[data-light]')
+  const showTime = daylight({ setTime })
   let clock = hours.day
   function setTime(date) {
     clock = date
     engine.setTime(date)
+    showTime(date)
     const dark = engine.sky.night > .5 ? 'night' : 'day'
     for (const choice of lights) choice.setAttribute('aria-pressed', choice.dataset.light === dark)
     dirty = true
@@ -107,6 +110,7 @@ async function start() {
     frame()
     setTime(new Date(saved.time))
   }
+  showTime(clock)
   openBookmark()
   if (AUTHORING) import('./trace.js').then(({ tracer }) => tracer({ canvas, camera }))
 

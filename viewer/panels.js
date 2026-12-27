@@ -29,7 +29,7 @@ export function panels({ canvas, release }) {
     panel.hidden = false
     button.setAttribute('aria-expanded', 'true')
     const current = panel.querySelector('[aria-current="location"]')
-    const item = current || panel.querySelector('button')
+    const item = current || panel.querySelector('input,button')
     item.focus({ preventScroll: true })
     if (current) current.scrollIntoView({ block: 'nearest' })
     else panel.scrollTop = 0
@@ -46,6 +46,8 @@ export function panels({ canvas, release }) {
   }
 
   teleportButton.onclick = () => toggle(teleportButton, query('#teleport'))
+  const clockButton = query('#clock')
+  clockButton.onclick = () => toggle(clockButton, query('#daylight'))
   helpButton.onclick = () => toggle(helpButton, query('#instructions'))
   query('#hide').onclick = hide
   query('#dismiss').onclick = close
@@ -58,6 +60,7 @@ export function panels({ canvas, release }) {
       case 'escape': escape(); break
       case 'h': hide(); break
       case 't': if (!controls.hidden) teleportButton.click(); break
+      case 'c': if (!controls.hidden) clockButton.click(); break
       case '?': if (!controls.hidden) helpButton.click(); break
     }
   })

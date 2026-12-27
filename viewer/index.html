@@ -40,6 +40,9 @@
       <button data-light="night" aria-label="Night" aria-pressed="false" title="Night">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.6 9A6.7 6.7 0 1 1 7 1.4 5.5 5.5 0 0 0 14.6 9Z"/></svg>
       </button>
+      <button id="clock" aria-label="Date and time" aria-expanded="false" aria-controls="daylight" title="Date and time (C)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 4.2V8l2.6 1.8"/></svg>
+      </button>
     </div>
     <button id="help" aria-label="Controls" aria-expanded="false" aria-controls="instructions" title="Controls (?)">?</button>
     <div id="instructions" class="sheet" hidden>
@@ -48,13 +51,19 @@
       <p>Open the altimeter to teleport. The arrow beside your coordinates points north.</p>
       <div class="shortcuts">
         <p>WASD to move · Space or E up · Shift or Q down · F fast · Z slow · Click to capture the mouse</p>
-        <p>T teleport · [ ] previous / next stop · Home opening · H hide · ? controls</p>
+        <p>T teleport · C date and time · [ ] previous / next stop · Home opening · H hide · ? controls</p>
       </div>
       <div class="phone-guide">
         <p>Drag the stick to move. Push to the rim for speed. Use the arrows to rise and descend. Pinch to zoom.</p>
       </div>
       <p>Heights use the water at the sign as zero. Tap the view to restore hidden controls.</p>
       <div><button id="hide">Hide controls</button><button id="dismiss">Done</button></div>
+    </div>
+    <div id="daylight" class="sheet" role="group" aria-label="Date and time" hidden>
+      <p><strong id="when"></strong><span id="where-sun"></span></p>
+      <label>Date<input id="day-of-year" type="range" min="1" max="365"></label>
+      <label>Time<input id="time-of-day" type="range" min="0" max="1435" step="5"></label>
+      <div><button data-sun="sunrise">Sunrise</button><button data-sun="sunset">Sunset</button><button data-sun="now">Now</button></div>
     </div>
     <div id="teleport" class="sheet" role="group" aria-labelledby="teleport-title" hidden>
       <h2 id="teleport-title">Teleport to</h2>

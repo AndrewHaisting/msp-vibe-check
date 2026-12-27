@@ -97,6 +97,13 @@ a { position:fixed; right:6px; bottom:3px; color:white; font-size:10px; text-dec
 #teleport h2 { margin:2px 12px 8px; font-size:13px; font-weight:600; color:#c8e8ff }
 #places { display:grid; gap:6px }
 #controls #places button { text-align:left; background-color:#ffffff14 }
+#daylight { right:var(--right); padding:16px 18px }
+#daylight p { display:flex; justify-content:space-between; gap:10px; margin:0 0 12px; font-size:13px; color:#c8e8ff }
+#daylight strong { font-size:14px; color:var(--paper) }
+#daylight label { display:grid; grid-template-columns:42px 1fr; align-items:center; min-height:44px; font-size:13px }
+#daylight input { width:100%; margin:0; accent-color:#ffd27a; touch-action:pan-y }
+#daylight div { display:flex; gap:8px; margin-top:8px }
+#controls #daylight button { background-color:#ffffff1a }
 #instructions { right:var(--right); padding:20px; line-height:1.45; width:min(385px, 100vw - 36px) }
 #instructions h1 { font-size:19px; margin:0 }
 #instructions p { margin:.8em 0 }

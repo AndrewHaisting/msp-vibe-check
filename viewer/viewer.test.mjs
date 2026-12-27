@@ -369,3 +369,20 @@ test('the controls and both sheets fit narrow and landscape phones', async t => 
     await page.tap('#dismiss')
   }
 })
+
+test('the date and time sheet moves the sun and the seasons', async t => {
+  const page = await open(t)
+  await page.keyboard.press('c')
+  await page.click('[data-sun=sunset]')
+  assert.match(await page.textContent('#where-sun'), /^Sun \d° up in the west$/)
+  const slide = (id, value) => page.locator(id).fill(String(value))
+  await slide('#time-of-day', 23 * 60)
+  assert.equal(await page.textContent('#where-sun'), 'Sun below the horizon')
+  assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
+  await slide('#time-of-day', 13 * 60)
+  await slide('#day-of-year', 355)
+  assert.match(await page.textContent('#when'), /^December 21 at 1:00/)
+  assert.match(await page.textContent('#where-sun'), /^Sun 2[01]° up in the south$/)
+  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('#daylight').isHidden())
+})

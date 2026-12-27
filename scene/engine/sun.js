@@ -41,3 +41,24 @@ export function yearDay(date) {
   const local = new Date(date.getTime() - 6 * 36e5)
   return Math.floor((local.getTime() - Date.UTC(local.getUTCFullYear(), 0, 0)) / 864e5)
 }
+
+const wall = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+
+export function localTime(date) {
+  const { year, month, day, hour, minute } = Object.fromEntries(wall.formatToParts(date).map(({ type, value }) => [type, Number(value)]))
+  return { year, day: Math.round((Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 0)) / 864e5), minute: hour * 60 + minute }
+}
+
+export function atLocalTime({ year, day, minute }) {
+  const date = new Date(Date.UTC(year, 0, day))
+  return chicago(year, date.getUTCMonth() + 1, date.getUTCDate(), Math.floor(minute / 60), minute % 60)
+}
+
+const horizon = -.27
+
+export function sunCrossings({ year, day }) {
+  const up = minute => solar(atLocalTime({ year, day, minute })).elevation > horizon
+  const minutes = Array.from({ length: 1440 }, (_, minute) => minute)
+  const sunrise = minutes.find(minute => up(minute))
+  return { sunrise, sunset: minutes.find(minute => minute > sunrise && !up(minute)) }
+}
