@@ -87,7 +87,7 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
           gl_FragColor.rgb=border(gl_FragColor.rgb);
         #endif
       `)
-      .replace('#include <map_fragment>', inked ? 'if(texture2D(map,vMapUv).a<.5)discard;' : '')
+      .replace('#include <map_fragment>', inked ? 'if(texture2D(map,vMapUv).r<.5)discard;' : '')
       .replace('#include <color_fragment>', `
         dress(diffuseColor.rgb);
         float mountSun=1.;
@@ -122,14 +122,17 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
   return material
 }
 
-export function surfaces(light, map) {
+export function letteringMaterial(light, map) {
+  return fabric(light, { map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })
+}
+
+export function surfaces(light) {
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false }
   return {
     skin: fabric(light),
     paint: fabric(light, offset),
     foliage: fabric(light, { side: T.DoubleSide, leaves: true }),
     plant: fabric(light, { side: T.DoubleSide, leaves: true, plant: true }),
-    glyphs: fabric(light, { map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
   }
 }
 
@@ -151,7 +154,8 @@ export function primer(scene, renderer, programs) {
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
   Object.assign(uniforms, focusUniforms(depth))
-  const materials = surfaces({ uniforms }, map)
+  const materials = surfaces({ uniforms })
+  materials.glyphs = letteringMaterial({ uniforms }, map)
   const geometry = new T.PlaneGeometry(1, 1)
   for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
   const root = new T.Group()

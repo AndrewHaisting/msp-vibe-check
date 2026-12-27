@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { partLight } from '../library/part-light.js'
-import { fabric, surfaces } from '../library/fabric.js'
+import { fabric, letteringMaterial, surfaces } from '../library/fabric.js'
 import { blockLight } from '../library/light.js'
-import { letterer } from '../library/letters.js'
+import { lettering } from '../library/letters.js'
 import { assemble } from './mesh.js'
 
 export function place(parent, site, manifest, tools) {
@@ -18,8 +18,8 @@ export function place(parent, site, manifest, tools) {
   Object.assign(light.uniforms, tools.survey, {
     surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
   })
-  const letters = manifest.lettering.length ? letterer() : null
-  const materials = surfaces(light, letters?.map ?? null)
+  const labels = []
+  const materials = surfaces(light)
   const models = manifest.groups
   const pages = manifest.pages.map(page => ({
     page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
@@ -41,7 +41,7 @@ export function place(parent, site, manifest, tools) {
   const frustum = new T.Frustum(), clip = new T.Matrix4()
   const filtered = pages.filter(row => row.page.model && (row.page.error || row.page.role === 'shell'))
   filtered.sort((a, b) => Number(a.page.role === 'shell') - Number(b.page.role === 'shell'))
-  let mounted = false, glyphs, changed = false
+  let mounted = false, changed = false
 
   function detach(row) {
     for (const mesh of row.meshes ?? []) {
@@ -102,17 +102,14 @@ export function place(parent, site, manifest, tools) {
     light.open()
     yield
     while (light.sortLamps()) yield
-    if (manifest.lettering.length) {
-      const sources = [], ends = []
-      for (const { source, args } of manifest.lettering) {
-        sources.push(source)
-        ends.push(letters.write(...args))
-      }
-      glyphs = letters.finish(materials.glyphs, group)
-      glyphs.userData.source = { site: site.id, sources, ends, finishes: manifest.finishes }
-      renderer.initTexture(letters.map)
-      yield
-    }
+    yield* lettering(manifest.lettering, ({ shape, map, sources, ends }) => {
+      const mesh = new T.Mesh(shape, letteringMaterial(light, map))
+      mesh.layers.set(1)
+      mesh.userData.source = { site: site.id, sources, ends, finishes: manifest.finishes }
+      labels.push(mesh)
+      group.add(mesh)
+      renderer.initTexture(map)
+    })
     const required = new Set(pages.filter(row => !row.page.tier))
     while (required.size) {
       for (const row of required) {
@@ -134,14 +131,20 @@ export function place(parent, site, manifest, tools) {
   const builder = build()
   function advance(deadline) {
     let count = 0
-    while (!mounted && performance.now() < deadline && count++ < 4) {
+    function available() {
+      return count === 0 || count < 4 && performance.now() < deadline
+    }
+    while (!mounted && available()) {
+      count++
       if (builder.next().value === false) return true
     }
     if (!mounted) return
     for (const row of pages) {
       if (row.meshes && (!row.entry || row.entry.blocked)) detach(row)
-      if (!row.meshes && row.entry?.value && !row.entry.blocked && performance.now() < deadline && count++ < 4)
+      if (!row.meshes && row.entry?.value && !row.entry.blocked && available()) {
+        count++
         attach(row, false)
+      }
     }
     if (changed) {
       for (const { rows, shading } of lighting.values()) {
@@ -167,10 +170,13 @@ export function place(parent, site, manifest, tools) {
     group.removeFromParent()
     for (const row of pages) detach(row)
     for (const shadow of shadows) shadow.dispose()
-    glyphs?.geometry.dispose()
+    for (const mesh of labels) {
+      mesh.geometry.dispose()
+      mesh.material.map.dispose()
+      mesh.material.dispose()
+    }
     for (const material of Object.values(materials)) material.dispose()
     for (const { shading } of lighting.values()) shading.dispose()
-    letters?.map.dispose()
     light.dispose()
   }
 

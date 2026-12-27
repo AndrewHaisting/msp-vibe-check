@@ -1,5 +1,5 @@
 import * as T from 'three'
-const size = 512, cells = 64, slice = 256
+const size = 512, cells = 64, slice = 64
 const gains = [.5, .27, .15, .08]
 const data = new Uint8Array(size * size * 4)
 const sum = new Float32Array(size * size)
@@ -36,7 +36,7 @@ export function fillNoise(map) {
   if (octave <= gains.length) {
     const seeds = octave < gains.length ? (cells << octave) ** 2 : 0
     if (sown < seeds) {
-      for (const end = Math.min(seeds, sown + 32768); sown < end; sown++) lattice[sown] = next()
+      for (const end = Math.min(seeds, sown + 8192); sown < end; sown++) lattice[sown] = next()
       return true
     }
     const draw = octave < gains.length ? layerRow : packRow

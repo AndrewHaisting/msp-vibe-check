@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { GLOW, PLAIN, tone } from './mason.js'
 
-const width = 2048, height = 1024, line = 92
+const width = 1024, height = 512, line = 92
 
 export const access = '\u267f'
 
@@ -26,45 +26,44 @@ function drawAccess(pen, w, h) {
   pen.fill()
 }
 
-export function letterer() {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const pen = canvas.getContext('2d')
+function sheet() {
+  const canvas = typeof OffscreenCanvas === 'function'
+    ? new OffscreenCanvas(width, height)
+    : Object.assign(document.createElement('canvas'), { width, height })
+  const pen = canvas.getContext('2d', { willReadFrequently: true })
   pen.fillStyle = '#fff'
   pen.textBaseline = 'alphabetic'
-  const slots = new Map()
-  let left = 2, top = 2
+  let left = 2, top = 2, row = 0
   const position = [], normal = [], paint = [], trait = [], uv = [], index = []
+  const ends = [], sources = []
 
-  function slot(text, font) {
-    const key = font + text
-    if (slots.has(key)) return slots.get(key)
-    pen.font = `${font.weight ?? 700} ${line}px ${font.family ?? '"Helvetica Neue", Arial, sans-serif'}`
-    const size = pen.measureText(text)
-    const rise = size.actualBoundingBoxAscent, drop = size.actualBoundingBoxDescent
-    const ink = size.actualBoundingBoxLeft + size.actualBoundingBoxRight
-    const scale = Math.min(1, (font.limit ?? 900) / ink)
+  function slot(text, style, limit) {
+    pen.font = style
+    const icon = text === access
+    const metrics = icon ? null : pen.measureText(text)
+    const rise = icon ? line : metrics.actualBoundingBoxAscent
+    const drop = icon ? 0 : metrics.actualBoundingBoxDescent
+    const ink = icon ? line : metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight
+    const scale = Math.min(1, Math.min(limit, width - 10) / Math.max(1, ink))
     const w = Math.ceil(ink * scale) + 4, h = Math.ceil(rise + drop) + 4
-    if (left + w > width) {
+    if (left + w > width - 2) {
       left = 2
-      top += line + 12
+      top += row + 6
+      row = 0
     }
-    if (top + h > height) throw Error('The lettering atlas is full')
-    pen.save()
-    pen.translate(left + 2, top + 2)
-    pen.scale(scale, 1)
-    if (text === access) drawAccess(pen, w - 4, h - 4)
-    else pen.fillText(text, size.actualBoundingBoxLeft, rise)
-    pen.restore()
-    const box = [left / width, 1 - (top + h) / height, (left + w) / width, 1 - top / height]
-    left += w + 8
-    slots.set(key, box)
+    if (top + h > height - 2) return
+    row = Math.max(row, h)
+    pen.setTransform(scale, 0, 0, 1, left + 2, top + 2)
+    if (icon) drawAccess(pen, line, line)
+    else pen.fillText(text, metrics.actualBoundingBoxLeft, rise)
+    pen.resetTransform()
+    const box = [left / width, (top + h) / height, (left + w) / width, top / height]
+    left += w + 6
     return box
   }
 
-  function write(text, center, right, up, wide, tall, tint, { depth = 0, glow = 0, wear = 0, ...font } = {}) {
-    const box = slot(text, font)
+  function write(source, box, [, center, right, up, wide, tall, tint, { depth = 0, glow = 0, wear = 0 } = {}]) {
+    sources.push(source)
     const n = [right[1] * up[2] - right[2] * up[1], right[2] * up[0] - right[0] * up[2], right[0] * up[1] - right[1] * up[0]]
     const layers = depth > .015 ? Math.min(6, Math.ceil(depth / .012)) : 1
     for (let i = 0; i < layers; i++) {
@@ -81,24 +80,56 @@ export function letterer() {
       }
       index.push(first, first + 1, first + 2, first, first + 2, first + 3)
     }
-    return index.length / 3
+    ends.push(index.length / 3)
   }
 
-  const map = new T.CanvasTexture(canvas)
-  map.anisotropy = 8
-
-  function finish(material, parent) {
+  function finish() {
+    const pixels = pen.getImageData(0, 0, width, height).data
+    const mask = new Uint8Array(width * height)
+    for (let i = 0; i < mask.length; i++) mask[i] = pixels[i * 4 + 3]
+    canvas.width = 0
+    const map = new T.DataTexture(mask, width, height, T.RedFormat)
+    map.anisotropy = 8
+    map.magFilter = T.LinearFilter
+    map.minFilter = T.LinearMipmapLinearFilter
+    map.generateMipmaps = true
+    map.needsUpdate = true
     const shape = new T.BufferGeometry()
     shape.setAttribute('position', new T.BufferAttribute(new Float32Array(position), 3))
     shape.setAttribute('normal', new T.BufferAttribute(new Int8Array(normal), 4, true))
     shape.setAttribute('paint', new T.BufferAttribute(new Uint8Array(paint), 4, true))
     shape.setAttribute('trait', new T.BufferAttribute(new Uint8Array(trait), 4))
     shape.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2))
-    shape.setIndex(new T.BufferAttribute(new Uint16Array(index), 1))
-    const mesh = new T.Mesh(shape, material)
-    mesh.layers.set(1)
-    parent.add(mesh)
-    return mesh
+    shape.setIndex(index)
+    return { shape, map, sources, ends }
   }
-  return { write, finish, map }
+  return { write, slot, finish }
+}
+
+export function* lettering(records, publish) {
+  const pages = [], slots = new Map()
+  let current
+  for (const { source, args } of records) {
+    const [text, , , , , , , { weight = 700, family = '"Helvetica Neue", Arial, sans-serif', limit = 900 } = {}] = args
+    const style = `${weight} ${line}px ${family}`
+    const id = JSON.stringify([text, style, limit])
+    let entry = slots.get(id)
+    if (!entry) {
+      let box = current?.slot(text, style, limit)
+      if (!box) {
+        current = sheet()
+        pages.push(current)
+        box = current.slot(text, style, limit)
+      }
+      if (!box) throw Error('Oversized label ' + text)
+      entry = { page: current, box }
+      slots.set(id, entry)
+      yield
+    }
+    entry.page.write(source, entry.box, args)
+  }
+  for (const page of pages) {
+    publish(page.finish())
+    yield
+  }
 }

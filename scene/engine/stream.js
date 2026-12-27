@@ -59,7 +59,7 @@ export function stream(parent, tools, catalog = sites) {
   }
 
   function tick(position, pixels, camera) {
-    const deadline = performance.now() + 3
+    const deadline = performance.now() + 1.8
     const { admitted, deferred } = select(position, pixels, camera)
     let unfinished = !noiseReady && admitted.length > 0
     if (unfinished) {
