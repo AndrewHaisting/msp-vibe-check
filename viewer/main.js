@@ -1,3 +1,4 @@
+import { daylight } from './daylight.js'
 import { compact } from '../scene/quality.js'
 import { MathUtils, WebGLRenderer } from 'three'
 import { createWorld } from '../scene/main.js'
@@ -61,6 +62,7 @@ async function start() {
   }
   addEventListener('resize', resize)
   resize()
+  daylight(camera, aim)
 
   const { close } = panels({ canvas, release })
   teleport({ canvas, camera, aim, home: world.camera.position, framePlace, release, close })

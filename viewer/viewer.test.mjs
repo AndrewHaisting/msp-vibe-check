@@ -412,3 +412,27 @@ test('global imagery waits for ascent and loads once across repeated flights', a
   await shoot(20000)
   assert.deepEqual(requests.sort(), ['clouds', 'earth', 'night'])
 })
+
+test('changing daylight rebuilds the sky and shadows without moving the eye', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 900, height: 620 }, reducedMotion: 'reduce' })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  const pose = () => page.evaluate(() => {
+    const { view: { camera }, aim } = window.riverBench
+    return [...camera.position, aim.yaw, aim.pitch, camera.fov]
+  })
+  await page.click('#altitude')
+  await page.getByRole('button', { name: 'Livefront' }).click()
+  await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
+  const before = await pose()
+  await page.click('#help')
+  await page.selectOption('#daylight', 'june')
+  await page.waitForURL(/sun=june/)
+  await page.waitForFunction(() => window.riverBench?.world.districts.mounted.tyler)
+  assert.equal(await page.inputValue('#daylight'), 'june')
+  assert.ok((await pose()).every((value, i) => Math.abs(value - before[i]) < .00001))
+})

@@ -1012,5 +1012,26 @@
     "url": "https://github.com/zeux/meshoptimizer/blob/master/README.md",
     "publisher": "Arseny Kapoulkine",
     "type": "other"
+  },
+  {
+    "id": "usno-sun",
+    "title": "Computing Approximate Solar Coordinates",
+    "url": "https://aa.usno.navy.mil/faq/sun_approx",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "usno-alt",
+    "title": "Computing Altitude and Azimuth",
+    "url": "https://aa.usno.navy.mil/faq/alt_az",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "usno-sidereal",
+    "title": "Computing Approximate Sidereal Time",
+    "url": "https://aa.usno.navy.mil/faq/GAST",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
   }
 ]

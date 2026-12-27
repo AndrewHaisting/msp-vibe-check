@@ -1,9 +1,11 @@
+import { dates, solarPosition } from './engine/sun.js'
 import * as T from 'three'
 import { earthShader } from './earth.js'
 import { globeView, globeEdge, range } from './globe.js'
 import { V } from './model.js'
 
-export const toSun = V(-0.44534, 0.43101, 0.78475).normalize()
+const key = new URLSearchParams(globalThis.location?.search).get('sun')
+export const toSun = Object.hasOwn(dates, key) ? solarPosition(dates[key]).direction : V(-0.44534, 0.43101, 0.78475).normalize()
 const sunU = Math.atan2(toSun.x, -toSun.z) / (2 * Math.PI)
 const offsets = [0.607 - sunU, 0.566 - sunU]
 const altitude = T.MathUtils.radToDeg(Math.asin(toSun.y))

@@ -130,3 +130,9 @@ a { position:fixed; right:6px; bottom:3px; color:white; font-size:10px; text-dec
   border:none; background:var(--paper); color:var(--ink); border-radius:20px;
   padding:8px 14px; font-weight:600; cursor:pointer;
 }
+
+#daylight {
+  display:block; width:100%; padding:9px; margin:6px 0 14px;
+  color:var(--paper); background:var(--ink); border:1px solid #ffffff45; border-radius:10px;
+  font:inherit; cursor:pointer;
+}
