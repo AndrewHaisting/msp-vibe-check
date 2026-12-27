@@ -1,18 +1,26 @@
 import { build } from 'esbuild'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const viewer = new URL('../viewer/', import.meta.url)
 
-function textureStream() {
+function textureStream(assets) {
   const images = new Map()
   const plugin = {
     name: 'river-textures',
     setup(builder) {
-      builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, ({ path }) => {
+      builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
         const id = basename(path)
         if (!/^[\w.-]+$/.test(id) || images.has(id)) throw new Error('Invalid or duplicate asset ' + id)
+        if (assets && (id === 'sky.jpg' || id === 'sky.avif')) {
+          const body = await readFile(path)
+          const hash = createHash('sha256').update(body).digest('hex').slice(0, 16)
+          const name = hash + '-' + id
+          assets.set(name, { body, type: id === 'sky.jpg' ? 'image/jpeg' : 'image/avif' })
+          return { loader: 'js', contents: `export default "./${name}"` }
+        }
         images.set(id, path)
         return {
           loader: 'js',
@@ -41,8 +49,8 @@ function textureStream() {
   return { plugin, scripts }
 }
 
-export async function buildScene({ journal = false } = {}) {
-  const { plugin, scripts } = textureStream()
+export async function buildScene({ journal = false, assets } = {}) {
+  const { plugin, scripts } = textureStream(assets)
   const [template, css, license, bundle] = await Promise.all([
     readFile(new URL('index.html', viewer), 'utf8'),
     readFile(new URL('viewer.css', viewer), 'utf8'),
@@ -71,7 +79,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.argv.includes('--export') ? '../dist/viewer/' : './',
     import.meta.url,
   )
-  const html = await buildScene()
+  const assets = process.argv.includes('--export') ? new Map() : undefined
+  const html = await buildScene({ assets })
   await mkdir(dir, { recursive: true })
+  for (const [name, { body }] of assets ?? []) await writeFile(new URL(name, dir), body)
   await writeFile(new URL('index.html', dir), html)
 }

@@ -32,9 +32,9 @@ can stall a frame. Visible candidates come first. Among similarly placed
 clusters the viewer favors those already loaded. Spare slots keep recently
 departed details hidden for quick returns.
 
-The current build embeds code and assets in one HTML page. Lazy construction
-saves runtime work. Streaming districts will also require separate downloads
-and a way to add and remove clusters after startup.
+The web viewer requests the sky texture the device can display. The
+standalone HTML embeds both versions. Scenery still ships with the page.
+Streaming districts will also need a way to add and remove clusters after startup.
 
 ## Benchmarking
 
@@ -57,7 +57,11 @@ in radians). Zero looks toward negative Z. The camera ignores collisions.
 
 The production preview loads with empty cache at 5 Mbps and 100 ms latency.
 First movement is approximated by an altitude change after pressing E plus one
-animation frame. Limits are 5 MB gzip and 10 seconds to movement.
+animation frame. Limits are 5 MB of startup downloads and 10 seconds to movement.
+In v3, `startupBytes` counts the encoded response bodies of all HTTP requests
+started by that frame, including pending and repeated downloads. The preview
+must send Content-Length. A retry keeps the larger byte total. The bundle
+fields describe the HTML alone. Use a fresh v3 baseline.
 
 The instrumented viewer warms up for 60 frames, then renders 1,080 fixed steps
 across the river, walk, bridge, flight, turn and return segments. The flight
