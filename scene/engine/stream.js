@@ -152,6 +152,6 @@ export function stream(parent, tools, catalog = sites) {
       if (!pending || performance.now() - start < 300) return idle
       return { state: 'loading', remaining: stats.waiting }
     },
-    get stats() { return stats },
+    get stats() { return { ...stats, ...cache.stats() } },
   }
 }

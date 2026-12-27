@@ -7,7 +7,7 @@ export async function unpack(url, embedded, signal) {
   return new Uint8Array(await new Response(body).arrayBuffer())
 }
 
-export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500 }) {
+export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500, idle = 5000 }) {
   const entries = new Map()
   let pending = 0, memory = 0, peak = 0, received = 0, evicted = 0, epoch = 0
 
@@ -17,12 +17,17 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500 
       entry = { page, attempts: 0, priority, retry: 0 }
       entries.set(page.url, entry)
     }
+    if (entry.expiry != null) {
+      clearTimeout(entry.expiry)
+      entry.expiry = null
+    }
     entry.priority = entry.epoch === epoch ? Math.min(priority, entry.priority) : priority
     entry.epoch = epoch
     return entry
   }
 
   function free(entry) {
+    clearTimeout(entry.expiry)
     entry.request?.abort()
     if (entry.value) {
       entry.value.dispose?.()
@@ -109,8 +114,13 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500 
       if (!entry.request && !entry.data && pending < concurrency && entry.retry <= start) request(entry)
       waiting++
     }
-    while (spare.length && (memory > capacity * .65 || epoch - spare.at(-1).epoch > 300)) free(spare.pop())
-    return { waiting, failed, skipped, uploads, memory, peak, pending, received, evicted, entries: entries.size }
+    while (spare.length && memory > capacity * .65) free(spare.pop())
+    for (const entry of spare) entry.expiry ??= setTimeout(() => free(entry), idle)
+    return { waiting, failed, skipped, uploads, ...stats() }
+  }
+
+  function stats() {
+    return { memory, peak, pending, received, evicted, entries: entries.size }
   }
 
   function retry() {
@@ -120,7 +130,7 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500 
     }
   }
 
-  return { begin, want, advance, retry, clear: () => entries.forEach(free) }
+  return { begin, want, advance, retry, stats, clear: () => entries.forEach(free) }
 }
 
 export function admission(candidates, limit, capacity) {
