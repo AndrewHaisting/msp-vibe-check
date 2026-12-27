@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BoxGeometry, InstancedMesh, Vector3 } from 'three'
+import { BoxGeometry, Frustum, InstancedMesh, PerspectiveCamera, Vector3 } from 'three'
 import { lampGrid } from '../scene/library/lamp-grid.js'
 import { guardClearance } from '../scene/library/bulkhead.mjs'
 import { cell } from '../scene/engine/manifest.js'
@@ -48,6 +48,24 @@ test('a nearby fastener can appear without submitting all copies on the block', 
   visit(0)
   assert.equal(mesh.count, 1)
   assert.equal(mesh.userData.item(0).at[0], 0)
+})
+
+test('an about-face keeps the species and disk tint of each visible plant', () => {
+  const mesh = new InstancedMesh(new BoxGeometry(), undefined, 2)
+  const items = cell([0, 0, -5, 1, 1, 0, 0, 0, 0, 0, 6, 1, 1, 0, 0, 1],
+    [{ species: 'susan', disk: 0x391a16 }, { species: 'oxeye', disk: 0xdf8322 }], 'rays')
+  placeInstances(mesh, items, { size: .78, error: .08, surface: 'plant' })
+  const camera = new PerspectiveCamera(62, 1, .1, 100)
+  for (const i of [0, 1, 0]) {
+    camera.rotation.y = Math.PI * i
+    camera.updateMatrixWorld()
+    const clip = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
+    mesh.userData.filter(camera.position, 1000, new Frustum().setFromProjectionMatrix(clip))
+    assert.equal(mesh.count, 1)
+    assert.deepEqual(mesh.userData.item(0), items.item(i))
+    assert.equal(mesh.instanceMatrix.array[14], items.item(i).at[2])
+    assert.equal(mesh.instanceColor.array[0] > .5, i === 1)
+  }
 })
 
 test('close mounts stay in the camera grid even when brighter lamps own the lighting cell', () => {

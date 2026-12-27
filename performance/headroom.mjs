@@ -61,6 +61,8 @@ async function replay(server, profile, poses, { capture, audit }) {
     if (audit) for (const pose of poses.filter(p => p.sample)) {
       const { image, ...sample } = await page.evaluate(examine, { pose, capture: Boolean(capture) })
       if (image) await writeFile(capture + '-' + pose.name.replaceAll(' ', '-') + '.webp', Buffer.from(image.split(',')[1], 'base64'))
+      if (pose.name.endsWith('Livefront 25 cm') && Object.values(sample.draws).some(draw => draw.samples))
+        data.issues.push('test objects behind the eye at ' + pose.name)
       if (pose.name.endsWith('400 m')) {
         for (const id of Object.keys(pose.districts)) {
           if (!Object.keys(sample.draws).some(key => key.startsWith(id + '/')))
@@ -105,7 +107,7 @@ for (const steps of levels.length ? levels : [0, 1, 4, 15, 30, 60, 120]) {
         summarize(retry)
         issues.splice(0, issues.length, ...[
           ...replayIssues(data, retry, poses),
-          ...[...data.issues, ...retry.issues].filter(issue => /arrival|missing draws/.test(issue)),
+          ...[...data.issues, ...retry.issues].filter(issue => /arrival|missing draws|behind the eye/.test(issue)),
         ].filter(Boolean))
       }
       await save(target + '.json', { ...data, workload, verdict: [...new Set(issues)] })

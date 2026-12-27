@@ -167,11 +167,11 @@ export function place(parent, site, manifest, tools) {
     const frame = {}
     for (const rows of layers.values()) {
       let finer
-      for (const { page, meshes } of rows) {
+      for (const { meshes } of rows) {
         if (!meshes) continue
         for (let i = 0; i < meshes.length; i++) {
           const near = finer?.[i].userData.active
-          meshes[i].userData.filter(eye, density, page.surface === 'hardware' ? view : null, near, frame)
+          meshes[i].userData.filter(eye, density, view, near, frame)
         }
         finer = meshes
       }
