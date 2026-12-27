@@ -1297,5 +1297,71 @@
     ],
     "id": "add-reusable-sign-fittings-to-the-shared-library",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "camera",
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering",
+      "interaction"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "The brief asks for inspection at 25 to 50 cm. The closest visible distance was tuned by hand around the river, so the camera cut through a sign at about 60 cm on Tyler Street.",
+    "evidence": "The old near limit reaches 64 cm away from the bridges. Closing it that much with ordinary depth would make distant surfaces flicker.",
+    "approach": "The main view and reflection now use reversed depth, which stays precise near and far, with one 4 cm limit everywhere. Close views then showed black specks, because positions 2 km from the map origin lose tiny fractions. Surfaces now shade from positions measured from the camera.",
+    "result": "I kept it. Bulbs, tube clips and brick look clean from 35 to 50 cm, and the skyline looks the same. Cost didn't measurably change on either profile. Browsers without the needed extension use the old limit, and a test checks that they show the same opening picture.",
+    "measurements": [
+      {
+        "metric": "Nearest visible distance before",
+        "value": 64,
+        "unit": "cm",
+        "context": "most places away from the bridges"
+      },
+      {
+        "metric": "Nearest visible distance after",
+        "value": 4,
+        "unit": "cm",
+        "context": "everywhere, with reversed depth"
+      },
+      {
+        "metric": "Paired change over the rooftops",
+        "value": -0.2,
+        "unit": "ms",
+        "context": "desktop, day, alternating builds"
+      }
+    ],
+    "startedAt": "2026-12-27T21:37:28.519Z",
+    "timestamp": "2026-12-27T21:41:42.101Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1806620,
+      "cachedInputTokens": 1779302,
+      "outputTokens": 9307
+    },
+    "nestedStudyIds": [],
+    "title": "Let visitors look at details from 25 cm",
+    "commits": [
+      "c9affb1246f315ef0611d855a08b2b0afa8e2d46"
+    ],
+    "id": "let-visitors-look-at-details-from-25-cm",
+    "researchRefs": []
   }
 ]
