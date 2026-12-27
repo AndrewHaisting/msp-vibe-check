@@ -1,3 +1,4 @@
+import { crossingHeight } from './trails/deck-floor.js'
 import { nicolletStreetFloor } from './river/rail-bed.js'
 import { climb, fieldOfView } from './ascent.js'
 import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
@@ -50,7 +51,8 @@ export function constrain(position, previous) {
     return
   }
   const street = nicolletStreetFloor(position.x, position.z, position.y)
-  position.y = Math.max(position.y, flightFloor(position.x, position.z), street + eyeHeight)
+  const bridge = crossingHeight(position.x, position.z, position.y)
+  position.y = Math.max(position.y, flightFloor(position.x, position.z), street + eyeHeight, bridge + eyeHeight)
   if (position.z < -45 || position.z > 255) return
 
   posts(position)
@@ -73,6 +75,8 @@ export function nearPlane(position) {
     const clearance = position.y - 36
     return 0.64 + 0.1 * clearance * clearance / (clearance + 180)
   }
+  const gapToDeck = position.y - crossingHeight(position.x,position.z,position.y)
+  if (gapToDeck < 5) return MathUtils.lerp(.185,.64,MathUtils.smoothstep(gapToDeck,2.2,5))
   if (position.z < -46 || position.z > 264) return 0.64
   const gap = Math.max(Math.abs(offset(position)) - outer, deck(position) - 2.64 - position.y)
   const near = MathUtils.lerp(0.18, 0.64, MathUtils.smoothstep(gap, 1, 4))

@@ -1,3 +1,4 @@
+import { mainLanding, firstLanding } from './third-grades.js'
 import { millService, theaterGrade } from './main-street.js'
 import { fieldGrade } from './pitch.js'
 import { streetGrade, islandCrossings, railHeight, railOffset, alongRail } from '../river/rail-bed.js'
@@ -91,7 +92,7 @@ const streetCut = {
 }
 
 export function grades(...extra) {
-  const layers = [millReach, millService, theaterGrade, islandGrade, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
+  const layers = [millReach, millService, theaterGrade, mainLanding, firstLanding, islandGrade, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
   const bounds = millReach.bounds.map((q, i) =>
     (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
   )

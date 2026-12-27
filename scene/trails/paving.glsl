@@ -24,7 +24,14 @@ void main() {
   vec3 base = vec3(.119,.114,.111);
   vec3 coating = yellow;
   float curb = 0.;
-  if (kind < 2.5) {
+  if (kind>20.5) {
+    base=vec3(.109,.104,.1);
+  } else if (kind>19.5) {
+    float full=band(d-.124,.061,aa.x);
+    float stripe=band(d-3.59,.074,aa.x)*band(abs(fract(s/10.97)-.5)*10.97,1.65,aa.y);
+    coating=mix(yellow,pale,step(.88,d));
+    paint=max(max(full,stripe),band(edge-.4,.073,aa.x));
+  } else if (kind < 2.5) {
     float shoulder = kind>1.5 ? 1.86 : .44;
     float track = d - (section.z - shoulder)*.5;
     float wear = smoothstep(.17,.52,abs(abs(track)-.81));
@@ -55,6 +62,11 @@ void main() {
     coating = pale;
   } else if (kind < 7.5) {
     base = vec3(.244,.174,.103)*(.81+pebble);
+  } else if(kind>18.5) {
+    base=vec3(.089,.09,.091);
+    float stripe=band(abs(fract(s/2.15)-.5)*2.15,.616,aa.y);
+    float white=band(edge-.093,.091,aa.x);
+    base=mix(base,mix(vec3(.043,.315,.142),pale,white),worn*stripe);
   } else if(kind>15.5) {
     base=vec3(.128,.122,.104);
   } else if(kind>14.5) {

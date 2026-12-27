@@ -1,3 +1,4 @@
+import { clearFloors } from '../trails/deck-floor.js'
 import { trailBridges, olson } from '../trails/crossings.js'
 import { nicollet } from './nicollet.js'
 import { gorge } from './gorge.js'
@@ -9,6 +10,7 @@ import { workshop } from './works.js'
 import { north } from './north.js'
 
 export function structures(scene, cast = () => () => {}) {
+  clearFloors()
   const works = workshop(scene)
   north(works)
   nicollet(works)

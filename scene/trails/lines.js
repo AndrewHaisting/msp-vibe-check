@@ -1,3 +1,4 @@
+import { thirdWalks } from './third-grades.js'
 import { mainAprons } from './main-street.js'
 import { streetBridge } from './nicollet-street.js'
 import features from './features.json' with { type: 'json' }
@@ -16,6 +17,7 @@ export function strips(visit) {
   }
   streetBridge(visit)
   mainAprons(visit)
+  thirdWalks(visit)
   const words = unpack(packed, false)
   let x = 0,
     z = 0
@@ -33,6 +35,7 @@ export function strips(visit) {
       if (j) station += Math.hypot(dx, dz) / 10
       line.push({ x: x / 10, z: z / 10, y: count < 0 ? words[i++] / 100 : null, station })
     }
+    if (type===6 && (line[0].x===423.3 && line[0].z===163.7 || line[0].x===437.7 && line[0].z===174)) continue
     visit(type & 15, half, line, type >= 16)
   }
 }

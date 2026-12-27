@@ -26,7 +26,7 @@ export function streets(scene, night) {
     const j = batch.next(),
       out = batch.block
     out[j] = p[i]
-    out[j + 1] = p[i + 1] + (kind === 10 || kind === 14 ? 0.007 : 0.013 + kind * 0.0026)
+    out[j + 1] = p[i + 1] + (kind>=20 ? .0248 : kind === 10 || kind === 14 ? 0.007 : 0.013 + kind * 0.0026)
     out[j + 2] = p[i + 2]
     out[j + 3] = v * dx - u * dz
     out[j + 4] = origin.station + u * dx + v * dz

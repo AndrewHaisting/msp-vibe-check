@@ -1,3 +1,5 @@
+import { firstStreet } from './trails/first.js'
+import { mainStairs } from './trails/main-stairs.js'
 import { stAnthony } from './trails/st-anthony.js'
 import { pillsbury } from './trails/pillsbury.js'
 import { schoolGrounds } from './trails/delasalle.js'
@@ -44,6 +46,8 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   ruins(works, field)
   mills(works, field)
   pillsbury(works, field)
+  mainStairs(works, field)
+  firstStreet(works,field,signs)
   stAnthony(works, field, signs)
   guthrie(scene, works, field)
   remembrance(scene, works, field)

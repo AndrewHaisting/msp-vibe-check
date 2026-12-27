@@ -96,6 +96,14 @@ p.set(-215.4, 8.12, -102)
 constrain(p, q.copy(p))
 assert.ok(p.y < 10)
 assert.ok(flightFloor(126, edgeZ(126)) >= walkY(126) + eyeHeight)
+for (const [x,z,level] of [[419.82,145.77,13.21],[438.03,143.47,13.21],[394.75,-409.58,13.97],[413.17,-420.17,13.97]]){
+  p.set(x,level+.28,z)
+  constrain(p,q.copy(p))
+  assert.ok(Math.abs(p.y-level-eyeHeight)<.19, 'Third Avenue landing at '+x+', '+z+' height '+p.y)
+}
+p.set(403.54,5.34,-403.12)
+constrain(p,q.copy(p))
+assert.ok(p.y<6.4)
 const promenadeStart = 61
 for (let i = 0; i <= Math.ceil(4 * (junction - promenadeStart)); ++i) {
   const x = Math.min(junction, promenadeStart + i / 4)

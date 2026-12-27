@@ -1,3 +1,4 @@
+import { deckFloor } from '../trails/deck-floor.js'
 import { sides } from './spans.js'
 import { sections } from './profiles.js'
 
@@ -237,7 +238,39 @@ function approach({ loft, beam }, i) {
     for (const r of [end, pier]) {
       beam(cream, r.at(-12, r.y - 2.41), r.at(12, r.y - 2.41), 2.38, 1.28, 0.74)
     }
-    for (const u of [-9, -3, 3, 9]) beam(cream, pier.at(u, -1), pier.at(u, pier.y - 2.7), 1.84, 1.84, 0.75)
+    if (west) {
+      beam(cream, pier.at(-9.89, 2.37), pier.at(9.89, 2.37), 1.96, 3.33, 0.827, 0, 3)
+      for (const u of [-9, -3, 3, 9])
+        beam(cream, pier.at(u, 1.46), pier.at(u, pier.y - 2.7), 1.54, 1.67, 0.83, 0, 3)
+    } else {
+      const top = pier.y - 2.97
+      const spring = top - 2.88
+      for (let k = -2; k <= 2; k++) {
+        const u = k * 5.31
+        beam(cream, pier.at(u, -1), pier.at(u, spring), 1.32, 1.42, 0.847, 0, 3)
+        if (k < 2) {
+          const wedge = (q) => {
+            const h = spring + Math.sqrt(Math.max(0, 1 - q * q)) * 2.24
+            const a = u + 2.655 + 2.011 * q
+            return [
+              pier.at(a, h, -0.734),
+              pier.at(a, h, 0.734),
+              pier.at(a, top, 0.734),
+              pier.at(a, top, -0.734),
+            ]
+          }
+          loft(cream, sections(-1, 1, 20, wedge), 0.82, 0, 3)
+        }
+        const bar = (k) => [
+          pier.at(u - 0.663, spring, k),
+          pier.at(u + 0.663, spring, k),
+          pier.at(u + 0.663, top, k),
+          pier.at(u - 0.663, top, k),
+        ]
+        loft(cream, [bar(-0.734), bar(0.734)], 0.83, 0, 3)
+      }
+      beam(cream, pier.at(-11.28, top - 0.041), pier.at(11.28, top - 0.041), 1.63, 0.46)
+    }
     beam(cream, end.at(-12, (end.y - 3) / 2), end.at(12, (end.y - 3) / 2), 2.14, end.y - 1.96, 0.76)
   }
 }
@@ -245,6 +278,14 @@ function approach({ loft, beam }, i) {
 function deck({ loft, beam, lamp, box }) {
   const n = Math.ceil((end - start) / 3.55)
   const ds = (end - start) / n
+  const coords = sections(start, end, n, (t) => {
+    const { at, y } = row(t)
+    return [-12.43, 12.43].map((u) => {
+      const [x, h, z] = at(u, y + 0.029)
+      return [x + 438, h, z - 100]
+    })
+  })
+  deckFloor(coords)
   const spacing = ds * 8
   const pool = (q) => 0.032 + 0.492 * (0.5 + 0.5 * Math.cos((q * (end - start) * 2 * Math.PI) / spacing)) ** 2
   const strip = (c, u, h, w, d, k, g = 0) =>
@@ -260,7 +301,16 @@ function deck({ loft, beam, lamp, box }) {
   strip(0xb5a58e, 0, 0, 24.84, 0.42, 0.92, pool)
   const bays = [2, 7, 9].map((i) => axes[i][0])
   for (const s of sides) {
-    strip(trim, 12.14 * s, 0.12, 0.67, 0.68, 0.95, 0.097)
+    const railEnd = s === -1 ? end - 3.753 : end
+    loft(
+      trim,
+      sections(start, railEnd, n, (t) => {
+        const { band, y } = row(t)
+        return band(12.14 * s, y - 0.56, y + 0.119, 0.67)
+      }),
+      0.95,
+      0.097,
+    )
     strip(cream, 10.01 * s, 0.014, 4.55, 0.12, 0.93, pool)
     strip(cream, 7.59 * s, 0.84, 0.46, 0.95, 0.91, pool)
     strip(trim, 7.59 * s, 0.87, 0.51, 0.096, 0.99, pool)
@@ -292,7 +342,7 @@ function deck({ loft, beam, lamp, box }) {
     let from = start
     for (const stop of [...bays, end]) {
       const half = stop === end ? 0 : 4.48 * alignment(stop)[3]
-      const to = stop - half
+      const to = stop === end && s === -1 ? end - 3.753 : stop - half
       const m = Math.round((to - from) / 3.43)
       const step = (to - from) / m
       for (let j = 0; j < m; j++) {
