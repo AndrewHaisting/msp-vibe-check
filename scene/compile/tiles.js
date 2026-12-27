@@ -212,11 +212,18 @@ export function combine(results, size, save, kinds, landmarks) {
   return { content, node: describe(content, save, kinds, landmarks, results.map(r => r.node)) }
 }
 
+const isEmpty = ({ index, instances, lamps }) => !index.length && !instances.length && !lamps.length
+const isSmall = ({ index, instances }, size) => size <= limits.smallest || index.length / 3 <= limits.triangles && instances.length < 6000
+
 export function grow(content, x, z, size, save, kinds, landmarks) {
-  const { position, traits, index, instances, lamps } = content
+  if (isEmpty(content)) return
+  if (isSmall(content, size)) return { content: { ...content, sparks: [], error: 0 }, node: describe({ ...content, sparks: [], error: 0 }, save, kinds, landmarks) }
+  const results = quarters(content, x, z, size).map(part => grow(part.content, part.x, part.z, part.size, save, kinds, landmarks)).filter(Boolean)
+  return combine(results, size, save, kinds, landmarks)
+}
+
+export function quarters({ position, traits, index, instances, lamps }, x, z, size) {
   const triangles = index.length / 3
-  if (!triangles && !instances.length && !lamps.length) return
-  if (size <= limits.smallest || triangles <= limits.triangles && instances.length < 6000) return { content: { ...content, sparks: [], error: 0 }, node: describe({ ...content, sparks: [], error: 0 }, save, kinds, landmarks) }
   const half = size / 2, cx = x + half, cz = z + half
   const quarter = (u, v) => (u >= cx ? 1 : 0) + (v >= cz ? 2 : 0)
   const which = new Uint8Array(triangles), counts = [0, 0, 0, 0]
@@ -229,11 +236,9 @@ export function grow(content, x, z, size, save, kinds, landmarks) {
     const q = which[i]
     for (let k = 0; k < 3; k++) lists[q][at[q]++] = index[i * 3 + k]
   }
-  const parts = lists.map((list, q) => ({
+  return lists.map((list, q) => ({ x: q & 1 ? cx : x, z: q & 2 ? cz : z, size: half, content: {
     ...compact(position, traits, list), sparks: [], error: 0,
     instances: instances.filter(p => quarter(p.x, p.z) === q), lamps: lamps.filter(l => quarter(l.spot[0], l.spot[2]) === q),
-  }))
-  const results = parts.map((part, q) => grow(part, q & 1 ? cx : x, q & 2 ? cz : z, half, save, kinds, landmarks)).filter(Boolean)
-  return combine(results, size, save, kinds, landmarks)
+  } }))
 }
 export { none }

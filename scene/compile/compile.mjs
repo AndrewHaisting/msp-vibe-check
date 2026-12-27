@@ -10,7 +10,7 @@ import { species, speciesNames } from '../library/species.js'
 import { models, thinning } from '../library/plants.js'
 import { Soup, mason, stride } from './soup.js'
 import { pack } from './pack.js'
-import { paginate, ready, saver } from './tiles.js'
+import { merge, paginate, quarters, ready, saver } from './tiles.js'
 import { typeface } from './letters.js'
 import { city as collector } from './city.js'
 
@@ -254,6 +254,14 @@ export async function alone(file, work, { pause = 200, waiting = () => {} } = {}
   }
 }
 
+const share = 150000
+
+async function grown(team, { x, z, size, content }) {
+  if (content.index.length / 3 <= share || size <= 8) return team.run({ kind: 'grow', x, z, size, content }, [content])
+  const results = (await Promise.all(quarters(content, x, z, size).map(part => grown(team, part)))).filter(Boolean)
+  return team.run({ kind: 'combine', size, results }, results.map(r => r.content))
+}
+
 export const places = ['./places/riverfront/place.js', './places/tyler-street/place.js']
 
 export async function compile({ sources = places, extra, quiet = false } = {}) {
@@ -261,7 +269,10 @@ export async function compile({ sources = places, extra, quiet = false } = {}) {
   const codes = await Promise.all(sources.map(bundlePlace))
   const folder = join(cache, fingerprint(Buffer.concat(codes), sources, extra))
   const built = () => existsSync(join(folder, 'city.json'))
-  if (built()) return folder
+  if (built()) {
+    utimesSync(folder, new Date(), new Date())
+    return folder
+  }
   const waiting = pid => quiet || console.log(`waiting for the build in process ${pid}`)
   return alone(join(cache, 'building'), () => built() ? folder : assemble({ folder, codes, sources, extra, quiet }), { waiting })
 }
@@ -295,10 +306,9 @@ async function assemble({ folder, codes, sources, extra, quiet }) {
   log(`sorted into ${cells.length} cells`)
   const team = crew(await tool(), city.landmarks)
   let level = await Promise.all(cells.map(async ({ i, j, pieces, instances, lamps }) => {
-    const { merge } = await import('./tiles.js')
     const content = { ...merge(pieces), instances, lamps, sparks: [] }
     pieces.length = 0
-    const result = await team.run({ kind: 'grow', x: world.x + i * world.cell, z: world.z + j * world.cell, size: world.cell, content }, [content])
+    const result = await grown(team, { x: world.x + i * world.cell, z: world.z + j * world.cell, size: world.cell, content })
     return result && { i, j, result }
   }))
   level = level.filter(Boolean)
