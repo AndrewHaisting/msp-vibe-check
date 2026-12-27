@@ -1,3 +1,4 @@
+import { fill } from './raster.mjs'
 import { GLOW, WINDOW, STAINLESS } from '../library/mason.js'
 import { layerBytes, probeRows, probeSize } from '../library/probe.js'
 
@@ -31,7 +32,7 @@ function drawFace(parts, room, face, out) {
           screen[j * 3 + 1] = (position[k + v] - room[v]) * side / span[v]
           screen[j * 3 + 2] = (position[k + axis] - start) * sign
         }
-        fill(screen, tone, inset, depth, color)
+        fill(screen, side, side, -.4, inset, depth, color, tone)
       }
     }
   }
@@ -56,26 +57,6 @@ function drawFace(parts, room, face, out) {
       value += weights[i] * area[row * stride + x]
     }
     out[(face * probeRows + y) * stride + x] = Math.min(255, 4 * Math.round(value / (4 * total)))
-  }
-}
-
-function fill(points, tone, inset, depth, color) {
-  const [x, y, z, u, v, w, a, b, c] = points
-  const area = (u - x) * (b - y) - (v - y) * (a - x)
-  if (Math.abs(area) < .0001) return
-  const left = Math.max(0, Math.floor(Math.min(x, u, a)))
-  const right = Math.min(side, Math.ceil(Math.max(x, u, a)))
-  const top = Math.max(0, Math.floor(Math.min(y, v, b)))
-  const bottom = Math.min(side, Math.ceil(Math.max(y, v, b)))
-  for (let row = top; row < bottom; row++) for (let column = left; column < right; column++) {
-    const dx = column + .5 - x, dy = row + .5 - y
-    const t = (dx * (b - y) - dy * (a - x)) / area
-    const s = ((u - x) * dy - (v - y) * dx) / area
-    if (t < -1e-6 || s < -1e-6 || t + s > 1.000001) continue
-    const i = row * side + column, d = z + t * (w - z) + s * (c - z)
-    if (d < -.4 || d < depth[i] || d > inset) continue
-    depth[i] = d
-    color[i] = tone
   }
 }
 

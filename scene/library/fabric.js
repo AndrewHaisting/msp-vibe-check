@@ -134,6 +134,13 @@ export function fabric(light, { leaves = false, plant = false, hardware, ...opti
         #ifndef HARDWARE
           if(night>.5)reflectedLight.directDiffuse+=diffuseColor.rgb*lampsAt(vBlock,normalize(blockFace+(blockFace.y>.7?vec3(relief.x,0.,relief.y):vec3(0.))*.3));
         #endif
+        #if ${scenery}
+          if(roomCount>0 && blockFace.y>.64){
+            float ground=occlusionAt(vBlock);
+            reflectedLight.indirectDiffuse*=ground;
+            reflectedLight.directDiffuse*=mix(ground,1.,.66*(1.-night));
+          }
+        #endif
       `)
   }
   material.customProgramCacheKey = () => 'district-fabric' + inked + leaves + plant + Boolean(hardware)
@@ -170,7 +177,7 @@ export function primer(scene, renderer, programs) {
     cityMatrix: new T.Matrix4(), toSun: new T.Vector3(0, 1, 0),
     night: 0, localFloor: 0, noiseBook: map, blockDepth: depth, blockSun: new T.Matrix4(), blockSky: map,
     skyExtent: new T.Vector4(0, 0, 1, 1), blockTurn: new T.Matrix3(), localSun: new T.Vector3(0, 1, 0), lampBook: lamps, lampCells: map,
-    roomCount: 0, firstRoom: 0, probes: null, contactMap: map, contactCorner: new T.Vector4(0, 0, 0, 0),
+    roomCount: 0, firstRoom: 0, probes: null, floorShade: null, contactMap: map, contactCorner: new T.Vector4(0, 0, 0, 0),
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
   Object.assign(uniforms, focusUniforms(depth))

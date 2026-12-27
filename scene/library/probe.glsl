@@ -1,5 +1,20 @@
-uniform highp sampler2DArray probes;
+uniform highp sampler2DArray probes, floorShade;
 uniform int firstRoom, roomCount;
+
+float occlusionAt(vec3 p){
+  int columns=textureSize(lampBook,0).x/4;
+  for(int i=0;i<roomCount;i++){
+    int key=firstRoom+i;
+    ivec2 address=ivec2(4*(key%columns),key/columns);
+    vec3 low=texelFetch(lampBook,address,0).xyz;
+    if(abs(p.y-low.y)>.027)continue;
+    vec3 high=texelFetch(lampBook,address+ivec2(1,0),0).xyz;
+    vec2 uv=(p.xz-low.xz)/(high.xz-low.xz);
+    if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))
+      return texture(floorShade,vec3(uv,float(i))).r;
+  }
+  return 1.;
+}
 
 vec3 reflectionAt(vec3 p,vec3 ray){
   int columns=textureSize(lampBook,0).x/4;

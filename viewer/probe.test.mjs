@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { bake } from '../scene/engine/bake.mjs'
 import { compile } from '../scene/engine/compile.mjs'
 import { encodeManifest, decodeManifest } from '../scene/engine/manifest.js'
-import { probeMap, layerBytes, probeSize, probeRows } from '../scene/library/probe.js'
+import { probeMap, shadeMap, floorSize, layerBytes, probeSize, probeRows } from '../scene/library/probe.js'
 import { lampGrid } from '../scene/library/lamp-grid.js'
 import { drainLoop } from '../scene/library/fermenter.mjs'
 import { BRICK, STEEL, WINDOW } from '../scene/library/mason.js'
@@ -37,6 +37,29 @@ test('a window enters only its own room and the sash interrupts its reflection',
   assert.throws(() => decodeManifest(body.subarray(0, -layerBytes)), /reflection/)
   assert.throws(() => bake([], [[0, 0, 0, 0, 1, 1]]), /positive/)
   map.dispose()
+})
+
+test('floor shade follows local heights and the orientation of shared and built furniture', () => {
+  const data = compile(group => group('skin', function hall({ make, light }) {
+    light.room([-5, 7, -4, 5, 11, 4])
+    light.room([-5, 11, -4, 5, 16, 4])
+    make.box(BRICK, -5, 5, 6.8, 7, -4, 4, 0x555555)
+    make.box(STEEL, -3.3, -2.7, 7, 7.9, -.3, .3, 0x888888)
+    make.place('trestle', [2, 7, 0], .76, 0, 1, { yaw: Math.PI / 2 })
+  }), () => '')
+  const { rooms, floors } = decodeManifest(encodeManifest(data).body)
+  const [width, height] = floorSize(rooms)
+  const sample = (x, z) => floors[Math.floor((z + 4) * height / 8) * width + Math.floor((x + 5) * width / 10)]
+  assert.equal(sample(0, 3), 255)
+  assert.ok(sample(-3, 0) < sample(-2.6, 0))
+  assert.ok(sample(-2.6, 0) < sample(-2, 0))
+  assert.ok(sample(2, .93) < sample(2.93, 0))
+  assert.ok(floors.subarray(width * height).every(value => value === 255))
+  const texture = shadeMap(rooms, floors)
+  assert.equal(texture.image.data, floors)
+  assert.equal(texture.image.depth, 2)
+  assert.throws(() => shadeMap(rooms, floors.subarray(1)), /floor shading/)
+  texture.dispose()
 })
 
 test('the two hose turns and the access cover have clearance for the rubber jacket', () => {

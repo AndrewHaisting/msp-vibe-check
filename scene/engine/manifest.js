@@ -1,4 +1,4 @@
-import { layerBytes } from '../library/probe.js'
+import { layerBytes, floorSize } from '../library/probe.js'
 import { layout } from './poses.js'
 import { Box3, Vector3 } from 'three'
 
@@ -49,7 +49,7 @@ function reserve(pages, length) {
   return length * (bytes + (dynamic ? 76 : 0))
 }
 
-export function encodeManifest({ placements, fixtures, reflections = [], ...manifest }) {
+export function encodeManifest({ placements, fixtures, reflections = [], floors = [], ...manifest }) {
   const meta = table(), settings = table()
   const models = []
   const data = new Float32Array(placements.length * columns + fixtures.length * 4)
@@ -83,7 +83,10 @@ export function encodeManifest({ placements, fixtures, reflections = [], ...mani
   }))
   const offset = 8 + pad(header.length)
   const maps = offset + data.byteLength
-  const body = new Uint8Array(maps + reflections.length * layerBytes)
+  const [width, height] = floorSize(manifest.rooms ?? [])
+  const floorStart = maps + reflections.length * layerBytes
+  const body = new Uint8Array(floorStart + floors.length * width * height)
+  for (const [i, mask] of floors.entries()) body.set(mask, floorStart + i * width * height)
   for (const [i, layer] of reflections.entries()) body.set(layer, maps + i * layerBytes)
   new Uint32Array(body.buffer, 0, 2).set([magic, header.length])
   body.set(header, 8)
@@ -118,9 +121,13 @@ export function decodeManifest(bytes) {
   const offset = 8 + pad(size)
   if (tag !== magic || offset > bytes.length) throw Error('Invalid place description')
   const { models, lamps, styles, settings, ...manifest } = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + size)))
-  const maps = bytes.length - (manifest.rooms?.length ?? 0) * layerBytes
+  const rooms = manifest.rooms ?? []
+  const [width, height] = floorSize(rooms)
+  const floorStart = bytes.length - rooms.length * width * height
+  const maps = floorStart - rooms.length * layerBytes
   if (maps < offset) throw Error('Truncated reflection atlas')
-  manifest.reflections = bytes.subarray(maps)
+  manifest.reflections = bytes.subarray(maps, floorStart)
+  manifest.floors = bytes.subarray(floorStart)
   const data = new Float32Array(bytes.buffer, bytes.byteOffset + offset, (maps - offset) / 4)
   const groups = new Map()
   let cursor = 0

@@ -1,3 +1,4 @@
+import { floorShading } from './occlusion.mjs'
 import { bake } from './bake.mjs'
 import { simplify } from './simplify.mjs'
 import { models } from '../library/models.mjs'
@@ -90,7 +91,8 @@ export function pack({ parts, fixtures, lettering, placements, flora, rooms = []
     if (vertices) flush()
   }
   pages.push(...modelPages(placements, store, shared))
-  return { pages, rooms, reflections: bake(parts, rooms), fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
+  return { pages, rooms, reflections: bake(parts, rooms), floors: floorShading(parts, placements, rooms),
+    fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
 }
 
 function modelPages(placements, store, shared) {
