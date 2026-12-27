@@ -799,5 +799,58 @@
     ],
     "id": "return-visitors-to-their-view-after-a-graphics-reset",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "vegetation",
+      "canopy",
+      "renderer"
+    ],
+    "disciplines": [
+      "performance",
+      "geometry"
+    ],
+    "magnitude": "small",
+    "outcome": "rejected",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "The view 40 m over the bank costs more than in the old viewer, and trees are the largest part I can remove there.",
+    "evidence": "Hiding all trees in the main view saved 3.8 of 9.7 ms. The 36-triangle distant trees were the biggest tree group, with 818,000 triangles.",
+    "approach": "I added an even simpler tree of about 10 triangles for the far distance and switched to every simpler level a little sooner.",
+    "result": "I reverted it. The far group fell to 259,000 triangles, but the frame only went from 9.7 to 9.4 ms in single runs, which is too small to trust. From 400 m the far trees also looked brighter and speckled. Triangle count isn't the main cost here, so I'll look at pixel work next.",
+    "measurements": [
+      {
+        "metric": "Frame cost at roofs, before",
+        "value": 9.7,
+        "unit": "ms",
+        "context": "desktop profile, day, unpaced, one run"
+      },
+      {
+        "metric": "Frame cost at roofs, with the simpler trees",
+        "value": 9.4,
+        "unit": "ms",
+        "context": "desktop profile, day, unpaced, one run"
+      }
+    ],
+    "startedAt": "2026-12-27T20:19:25.526Z",
+    "timestamp": "2026-12-27T20:20:32.449Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 723092,
+      "cachedInputTokens": 720335,
+      "outputTokens": 4065
+    },
+    "nestedStudyIds": [],
+    "title": "Lower the frame cost over the rooftops",
+    "commits": [],
+    "id": "lower-the-frame-cost-over-the-rooftops",
+    "researchRefs": []
   }
 ]
