@@ -1,3 +1,6 @@
+import { ground } from './river/ground.js'
+import { westIsland } from './trails/island-grade.js'
+import { onStrip } from './trails/lines.js'
 import { parkTrees } from './parkway/canopy.js'
 import { first } from './parkway/profile.js'
 import { railOffset, roadside } from './river/rail-bed.js'
@@ -18,7 +21,34 @@ const { sin, cos, PI } = Math
 const up = V(0, 1, 0)
 const colorRange = [0x596938, 0x536b35, 0x546140, 0x697f42, 0x5c7046, 0x506746, 0x758142, 0x536f42]
 
-function nursery(scene, bark, stands) {
+function settle(root) {
+  if (root.x < -390 || root.x > 210 || root.z < -273 || root.z > 58) return
+  const before = root.z
+  const street = westIsland(root.x)
+  if (street && root.x < -131 && Math.abs(street[0] - root.z) < 7.1 && root.z > 0) {
+    root.z = street[0] + 7.16 + ((root.x ** 2 * 0.739) % 2.07)
+  }
+  const [x, z] = [root.x, root.z]
+  if (onStrip(x, z, -0.15)) {
+    for (let k = 0; k < 60; k++) {
+      const a = k * 2.4,
+        d = 1.65 + 0.129 * k
+      const u = x + d * cos(a),
+        v = z + d * sin(a)
+      if (onStrip(u, v, -0.46) || ground(u, v) < 0.63 || Math.abs(railOffset(u, v)) < 9) continue
+      root.x = u
+      root.z = v
+      break
+    }
+  }
+  const inland = shore(root.x) - root.z
+  if (root.x !== x || root.z !== before || inland > 7.1) {
+    const slope =
+      inland < 12 ? bed(root.x, inland) - 2.4 * T.MathUtils.smoothstep(inland, 7.5, 13) : -Infinity
+    root.y = Math.max(ground(root.x, root.z), slope) - 0.34
+  }
+}
+function nursery(scene, bark, stands, shade) {
   const random = seedRandom(5926)
   const between = (min, max) => min + (max - min) * random()
   const taper = new T.CylinderGeometry(0.63, 1, 1, compact ? 3 : 6, 1, true)
@@ -53,7 +83,12 @@ function nursery(scene, bark, stands) {
       root.z += dx * 0.204
     }
     root.z = roadside(root.x, root.z)
+    settle(root)
     const { x, z } = root
+    if (x > 109 && x < 188 && z > -212 && z < -158 && onStrip(x,z,.12)) return
+    if ((x-173.8)**2+(z+66.7)**2 < 191) return
+    if (x > -181 && x < -147 && z > -34 && z < 12 && onStrip(x,z,.12)) return
+    if (z < shore(x) - 8) shade(x, z, height, 0.87)
     const far = distant(x, z)
     const leaves = newStand(x, z)
     const willow = random() < 0.23
@@ -161,8 +196,9 @@ function plant(tree) {
     const span = Math.hypot(u - a, v - b)
     for (let d = 0; d < span; d += between(5.1, 8.7)) {
       const x = a + ((u - a) * d) / span
-      if (x >= first) continue
-      tree(V(x, 2.9, b + ((v - b) * d) / span + 5), between(7.9, 16.7), 0)
+      if (x >= first || x < -227 && x > -373) continue
+      const z = b + ((v - b) * d) / span + (x > -227 && x < -172 ? 8.211 : x < -373 ? 10.142 : 5)
+      if(!onStrip(x,z,.53))tree(V(x, ground(x,z)-.227, z), between(7.9, 16.7), 0)
     }
   }
 }
@@ -174,8 +210,8 @@ export function riparianForest(scene, texture) {
     night = { value: 0 }
   const stands = new Map()
   const wood = barkMaterial(bark, time, night)
-  const { tree, finish } = nursery(scene, wood, stands)
-  woodland(scene, atlas, bark, time, night)
+  const shade = woodland(scene, atlas, bark, time, night)
+  const { tree, finish } = nursery(scene, wood, stands, shade)
   plant(tree)
   for (const [x, z, top] of [
     [-161, 12, 24],

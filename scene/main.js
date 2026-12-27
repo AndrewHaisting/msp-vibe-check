@@ -1,3 +1,5 @@
+import { toSun } from './sky.js'
+import { riverSun } from './trails/sun.js'
 import { haze } from './haze.js'
 import { surveyPatches } from './river/terrain.js'
 import { atlas } from './atlas.js'
@@ -41,7 +43,10 @@ export async function createWorld(renderer) {
   const pavement = streets(renderer)
   maps.streetMap = pavement.map
   const phase = { value: 0 }
+  const sun = riverSun(renderer, toSun)
+  local.userData.sun = sun.uniforms
   const land = landscape(local, m, texture, maps, shadows, phase)
+  sun.gather(local)
   await Promise.all([skyReady, ...pending])
   const sky = atmosphere(scene, renderer, local, maps, shadows, phase)
   const cover = surveyPatches(local, maps, shadows, phase)
@@ -64,8 +69,10 @@ export async function createWorld(renderer) {
       sky.update(seconds, night)
     },
     render(eye) {
+      scene.userData.trim()
       pavement.bake()
       shadows.bake()
+      sun.bake()
       const height = Math.max(0, eye.position.y)
       const near = nearPlane(eye.position)
       const far = farPlane(height)

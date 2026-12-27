@@ -156,6 +156,7 @@ function deposits(geo) {
       z = p[3 * a + 2]
     if (inPark(x, z, 9)) continue
     if (x < -5660 || x > 9800 || (x > -345 && x < 230 && z > -70 && z < 154)) continue
+    if (x > -393 && x < -168 && z > 139 && z < 191) continue
     const inland = min(field[a * 4 + 1], field[b * 4 + 1], field[c * 4 + 1])
     if (inland > 62) continue
     const bed = max(field[a * 4 + 3], field[b * 4 + 3], field[c * 4 + 3])

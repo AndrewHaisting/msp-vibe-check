@@ -213,3 +213,21 @@ and the detailed Hennepin walk retains its own surfaces. Where both
 models meet, a connected OSM line can still cross curbs, abutments or
 an abrupt change of grade. Stripe patterns, slab joints, lane divisions
 and the treatment of unmarked crossings are illustrative.
+
+### Boom Island and trail canopy
+
+For the infill in `trails/crowns.json`, a second [USGS 3DEP](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json) selection covered the central river at EPT depth 8, with depth 9 at Boom Island and near the mills. The 160 tiles yielded 4,428,536 samples after cropping. Candidate tops use high class 1 returns in 3 m cells, the median of five nearby ground samples and the vertical spread among 22 nearby unclassified returns. Mapped buildings, bridges, existing crown positions, pavement and mismatches with the rendered ground restrict the fit. The file holds 1,124 candidate X, Z and height triples. Crown shape, species and individual stem positions remain approximate.
+
+The [MWMO photograph](https://commons.wikimedia.org/wiki/File:Boom_Island_Lighthouse_(49788091628).jpg) guided the taper, gallery, terrace and stone base. The highest unclassified return within 3.4 m of the mapped tower center was Y 14.62 m. The blue belt and circular motif use estimated proportions. The highest returns near shelters A, B and C reached Y 9.72, 9.53 and 9.49 m. Roof pitches, rafters, slides, dock fittings and shadows are interpretations. The two mapped pier ways locate the outer dock. The inner fingers and ramp are estimates based on the gallery and the available water in the modeled basin.
+
+### Island crossings and houses
+
+The [Boom Island record](https://www.dot.state.mn.us/historicbridges/93835.html) sets the span at 172 ft. The [Merriam Street record](https://www.dot.state.mn.us/historicbridges/27664.html) separates the ornamental ironwork from the three-span girder bridge. The two deck centerlines move 0.59 and 0.32 m sideways from mapped ways to fit the scanned chords. The grade adjustments at Boom and Merriam are 0.11 and 0.18 m respectively, enough to meet the modeled trail surfaces. Eight panels at Boom, the 55.1 m length of the decorative truss at Merriam and the concrete transitions are estimates. The sun projects each member onto a flat deck for shading.
+
+The houses adapt plan outlines and surveyed bases into a rectangular model with gables. The National Register district photographs guide the pickets and turret either side of Maple Place. Orientation, colors, porches, landscaping and the treatment of additions are approximate. The original outlines still cast shadows.
+
+### Mill Ruins Park
+
+The origin of the local section is at X 802.6, Z 1.9 on OSM way 222837205. Station increases downstream and offset increases toward the river. The modeled ground follows a stepped interpretation of 3DEP sections at the upper parkway, Portland Avenue, walls, drains and lower footpath. Long triangles split at shared edge midpoints near the cut. Both trail surfaces and flight use the same revised ground. The buried pool transition runs inland of the excavation and the race shares the lower pool at Y −15.93 m. The downstream end is simplified.
+
+The paths and walls follow OSM ways 900530968, 900530982, 1499891611 and 1394055007. The [park board gallery](https://www.minneapolisparks.org/parks-destinations/parks-lakes/mill_ruins_park/) guides the arched outlet, timber curbs, machinery, silver mesh and fragmented stonework. The measured upper and lower walks are about 12.5 m apart vertically. The wall profiles, plants, ironwork, canal width and summer flow are interpretations.

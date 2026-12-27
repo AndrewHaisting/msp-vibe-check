@@ -13,7 +13,7 @@ import {
 } from 'three'
 import { fittings } from '../scene/quality.js'
 
-function hardware(lit) {
+function hardware(lit, gain = 1.5) {
   const pieces = 24
   const g = new BoxGeometry()
   const row = new InstancedBufferAttribute(new Float32Array(pieces * 4), 4)
@@ -22,7 +22,7 @@ function hardware(lit) {
   for (let i = 0; i < pieces; i++) {
     const size = 0.01 + 0.007 * (i % 9)
     mesh.setMatrixAt(i, new Matrix4().makeScale(size, size, 0.16).setPosition(i, 0.5, 0))
-    row.setXYZW(i, lit === i ? 1 : 0, i, i * 2, i + 1)
+    row.setXYZW(i, lit === i ? gain : 0, i, i * 2, i + 1)
     mesh.setColorAt(i, new Color(i, 0, i + 1))
   }
   const scene = new Scene()
@@ -46,7 +46,8 @@ function hardware(lit) {
 test('projected size keeps a beacon visible and sorts its whole row together', () => {
   const { mesh, place, row } = hardware(14)
   assert.equal(place(1200), 1)
-  assert.equal(row.getX(0), 1)
+  assert.equal(row.getX(0), 1.5)
+  assert.equal(hardware(14, 1).place(1200), 0)
   assert.equal(row.getY(0), 14)
   const id = new Matrix4(),
     tint = new Color()
@@ -106,4 +107,15 @@ test('fixed bridges keep their world transforms while a moving train advances wi
   train.position.x += 13
   prepare(new PerspectiveCamera())
   assert.deepEqual(coach.matrixWorld.elements.slice(12, 15), [110, 7, 15])
+})
+
+test('reflection reach masks distant geometry only during the mirror pass', () => {
+  const { mesh, place, scene, camera } = hardware(2)
+  place(260)
+  const mask = mesh.layers.mask
+  assert.ok(mask)
+  scene.userData.trim(camera, 190)
+  assert.equal(mesh.layers.mask, 0)
+  scene.userData.trim(camera)
+  assert.equal(mesh.layers.mask, mask)
 })

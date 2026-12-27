@@ -1,3 +1,7 @@
+import { sunGLSL } from '../trails/sun.js'
+import { refine } from './refine.js'
+import { grades } from '../trails/grades.js'
+import { poolsGLSL } from '../trails/light.js'
 import { mapShader } from '../earth.js'
 import { streetsUV } from '../streets.js'
 import cityDepth from '../city-depth.glsl'
@@ -97,9 +101,9 @@ export function terrain(scene, maps, shadows, night) {
   const [a, b, c] = data.faces.map((t, i) => unpack(t, i === 0))
   const Index = xs.length > 65535 ? Uint32Array : Uint16Array
   const geo = new T.BufferGeometry(),
-    xyz = new Float64Array(xs.length * 3),
-    strata = new Float32Array(xs.length * 4),
-    index = new Index(a.length * 3)
+    original = new Float64Array(xs.length * 3),
+    soil = new Float32Array(xs.length * 4),
+    triangles = new Index(a.length * 3)
   overlays.length = 0
   overlays.push(avenueFloor)
   for (let i = 0; i < xs.length; i++) {
@@ -113,24 +117,25 @@ export function terrain(scene, maps, shadows, night) {
       const reach = Math.min(35, 3 + d * 1.5)
       y = Math.max(y, level(x - reach, z - reach) + 0.32, level(x - reach, z + reach) + 0.32)
     }
-    if (x >= -348 && x <= 236 && z > shore(x) - 52 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
+    if (x >= -348 && x <= 236 && z > shore(x) - 13 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
     if (x > -405 && x < 430 && z > 82 && z < 230 && (x >= -75.8 || z < 159))
       y = Math.min(y, 3)
     y = avenueCut(x, z, subgrade(x, z, y))
-    xyz[i * 3] = x
-    xyz[i * 3 + 1] = trackBed(x, z, y)
-    xyz[i * 3 + 2] = z
+    original[i * 3] = x
+    original[i * 3 + 1] = trackBed(x, z, y)
+    original[i * 3 + 2] = z
     const kind = surface[i]
-    strata[i * 4] = y - water
-    strata[i * 4 + 1] = d
-    strata[i * 4 + 2] = kind === 1 ? 1 : kind === 3 ? 1.35 : 0
-    strata[i * 4 + 3] = kind === 2 ? 1 : 0
+    soil[i * 4] = y - water
+    soil[i * 4 + 1] = d
+    soil[i * 4 + 2] = kind === 1 ? 1 : kind === 3 ? 1.35 : 0
+    soil[i * 4 + 3] = kind === 2 ? 1 : 0
   }
   for (let i = 0; i < a.length; i++) {
-    index[i * 3] = a[i]
-    index[i * 3 + 1] = a[i] + c[i]
-    index[i * 3 + 2] = a[i] + b[i]
+    triangles[i * 3] = a[i]
+    triangles[i * 3 + 1] = a[i] + c[i]
+    triangles[i * 3 + 2] = a[i] + b[i]
   }
+  const { xyz, strata, index } = refine(original, soil, triangles, grades())
   indexGround(xyz, index)
   geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   geo.setAttribute('strata', new T.BufferAttribute(strata, 4))
@@ -139,6 +144,8 @@ export function terrain(scene, maps, shadows, night) {
   const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, district(maps, shadows, night))
+    Object.assign(s.uniforms,scene.userData.sun)
+    s.uniforms.pathLight = { value: scene.userData.pathLight }
     s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
     s.uniforms.grit = { value: waveMap }
     s.uniforms.cut = { value: scene.userData.cut }
@@ -152,7 +159,7 @@ export function terrain(scene, maps, shadows, night) {
         '#include <begin_vertex>\nsite=position;slope=normal;soil=strata;',
       )
     s.fragmentShader =
-      shadeGLSL +
+      sunGLSL + poolsGLSL + shadeGLSL +
       rockGLSL +
       vary +
       `
@@ -179,6 +186,8 @@ export function terrain(scene, maps, shadows, night) {
       )
   }
   const land = new T.Mesh(geo, mat)
+  land.userData.sectioned = true
+  land.userData.sunCaster = 'terrain'
   land.receiveShadow = true
   scene.add(land)
   return { geo, xyz, surface, dist }
@@ -186,13 +195,35 @@ export function terrain(scene, maps, shadows, night) {
 
 const panorama = `
   #include <fog_fragment>
+  vec2 fieldLight=pathExposure(site.xz);
   float inland=smoothstep(28.,118.,soil.y);
   float high=smoothstep(86.,260.,cameraPosition.y);
   float approach=max(inland,high);
   if(approach>0.){
     vec3 district=plateau(site,n,getShadowMask());
+    float verge=(1.-smoothstep(28.,98.,distance(cameraPosition,site)))*smoothstep(.66,.95,n.y);
+    vec3 turf=mix(vec3(.039,.063,.018),vec3(.157,.195,.056),smoothstep(-.8,.7,broad.x+.43*rough.y));
+    turf*=shadow*clamp(.91+.22*grain+.22*rough.x,.46,1.36);
+    turf*=mix(vec3(1.23,1.11,.82),vec3(.053,.084,.154),night);
+    float green=smoothstep(-.016,.021,district.g-district.b)*smoothstep(-.034,.011,district.g-district.r);
+    district=mix(district,turf,verge*mix(.34+.54*green,.32,night));
     gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
   }
+  vec2 lawn=site.xz-vec2(1206.4,-201.05);
+  if(dot(lawn,lawn)<2381.) {
+    float r=length(lawn);
+    float plume=smoothstep(0.,.8,dot(n,normalize(vec3(-.63,.32,.72))));
+    float bands=.047*cos(3.42*r+.19*broad.x);
+    float tufts=texture2D(grit,site.xz*.17).b-.5;
+    vec3 growth=mix(vec3(.044,.084,.012),vec3(.168,.24,.054),.52+.071*rough.x+.119*broad.x);
+    vec3 stripe=growth*(.81+plume*.39+bands+tufts*.49)*mix(vec3(1.42,1.16,.94),vec3(.034,.065,.136),night);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,stripe*shadow,.75*(1.-smoothstep(36.,48.,r)));
+  }
+  float rangeFade=1.-smoothstep(175.,520.,distance(cameraPosition,site));
+  float sunlight=pathSun(site,n);
+  gl_FragColor.rgb*=mix(vec3(.39,.49,.62),vec3(1.),max(sunlight,night));
+  gl_FragColor.rgb+=night*rangeFade*vec3(.133,.085,.033)*fieldLight.y;
+  gl_FragColor.rgb*=1.-.62*fieldLight.x*rangeFade;
 `
 
 const sediment = `

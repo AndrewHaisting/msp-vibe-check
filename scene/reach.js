@@ -44,7 +44,7 @@ export function wall(x) {
 function riverwalk(scene, m, lamps) {
   overlays.push(parkFloor)
   overlays.push((x, z) => {
-    if (x < -392 || x >= first || z < 50 || z > 238) return -Infinity
+    if (x < -169.4 || x >= first || z < 50 || z > 238) return -Infinity
     const d = z - wall(x)
     return 3.245 - Math.max(0, -d - 0.96, d - 0.58) * 1.07
   })
@@ -54,7 +54,7 @@ function riverwalk(scene, m, lamps) {
   for (let j = 1; j < west.length; j++) {
     const [x, z] = west[j - 1],
       [u, v] = west[j]
-    if (x < -400 || x >= first) continue
+    if (x < -169.4 || x >= first) continue
     const width = Math.hypot(v - z, u - x)
     if (width < 0.5) continue
     const angle = Math.atan2(z - v, u - x),

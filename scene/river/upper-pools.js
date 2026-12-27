@@ -123,8 +123,8 @@ const channel = [
   [696, tail, -320],
   out[0],
 ]
-const approach = [south, [681, 0, -75], [710, 0, -52], [786, 0, -10], [786, 0, 2100]]
-const quay = [out[3], [701, tail, -89], [743, tail, -78], [803, tail, -19], [803, tail, 2100]]
+const approach = [south, [681, 0, -75], [710, 0, -52], [727, 0, -31], [754, 0, 19], [786, 0, 90], [786, 0, 2100]]
+const quay = [out[3], [701, tail, -89], [729, tail, -69], [752, tail, -21], [778, tail, 21], [803, tail, 90], [803, tail, 2100]]
 strip(east, forebay)
 strip(
   forebay,

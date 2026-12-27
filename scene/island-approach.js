@@ -91,11 +91,10 @@ function paving(parts, stone) {
 
 function avenue(parts, m, stone, rail) {
   const { box, beam } = parts
-  box(stone, 0, 2.134, -31.78, 71, 0.47, 7.62, 0x585758)
   for (const side of directions) {
     const z = -31.78 + 3.88 * side
-    box(stone, 0, 2.355, z, 70, 0.297, 0.27, 0xcec6bd)
-    box(stone, 0, 2.335, z + 1.51 * side, 69, 0.399, 2.83, 0xddd6cc)
+    box(stone, 0, 2.355, z, 46.3, 0.297, 0.27, 0xcec6bd)
+    box(stone, 0, 2.335, z + 1.51 * side, 47.1, 0.399, 2.83, 0xddd6cc)
     stair(parts, stone, rail, side)
     for (let j = 0; j < 5; j++)
       box(m.dark, side * (5 + 5 * j), 2.412, z - side * 0.158, 0.516, 0.115, 0.155)

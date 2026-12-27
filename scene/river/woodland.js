@@ -1,3 +1,4 @@
+import crowns from '../trails/crowns.json' with { type: 'json' }
 import { onStrip } from '../trails/lines.js'
 import { hazeGLSL } from '../haze.js'
 import { inPark } from '../parkway/grade.js'
@@ -253,6 +254,7 @@ function batches(scene, mat, shape, capacities) {
     mesh.name = 'Floodplain and bluff forest'
     mesh.frustumCulled = false
     geo.setDrawRange(0, shape.ranges[i])
+    if (i) geo.userData.mirrorRange = shape.ranges[i === 1 ? 0 : 1]
     scene.add(mesh)
     return { mesh, data, capacity, count: 0 }
   })
@@ -272,8 +274,8 @@ export function woodland(scene, atlas, bark, time, night) {
   const cells = new Map(),
     rng = seedRandom(46420),
     tint = new T.Color()
-  function plant(x, y, z, h, w, exposure, low) {
-    if (inPark(x, z, 6)) return
+  function plant(x, y, z, h, w, exposure, low, planted = false) {
+    if (inPark(x, z, 6) && !(planted && x > 500 && z < 128)) return
     const original = z
     const u = railOffset(x, z)
     if (Math.abs(u) < 9) {
@@ -284,7 +286,9 @@ export function woodland(scene, atlas, bark, time, night) {
     const clear = avenueVerge(x, z)
     if (z !== original || x !== clear) y = ground(clear, z)
     x = clear
-    if (onStrip(x, z)) {
+    const terrace = (x+1002)**2+(z-156.5)**2 < 57
+    const gangway = x > -935 && x < -924 && z > 105 && z < 132
+    if (terrace || gangway || (!planted && onStrip(x, z))) {
       for (let i = 0; i < (low ? 4 : 5); i++) rng()
       return
     }
@@ -383,6 +387,14 @@ export function woodland(scene, atlas, bark, time, night) {
   thicket(false, 143, 87, -87, 68, 15, 5)
   thicket(false, 61, 109, -107, 45, 8, 4.1)
   thicket(false, 64, 132, -77, 21, 12, 8.7, false)
+  for (const [x, z, h] of crowns) {
+    const y = ground(x, z)
+    if (y > surfaceLevel(x, z) + .16) plant(x, y, z, h, .87 + shore() * .28, .67 + shore() * .33, false)
+  }
+  for (const [x, z, h, w] of scene.userData.gardens)
+    plant(x, ground(x, z), z, h, w, .72, true)
+  for (const [x, y, z, h, w, shrub] of scene.userData.plantings)
+    plant(x, y, z, h, w, .81, shrub, true)
   const groups = Array.from({ length: 4 }, (_, k) =>
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),
   )
@@ -439,4 +451,5 @@ export function woodland(scene, atlas, bark, time, night) {
       b.data.needsUpdate = true
     }
   }
+  return shadow.tree
 }

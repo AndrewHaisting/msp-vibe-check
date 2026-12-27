@@ -1,4 +1,4 @@
-import { gridHeight, overlays } from './river/ground.js'
+import { ground } from './river/ground.js'
 import * as T from 'three'
 import { V, batch, mesh, surface } from './model.js'
 import { lamps } from './lamps.js'
@@ -7,57 +7,13 @@ import island from './island.json'
 import { island as road, roadway } from './avenue/road.js'
 import { bluff } from './avenue/bluff.js'
 
-const { lerp, clamp } = T.MathUtils
-const {
-  datum: [x0, z0, step],
-  levels,
-  wood,
-} = island
-function ground(x, z) {
-  const a = clamp((x - x0) / step, 0, levels[0].length - 1)
-  const b = clamp((z0 - z) / step, 0, levels.length - 1)
-  const i = Math.min(Math.floor(a), levels[0].length - 2)
-  const j = Math.min(Math.floor(b), levels.length - 2)
-  const row = (j) => lerp(levels[j][i], levels[j][i + 1], a - i)
-  let y = 0.1 * lerp(row(j), row(j + 1), b - j)
-  if (z >= -49 && x >= 35 && x <= 85) y = Math.min(y, 3.74 + 0.302 * (-z - 44))
-  if (z >= -195.5 && z <= -51.28) {
-    const k = road.findIndex((c) => c[0] < z)
-    const f = (z - road[k - 1][0]) / (road[k][0] - road[k - 1][0])
-    for (const col of [1, 3]) {
-      const lane = lerp(road[k - 1][col], road[k][col], f)
-      const h = lerp(road[k - 1][col + 1], road[k][col + 1], f)
-      y = Math.min(y, h - 0.235 + Math.max(0, Math.abs(x - lane) - 8.19) * 0.216)
-    }
-  }
-  return y
-}
+const { lerp } = T.MathUtils
 
 export function interiorTrees(tree) {
-  for (const [x, z, top] of wood) {
+  for (const [x, z, top] of island.wood) {
     const y = ground(x, z)
     tree(V(x, y - 0.26, z), Math.max(3, top - y), 2)
   }
-}
-
-export function hillside(parent, m) {
-  const w = levels[0].length,
-    h = levels.length
-  const geo = new T.PlaneGeometry((w - 1) * step, (h - 1) * step, w - 1, h - 1)
-  const { position: p, uv } = geo.attributes
-  for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
-      const x = x0 + i * step,
-        z = z0 - j * step
-      const k = (h - 1 - j) * w + i
-      p.setXYZ(k, x, ground(x, z), z)
-      uv.setXY(k, x * 0.093, z * 0.093)
-    }
-  overlays.push(gridHeight(p, w, h, true))
-  geo.computeVertexNormals()
-  const earth = surface(0x85885c, { map: m.stone.map, roughness: 0.93 })
-  earth.userData.survey = true
-  mesh(parent, geo, earth)
 }
 
 const heads = [
@@ -292,7 +248,6 @@ export function eastApproach(parent, m) {
   const parts = batch(parent)
   const fixtures = lamps(parent)
   const night = { value: 0 }
-  hillside(parent, m)
   streets(parent, m, parts, night)
   furniture(parts, fixtures, m)
   parts.finish()

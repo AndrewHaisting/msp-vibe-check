@@ -82,8 +82,7 @@ export function slope(parent, map) {
     uv = [],
     index = []
   const across = [
-    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13, 16, 22, 29,
-    33, 36, 38, 39, 41, 43, 45, 48, 51, 52, 55, 61, 66, 75, 96,
+    -3, -1, -0.62, -0.22, 0.03, 0.31, 0.64, 0.96, 1.39, 2, 2.53, 3.15, 4.25, 5.4, 7, 9, 11, 13,
   ]
   const rows = across.length
   const step = compact ? 1 : 0.5
@@ -91,7 +90,7 @@ export function slope(parent, map) {
     const x = i * step - 348
     for (const [j, d] of across.entries()) {
       const z = shore(x) - d
-      const h = bed(x, d)
+      const h = bed(x, d) - 2.4 * T.MathUtils.smoothstep(d, 7.5, 13)
       positions.push(x, h, z)
       const wet = T.MathUtils.smoothstep(h, 0, 0.8),
         field = T.MathUtils.smoothstep(d, 2, 8)
@@ -114,6 +113,18 @@ export function slope(parent, map) {
   geo.setIndex(index)
   overlays.push(gridHeight(geo.attributes.position, 584 / step + 1, rows))
   geo.computeVertexNormals()
+  const profile = new T.BufferGeometry()
+  for (const [key, attr] of Object.entries(geo.attributes)) profile.setAttribute(key, attr)
+  const section = [0, 2, 4, 6, 8, 10, 12, 14, rows - 1]
+  const faces = []
+  const stride = (2 / step) * rows
+  for (let i = stride; i < geo.attributes.position.count; i += stride) {
+    for (let j = 1; j < section.length; j++) {
+      const a = i + section[j - 1], b = i + section[j]
+      faces.push(a - stride, a, b, a - stride, b, b - stride)
+    }
+  }
+  geo.userData.mirror = profile.setIndex(faces)
   const earth = surface(0xa6c4d5, { map, vertexColors: true, roughness: 0.97 })
   earth.userData.survey = true
   mesh(parent, geo, earth)
@@ -138,6 +149,7 @@ function riprap(parent, m, map) {
   const { place, beam, finish } = batch(parent)
   const small = outcrop(0),
     large = compact ? small : outcrop(1)
+  if (!compact) large.userData.mirror = small
   small.userData.inspectionRange = 360
   const stone = surface(0xfff5e9, { roughness: 0.93, map })
   const palette = [0x847e74, 0x846956, 0x535551, 0x817b74, 0x41433e, 0x545850, 0x898581]

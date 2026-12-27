@@ -1,8 +1,19 @@
+import { shopsBlock } from './trails/st-anthony.js'
+import { cinemaBlock } from './trails/main-street.js'
+import { millBlock } from './trails/pillsbury.js'
+import { campusBlock } from './trails/delasalle.js'
+import { guthrieBlock } from './trails/guthrie.js'
+import { westMills } from './trails/mills.js'
+import { station, offset } from './trails/raceway.js'
+import { islandHouse } from './trails/houses.js'
 import * as T from 'three'
 import { batch, seedRandom, surface, mesh } from './model.js'
 import { postOffice } from './parkway/post-office.js'
 import buildings from './assets/flight/city.bin'
 import { district } from './district.js'
+import { energyBlock } from './trails/energy-site.js'
+import { bruininksBlock } from './trails/campus.js'
+import { museumBlock } from './trails/museum-site.js'
 import { cityBlocks } from './blocks.js'
 import { school } from './school.js'
 import plan from './plan.json'
@@ -218,6 +229,7 @@ function highRises(scene, m, block, details) {
 
 export function city(scene, m, maps, shadows) {
   const city = cityBlocks(scene, maps, shadows)
+  const occluders = cityBlocks(scene, maps, shadows)
   const random = seedRandom(9392)
   const details = batch(scene)
   const tints = [0xad907b, 0x9b8776, 0x965f44, 0xa6977f, 0xb29b80, 0x876557, 0x957465, 0xcebc9c]
@@ -237,10 +249,23 @@ export function city(scene, m, maps, shadows) {
       : Number(levels) || Math.max(1, Math.round((top - base) / 3.49))
     const hue = tints[Math.floor(random() * tints.length)]
     const kind = random() > 0.4 ? 0 : 1
-    if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
+    if (id === 1499667524 || id === 324307572) continue
+    if (id === 39771719 || id === 80313504 || islandHouse(outline) || campusBlock(id) || cinemaBlock(id)) occluders.block(outline,base,top,floors,hue,kind)
+    else if (id !== 23125944 && outline.some(([, z]) => z <= 80)) city.block(outline, base, top, floors, hue, kind)
   }
-  const occluders = cityBlocks(scene, maps, shadows)
-  district(buildings, city.block, occluders.block)
+  function neighborhood(path, ...rest) {
+    let x = 0, z = 0
+    for (const [u, v] of path) {
+      x += u / path.length
+      z += v / path.length
+    }
+    const s = station(x, z), v = -offset(x, z)
+    if (x === 606 && z === 71.625) return
+    const custom = energyBlock(x,z) || bruininksBlock(x,z) || museumBlock(x, z) || shopsBlock(x, z) || millBlock(x, z) || westMills(s, v) || guthrieBlock(s, v)
+    const group = custom ? occluders : city
+    group.block(path, ...rest)
+  }
+  district(buildings, neighborhood, occluders.block)
   occluders.finish(true)
   const mail = postOffice(scene, m.stone.map)
   const wing = school(scene, m)

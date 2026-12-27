@@ -28,7 +28,11 @@ export function panels({ canvas, release }) {
     trigger = button
     panel.hidden = false
     button.setAttribute('aria-expanded', 'true')
-    panel.querySelector('button').focus({ preventScroll: true })
+    const current = panel.querySelector('[aria-current="location"]')
+    const item = current || panel.querySelector('button')
+    item.focus({ preventScroll: true })
+    if (current) current.scrollIntoView({ block: 'nearest' })
+    else panel.scrollTop = 0
   }
   function hide() {
     close()

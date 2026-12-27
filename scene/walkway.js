@@ -55,6 +55,7 @@ function pavement(parent, m, castStone, night) {
 
 export function walkway(parent, m, night) {
   const castStone = concrete(m, night)
+  castStone.userData.sunCaster = true
   const enamel = railPaint(m, night)
   const zinc = surface(0x8f8979, { metalness: 0.78, roughness: 0.44 })
   pavement(parent, m, castStone, night)
@@ -81,7 +82,7 @@ export function walkway(parent, m, night) {
     [0.686, 0.286, 1, 0.006],
   ])
   const parapet = assembly(parent)
-  function section({ run, member }, side, a, b, near) {
+  function section({ run }, { member }, side, a, b, near) {
     const x = side * rail
     const spacing = b - a
     const z = (a + b) * 0.5
@@ -136,14 +137,16 @@ export function walkway(parent, m, night) {
     }
   }
   for (const side of directions) {
+    const supports = assembly(parent)
     for (let i = 0; i < 20; i += 5) {
       const panel = assembly(parent)
       for (let n = i; n < i + 5; n++) {
         const a = firstPost + postSpacing * n
-        section(panel, side, a, a + postSpacing, side < 0 && a < 88)
+        section(supports, panel, side, a, a + postSpacing, side < 0 && a < 88)
       }
       panel.finish(() => false)
     }
+    supports.finish(() => false)
     const { member, run, finish } = assembly(parent)
     member(pier, castStone, rail * side, 0, firstPost + postSpacing * 20, 1, 1, 1)
     for (const [a, b] of [

@@ -42,6 +42,13 @@ async function start() {
     homeFov = shot.fov
     return shot
   }
+  let destination
+  function framePlace(place) {
+    destination = place
+    if (!destination) return opening()
+    homeFov = MathUtils.clamp(56 / Math.min(1, camera.aspect), 56, 78)
+    return destination
+  }
   function resize() {
     const width = canvas.clientWidth,
       height = canvas.clientHeight
@@ -50,14 +57,13 @@ async function start() {
     const ratio = Math.min(devicePixelRatio, compact ? 1.25 : 1.65, Math.sqrt(3000000 / (width * height)))
     renderer.setDrawingBufferSize(width, height, ratio)
     camera.aspect = width / height
-    aim.reframe(opening())
+    aim.reframe(framePlace(destination))
   }
   addEventListener('resize', resize)
   resize()
 
   const { close } = panels({ canvas, release })
-  const places = [{ name: 'Grain Belt sign', position: world.camera.position, view: opening }]
-  teleport({ canvas, camera, aim, places, release, close })
+  teleport({ canvas, camera, aim, home: world.camera.position, framePlace, release, close })
   const display = instruments({ camera, aim })
   const lights = document.querySelectorAll('[data-light]')
   for (const button of lights)

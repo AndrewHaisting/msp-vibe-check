@@ -1,5 +1,5 @@
 import { overlays } from './ground.js'
-import { railGround, islandRail, railHeight as grade, streetGrade as yRoad } from './rail-bed.js'
+import { railGround, islandRail, deckSections, railHeight as grade, streetGrade as yRoad } from './rail-bed.js'
 import { sides } from './spans.js'
 import { shaft, web } from './profiles.js'
 
@@ -136,12 +136,15 @@ function guard(site, t, dir) {
     box(0xc1ac8f, u + 0.62 * s, 8.58, t, 0.078, 0.079, 1.55)
   }
 }
-function track({ box, beam }, a, b, ballast = true) {
+function track({ box, beam, loft }, a, b, ballast = true) {
   const size = b - a,
     count = Math.round(size / 0.672)
+  if (ballast) {
+    const bed = (t) => web(t, 0, grade(t) - 0.55, grade(t) - 0.163, 10.38, 8.23)
+    loft(0x756d65, [bed(a), bed(b)], 0.81, 0, 5)
+  }
   for (const s of sides) {
     const u = s * 2.17
-    if (ballast) beam(0x645b51, [u, grade(a) - 0.38, a], [u, grade(b) - 0.38, b], 4.44, 0.37, 0.88)
     for (let j = 0; j < count; j++) {
       const t = a + ((j + 0.5) * size) / count
       box(j % 3 ? 0x655244 : soot, u, grade(t) - 0.179, t, 3.11, 0.195, 0.248, 0.82)
@@ -414,55 +417,8 @@ function tags({ beam }, start) {
     }
   }
 }
-function crossing({ box, beam }, at, skew) {
-  const y = grade(at)
-  for (let i = -2; i <= 2; i++) {
-    const u = i * 1.85
-    box(0x443d35, u, y - .066, at + u * skew, 1.86, .134, 11.89)
-  }
-  const point = (u, h, t = 0) => [u, y + h, at + u * skew + t]
-  for (const s of sides) {
-    for (const [u, w] of [
-      [0.657, 1.254],
-      [2.17, 1.19],
-      [3.78, 1.548],
-    ]) {
-      for (let i = -2; i <= 2; i++) {
-        const t = i * 2.39
-        box(0xbbb7ae, ...point(u * s, -0.011, t), w, 0.167, 2.372)
-        for (const k of sides)
-          box(steel, ...point(u * s + k * w * 0.328, 0.078, t), 0.071, 0.016, 0.087, 0.61)
-      }
-    }
-    const p = (u, h, t) => point(u * s, h, t * s)
-    beam(0x474342, p(4.53, -0.092, 0), p(26, -0.39, 0), 9.38, 0.323)
-    for (const k of sides) beam(0xc1b5a3, p(4.56, -0.038, k * 5.5), p(26, -0.331, k * 5.5), 1.68, 0.461)
-    const u = 7.11
-    box(0x837f73, ...p(u, 0.82, 5.28), 0.61, 1.53, 0.52)
-    box(silver, ...p(u, 2.56, 5.28), 0.163, 5.18, 0.157)
-    for (const k of sides) {
-      const v = 5.28 + k * 0.448
-      box(soot, ...p(u, 3.18, v), 0.37, 0.506, 0.514)
-      box(0x781b16, ...p(u + 0.202, 3.18, v), 0.057, 0.257, 0.288)
-      box(0x222025, ...p(u + 0.29, 3.38, v), 0.411, 0.098, 0.47)
-      beam(
-        0xe0dfd6,
-        p(u + k * 0.031, 3.88, 5.28 + k * 0.772),
-        p(u + k * 0.031, 4.84, 5.28 - k * 0.772),
-        0.048,
-        0.241,
-      )
-    }
-    for (let i = 0; i < 10; i++) {
-      box(i % 2 ? 0xe7e4ce : 0xb73524, ...p(u + 0.358, 1.37 + i * 0.482, 5.28), 0.102, 0.48, 0.135)
-    }
-  }
-}
-
 function streets(works) {
-  const rails = works.site('Island Avenue · level crossings', ...islandRail)
-  crossing(rails, -20.22, -0.193)
-  crossing(rails, -268.95, -0.105)
+  const rails = works.site('Nicollet Street · rail cut', ...islandRail)
   for (const k of sides) {
     const u = k * 6.88
     const wall = (t, h) => web(t, u, 5, grade(t) + h, 0.631)
@@ -483,39 +439,53 @@ function streets(works) {
       0.41,
     )
   }
+  for (const s of sides) {
+    const apron = (t) => web(t, 5.56 * s, grade(t) - 0.645, grade(t) - 0.319, 2.169, 2.169)
+    rails.loft(0x8c8377, [apron(-242), apron(-150), apron(-51)], 0.951, 0, 5)
+  }
   rails.finish()
   const { box, beam, loft, lamp, finish } = works.site('Nicollet Street', -216, -102.56, 1, 0.006)
   const y = yRoad
   const road = (u, h, t) => [u, y(t) + h, t]
-  for (const [a, b] of [
-    [-88, -38],
-    [-38, -16],
-    [-16, 21],
-    [21, 74],
-  ]) {
-    beam(0x655e59, road(0, -0.23, a), road(0, -0.23, b), 13.36, 0.456, 0.72)
-    for (const k of sides) beam(0xcac4b6, road(k * 5.45, -0.046, a), road(k * 5.45, -0.046, b), 2.29, 0.4)
+  for (let i = 1; i < deckSections.length; i++) {
+    const a = deckSections[i - 1],
+      b = deckSections[i]
+    beam(0x655e59, road(0, -0.282, a), road(0, -0.282, b), 13.36, 0.465, 0.72)
+    for (const k of sides) beam(0xb5afa4, road(k * 5.495, -0.119, a), road(k * 5.495, -0.119, b), 2.334, 0.45)
   }
   for (let i = -3; i <= 3; i++)
     beam(0x938677, road(i * 1.98, -0.572, -11), road(i * 1.98, -0.572, 14), 0.49, 0.648, 0.749)
   for (const k of sides) {
     const u = k * 6.42
     const t = k === -1 ? -9.98 : 12.46
-    const end = k === -1 ? -88 : 74
-    const edge = k === -1 ? -16 : 21
+    const edge = k === -1 ? -20 : 22
     const section = (t) => web(t, 0, 5, y(t) - 0.4, 13.15)
     loft(0x857563, [section(t), section(edge)], 0.87, 0, 0.515)
-    const fill = (t) => web(t, 0, 5, y(t) - 0.37, 24, 13.32)
-    loft(0x777949, k === -1 ? [fill(edge), fill(-38), fill(end)] : [fill(edge), fill(end)], 0.86)
     box(0xbdb4a3, 0, y(t) - 1.22, t, 13.73, 1.21, 1.77)
-    beam(0xb9ae99, road(u, 0.134, -16), road(u, 0.134, 21), 0.437, 0.984)
-    for (const h of [0.731, 1.186]) beam(steel, road(u, h, -16), road(u, h, 21), 0.094, 0.095)
-    for (let j = 0; j <= 70; j++)
-      box(steel, ...road(u, 0.92, -16 + (37 * j) / 70), j % 5 ? 0.049 : 0.139, 0.61, j % 5 ? 0.05 : 0.138)
+    for (let i = 1; i < deckSections.length; i++) {
+      const a = deckSections[i - 1],
+        b = deckSections[i]
+      beam(0xb9ae99, road(u, 0.134, a), road(u, 0.134, b), 0.437, 0.984, 0.872, 0, 3)
+      for (const h of [0.646, 0.731, 1.186, 1.26])
+        beam(steel, road(u, h, a), road(u, h, b), 0.094, h === 1.26 ? 0.083 : 0.048)
+    }
+    for (let j = 0; j <= 80; j++) {
+      const z = -20 + (42 * j) / 80
+      box(steel, ...road(u, 0.92, z), j % 5 ? 0.049 : 0.139, 0.61, j % 5 ? 0.05 : 0.138)
+      if (j % 5) continue
+      box(0x373635, ...road(u, 1.343, z), 0.212, 0.086, 0.221)
+      box(0x373635, ...road(u, 0.678, z), 0.197, 0.133, 0.189)
+    }
     for (const t of [-11.1, 15.4]) {
       box(0x373635, ...road(u - 0.53 * k, 2.64, t), 0.152, 5.02, 0.153)
       box(0x383737, ...road(u - 0.53 * k, 0.72, t), 0.325, 1.33, 0.325)
-      lamp(...road(u - 0.53 * k, 5.24, t), 0xffbb6e, 0.428, 8)
+      const pole = u - 0.53 * k
+      for (const d of sides) {
+        box(0x36342e, ...road(pole + 0.187 * d, 5.221, t), 0.056, 0.478, 0.222)
+        box(0x495454, ...road(pole, 1.52 + d * 0.081, t), 0.34, 0.052, 0.36)
+      }
+      box(0x36342e, ...road(pole, 4.942, t), 0.42, 0.121, 0.464)
+      lamp(...road(pole, 5.24, t), 0xffdf9c, 0.428, 8)
       box(0x36342e, ...road(u - 0.53 * k, 5.462, t), 0.56, 0.142, 0.56)
     }
   }

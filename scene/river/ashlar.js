@@ -1,3 +1,4 @@
+import { sunGLSL } from '../trails/sun.js'
 import { hazeGLSL } from '../haze.js'
 import * as T from 'three'
 import { waveMap } from '../current.js'
@@ -14,7 +15,7 @@ void main(){
   q=uv;
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 }`
-const fragmentShader = `
+const fragmentShader = sunGLSL + `
 varying vec3 p;
 varying vec4 stone;
 varying vec2 q;
@@ -58,7 +59,8 @@ void main(){
   erosion*=clamp(.975+.082*ochre.r-.065*soot,.59,1.27);
   float raised=sign(fract(st.y)-.5)*lip.y*close;
   float direct=max(0.,dot(face,sun)+raised*.37+.086*rough.y+.067*chips.x);
-  vec3 light=vec3(.29,.368,.464)*(.72+.28*face.y)+vec3(2.03,1.49,1.)*direct;
+  float sunlit=pathSun(p,face);
+  vec3 light=vec3(.29,.368,.464)*(.72+.28*face.y)*(.8+.2*sunlit)+vec3(2.03,1.49,1.)*direct*sunlit;
   light*=1.+close*(.15*raised+.09*rough.g);
   float across=smoothstep(0.,1.2,min(abs(q.y-4.),abs(q.y+4.)));
   if(stone.w>.5&&stone.w<1.5){
@@ -99,9 +101,10 @@ export function ashlar(scene, night) {
       vertexShader,
       fragmentShader,
       side: T.DoubleSide,
-      uniforms: { sun: { value: toSun }, noiseMap: { value: waveMap }, night },
+      uniforms: { ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, night },
     })
     const masonry = new T.Mesh(geo, mat)
+    masonry.userData.sunCaster = true
     masonry.name = 'Stone Arch · vaults'
     scene.add(masonry)
   }

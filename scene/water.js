@@ -1,3 +1,4 @@
+import { sunGLSL } from './trails/sun.js'
 import cityDepth from './city-depth.glsl'
 import { mapShader } from './earth.js'
 import upstream from './falls.glsl'
@@ -46,6 +47,7 @@ const shading =
   #include <shadowmap_pars_fragment>
   #include <shadowmask_pars_fragment>
 
+  ${sunGLSL}
   ${shadeGLSL}
   ${mapShader}
   ${cityDepth}
@@ -176,13 +178,16 @@ const shading =
     float dist=length(cameraPosition-p);
     float footprint=min(pow(length(hy),0.82)*pow(length(dFdx(p)),0.18), .256+dist*.00062);
     float sun=getShadowMask()*(.19+.81*visibility(p.xz).g);
+    float structure=.12+.88*pathSun(p,vec3(0.,1.,0.));
+    float deck=1.;
     for(int i=0; i<4; i++) {
       vec2 q=p.xz-spans[i].xy+toSun.xz*(sizes[i].y-p.y)/toSun.y;
       float side=abs(dot(q,spans[i].zw));
       float occlusion=(1.-smoothstep(sizes[i].x-1.,sizes[i].x+1.,side))
         *(1.-smoothstep(160.,235.,length(q)));
-      sun*=1.-.88*occlusion;
+      deck*=1.-.88*occlusion;
     }
+    sun*=min(deck,structure);
     float aerial=smoothstep(98.,215.,max(dist*.115,cameraPosition.y));
     vec3 color=vec3(0.);
     if(aerial<1.) {
@@ -221,6 +226,7 @@ export function river(scene, renderer, night, time, shadows) {
         ...T.UniformsUtils.clone(T.UniformsLib.lights),
         ...uniforms,
         ...shadows.uniforms,
+        ...scene.userData.sun,
         woodlandShade: { value: scene.userData.woodlandShade },
         spans: { value: spans },
         sizes: { value: sizes },
