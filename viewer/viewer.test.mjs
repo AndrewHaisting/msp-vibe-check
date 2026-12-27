@@ -43,7 +43,7 @@ async function open(t, options) {
   })
   page.on('request', request => {
     const url = new URL(request.url())
-    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps)\.avif))?$/.test(url.pathname))
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif))?$/.test(url.pathname))
       errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
