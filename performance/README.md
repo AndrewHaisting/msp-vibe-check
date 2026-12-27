@@ -1,9 +1,47 @@
-# Benchmark reference
+# Scenery and performance
+
+## Adding scenery
+
+Keep recognizable silhouettes, ground, collision and lighting in the base
+scene. Add fine detail on approach. For example, the Grain Belt sign keeps
+its frame and lettering while [its cables](../scene/trestle.js) appear up close.
+
+- Use [batch](../scene/model.js) to draw repeated shapes together.
+- Use [nearDetail](../scene/detail.js) to swap between detailed and distant
+  geometry. Both stay in memory.
+- Use [nearby](../scene/nearby.js) for small optional accents. Register a
+  cluster on a static parent during scene construction. Supply a bounding
+  box in parent coordinates and a base range in metres. Zoom scales the range.
+
+```js
+nearby(parent, bounds, 45, group => {
+  const { box, finish } = batch(group)
+  for (const [x, y, z] of joints) box(materials.dark, x, y, z, .08, .04, .08)
+  finish()
+})
+```
+
+Build geometry inside the callback. The cluster releases its geometry and
+instance buffers on eviction. Reuse world materials and textures. For a shape
+used across clusters, call `sharedGeometry(shape)` once when creating it.
+Its owner disposes it after the last use. Accents skip reflections and shadow casting.
+
+The viewer indexes clusters once at startup. It keeps up to 32 and builds at
+most two per interactive frame. Small builds matter because a single callback
+can stall a frame. Visible candidates come first. Among similarly placed
+clusters the viewer favors those already loaded. Spare slots keep recently
+departed details hidden for quick returns.
+
+The current build embeds code and assets in one HTML page. Lazy construction
+saves runtime work. Streaming districts will also require separate downloads
+and a way to add and remove clusters after startup.
+
+## Benchmarking
 
 See [Performance record](../runs/PROJECT.md#performance-record) for the run workflow.
 Use installed Chrome with hardware graphics on the same computer throughout.
 
-## Focus route
+### Focus route
 
 Append `--focus path.json` to include additional scenery. Each entry adds 180 frames
 between two camera poses in River coordinates (x, y, z in metres, yaw and pitch
@@ -15,15 +53,20 @@ in radians). Zero looks toward negative Z. The camera ignores collisions.
 ]
 ```
 
-## Reading a report
+### Reading a report
 
 The production preview loads with empty cache at 5 Mbps and 100 ms latency.
 First movement is approximated by an altitude change after pressing E plus one
 animation frame. Limits are 5 MB gzip and 10 seconds to movement.
 
-The instrumented viewer warms up for 60 frames, then renders 540 fixed steps
-from day into night. Counts include reflections and postprocessing. The report
-pairs the slowest frame with its own counts and records independent peaks.
+The instrumented viewer warms up for 60 frames, then renders 1,080 fixed steps
+across the river, walk, bridge, flight, turn and return segments. The flight
+covers 329 m at about 110 m/s, turns 180° in half a second and returns at
+night. Each pose checks the scene fog density and far plane against the
+original visibility at that altitude and lighting. Custom shader effects
+and missing silhouettes still need visual inspection. Counts include
+reflections and postprocessing. The report pairs the slowest frame with its
+own counts and records independent peaks.
 
 | Profile | Drawing buffer | Peak draws | Peak triangles |
 | --- | --- | --- | --- |

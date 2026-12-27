@@ -76,7 +76,7 @@ async function start() {
 
   function render(isNight) {
     world.update(elapsed, isNight)
-    world.render(camera)
+    return world.render(camera)
   }
   const gl = renderer.getContext()
   let last
@@ -90,8 +90,7 @@ async function start() {
     display(now, moved)
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
-    render(night)
-    dirty = false
+    dirty = render(night)
   }
   function pause() {
     release()
@@ -138,7 +137,7 @@ async function start() {
       eye.updateProjectionMatrix()
       const light = shot.night ?? night
       world.update(0, light)
-      world.render(eye)
+      world.render(eye, true)
       return {
         image: canvas.toDataURL('image/webp', 0.9),
         view: {

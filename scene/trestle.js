@@ -1,3 +1,4 @@
+import { nearby } from './nearby.js'
 import * as T from 'three'
 import { nearDetail } from './detail.js'
 import { batch, surface, V, mesh } from './model.js'
@@ -84,18 +85,20 @@ export function trestle(parent, materials) {
     box(cabinet, x + 0.38, -9.67, -1.64, 0.065, 5.46, 0.081)
   }
   for (const x of [-6.26, 6.26]) box(edge, x, -5.3, -0.38, 0.051, 20, 0.054)
-  for (const [a, b] of [
-    [-9.13, -6.24],
-    [-6.24, -2.06],
-    [2.06, 6.24],
-    [6.24, 9.13],
-  ]) {
-    const cable = new T.QuadraticBezierCurve3(
-      V(a, 6.61, -0.153),
-      V((a + b) / 2, 6.07, -0.53),
-      V(b, 6.53, -0.19),
-    )
-    mesh(parent, nearDetail(new T.TubeGeometry(cable, 10, 0.017, 5), 81), materials.dark)
-  }
+  nearby(parent, new T.Box3(V(-9.2, 6, -0.6), V(9.2, 6.7, 0)), 81, group => {
+    for (const [a, b] of [
+      [-9.13, -6.24],
+      [-6.24, -2.06],
+      [2.06, 6.24],
+      [6.24, 9.13],
+    ]) {
+      const cable = new T.QuadraticBezierCurve3(
+        V(a, 6.61, -0.153),
+        V((a + b) / 2, 6.07, -0.53),
+        V(b, 6.53, -0.19),
+      )
+      mesh(group, new T.TubeGeometry(cable, 10, 0.017, 5), materials.dark)
+    }
+  })
   finish(() => false)
 }

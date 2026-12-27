@@ -37,13 +37,9 @@ supports free flight for inspection.
 Run `npm run viewer` in the run worktree and reload after edits. For a standalone file, rebuild
 with `npm run scene` and open `scene/index.html`.
 
-The viewer currently bundles the whole scene into one HTML page and returns
-404 for every other path. You don't have to keep it that way. You may change
-the server, build and scene code to split up the scene and stream it in as
-needed. Load the opening view first, then fetch nearby scenery and finer
-detail before the visitor reaches them. Release what they leave behind when
-memory gets tight. Loading should never cause a stall, a visible pop or a
-hole in the world.
+You may change the server, build and scene code to stream scenery. Load the
+opening view first and have nearby detail ready before the visitor reaches
+it. Release distant detail without stalls, visible pops or holes in the world.
 
 For now, focus on the 3D environment itself. Leave cars, other road traffic
 and people out of the scene. Let the river, trees and shifting light bring
@@ -73,7 +69,8 @@ Follow these steps for each substantial improvement.
    visitors can see. Record sources and approximations in the journal.
 4. Implement an improvement.
 5. Render the affected viewpoints in a browser.
-6. Visually inspect the resulting screenshots.
+6. Compare before and after from the same camera and lighting. Fly past and
+   turn back. Check that the new detail reads clearly and stays in place.
 7. Retain improvements and revise or discard regressions.
 
 ## Target requirements
@@ -83,43 +80,39 @@ detail third.** When frame time is tight, simplify ripples and reflections
 before sacrificing detail in the trees, trails, buildings or bridges.
 The river's course, banks and changes in water level are part of the scenery.
 
-Assume visitors stay at ground level. Optimize visual accuracy and performance for the opening view just above the
-water and for the angles a person would see at eye level walking around the scene.
+Give the opening view just above the water and eye-level views the richest detail.
+Keep the city recognizable in flight. Check the skyline, bridge profiles, tree
+cover and shoreline as you climb, turn around and descend into a neighborhood.
 Compare renders with photographs taken from similar heights and angles.
 
 On a first visit over a 5 Mbps connection with 100 ms latency, visitors
 should see the river and be able to move within 10 seconds.
 
-Target 60 FPS with zero dropped frames on mobile and desktop at those
-heights, even while moving, panning, switching lighting or loading new scenery.
+Target 60 FPS with zero dropped frames on mobile and desktop while walking,
+flying at full speed, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Before the first scene edit, capture a baseline. For scenery beyond the river,
-parkway and bridge, add the same [focus route](../performance/README.md)
-to every benchmark.
+Use the [scenery helpers](../performance/README.md#adding-scenery) for close detail.
+Keep the skyline clear. Never buy speed with extra fog, shorter sightlines
+or lower resolution.
+
+Benchmark before editing the scene and again at the end. The default ride
+includes fast flight and a quick look back. For a new area, add the same
+[focus route](../performance/README.md#focus-route) to both commands.
 
 ```sh
 mkdir -p .overnight-viewer
 npm run bench -- .overnight-viewer/base.json
 ```
 
-Focus on visual improvements. Only benchmark mid-run if a batch of changes
-could materially affect rendering or loading, such as dense foliage or new
-reflections. Use a fresh report name and keep the original baseline.
-
-Compare the final build with the baseline.
-
 ```sh
 npm run bench -- .overnight-viewer/final.json --against .overnight-viewer/base.json
 ```
 
-Save each report’s `measurements` in the journal decision. Use the available
-budget for visible detail and keep both resolutions fixed. Growth warnings
-are advisory. The benchmark retries timing misses once automatically.
-Investigate repeated stalls and budget failures. Overnight runs use a mobile
-proxy and a high-resolution desktop profile. Verify sustained performance
-on a real phone before promotion.
+Save each report’s `measurements` in the journal decision. Investigate
+failures. Growth warnings are advisory. Verify sustained performance on a
+real phone before promotion.
 
 ## Create a run
 
