@@ -3,6 +3,7 @@ import { existsSync, writeFileSync } from 'node:fs'
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import { boundsOf, byLayer, pack } from './pack.js'
 import { distill, sparkBlock } from './glow.js'
+import { fold } from './pages.js'
 import { stride } from './soup.js'
 import { plates, rods, survivors, weld } from './weld.js'
 
@@ -15,7 +16,7 @@ export const ready = Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]
 
 export function saver(folder) {
   return (bytes, kind) => {
-    const name = createHash('sha256').update(bytes).digest('hex').slice(0, 20) + '.' + kind
+    const name = createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.' + kind
     const path = folder + '/' + name
     if (!existsSync(path)) writeFileSync(path, bytes)
     return name
@@ -199,7 +200,7 @@ export function paginate(node, save, depth = pageDepth) {
   if (!node.children) return node
   if (depth > 0) return { ...node, children: node.children.map(c => paginate(c, save, depth - 1)) }
   const { children, ...rest } = node
-  const page = save(Buffer.from(JSON.stringify(children.map(c => paginate(c, save)))), 'json')
+  const page = save(Buffer.from(JSON.stringify(fold(children.map(c => paginate(c, save))))), 'json')
   return { ...rest, page }
 }
 

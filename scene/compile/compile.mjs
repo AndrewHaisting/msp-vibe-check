@@ -11,6 +11,7 @@ import { models, thinning } from '../library/plants.js'
 import { Soup, mason, stride } from './soup.js'
 import { pack } from './pack.js'
 import { merge, paginate, quarters, ready, saver } from './tiles.js'
+import { fold } from './pages.js'
 import { typeface } from './letters.js'
 import { city as collector } from './city.js'
 
@@ -329,7 +330,7 @@ async function assemble({ folder, codes, sources, extra, quiet }) {
   const count = node => { nodes++; if (!files.has(node.file)) { files.add(node.file); bytes += node.bytes } node.children?.forEach(count) }
   count(root)
   const facts = { triangles, nodes, tileBytes: bytes, plants: city.instances.length, lamps: city.lamps.length, places: sources_, seconds: Math.round((performance.now() - started) / 100) / 10 }
-  writeFileSync(join(work, 'city.json'), JSON.stringify({ root: paginate(root, save), models: list, species: speciesNames.map(name => ({ name, ...species[name] })) }))
+  writeFileSync(join(work, 'city.json'), JSON.stringify({ tree: fold([paginate(root, save)]), models: list, species: speciesNames.map(name => ({ name, ...species[name] })) }))
   writeFileSync(join(work, 'files.json'), JSON.stringify([...files]))
   writeFileSync(join(work, 'facts.json'), JSON.stringify(facts, null, 2))
   rmSync(folder, { recursive: true, force: true })

@@ -3,6 +3,7 @@ import {
   LessEqualCompare, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Plane, Points, RedFormat, RepeatWrapping, Scene, Texture,
   UnsignedIntType, UnsignedShortType, Uint32BufferAttribute, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from 'three'
+import { unfold } from '../compile/pages.js'
 import { choose, prepare } from './selection.js'
 import { direction, solar, yearDay } from './sun.js'
 import { skyTable, sunlight } from './sky.js'
@@ -73,7 +74,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   const plants = garden(renderer, uniforms, catalog)
   const mainBeds = plants.lists(), sideBeds = plants.lists(), mirrorBeds = plants.lists()
   const stream = loader({ base, workers: [worker(), worker()], concurrency: settings.concurrency })
-  const root = prepare(catalog.root)
+  const root = prepare(unfold(catalog.tree)[0])
   const nodes = new Map(), pages = new Map()
   const stage = new Scene(), helper = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
   stage.matrixWorldAutoUpdate = false
@@ -185,7 +186,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     if (state.busy || performance.now() < state.after) return
     state.busy = true
     fetch(base + node.page + (state.tries ? '?retry=' + state.tries : '')).then(response => response.ok ? response.json() : Promise.reject(response.status)).then(children => {
-      node.children = children.map(child => prepare(child, node.depth + 1, node))
+      node.children = unfold(children).map(child => prepare(child, node.depth + 1, node))
       pages.delete(node.page)
     }).catch(() => {
       state.busy = false
