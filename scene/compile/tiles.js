@@ -4,7 +4,7 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import { boundsOf, byLayer, pack } from './pack.js'
 import { distill, sparkBlock } from './glow.js'
 import { stride } from './soup.js'
-import { rods, survivors, weld } from './weld.js'
+import { plates, rods, survivors, weld } from './weld.js'
 
 export const limits = { triangles: 20000, coarse: 20000, smallest: 4, finest: 1400 }
 export const pageDepth = 3
@@ -57,6 +57,13 @@ function compact(position, traits, index) {
   return { position: p, traits: t, index: next }
 }
 
+function joinIndex(whole, kept, count) {
+  const added = kept.filter(i => i >= count), joined = new Uint32Array(whole.length + added.length)
+  joined.set(whole)
+  joined.set(added, whole.length)
+  return joined
+}
+
 function reduce({ position, traits, index }, error) {
   if (!index.length) return { position, traits, index, error: 0 }
   const [low, high] = boundsOf(position)
@@ -91,7 +98,9 @@ function reduce({ position, traits, index }, error) {
   }
   let result = run(error, 0)
   for (let tolerance = error * 1.6; result.index.length > limits.coarse * 3 && tolerance < error * 30; tolerance *= 1.6) result = run(tolerance, 0)
-  const slim = rods({ position, traits, index }, result.index, Math.max(error, result.error))
+  const reach = Math.max(error, result.error)
+  const flat = plates({ position, traits, index }, result.index, reach)
+  const slim = rods({ position: flat.position, traits: flat.traits, index: joinIndex(index, flat.index, position.length / 3) }, flat.index, reach)
   return { ...compact(slim.position, slim.traits, slim.index), error: result.error }
 }
 

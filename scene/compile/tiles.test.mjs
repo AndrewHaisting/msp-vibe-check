@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PLAIN } from '../library/finishes.js'
+import { MESH, PLAIN } from '../library/finishes.js'
 import { unpack } from '../engine/unpack.js'
 import { Soup } from './soup.js'
 import { grow, ready } from './tiles.js'
-import { rods, weld } from './weld.js'
+import { plates, rods, weld } from './weld.js'
 
 await ready
 const faces = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]]
@@ -103,4 +103,19 @@ test('a thin hanger that simplifies away returns as a rod of the same length', (
   assert.equal(heights.length, 6)
   assert.ok(Math.max(...heights) > 19.9 && Math.min(...heights) < .1)
   assert.equal(index.length, 36 + 18)
+})
+
+test('a lost sign panel returns as one two-sided rectangle, while cut-out mesh is left alone', () => {
+  const lost = finish => {
+    const soup = new Soup()
+    box(soup, [0, 10, 0], [2.4, 1.2, .05], [200, 20, 10])
+    const content = weld(soup.take())
+    for (let i = 8; i < content.traits.length; i += 12) content.traits[i] = finish
+    return plates(content, new Uint32Array(), .5)
+  }
+  const { position, index } = lost(PLAIN)
+  assert.equal(index.length, 12)
+  const used = [...new Set(index)].map(i => [...position.subarray(i * 3, i * 3 + 3)])
+  assert.ok(used.every(([x, y, z]) => Math.abs(Math.abs(x) - 1.2) < .001 && Math.abs(Math.abs(y - 10) - .6) < .001 && Math.abs(z) < .001))
+  assert.equal(lost(MESH).index.length, 0)
 })
