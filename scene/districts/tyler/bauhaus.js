@@ -64,7 +64,7 @@ function redDoorCanopy(make) {
 function glassSlope(make) {
   const z0 = front.point(0, 0, -.1)[2], x0 = -46.8, x1 = 6.3
   const at = (x, t, d = 0) => [x, eaves + (crestY - eaves) * t + d * .46, z0 + (crestZ - z0) * t + d * .88]
-  make.face(M.GLASS, [at(x0, 0), at(x1, 0), at(x1, 1), at(x0, 1)], 0x5a666c, 7, 2, 60, [0, .46, .888])
+  make.face(M.GLASS, [at(x0, 0), at(x1, 0), at(x1, 1), at(x0, 1)], 0x5a666c, 7, 4, 100, [0, .46, .888])
   for (let i = 0; i <= 40; i++) {
     const x = x0 + (x1 - x0) * i / 40, bay = i % 4 === 0
     make.beam(bay ? M.STEEL : M.PLAIN, at(x, 0, .02), at(x, 1, .02), bay ? .2 : .05, .09, bay ? 0x3a2a22 : 0x202325, 5)
