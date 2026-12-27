@@ -1012,5 +1012,23 @@
     "type": "source_code",
     "url": "https://github.com/zeux/meshoptimizer",
     "publisher": "Arseny Kapoulkine"
+  },
+  {
+    "id": "mprb-tree-inventory-2012",
+    "title": "Minneapolis Park Board tree inventory, May 2012",
+    "type": "geospatial_dataset",
+    "url": "https://www.arcgis.com/home/item.html?id=edc6654fe86f4067bb845726daad86fd"
+  },
+  {
+    "id": "startribune-ash-removal-2024",
+    "title": "Minneapolis and St. Paul finished removing public ash trees",
+    "type": "news_article",
+    "url": "https://www.startribune.com/minneapolis-and-st-paul-finished-removing-public-ash-trees/601158861"
+  },
+  {
+    "id": "inaturalist-riverfront",
+    "title": "iNaturalist research-grade observations near the Stone Arch Bridge",
+    "type": "geospatial_dataset",
+    "url": "https://www.inaturalist.org/observations?nelat=44.992&nelng=-93.248&swlat=44.976&swlng=-93.272&quality_grade=research"
   }
 ]

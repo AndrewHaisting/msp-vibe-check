@@ -277,5 +277,61 @@
       "outputTokens": 3943
     },
     "id": "how-does-the-new-viewer-compare-with-the-one-it-replaces"
+  },
+  {
+    "question": "Is there a public record of the trees along Tyler Street that says which species grow where?",
+    "components": [
+      "vegetation",
+      "tyler-street"
+    ],
+    "conclusion": "Yes. A public copy of the Park Board's 2012 tree inventory gives species, trunk width, condition and position. It is old enough that some trees have gone, and its listing states no licence.",
+    "findings": [
+      {
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "mprb-tree-inventory-2012",
+            "via": "agent"
+          }
+        ],
+        "text": "The inventory returned 2,080 records for the area around Tyler Street. Most are dated 2010. Hackberry, basswood, sugar maple, green ash and littleleaf linden are the most common species."
+      },
+      {
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "startribune-ash-removal-2024",
+            "via": "agent"
+          }
+        ],
+        "text": "Minneapolis had finished removing its public ash trees by October 2024, so ash records no longer describe what stands there."
+      },
+      {
+        "basis": "derived",
+        "text": "The modeled ring around Tyler Street holds 82 recorded living trees that aren't ash. 15 stand within 4 m of a crown found in the laser scan."
+      },
+      {
+        "basis": "documented",
+        "citations": [
+          {
+            "cite": "inaturalist-riverfront",
+            "via": "agent"
+          }
+        ],
+        "text": "There are research-grade sightings of wild bergamot, black-eyed Susan and purple coneflower near the Stone Arch Bridge, several placed within 10 m."
+      }
+    ],
+    "application": "I'll place recorded street trees by species, leave out ash, stumps and empty planting spaces, and mark each tree as observed. Heights still have to be estimated from trunk width.",
+    "outcome": "informational",
+    "startedAt": "2026-12-27T22:59:56.992Z",
+    "timestamp": "2026-12-27T23:03:31.389Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2973399,
+      "cachedInputTokens": 2848430,
+      "outputTokens": 15332
+    },
+    "id": "is-there-a-public-record-of-the-trees-along-tyler-street-that-says-which-species-grow-where"
   }
 ]
