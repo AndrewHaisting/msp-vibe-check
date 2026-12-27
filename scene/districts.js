@@ -58,6 +58,7 @@ export function districtLayer(parent, index, tools, bounds, load, standin) {
 
   function advance(job, settle) {
     if (job.waiting) return false
+    const limit = performance.now() + (tools.budget ?? 0)
     do {
       const result = job.stages[0]?.()
       if (result === true) continue
@@ -68,7 +69,7 @@ export function districtLayer(parent, index, tools, bounds, load, standin) {
         result.then(resume, resume)
         return false
       }
-    } while (settle && job.stages.length)
+    } while (job.stages.length && (settle || performance.now() < limit))
     if (job.stages.length) return false
     if (settle || !tools.warm || !job.root.children.length) return true
     job.warming ??= tools.warm(job.root).then(() => { job.ready = true }, () => { job.ready = true })

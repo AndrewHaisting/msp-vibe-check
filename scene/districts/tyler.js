@@ -31,10 +31,19 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
 
   const built = []
   function assemble(surface, parts, settle) {
-    let stepped = false
+    const waiting = [...parts]
+    let steps
+    function advance() {
+      steps ??= waiting.shift()(tools, shapes)
+      const limit = performance.now() + 3
+      while (steps && performance.now() < limit) if (steps.next().done) steps = undefined
+      return Boolean(steps || waiting.length)
+    }
     stage(() => {
-      if (!stepped) for (const part of parts) part(tools, shapes)
-      stepped = true
+      if (steps || waiting.length) {
+        advance()
+        return true
+      }
       return !make.build(3)
     })
     stage(() => {
@@ -48,6 +57,7 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   const garden = (...parts) => assemble(foliage, parts, mesh => light.cast(mesh, false))
   const marking = part => assemble(paint, [part], mesh => { mesh.renderOrder = 1 })
   const distant = (surface, ...parts) => assemble(surface, parts)
+  stage(light.texture)
   stage(light.prepare)
   stage(light.open)
   section(openGround, pavement, avenue)
@@ -80,6 +90,7 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   }
   stage(() => built.push(letters.finish(glyphs, block)))
   stage(() => renderer.initTexture(letters.map))
+  stage(light.sortLamps)
   stage(light.bake)
   return () => {
     for (const mesh of built) mesh.geometry.dispose()

@@ -54,7 +54,7 @@ function drape(make, polygon, kind, tint, lift, seed, wear) {
   }
 }
 
-export function yards({ make }) {
+export function* yards({ make }) {
   const cells = []
   for (let j = 0; j < ring.rows - 1; j++) for (let i = 0; i < ring.columns - 1; i++) cells.push([ring.left + i * ring.step, ring.top + j * ring.step])
   for (const [x, z] of cells) {
@@ -62,6 +62,7 @@ export function yards({ make }) {
     const at = (u, v) => [u, ringHeight(u, v), v]
     const u = x + ring.step, v = z + ring.step
     make.face(M.TURF, [at(x, v), at(u, v), at(u, z), at(x, z)], 0x6f7448, 9, 0, 0, [0, 1, 0])
+    if (x === ring.left) yield
   }
 }
 
@@ -77,16 +78,18 @@ function strip(make, path, offset, width, kind, tint, lift, seed, wear) {
   }
 }
 
-export function streets({ make }, { triangulate }) {
+export function* streets({ make }, { triangulate }) {
   const roads = data.roads.map(([width, flat]) => ({ width, path: pairs(flat) }))
   for (const { width, path } of roads) if (width === 9) for (const side of [-1, 1]) {
     strip(make, path, side * (width / 2 + 2.6), 1.6, M.CONCRETE, 0xaaa394, .05, 7, 40)
   }
   for (const flat of data.lots) {
     const path = pairs(flat)
+    yield
     for (const triangle of triangulate(path)) drape(make, triangle.map(i => path[i]), M.ASPHALT, 0x78736a, .07, 11, 70)
   }
   for (const { width, path } of roads) {
+    yield
     if (width > 8) strip(make, path, 0, width + .7, M.CONCRETE, 0x9a9384, .08, 4, 50)
     strip(make, path, 0, width, M.ASPHALT, width > 8 ? 0x736e66 : 0x7f786c, .1, 3, 70)
   }
@@ -163,12 +166,15 @@ function building(make, item, triangulate) {
   else for (const triangle of triangulate(path)) make.face(M.MEMBRANE, triangle.map(i => [path[i][0], eave, path[i][1]]), 0x6d6860, id & 255, 0, 0, [0, 1, 0])
 }
 
-export const homes = sector => ({ make }, { triangulate }) => {
-  for (const item of buildings[sector]) building(make, item, triangulate)
+export const homes = sector => function* ({ make }, { triangulate }) {
+  for (const item of buildings[sector]) {
+    building(make, item, triangulate)
+    yield
+  }
 }
 
-export const grove = sector => ({ make }) => {
-  trees[sector].forEach(([x, z, height], order) => {
+export const grove = sector => function* ({ make }) {
+  for (const [order, [x, z, height]] of trees[sector].entries()) {
     const roll = random(Math.round(x * 13 + z * 101)), base = ringHeight(x, z) - .2
     const tint = crownTints[Math.floor(roll() * crownTints.length)]
     const lean = [(roll() - .5) * .6, (roll() - .5) * .6]
@@ -184,5 +190,6 @@ export const grove = sector => ({ make }) => {
       const at = (s, t) => p.map((value, k) => value + u[k] * s + w[k] * t)
       make.face(M.LEAF, [at(-.8, -.5), at(.2, -.9), at(.9, .1), at(.1, .9), at(-.7, .5)], tint, i * 7 & 255, 0, 0, n.map(value => value / Math.hypot(...n)))
     }
-  })
+    yield
+  }
 }

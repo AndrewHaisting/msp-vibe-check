@@ -1,4 +1,4 @@
-import { noiseBook } from './noise.js'
+import { fillNoise, noiseBook } from './noise.js'
 
 const extent = [-232, -160, 384, 296]
 const layers = [15, 18, 22, 28]
@@ -158,7 +158,6 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   const bands = 16
   let band = 0
   function bake() {
-    if (!band) sortLamps()
     const depthOf = height / bands
     skyTarget.scissorTest = true
     skyTarget.scissor.set(0, band * depthOf, width, depthOf)
@@ -179,5 +178,5 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   function dispose() {
     for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells, grain]) thing.dispose()
   }
-  return { uniforms, lamp, open, cast, prepare, bake, dispose }
+  return { uniforms, lamp, open, cast, prepare, sortLamps, bake, dispose, texture: () => fillNoise(grain) }
 }

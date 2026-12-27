@@ -65,7 +65,7 @@ export async function createWorld(renderer) {
     renderer.setRenderTarget(bound)
     return compiled
   }
-  const tools = { T: shapes, renderer, warm, toSun, compact, batch, canvasMap, materials: m, night: phase, seedRandom, sharedGeometry, surface, V }
+  const tools = { T: shapes, renderer, warm, budget: 4, toSun, compact, batch, canvasMap, materials: m, night: phase, seedRandom, sharedGeometry, surface, V }
   const districts = districtController(local, nearby, tools, catalog)
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
