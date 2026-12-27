@@ -23,7 +23,7 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   const light = blockLight({ T, renderer, toSun, night, turn, compact })
   const skin = fabric(T, light)
   const paint = fabric(T, light, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false })
-  const foliage = fabric(T, light, { side: T.DoubleSide })
+  const foliage = fabric(T, light, { side: T.DoubleSide, leaves: true })
   const glyphs = fabric(T, light, { map: letters.map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })
   const tools = { make, light, letters }
 

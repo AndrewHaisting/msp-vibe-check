@@ -1,3 +1,5 @@
+import { noiseBook } from './noise.js'
+
 const extent = [-232, -160, 384, 296]
 const layers = [15, 18, 22, 28]
 const ceiling = 45, base = 5
@@ -19,8 +21,10 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   const lampBook = new T.DataTexture(new Float32Array(255 * 12), 3, 255, T.RGBAFormat, T.FloatType)
   const cellsWide = extent[2] / 4, cellsDeep = extent[3] / 4
   const lampCells = new T.DataTexture(new Uint8Array(cellsWide * 2 * cellsDeep * 4), cellsWide * 2, cellsDeep)
+  const grain = noiseBook(T)
   const uniforms = {
     night,
+    noiseBook: { value: grain },
     blockDepth: { value: sunMap },
     blockSun: { value: project },
     blockSky: { value: skyTarget.texture },
@@ -173,7 +177,7 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
   }
 
   function dispose() {
-    for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells]) thing.dispose()
+    for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells, grain]) thing.dispose()
   }
   return { uniforms, lamp, open, cast, prepare, bake, dispose }
 }

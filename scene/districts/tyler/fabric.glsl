@@ -1,4 +1,5 @@
 uniform float night;
+uniform sampler2D noiseBook;
 uniform highp sampler2DShadow blockDepth;
 uniform mat4 blockSun;
 uniform sampler2D blockSky;
@@ -21,17 +22,10 @@ float dice(vec2 p){
 }
 vec2 dicePair(vec2 p){ return vec2(dice(p),dice(p+37.7)); }
 float haze2(vec2 p){
-  vec2 i=floor(p), f=fract(p);
-  f=f*f*(3.-2.*f);
-  return mix(mix(dice(i),dice(i+vec2(1.,0.)),f.x),mix(dice(i+vec2(0.,1.)),dice(i+vec2(1.,1.)),f.x),f.y);
+  vec2 i=floor(p), f=p-i;
+  return texture2D(noiseBook,(i+f*f*(3.-2.*f)+.5)/512.).r;
 }
-float clouded(vec2 p){
-  float a=haze2(p)*.5;
-  p=mat2(1.6,1.2,-1.2,1.6)*p; a+=haze2(p)*.27;
-  p=mat2(1.6,1.2,-1.2,1.6)*p; a+=haze2(p)*.15;
-  p=mat2(1.6,1.2,-1.2,1.6)*p; a+=haze2(p)*.08;
-  return a;
-}
+float clouded(vec2 p){ return texture2D(noiseBook,p/64.).g; }
 float line(float d, float w, float aa){ return 1.-smoothstep(w-aa,w+aa,abs(d)); }
 
 float sunThrough(vec3 p, vec3 n){
@@ -76,6 +70,7 @@ vec3 lampsAt(vec3 p, vec3 n){
   return sum;
 }
 
+#ifndef LEAVES
 vec3 skyward(vec3 r){
   float h=clamp(r.y,0.,1.);
   vec3 day=mix(vec3(.78,.83,.86),vec3(.17,.36,.72),pow(h,.52));
@@ -89,6 +84,7 @@ vec3 skyward(vec3 r){
   return mix(day,dark*skyline,night);
 }
 
+#endif
 vec3 brickwork(vec2 uv, float px, vec3 tint, float seed, float age){
   float course=.0677;
   float row=floor(uv.y/course);
@@ -131,6 +127,7 @@ vec3 rusted(vec2 uv, vec3 tint, float age, float seed){
   return mix(tint*(.82+.3*fine),rust,bite*min(1.,age*1.5));
 }
 
+#ifndef LEAVES
 vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out float burning){
   bool alongX=abs(n.z)>.5;
   float u=alongX?p.x:p.z, du=alongX?ray.x:ray.z, dd=alongX?-ray.z*n.z:-ray.x*n.x;
@@ -202,6 +199,7 @@ vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out f
   return glass;
 }
 
+#endif
 vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age, float extra){
   float fineFade=1.-smoothstep(.004,.022,px);
   float broad=clouded(uv*.13+seed), mid=clouded(uv*.9+seed);
@@ -332,7 +330,9 @@ void dress(out vec3 albedo){
     albedo*=.45+.55*a+.6*c;
     relief=vec3(a-.5,haze2(uv*71.)-.5,0.)*1.7*(1.-smoothstep(.01,.06,px));
     grit=1.;
-  }else if(kind==18.){
+  }
+#ifdef LEAVES
+  else if(kind==18.){
     vec3 q=p/.105, cell=floor(q);
     float keep=9., pick=0.;
     for(int i=0;i<2;i++){
@@ -347,10 +347,13 @@ void dress(out vec3 albedo){
     if(keep>mix(.5,.9,smoothstep(.02,.09,px)))discard;
     albedo=tint*(.62+.75*pick)*(.8+.4*haze2(p.xz*.7+seed));
     grit=.72; bounce=1.;
-  }else if(kind==19.){
+  }
+#endif
+  else if(kind==19.){
     albedo=tint*(.6+.6*dice(vec2(age,seed)));
     grit=.85;
-  }else if(kind==20.){
+  }
+  else if(kind==20.){
     float ridge=haze2(vec2((p.x+p.z)*34.,p.y*5.)), plate=clouded(vec2((p.x-p.z)*9.,p.y*3.));
     albedo=tint*(.5+.55*ridge+.35*plate);
     relief=vec3(ridge-.5,0.,0.)*1.4*(1.-smoothstep(.01,.05,px));
@@ -366,7 +369,9 @@ void dress(out vec3 albedo){
     albedo=tint*.5;
     radiant=tint*mix(age*.35,extra*12.,night);
     grit=.4;
-  }else if(kind==5.){
+  }
+#ifndef LEAVES
+  else if(kind==5.){
     vec3 ray=normalize(vRay);
     float burning;
     vec3 inside=interior(p,n,ray,floor(age*100.+.5),extra,seed,burning);
@@ -377,7 +382,9 @@ void dress(out vec3 albedo){
     float dust=smoothstep(.45,.8,clouded(uv*2.4+seed))*.05;
     radiant=mix(inside*mix(vec3(.82,.92,.9),vec3(1.),night),seen,min(1.,fresnel*2.1))+dust*(1.-night)*.5;
     albedo=vec3(.012); grit=.09;
-  }else{
+  }
+#endif
+  else{
     grit=.55+.3*clouded(uv*9.); 
     albedo*=.9+.16*clouded(uv*3.+seed);
   }

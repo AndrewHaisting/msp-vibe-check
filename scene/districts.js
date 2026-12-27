@@ -37,6 +37,25 @@ export function districtLayer(parent, index, tools, bounds, load, standin) {
     return { root, stages, dispose, ready: false }
   }
 
+  function rehearse(job) {
+    if (!job.cast) {
+      job.meshes = []
+      job.root.traverse(obj => {
+        if (obj.isMesh && obj.visible) job.meshes.push(obj)
+      })
+      job.cast = [...new Map(job.meshes.map(mesh => [mesh.material, mesh])).values()]
+      parent.add(job.root)
+    }
+    const [next] = job.cast
+    for (const mesh of job.meshes) mesh.visible = !next || mesh === next
+    if (job.onstage) job.onstage.frustumCulled = true
+    job.onstage = next
+    if (!next) return true
+    next.frustumCulled = false
+    job.cast.shift()
+    return false
+  }
+
   function advance(job, settle) {
     if (job.waiting) return false
     do {
@@ -53,7 +72,7 @@ export function districtLayer(parent, index, tools, bounds, load, standin) {
     if (job.stages.length) return false
     if (settle || !tools.warm || !job.root.children.length) return true
     job.warming ??= tools.warm(job.root).then(() => { job.ready = true }, () => { job.ready = true })
-    return job.ready
+    return job.ready && rehearse(job)
   }
 
   function reveal({ root, dispose }) {
@@ -75,6 +94,7 @@ export function districtLayer(parent, index, tools, bounds, load, standin) {
   }
 
   function abandon() {
+    work?.root.removeFromParent()
     work?.dispose?.()
     work = undefined
   }

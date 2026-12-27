@@ -175,7 +175,7 @@ test('interactive mount failure rolls back the root and runs district cleanup', 
   assert.throws(() => layer.update(origin, true), /index failed/)
 })
 
-test('stages build one per frame and warm up before the standin gives way', async () => {
+test('stages build one per frame and rehearse each material before the standin gives way', async () => {
   const log = [], standin = { visible: true }
   let warmed
   const tools = { warm: () => new Promise(done => { warmed = done }) }
@@ -193,7 +193,13 @@ test('stages build one per frame and warm up before the standin gives way', asyn
   warmed()
   await Promise.resolve()
   await Promise.resolve()
+  for (const name of ['walls', 'roof']) {
+    visit(origin)
+    const shown = parent.children[0].children.map(mesh => mesh.visible)
+    assert.deepEqual([shown, standin.visible, layer.mounted], [[name === 'walls', name === 'roof'], true, false])
+  }
   visit(origin)
+  assert.ok(parent.children[0].children.every(mesh => mesh.visible && mesh.frustumCulled))
   assert.deepEqual([parent.children.length, standin.visible, layer.mounted], [1, false, true])
   visit(away)
   assert.deepEqual([parent.children.length, standin.visible], [0, true])

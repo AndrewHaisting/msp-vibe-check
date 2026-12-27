@@ -1,6 +1,6 @@
 import code from './fabric.glsl'
 
-export function fabric(T, light, options = {}) {
+export function fabric(T, light, { leaves = false, ...options } = {}) {
   const material = new T.MeshStandardMaterial({ color: 0xffffff, ...options })
   const inked = Boolean(options.map)
   material.onBeforeCompile = shader => {
@@ -23,7 +23,7 @@ export function fabric(T, light, options = {}) {
       'getDirectionalLightInfo( directionalLight, directLight );',
       'getDirectionalLightInfo( directionalLight, directLight );\ndirectLight.color*=sunlit;',
     )
-    shader.fragmentShader = code + shader.fragmentShader
+    shader.fragmentShader = (leaves ? '#define LEAVES\n' : '') + code + shader.fragmentShader
       .replace('#include <map_fragment>', inked ? 'if(texture2D(map,vMapUv).a<.5)discard;' : '')
       .replace('#include <color_fragment>', 'dress(diffuseColor.rgb);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=grit;')
@@ -44,6 +44,6 @@ export function fabric(T, light, options = {}) {
         if(night>.5)reflectedLight.directDiffuse+=diffuseColor.rgb*lampsAt(vBlock,normalize(blockFace+(blockFace.y>.7?vec3(relief.x,0.,relief.y):vec3(0.))*.3));
       `)
   }
-  material.customProgramCacheKey = () => 'tyler-fabric' + inked
+  material.customProgramCacheKey = () => 'tyler-fabric' + inked + leaves
   return material
 }
