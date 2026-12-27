@@ -54,10 +54,32 @@ void main() {
     coating = pale;
   } else if (kind < 7.5) {
     base = vec3(.244,.174,.103)*(.81+pebble);
+  } else if (kind > 8.5) {
+    vec2 st = vec2(section.x,s)/vec2(.286,.143);
+    st.x += mod(floor(st.y),2.)*.5;
+    vec2 joint = (.5-abs(fract(st)-.5))*vec2(.286,.143);
+    float block = fract(sin(dot(floor(st),vec2(17.91,4.23)))*435.83);
+    float bevel = min(joint.x,joint.y)+.007*dust.x;
+    float raised = smoothstep(.002,.014,bevel);
+    base = mix(vec3(.173,.096,.067),vec3(.273,.192,.132),.53+(block-.5)*close);
+    base *= mix(.88,.52+.48*raised,close);
+    base *= 1.+.29*noise.y;
+    curb = band(edge,.244,aa.x);
   } else {
     float plank = fract(s/.17);
     base = vec3(.282,.19,.129)*(.86+.17*sin(floor(s/.17)*53.)*close);
     base *= 1.-.72*band(plank-.5,.021,aa.y/.17)*close;
+    vec2 wood = texture2D(grit,vec2(section.x*.048,s*1.61)).ba-.5;
+    base *= 1.+.67*wood.x+.26*wood.y;
+    float screw = length(vec2(abs(d-.17)-1.04,(plank-.5)*.17));
+    base *= 1.-.68*band(screw,.012,aa.x)*close;
+  }
+  if (kind<5.5 && kind>2.5) {
+    float scuff = smoothstep(.012,.19,edge+.12*noise.x+.061*dust.x);
+    base = mix(vec3(.134,.105,.069),base,scuff);
+    float joint = abs(fract((s+.16*noise.x+.048*dust.y)*.152)-.5)*6.58;
+    float tar = band(joint,.012+.024*abs(dust.x),aa.y)*smoothstep(-.19,.13,noise.y);
+    base *= 1.-tar*.52*close;
   }
   float detail = 1.-smoothstep(.08,.34,aa.x);
   base = mix(base,vec3(.33,.312,.271),curb);

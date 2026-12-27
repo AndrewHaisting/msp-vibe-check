@@ -95,6 +95,7 @@ export function fittings(scene, renderer, local = scene) {
     const pixels = renderer.domElement.height * lens * 0.5
     const eye = camera.position
     local.userData.woodland?.(camera, lens)
+    local.userData.meadow?.(camera)
     local.userData.talus?.(camera, lens)
     for (const { obj, sphere, near, proxy, focus } of silhouettes)
       obj.geometry = buildingShadows || sphere.distanceToPoint(eye) < focus * pixels ? near : proxy

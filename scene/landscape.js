@@ -1,3 +1,4 @@
+import { meadow } from './trails/meadow.js'
 import { streets } from './trails/streets.js'
 import { parkway } from './parkway/terrain.js'
 import { talus } from './river/talus.js'
@@ -20,9 +21,12 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const animate = riparianForest(scene, texture)
   banks(scene, m, texture)
   const stones = talus(scene, geo)
+  const clock = { value: 0 }
+  meadow(scene, night, clock)
   addPaving()
   let phase
   return (t, n) => {
+    clock.value = t
     animate(t, n)
     promenade(n, t)
     for (const advance of works.animations) advance(t)

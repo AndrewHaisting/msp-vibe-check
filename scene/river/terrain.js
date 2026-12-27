@@ -191,6 +191,12 @@ const panorama = `
   float approach=max(inland,high);
   if(approach>0.){
     vec3 district=plateau(site,n,getShadowMask());
+    float verge=(1.-smoothstep(28.,98.,distance(cameraPosition,site)))*smoothstep(.66,.95,n.y);
+    vec3 turf=mix(vec3(.039,.063,.018),vec3(.157,.195,.056),smoothstep(-.8,.7,broad.x+.43*rough.y));
+    turf*=shadow*clamp(.91+.22*grain+.22*rough.x,.46,1.36);
+    turf*=mix(vec3(1.23,1.11,.82),vec3(.053,.084,.154),night);
+    float green=smoothstep(-.016,.021,district.g-district.b)*smoothstep(-.034,.011,district.g-district.r);
+    district=mix(district,turf,verge*mix(.34+.54*green,.32,night));
     gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
   }
 `

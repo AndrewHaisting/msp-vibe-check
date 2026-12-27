@@ -32,7 +32,7 @@ export function markStrip(a, b, radius) {
       cells.get(k).push(segment)
     }
 }
-export function onStrip(x, z) {
+export function onStrip(x, z, inset = 0) {
   const segments = cells.get(key(bin(x), bin(z)))
   if (!segments) return false
   for (const s of segments) {
@@ -40,7 +40,7 @@ export function onStrip(x, z) {
     const t = Math.max(0, Math.min(1, (u * s.dx + v * s.dz) * s.inv))
     u -= s.dx * t
     v -= s.dz * t
-    if (u * u + v * v < s.radius * s.radius) return true
+    if (u * u + v * v < (s.radius - inset) ** 2) return true
   }
   return false
 }

@@ -32,7 +32,8 @@ export function streets(scene, night) {
     }
   })
   strips((type, half, line) => {
-    kind = type
+    kind = type === 1 && half === 3.6 && line[0].x >= 197 && line[0].x < 978 &&
+      Math.abs(line[0].z + 317 + (line[0].x - 200) * .49) < 30 ? 9 : type
     radius = half
     join(line, half)
     for (let j = 1; j < line.length; j++) {
