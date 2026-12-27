@@ -2,7 +2,7 @@ import { ASPHALT, BALLAST, CONCRETE, GRANITE, SOIL, TURF } from '../library/maso
 
 const codes = new Map([[ASPHALT, 0], [CONCRETE, 1], [GRANITE, 1], [TURF, 2], [SOIL, 3], [BALLAST, 3]])
 
-export function sampleGround(parts, { coverage, floor }) {
+export function sampleGround(parts, { coverage, floor }, surface) {
   if (!coverage) return
   const [x, z, u, v] = coverage
   const w = Math.min(25, Math.max(3, 1 + Math.ceil((u - x) / 10)))
@@ -38,8 +38,14 @@ export function sampleGround(parts, { coverage, floor }) {
       }
     }
   }
-  if (samples < grid.length / 4) return
+  if (!surface && samples < grid.length / 4) return
   for (let i = 0; i < grid.length; i++) {
+    if (surface) {
+      const y = surface(x + (i % w) * dx, z + Math.floor(i / w) * dz)
+      const level = Math.max(0, Math.min(63, Math.round((y - floor) * 5) + 32))
+      grid[i] = level * 4 + (grid[i] & 3)
+      continue
+    }
     if (Number.isFinite(height[i])) continue
     let best = Infinity
     for (let j = 0; j < grid.length; j++) {
@@ -52,4 +58,27 @@ export function sampleGround(parts, { coverage, floor }) {
     }
   }
   return [w, h, Buffer.from(grid).toString('base64')]
+}
+
+export function sampleGrade(height, { coverage, floor, extent, surround }, pitch = 4) {
+  if (!coverage) throw Error('A ground surface needs rectangular coverage')
+  const [x, z, w, h] = extent
+  const [left, top, right, bottom] = surround ?? [x, z, x + w, z + h]
+  if (left > coverage[0] || top > coverage[1] || right < coverage[2] || bottom < coverage[3])
+    throw Error('Ground coverage lies outside the surveyed extent')
+  const cols = Math.ceil((right - left) / pitch) + 1
+  const rows = Math.ceil((bottom - top) / pitch) + 1
+  const grid = new Int16Array(cols * rows)
+  for (let j = 0; j < rows; j++) {
+    const z = top + j * (bottom - top) / (rows - 1)
+    let prev = 0
+    for (let i = 0; i < cols; i++) {
+      const x = left + i * (right - left) / (cols - 1)
+      const cm = Math.round((height(x, z) - floor) * 100)
+      if (!Number.isInteger(cm) || Math.abs(cm - prev) > 32767) throw Error('Invalid ground elevation')
+      grid[j * cols + i] = cm - prev
+      prev = cm
+    }
+  }
+  return [cols, rows, Buffer.from(grid.buffer).toString('base64')]
 }

@@ -1,16 +1,15 @@
+import { cutUniforms, districtGround, replaceSurface } from '../engine/grade.js'
 import { sunGLSL } from '../trails/sun.js'
 import { refine } from './refine.js'
 import { grades } from '../trails/grades.js'
 import { poolsGLSL } from '../trails/light.js'
 import { district, surface } from './survey.js'
 import { subgrade } from '../parkway/grade.js'
-import { tylerFloor } from '../tyler/ground.js'
-import { ringFloor } from '../tyler/ring.js'
 import { avenueCut, avenueFloor } from '../avenue/road.js'
 import { trackBed } from './rail-bed.js'
 import { rockGLSL } from './strata.js'
 import { shadeGLSL } from './shade.js'
-import { indexGround, overlays } from './ground.js'
+import { ground, indexGround, overlays } from './ground.js'
 import * as T from 'three'
 import data from './terrain.json' with { type: 'json' }
 import { level } from './course.js'
@@ -88,7 +87,7 @@ export function terrain(scene, maps, shadows, night) {
     soil = new Float32Array(xs.length * 4),
     triangles = new Index(a.length * 3)
   overlays.length = 0
-  overlays.push(avenueFloor, tylerFloor, ringFloor)
+  overlays.push(avenueFloor)
   for (let i = 0; i < xs.length; i++) {
     const x = xs[i] / 4,
       z = zs[i] / 4,
@@ -119,14 +118,15 @@ export function terrain(scene, maps, shadows, night) {
     triangles[i * 3 + 2] = a[i] + b[i]
   }
   const { xyz, strata, index } = refine(original, soil, triangles, grades())
-  indexGround(xyz, index)
+  const mat = new T.MeshLambertMaterial()
+  const replacement = scene.userData.ground = districtGround((x, z) => ground(x, z), mat)
+  indexGround(xyz, index, replacement.height)
   geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   geo.setAttribute('strata', new T.BufferAttribute(strata, 4))
   geo.setIndex(new T.BufferAttribute(index, 1))
   geo.computeVertexNormals()
-  const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, district(maps, shadows, night))
+    Object.assign(s.uniforms, district(maps, shadows, night), replacement.uniforms)
     Object.assign(s.uniforms,scene.userData.sun)
     s.uniforms.pathLight = { value: scene.userData.pathLight }
     s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
@@ -143,10 +143,10 @@ export function terrain(scene, maps, shadows, night) {
       )
     s.fragmentShader =
       sunGLSL + poolsGLSL + shadeGLSL +
-      rockGLSL +
+      cutUniforms + rockGLSL +
       vary +
       `
-      uniform sampler2D grit, scree;
+      uniform sampler2D grit, scree, vergeGrain;
       ${projection}
       vec2 grainAt(vec3 p,vec3 w){
         vec2 sampleA=texture2D(grit,p.yz).ba;
@@ -159,7 +159,7 @@ export function terrain(scene, maps, shadows, night) {
         .replace('#include <shadowmap_pars_fragment>',
           '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
         .replace('#include <fog_fragment>', panorama)
-        .replace('#include <color_fragment>', sediment).replace(
+        .replace('#include <color_fragment>', replaceSurface + sediment).replace(
         '#include <normal_fragment_begin>',
         `
           #include <normal_fragment_begin>
@@ -189,7 +189,9 @@ const panorama = `
     turf*=shadow*clamp(.91+.22*grain+.22*rough.x,.46,1.36);
     turf*=mix(vec3(1.23,1.11,.82),vec3(.053,.084,.154),night);
     float green=smoothstep(-.016,.021,district.g-district.b)*smoothstep(-.034,.011,district.g-district.r);
+    vec3 paving=district;
     district=mix(district,turf,verge*mix(.34+.54*green,.32,night));
+    if(soil.z<0.)district=mix(district,vergeColor(paving,site,vergeGrain),-soil.z);
     gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
   }
   vec2 lawn=site.xz-vec2(1206.4,-201.05);

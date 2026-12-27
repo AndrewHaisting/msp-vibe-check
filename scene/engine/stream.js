@@ -1,5 +1,6 @@
 import { sites, embedded } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
+import { maximumPlaces } from './grade.js'
 import { spatialIndex } from './space.js'
 import { geometry } from './mesh.js'
 import { focusShadows } from '../library/focus.js'
@@ -16,12 +17,16 @@ export function stream(parent, tools, catalog = sites) {
     capacity,
   })
   const grain = noiseBook()
+  if (parent.userData.ground) parent.userData.ground.uniforms.vergeGrain.value = grain
   const focus = focusShadows(tools)
   let noiseReady = false, preparing = false, stats = {}, failed = false
   let start = 0, pending = false
   const idle = { state: 'ready' }
 
   function release(job) {
+    job.grade?.release()
+    job.edge?.removeFromParent()
+    job.edge?.geometry.dispose()
     if (!job.apron) return
     job.apron.removeFromParent()
     job.apron.geometry.dispose()
@@ -35,7 +40,7 @@ export function stream(parent, tools, catalog = sites) {
       const distance = site.box.distanceToPoint(position)
       if (distance < (active.has(site) ? 580 : 490)) candidates.push({ site, distance })
     }
-    const { admitted, deferred } = admission(candidates, 4, capacity)
+    const { admitted, deferred } = admission(candidates, maximumPlaces, capacity)
     for (const [site, job] of active) {
       if (!admitted.some(item => site === item.site)) {
         release(job)
@@ -48,8 +53,10 @@ export function stream(parent, tools, catalog = sites) {
       if (!active.has(site)) {
         const mass = parent.userData.standins?.[site.id]
         const apron = mass?.userData.apron?.(site)
-        if (apron) mass.add(apron)
-        active.set(site, { apron })
+        const grade = site.graded && apron && parent.userData.ground?.add(site)
+        if (grade) parent.add(apron)
+        else if (apron) mass.add(apron)
+        active.set(site, { apron, grade })
       }
       const job = active.get(site)
       if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain })
@@ -74,7 +81,17 @@ export function stream(parent, tools, catalog = sites) {
       const job = active.get(site)
       if (job.place && !job.place.advance(deadline)) unfinished = true
       if (job.place?.mounted) {
-        release(job)
+        if (job.grade) {
+          if (!job.surveyed) {
+            const floor = job.grade.survey(job.place.grade)
+            job.apron.userData.lower(floor)
+            if (floor.mesh) {
+              job.edge = floor.mesh
+              parent.add(job.edge)
+            }
+            job.surveyed = true
+          }
+        } else release(job)
         job.place.distance = distance
         blocks.push(job.place)
       }

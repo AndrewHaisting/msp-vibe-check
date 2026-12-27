@@ -1,5 +1,5 @@
 import data from './around.json' with { type: 'json' }
-import { ring, ringHeight } from '../../tyler/ring.js'
+import { ring, ringHeight, distanceFromCore } from '../../tyler/ring.js'
 import { M } from './tyler-kit.js'
 
 const edge = { left: -200, right: 120, top: -160, bottom: 136 }
@@ -34,33 +34,37 @@ function clip(polygon, axis, limit, keepAbove) {
   return out
 }
 
-function drape(make, polygon, kind, tint, lift, seed, wear) {
-  const xs = polygon.map(p => p[0]), zs = polygon.map(p => p[1])
+function* parcels(x0, z0, x1, z1) {
   const cell = (v, origin) => Math.floor((v - origin) / ring.step)
-  for (let i = cell(Math.min(...xs), ring.left); i <= cell(Math.max(...xs), ring.left); i++) {
-    for (let j = cell(Math.min(...zs), ring.top); j <= cell(Math.max(...zs), ring.top); j++) {
-      const x = ring.left + i * ring.step, z = ring.top + j * ring.step
-      if (modeled(x + ring.step / 2, z + ring.step / 2)) continue
-      let piece = polygon
-      for (const [axis, limit, above] of [[0, x, true], [0, x + ring.step, false], [1, z, true], [1, z + ring.step, false]]) {
-        piece = clip(piece, axis, limit, above)
-        if (piece.length < 3) break
-      }
-      if (piece.length < 3) continue
-      make.face(kind, piece.map(([u, v]) => [u, ringHeight(u, v) + lift, v]), tint, seed, wear, 0, [0, 1, 0])
+  const left = Math.max(0, cell(x0, ring.left)), top = Math.max(0, cell(z0, ring.top))
+  const right = Math.min(ring.columns - 2, cell(x1, ring.left)), bottom = Math.min(ring.rows - 2, cell(z1, ring.top))
+  for (let j = top; j <= bottom; j++) for (let i = left; i <= right; i++) {
+    const x = ring.left + i * ring.step, z = ring.top + j * ring.step
+    const step = distanceFromCore(x + ring.step / 2, z + ring.step / 2) < 24 ? ring.step / 2 : ring.step
+    for (let u = x; u < x + ring.step; u += step) for (let v = z; v < z + ring.step; v += step) {
+      if (!modeled(u + step / 2, v + step / 2)) yield [u, v, u + step, v + step]
     }
   }
 }
 
-export function* yards({ make }) {
-  const cells = []
-  for (let j = 0; j < ring.rows - 1; j++) for (let i = 0; i < ring.columns - 1; i++) cells.push([ring.left + i * ring.step, ring.top + j * ring.step])
-  for (const [x, z] of cells) {
-    if (modeled(x + ring.step / 2, z + ring.step / 2)) continue
-    const at = (u, v) => [u, ringHeight(u, v), v]
-    const u = x + ring.step, v = z + ring.step
+function drape(make, polygon, kind, tint, lift, seed, wear) {
+  const xs = polygon.map(p => p[0]), zs = polygon.map(p => p[1])
+  for (const [x, z, u, v] of parcels(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs))) {
+    let piece = polygon
+    for (const [axis, limit, above] of [[0, x, true], [0, u, false], [1, z, true], [1, v, false]]) {
+      piece = clip(piece, axis, limit, above)
+      if (piece.length < 3) break
+    }
+    if (piece.length < 3) continue
+    make.face(kind, piece.map(([a, b]) => [a, ringHeight(a, b) + lift, b]), tint, seed, wear, 0, [0, 1, 0])
+  }
+}
+
+export function yards({ make }) {
+  const at = (x, z) => [x, ringHeight(x, z), z]
+  for (const [x, z, u, v] of parcels(ring.left, ring.top, ring.right, ring.bottom)) {
+    if (distanceFromCore((x + u) / 2, (z + v) / 2) < 0) continue
     make.face(M.TURF, [at(x, v), at(u, v), at(u, z), at(x, z)], 0x6f7448, 9, 0, 0, [0, 1, 0])
-    if (x === ring.left) yield
   }
 }
 

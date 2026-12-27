@@ -23,7 +23,8 @@ const boundary = `
       float age=clouded(vBlock.xz*.105)*.47+clouded(vBlock.xz*.29)*.32+.56;
       float blend=1.-smoothstep(0.,wide,distance*age);
       vec3 p=cameraPosition+blockTurn*vRay;
-      return mix(color,plateau(p,vec3(0.,1.,0.),1.),blend);
+      vec3 ground=plateau(p,vec3(0.,1.,0.),1.);
+      return mix(color,vergeColor(ground,p,noiseBook),blend);
     }
   #endif
 `

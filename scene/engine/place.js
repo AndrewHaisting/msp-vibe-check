@@ -190,7 +190,7 @@ export function place(parent, site, manifest, tools) {
     light.dispose()
   }
 
-  return { select, advance, dispose, group, floor, light, casters,
+  return { select, advance, dispose, group, floor, light, casters, grade: manifest.grade,
     get shadowBytes() {
       let bytes = light.bytes
       for (const { shading } of lighting.values()) bytes += shading.shadowBytes

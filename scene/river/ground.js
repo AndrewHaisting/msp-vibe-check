@@ -4,7 +4,9 @@ const belowPool = (x, z) => level(x, z) - 1
 export let ground = belowPool
 export let nearbyFaces
 
-export function indexGround(xyz, faces) {
+let surfaceHeight
+export function indexGround(xyz, faces, replacement) {
+  surfaceHeight = replacement
   const step = 24
   const bin = n => Math.floor(n / step)
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
@@ -80,6 +82,8 @@ export function indexGround(xyz, faces) {
 
 export const overlays = []
 export function floorHeight(x, z) {
+  const surface = surfaceHeight?.(x, z)
+  if (surface !== undefined) return surface
   let top = ground(x, z)
   for (const height of overlays) top = Math.max(top, height(x, z))
   return top

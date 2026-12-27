@@ -23,3 +23,21 @@ vec3 plateau(vec3 p, vec3 n, float shade) {
   color*=mix(1.,light*shadow,(1.-night)*rim);
   return aerialPerspective(color,p-cameraPosition);
 }
+
+vec3 vergeColor(vec3 base,vec3 position,sampler2D grain){
+  float proximity=1.-smoothstep(22.,94.,length(position-cameraPosition));
+  if(proximity<=0.)return base;
+  vec2 p=position.xz;
+  float broad=texture2D(grain,p/328.).g-.5;
+  float patchValue=texture2D(grain,p/92.).g-.5;
+  vec2 tuft=texture2D(grain,p/15.).rg-.5;
+  vec2 fine=texture2D(grain,mat2(.268,.118,-.21,.46)*p).rg-.5;
+  float sun=smoothstep(-.2,.23,broad+.59*patchValue);
+  vec3 turf=mix(vec3(.052,.079,.024),vec3(.177,.21,.068),sun);
+  float dry=smoothstep(.14,.43,tuft.y+.44*patchValue+.34*fine.y);
+  turf=mix(turf,vec3(.27,.213,.092),dry*.44);
+  turf*=clamp(.95+.53*tuft.x+.56*tuft.y+.68*fine.x+1.02*fine.y,.17,1.86);
+  turf*=mix(vec3(1.23,1.11,.82),vec3(.053,.084,.154),night);
+  float green=smoothstep(-.016,.021,base.g-base.b)*smoothstep(-.034,.011,base.g-base.r);
+  return mix(base,turf,proximity*mix(.38+.45*green,.42,night));
+}
