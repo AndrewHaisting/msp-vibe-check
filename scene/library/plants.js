@@ -64,10 +64,10 @@ function spray(soup, base, axis, size, roll, center, tile, seed, finish = LEAF) 
   const crown = unit([base[0] - center[0], (base[1] - center[1]) * 1.1 + .06, base[2] - center[2]])
   const shade = Math.min(1, Math.hypot(base[0] - center[0], (base[1] - center[1]) * .8, base[2] - center[2]) / .34)
   const flutter = [roll() - .5, roll() * .9 - .35, roll() - .5]
+  const n = unit(crown.map((c, k) => c + flutter[k] * 1.25 + lift[k] * .35))
   const corners = [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]].map(([u, v], corner) => {
     const bow = (v ? .16 : 0) * size
     const p = base.map((c, k) => c + side[k] * u * size + axis[k] * (v - .08) * size + lift[k] * bow)
-    const n = unit(crown.map((c, k) => c + flutter[k] * 1.25 + side[k] * u * .5 + lift[k] * .35))
     return soup.vertex(p, n, plain, finish, seed, tile << 2 | corner, Math.round(60 + 195 * shade))
   })
   soup.join(corners[0], corners[1], corners[2])

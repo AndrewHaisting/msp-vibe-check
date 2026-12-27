@@ -75,6 +75,11 @@ void main(){
       float flower=open*step(each,bloom.a);
       tint=mix(tint,bloom.rgb*(.92+.16*each),flower);
       if(each<bare*.97&&flower<.5&&leaf.a<.5)p=root.xyz;
+#ifndef COVER
+      vec3 toward=root.xyz-cameraPosition;
+      float heights=length(toward)/max(root.w,1.);
+      if(dot(n,normalize(toward))>mix(1.1,.15+.3*fract(each*7.3),smoothstep(2.5,5.,heights)))p=root.xyz;
+#endif
     }
   }
   tint*=tint.r>=0.?1.:0.;
