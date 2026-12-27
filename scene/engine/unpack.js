@@ -21,6 +21,6 @@ export async function unpack(compressed) {
   }
   const plants = parts[2] ? new Uint16Array(parts[2].slice().buffer) : new Uint16Array()
   const lamps = parts[3] ? new Float32Array(parts[3].slice().buffer) : new Float32Array()
-  const sparks = parts[4] ? new Float32Array(parts[4].slice().buffer) : new Float32Array()
-  return { sparks, origin: head.origin, step: head.step, groups: head.groups, instances: head.instances, vertices, indices, plants, lamps }
+  const sparks = parts[4] ? parts[4].slice() : new Uint8Array()
+  return { sparks, glints: head.sparks, origin: head.origin, step: head.step, groups: head.groups, instances: head.instances, vertices, indices, plants, lamps }
 }

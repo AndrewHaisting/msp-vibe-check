@@ -112,3 +112,8 @@ export function address(lat, lon) {
   return new Vector3(launch.x + scale * (east * e - south * north), 0,
     launch.z + scale * (-south * e - east * north))
 }
+
+export function farPlane(height) {
+  const y = Math.max(0, height)
+  return Math.max(18000, Math.sqrt(y * (2 * earthRadius + y)) + 1500)
+}

@@ -4,6 +4,7 @@ const wildflowers = 'https://minnesotawildflowers.info/'
 const forestry = 'https://trees.umn.edu/'
 
 export const species = {
+  rock: { model: 'rock', leaf: 0x7d7566, autumn: 0x7d7566, height: [.1, 2], identity: 'generic' },
   tree: { model: 'oval', leaf: 0x5c7046, autumn: 0xb08a3a, bark: 0x5f564a, height: [6, 16], identity: 'generic' },
   bankTree: { model: 'spreading', leaf: 0x5a6e3c, autumn: 0xb59a40, bark: 0x5a5246, height: [6, 22], identity: 'generic' },
   shrub: { model: 'shrub', leaf: 0x63703c, autumn: 0x8f5a34, bark: 0x5f564a, height: [.5, 3], identity: 'generic' },

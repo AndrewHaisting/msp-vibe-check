@@ -1,3 +1,4 @@
+const graceMs = 1500
 const patience = [400, 1200, 3000, 8000, 15000]
 
 export function loader({ base, workers, concurrency = 8 }) {
@@ -26,19 +27,20 @@ export function loader({ base, workers, concurrency = 8 }) {
     if (!job) jobs.set(key, job = { key, bytes, tries: 0, waitUntil: 0 })
     job.urgency = job.wanted ? Math.max(job.urgency, urgency) : urgency
     job.wanted = true
+    job.wantedAt = performance.now()
   }
 
-  function pump() {
+  function pump(least = 0) {
     const now = performance.now()
     const idle = []
     for (const job of jobs.values()) {
       if (!job.wanted) {
         if (job.id === undefined) jobs.delete(job.key)
-        else if (!job.cancelled) {
+        else if (!job.cancelled && now - job.wantedAt > graceMs) {
           job.cancelled = true
           job.worker.postMessage({ id: job.id, cancel: true })
         }
-      } else if (job.id === undefined && job.waitUntil <= now) idle.push(job)
+      } else if (job.id === undefined && job.waitUntil <= now && (job.urgency >= least || !active.size)) idle.push(job)
       job.wanted = false
     }
     if (active.size >= concurrency || !idle.length) return

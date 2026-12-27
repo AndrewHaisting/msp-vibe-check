@@ -27,7 +27,8 @@ export function garden(renderer, uniforms, catalog) {
   uniforms.speciesBook = { value: speciesBook(catalog.species) }
   let crowded = 0
   const spare = [[0, across * rows]]
-  const models = catalog.models.map(entry => ({ ...entry, shape: undefined }))
+  const models = catalog.models.map(entry => ({ ...entry, held: [], levels: [] }))
+  const asked = new Set()
 
   function take(count) {
     const i = spare.findIndex(([, size]) => size >= count)
@@ -45,6 +46,28 @@ export function garden(renderer, uniforms, catalog) {
       spare[i - 1][1] += spare[i][1]
       spare.splice(i, 1)
     }
+  }
+
+  function adopt(index, part, shape, groups, grid) {
+    models[index].held[part] = true
+    for (const group of groups) models[index].levels[group.order] = { shape, group, grid }
+  }
+
+  function wanted(visit) {
+    models.forEach(({ parts, held }, index) => parts.forEach(({ file, bytes }, part) => {
+      if (!held[part] && (!part || asked.has(index))) visit(file, bytes, index, part)
+    }))
+  }
+
+  function closest(model, order) {
+    const { levels } = models[model]
+    if (levels[order]) return order
+    if (order < 2) asked.add(model)
+    for (let step = 1; step < 5; step++) {
+      if (levels[order + step]) return order + step
+      if (levels[order - step]) return order - step
+    }
+    return -1
   }
 
   function plant({ origin, step }, words) {
@@ -83,8 +106,7 @@ export function garden(renderer, uniforms, catalog) {
     function bed(model, order) {
       const key = model * 8 + order
       if (!beds.has(key)) {
-        const { shape, groups, grid } = models[model]
-        const group = groups[order], geometry = new InstancedBufferGeometry()
+        const { shape, group, grid } = models[model].levels[order], geometry = new InstancedBufferGeometry()
         geometry.setAttribute('words', shape.attributes.words)
         geometry.setIndex(shape.index)
         geometry.setDrawRange(group.start, group.count)
@@ -110,9 +132,10 @@ export function garden(renderer, uniforms, catalog) {
           const pixels = height * scale / Math.sqrt(d2 + .01)
           if (pixels < smallest) continue
           const model = kinds[i]
-          if (!models[model].shape) continue
           let order = coarsest
           while (order < 4 && pixels < steps[order]) order++
+          order = closest(model, order)
+          if (order < 0) continue
           const b = bed(model, order)
           if (b.count === b.slots.length) {
             const wider = new Uint32Array(b.count * 2)
@@ -151,5 +174,5 @@ export function garden(renderer, uniforms, catalog) {
     }
     return { fill, meshes }
   }
-  return { plant, lists, models, get crowded() { return crowded } }
+  return { plant, lists, models, adopt, wanted, get bare() { return models.some(m => !m.held[0]) }, get crowded() { return crowded } }
 }

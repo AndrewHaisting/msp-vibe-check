@@ -4,10 +4,12 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import { boundsOf, byLayer, pack } from './pack.js'
 import { distill, sparkBlock } from './glow.js'
 import { stride } from './soup.js'
+import { survivors, weld } from './weld.js'
 
-export const limits = { triangles: 20000, coarse: 26000, smallest: 4, finest: 1400 }
+export const limits = { triangles: 20000, coarse: 20000, smallest: 4, finest: 1400 }
 export const pageDepth = 3
 const finestGlow = .02
+const coarseGrain = .1
 const none = () => ({ position: new Float32Array(), traits: new Uint8Array(), index: new Uint32Array(), instances: [], lamps: [], sparks: [], error: 0 })
 export const ready = Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready])
 
@@ -74,7 +76,12 @@ function reduce({ position, traits, index }, error) {
     const kept = groups.map(g => {
       const [result, reached] = MeshoptSimplifier.simplifyWithAttributes(g.index, local, 3, looks, 6, weights, null, Math.floor(g.index.length * share / 3) * 3, tolerance, ['Permissive', 'Prune', 'ErrorAbsolute'])
       worst = Math.max(worst, reached)
-      return result
+      if (tolerance < coarseGrain) return result
+      const massed = survivors(local, traits, g.index, result, tolerance / extent)
+      const joined = new Uint32Array(result.length + massed.length)
+      joined.set(result)
+      joined.set(massed, result.length)
+      return joined
     })
     const total = kept.reduce((n, k) => n + k.length, 0)
     const joined = new Uint32Array(total)
@@ -148,13 +155,19 @@ function lampBlock(lamps) {
   return data
 }
 
-export function describe(content, save, kinds, children) {
+function weightOf(low, high, landmarks) {
+  let most = 1
+  for (const { x, z, radius, weight } of landmarks) if (Math.hypot(Math.max(low[0] - x, 0, x - high[0]), Math.max(low[2] - z, 0, z - high[2])) < radius) most = Math.max(most, weight)
+  return high[0] - low[0] > 400 ? 1 : most
+}
+
+export function describe(content, save, kinds, landmarks, children) {
   const { position, traits, index, instances, lamps, sparks, error } = content
   const plants = instanceBlock(instances, kinds)
-  const lights = lampBlock(lamps)
+  const lights = lampBlock(lamps), glints = sparkBlock(sparks)
   const packed = pack(position, traits, byLayer(index, traits), {
-    instances: { count: plants.count, origin: plants.origin.map(v => Number.isFinite(v) ? v : 0), step: plants.step || 1 }, lamps: lamps.length,
-  }, [plants.data, lights, sparkBlock(sparks)])
+    instances: { count: plants.count, origin: plants.origin.map(v => Number.isFinite(v) ? v : 0), step: plants.step || 1 }, lamps: lamps.length, sparks: { origin: glints.origin, step: glints.step },
+  }, [plants.data, lights, glints.data], error / 10)
   const [low, high] = boundsOf(position)
   for (const { x, y, z, height, spread, grown = 1 } of instances) {
     const r = height * grown * .45 * Math.max(1, spread)
@@ -168,7 +181,7 @@ export function describe(content, save, kinds, children) {
   const round = v => Math.round(v * 100) / 100
   return {
     file: save(packed.bytes, 'tile'), bytes: packed.bytes.length, gpu: packed.gpu, triangles: packed.corners / 3, plants: instances.length,
-    error: Math.round(error * 1e4) / 1e4, low: low.map(round), high: high.map(round), ...children && { children },
+    error: Math.round(Math.max(error * weightOf(low, high, landmarks), ...children?.map(c => c.error) ?? []) * 1e4) / 1e4, low: low.map(round), high: high.map(round), ...children && { children },
   }
 }
 
@@ -180,20 +193,20 @@ export function paginate(node, save, depth = pageDepth) {
   return { ...rest, page }
 }
 
-export function combine(results, size, save, kinds) {
+export function combine(results, size, save, kinds, landmarks) {
   const merged = merge(results.map(r => r.content))
   const error = size / limits.finest
-  const lit = error > finestGlow ? distill(merged, Math.max(.15, error * 3)) : merged
-  const small = reduce(lit, error)
+  const lit = error > finestGlow ? distill(merged, Math.max(.15, error * 4)) : merged
+  const small = reduce(weld(lit), error)
   const content = { ...small, sparks: lit.sparks, instances: thin(merged.instances, error), lamps: gather(merged.lamps, size), error: small.error + merged.error }
-  return { content, node: describe(content, save, kinds, results.map(r => r.node)) }
+  return { content, node: describe(content, save, kinds, landmarks, results.map(r => r.node)) }
 }
 
-export function grow(content, x, z, size, save, kinds) {
+export function grow(content, x, z, size, save, kinds, landmarks) {
   const { position, traits, index, instances, lamps } = content
   const triangles = index.length / 3
   if (!triangles && !instances.length && !lamps.length) return
-  if (size <= limits.smallest || triangles <= limits.triangles && instances.length < 6000) return { content: { ...content, sparks: [], error: 0 }, node: describe({ ...content, sparks: [], error: 0 }, save, kinds) }
+  if (size <= limits.smallest || triangles <= limits.triangles && instances.length < 6000) return { content: { ...content, sparks: [], error: 0 }, node: describe({ ...content, sparks: [], error: 0 }, save, kinds, landmarks) }
   const half = size / 2, cx = x + half, cz = z + half
   const quarter = (u, v) => (u >= cx ? 1 : 0) + (v >= cz ? 2 : 0)
   const which = new Uint8Array(triangles), counts = [0, 0, 0, 0]
@@ -210,7 +223,7 @@ export function grow(content, x, z, size, save, kinds) {
     ...compact(position, traits, list), sparks: [], error: 0,
     instances: instances.filter(p => quarter(p.x, p.z) === q), lamps: lamps.filter(l => quarter(l.spot[0], l.spot[2]) === q),
   }))
-  const results = parts.map((part, q) => grow(part, q & 1 ? cx : x, q & 2 ? cz : z, half, save, kinds)).filter(Boolean)
-  return combine(results, size, save, kinds)
+  const results = parts.map((part, q) => grow(part, q & 1 ? cx : x, q & 2 ? cz : z, half, save, kinds, landmarks)).filter(Boolean)
+  return combine(results, size, save, kinds, landmarks)
 }
 export { none }

@@ -15,29 +15,45 @@ export function gap(node, x, y, z) {
   return Math.sqrt(u * u + v * v + w * w)
 }
 
-export function choose(root, { eye, scale, tolerance, inView, frame, want, open }) {
+function standingIn(node) {
+  let at = node.parent
+  while (at && !at.tile) at = at.parent
+  return at ? at.error : 1e6
+}
+
+const patient = 4
+
+export function choose(root, { eye, scale, tolerance, inView, frame, want, open, rough = Infinity }) {
   const drawn = []
   const [x, y, z] = eye
-  let missing = 0
+  let missing = 0, blur = 0
 
   function need(node, urgency) {
     node.used = frame
     if (!node.tile) want(node, urgency)
   }
 
-  function cover(node) {
+  function cover(node, awaited = false) {
     const distance = Math.max(.25, gap(node, x, y, z))
     const seen = inView(node)
     const pixels = node.error * scale / distance / (seen ? 1 : 5)
-    const urgency = (seen ? 4 : 1) * Math.min(1e6, (node.high[0] - node.low[0] + 1) * scale / (distance + 2))
+    const shown = node.tile ? 0 : standingIn(node) * scale / distance
+    const ranked = awaited ? Math.min(patient, shown * .01) : shown
+    const urgency = seen ? ranked : Math.min(patient, ranked * .04)
+    const opening = seen && !awaited && pixels <= rough && shown > rough
     const refine = pixels > tolerance && (node.children || node.page)
     const start = drawn.length
     if (refine) {
-      if (!node.children) open(node, urgency)
-      if (node.depth % skeleton === 0 || !node.children) need(node, urgency * 40)
+      if (!node.children) {
+        open(node, pixels)
+        if (seen) blur = Math.max(blur, node.tile ? pixels : shown)
+      }
+      if (opening) need(node, urgency)
+      else if (!node.parent) need(node, urgency)
+      else if (node.depth % skeleton === 0 || !node.children) need(node, Math.min(patient, urgency))
       if (node.children) {
         let whole = true
-        for (const child of node.children) if (!cover(child)) whole = false
+        for (const child of node.children) if (!cover(child, awaited || opening)) whole = false
         if (whole) {
           node.used = frame
           return true
@@ -49,19 +65,22 @@ export function choose(root, { eye, scale, tolerance, inView, frame, want, open 
         drawn.push(node)
         return true
       }
-      return false
+      return !seen
     }
     need(node, urgency)
     if (node.tile) {
       drawn.push(node)
       return true
     }
-    if (seen) missing++
+    if (seen) {
+      missing++
+      blur = Math.max(blur, shown)
+    }
     if (node.children && node.children.every(resident)) {
       for (const child of node.children) gather(child)
       return true
     }
-    return false
+    return !seen
   }
 
   const resident = node => Boolean(node.tile) || Boolean(node.children?.every(resident))
@@ -72,5 +91,5 @@ export function choose(root, { eye, scale, tolerance, inView, frame, want, open 
   }
 
   cover(root)
-  return { drawn, missing }
+  return { drawn, missing, blur }
 }

@@ -6,6 +6,10 @@ import { stride } from './soup.js'
 export const vertexBytes = 16
 
 function octahedral(x, y, z, out, at) {
+  if (Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) < 1) {
+    out[at] = out[at + 1] = -128
+    return
+  }
   const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1
   let u = x / l, v = y / l
   if (z < 0) [u, v] = [(1 - Math.abs(v)) * (u < 0 ? -1 : 1), (1 - Math.abs(u)) * (v < 0 ? -1 : 1)]
@@ -25,11 +29,11 @@ export function boundsOf(position, count = position.length / 3) {
 
 const pad = bytes => Buffer.concat([Buffer.from(bytes), Buffer.alloc((4 - bytes.length % 4) % 4)])
 
-export function pack(position, traits, groups, extra = {}, sections = []) {
+export function pack(position, traits, groups, extra = {}, sections = [], finest = .0008) {
   const count = position.length / 3
   const [low, high] = count ? boundsOf(position) : [[0, 0, 0], [0, 0, 0]]
   const span = Math.max(high[0] - low[0], high[1] - low[1], high[2] - low[2], .001)
-  const step = 2 ** Math.ceil(Math.log2(span / 65000))
+  const step = 2 ** Math.ceil(Math.log2(Math.max(finest, span / 65000)))
   const origin = low.map(v => Math.floor(v / step) * step)
   const vertices = new Uint8Array(count * vertexBytes)
   const words = new Uint16Array(vertices.buffer), signed = new Int8Array(vertices.buffer)

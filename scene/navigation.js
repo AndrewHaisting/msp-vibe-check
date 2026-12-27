@@ -1,7 +1,6 @@
 import { crossingHeight } from './trails/deck-floor.js'
 import { nicolletStreetFloor } from './river/rail-bed.js'
-import { climb, fieldOfView } from './ascent.js'
-import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
+import { cityEdge, range } from './globe.js'
 import { MathUtils, Vector3 } from 'three'
 import { floorHeight } from './river/ground.js'
 import { surfaceLevel } from './river/course.js'
@@ -9,7 +8,6 @@ import data from './river/terrain.json' with { type: 'json' }
 import { edgeZ, inlandZ, walkY, first, last, eyeHeight } from './parkway/profile.js'
 import { bend, grade, origin, outer, skew, start, end } from './alignment.js'
 
-const { clamp } = MathUtils
 const cos = Math.cos(skew)
 const sin = Math.sin(skew)
 const sideLimit = outer + 0.9
@@ -83,25 +81,4 @@ export function nearPlane(position) {
   const { x, y, z } = position
   const distance = Math.max(first - x, x - last, edgeZ(x) - z, z - inlandZ(x), y - walkY(x) - 3)
   return MathUtils.lerp(0.085, near, MathUtils.smoothstep(distance, 0.6, 5))
-}
-
-export { earthRadius }
-
-export function farPlane(height) {
-  const y = Math.max(0, height)
-  return Math.max(18000, Math.sqrt(y * (2 * earthRadius + y)) + 1500)
-}
-
-export const camera = {
-  climb, travelGlobe,
-  position: launch,
-  up: new Vector3(0, 1, 0),
-  frame(aspect) {
-    const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
-    const tall = clamp((0.79 - aspect) / 0.27, 0, 1)
-    const bearing = 0.094 - pan * 0.036
-    const pitch = 0.052 - tall * 0.028
-    const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
-    return { target: direction.add(this.position), fov: fieldOfView(aspect) }
-  },
 }

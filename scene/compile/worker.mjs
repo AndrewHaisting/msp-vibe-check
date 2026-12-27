@@ -12,7 +12,7 @@ parentPort.on('message', ({ id, key, kind, x, z, size, content, results }) => {
     utimesSync(known, new Date(), new Date())
     return parentPort.postMessage({ id, result: deserialize(readFileSync(known)), reused: true })
   }
-  const result = kind === 'grow' ? grow(content, x, z, size, save, workerData.kinds) : combine(results, size, save, workerData.kinds)
+  const result = kind === 'grow' ? grow(content, x, z, size, save, workerData.kinds, workerData.landmarks) : combine(results, size, save, workerData.kinds, workerData.landmarks)
   writeFileSync(known + '.' + id, serialize(result))
   renameSync(known + '.' + id, known)
   const buffers = result ? [...new Set([result.content.position.buffer, result.content.traits.buffer, result.content.index.buffer])] : []

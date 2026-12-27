@@ -26,6 +26,9 @@ void main(){
   }else if(trait.x==20.){
     vec2 uv=vec2((site.x+site.z)*.7,site.y*.42);
     albedo*=.45+1.5*texture(bark,uv).g;
+  }else if(trait.x==13.){
+    vec2 uv=abs(n.y)>.6?site.xz:vec2(site.x+site.z,site.y);
+    albedo*=(.6+.55*clouded(uv*2.3))*(.75+.5*haze2(uv*31.));
   }else{
     if(!gl_FrontFacing&&trait.x==19.)n=normalize(vec3(-n.x,n.y,-n.z));
     through=.45;

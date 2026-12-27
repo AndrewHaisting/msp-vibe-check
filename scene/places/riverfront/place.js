@@ -12,7 +12,7 @@ import { ringed } from '../../tyler/ring.js'
 import { walkStreets } from '../../street-plan.js'
 import streetData from '../../assets/flight/streets.bin'
 import { encodeTone } from '../../compile/soup.js'
-import { FOAM, GLOW, PATH, STONE, WATER } from '../../library/finishes.js'
+import { FOAM, GLOW, PATH, WATER } from '../../library/finishes.js'
 
 const hash = (x, z) => { const n = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return n - Math.floor(n) }
 
@@ -24,29 +24,12 @@ function plantTrees({ grow }, trees) {
   }
 }
 
-function layStones({ soup }, cells) {
+function layStones({ grow }, cells) {
   for (const { ledges, stones } of cells) for (const rows of [ledges, stones]) for (let i = 0; i < rows.length; i += 12) {
     const [x, y, z, , w, h, d, , c, s, seed, shelf] = rows.subarray(i, i + 12)
     if (!shelf && w < .22) continue
-    const mix = (a, b) => a + (b - a) * seed
-    const color = encodeTone(...(shelf ? [mix(.137, .397), mix(.114, .321), mix(.091, .239)] : [mix(.09, .30), mix(.08, .25), mix(.07, .18)]))
-    const corner = (u, v, t, k) => {
-      const j = ((seed * 91.7 + k * .37) % 1 - .5) * .5
-      const a = u * w * (1 + j), b = t * d * (1 - j)
-      return [x + a * c + b * s, y + v * h * (1 + j), z - a * s + b * c]
-    }
-    const top = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, t], k) => corner(u * .72, 1, t * .72, k))
-    const foot = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, t], k) => corner(u, -.7, t, k + 4))
-    const face = points => {
-      const [p, q, r] = points
-      const a = q.map((v, k) => v - p[k]), b = r.map((v, k) => v - p[k])
-      const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1
-      const ids = points.map(v => soup.vertex(v, n.map(m => m / l), color, STONE, seed * 255, 45))
-      soup.join(ids[0], ids[1], ids[2])
-      soup.join(ids[0], ids[2], ids[3])
-    }
-    face(top.slice().reverse())
-    for (let k = 0; k < 4; k++) face([top[k], top[(k + 1) % 4], foot[(k + 1) % 4], foot[k]])
+    const height = Math.max(.08, h * 1.5)
+    grow('rock', x, y - height * .25, z, height, { spread: Math.min(3.9, Math.sqrt(w * d) * 2.1 / height), yaw: Math.atan2(s, c), tone: shelf ? .45 + seed * .55 : seed * .7 })
   }
 }
 
@@ -117,6 +100,7 @@ export default function riverfront(city, { type }) {
   if (process.env.VERBOSE) console.log(Object.fromEntries(skipped))
   signs.print(place.soup)
   place.radiate()
+  place.emphasize(-6, -8, 16, 10)
   floodTowers(place)
   layStones(place, stones)
   fillRiver(place, water)

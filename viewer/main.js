@@ -1,5 +1,6 @@
 import { MathUtils, WebGLRenderer } from 'three'
-import { camera as opening, constrain, farPlane, nearPlane } from '../scene/navigation.js'
+import { opening } from '../scene/opening.js'
+import { farPlane } from '../scene/globe.js'
 import { createEngine } from '../scene/engine/engine.js'
 import { chicago } from '../scene/engine/sun.js'
 import { surfaceLevel } from '../scene/river/course.js'
@@ -23,6 +24,8 @@ async function start() {
   const gl = renderer.getContext()
   const engine = await createEngine(renderer, { ...CITY, waterLevel: surfaceLevel, profile: compact ? 'compact' : 'desktop', worker: () => new Worker(CITY.worker) })
   engine.setTime(hours.day)
+  let ground
+  const constrain = (position, previous) => ground?.constrain(position, previous)
   const view = createCamera({ camera: opening, metersPerUnit: 1 })
   const { camera } = view
   const keys = new Set()
@@ -78,7 +81,7 @@ async function start() {
   }
 
   function lens(eye) {
-    eye.near = nearPlane(eye.position)
+    eye.near = ground?.nearPlane(eye.position) ?? .1
     eye.far = farPlane(eye.position.y)
     eye.updateProjectionMatrix()
   }
@@ -90,8 +93,8 @@ async function start() {
 
   let missingSince
   function report(now) {
-    const { missing, failing } = engine.status
-    if (!missing) {
+    const { sharp, failing } = engine.status
+    if (sharp) {
       missingSince = undefined
       notice.hidden = true
       return
@@ -134,11 +137,12 @@ async function start() {
     location.reload()
   })
 
-  const warmed = engine.warm()
+  const warmed = engine.warm().then(() => performance.mark('warm'))
   render()
   await warmed
   while (render()) {
-    if (engine.status.missing === 0 && engine.counts.tiles > 0) break
+    if (engine.status.sharp) break
+    if (JOURNAL_CAPTURE) (window.opening ??= []).push([Math.round(performance.now()), Math.round(engine.status.blur), engine.status.downloaded])
     if (engine.status.failing) notice.textContent = 'Connection trouble. Retrying…'
     await new Promise(resolve => setTimeout(resolve, 16))
   }
@@ -169,7 +173,7 @@ async function start() {
     }
   }
   renderer.setAnimationLoop(draw)
-  await engine.survey()
+  await Promise.all([import('../scene/navigation.js').then(module => { ground = module }), engine.refine()])
   dirty = true
 }
 

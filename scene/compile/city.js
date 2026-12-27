@@ -8,7 +8,7 @@ const triangulate = path => ShapeUtils.triangulateShape(path.map(([x, z]) => new
 const linear = tint => new Color(tint).toArray()
 
 export function city({ type, species }) {
-  const soups = [], lamps = [], instances = []
+  const soups = [], lamps = [], instances = [], landmarks = []
   function place(name, { origin = [0, 0], heading = 0 } = {}) {
     const soup = new Soup({ origin, heading })
     const marks = []
@@ -28,9 +28,13 @@ export function city({ type, species }) {
     }
     return {
       soup, lamp, grow, make: mason(soup), light: { lamp }, letters: { write: writer(soup, type) }, shapes: { triangulate },
+      emphasize(x, z, radius, weight) {
+        const [u, , w] = world([x, 0, z])
+        landmarks.push({ x: u, z: w, radius, weight })
+      },
       radiate(options) { radiate(soup, lamps, options) },
       from(source) { marks.push({ source, vertex: soup.vertices }) },
     }
   }
-  return { place, soups, lamps, instances }
+  return { place, soups, lamps, instances, landmarks }
 }

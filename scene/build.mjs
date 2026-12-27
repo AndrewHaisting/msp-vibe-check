@@ -7,6 +7,7 @@ import { compile, tileStore } from './compile/compile.mjs'
 
 const viewer = new URL('../viewer/', import.meta.url)
 const images = {
+  leaves: new URL('./assets/sprays-small.webp', import.meta.url),
   sprays: new URL('./assets/sprays.webp', import.meta.url),
   bark: new URL('./assets/bark.webp', import.meta.url),
   meridian: new URL('./assets/flight/meridian.avif', import.meta.url),
@@ -15,9 +16,9 @@ const types = { js: 'text/javascript', webp: 'image/webp', avif: 'image/avif' }
 
 function bundle(entry, define = {}, format = 'iife') {
   return build({
-    absWorkingDir: fileURLToPath(viewer), entryPoints: [entry], bundle: true, minify: true, write: false,
-    format, target: 'es2022', define, loader: { '.glsl': 'text', '.bin': 'binary' },
-  }).then(result => result.outputFiles[0].contents)
+    absWorkingDir: fileURLToPath(viewer), entryPoints: [entry], bundle: true, minify: true, write: false, outdir: 'out',
+    format, splitting: format === 'esm', entryNames: '[hash]-viewer', chunkNames: '[hash]-part', target: 'es2022', define, loader: { '.glsl': 'text', '.bin': 'binary' },
+  }).then(result => result.outputFiles.map(({ path, contents }) => ({ name: basename(path), body: contents })))
 }
 
 export async function buildSite({ journal = false, city } = {}) {
@@ -37,8 +38,9 @@ export async function buildSite({ journal = false, city } = {}) {
   ])
   const urls = Object.fromEntries(Object.entries(images).map(([name, url], i) => [name, publish(basename(url.pathname), pictures[i])]))
   const catalog = JSON.parse(await readFile(join(tiles, 'city.json'), 'utf8'))
-  const code = await bundle('main.js', { JOURNAL_CAPTURE: JSON.stringify(journal), CITY: JSON.stringify({ base: './city/', images: urls, worker: publish('unpack.js', unpacker), catalog }) })
-  const main = publish('viewer.js', code)
+  const parts = await bundle('main.js', { JOURNAL_CAPTURE: JSON.stringify(journal), CITY: JSON.stringify({ base: './city/', images: urls, worker: publish('unpack.js', unpacker[0].body), catalog }) }, 'esm')
+  for (const { name, body } of parts) files.set(name, { body: Buffer.from(body), type: types.js })
+  const main = './' + parts.find(p => p.name.endsWith('-viewer.js')).name
   const html = template.replace('THREE_LICENSE', () => license.trimEnd()).replace('/* CSS */', () => css).replace('VIEWER_SCRIPT', main)
   return { html, files, tiles }
 }
@@ -47,7 +49,7 @@ export async function exportSite(folder, options) {
   const { html, files, tiles } = await buildSite(options)
   await rm(join(folder, 'city'), { recursive: true, force: true })
   await mkdir(join(folder, 'city'), { recursive: true })
-  const ours = /^[0-9a-f]{12}-/
+  const ours = /^([0-9a-f]{12}|[0-9A-Z]{8})-/
   for (const name of await readdir(folder)) if (ours.test(name)) await rm(join(folder, name))
   for (const [name, { body }] of files) await writeFile(join(folder, name), body)
   for (const name of JSON.parse(await readFile(join(tiles, 'files.json'), 'utf8'))) await copyFile(join(tileStore, name), join(folder, 'city', name))

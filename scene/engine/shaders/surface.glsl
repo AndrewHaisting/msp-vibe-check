@@ -80,13 +80,13 @@ vec4 laneMarks(vec2 at, float half_, float kind, vec3 base, vec2 uv, float px, o
 
 void main(){
   float kind=trait.x, seed=trait.y, age=trait.z/100., extra=trait.w/100.;
-  vec3 n=normalize(face);
   vec3 ray=site-cameraPosition;
+  vec3 flatN=normalize(cross(dFdx(site),dFdy(site)));
+  if(dot(flatN,ray)>0.)flatN=-flatN;
+  vec3 n=dot(face,face)<.8?flatN:normalize(face);
 #ifdef CUT
   if(dot(n,ray)>0.&&kind==21.)n=-n;
 #else
-  vec3 flatN=cross(dFdx(site),dFdy(site));
-  if(dot(flatN,ray)>0.)flatN=-flatN;
   if(dot(n,flatN)<0.)n=-n;
 #endif
   float c=cos(frame), s=sin(frame);

@@ -1,4 +1,5 @@
-import { camera, earthRadius } from './navigation.js'
+import { earthRadius } from './globe.js'
+import { opening as camera } from './opening.js'
 import air from './air.glsl'
 import survey from './survey.glsl'
 import planet from './planet.glsl'

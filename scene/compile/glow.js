@@ -54,7 +54,15 @@ export function radiate(soup, lamps, { cell = 1.6, faintest = .02 } = {}) {
 }
 
 export function sparkBlock(sparks) {
-  const data = new Float32Array(sparks.length * 7)
-  sparks.forEach(({ at, energy, area }, i) => data.set([...at, Math.sqrt(area * facingShare), ...energy], i * 7))
-  return data
+  const origin = [0, 1, 2].map(k => sparks.length ? Math.min(...sparks.map(s => s.at[k])) : 0)
+  const span = Math.max(1, ...sparks.flatMap(s => s.at.map((v, k) => v - origin[k])))
+  const step = span / 65535, data = new Uint8Array(sparks.length * 12), words = new Uint16Array(data.buffer)
+  sparks.forEach(({ at, energy, area }, i) => {
+    at.forEach((v, k) => { words[i * 6 + k] = Math.round((v - origin[k]) / step) })
+    words[i * 6 + 3] = Math.min(65535, Math.round(Math.sqrt(area * facingShare) * 256))
+    const scale = Math.ceil(Math.log2(Math.max(...energy, 1e-6)))
+    energy.forEach((v, k) => { data[i * 12 + 8 + k] = Math.min(255, Math.round(v / 2 ** scale * 255)) })
+    data[i * 12 + 11] = scale + 128
+  })
+  return { data, origin, step }
 }

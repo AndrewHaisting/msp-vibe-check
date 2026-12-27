@@ -32,7 +32,8 @@ void main(){
   vec4 grid=modelMatrix[0];
   float pull=modelMatrix[1].x;
   vec3 p=vec3(float(words.x&65535u),float(words.x>>16),float(words.y&65535u))*grid.w+grid.xyz;
-  vec3 n=opened(vec2(signedAt(words.y,16),signedAt(words.y,24)));
+  vec2 folded=vec2(signedAt(words.y,16),signedAt(words.y,24));
+  vec3 n=folded.x<-1.001?vec3(0.):opened(folded);
   tint=vec3(byteAt(words.z,0),byteAt(words.z,8),byteAt(words.z,16))/255.;
   tint*=tint;
   uint corner=words.z>>24;
@@ -51,7 +52,7 @@ void main(){
   float bend=trait.w/255.;
   int which=int(trait.z)&3;
   card=vec2(which==1||which==2?1.:0.,which>1?1.:0.);
-  if(trait.x!=20.){
+  if(trait.x!=20.&&trait.x!=13.){
     float gust=sin(clock*1.3+root.x*.21+root.z*.17)+.5*sin(clock*3.1+q.x*2.+q.y*3.+root.x);
     q.xz+=gust*.012*p.y*p.y*min(root.w,9.)*bend;
   }
@@ -62,6 +63,7 @@ void main(){
   float open=smoothstep(days.x+hue*4.,days.x+8.+hue*4.,season)*(1.-smoothstep(days.y-12.+hue*4.,days.y+hue*4.,season));
   float vary=.78+.44*hue;
   if(trait.x==20.)tint=wood.rgb*(.8+.4*hue);
+  else if(trait.x==13.)tint=leaf.rgb*(.42+1.1*hue)*(.8+.4*fract(trait.y*.37));
   else if(trait.x==28.){
     tint=trait.z==1.?days.zzz:bloom.rgb*(.9+.2*fract(trait.y*.37));
     if(trait.z==1.)tint=vec3(leaf.a,turned.a,wood.a);

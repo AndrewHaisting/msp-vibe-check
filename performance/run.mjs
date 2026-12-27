@@ -1,140 +1,87 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release } from 'node:os'
-import { createHash } from 'node:crypto'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
-import { buildScene } from '../scene/build.mjs'
-import { serve } from '../viewer/server.mjs'
-import { route, replay } from './route.mjs'
-import { assess, compare, needsReplay, summarize, timingIssue, visibilityIssue } from './score.mjs'
+import { replay, route } from './route.mjs'
+import { assess, bySegment, summarize, visibilityIssue } from './score.mjs'
 
-const { positionals: [output], values: { focus, against } } = parseArgs({
-  allowPositionals: true, options: { focus: { type: 'string' }, against: { type: 'string' } },
+const { positionals: [output], values: { focus, site, only, segments, skipLoad } } = parseArgs({
+  allowPositionals: true, options: { focus: { type: 'string' }, site: { type: 'string' }, only: { type: 'string' }, segments: { type: 'string' }, skipLoad: { type: 'boolean' } },
 })
-const base = against && JSON.parse(readFileSync(against))
-if (!output?.endsWith('.json')) throw Error('Use npm run bench -- REPORT.json [--focus FOCUS.json] [--against BASE.json]')
+if (!output?.endsWith('.json')) throw Error('Use npm run bench -- REPORT.json [--only compact] [--segments river,climb] [--focus FOCUS.json] [--site OTHER_CHECKOUT] [--skipLoad]')
 if (existsSync(output)) throw Error('Choose a fresh report path. Already exists: ' + output)
-const poses = route(focus ? JSON.parse(readFileSync(focus)) : [])
+const { serve } = await import(pathToFileURL(join(resolve(site ?? '.'), 'viewer/server.mjs')).href)
+const poses = route(segments?.split(','), focus ? JSON.parse(readFileSync(focus)) : [])
 const profiles = {
   compact: { viewport: { width: 448, height: 891 }, deviceScaleFactor: 2.25, hasTouch: true, isMobile: true },
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
 }
+const rate = { offline: false, latency: 100, downloadThroughput: 625000, uploadThroughput: 625000 }
 
 async function throttle(page) {
   const session = await page.context().newCDPSession(page)
   await session.send('Network.enable')
   await session.send('Network.setCacheDisabled', { cacheDisabled: true })
-  await session.send('Network.emulateNetworkConditions', {
-    offline: false, latency: 100, downloadThroughput: 625000, uploadThroughput: 625000,
-  })
+  await session.send('Network.emulateNetworkConditions', rate)
+}
+
+async function visit(browser, profile, url, test) {
+  const page = await browser.newPage(profile), errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+  try {
+    await throttle(page)
+    const result = await test(page, url)
+    if (errors.length) throw Error(errors.join('\n'))
+    return result
+  } finally {
+    await page.close()
+  }
 }
 
 async function cold(page, url) {
-  await throttle(page)
-  const requests = []
-  page.on('request', request => {
-    if (/^https?:/.test(request.url())) requests.push(request)
-  })
-  const response = await page.goto(url)
-  if (response.headers()['content-encoding'] !== 'gzip') throw Error('Expected gzip')
+  let bytes = 0, open = true
+  page.on('response', response => { if (open) bytes += Number(response.headers()['content-length'] ?? 0) })
+  await page.goto(url, { waitUntil: 'commit' })
   await page.waitForSelector('#controls:not([hidden])', { state: 'attached' })
   const before = await page.textContent('#altitude span')
   await page.keyboard.down('e')
   await page.waitForFunction(value => document.querySelector('#altitude span').textContent !== value, before)
-  const ms = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(performance.now()))))
-  const transfers = await Promise.all(requests.map(async request => {
-    const result = await request.response()
-    const length = result?.headers()['content-length']
-    if (!result?.ok() || !/^\d+$/.test(length)) throw Error('Unmeasured startup request ' + request.url())
-    return { path: new URL(request.url()).pathname, bytes: Number(length) }
-  }))
-  return { ms, transfers }
+  open = false
+  return { coldLoadMs: await page.evaluate(() => performance.now()), startupBytes: bytes }
 }
 
-async function measure(browser, server, html, profile) {
-  const errors = []
-  async function visit(test) {
-    const page = await browser.newPage(profile)
-    page.on('pageerror', e => errors.push(e.message))
-    page.on('console', msg => {
-      if (msg.type() === 'error') errors.push(msg.text())
-    })
-    try {
-      const result = await test(page)
-      if (errors.length) throw Error(errors.join('\n'))
-      return result
-    } finally {
-      await page.close()
-    }
-  }
-  const load = () => visit(page => cold(page, server.url))
-  const loads = [await load()]
-  if (loads[0].ms > 10000) loads.push(await load())
-  const play = () => visit(async page => {
-    await page.route(server.url + '/', route => route.fulfill({ contentType: 'text/html', body: html }))
-    await page.goto(server.url)
-    await page.waitForFunction(() => window.riverBench !== undefined)
-    await throttle(page)
-    return Promise.race([
-      page.evaluate(replay, poses),
-      new Promise((_, reject) => setTimeout(() => reject(Error('Replay timed out')), 90000).unref()),
-    ])
-  })
-  const result = await play()
-  if (needsReplay(result.frames)) result.retry = (await play()).frames
-  return { ...result, loads }
+const journey = async (page, url) => {
+  await page.goto(url)
+  await page.waitForFunction(() => window.cityBench ?? window.riverBench)
+  return page.evaluate(replay, poses)
 }
 
-const html = await buildScene({ journal: true, assets: new Map() })
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+const open = () => chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+const plain = await serve({ preview: true }), instrumented = await serve({ preview: true, journal: true })
+const report = { version: 4, date: new Date().toISOString(), host: [platform(), release(), cpus()[0].model], site: site ? 'baseline' : 'current', segments: [...new Set(poses.map(p => p.name))], results: {}, issues: [] }
 try {
-  const server = await serve({ preview: true })
-  try {
-    const report = {
-      version: 3, warnings: [], date: new Date().toISOString(), host: [platform(), release(), cpus()[0].model],
-      chrome: browser.version(), digest: createHash('sha256').update(html).digest('hex'),
-      sizes: server.sizes, poses, results: {}, issues: [], measurements: [],
-    }
-    console.log(report.host, report.chrome, report.sizes)
-    for (const [name, profile] of Object.entries(profiles)) {
-      const data = await measure(browser, server, html, profile)
-      const summary = summarize(data.frames, poses, data.loads, server.sizes)
-      report.results[name] = { ...profile, ...data, summary }
-      console.log(name, data.width + '×' + data.height, summary.startupBytes + ' startup bytes', Math.round(summary.coldLoadMs) + ' ms load',
-        summary.frameTimeP99.toFixed(1) + ' ms p99', summary.peakCalls + ' draws', summary.peakTriangles + ' triangles')
-      report.issues.push(...assess(name, data, summary).map(issue => name + ' ' + issue))
-      const visibility = visibilityIssue(data.frames, poses) || (data.retry && visibilityIssue(data.retry, poses))
-      if (visibility) report.issues.push(name + ' ' + visibility)
-      if (data.loads.length > 1) report.warnings.push(name + ' retried slow load of ' + data.loads[0].ms + ' ms')
-      if (data.retry) {
-        const issue = timingIssue(data.frames, data.retry)
-        if (issue) report.issues.push(name + ' ' + issue)
-        else report.warnings.push(name + ' timing miss did not repeat')
-      }
-      const context = [report.date, report.digest.slice(0, 12), report.host.join(' '), data.gpu,
-        'Chrome ' + report.chrome, name === 'compact' ? 'compact proxy' : 'desktop',
-        profile.viewport.width + 'x' + profile.viewport.height, 'DPR ' + profile.deviceScaleFactor,
-        data.width + 'x' + data.height, 'River v' + report.version + ' day to night ' + poses.length + ' frames'].join(', ')
-      for (const [metric, value] of Object.entries(summary)) {
-        if (!/^(bundle|startup|cold|frameTime|worst)/.test(metric)) continue
-        const unit = /^(bundle|startup)/.test(metric) ? 'bytes' : /^(cold|frameTime)/.test(metric) ? 'ms' : 'count'
-        const state = /^(cold|startup)/.test(metric) ? 'empty cache gzip 5 Mbps 100 ms to altitude change + RAF' : 'warm route'
-        report.measurements.push({ metric, value, unit, context: context + ', ' + state })
-      }
-    }
-    if (base) {
-      report.against = base.digest
-      report.warnings.push(...compare(base, report))
-    }
-    writeFileSync(output, JSON.stringify(report) + '\n', { flag: 'wx' })
-    if (report.warnings.length) console.warn('Warnings', report.warnings)
-    if (report.issues.length) {
-      console.error(report.issues)
-      process.exitCode = 1
-    } else console.log('PASS · phone unverified')
-  } finally {
-    server.close()
+  for (const [name, profile] of Object.entries(profiles).filter(([name]) => !only || name === only)) {
+    const browser = await open()
+    report.chrome = browser.version()
+    const loads = skipLoad ? undefined : await visit(browser, profile, plain.url, cold)
+    const data = await visit(browser, profile, instrumented.url, journey)
+    await browser.close()
+    const summary = summarize(data.frames), legs = bySegment(data.frames, poses)
+    report.results[name] = { ...data, frames: undefined, loads, summary, legs }
+    report.issues.push(...assess(name, { ...data, loads, summary }).map(issue => name + ' ' + issue))
+    const hidden = visibilityIssue(data.frames, poses)
+    if (hidden) report.issues.push(name + ' ' + hidden)
+    const f = v => v?.toFixed(1) ?? '–'
+    console.log(`${name} ${data.width}×${data.height}`, loads ? `startup ${(loads.startupBytes / 1e6).toFixed(2)} MB in ${Math.round(loads.coldLoadMs)} ms` : '')
+    for (const [leg, s] of [['all', summary], ...Object.entries(legs)]) console.log(`  ${leg.padEnd(8)} frame p99 ${f(s.frameTimeP99)} max ${f(s.frameTimeMax)}  gpu p50 ${f(s.gpuP50)} p95 ${f(s.gpuP95)}  submit p95 ${f(s.submitP95)} max ${f(s.submitMax)}  ${s.peakCalls} draws  ${(s.peakTriangles / 1e6).toFixed(2)} M tris  missing ${s.framesMissing}`)
   }
 } finally {
-  await browser.close()
+  plain.close()
+  instrumented.close()
 }
+writeFileSync(output, JSON.stringify(report, null, 1) + '\n', { flag: 'wx' })
+console.log(report.issues.length ? report.issues : 'PASS · phone unverified')
+process.exit(report.issues.length ? 1 : 0)

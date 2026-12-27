@@ -54,8 +54,8 @@ async function buildPlace(source, code, type, work) {
   return built
 }
 
-const portable = ({ soups, lamps, instances }) => ({
-  lamps, instances,
+const portable = ({ soups, lamps, instances, landmarks }) => ({
+  lamps, instances, landmarks,
   soups: soups.map(({ name, marks, soup }) => {
     const { position, traits } = soup.take()
     return { name, marks, soup: { position, traits, index: soup.index.slice(0, soup.corners), corners: soup.corners, vertices: soup.vertices } }
@@ -99,15 +99,16 @@ function digest(message, contents, seed) {
   return hash.digest('hex').slice(0, 24)
 }
 
-function crew(seed) {
+function crew(tooling, landmarks) {
   const store = join(cache, 'parts')
   mkdirSync(store, { recursive: true })
+  const near = ({ kind, x, z, size }) => landmarks.filter(l => kind === 'combine' || (l.x + l.radius > x && l.x - l.radius < x + size && l.z + l.radius > z && l.z - l.radius < z + size))
   let reused = 0
   const size = Math.max(1, Math.min(8, cpus().length - 2))
   const waiting = [], open = new Map(), idle = []
   let next = 0
   const workers = Array.from({ length: size }, () => {
-    const worker = new Worker(new URL('./worker.mjs', import.meta.url), { workerData: { tiles: tileStore, store, kinds: speciesNames } })
+    const worker = new Worker(new URL('./worker.mjs', import.meta.url), { workerData: { tiles: tileStore, store, kinds: speciesNames, landmarks } })
     worker.on('message', ({ id, result, reused: again }) => { if (again) reused++; open.get(id).resolve(result); open.delete(id); idle.push(worker); feed() })
     worker.on('error', error => { for (const job of open.values()) job.reject(error) })
     idle.push(worker)
@@ -125,7 +126,7 @@ function crew(seed) {
       return new Promise((resolve, reject) => {
         open.set(id, { resolve, reject })
         const transfer = [...new Set(contents.flatMap(c => [c.position.buffer, c.traits.buffer, c.index.buffer]))]
-        const key = digest(message.kind === 'grow' ? { ...message, content: 0 } : { ...message, results: message.results.map(r => r.node.file) }, contents, seed)
+        const key = digest(message.kind === 'grow' ? { ...message, content: 0 } : { ...message, results: message.results.map(r => [r.node.file, r.node.error]) }, contents, tooling + JSON.stringify(near(message)))
         waiting.push({ message: { ...message, id, key }, transfer })
         feed()
       })
@@ -140,15 +141,18 @@ function modelFiles(save) {
   const catalog = Object.entries(models).map(([name, { variants, grow }]) => {
     const first = list.length
     for (let v = 0; v < variants; v++) {
-      const soup = new Soup(), make = mason(soup), groups = []
-      thinning.forEach((share, order) => {
-        const from = soup.corners
-        grow(make, soup, 811 + v * 97 + name.length * 13, share, order)
-        groups.push({ order, index: soup.index.slice(from, soup.corners) })
+      const parts = [[2, 3, 4], [0, 1]].map(orders => {
+        const soup = new Soup(), make = mason(soup), groups = []
+        for (const order of orders) {
+          const from = soup.corners
+          grow(make, soup, 811 + v * 97 + name.length * 13, thinning[order], order)
+          groups.push({ order, index: soup.index.slice(from, soup.corners) })
+        }
+        const { position, traits } = soup.take()
+        const { bytes } = pack(position, traits, groups, {}, [], 1 / 2048)
+        return { file: save(bytes, 'tile'), bytes: bytes.length, triangles: groups.map(g => g.index.length / 3) }
       })
-      const { position, traits } = soup.take()
-      const packed = pack(position, traits, groups)
-      list.push({ name, file: save(packed.bytes, 'tile'), bytes: packed.bytes.length, gpu: packed.gpu, triangles: groups.map(g => g.index.length / 3) })
+      list.push({ name, parts })
     }
     return [name, { first, variants }]
   })
@@ -224,7 +228,7 @@ export async function compile({ sources = places, extra, quiet = false } = {}) {
   const font = weight => Uint8Array.from(readFileSync(new URL(`../../node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff`, import.meta.url))).buffer
   const type = typeface({ 400: font(400), 700: font(700) })
   mkdirSync(join(cache, 'parts'), { recursive: true })
-  const city = { soups: [], lamps: [], instances: [] }
+  const city = { soups: [], lamps: [], instances: [], landmarks: [] }
   const include = built => { for (const list of Object.keys(city)) for (const item of built[list]) city[list].push(item) }
   for (const [i, source] of sources.entries()) include(await buildPlace(source, codes[i], type, work))
   if (extra) {
@@ -239,7 +243,7 @@ export async function compile({ sources = places, extra, quiet = false } = {}) {
   const sources_ = city.soups.map(({ name, marks, soup }) => ({ name, vertices: soup.vertices, marks: marks.length }))
   city.soups.length = 0
   log(`sorted into ${cells.length} cells`)
-  const team = crew(tool())
+  const team = crew(tool(), city.landmarks)
   let level = await Promise.all(cells.map(async ({ i, j, pieces, instances, lamps }) => {
     const { merge } = await import('./tiles.js')
     const content = { ...merge(pieces), instances, lamps, sparks: [] }

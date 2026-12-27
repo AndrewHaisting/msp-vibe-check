@@ -1,4 +1,4 @@
-import { BARK, BLADE, LEAF, PETAL } from './finishes.js'
+import { BARK, BLADE, LEAF, PETAL, STONE } from './finishes.js'
 import { tone } from '../compile/soup.js'
 
 export const random = seed => () => {
@@ -137,7 +137,23 @@ function daisy(make, soup, seed, share, order) {
   }
 }
 
+function rock(make, soup, seed, share, order) {
+  const roll = random(seed), sides = [7, 6, 5, 4, 3][order]
+  const rings = [[-.25, .92], [.3, 1], [.78, .7]].slice(order > 2 ? 1 : 0).map(([y, r]) => Array.from({ length: sides }, (_, i) => {
+    const a = (i + (roll() - .5) * .5) / sides * 6.283, w = r * (.42 + roll() * .16)
+    return [Math.cos(a) * w, y + (roll() - .5) * .16, Math.sin(a) * w]
+  }))
+  const facet = points => {
+    const [p, q, r] = points, n = unit(cross(q.map((v, k) => v - p[k]), r.map((v, k) => v - p[k])))
+    const ids = points.map(v => soup.vertex(v, n, plain, STONE, Math.floor(roll() * 255), 0, 0))
+    for (let i = 2; i < ids.length; i++) soup.join(ids[0], ids[i - 1], ids[i])
+  }
+  for (let r = 1; r < rings.length; r++) for (let i = 0; i < sides; i++) facet([rings[r - 1][i], rings[r][i], rings[r][(i + 1) % sides], rings[r - 1][(i + 1) % sides]])
+  facet(rings.at(-1).slice().reverse())
+}
+
 export const models = {
+  rock: { variants: 4, grow: rock },
   oval: { variants: 3, grow: woody('oval') },
   spreading: { variants: 3, grow: woody('spreading') },
   vase: { variants: 2, grow: woody('vase') },

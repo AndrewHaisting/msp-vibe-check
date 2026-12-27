@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DepthTexture, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute,
+  BufferAttribute, BufferGeometry, Color, DepthTexture, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, IntType,
   LessEqualCompare, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Plane, Points, RedFormat, RepeatWrapping, Scene, Texture,
   UnsignedIntType, UnsignedShortType, Uint32BufferAttribute, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from 'three'
@@ -12,6 +12,7 @@ import { loader } from './loader.js'
 import { materials } from './materials.js'
 import { noiseBook } from './noise.js'
 
+const roughShare = .009
 export const profiles = {
   compact: { shadow: 1024, memory: 96e6, tolerance: 2, samples: 4, concurrency: 6, upload: 1.2e6 },
   desktop: { shadow: 2048, memory: 256e6, tolerance: 1.5, samples: 4, concurrency: 10, upload: 2.5e6 },
@@ -35,6 +36,7 @@ function shapeOf({ vertices, indices }) {
   return shape
 }
 
+const whole = attribute => Object.assign(attribute, { gpuType: IntType })
 const layoutOf = (grid, step, center, pull) => new Matrix4().set(grid[0], pull, 0, center[0], grid[1], 0, 0, center[1], grid[2], 0, 0, center[2], step, 0, 0, 1)
 
 export async function createEngine(renderer, { base, catalog, images, worker, waterLevel, profile = 'desktop' }) {
@@ -76,7 +78,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   stage.matrixWorldAutoUpdate = false
   const dome = triangle(kit.dome), finish = triangle(kit.post)
   const clip = new Matrix4(), view = new Frustum(), corner = new Vector3(), white = new Color(0)
-  let frame = 0, version = 0, memory = 0, date = new Date(), sunMoved = true, relaxed = 1, last = { drawn: [], missing: 1 }, lampStamp = -1e9, lampVersion = -1, sky = {}
+  let frame = 0, version = 0, memory = 0, date = new Date(), sunMoved = true, relaxed = 1, last = { drawn: [], missing: 1, blur: 1e3 }, lampStamp = -1e9, lampVersion = -1, sky = {}
   const eyeLamp = new Vector3(1e9, 0, 0)
 
   const loadImage = (source, options = {}) => new ImageBitmapLoader().setOptions({ imageOrientation: options.flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...options.size && { resizeWidth: options.size, resizeHeight: options.size } }).loadAsync(source).then(image => {
@@ -128,16 +130,28 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
         meshes.push({ mesh, layer, triangles: count / 3 })
       }
     }
+    const dry = groups.find(g => g.layer === 4)?.start ?? indices.length
+    let caster
+    if (dry) {
+      const part = new BufferGeometry()
+      part.setAttribute('words', shape.attributes.words)
+      part.setIndex(shape.index)
+      part.setDrawRange(0, dry)
+      caster = new Mesh(part, kit.cast)
+      caster.frustumCulled = caster.matrixAutoUpdate = caster.matrixWorldAutoUpdate = false
+      caster.matrixWorld.copy(layoutOf(origin, step, center, 0))
+    }
     if (sparks.length) {
-      const points = new Points(new BufferGeometry(), kit.layers[5]), buffer = new InterleavedBuffer(sparks, 7)
-      points.geometry.setAttribute('lampAt', new InterleavedBufferAttribute(buffer, 4, 0))
-      points.geometry.setAttribute('energy', new InterleavedBufferAttribute(buffer, 3, 4))
-      points.geometry.setDrawRange(0, sparks.length / 7)
+      const points = new Points(new BufferGeometry(), kit.layers[5]), count = sparks.length / 12
+      points.geometry.setAttribute('lampAt', whole(new InterleavedBufferAttribute(new InterleavedBuffer(new Uint16Array(sparks.buffer), 6), 4, 0)))
+      points.geometry.setAttribute('flux', whole(new InterleavedBufferAttribute(new InterleavedBuffer(sparks, 12), 4, 8)))
+      points.geometry.setDrawRange(0, count)
+      points.matrixWorld.copy(layoutOf(content.glints.origin, content.glints.step, center, 0))
       points.frustumCulled = points.matrixAutoUpdate = points.matrixWorldAutoUpdate = false
       meshes.push({ mesh: points, layer: 5, triangles: 0 })
     }
     const bytes = vertices.byteLength + indices.byteLength + sparks.byteLength
-    node.tile = { meshes, shape, bytes, plants: plants.plant(instances, content.plants), lamps: content.lamps }
+    node.tile = { caster, meshes, shape, bytes, plants: plants.plant(instances, content.plants), lamps: content.lamps }
     memory += bytes
     version++
     nodes.set(node.file, node)
@@ -145,7 +159,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   }
 
   function release(node) {
-    const { meshes, bytes, plants: bed, shape } = node.tile
+    const { meshes, bytes, plants: bed, shape, caster } = node.tile
+    caster?.geometry.dispose()
     for (const { mesh } of meshes) mesh.geometry.dispose()
     shape?.dispose()
     bed?.free()
@@ -183,11 +198,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       const model = asked.get(next.key)
       asked.delete(next.key)
       if (model?.model) {
-        const m = plants.models[model.index]
-        m.shape = shapeOf(next.content)
-        m.groups = next.content.groups
-        m.grid = layoutOf(next.content.origin, next.content.step, [0, 0, 0], 0)
-        spent += m.gpu
+        plants.adopt(model.index, model.part, shapeOf(next.content), next.content.groups, layoutOf(next.content.origin, next.content.step, [0, 0, 0], 0))
+        spent += next.content.vertices.byteLength + next.content.indices.byteLength
         version++
       } else if (model && !model.tile) spent += adopt(model, next.content)
     }
@@ -260,9 +272,9 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       view.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse))
       const near = last.drawn.filter(boxes)
       const meshes = []
-      for (const { tile } of near) for (const { mesh, layer } of tile.meshes) if (layer !== 1 && layer < 4) {
-        mesh.material = kit.cast
-        meshes.push(mesh)
+      for (const { tile: { caster } } of near) if (caster) {
+        caster.material = kit.cast
+        meshes.push(caster)
       }
       sideBeds.fill(near, eye, 1e4 / Math.max(1, reach / 12), { coarsest: Math.min(4, i), smallest: i > 3 ? 40 : 4 })
       meshes.push(...sideBeds.meshes(kit.castPlant, 0))
@@ -294,9 +306,15 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       view.setFromProjectionMatrix(clip.multiplyMatrices(above.projectionMatrix, above.matrixWorldInverse))
       const near = last.drawn.filter(({ low, high }) => high[0] > level.center.x - half && low[0] < level.center.x + half && high[2] > level.center.y - half && low[2] < level.center.y + half)
       const meshes = []
-      for (const { tile } of near) for (const { mesh, layer } of tile.meshes) if (layer !== 3 && layer < 5) {
-        mesh.material = layer === 4 ? kit.landWater : kit.land
-        meshes.push(mesh)
+      for (const { tile: { caster, meshes: parts } } of near) {
+        if (caster) {
+          caster.material = kit.land
+          meshes.push(caster)
+        }
+        for (const { mesh, layer } of parts) if (layer === 4) {
+          mesh.material = kit.landWater
+          meshes.push(mesh)
+        }
       }
       sideBeds.fill(near, eye, i ? 300 : 1500, { coarsest: 2, smallest: i ? 4 : 3 })
       meshes.push(...sideBeds.meshes(kit.landPlant, 0))
@@ -382,7 +400,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     p[10] = edge.z + 1
     p[14] = edge.w
     const scale = h * p[5] / 2
-    const { drawn } = choose(root, { eye: [m[12], 2 * level - m[13], m[14]], scale, tolerance: settings.tolerance * 1.6, inView: boxes, frame, want: (node, urgency) => want(node, urgency * .02), open: () => {} })
+    const { drawn } = choose(root, { eye: [m[12], 2 * level - m[13], m[14]], scale, tolerance: settings.tolerance * 1.6, inView: boxes, frame, want: (node, urgency) => want(node, Math.min(3, urgency * .02)), open: () => {} })
     const seen = drawn.filter(n => n.high[1] > level && boxes(n))
     const { meshes } = dress(seen, 4)
     sideBeds.fill(seen, eye, scale, { coarsest: 1, smallest: 3 })
@@ -413,11 +431,9 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.anchor.value.copy(eye)
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     view.setFromProjectionMatrix(clip)
-    last = choose(root, { eye: [eye.x, eye.y, eye.z], scale, tolerance: settings.tolerance * relaxed, inView: boxes, frame, want, open })
-    plants.models.forEach((m, index) => {
-      if (!m.shape) want({ file: m.file, bytes: m.bytes, model: true, index }, 3e3)
-    })
-    stream.pump()
+    last = choose(root, { eye: [eye.x, eye.y, eye.z], scale, tolerance: settings.tolerance * relaxed, inView: boxes, frame, want, open, rough: roughShare * height })
+    plants.wanted((file, bytes, index, part) => want({ file, bytes, model: true, index, part }, part ? 6 : 60))
+    stream.pump(Math.min(last.blur, 60) / 8)
     trim()
     castShadows(eye, facing, now, settle)
     surveyLand(eye, now, settle)
@@ -458,12 +474,12 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.frameMap.value = film.texture
     uniforms.bloomMap.value = bloom[1].texture
     paint(null, finish)
-    Object.assign(counts, { tiles: seen.length, held: nodes.size, memory, missing: last.missing, pending: stream.pending, relaxed, triangles })
+    Object.assign(counts, { bare: plants.bare, tiles: seen.length, blur: last.blur, held: nodes.size, memory, missing: last.missing, pending: stream.pending, relaxed, triangles })
     return last.missing > 0 || stream.pending > 0
   }
 
   async function warm() {
-    const [sprays, bark] = await Promise.all([loadImage(images.sprays), loadImage(images.bark)])
+    const [sprays, bark] = await Promise.all([loadImage(images.leaves), loadImage(images.bark)])
     uniforms.sprays.value = sprays
     uniforms.bark.value = bark
     const shape = shapeOf({ vertices: new Uint32Array(12), indices: new Uint16Array(3) })
@@ -472,8 +488,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const scene = new Scene(), camera = new OrthographicCamera()
     targets(renderer.domElement.width, renderer.domElement.height)
     const sparkle = new BufferGeometry()
-    sparkle.setAttribute('lampAt', new BufferAttribute(new Float32Array(4), 4))
-    sparkle.setAttribute('energy', new BufferAttribute(new Float32Array(3), 3))
+    sparkle.setAttribute('lampAt', whole(new BufferAttribute(new Uint16Array(4), 4)))
+    sparkle.setAttribute('flux', whole(new BufferAttribute(new Uint8Array(4), 4)))
     const onto = async (target, list, geometry, Kind = Mesh) => {
       scene.children = list.map(m => new Kind(geometry, m))
       renderer.setRenderTarget(target)
@@ -488,18 +504,24 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     renderer.setRenderTarget(null)
   }
 
-  function survey() {
-    return loadImage(images.meridian, { size: profile === 'compact' ? 2048 : 4096 }).then(map => {
+  async function refine() {
+    const show = loadImage(images.sprays).then(map => {
+      renderer.initTexture(map)
+      uniforms.sprays.value.dispose()
+      uniforms.sprays.value = map
+    })
+    await loadImage(images.meridian, { size: profile === 'compact' ? 2048 : 4096 }).then(map => {
       renderer.initTexture(map)
       uniforms.meridian.value = map
       uniforms.meridianReady.value = 1
     })
+    await show
   }
 
   return {
-    warm, survey, render, setTime, uniforms, counts, settings,
+    warm, refine, render, setTime, uniforms, counts, settings,
     tick(seconds) { uniforms.clock.value = seconds % 3600 },
-    get status() { return { missing: last.missing, pending: stream.pending, failing: stream.failing, downloaded: stream.downloaded } },
+    get status() { return { sharp: last.blur <= roughShare * renderer.domElement.height * 1.05 && !plants.bare, missing: last.missing, blur: last.blur, pending: stream.pending, failing: stream.failing, downloaded: stream.downloaded } },
     get sky() { return sky },
     get drawn() { return last.drawn },
     invalidate() { sunMoved = true; version++; for (const l of land) l.version = -1 },
