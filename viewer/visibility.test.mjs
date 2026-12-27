@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   BoxGeometry,
+  BufferGeometry,
+  Mesh,
   Color,
   Group,
   InstancedBufferAttribute,
@@ -118,4 +120,32 @@ test('reflection reach masks distant geometry only during the mirror pass', () =
   assert.equal(mesh.layers.mask, 0)
   scene.userData.trim(camera)
   assert.equal(mesh.layers.mask, mask)
+})
+
+test('a second index over the same profile reuses its bounds while an independent proxy keeps its own', () => {
+  const scene = new Scene()
+  const full = new BoxGeometry(10, 4, 2)
+  const proxy = new BufferGeometry()
+  proxy.setAttribute('position', full.getAttribute('position'))
+  proxy.setIndex([0, 1, 2])
+  Object.assign(full.userData, { proxy, focus: .1 })
+  const unrelated = new BoxGeometry(1, 1, 1)
+  const different = new BoxGeometry(2, 2, 2)
+  unrelated.computeBoundingSphere()
+  const expected = unrelated.boundingSphere.clone()
+  Object.assign(different.userData, { proxy: unrelated, focus: .1 })
+  const one = new Mesh(full)
+  scene.add(one, new Mesh(different))
+  const focus = fittings(scene, { domElement: { height: 720 }, shadowMap: {} })
+  const eye = new PerspectiveCamera(60, 1, .1, 1e4)
+  eye.position.z = 500
+  focus(eye)
+  assert.equal(one.geometry, proxy)
+  assert.ok(proxy.boundingSphere)
+  assert.equal(proxy.boundingSphere, full.boundingSphere)
+  assert.equal(proxy.boundingBox, full.boundingBox)
+  assert.deepEqual(unrelated.boundingSphere, expected)
+  eye.position.z = 1
+  focus(eye)
+  assert.equal(one.geometry, full)
 })

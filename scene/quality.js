@@ -100,7 +100,13 @@ export function fittings(scene, renderer, local = scene) {
     } else if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere()
     const sphere = (obj.boundingSphere || obj.geometry.boundingSphere).clone().applyMatrix4(obj.matrixWorld)
     const { inspectionRange, twigs, proxy, focus } = obj.geometry.userData
-    if (proxy) silhouettes.push({ obj, sphere, near: obj.geometry, proxy, focus })
+    if (proxy) {
+      if (proxy.attributes.position === obj.geometry.attributes.position) {
+        proxy.boundingBox = obj.geometry.boundingBox
+        proxy.boundingSphere = obj.geometry.boundingSphere
+      }
+      silhouettes.push({ obj, sphere, near: obj.geometry, proxy, focus })
+    }
     if (inspectionRange) {
       obj.layers.set(1)
       details.push({ obj, sphere, reach: inspectionRange })
