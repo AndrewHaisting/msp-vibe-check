@@ -338,3 +338,29 @@ test('the controls and both sheets fit narrow and landscape phones', async t => 
     await page.tap('#dismiss')
   }
 })
+
+test('Livefront loads one district on demand and direct journal shots wait for it', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
+  const modules = []
+  page.on('request', request => {
+    if (request.url().includes('-tyler.js')) modules.push(request.url())
+  })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.journalShot !== undefined)
+  assert.equal(modules.length, 0)
+  const shot = await page.evaluate(async () => {
+    const result = await window.journalShot({ position: [-664.99, 10, -1995.01], night: true })
+    return { loaded: window.riverBench.world.district.mounted, night: result.view.night }
+  })
+  assert.deepEqual(shot, { loaded: true, night: true })
+  await page.keyboard.press('Home')
+  await page.waitForFunction(() => !window.riverBench.world.district.mounted)
+  await page.click('#altitude')
+  await page.getByRole('button', { name: 'Livefront' }).click()
+  await page.waitForFunction(() => window.riverBench.world.district.mounted)
+  assert.equal(modules.length, 1)
+})

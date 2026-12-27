@@ -26,15 +26,35 @@ instance buffers on eviction. Reuse world materials and textures. For a shape
 used across clusters, call `sharedGeometry(shape)` once when creating it.
 Its owner disposes it after the last use. Accents skip reflections and shadow casting.
 
-The viewer indexes clusters once at startup. It keeps up to 32 and builds at
+The viewer indexes clusters at startup and when a district arrives. It keeps up to 32 and builds at
 most two per interactive frame. Small builds matter because a single callback
 can stall a frame. Visible candidates come first. Among similarly placed
 clusters the viewer favors those already loaded. Spare slots keep recently
 departed details hidden for quick returns.
 
-The web viewer requests the sky texture the device can display. The
-standalone HTML embeds both versions. Scenery still ships with the page.
-Streaming districts will also need a way to add and remove clusters after startup.
+### Tyler Street
+
+Start in [tyler.js](../scene/districts/tyler.js). Add a `detail(min, max, range, build)`
+per small group of fixtures. The first two arguments are opposite corners
+of a box in River coordinates. Keep expensive work inside `build`. The
+example adds approximate metal caps along two roof edges from the city mesh.
+Replace them if the surveyed buildings change.
+
+Split the work into local files imported by `tyler.js`. Use the supplied
+`batch`, `materials`, `surface`, `canvasMap`, `V`, `seedRandom`, `sharedGeometry`
+and `night` uniform to reuse the viewer's tools. Importing the whole scene
+or a second copy of Three.js adds weight to the district. Return a cleanup
+function for materials and textures created for the district.
+
+The web viewer fetches the module within 250 m of the [corridor bounds](../scene/main.js).
+Beyond 400 m it removes the clusters and releases their geometry. The browser
+keeps the module for repeat visits. The standalone HTML embeds it. Keep
+silhouettes, ground and collision available even if the download fails.
+
+Add `--focus performance/tyler-street.json` to both benchmark commands.
+The route approaches Livefront, turns at night, leaves and teleports back.
+The optional `district` flag on a segment checks whether the layer is mounted
+at its final pose. Look at the detail from the actual teleport as well.
 
 ## Benchmarking
 
@@ -63,7 +83,8 @@ started by that frame, including pending and repeated downloads. The preview
 must send Content-Length. A retry keeps the larger byte total. The bundle
 fields describe the HTML alone. Use a fresh v3 baseline.
 
-The instrumented viewer warms up for 60 frames, then renders 1,080 fixed steps
+The instrumented viewer applies the same network limits to in-flight downloads,
+warms up for 60 frames, then renders 1,080 fixed steps
 across the river, walk, bridge, flight, turn and return segments. The flight
 covers 329 m at about 110 m/s, turns 180° in half a second and returns at
 night. Each pose checks the scene fog density and far plane against the

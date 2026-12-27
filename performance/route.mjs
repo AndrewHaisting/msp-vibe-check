@@ -26,9 +26,13 @@ export function route(extra = []) {
     return [-489, 100, 75, bearing + Math.PI * turn, -0.65, t >= 0.75]
   })
   segment('return', t => [-489 - 321 * t, 100, 75 + 70 * t, bearing + Math.PI, -0.65, true])
-  for (const [i, { from, to, night }] of extra.entries()) {
+  for (const [i, { from, to, night, district }] of extra.entries()) {
     if (from.length !== 5 || to.length !== 5) throw Error('Expected x,y,z,yaw,pitch')
     segment('focus' + i, t => [...from.map((a, j) => a + (to[j] - a) * t), night])
+    if (district !== undefined) {
+      if (typeof district !== 'boolean') throw Error('Expected a district state')
+      frames.at(-1).district = district
+    }
   }
   return frames
 }
@@ -62,7 +66,7 @@ export async function replay(poses) {
     if (gl.isContextLost() || !calls || !triangles || next <= now) throw Error('Invalid frame ' + i)
     if (i >= 0) frames.push({
       interval: next - now, submit, calls, triangles, ...info.memory, programs: info.programs.length,
-      density: world.fogDensity, far: camera.far,
+      density: world.fogDensity, far: camera.far, district: world.district.mounted,
     })
     now = next
   }
