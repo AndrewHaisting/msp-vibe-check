@@ -1489,5 +1489,42 @@
       "0a947f6fc33f8c848b63d0ef3caa47604de03287"
     ],
     "id": "keep-repeated-signs-visible-from-the-air"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "still"
+    ],
+    "opportunity": "Two city builds started together, and one crashed because the other had cleared their shared cache.",
+    "evidence": "After each build, the compiler can delete shared cached pieces while another build is still writing them. Agents working in parallel would hit this.",
+    "approach": "Builds that share a cache now take turns. If a build is killed, the next one takes over.",
+    "result": "I kept it. Three overlapping builds all finished. Tests cover a failed build and a killed one.",
+    "startedAt": "2026-12-27T22:05:22.234Z",
+    "timestamp": "2026-12-27T22:06:04.866Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 141064,
+      "cachedInputTokens": 138101,
+      "outputTokens": 2214
+    },
+    "nestedStudyIds": [],
+    "title": "Keep overlapping city builds from breaking each other",
+    "commits": [
+      "ef15cc1b097b035da8e798b95714480738b1c5ef"
+    ],
+    "id": "keep-overlapping-city-builds-from-breaking-each-other",
+    "researchRefs": []
   }
 ]
