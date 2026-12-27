@@ -65,8 +65,7 @@ void main(){
   if(trait.x==20.)tint=wood.rgb*(.8+.4*hue);
   else if(trait.x==13.)tint=leaf.rgb*(.42+1.1*hue)*(.8+.4*fract(trait.y*.37));
   else if(trait.x==28.){
-    tint=trait.z==1.?days.zzz:bloom.rgb*(.9+.2*fract(trait.y*.37));
-    if(trait.z==1.)tint=vec3(leaf.a,turned.a,wood.a);
+    tint=trait.z==1.?vec3(leaf.a,turned.a,wood.a):bloom.rgb*(.9+.2*fract(trait.y*.37));
     if(open<.02)p=root.xyz;
   }else{
     float each=fract(trait.y*.618);
@@ -74,7 +73,7 @@ void main(){
     if(trait.x==18.){
       float flower=open*step(each,bloom.a);
       tint=mix(tint,bloom.rgb*(.92+.16*each),flower);
-      if(each<bare*.97&&flower<.5&&leaf.a<.5)p=root.xyz;
+      if(each<bare*.97&&flower<.5&&days.z<.5)p=root.xyz;
 #ifndef COVER
       vec3 toward=root.xyz-cameraPosition;
       float heights=length(toward)/max(root.w,1.);

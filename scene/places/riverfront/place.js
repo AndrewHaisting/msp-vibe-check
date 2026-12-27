@@ -3,6 +3,7 @@ import { pretendBrowser } from './browser.js'
 import { signPrinter } from './signs.js'
 import { assembleRiverfront } from './world.js'
 import { harvest } from './harvest.js'
+import { crowds, plantSightings } from './sightings.js'
 import { floorHeight } from '../../river/ground.js'
 import { surfaceLevel } from '../../river/course.js'
 import { bend, origin, skew } from '../../alignment.js'
@@ -105,8 +106,9 @@ export default function riverfront(city, { type }) {
   layStones(place, stones)
   fillRiver(place, water)
   layStreets(place)
-  plantTrees(place, trees)
-  for (const { x, y, z, height, tall } of tufts) if (tall || hash(z, x) < .16) place.grow(tall && hash(x, z) < .06 ? 'blackEyedSusan' : 'grass', x, y, z, height * (tall ? 1.3 : 2), { yaw: hash(z, x) * 6.28, tone: hash(x, z) })
+  plantTrees(place, trees.filter(tree => !crowds(tree, tree.low ? 4.5 : 9)))
+  plantSightings(place)
+  for (const { x, y, z, height, tall } of tufts) if (!crowds({ x, z }, 2.4) && (tall || hash(z, x) < .16)) place.grow(tall && hash(x, z) < .06 ? 'blackEyedSusan' : 'grass', x, y, z, height * (tall ? 1.3 : 2), { yaw: hash(z, x) * 6.28, tone: hash(x, z) })
   const warm = new Color(0xffc382).getHex()
   for (const [x, z, size] of pools) place.lamp([x, floorHeight(x, z) + 3.6 * Math.sqrt(size), z], warm, 26 * size, 15 * size, [0, -1, 0], -.1)
 }

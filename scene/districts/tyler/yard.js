@@ -65,7 +65,7 @@ export function planting({ make }) {
     tree(make, x, z, h, .72, s * 77, { stems: 3, bark: 0xc9c2b2, palette: [0x7d8f3e, 0x93a04a, 0x6c8238], density: .8 })
   }
   for (const [x, z] of [[-61.2, -2.4], [-59, -3.1], [-56.8, -2.2], [-60.8, -7.6], [-50.4, -40.5], [-59.6, -48], [-59.8, -58], [-50.2, -55], [-59.6, -68]]) {
-    tree(make, x, z, 3.1, .7, Math.round(x * 13 + z * 7), { base: streetHeight(x, z) + .9, stems: 2, density: .5 })
+    tree(make, x, z, 3.1, .7, Math.round(x * 13 + z * 7), { base: streetHeight(x, z) + .9, kind: 'crabapple' })
   }
 }
 

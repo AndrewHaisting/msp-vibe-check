@@ -24,9 +24,9 @@ test('a Tyler Street window and a tree lead back to the calls that made them', a
 
 test('a plant is described with its species, sources and whether it was observed', () => {
   const describe = (kind, observed) => explain({ distance: 4, kind, species: species[kind], plant: { height: 5, observed }, steps: [{ file: 'scene/a.js', line: 3, name: 'bed' }] })
-  const berry = describe('serviceberry', true)
+  const berry = describe('serviceberry', 'City inventory, 2010')
   assert.match(berry, /Smooth serviceberry \(Amelanchier laevis\)/)
-  assert.match(berry, /Observed here/)
+  assert.match(berry, /Observed here: City inventory, 2010/)
   assert.match(berry, /Blooms Apr 20 to May 20/)
   assert.match(berry, /https:/)
   assert.match(describe('tree', false), /Generic tree[^]*Chosen by the artist/)

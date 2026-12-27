@@ -133,7 +133,7 @@ export function explain(found) {
   const { distance, kind, species: about, plant, section, finish, part, steps: [from, ...trail] = [], place } = found, lines = []
   if (kind) {
     lines.push(`${about.commonName ? `${about.commonName} (${about.scientificName})` : `Generic ${kind}`}, ${plant.height.toFixed(1)} m tall, ${distance.toFixed(1)} m away`)
-    lines.push(plant.observed ? 'Observed here.' : 'Chosen by the artist. Not a record of what grows here.')
+    lines.push(plant.observed ? `Observed here: ${plant.observed}` : 'Chosen by the artist. Not a record of what grows here.')
     if (about.habit) lines.push(about.habit)
     if (about.bloom) lines.push(`Blooms ${dateOf(about.bloom.from)} to ${dateOf(about.bloom.to)}`)
     lines.push(`Species: scene/library/species.js, "${kind}". Model: scene/library/plants.js, "${about.model}"`)

@@ -2,6 +2,7 @@ import data from './around.json' with { type: 'json' }
 import { ring, ringHeight } from '../../tyler/ring.js'
 import { M } from './tyler-kit.js'
 import { random } from './plants.js'
+import { matchCrowns } from './street-trees.js'
 
 const edge = { left: -200, right: 120, top: -160, bottom: 136 }
 const modeled = (x, z) => x > edge.left && x < edge.right && z > edge.top && z < edge.bottom
@@ -20,7 +21,9 @@ const bySector = (list, spot) => {
   return groups
 }
 const buildings = bySector(data.buildings.map(([base, eave, ridge, id, outline]) => ({ base: base / 10, eave: eave / 10, ridge: ridge / 10, id, path: pairs(outline) })), b => center(b.path))
-const trees = bySector(data.trees.map(([x, z, height]) => [x / 10, z / 10, height / 10]).filter(([x, z]) => !modeled(x, z)), tree => tree)
+const { planted, rest } = matchCrowns(data.trees.map(([x, z, height]) => [x / 10, z / 10, height / 10]).filter(([x, z]) => !modeled(x, z)))
+const trees = bySector(rest, tree => tree)
+const recorded = bySector(planted, ({ x, z }) => [x, z])
 
 function clip(polygon, axis, limit, keepAbove) {
   const out = []
@@ -177,5 +180,9 @@ export const grove = sector => function* ({ make }) {
   for (const [x, z, height] of trees[sector]) {
     const roll = random(Math.round(x * 13 + z * 101))
     make.grow('tree', x, ringHeight(x, z) - .2, z, height, { spread: .8 + roll() * .5, yaw: roll() * 6.283, tone: roll() })
+  }
+  for (const { kind, x, z, height, observed } of recorded[sector]) {
+    const roll = random(Math.round(x * 17 + z * 103))
+    make.grow(kind, x, ringHeight(x, z) - .2, z, height, { spread: .85 + roll() * .4, yaw: roll() * 6.283, tone: roll(), observed })
   }
 }

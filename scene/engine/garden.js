@@ -8,13 +8,13 @@ export function speciesBook(species) {
   const data = new Float32Array(species.length * 5 * 4), color = new Color()
   species.forEach(({ leaf, autumn, bark = 0x5f564a, bloom, heart = 0x3a2616, model }, i) => {
     const h = color.set(heart).toArray()
-    const evergreen = model === 'grass' ? 1 : h[0]
+    const leafy = model === 'grass' || model === 'daisy' ? 1 : 0
     const put = (column, values) => data.set(values, (i * 5 + column) * 4)
-    put(0, [...color.set(leaf).toArray(), model === 'grass' || model === 'daisy' ? 1 : h[0] * 0])
+    put(0, [...color.set(leaf).toArray(), h[0]])
     put(1, [...color.set(autumn).toArray(), h[1]])
     put(2, [...color.set(bark).toArray(), h[2]])
     put(3, [...color.set(bloom?.color ?? 0xffffff).toArray(), bloom?.share ?? 0])
-    put(4, [bloom?.from ?? 900, bloom?.to ?? 901, h[0], evergreen])
+    put(4, [bloom?.from ?? 900, bloom?.to ?? 901, leafy, 0])
   })
   const map = new DataTexture(data, 5, species.length, RGBAFormat, FloatType)
   map.needsUpdate = true
