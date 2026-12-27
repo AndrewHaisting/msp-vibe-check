@@ -1,9 +1,10 @@
 import * as T from 'three'
-import { shadowTarget } from './depth.js'
+import { shadowSpan, shadowTarget } from './depth.js'
 
 export function focusUniforms(depth) {
   return {
     focusDepth: { value: depth },
+    focusSpan: { value: new T.Vector2() },
     focusSun: { value: new T.Matrix4() },
     focusMix: { value: 0 },
   }
@@ -16,6 +17,7 @@ export function focusShadows({ renderer, compact, toSun }) {
   let scene
   const lens = new T.OrthographicCamera(-70, 70, 50, -50, 1, 513)
   lens.layers.set(1)
+  const span = shadowSpan(lens)
   const center = new T.Vector3()
   const projection = new T.Matrix4()
   let target, previous = []
@@ -69,6 +71,7 @@ export function focusShadows({ renderer, compact, toSun }) {
     for (const { light: { uniforms } } of blocks) {
       uniforms.focusDepth.value = target?.depthTexture ?? uniforms.blockDepth.value
       uniforms.focusSun.value.copy(projection)
+      uniforms.focusSpan.value.copy(span)
       uniforms.focusMix.value = mix
     }
   }

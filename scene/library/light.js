@@ -1,5 +1,5 @@
 import { focusUniforms } from './focus.js'
-import { shadowTarget } from './depth.js'
+import { shadowSpan, shadowTarget } from './depth.js'
 import { probeMap, shadeMap } from './probe.js'
 import { lampGrid } from './lamp-grid.js'
 import * as T from 'three'
@@ -30,6 +30,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     noiseBook: { value: grain },
     blockDepth: { value: sunMap },
     blockSun: { value: project },
+    blockSpan: { value: shadowSpan(lens) },
     localSun: { value: sun },
     skySun: { value: toSun },
     blockSky: { value: skyTarget.texture },

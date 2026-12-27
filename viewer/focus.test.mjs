@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DirectionalLight, RedFormat, UnsignedIntType, Vector3 } from 'three'
-import { prepareShadow } from '../scene/library/depth.js'
+import { DirectionalLight, OrthographicCamera, RedFormat, UnsignedIntType, Vector2, Vector3 } from 'three'
+import { prepareShadow, shadowSpan } from '../scene/library/depth.js'
 import { focusShadows, focusUniforms } from '../scene/library/focus.js'
 
 test('a preallocated directional target preserves the configured sun projection', () => {
@@ -69,4 +69,23 @@ test('adjacent blocks share one sun projection and it moves in whole texels', ()
   assert.equal(light.focusDepth.value, light.blockDepth.value)
   assert.equal(light.focusMix.value, 0)
   assert.equal(focus.bytes, 0)
+})
+
+test('a shadow tap follows receiver depth in tilted planes at different extents', () => {
+  for (const [width, height, depth] of [[140, 100, 512], [550, 320, 649]]) {
+    const sun = new Vector3(.8, .5, .24).normalize()
+    const lens = new OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 1, depth + 1)
+    lens.position.copy(sun).multiplyScalar(depth / 2 + 1)
+    lens.lookAt(0, 0, 0)
+    lens.updateMatrixWorld()
+    const across = new Vector3(sun.z, 0, -sun.x).normalize()
+    const up = new Vector3().crossVectors(sun, across)
+    const span = shadowSpan(lens)
+    for (const normal of [new Vector3(0, 1, 0), new Vector3(1, 0, 0), new Vector3(.27, -.8, -.5).normalize()]) {
+      const slope = new Vector2(normal.dot(across), normal.dot(up)).multiply(span).divideScalar(normal.dot(sun))
+      const sample = new Vector2(.003, -.004)
+      const point = new Vector3(sample.x, sample.y, sample.dot(slope)).multiplyScalar(2).unproject(lens)
+      assert.ok(Math.abs(point.dot(normal)) < 1e-8)
+    }
+  }
 })

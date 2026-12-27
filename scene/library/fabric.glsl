@@ -29,27 +29,32 @@ vec2 dicePair(vec2 p){ return vec2(dice(p),dice(p+37.7)); }
 #include <reflection>
 float line(float d, float w, float aa){ return 1.-smoothstep(w-aa,w+aa,abs(d)); }
 
-float shadowAt(highp sampler2DShadow source,vec3 q){
-  vec2 s=1.1/vec2(textureSize(source,0));
+uniform vec2 blockSpan, focusSpan;
+
+float shadowAt(highp sampler2DShadow source,vec3 q,vec2 slope){
+  vec2 texel=1./vec2(textureSize(source,0));
+  vec2 change=slope*texel;
+  q.z-=.000022+.89*(abs(change.x)+abs(change.y));
   float turnBy=dice(gl_FragCoord.xy)*6.283;
-  vec2 a=vec2(cos(turnBy),sin(turnBy))*s, b=vec2(-a.y,a.x);
-  return .25*(texture(source,vec3(q.xy+a,q.z))+texture(source,vec3(q.xy-a,q.z))+
-    texture(source,vec3(q.xy+b,q.z))+texture(source,vec3(q.xy-b,q.z)));
+  vec2 u=vec2(cos(turnBy),sin(turnBy))*1.1, v=vec2(-u.y,u.x);
+  vec3 a=vec3(u*texel,dot(u,change)), b=vec3(v*texel,dot(v,change));
+  return .25*(texture(source,q+a)+texture(source,q-a)+texture(source,q+b)+texture(source,q-b));
 }
 
 float sunThrough(vec3 p, vec3 n){
+  vec3 across=normalize(vec3(localSun.z,0.,-localSun.x)+vec3(.00001,0.,0.));
+  vec3 up=cross(localSun,across);
+  float facing=dot(n,localSun);
+  vec2 slope=vec2(dot(n,across),dot(n,up))*sign(facing)/max(.16,abs(facing));
   float weight=focusMix*(1.-smoothstep(.62,.98,max(abs(vFocus.x),abs(vFocus.y))));
   float nearLight=1.;
   if(weight>0.){
-    vec3 q=vFocus*.5+.5;
-    q.z-=(.018+165./float(textureSize(focusDepth,0).x))/512.;
-    nearLight=shadowAt(focusDepth,q);
+    nearLight=shadowAt(focusDepth,vFocus*.5+.5,slope*focusSpan);
     if(weight>=1.)return nearLight;
   }
-  vec3 q=(blockSun*vec4(p+n*.05,1.)).xyz*.5+.5;
-  q.z-=.00022+max(n.y,0.)*1.2/float(textureSize(blockDepth,0).y);
-  bool outside=any(lessThan(q.xy,vec2(0.)))||any(greaterThan(q.xy,vec2(1.)));
-  return mix(outside?1.:shadowAt(blockDepth,q),nearLight,weight);
+  vec3 q=(blockSun*vec4(p+n*.045,1.)).xyz*.5+.5;
+  bool outside=any(lessThan(q.xy,vec2(0.)))||any(greaterThanEqual(q.xy,vec2(1.)));
+  return mix(outside?1.:shadowAt(blockDepth,q,slope*blockSpan),nearLight,weight);
 }
 
 float skyOpen(vec3 p, vec3 n){

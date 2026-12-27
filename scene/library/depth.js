@@ -1,4 +1,8 @@
-import { DepthTexture, LessEqualCompare, LinearFilter, RedFormat, UnsignedIntType, UnsignedShortType, WebGLRenderTarget } from 'three'
+import { DepthTexture, LessEqualCompare, LinearFilter, RedFormat, UnsignedIntType, UnsignedShortType, Vector2, WebGLRenderTarget } from 'three'
+
+export function shadowSpan(lens) {
+  return new Vector2(lens.right - lens.left, lens.top - lens.bottom).divideScalar(lens.far - lens.near)
+}
 
 export function prepareShadow(shadow, width, height) {
   shadow.camera.updateProjectionMatrix()
