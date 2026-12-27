@@ -124,7 +124,7 @@ const fragmentShader = sunGLSL + `
       float fresnel=pow(max(0.,1.-abs(dot(face,view))),3.);
       vec2 uv=unitPanel;
       vec2 edge=min(uv,1.-uv);
-      bool retail=paint.z<=-6.;
+      bool retail=paint.z<=-6. && paint.z> -9.;
       vec2 bars=abs(fract(uv*vec2(2.,retail?-paint.z-4.:-paint.z)+.5)-.5);
       float aa=max(fwidth(uv.x),fwidth(uv.y));
       float close=1.-smoothstep(.016,.18,aa);
@@ -134,6 +134,29 @@ const fragmentShader = sunGLSL + `
       float falloff=.56+.55*smoothstep(.05,.93,uv.y);
       vec3 pane=retail?shopWindow(face,view,uv,blue,abs(paint.x)):color*falloff*mix(.63,1.,night)+glass;
       color=pane*mix(.89,aperture*(.29+.71*mullion),close);
+      if(paint.z < -9.15) {
+        vec2 slope=vec2(dot(view.xz,vec2(face.z,-face.x)),view.y);
+        vec2 inside=vec2(uv.x*.68,uv.y)-vec2(.442,.332)*slope;
+        float window=fract(inside.x+site.z*.096+site.x*.03);
+        float table=(1.-smoothstep(.22,.269,inside.y))*(1.-smoothstep(.34,.375,abs(window-.5)));
+        float post=1.-smoothstep(.018,.055,abs(window-.165));
+        float drop=length(vec2(window-.516,(inside.y-.697)*2.06));
+        float lamp=1.-smoothstep(.061,.09,drop);
+        float shade=1.-.57*smoothstep(.042,.232,abs(inside.y-.558));
+        float reflectance=mix(1.,.24,night);
+        vec3 room=vec3(.129,.051,.023)*(.63+.66*night)*shade*(1.-post*.73);
+        room+=vec3(1.,.516,.176)*(.071+.33*night)*(3.99*lamp+.473*exp(-drop*3.87)+.293*table);
+        vec3 pane=room*abs(paint.x)+blue*reflectance*(.366+.454*fresnel);
+        pane+=vec3(.129,.104,.067)*exp(-abs(inside.y-.743)*9.36);
+        if(paint.z < -9.5) {
+          vec2 p=vec2(uv.x-.5,max(0.,uv.y-.717)*1.767);
+          float edge=length(p);
+
+          float outline=1.-smoothstep(.461-aa*.3,.478+aa*.3,edge);
+          pane=mix(vec3(.79,.734,.611)*mix(1.,.237,night),pane,outline);
+        }
+        color=pane;
+      }
     }
     if(courseType>=5.) {
       vec2 uv=site.xz+site.y*.28;
