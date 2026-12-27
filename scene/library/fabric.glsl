@@ -10,7 +10,8 @@ uniform sampler2D blockSky;
 uniform vec4 skyExtent;
 uniform mat3 blockTurn;
 uniform sampler2D lampBook;
-uniform highp sampler2D lampCells;
+uniform highp sampler2D lampCells, contactMap;
+uniform vec4 contactCorner;
 varying vec3 vBlock, vFace, vRay, vPaint;
 flat varying vec4 vTrait;
 
@@ -92,36 +93,44 @@ vec3 lampsAt(vec3 p, vec3 n){
 
 #ifndef LEAVES
 float fittingShadow(vec3 p,vec3 n,inout vec3 color){
-  float fade=1.-smoothstep(2.,5.,length(vRay));
-  if(fade==0.)return 1.;
-  vec2 cell=(p.xz-skyExtent.xy)/4.;
-  if(any(lessThan(cell,vec2(0.)))||any(greaterThanEqual(cell,skyExtent.zw/4.)))return 1.;
+  float fade=1.-smoothstep(1.4,2.45,length(vRay));
+  if(fade<=0.||contactCorner.w==0.)return 1.;
+  int side=textureSize(contactMap,0).x;
+  ivec3 cell=ivec3(floor((p-contactCorner.xyz)*contactCorner.w));
+  if(any(lessThan(cell,ivec3(0)))||any(greaterThanEqual(cell,ivec3(side))))return 1.;
+  vec4 near=texelFetch(contactMap,ivec2(cell.x,cell.y+side*cell.z),0);
+  float occlusion=0., shade=0.;
   int columns=textureSize(lampBook,0).x/4;
-  for(int side=0;side<2;side++){
-    vec4 near=texelFetch(lampCells,ivec2(2*int(cell.x)+side,int(cell.y)),0);
-    for(int k=0;k<4;k++){
-      int i=int(near[k])-1;
-      if(i<0)return 1.;
-      ivec2 addr=ivec2(4*(i%columns),i/columns);
-      vec4 mount=texelFetch(lampBook,addr+ivec2(3,0),0);
-      if(mount.x==0.)continue;
-      vec3 d=p-texelFetch(lampBook,addr,0).xyz;
-      if(dot(d,d)>1.)continue;
-      vec3 face=texelFetch(lampBook,addr+ivec2(2,0),0).xyz;
-      if(dot(face,n)<.94)continue;
-      d+=face*mount.x;
-      d.y-=clamp(d.y,-mount.z,mount.z);
-      float gap=length(d)-mount.y;
-      color*=1.-.67*fade*exp(-max(gap,0.)*36.);
-      float along=dot(localSun,face);
-      if(along<=.0)return 1.;
-      vec3 ray=localSun/along-face;
-      float h=clamp(-dot(d,ray)/max(.0001,dot(ray,ray)),0.,mount.w);
-      float shade=1.-smoothstep(mount.y-.008,mount.y+.006,length(d+ray*h));
-      return 1.-shade*fade;
-    }
+  for(int k=0;k<4;k++){
+    int i=int(near[k])-1;
+    if(i<0)break;
+    ivec2 addr=ivec2(4*(i%columns),i/columns);
+    vec3 face=texelFetch(lampBook,addr+ivec2(2,0),0).xyz;
+    if(dot(face,n)<.94)continue;
+    vec4 mount=texelFetch(lampBook,addr+ivec2(3,0),0);
+    vec3 delta=p-texelFetch(lampBook,addr,0).xyz+face*mount.x;
+    float behind=-dot(delta,face);
+    if(abs(behind)>.065)continue;
+    vec3 tangent=vec3(face.z,0.,-face.x);
+    vec2 d=vec2(dot(delta,tangent),delta.y);
+    vec2 fromRim=d-vec2(0.,clamp(d.y,-mount.z,mount.z));
+    float gap=length(fromRim)-mount.y;
+    float lug=length(max(abs(d)-vec2(.018,mount.z+mount.y+.015),vec2(0.)));
+    float weight=1.-smoothstep(.36,.46,length(d));
+    float contact=.74*exp(-max(gap,0.)*34.)+.4*exp(-lug*96.);
+    occlusion=max(occlusion,min(.82,contact)*weight);
+    float along=dot(localSun,face);
+    if(along<=0.)continue;
+    vec2 ray=vec2(dot(localSun,tangent),localSun.y)/along;
+    float h=clamp(-dot(fromRim,ray)/max(.0001,dot(ray,ray)),0.,mount.w);
+    vec2 q=d+ray*h;
+    q.y-=clamp(q.y,-mount.z,mount.z);
+    float penumbra=.0025+.037*h;
+    float mask=1.-smoothstep(mount.y-penumbra,mount.y+penumbra,length(q));
+    shade=max(shade,weight*mask);
   }
-  return 1.;
+  color*=1.-occlusion*fade;
+  return 1.-shade*fade;
 }
 
 vec3 skyward(vec3 r){

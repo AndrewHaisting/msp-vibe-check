@@ -18,7 +18,7 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
   lens.lookAt(center)
   lens.updateMatrixWorld()
   const project = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
-  const { book: lampBook, cells: lampCells, advance: sortLamps } = lampGrid(extent, fixtures)
+  const { book: lampBook, cells: lampCells, contacts, advance: sortLamps } = lampGrid(extent, fixtures)
   const uniforms = {
     ...focusUniforms(sunMap),
     night,
@@ -32,6 +32,8 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
     blockTurn: { value: new T.Matrix3().setFromMatrix4(turn) },
     lampBook: { value: lampBook },
     lampCells: { value: lampCells },
+    contactMap: { value: contacts.map },
+    contactCorner: { value: contacts.corner },
   }
 
   const depth = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
@@ -171,8 +173,8 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
 
   function dispose() {
     freeScratch()
-    for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells]) thing.dispose()
+    for (const thing of [sunMap, sunTarget, skyTarget, depth, lampBook, lampCells, contacts.map]) thing.dispose()
   }
-  const bytes = sunTarget.width * sunTarget.height * 3 + width * height * 4
-  return { uniforms, open, cast, sortLamps, bake, dispose, offscreen, sun, depth, bytes }
+  const bytes = sunTarget.width * sunTarget.height * 3 + width * height * 4 + contacts.map.image.data.byteLength
+  return { uniforms, open, cast, contact: contacts.update, sortLamps, bake, dispose, offscreen, sun, depth, bytes }
 }

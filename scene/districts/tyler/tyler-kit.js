@@ -1,3 +1,4 @@
+import { mountBulkhead } from '../../library/bulkhead.mjs'
 import { streetHeight } from '../../tyler/ground.js'
 import * as M from '../../library/mason.js'
 import { plane, slab, panel, wall, sash } from '../../library/wall.js'
@@ -23,9 +24,7 @@ export function drainpipe(make, x, z, bottom, top, tint = 0x4c4a45) {
 }
 
 export function wallPack(make, light, x, y, z, normal, lamp = true, tint = 0xffd9a0) {
-  const [nx, , nz] = normal
-  make.place('bulkhead', [x, y + .1, z], .34, 0, 1, { yaw: Math.atan2(nx, nz) })
-  if (lamp) light.lamp([x + nx * .29, y + .1, z + nz * .29], tint, 5.3, 10, normal, -2, 3.5, [.29, .076, .056, .15])
+  mountBulkhead({ make, light }, [x, y + .1, z], normal, { tint, power: lamp ? 5.3 : 0 })
 }
 
 export function gooseneck(make, light, x, y, z, normalZ, lamp, tint = 0x17191b) {

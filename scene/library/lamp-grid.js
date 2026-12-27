@@ -1,3 +1,4 @@
+import { contactGrid } from './contact-grid.js'
 import { Color, DataTexture, FloatType, RGBAFormat, Vector3 } from 'three'
 
 const texture = (w, h) => new DataTexture(new Float32Array(w * h * 4), w, h, RGBAFormat, FloatType)
@@ -8,6 +9,7 @@ export function lampGrid(extent, lamps) {
   const columns = Math.max(1, Math.min(256, lamps.length))
   const book = texture(columns * 4, Math.max(1, Math.ceil(lamps.length / columns)))
   const cells = texture(wide * 2, deep)
+  const contacts = contactGrid()
   const ids = cells.image.data
   const gains = new Float32Array(ids.length)
   const tint = new Color(), axis = new Vector3()
@@ -16,6 +18,7 @@ export function lampGrid(extent, lamps) {
   function insert(i, [spot, color, power, reach, aim = [0, -1, 0], spread = -.2, softness = .6, backing = [0, 0, 0, 0]]) {
     tint.setHex(color).multiplyScalar(power)
     axis.fromArray(aim).normalize()
+    if (backing[0] > 0) contacts.add(i, spot, axis, backing[0])
     book.image.data.set([...spot, reach, ...tint, softness, ...axis, spread, ...backing], i * 16)
     const x = spot[0] - left, z = spot[2] - top
     const row0 = Math.max(0, Math.floor((z - reach) / 4)), row1 = Math.min(deep - 1, Math.floor((z + reach) / 4))
@@ -47,5 +50,5 @@ export function lampGrid(extent, lamps) {
     return false
   }
 
-  return { book, cells, advance }
+  return { book, cells, advance, contacts }
 }

@@ -158,6 +158,7 @@ export function place(parent, site, manifest, tools) {
       }
       group.updateMatrixWorld(true)
     }
+    light.contact(eye)
     const frame = {}
     for (const rows of layers.values()) {
       let finer

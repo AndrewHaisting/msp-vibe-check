@@ -1,5 +1,6 @@
 import { gunzipSync } from 'node:zlib'
 import { decodeManifest } from '../scene/engine/manifest.js'
+import { mountBulkhead } from '../scene/library/bulkhead.mjs'
 import { strand } from '../scene/library/bistro.mjs'
 import { STEEL, GALVANIZED, WOOD } from '../scene/library/mason.js'
 import { places } from '../scene/engine/world.mjs'
@@ -59,8 +60,9 @@ function festival(steps) {
       booth(make, x, y, bay, tier)
       for (const [u, v] of points) {
         const h = y + 1.65 + v
-        make.place('bulkhead', [x + u, h, rear], .34, bay, 1, { yaw: Math.PI })
-        light.lamp([x + u, h, rear - .29], 0xffd6a1, 4.9 / Math.sqrt(points.length), 9, [0, 0, -1], -2, 3.5, [.29, .076, .056, .15])
+        mountBulkhead({ make, light }, [x + u, h, rear], [0, 0, -1], {
+          seed: bay, tint: 0xffd6a1, power: 4.9 / Math.sqrt(points.length), reach: 9,
+        })
         if (!v) {
           const height = y + 3.905
           strand(make, [x + u, height, front], [x + u, height, rear], .272 + .016 * Math.sin(x + u), 12)

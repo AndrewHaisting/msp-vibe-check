@@ -95,3 +95,10 @@ export const caseModel = {
   draw: bulkhead, file: 'scene/library/bulkhead.mjs', surface: 'hardware', size: .34,
   lighting: { emitter: [0, 0, .094, .058], length: neck, shadow: [0, 0, .064, .205] },
 }
+
+export function mountBulkhead({ make, light }, at, normal, { tint = 0xffd9a0, power = 5.3, reach = 10, seed = 0 } = {}) {
+  const [x, y, z] = at
+  const [nx, , nz] = normal
+  make.place('bulkhead', at, .34, seed, 1, { yaw: Math.atan2(nx, nz) })
+  light.lamp([x + nx * .29, y, z + nz * .29], tint, power, reach, normal, -2, 3.5, [.29, .076, .056, .15])
+}

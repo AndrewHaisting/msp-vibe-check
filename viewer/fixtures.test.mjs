@@ -49,3 +49,32 @@ test('a nearby fastener can appear without submitting all copies on the block', 
   assert.equal(mesh.count, 1)
   assert.equal(mesh.userData.item(0).at[0], 0)
 })
+
+test('close mounts stay in the camera grid even when brighter lamps own the lighting cell', () => {
+  const lamps = Array.from({ length: 10 }, () => [[4, 15, 4], 0xff0000, 10, 3])
+  for (const h of [14.62, 15, 15.38]) for (let i = -7; i <= 7; i++)
+    lamps.push([[4 + i * .242, h, 4.29], 0xffffff, .1, 3, [0, 0, 1], -2, 3.5, [.29, .076, .056, .15]])
+  const { contacts, cells, advance } = lampGrid([0, 0, 8, 8], lamps)
+  while (advance()) {}
+  assert.equal(cells.image.data.some(id => id > 10), false)
+  const { map, corner, update } = contacts
+  const { data, width } = map.image
+  function nearest(x, y, z) {
+    const a = Math.floor((x - corner.x) * corner.w)
+    const b = Math.floor((y - corner.y) * corner.w)
+    const c = Math.floor((z - corner.z) * corner.w)
+    const offset = ((c * width + b) * width + a) * 4
+    return Array.from(data.subarray(offset, offset + 4))
+  }
+  for (const x of [3.49, 3.51, 4.49, 4.51, 4.49]) {
+    update(new Vector3(x, 15, 4.6))
+    for (const sign of [-1, 1])
+      assert.ok(nearest(4 + sign * .08, 15, 4).includes(33))
+  }
+  const version = map.version
+  update(new Vector3(4.48, 15, 4.6))
+  assert.equal(map.version, version)
+  update(new Vector3(4, 150, 4.6))
+  assert.equal(corner.w, 0)
+  assert.equal(map.version, version)
+})
