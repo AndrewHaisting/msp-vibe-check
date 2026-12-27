@@ -3,8 +3,6 @@ import { railGround, islandRail, railHeight as grade, streetGrade as yRoad } fro
 import { sides } from './spans.js'
 import { shaft, web } from './profiles.js'
 
-// GN A-1.3. The 1963 seven-panel span sits between a short precast
-// island approach and a succession of older steel deck girders.
 const axes = [-10.67, 0, 52.12, 82.6, 104.85, 129.84, 143.25, 156.66]
 const zinc = 0xa5a7a8,
   silver = 0x888e95,
@@ -41,7 +39,6 @@ function seat({ loft, box }, t, top, width, ashlar = false, massive = false) {
     joint,
   )
   box(0xc4ae8b, 0, top - 0.21, t, width + 0.42, 0.42, thick + 0.26, 0.75)
-  // A battered cutwater on the upstream end.
   function end(u, base, cap, d) {
     return [
       [u, base, t - d],
@@ -88,8 +85,6 @@ function abutment({ box, loft }, t, s, width) {
   }
 }
 
-// Oak rubbing timbers and clusters of corrugated sheet piling mark
-// the old navigation opening, long past the edges of the truss.
 function guard(site, t, dir) {
   const { beam, box, lamp } = site
   const timber = 0x59483c,
@@ -125,7 +120,6 @@ function guard(site, t, dir) {
       beam(steel, [u, 2.83, t + 0.42 * d], [u, 2.83, t + 2.74 * dir], 0.133, 0.141)
     }
     box(0x67523f, u, 2.67, t + dir * 1.36, 1.42, 0.22, 2.77)
-    // Ladder hoop and pipe rails.
     for (let i = 0; i < 4; i++) {
       const y = 3.46 + i * 1.19
       for (const d of sides) box(rust, u + 0.326 * s, y, t + 0.44 * d, 0.712, 0.068, 0.066)
@@ -182,8 +176,6 @@ function walk({ box, beam }, a, b, u) {
     box(j % 4 ? steel : rust, ...point(a + (j * (b - a)) / n, 0.39), 0.088, 1.27, 0.082)
 }
 
-// Pair the flanges with short webs. Looking up or through a portal
-// reveals real slots between the plates, including in silhouette.
 function punch({ beam }, a, b, w, h, paint = zinc) {
   const length = Math.hypot(...b.map((v, i) => v - a[i]))
   const across = a[0] === b[0] ? 0 : 2
@@ -211,8 +203,6 @@ function baltimore(site) {
     top = (t) => grade(t) + 8.97
   const mid = (t) => (low(t) + top(t)) * 0.5
   const side = 5.42
-  // The main span is open between its stringers. Daylight gets
-  // through the ties and illuminates the inner edges of the chords.
   track(site, 0, length, false)
   for (const k of sides) {
     const u = k * side
@@ -326,8 +316,6 @@ function mainChannel(site) {
       mid = t + size / 2
     track(site, t, end)
     for (const k of sides) walk(site, t, end, k * 5.16)
-    // Concrete trough under each ballasted approach, including
-    // the edge brackets below the narrow maintenance walk.
     beam(0x676560, [0, grade(t) - 0.44, t], [0, grade(end) - 0.44, end], 10.98, 0.24, 0.66)
     for (const d of sides) {
       beam(steel, [d * 5.17, grade(t) - 0.31, t], [d * 5.17, grade(end) - 0.31, end], 0.22, 0.33, 0.81)
@@ -361,8 +349,6 @@ function mainChannel(site) {
   finish()
 }
 
-// The east channel has an open iron north track and a newer concrete
-// south track on the same sandstone supports.
 function eastChannel(site) {
   const { box, beam, shadow, finish } = site
   const start = -365.7,
@@ -387,8 +373,6 @@ function eastChannel(site) {
   shadow(10, 5.63)
   finish()
 }
-// Old paint on the north plate girder. Broad layered strokes are
-// shallow enough for the stiffeners to stand proud of the paint.
 function tags({ beam }, start) {
   const hands = [
     [0, 1, 6, 9, 4, 6, 4, 3, 9, 8, 7, 1, 2, 3, 10, 0],
@@ -432,13 +416,10 @@ function tags({ beam }, start) {
 }
 function crossing({ box, beam }, at, skew) {
   const y = grade(at)
-  // Rubber infill below the joints between panels. The panels and
-  // flangeways stand proud of it at both crossing angles.
   for (let i = -2; i <= 2; i++) {
     const u = i * 1.85
     box(0x443d35, u, y - .066, at + u * skew, 1.86, .134, 11.89)
   }
-  // Separate concrete panels between the rails, with flangeways.
   const point = (u, h, t = 0) => [u, y + h, at + u * skew + t]
   for (const s of sides) {
     for (const [u, w] of [
@@ -482,7 +463,6 @@ function streets(works) {
   const rails = works.site('Island Avenue · level crossings', ...islandRail)
   crossing(rails, -20.22, -0.193)
   crossing(rails, -268.95, -0.105)
-  // Retaining walls follow the rail rather than the skew street.
   for (const k of sides) {
     const u = k * 6.88
     const wall = (t, h) => web(t, u, 5, grade(t) + h, 0.631)

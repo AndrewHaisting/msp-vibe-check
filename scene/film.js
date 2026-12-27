@@ -80,9 +80,6 @@ export function samples(renderer, hdr) {
 }
 
 export function film(renderer) {
-  // A driver's first draw can still link a pipeline and upload textures
-  // after compile(). Exercise one example per material in the hidden
-  // frame, without submitting every span of the river.
   let warm = false
   renderer.domElement.addEventListener('webglcontextrestored', () => { warm = false })
   function paint(scene, camera) {

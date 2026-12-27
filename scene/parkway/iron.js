@@ -5,9 +5,6 @@ import { landY } from './profile.js'
 import { paving } from './pavement.js'
 import { strips } from './strips.js'
 
-// Two original line drawings for the etched paving panels. In the early
-// view a fan of timber posts supports the saddles. The later one looks
-// up the roadway between the stone pylons of the second bridge.
 function engravings() {
   return canvasMap(768, 1024, ctx => {
     const random = seedRandom(1876)
@@ -164,7 +161,6 @@ function plinths(parent, m, floor) {
   top.finish()
   const setts = batch(parent)
   const random = seedRandom(1881)
-  // Pale lines of paving stones pointing to the modern pier faces.
   for (const [cx, start, stop] of [[62.18, 175.79, 178.38], [82.86, 171.62, 181.96]]) {
     const count = Math.round((stop - start) / .255)
     const step = (stop - start) / count
@@ -201,9 +197,6 @@ function casting(map) {
   return mat
 }
 
-// Section of a rib as seen looking along the row of link bars.
-// Extrude across the width. Use the same shape for the deep casting
-// between the ribs, inset to leave a flange around the perimeter.
 function web() {
   const shape = new T.Shape()
   shape.moveTo(.02, .04)
@@ -261,8 +254,6 @@ export function ironwork(parent, m, floor) {
         parts.place(stud, mat, pos(dir * .836, h + .132, offset), V(1, 1, 1), undefined, tint())
       }
     }
-    // Flat bars fan out from the pin. Only the upstream anchor
-    // retains the long run to the eyes on the pavement.
     const long = length > 2
     const a = .34, dy = long ? .564 : .601
     const theta = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.atan2(dy, length))

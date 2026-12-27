@@ -1,8 +1,5 @@
 import { towers } from './skyline.js'
 
-// Facade colors for brick, limestone, residential, glass and
-// open parking structures. Existing wood and brick east of the river keep
-// the old layout and palette.
 const palette = [
   [0xb17d60, 0xa88770, 0xb59a80, 0x945c42, 0xb2a59a, 0xb79776, 0x907463, 0xa99d92],
   [0x9f8875, 0xb4b2aa, 0x966349, 0xb1ab98, 0x898482, 0x907363, 0xc4b7a9, 0xafa599],
@@ -48,8 +45,7 @@ export function plans(data, visit) {
   }
 }
 
-// Rectangle in the axes of the survey cross section.
-export function rectangle(cx, cz, dx, dz, l, r, a, b) {
+function rectangle(cx, cz, dx, dz, l, r, a, b) {
   return [
     [l, a],
     [l, b],
@@ -93,7 +89,7 @@ export function district(data, block, mail = block) {
   plans(data, (key, path, base, top, floors, color, kind, raised) => {
     if (key === 'post') return postOffice(mail, path, base)
     if (key === 'fed') return reserve(block, path, base)
-    if (key === 'crown') return // modeled with the upper floors of Capella
+    if (key === 'crown') return
     if (towers[key]) return towers[key](block, path, base)
     if (special[key]) [color, kind] = special[key]
     block(path, base, top, floors, color, kind, raised)

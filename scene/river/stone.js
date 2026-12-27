@@ -1,9 +1,6 @@
 import { ashlar } from './ashlar.js'
 import { sides } from './spans.js'
 
-// Distances along OSM 23115958 from the west bank, in metres. Trace
-// width changes on 746175003, estimating the less legible western piers.
-// A straight vault between successive pier axes carries each chord.
 const axes = [
   0, 17.5, 39.8, 64.2, 90, 114.8, 139.8, 165.4, 192, 221.3, 281.7, 312.7, 346.5, 378.3, 408.4, 433.7, 460.1,
   487, 513.7, 540.1, 567.1, 593.2, 618.3,
@@ -85,7 +82,6 @@ function arch(quad, { length, point: P }, index) {
       B = center + r * Math.sin(b)
     const ha = mid + r * Math.cos(a),
       hb = mid + r * Math.cos(b)
-    // Vault lining, with joints staggered across the bridge.
     quad(
       P(-half, ha, A),
       P(-half, hb, B),
@@ -104,8 +100,6 @@ function arch(quad, { length, point: P }, index) {
         [1.32, 0.46, 0.002, 0],
         [A, ha, B, hb, B, top, A, top],
       )
-      // The radial ring projects beyond the wall. Its keystone reaches
-      // slightly higher than its neighbours.
       const key = i === (count - 1) / 2
       const lip = edge + s * (key ? 0.196 : 0.095 + 0.027 * Math.cos(i * 23.43))
       const thickness = key ? 1.24 : 0.98
@@ -170,7 +164,6 @@ function arch(quad, { length, point: P }, index) {
 }
 function pier(quad, t, index) {
   const { point: P } = chord(t - 0.5, t + 0.5)
-  // Integrate the corners into projecting granite cutwaters on the river.
   const width = t === 221.3 || t === 281.7 ? 3.42 : 2.19
   for (const s of sides) {
     const rim = (half - 0.68) * s

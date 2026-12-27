@@ -1,8 +1,6 @@
 import { rootMap } from './basins.js'
 import { surface } from '../model.js'
 
-// Anti-aliased tooling and mortar in real units. Preserve a trace of fine
-// joins past a pixel, then fade out the underlying paving pattern too.
 const grain = `
   varying vec4 vStreet;
   varying vec3 vLocal;
@@ -49,8 +47,6 @@ export function paving(map, paint, color = 0xffffff, maps = {}) {
         reflectedLight.directDiffuse*=1.-printOnSeat.r;
         reflectedLight.directSpecular*=1.-printOnSeat.r;
       `)
-    // Work in screen derivatives of the actual sloped surface. A
-    // fraction of a millimetre catches the light on the combed finish.
     if (maps.aggregate) shader.fragmentShader = shader.fragmentShader.replace(
       '#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
@@ -65,9 +61,6 @@ export function paving(map, paint, color = 0xffffff, maps = {}) {
   return mat
 }
 
-// The walk, the wall cap and the pavers share one near-field sample.
-// Its long lines cross the slabs. The highest frequencies disappear
-// in the mip chain before the pattern reaches the vanishing point.
 const finish = `
   vec3 sampleBed=texture2D(aggregate,p*vec2(.54,.47)).rgb;
   float chip=sampleBed.g;
@@ -76,8 +69,6 @@ const finish = `
   float brushHeight=(chip+.26*grain)*.0025;
 `
 
-// Both branches use the same aggregate in plan at the fork, where
-// paving coordinates along the two paths no longer line up.
 const macadam = `
   vec3 tar=vec3(.112,.104,.097)*(.58+1.67*texture2D(map,vLocal.xz*1.8).g
     +.67*texture2D(map,vLocal.xz*.32).g);
@@ -127,8 +118,6 @@ export const sidewalk = `
   float rain=1.-.14*wear*wear*(1.6-relief);
   float grime=1.-.39*exp(-max(.0,edge)*4.41)*clamp(.41+grit+1.6*grain,.2,1.);
   vec3 contribution=vec3(sampleBed.r-.279,chip-.2,sampleBed.b-.146);
-  // At the return in the wall, the promenade becomes a narrow asphalt
-  // footpath. The dashed centre line starts again after the two paths join.
   ${macadam}
   if(vLocal.x>=466.84){
     float shared=smoothstep(525.,527.,vLocal.x);

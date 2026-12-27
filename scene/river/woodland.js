@@ -1,8 +1,5 @@
 import { onStrip } from '../trails/lines.js'
 import { hazeGLSL } from '../haze.js'
-// A small library of branch models, shared by all the trees in one stand.
-// Dimensions are relative to tree height. Draw ranges can stop at any of
-// four tiers. Fade out each successive fork *before* dropping its indices.
 import { inPark } from '../parkway/grade.js'
 import { avenueVerge } from '../avenue/road.js'
 import * as T from 'three'
@@ -77,7 +74,6 @@ function sapling(seed, low) {
   const trunk = [V(0, -0.075, 0), offset(1.2, 0.025, 0.24), offset(1.3, 0.029, 0.49), offset(2, 0.05, 0.74)]
   if (!low) stem(trunk[0], trunk[1], 0.017, 0.72, 0)
   if (!low) stem(trunk[1], trunk[2], 0.0124, 0.71, 0)
-  // Core clusters fill the silhouette as seen from the other bank.
   for (let i = 0; i < 7; i++) {
     const a = 2.4 * i
     const p = offset(a, pick(0.011, 0.062), low ? pick(-0.09, 0.11) : pick(0.204, 0.34))
@@ -111,7 +107,6 @@ function sapling(seed, low) {
   }
   ranges.push(indices.length)
   if (!low) {
-    // Buttresses and a few crooked low laterals below the main crown.
     for (let i = 0; i < 6; i++) {
       const a = 2.4 * i
       stem(trunk[0].clone().lerp(trunk[1], 0.45), offset(a, 0.052, -0.027), 0.011, 0.35, 152)
@@ -227,7 +222,6 @@ const fragment = `
     }else{
       vec4 s=texture2D(atlas,leaf.xy,-.42);
       float alpha=s.a*leaf.w;
-      // Thin edge-on cards before they become a straight dark streak.
       vec3 n=cross(dFdx(ray),dFdy(ray));
       float angle=abs(dot(n,ray))*inversesqrt(max(1e-14,dot(n,n)*dot(ray,ray)));
       alpha*=smoothstep(.026,.252,angle);
@@ -245,9 +239,6 @@ const fragment = `
 `
 
 const greens = [0x6a7d39, 0x546932, 0x526131, 0x697f42, 0x5c7046, 0x506746, 0x758142, 0x536f42]
-// Each row contains one plant's root, scale and colour. Classify the
-// visible plants by tier, including the wider frustum of the water mirror.
-// This keeps a close shrub from pulling an entire hillside into full detail.
 const stride = 12
 function batches(scene, mat, shape, capacities) {
   return capacities.map((capacity, i) => {
@@ -294,7 +285,6 @@ export function woodland(scene, atlas, bark, time, night) {
     if (z !== original || x !== clear) y = ground(clear, z)
     x = clear
     if (onStrip(x, z)) {
-      // Consume the same samples so unrelated crowns retain their shape.
       for (let i = 0; i < (low ? 4 : 5); i++) rng()
       return
     }
@@ -333,8 +323,6 @@ export function woodland(scene, atlas, bark, time, night) {
     const shore = colors[i] > 7,
       light = (colors[i] & 7) / 7
     plant(x, y, z, h, (0.76 + 0.56 * rng()) * (h < 8 ? 1.27 : 1), light, false)
-    // Peaks alone miss the second storey. Thicken low on the forested
-    // slopes and thin it out inland. Let the shoreline open to the sand.
     const number = shore ? rng() * 3.9 : x > 1300 ? rng() * 1.56 : rng() * 1.11
     for (let n = 1; n < number; n++) {
       const a = rng() * 6.28,
@@ -354,9 +342,6 @@ export function woodland(scene, atlas, bark, time, night) {
       )
     }
   }
-  // The survey has no ground returns under the Ford bar. Reconstruct
-  // groups around the high returns and fill the wider exclusion at
-  // the two dam sites with a low bank of sunlit bushes.
   const shore = seedRandom(7527)
   function thicket(ford, n, along, across, du, dt, height, low = true) {
     for (let i = 0; i < n; i++) {

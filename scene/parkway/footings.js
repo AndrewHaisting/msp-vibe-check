@@ -5,9 +5,6 @@ import { trailWest, landY } from './profile.js'
 import { paving } from './pavement.js'
 import { strips } from './strips.js'
 
-// 3DEP sections through the median and at the south edge of the deck.
-// Repeat a station at a step in the wall. The two spans hide the returns
-// in between. Continue the visible lines under those parts of the deck.
 const rim = [
   [49.48, 184.8, 186.6], [52.1, 184.8, 187.22],
   [58.65, 184.8, 187.22], [58.65, 184.8, 188.12],
@@ -52,8 +49,6 @@ const fill = `
   diffuseColor.rgb*=rock*relief*(1.-.87*exp(-max(0.,edge)*2.65));
 `
 
-// The slope between the display and the shared trail is armoured
-// with loose stones. Sink the lowest vertices into the matching gravel.
 function rubble(parent, random) {
   const parts = batch(parent)
   const rock = nearDetail(new T.IcosahedronGeometry(1, 0), 42, null, 16, 'x')
@@ -83,7 +78,6 @@ export function footings(parent, m, floor) {
     const span = Math.hypot(bx - x, bz - z)
     if (!span) return
     const row = (x, z, s) => [[x, bottom - .036, z, s, 0], [x, top, z, s, top - bottom]]
-    // Each wall faces the hollow.
     block.add([row(bx, bz, span), row(x, z, 0)])
     parts.box(m.stone, (x + bx) * .5, top - .036, (z + bz) * .5,
       span + .129, .146, .281, 0xbda690, Math.atan2(z - bz, bx - x))
@@ -98,8 +92,6 @@ export function footings(parent, m, floor) {
   }
   const boundary = rim.map(([x, z]) => [x, z]).concat(rim.map(([x, , z]) => [x, z]).reverse())
   for (let i = 0; i < boundary.length; i++) wall(boundary[i], boundary[(i + 1) % boundary.length])
-  // Fragments of the older abutments project into the excavation.
-  // Vary the exposed courses and leave rubble on the ledges.
   const rough = nearDetail(new T.DodecahedronGeometry(1), 25)
   const rock = surface(0xffffff)
   for (const [x, z, w, h, flip] of [[51.8, 186.72, 4.43, .88, -1],

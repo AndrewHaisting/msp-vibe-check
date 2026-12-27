@@ -7,8 +7,6 @@ import { edgeZ, landY } from './profile.js'
 const { sin, cos, PI, exp } = Math
 const { lerp } = T.MathUtils
 
-// Join the rings along a stem before computing normals. Continue the
-// grain through each bend, and smooth the texture seam too.
 function wood() {
   const vertices = [], uv = [], colors = [], faces = [], seams = []
   function tube(spine, n, tint, phase, trunk) {
@@ -87,8 +85,6 @@ function coating(map, time) {
   return bark
 }
 
-// The survey supplies the larger forks. Follow the thickest continuous
-// stem up to the lower crown. Leave the finer branches to the instancer.
 function leader(limbs) {
   const path = new Set()
   const base = limbs[0].a
@@ -158,7 +154,6 @@ export function trunks(parent, map, time) {
       fine.tube(spine, 8, tint, angle, false)
     }
 
-    // Stranded fragments at the waterline only where there is a shrub.
     if (bank) {
       for (let j = 0; j < 27; j++) {
         const x = a.x + (rand() - .5) * 3.8

@@ -13,8 +13,6 @@ function along(a, axis, length, y = a.y) {
   return a.clone().addScaledVector(axis, length).setY(y)
 }
 
-// The stops, slab, nosings and side rails all follow the same pitch.
-// Each turning platform has a full-width opening along two of its flats.
 export function westStairs(parent, stone, trim, bulbs) {
   const { place, box, beam, finish } = batch(parent)
   const slab = new T.BoxGeometry()
@@ -122,7 +120,6 @@ export function westStairs(parent, stone, trim, bulbs) {
     const b = along(head, away, 3.44, 10.4)
     const first = along(head, away, 7.05, 9.46)
     const second = along(first, back, 8.63, 6.66)
-    // Newels return into the taller parapet at the top.
     for (const sign of directions) {
       const post = along(along(head, back, sign * 1.19), away, -.107)
       box(trim, post.x, head.y + .722, post.z, .139, 1.484, .235, 0xecf5f5, side * Math.PI / 4)
@@ -136,8 +133,6 @@ export function westStairs(parent, stone, trim, bulbs) {
     platform(second, back, toe)
     run(along(second, toe, half), along(second, toe, 6.74, side > 0 ? 3.63 : 3.71), 16, true)
   }
-  // The short independent bank stair connects the high path at the
-  // upstream turn to the river. Transform it into the bridge frame.
   const local = (x, y, z) => V(x - origin, y, z).applyAxisAngle(up, -skew)
   run(local(12.39, 3.725, 176.22), local(9.75, 2.47, 173.08), 7, true)
   finish(() => false)

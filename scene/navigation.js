@@ -1,4 +1,4 @@
-import { climb, fieldOfView, framing, views } from './ascent.js'
+import { climb, fieldOfView } from './ascent.js'
 import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
 import { MathUtils, Vector3 } from 'three'
 import { floorHeight } from './river/ground.js'
@@ -15,8 +15,6 @@ const offset = ({ x, z }) => (x - origin) * cos - z * sin - bend((x - origin) * 
 const deck = ({ x, z }) => grade((x - origin) * sin + z * cos)
 
 export function flightFloor(x, z) {
-  // Respect the stepped pools only where water was actually built. The
-  // upstream gradient must not keep rising across the continent.
   const edges = data.envelope
   const first = edges[0][0]
   const last = edges.at(-1)[0]
@@ -30,8 +28,6 @@ export function flightFloor(x, z) {
   return Math.max(water, floorHeight(x, z) + eyeHeight)
 }
 
-// The three shafts at each end of Hennepin stand in the near bank.
-// Slide along the faces, preserving a way through the two arches.
 function posts(position) {
   const along = (position.x - origin) * sin + position.z * cos
   const z = along - (along < 74 ? start : end)
@@ -91,16 +87,15 @@ export function farPlane(height) {
 }
 
 export const camera = {
-  climb, views, travelGlobe,
+  climb, travelGlobe,
   position: launch,
   up: new Vector3(0, 1, 0),
-  frame(aspect, eye = this.position) {
+  frame(aspect) {
     const pan = clamp((1.68 - aspect) / (1.68 - 1.08), 0, 1)
     const tall = clamp((0.79 - aspect) / 0.27, 0, 1)
     const bearing = 0.094 - pan * 0.036
     const pitch = 0.052 - tall * 0.028
-    if (eye.y > this.position.y) return framing(aspect, eye.y, [0, bearing, pitch, 29.2])
     const direction = new Vector3(Math.sin(bearing), Math.tan(pitch), -Math.cos(bearing))
-    return { target: direction.add(this.position), fov: fieldOfView(aspect, 29.2) }
+    return { target: direction.add(this.position), fov: fieldOfView(aspect) }
   },
 }

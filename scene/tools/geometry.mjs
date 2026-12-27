@@ -1,9 +1,7 @@
 import { build } from 'esbuild'
 import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
 
-// Generate the clearance field and verify flights against the very same
-// meshes. Leave image data out of Node and omit the map when rebuilding it.
-export async function study(withViewer = true) {
+export async function study() {
   const script = await build({
     stdin: {
       resolveDir: import.meta.dirname + '/..',
@@ -19,9 +17,6 @@ export async function study(withViewer = true) {
   export { streets } from './trails/streets.js'
   export { slope } from './bank.js'
   export { hillside } from './east-approach.js'
-  export { constrain,flightFloor } from './navigation.js'
-  ${withViewer ? "export * from '../viewer/voyage.js'" : ''}
-  export * from './river/course.js'
 `,
     },
     bundle: true,
@@ -49,7 +44,6 @@ function model(lib) {
   for (const name of ['bridge', 'crossings']) {
     lib[name](scene, m)
   }
-  // The actual enamel and lights need a renderer. Reserve their entire frame.
   const sign = new Mesh(new BoxGeometry(19.5, 30, 4))
   sign.position.set(0.36, 20, 2.78)
   sign.rotation.y = 0.32
@@ -63,7 +57,6 @@ export function triangles(scene, add) {
     a = new Vector3(),
     b = a.clone(),
     c = b.clone()
-  let n = 0
   scene.traverse((obj) => {
     if (!obj.isMesh || !obj.geometry.attributes.position || obj.userData.moving) return
     const p = obj.geometry.attributes.position,
@@ -80,9 +73,7 @@ export function triangles(scene, add) {
         b.fromBufferAttribute(p, idx ? idx[i + 1] : i + 1).applyMatrix4(world)
         c.fromBufferAttribute(p, idx ? idx[i + 2] : i + 2).applyMatrix4(world)
         add(a, b, c, obj.name)
-        n++
       }
     }
   })
-  return n
 }

@@ -1,8 +1,5 @@
 import { nearbyFaces } from '../river/ground.js'
 
-// Clip a terrain triangle to the four sides of the pavement in plan.
-// Carry Y through every cut, including across the interior diagonal of
-// each bend. Sampling just the corners would bury alternate slabs.
 export function drape(emit) {
   const q = new Float64Array(12)
   const first = new Float64Array(24), second = new Float64Array(24)
@@ -61,8 +58,6 @@ export function drape(emit) {
   }
 }
 
-// Offset the whole centreline. Limit the mitre at a sharp corner or
-// a pair of closely spaced points to avoid a fold across the next slab.
 export function join(line, half) {
   for (let i = 0; i < line.length; i++) {
     const b = line[i], a = line[i - 1] || b, c = line[i + 1] || b

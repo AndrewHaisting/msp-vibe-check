@@ -10,7 +10,6 @@ export function atmosphere(scene, renderer, local, maps, shadows, night) {
   sun.target.position.set(186, 6, 101)
   sun.position.copy(sun.target.position).addScaledVector(toSun, 304)
   sun.castShadow = true
-  // Layer 3 renders just the sun, with both sets of scene casters.
   sun.layers.enable(3)
   sun.shadow.camera.layers.enable(1)
   Object.assign(sun.shadow.camera, { left: -232, right: 310, bottom: -121, top: 127, near: 3, far: 637 })
@@ -37,7 +36,6 @@ export function atmosphere(scene, renderer, local, maps, shadows, night) {
     lighting = n
     night.value = Number(n)
     light(n)
-    // Keep a single shader variant through both lighting states.
     accent.intensity = n ? 80 : 0
     sun.intensity = n ? 0.115 : 6.46
     sun.color.set(n ? 0xa1beff : 0xffd6a4)

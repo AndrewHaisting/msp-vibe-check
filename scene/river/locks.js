@@ -35,7 +35,6 @@ function control(site, x, t, y) {
   for (const h of [9, 12]) box(pipe, x + h - 11, y + 7 + h / 2, t, 0.063, h, 0.063)
 }
 
-// Local X is downstream, local Z toward the lock wall on river right.
 function lock(site, u, t, head, tail, twin = false) {
   const { box, beam, lamp } = site
   const top = head + 2.1,
@@ -104,13 +103,11 @@ function upper(site) {
   box(lime, -38, -8.61, 78, 131, 18.7, 21.5, 0.97, 0, 0.71)
   box(0x696754, -38, 0.86, 78, 131, 0.57, 21.6)
   for (let i = -97; i < 25; i += 7) box(cap, i, 1.12, 68.7, 5.8, 0.96, 2.68)
-  // Intake side and the stepped buildings at the head of Hennepin Island.
   box(0x938573, -9, -7.1, -96, 81, 16.64, 58.45, 0.88, 0, 0.94)
   box(0x626844, -10, 1.2, -96, 82, 0.51, 58)
   box(0x967254, -22, 5.76, -112, 27, 9.25, 19, 1, 0, 0.31)
   box(0x575552, -22, 10.51, -112, 28, 0.52, 19.8)
   for (let t = -119; t <= -104; t += 3.16) box(0x6c8491, -8.42, 6, t, 0.13, 5.7, 1.86, 1, 1.4)
-  // Standing wave downstream of the apron, breaking around low blocks.
   for (let i = 0; i < 43; i++) {
     box(wet, 44.5, -16.34, -63 + 3 * i, 3.11, 1.45, 1.58)
   }
@@ -172,7 +169,6 @@ function ford(site) {
     box(0x5f5140, 18, tail - 0.28, t, 2.41, 1.15, 1.79)
     box(0x90806c, 36, tail - 0.4, t, 2.25, 1.46, 2.86)
   }
-  // Ford powerhouse. Recess tall window bays between brick pilasters.
   const x = 2,
     t = -110,
     y = -7.82
@@ -194,7 +190,6 @@ function ford(site) {
       for (let k = 0; k < 3; k++)
         box(0xfcbd78, x + j, -17.2 + k * 2.51, t + 25.44 * side, 2.27, 2.21, 0.14, 0.049, 0.69)
     }
-    // Standing seams, shortened along the hips.
     for (let i = -51; i <= 51; i++) {
       const v = i * 0.5,
         h = Math.min(13, 25.85 - Math.abs(v))

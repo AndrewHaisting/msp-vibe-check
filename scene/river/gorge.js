@@ -1,8 +1,6 @@
 import { approaches, sides, signals } from './spans.js'
 import { sections, shaft, web } from './profiles.js'
 
-// Each of these bridges rises to a different crown. Deck sections, rails,
-// lamps and haunches use the same height function as the floor beams.
 const sand = 0xb7a489,
   pale = 0xd4c5aa,
   rail = 0x4b514d,
@@ -178,7 +176,6 @@ function dartmouth(site) {
       box(0xd2c7b1, u + s * 3.21, (water + top) / 2, t, 0.67, top - water - 7.04, 2.91)
     }
   }
-  // Bearings and access platforms at both haunches.
   for (const s of sides)
     for (const t of piers.slice(0, 2)) {
       const u = x + s * 21.43
@@ -190,8 +187,6 @@ function dartmouth(site) {
   finish()
 }
 
-// Four unequal girders past the stone ends. The main spans carry the
-// two-level web subdivision and bottom laterals of the Baltimore truss.
 function shortLine(site) {
   const { box, beam, loft, water, shadow, finish } = site
   const iron = 0x473229,
@@ -281,7 +276,6 @@ function shortLine(site) {
       }
     }
   }
-  // End posts at girder bearings and the open braced trestle on the east.
   for (const s of sides) {
     for (const t of [-127.25, 130.56]) {
       const u = x + 3.8 * s
@@ -300,8 +294,6 @@ function shortLine(site) {
   finish()
 }
 
-// The three concrete bridges have different rhythms. At Lake the arms
-// part at the water. At Ford each row of columns carries a second arcade.
 function arches(site, axes, height, half, options) {
   const { loft, box, beam, water } = site
   const { color, width, spacing, depth, ford, lake, offset = 0, pier, counts, rises } = options
@@ -342,7 +334,6 @@ function arches(site, axes, height, half, options) {
       )
       if (i === 1)
         for (const s of sides) {
-          // Offset refuge at the centre of the deck.
           box(sand, offset + s * (half + 0.62), y + 0.45, t, 4.75, 0.58, 10.77)
           for (const v of sides) {
             beam(
@@ -358,7 +349,6 @@ function arches(site, axes, height, half, options) {
           for (let j = -5; j <= 5; j += 1) box(rail, offset + s * 14.31, y + 1.3, t + j, 0.12, 1.29, 0.12)
         }
     } else {
-      // Leave the centre of the bent open, as seen from the parkways.
       for (const s of sides) {
         const u = offset + s * spacing
         loft(
@@ -400,7 +390,6 @@ function arches(site, axes, height, half, options) {
     const Y = (q) => {
       const m = q * 2 - 1,
         e = m * m
-      // Slightly steeper haunches than a simple parabola.
       return H(A + L * q) - h0 - r * e * (1 - (1 - e) * (ford ? 0.27 : lake ? 0.052 : 0.22))
     }
     const m = Math.ceil(Math.max(25, L / 2.53))
@@ -413,7 +402,6 @@ function arches(site, axes, height, half, options) {
         0.87,
       )
       if (lake) {
-        // Sloped shoulders on the hollow rib.
         for (const d of sides)
           loft(
             face,
@@ -478,8 +466,6 @@ function franklin(site) {
   const height = (t) => 9.18 - 0.0307 * (Math.sqrt((t - 12) ** 2 + 27 ** 2) - 27) + 0.0043 * (t - 12)
   const axes = [-143, -110.52, -49, 83.56, 144.58, 179]
   roadway(site, -143, 179, height, 20.26, {
-    // Meet the east trail at the marked crossing. Keeping a long
-    // parapet on the ramp here would run it directly across the path.
     ramp: side => side < 0 ? [15.5, 1.12] : undefined,
     walk: 4.4,
     bulb: 0xffdc9b,
@@ -497,7 +483,6 @@ function franklin(site) {
     rises: [5.26, 17.87, 24.52, 17.25, 6.15],
     counts: [5, 8, 16, 8, 5],
   })
-  // Utilities suspended in a narrow inspection gallery under the deck.
   for (const s of sides) {
     for (let t = -143; t < 178; t += 7) {
       const v = Math.min(t + 7, 179)
@@ -555,7 +540,6 @@ function lake(site) {
       box(pale, x, top - 1.58, t, 3.16, 2.31, 2.05)
       if (s < 0) box(sand, 0.33, top - 0.87, t, 22.76, 1.62, 2, 0.74)
     }
-  // Step each springing down to a footing keyed into the bank.
   for (const d of sides)
     for (const s of sides) {
       const t = d < 0 ? axes[0] : axes[2]
@@ -606,7 +590,6 @@ function intercity(site) {
       lamp(u + s * 0.62, y - 0.52, t, 0xffd499, 0.447, 7)
     }
   }
-  // Slightly stagger the two cans and the footing rings.
   for (const d of sides) {
     const t = -3.08 + d * 39.23,
       u = -44 + d * 6.31,
@@ -620,7 +603,6 @@ function intercity(site) {
     box(0x411f17, u, y + 0.19, t, 0.89, 0.14, 0.89)
     box(0xe8dab9, u - 0.11, y + 0.71, t, 0.72, 0.16, 0.72)
   }
-  // Suspended channel markers visible beneath the centre span.
   for (const s of sides) {
     const u = x + s * 9.77
     for (const d of sides) beam(rail, [u, 5.93, -3.08 + d * 1.26], [u, 1.14, -3.08], 0.079)

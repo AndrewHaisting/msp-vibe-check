@@ -10,6 +10,8 @@ sunlight breaks up in the current. You stay there for a minute just to watch.
 
 **Build the place that makes someone stop.**
 
+[Create a run](#create-a-run) · [Archive a run](#archive-a-run) · [Promote changes](#promote-changes)
+
 ## The ambition
 
 What would this stretch of the Mississippi look like in a game like GTA VI
@@ -43,7 +45,14 @@ detail before the visitor reaches them. Release what they leave behind when
 memory gets tight. Loading should never cause a stall, a visible pop or a
 hole in the world.
 
+For now, focus on the 3D environment itself. Leave cars, other road traffic
+and people out of the scene. Let the river, trees and shifting light bring
+the place to life.
+
 ## Your assignment
+
+The **showcase world** is the 3D model of Minneapolis on `main`.
+Your run is a chance to improve it.
 
 Treat this as a sustained creative and engineering assignment.
 Take ownership of the result. Research, build, inspect, measure,
@@ -87,8 +96,9 @@ heights, even while moving, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Put these values in a decision's `measurements[]` before the first scene change and again
-for the final build. Repeat them after major changes. Use these metric names. Feel free to add them for any chance and add any other metrics that are improved by a change.
+Record these metrics in the decision’s `measurements[]` before the first
+scene change, after major changes and for the final build. Use the names
+below and add other metrics as needed.
 
 | Metric | Unit | What to record |
 | --- | --- | --- |
@@ -103,7 +113,7 @@ browser, verify gzip delivery and time from navigation until the river is
 visible and movement changes the view. If you split the scene, keep this
 command serving the prebuilt files and count all opening assets.
 
-In `context`, give the device, browser, viewport, pixel ratio, route, lighting
+For each reading, note the device, browser, viewport, pixel ratio, route, lighting
 and cache state. Record phone and desktop separately. Keep the route and
 conditions the same before and after. Omit any reading you couldn't take and
 say why in the decision.
@@ -117,22 +127,55 @@ Otherwise, test mobile performance another way. Say what you used.
 
 Run `npm run viewer` and check frame pacing during fast ground-level movement.
 
-## Cleanup
+## Create a run
 
-For each completed experiment, preserve the full implementation in a Git
+1. Choose an unused number across run folders, branches, and tags.
+2. Create a worktree from the starting revision. This example uses `main`.
+
+   ```sh
+   id=006-ford-dam-night
+   git worktree add -b "runs/$id" "../$id" main
+   cd "../$id"
+   npm ci
+   mkdir -p "runs/$id/inputs"
+   ```
+
+3. Write `runs/$id/inputs/prompt.md`. Commit only that file.
+
+   ```sh
+   git add "runs/$id/inputs/prompt.md"
+   git commit -m "docs(runs): record $id prompt" -- "runs/$id/inputs/prompt.md"
+   ```
+
+4. Set the token limit in the agent harness. Open the agent in the worktree.
+   Send `Run runs/006-ford-dam-night`.
+
+Keep prompts, sources, and images safe to publish. Exclude credentials,
+private notes, and raw transcripts.
+
+### Older snapshots
+
+If the snapshot lacks tooling, run `npm ci` in a separate checkout (Node 22+).
+Give the agent this brief along with the tooling checkout’s
+[instructions](../AGENTS.md) and [journal CLI](../journal/README.md#start-a-journal).
+Run the CLI from the scene worktree. Use `npm run journal:dry-run` in the
+tooling checkout to rehearse.
+
+## Archive a run
+
+For each completed run, preserve the full implementation in a Git
 tag and open a draft PR containing only its journal.
 
-### Tag the experiment
+### Tag the run
 
 1. Commit the implementation and required assets. Preserve recorded commits
    so the journal's links keep working. Don't rebase, squash or amend them.
-2. Run `npm run journal -- finish <id>` and then
-   `npm run journal -- check runs/<id>`. Use the equivalent tooling checkout
-   commands on older snapshots. Resolve failures before publishing. A rejected
-   experiment can have a complete journal. Never tag an incomplete run.
+2. Follow “Finish and verify” in `runs/<id>/inputs/journal-instructions.md`.
+   A rejected run can have a complete journal. Never tag an incomplete run.
 3. Review the history and journal for private material. Commit the complete
    `runs/<id>/` folder, including inputs, frames and frozen catalogs. Tag this
-   commit because `endCommit` predates the finished journal.
+   commit because `endCommit` predates the finished journal. First confirm
+   that `git status --short` prints nothing.
 4. Run `git tag -a runs/<id> -m "Archive run <id>" HEAD` and
    `git push origin refs/tags/runs/<id>`. Verify the commit shown by
    `git ls-remote origin 'refs/tags/runs/<id>^{}'` matches the archive commit.
@@ -141,7 +184,7 @@ tag and open a draft PR containing only its journal.
 ### Open a journal-only draft PR
 
 1. Fetch `origin/main`. Create a separate worktree on a new branch
-   `journal/<id>` based on `origin/main`, even if the experiment started
+   `journal/<id>` based on `origin/main`, even if the run started
    from another run. Stop if the run ID is already on main.
 2. In that worktree, run
    `git restore --source=refs/tags/runs/<id> --staged --worktree -- runs/<id>/`.
@@ -156,4 +199,11 @@ tag and open a draft PR containing only its journal.
    branch and PR after verifying their contents.
 
 Report the tag, archive commit and PR URL. If publication is blocked, report
-what remains local and which step failed. Keep the experiment worktree intact.
+what remains local and which step failed. Keep the run worktree intact.
+
+## Promote changes
+
+Push the archive tag before promoting changes to the showcase world.
+
+- To promote the entire run, merge the original run branch into `main` with a merge commit.
+- To promote selected changes, cherry-pick them onto a branch from `main` and rebase-merge the PR.

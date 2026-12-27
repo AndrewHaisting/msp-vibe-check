@@ -10,8 +10,6 @@ function light({ box, beam, lamp }, x, y, t, side) {
   lamp(x-side*1.6, y+8.015, t, 0xffda98, .45)
 }
 
-// At the feet of the blue arch the mapped sidewalks bow out on both
-// sides. Carry the railing around the outside of each of those pockets.
 export function lowryWalk(site, a, b, side, y, width, walk) {
   const { box, beam, loft } = site
   function edge(t) {
@@ -36,9 +34,6 @@ export function lowryWalk(site, a, b, side, y, width, walk) {
   for (let t = a+15; t < b; t += 30) light(site,side*(edge(t)-.64),y,t,side)
 }
 
-// Westward station and lateral displacement in local bridge coordinates.
-// The Camden curve follows the inland end of way 194159477. The two
-// Lowry paths meet further west at North 2nd. Y is the model datum.
 export function landing(site, camden, y, width, walk) {
   const { loft, box, beam } = site
   const a = camden ? 227 : 168

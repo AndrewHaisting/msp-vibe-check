@@ -5,8 +5,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const viewer = new URL('../viewer/', import.meta.url)
 
-// Keep the export self-contained. Execute geometry construction as soon
-// as the code and survey tables arrive, ahead of the heavier photographs.
 function textureStream() {
   const images = new Map()
   const plugin = {
@@ -25,8 +23,6 @@ function textureStream() {
   }
   async function scripts(code) {
     const order = [...images.keys()].sort()
-    // Start decoding the sky early. Its CPU environment probes can also
-    // overlap the network transfer of the remaining textures.
     const priority = (id) => {
       if (id === 'sky.avif') return 0
       if (!id.endsWith('.avif')) return 1
@@ -71,7 +67,7 @@ export async function buildScene() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dir = new URL(
-    process.argv.includes('--export') ? '../dist/public/astra-overnighter/' : './',
+    process.argv.includes('--export') ? '../dist/viewer/' : './',
     import.meta.url,
   )
   const html = await buildScene()

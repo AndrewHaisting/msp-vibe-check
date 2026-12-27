@@ -1,5 +1,3 @@
-// Extra materials for the downtown silhouette, all in the district batch.
-// The same names become camera-independent style constants in facade.glsl.
 export const finishes = {
   METAL: 5,
   LIMESTONE: 6,
@@ -13,7 +11,6 @@ export const finishes = {
 }
 const { METAL, LIMESTONE, IDS, CAPELLA, SLAB, CONDO, LIT, DOTS, GRILLE } = finishes
 
-// Work on each tower's own grid. Positive v goes away from the river.
 function site(block, x, z, dx = 0.8826, dz = -0.47) {
   const place = (u, v) => [x + dx * u - dz * v, z + dz * u + dx * v]
   const rect = (u, v, w, d) => [
@@ -37,8 +34,6 @@ function site(block, x, z, dx = 0.8826, dz = -0.47) {
   return { place, body, trim, ring }
 }
 
-// The end terraces fall away toward the river. The narrow, pale octagonal
-// bays carry on past the two big shoulders into the lit crown.
 function wells(block, path, base) {
   const { place, body, trim } = site(block, 578, 1038.2)
   const gold = 0xe5b17f,
@@ -86,8 +81,6 @@ function wells(block, path, base) {
 
 function ids(block, path, base) {
   const { trim } = site(block, 601.24, 1185.15, 0.881, -0.473)
-  // The often cited 792 ft reaches the penthouse. Avoid extending
-  // the whole curtain wall up to that height, let alone to the aerials.
   block(path, base, 235.4, 52, 0x3f5666, IDS)
   block(path, 235.4, 238.2, 1, 0x414145, METAL, true)
   block(path, 238.2, 249.4, 1, 0x322e30, GRILLE, true)
@@ -117,8 +110,6 @@ function capella(block, path, base) {
   const { place, body, trim, ring } = site(block, 727.2, 913.6)
   block(path, base, 183.5, 41, 0x8e8781, 1)
   body(15.4, -10.5, 27.4, 25, base, 183.4, 41, 0x5d839a, CAPELLA)
-  // A glass drum emerges from the rectangular lower floors. Its crown
-  // is a curved canopy above the fan deck, open on the flat side.
   const arc = (r, a) => place(r * Math.sin(a), r * Math.cos(a))
   function shell(r, end, n) {
     return Array.from({ length: n + 1 }, (_, i) => arc(r, ((i / n) * 2 - 1) * end))
@@ -172,7 +163,6 @@ function carlyle(block, path, base) {
       trim(side * 9.5, end * 16.6, 1.38, 2.16, 119, 136.5, color)
       trim(side * 9.1, end * 9.2, 1.8, 1.75, 128, 142.8, color)
     }
-    // Recessed side balconies between the pale vertical piers.
     for (const v of [-12.9, 13.4]) {
       trim(10.6 * side, v, 1.7, 7.4, 29, 123.6, 0x5b534c)
       for (let floor = 0; floor < 29; floor++) {

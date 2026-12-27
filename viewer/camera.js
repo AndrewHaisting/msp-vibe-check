@@ -10,9 +10,7 @@ export function createCamera({ camera: opening, metersPerUnit }) {
 
   function resize(aspect) {
     camera.aspect = aspect
-    const frame = opening.frame(aspect, camera.position)
-    if (!frame.target) return frame
-    const { target, fov } = frame
+    const { target, fov } = opening.frame(aspect)
     const direction = target.clone().sub(opening.position).normalize().applyQuaternion(inverse)
     return {
       yaw: Math.atan2(direction.x, -direction.z),

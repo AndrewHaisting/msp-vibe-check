@@ -1,5 +1,3 @@
-// A simple square-ended sign painter's alphabet. Each digit pair is a pen
-// position on a four by six grid; spaces lift the pen between strokes.
 const glyphs = {
   A: '0602204246 0343',
   B: '06003041423303 3344453606',

@@ -1,6 +1,3 @@
-// Third Avenue / MnDOT 2440. West to east, the road reverses curvature.
-// Control lines through the three overlooks on OSM 424132920 constrain
-// the intervening pier spacings from the National Register nomination.
 import { sides } from './spans.js'
 import { sections } from './profiles.js'
 
@@ -8,7 +5,6 @@ const cream = 0xe6decc,
   trim = 0xf6f0df,
   shadow = 0xb4ae9f,
   iron = 0x364044
-// -Z, X, dX/d(-Z), road height, pier width if one of the eight arch supports.
 const axes = [
   [-144.6, 429.7, -0.119, 13.21],
   [-114.43, 426.1, -0.085, 13.88],
@@ -39,7 +35,6 @@ function alignment(t) {
   return [x + d * v * (m + v * (B + (v * A) / 3)) - 438, 100 - t, y + (Y - y) * v, h, slope * h]
 }
 
-// The cross section stays normal to the road, including the barrel arches.
 function row(t) {
   const [x, z, y, c, s] = alignment(t)
   const at = (u, h, v = 0) => [x + c * u + s * v, h, z + s * u - c * v]
@@ -134,8 +129,6 @@ function arch({ loft, beam }, i) {
   }
 }
 
-// Heavy gravity piers. Section planes below run across the road. Rounded
-// overlooks on 1, 6, 8, and a chamfered breakwater on the narrower four.
 function pier({ beam, loft }, i) {
   const [t, , , , w] = axes[i]
   const { at, y } = row(t)
@@ -249,8 +242,6 @@ function approach({ loft, beam }, i) {
   }
 }
 
-// Thin cream pilasters frame paired ornamental panels. Leave a break
-// for each viewing bay, rather than running the fence through it.
 function deck({ loft, beam, lamp, box }) {
   const n = Math.ceil((end - start) / 3.55)
   const ds = (end - start) / n
@@ -299,8 +290,6 @@ function deck({ loft, beam, lamp, box }) {
       }
     }
     let from = start
-    // Join the sidewalk to the semicircle, accounting for the skew
-    // between distance along the road and the station on the Z axis.
     for (const stop of [...bays, end]) {
       const half = stop === end ? 0 : 4.48 * alignment(stop)[3]
       const to = stop - half

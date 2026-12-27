@@ -63,7 +63,6 @@ test('tower sections end at the surveyed setbacks and keep the halo open', () =>
   for (const { outline } of rim) {
     const distances = outline.map(([x, z]) => Math.hypot(x - 727.2, z - 913.6))
     assert.ok(Math.min(...distances) > 16 && Math.max(...distances) > 20)
-    // Both ends of the canopy stop short of the flat edge of the drum.
     assert.ok(outline.every(([x, z]) => 0.47 * (x - 727.2) + 0.8826 * (z - 913.6) > -14))
   }
 })

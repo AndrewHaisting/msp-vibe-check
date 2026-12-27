@@ -121,7 +121,6 @@ const shading =
     vec2 smear=vec2(.0,frustumScale.y*span);
     float lod=clamp(log2(.01+float(textureSize(image,0).y)*length(smear)*0.33),.65,5.1);
     #ifdef LIGHT_RIPPLES
-    // Gather the reflected column with larger bilinear footprints.
     lod+=.34;
     vec3 mirror=.42*textureLod(image,at,lod).rgb;
     mirror+=.29*(textureLod(image,at+smear*.91,lod).rgb+textureLod(image,at-smear*.91,lod).rgb);
@@ -142,8 +141,6 @@ const shading =
     vec3 n=normalize(vec3(slope.x,1.,slope.y));
     vec3 ray=reflect(-eye,n);
     ray.y=abs(ray.y);
-    // Reflect the view vector directly. Both mirrors share this
-    // direction even when their eye positions and clip planes differ.
     vec4 foot=reflectedClip*vec4(-towardEye.x,towardEye.y,-towardEye.z,0.);
     vec2 anchor=project(foot);
     vec2 farUV=project(reflectedClip*vec4(ray,0.));

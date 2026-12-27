@@ -49,7 +49,6 @@ const web = cast([
 ])
 const wrapRadius = 0.201
 
-// Fine hardware is below a pixel long before the hangers are.
 for (const shape of [fork, capRing, strap, bolt]) nearDetail(shape, 35)
 for (const shape of [taper, rounded, housing, edge]) nearDetail(shape, 62, null, 55)
 nearDetail(web, 101, null, 62)

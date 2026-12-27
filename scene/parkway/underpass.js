@@ -1,8 +1,6 @@
 import * as T from 'three'
 import { bend, directions, end, grade, origin, outer, skew } from '../alignment.js'
 
-// Two fixtures beneath each half-deck. The nearer set hangs off
-// the stringers so it can wash the river faces of the three piers.
 const fixtures = []
 for (const z of [162.4, 180.8, 195.9, 207.3, 230.7]) {
   for (const side of directions) {
@@ -28,9 +26,6 @@ export function underDeck(bulbs, m) {
   }
 }
 
-// Static irradiance on the park floor. Allocate only the rectangle
-// containing First Bridge Park. Red is contact, green is spill from
-// overhead, blue is the stair lighting. Blend in linear light.
 const size = 384, scale = 3
 function floorLight() {
   const data = new Uint8Array(size * size * 4)

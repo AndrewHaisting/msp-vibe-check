@@ -13,14 +13,12 @@ import chipsURL from './assets/wood_chip_path.webp'
 
 export const V = (x, y, z) => new T.Vector3(x, y, z)
 export function seedRandom(seed) {
-  // Keep the 32-bit state unboxed even when sampling millions of texels.
   const state = new Uint32Array([seed])
   return () => {
     state[0] = Math.imul(state[0], 1664525) + 1013904223
     return state[0] / 4294967296
   }
 }
-export const rand = seedRandom(41923)
 
 export function surface(color, options = {}) {
   return new T.MeshStandardMaterial({ color, roughness: 0.85, ...options })
@@ -131,7 +129,6 @@ export function batch(parent) {
   function sphere(mat, x, y, z, size) {
     place(bulb, mat, V(x, y, z), V(size, size, size))
   }
-  // The blurred water only needs broad silhouettes and emitters.
   function finish(reflect = () => true) {
     for (const { shape, mat, items } of batches.values()) {
       const obj = new T.InstancedMesh(shape, mat, items.length)
@@ -142,8 +139,6 @@ export function batch(parent) {
       }
       if (shape.userData.twigs) {
         const shuffle = seedRandom(113)
-        // Split by centimetre of radius once. A count can then hide the
-        // subpixel tips without touching any instance buffers in flight.
         const buckets = Array.from({ length: 65 }, () => [])
         for (const item of items) {
           const e = item[0].elements

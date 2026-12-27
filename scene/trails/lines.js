@@ -1,9 +1,6 @@
 import packed from './paving.json' with { type: 'json' }
 import { unpack } from '../river/encoding.js'
 
-// A strip is a sequence of decimetre plan positions, in drawing order.
-// A negative count marks a deck with independent heights in cm.
-// Type bit 4 distinguishes small bank spans from approach paths.
 export function strips(visit) {
   const words = unpack(packed, false)
   let x = 0, z = 0
@@ -22,7 +19,6 @@ export function strips(visit) {
   }
 }
 
-// Restrict only the roots, allowing the crowns to extend over the trail.
 const key = (i, j) => i * 1024 + j
 const bin = x => Math.floor(x / 24)
 const cells = new Map()

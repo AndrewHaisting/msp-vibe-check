@@ -60,7 +60,7 @@ const alphabet = {
   M: ['0,0 0,20 3.8,20 9,6.3 14.2,20 18,20 18,0 14.6,0 14.6,11.5 10.2,0 7.8,0 3.4,11.5 3.4,0'],
 }
 
-export const copy = [
+const copy = [
   {
     text: 'GRAIN BELT',
     center: 0.85,

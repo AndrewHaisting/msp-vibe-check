@@ -20,8 +20,6 @@ export function sections(a, b, n, make) {
   return Array.from({ length: n + 1 }, (_, i) => make(a + ((b - a) * i) / n, i / n))
 }
 
-// Deck, sidewalks and lane lines measured along a horizontal alignment.
-// Curve the outer approaches without bending individual lane markings.
 export function pavement({ box, beam, loft, lamp }, start, end, y, width, options = {}) {
   const {
     lanes = 2,
@@ -77,8 +75,6 @@ export function pavement({ box, beam, loft, lamp }, start, end, y, width, option
   }
 }
 
-// Open spandrel concrete arches. Distinct arch stations, rib counts,
-// pier styles and side span grades belong to each bridge, in metres.
 export function arcade(site, axes, y, options = {}) {
   const { box, loft, water, beam } = site
   const {

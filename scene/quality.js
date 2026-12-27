@@ -1,10 +1,6 @@
 import { sortParts, partCount } from './footprint.js'
 import { MathUtils, Frustum, Matrix4 } from 'three'
 
-// A long deck can be entirely behind the camera while its bounding
-// sphere still covers half the river. Test the box of each fixed batch
-// separately for the eye and each reflection. Restore layer membership
-// before each pass, even if the water was out of frame last time.
 function bounds(scene) {
   const list = [],
     masked = []
@@ -17,9 +13,6 @@ function bounds(scene) {
     frustum.setFromProjectionMatrix(
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
-    // A box can straddle *both* side planes behind the camera. Check
-    // the other way too. Even with the oblique clip plane, the four
-    // corner directions come from the first two projection rows.
     const m = camera.matrixWorld.elements
     const p = camera.projectionMatrix.elements
     function side(i) {
@@ -53,12 +46,8 @@ function bounds(scene) {
   }
 }
 
-// Sample once per load so attaching a mouse cannot change geometry mid-flight.
 export const compact = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false
 
-// Layer 0 is shared, 1 belongs to the eye, 2 to the filtered reflection.
-// The shadow pass runs once on the eye layers. Keep its casters when a
-// landmark link starts the camera outside the island.
 export function fittings(scene, renderer, local = scene) {
   const details = [],
     silhouettes = [],
@@ -66,9 +55,6 @@ export function fittings(scene, renderer, local = scene) {
     sprays = [],
     stems = [],
     moving = []
-  // The banks, bridges and lights stay in place. Wind, waves and light
-  // changes run in the materials. Mark objects such as the train with
-  // userData.moving to refresh just their subtrees before the next draw.
   scene.updateMatrixWorld()
   scene.matrixWorldAutoUpdate = false
   const register = bounds(scene)
@@ -101,14 +87,10 @@ export function fittings(scene, renderer, local = scene) {
     const eye = camera.position
     local.userData.woodland?.(camera, lens)
     local.userData.talus?.(camera, lens)
-    // Swap only the shared outline. All instances and material uniforms
-    // stay resident. A longer lens naturally keeps the detailed model.
     for (const { obj, sphere, near, proxy, focus } of silhouettes)
       obj.geometry = buildingShadows || sphere.distanceToPoint(eye) < focus * pixels ? near : proxy
     for (const { obj, sphere, reach } of details)
       obj.visible = buildingShadows || sphere.distanceToPoint(eye) < reach * scale
-    // The oblique projection clips at the local pool instead of the usual
-    // near plane. Its far plane can extend kilometres beyond the main camera.
 
     for (const { obj, sphere, widths } of reflected) {
       const d = buildingShadows ? 0 : sphere.distanceToPoint(eye)
@@ -127,9 +109,6 @@ export function fittings(scene, renderer, local = scene) {
       obj.count = Math.round(count * (1 - 0.76 * MathUtils.smoothstep(d / pixels, 0.224, 0.75)))
     }
     for (const { obj, sphere, ends } of stems) {
-      // Radius in centimetres below which even the nearest branch in
-      // the batch is narrower than roughly a third of a screen pixel.
-      // Interpolate counts so a whole radius class cannot blink out at once.
       const threshold = buildingShadows
         ? 0
         : MathUtils.clamp((19 * sphere.distanceToPoint(eye)) / pixels - 0.47, 0, ends.length - 1)
@@ -140,7 +119,6 @@ export function fittings(scene, renderer, local = scene) {
       const d = buildingShadows ? 0 : bounds.distanceToPoint(eye)
       if (tips) {
         mirror.visible = d < camera.far
-        // Only the spray proxy has a cutout depth material.
         const visible = buildingShadows ? 0 : Math.round(count * (1 - MathUtils.smoothstep(d / pixels, 0.026, 0.079)))
         near.count = visible
         near.visible = visible > 0

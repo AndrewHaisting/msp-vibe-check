@@ -1,8 +1,5 @@
 import { inlandZ, trailWest, trailEast, roadZ, roadHalf } from './profile.js'
 
-// The three stair paths meet on a sloping surface. Cut the actual
-// grass triangles and pave the cut faces, including at the T joints.
-// A raised ribbon either floats or disappears as it crosses a hollow.
 function split(polygon, distance) {
   const inside = [], outside = []
   let a = polygon.at(-1), da = distance(a)
@@ -31,7 +28,6 @@ function tangent([x, z], [bx, bz]) {
 function path(list, points, radius) {
   let station = 0
   const axes = points.slice(1).map((point, i) => tangent(points[i], point))
-  // Share the bisecting line so neither side leaves a wedge at a bend.
   const cuts = points.map(([x, z], i) => {
     const a = axes[Math.max(i - 1, 0)], b = axes[Math.min(i, axes.length - 1)]
     return ([px, , pz]) => 0.5 * ((px - x) * (a.u + b.u) + (pz - z) * (a.v + b.v))
@@ -67,7 +63,6 @@ export function paths() {
   path(park, [[104.55, 165.95], [106.8, 165.7], [111.4, 166.2], [122.2, 164.1]], 1.03)
   path(park, [[16.45, 181.08], [19.69, 177.8]], 1.39)
   path(park, [[103.33, 169], [105.78, 166.53]], 1.39)
-  // The small paved turnout at the tilted interpretive panel.
   path(park, [[116.02, 162], [118.84, 165.4]], 1.51)
   for (const x of [158.2, 220.9, 283.6]) {
     path(park, [[x - 0.2, inlandZ(x) - 1], [x + 1.51, trailWest(x + 1.3) + 1]], 1.21)
@@ -78,8 +73,6 @@ export function paths() {
   return { park, street }
 }
 
-// Keep the long runs indexed and share a single material with the walk.
-// Only the few cells along a connection need new vertices.
 export function cutPaths(paths, grass, pavement) {
   return (a, b, c, d) => {
     const z0 = Math.min(a[2], d[2]), z1 = Math.max(b[2], c[2])

@@ -1,12 +1,12 @@
 # What is measured, fitted or estimated
 
-[Scene guide](README.md) · [Asset credits](SOURCES.md)
+[Asset credits](SOURCES.md)
 
 The coordinates are local meters. X increases roughly downstream. Positive Z follows the bridge toward downtown, and Y is up. Horizontal zero is at 44.9861386° N, 93.2634441° W near the sign. The modeled water surface is Y = 0. The scan's water returns put it near elevation 244.53 m. This is a fixed datum for a single scene. Water levels vary.
 
 ## Inputs and alignment
 
-- [OpenStreetMap](https://www.openstreetmap.org/copyright) provides the horizontal layout. `map.py` linearizes longitude and latitude near the sign, then rotates them into the bridge axes. To review a refresh, download the [plan extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) as XML. Run `python3 scene/map.py path/to/extract.osm > new-plan.json` and compare way IDs with `plan.json`. IDs, outlines and the corresponding roof fits can change.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) provides the horizontal layout. `data-tools/map.py` linearizes longitude and latitude near the sign, then rotates them into the bridge axes. To review a refresh, download the [plan extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) as XML. Run `python3 scene/data-tools/map.py path/to/extract.osm > new-plan.json` and compare way IDs with `plan.json`. IDs, outlines and the corresponding roof fits can change.
 - The [USGS 3DEP public point cloud](https://registry.opendata.aws/usgs-lidar/) is project [MN_CentralMissRiver_4_B22](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json). The horizontal coordinates were translated in Web Mercator, scaled by the cosine of the reference latitude and rotated using the same axes. A local selection of 83 point tiles retained 1,992,684 points. A wider selection of 121 tiles retained 3,184,266. The selections overlap. They sample the dataset at different resolutions.
 - The geometry combines fitted curves, manually selected cross sections and photo interpretation. The last decimal in a fit keeps adjoining parts aligned. It does not specify measurement accuracy.
 
@@ -40,8 +40,7 @@ The four red edges each show two runs. Separating red pixels and fitting paralle
 | Approach | [West Island Avenue](https://www.openstreetmap.org/way/908585608) crosses at Z ≈ −32 m, about 2.35 m above water. The [west](https://www.openstreetmap.org/way/157652961) and [east](https://www.openstreetmap.org/way/157652959) stair alignments are mapped. Step sizes, lighting and hidden surfaces are inferred. |
 | East channel | The [island road extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.2641,44.9850,-93.2581,44.9886) supplies centerlines and stops. The two road profiles in `avenue/road.js` combine these with nearby deck returns. |
 | Hennepin downtown | The streets follow the [mapped bend](https://www.openstreetmap.org/way/139633886) on a grade estimated from USGS ground returns. At Z 261, 353 and 475 the medians near the centre of the road reached approximately Y 10.2, 10.4 and 11.0 m. The through lanes continue beyond 1st Street with simplified junctions and turns. |
-| Traffic | The [county funding request, printed p. 670](https://mn.gov/mmb-stat/documents/budget/capital-budget/final-capital-budget/2024/local-government.pdf#page=682) estimates 26,500 vehicles per day. The model sends uneven groups both ways at about 11–13 m/s on the [inbound](https://www.openstreetmap.org/way/23113477) and [outbound](https://www.openstreetmap.org/way/23113479) roads. This represents a summer with all six lanes open. The [current preservation project](https://www.hennepincounty.gov/services/roads-bridges/construction-projects/hennepin-avenue-bridge-preservation) includes temporary closures. |
-| At the railing | [Two](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_1.jpg) [views](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_2.jpg) by Innotata guided the eye height, expansion joint and relation of cars to the median. The 12.19 m bus uses a [40 ft Metro Transit bus](https://www.lrl.mn.gov/docs/2024/other/240707.pdf#page=2) for scale. The five vehicle models, liveries, traffic density and schedule are illustrative. The vehicles follow the grade on a loop with projected shadows and beams, without responding to controls, visitors or each other. |
+| At the railing | [Two](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_1.jpg) [views](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_2.jpg) by Innotata guided the eye height, expansion joint and median placement. |
 | Bank | `bank.js` uses 28 cross sections. Columns give the waterline, six inland elevations and a canopy envelope. Ground and water classes separate the rock line from overhanging foliage. Individual rocks and driftwood are placed procedurally. The closest trees use a separate fit below. |
 | Island interior | `island.json` stores a 79 × 45 elevation grid at 5 m spacing. Each sample uses the median of nine nearby ground returns, with edge corrections at the channel. The 230 crown positions sample higher, irregular returns on a jittered grid with exclusions for roads and buildings. They are estimates of canopy cover. |
 | Buildings | Of 292 mapped plans, 259 yielded a ground and roof pair in `roofs.json`. Perimeter ground returns set the base. A smoothed 0.5 m height histogram chooses a roof peak with at least 27% support within 1.1 m. Other heights use levels or estimates. Stepped towers, facades and rooftops are simplified individually or by building type. |
@@ -53,7 +52,7 @@ The July 2024 bridge photo has a dip in the canopy at the school and a taller, n
 
 A denser 3DEP selection of 78 tiles retained 1,460,648 returns. The two strips at X = −131 to 38 m and 87 to 111 m exclude the trestle, bridge and nearby roofs with approximate masks. Class 1 means unclassified. Treating 431,156 of these samples higher than 1.22 m over local ground or water as potential vegetation leaves some uncertainty around wires, walls and parked vehicles.
 
-`tools/grove.py` groups returns in 0.78 m cells, dropping cells with fewer than five points. The 25,727 centers guide growth from 57 estimated trunks. Each target pulls on the nearest branch within 4 m until a branch reaches within 1.11 m of it. The branch directions, root positions, leaf density and two pale crowns are interpretations. The scan alone cannot establish individual tree counts, species or branch paths.
+`data-tools/grove.py` groups returns in 0.78 m cells, dropping cells with fewer than five points. The 25,727 centers guide growth from 57 estimated trunks. Each target pulls on the nearest branch within 4 m until a branch reaches within 1.11 m of it. The branch directions, root positions, leaf density and two pale crowns are interpretations. The scan alone cannot establish individual tree counts, species or branch paths.
 
 The stored tree shapes include three adjustments for the view. Reduce the crown below the sign by 10.5% above 6 m to clear the green tubes. Lift the pale forks by 2.6% above 5 m and lower the adjacent foliage by 5% above 4 m. The browser adds the smallest twigs, leaf sprays and wind. The low scrub and more distant trees still use estimated spacing.
 
@@ -63,13 +62,13 @@ At the island end of the bridge, three estimated eye positions at X = 41 m, Y = 
 
 - The [NOAA equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) give about 268° azimuth and 25.5° elevation for August 7 at 18:00 CDT in Minneapolis. The direct light, foliage, bridge and water use this direction. Clouds, exposure, haze and the blue night illumination are artistic choices.
 - [Historic July flow at Anoka](https://water.usgs.gov/nwc/NWC/sw/stats/S05288500.html) supplies regional context. The mid-channel velocity near (+0.45, −0.067) m/s in X and Z is an estimate. Depth, color, near-bank shear, ripple speed and the distribution of floating flecks are visual approximations.
-- Astra’s final River view opens 1.85 m above the water. The historical Close and Underneath frames used eyes about 1.76 m above the walk and 1.55 m above water, respectively. The [live viewer](README.md#navigation) reaches all three locations by free flight.
+- Astra’s final River view opens 1.85 m above the water. The historical Close and Underneath frames used eyes about 1.76 m above the walk and 1.55 m above water, respectively. The [live viewer](../viewer/main.js) reaches all three locations by free flight.
 
 Data derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) are shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Elevations derive from USGS 3DEP public domain data.
 
 ## Rebuild the elevation tables
 
-The viewer uses the committed JSON files directly. The optional `tools/survey.py` rebuilds the interior canopy, ground grid and roof table. `tools/grove.py` rebuilds the near-bank branch records. Both write review copies and compare them with the committed files. The fitted bridge and shoreline curves are in source.
+The viewer uses the committed JSON files directly. The optional `data-tools/survey.py` rebuilds the interior canopy, ground grid and roof table. `data-tools/grove.py` rebuilds the near-bank branch records. Both write review copies and compare them with the committed files. The fitted bridge and shoreline curves are in source.
 
 Run from the repository root with Python, curl and the listed scientific packages. The first pass fetches a subset of public Entwine tiles. Add `--offline` to require a populated cache. Use `--cache path/to/cache` to share tiles between output folders.
 
@@ -77,8 +76,8 @@ Run from the repository root with Python, curl and the listed scientific package
 work=$(mktemp -d)
 python3 -m venv "$work/env"
 "$work/env/bin/python" -m pip install numpy scipy pyproj 'laspy[lazrs]'
-"$work/env/bin/python" scene/tools/survey.py "$work/survey"
-"$work/env/bin/python" scene/tools/grove.py "$work/survey"
+"$work/env/bin/python" scene/data-tools/survey.py "$work/survey"
+"$work/env/bin/python" scene/data-tools/grove.py "$work/survey"
 ```
 
 The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.0 and lazrs 0.8.2. Changes in the upstream tiles, the plan or numerical libraries may affect the comparison.
@@ -88,9 +87,8 @@ The original extraction used NumPy 2.5.5, SciPy 1.18.1, pyproj 3.8.0, laspy 2.7.
 The corridor uses the same tangent plane as the original opening. The
 [Geofabrik Minnesota extract](https://download.geofabrik.de/north-america/us/minnesota.html)
 of OpenStreetMap, dated 2026-12-17, supplies water relations 20617924,
-20617788, 21481972 and 104592, crossing alignments and the river centreline.
+20617788, 21481972 and 104592, and crossing alignments.
 The upper apron is connected by hand between the Horseshoe Dam and spillway.
-The course offsets the centreline to follow the main channel around islands.
 Small pier cutouts below 180 m² are suppressed. The mapped data and derived
 terrain are © OpenStreetMap contributors, distributed under ODbL 1.0.
 
@@ -115,14 +113,14 @@ No historic vertical datum conversion or flow simulation is implied.
 For an optional rebuild, put the Minnesota .osm.pbf in
 `.overnight-viewer/mn.osm.pbf`. Install the survey packages above plus
 osmium, shapely and triangle in a Python environment. From the root run
-`python scene/tools/river-map.py` and `python scene/tools/river-scan.py`.
-For the upland samples, run the [flight survey](tools/flight/README.md#rebuild)
+`python scene/data-tools/river-map.py` and `python scene/data-tools/river-scan.py`.
+For the upland samples, run the [flight survey](data-tools/README.md#rebuild)
 through `features.py` using the same map extract. Create
 `.overnight-viewer/flight/` and copy its `city.npy` there.
-Then `python scene/tools/terrain.py` regenerates `scene/river/terrain.json`.
+Then `python scene/data-tools/terrain.py` regenerates `scene/river/terrain.json`.
 Review the diff before using newer data. Relation IDs and banks can change.
 
-`tools/upland.py` inserts selected ground samples into the river triangulation
+`data-tools/upland.py` inserts selected ground samples into the river triangulation
 and fits the heights to a nine-neighbour median beyond the shoreline.
 The weight rises from 44 to 106 m inland and falls off near the edge of the
 city survey. The distant plateau blends into the spherical ground. Low
@@ -147,7 +145,7 @@ vary considerably. The exposed area and exact tree positions are estimates.
 
 ### Forest along the corridor
 
-Run `python scene/tools/woodland.py` after the terrain export to rebuild
+Run `python scene/data-tools/woodland.py` after the terrain export to rebuild
 `scene/river/wood.json`. In each 4 m cell the highest unclassified
 return is compared with nearby ground and the heights of its neighbours.
 Buildings, roads, bridges and areas with their own tree models are masked
@@ -183,9 +181,9 @@ and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge
 The route and pavement extracts in `scene/trails` contain data from
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
-Run `python scene/tools/loop.py --extract` after the street and terrain
+Run `python scene/data-tools/loop.py --extract` after the street and terrain
 surveys with the same Minnesota PBF used for `river-map.py`. Run
-`python scene/tools/terrain.py` again to cut the shoulders. Omit
+`python scene/data-tools/terrain.py` again to cut the shoulders. Omit
 `--extract` to reuse the local way and bicycle relation cache.
 
 `network.json` gives two north to south itineraries, anchored to relations
