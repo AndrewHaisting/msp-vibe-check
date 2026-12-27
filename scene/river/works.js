@@ -48,7 +48,7 @@ const fragmentShader = sunGLSL + `
     varying vec4 plate;
   #endif
   varying float depth;
-  uniform sampler2D noiseMap;
+  uniform sampler2D noiseMap, ballast;
   uniform vec3 sun;
   uniform float night;
   varying vec2 unitPanel;
@@ -119,7 +119,12 @@ const fragmentShader = sunGLSL + `
       float falloff=.56+.55*smoothstep(.05,.93,uv.y);
       color=(color*falloff*mix(.63,1.,night)+glass)*mix(.89,aperture*(.29+.71*mullion),close);
     }
-    if(paint.z>=4.) {
+    if(paint.z>=5.) {
+      vec2 uv=site.xz+site.y*.28;
+      float chip=texture2D(ballast,uv*.435).r;
+      float mixin=texture2D(ballast,uv.yx*.91).g;
+      color*=clamp(.233+2.56*chip+1.14*mixin,.29,1.94)*(.42+1.22*dust);
+    }else if(paint.z>=4.) {
       vec2 uv=vec2(dot(site.xz,vec2(1.351,.419)),site.y);
       vec2 grid=uv/vec2(5.53,.924);
       vec2 cell=floor(grid);
@@ -186,7 +191,7 @@ export function workshop(scene) {
   const material = new T.ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, night },
+    uniforms: { ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, ballast: { value: scene.userData.gravel }, night },
   })
   const riveted = new T.ShaderMaterial({
     defines: { RIVETED: 1 },

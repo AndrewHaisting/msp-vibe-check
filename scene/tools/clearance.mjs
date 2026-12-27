@@ -55,6 +55,22 @@ for (const geometry of [...grids.children.map((obj) => obj.geometry), land]) {
   assert.ok(samples > 0 && min >= eyeHeight - 0.001)
 }
 assert.ok(flightFloor(-241, 21) > 9.5)
+for (const [start, z, grade, slope] of [
+  [-242, 22.4, 7.81, 0],
+  [-242, 14.62, 7.79, -0.013],
+  [-193, -221.64, 6.92, 0.1],
+  [-193, -226.73, 6.91, 0.1],
+  [-193, -214.55, 6.94, 0.1],
+]) {
+  let previous = null
+  for (let i = -32; i <= 32; i++) {
+    const x = start + i / 4
+    const h = flightFloor(x, z + (x - start) * slope) - eyeHeight
+    assert.ok(Math.abs(h - grade) < 0.19, 'Island crossing at ' + x + ', ' + z + ' height ' + h)
+    assert.ok(previous === null || Math.abs(h - previous) < 0.1)
+    previous = h
+  }
+}
 assert.ok(flightFloor(-220, -100) < 10)
 assert.ok(flightFloor(126, edgeZ(126)) >= walkY(126) + eyeHeight)
 const promenadeStart = 61

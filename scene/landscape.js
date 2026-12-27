@@ -1,3 +1,5 @@
+import { crossings as railCrossings } from './trails/rail-crossing.js'
+import { markers } from './trails/markers.js'
 import { goldMedal } from './trails/medal.js'
 import { remembrance } from './trails/garden.js'
 import { guthrie } from './trails/guthrie.js'
@@ -22,9 +24,12 @@ import { city } from './city.js'
 
 export function landscape(scene, m, texture, maps, shadows, night) {
   const { geo } = terrain(scene, maps, shadows, night)
+  scene.userData.gravel = m.gravel
   const addPaving = streets(scene, night)
   const works = structures(scene, trussShade(scene))
   const field = lightField(scene)
+  const signs = markers(scene, night)
+  railCrossings(works, field, signs)
   furniture(works, field)
   boom(works, field)
   village(works, field)
@@ -42,6 +47,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const stones = talus(scene, geo)
   const clock = { value: 0 }
   meadow(scene, night, clock)
+  signs.finish()
   addPaving()
   let phase
   return (t, n) => {

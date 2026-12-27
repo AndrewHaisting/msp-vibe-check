@@ -54,6 +54,8 @@ void main() {
     coating = pale;
   } else if (kind < 7.5) {
     base = vec3(.244,.174,.103)*(.81+pebble);
+  } else if(kind>13.5) {
+    base=vec3(.352,.294,.23)*(.72+pebble+.55*dust.y);
   } else if(kind>12.5) {
     base=vec3(.342,.311,.267);
     base*=1.-.45*band(seam,.016,aa.y)*close;
@@ -100,11 +102,11 @@ void main() {
   vec2 shade = visibility(site.xz+noise*2.);
   vec3 light = mix(vec3(.29,.354,.429),vec3(1.47,1.251,1.01),pow(shade.x*shade.y,.65));
   vec3 dusk = vec3(.046,.074,.143)*(.52+.48*shade.x);
-  if(section.w>11.5){
+  if(section.w>11.5 && section.w<13.5){
     float steel=texture2D(trussShade,vec2(s/80.,(section.w<12.5?.25:.75)+section.x/32.)).r;
     light*=mix(vec3(.24,.32,.43),vec3(1.),smoothstep(.3,.97,steel));
   }
-  if(section.w<11.5) light*=mix(vec3(.26,.355,.486),vec3(1.),pathSun(site,vec3(0.,1.,0.)));
+  if(section.w<11.5 || section.w>13.5) light*=mix(vec3(.26,.355,.486),vec3(1.),pathSun(site,vec3(0.,1.,0.)));
   vec3 color = base * textureGain * mix(light,dusk,night);
   vec2 field = pathExposure(site.xz);
   color += night*base*textureGain*vec3(1.65,1.04,.46)*field.y;

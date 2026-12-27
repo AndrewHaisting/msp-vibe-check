@@ -1,3 +1,4 @@
+import { shoulders } from './rail-crossing.js'
 import { sunGLSL } from './sun.js'
 import { islandDeck } from './island-trusses.js'
 import features from './features.json' with { type: 'json' }
@@ -23,7 +24,7 @@ export function streets(scene, night) {
     const j = batch.next(),
       out = batch.block
     out[j] = p[i]
-    out[j + 1] = p[i + 1] + (kind === 10 ? 0.007 : 0.013 + kind * 0.0026)
+    out[j + 1] = p[i + 1] + (kind === 10 || kind === 14 ? 0.007 : 0.013 + kind * 0.0026)
     out[j + 2] = p[i + 2]
     out[j + 3] = v * dx - u * dz
     out[j + 4] = origin.station + u * dx + v * dz
@@ -42,8 +43,10 @@ export function streets(scene, night) {
     if (!groups.has(cell)) groups.set(cell, new FloatRows(7, 512))
     batch = groups.get(cell)
   }
-  for (const polygon of [...features.parking, ...features.sand]) {
-    kind = features.sand.includes(polygon) ? 11 : 10
+  const ballast = []
+  shoulders((loop) => ballast.push([...loop, loop[0]]))
+  for (const polygon of [...features.parking, ...features.sand, ...ballast]) {
+    kind = ballast.includes(polygon) ? 14 : features.sand.includes(polygon) ? 11 : 10
     const points = polygon.slice(0, -1).map(([x, z]) => new T.Vector2(x, z))
     if (points.length < 3) continue
     let length = 0

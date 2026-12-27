@@ -1,3 +1,4 @@
+import { islandCrossings, railHeight, railOffset, alongRail } from '../river/rail-bed.js'
 import { islandGrade } from './island-grade.js'
 import { MathUtils } from 'three'
 import { millReach } from './raceway.js'
@@ -45,8 +46,28 @@ const memorial = {
     return lerp(y, 4.83, Math.max(plaza, path, lane))
   },
 }
+const aprons = islandCrossings.map(({ center, skew, low, high }, i) => ({
+  bounds: i === 0 ? [-270, 6, -215, 34] : [-219, -236, -169, -206],
+  spacing(x, z) {
+    const u = railOffset(x, z)
+    const v = alongRail(x, z) - center - skew * u
+    if (v < low - 4 || v > high + 4 || Math.abs(u) > 20) return Infinity
+    return Math.abs(u) < 10 ? 1.13 : 2.36
+  },
+  height(x, z, y) {
+    const u = railOffset(x, z)
+    const t = alongRail(x, z)
+    const v = t - center - skew * u
+    const edge = Math.max(low - v, v - high)
+    const d = Math.abs(u)
+    const blend = (1 - smoothstep(edge, 0.08, 3.28)) * (1 - smoothstep(d, 8, 20))
+    const bed = railHeight(t) + 0.031 - 0.157 * (1 - smoothstep(d, 2.96, 4.35))
+    return lerp(y, bed, blend)
+  },
+}))
+
 export function grades(...extra) {
-  const layers = [millReach, islandGrade, summit, memorial, ...extra]
+  const layers = [millReach, islandGrade, ...aprons, summit, memorial, ...extra]
   const bounds = millReach.bounds.map((q, i) =>
     (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
   )

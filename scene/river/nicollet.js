@@ -136,12 +136,15 @@ function guard(site, t, dir) {
     box(0xc1ac8f, u + 0.62 * s, 8.58, t, 0.078, 0.079, 1.55)
   }
 }
-function track({ box, beam }, a, b, ballast = true) {
+function track({ box, beam, loft }, a, b, ballast = true) {
   const size = b - a,
     count = Math.round(size / 0.672)
+  if (ballast) {
+    const bed = (t) => web(t, 0, grade(t) - 0.55, grade(t) - 0.163, 10.38, 8.23)
+    loft(0x756d65, [bed(a), bed(b)], 0.81, 0, 5)
+  }
   for (const s of sides) {
     const u = s * 2.17
-    if (ballast) beam(0x645b51, [u, grade(a) - 0.38, a], [u, grade(b) - 0.38, b], 4.44, 0.37, 0.88)
     for (let j = 0; j < count; j++) {
       const t = a + ((j + 0.5) * size) / count
       box(j % 3 ? 0x655244 : soot, u, grade(t) - 0.179, t, 3.11, 0.195, 0.248, 0.82)
@@ -414,55 +417,8 @@ function tags({ beam }, start) {
     }
   }
 }
-function crossing({ box, beam }, at, skew) {
-  const y = grade(at)
-  for (let i = -2; i <= 2; i++) {
-    const u = i * 1.85
-    box(0x443d35, u, y - .066, at + u * skew, 1.86, .134, 11.89)
-  }
-  const point = (u, h, t = 0) => [u, y + h, at + u * skew + t]
-  for (const s of sides) {
-    for (const [u, w] of [
-      [0.657, 1.254],
-      [2.17, 1.19],
-      [3.78, 1.548],
-    ]) {
-      for (let i = -2; i <= 2; i++) {
-        const t = i * 2.39
-        box(0xbbb7ae, ...point(u * s, -0.011, t), w, 0.167, 2.372)
-        for (const k of sides)
-          box(steel, ...point(u * s + k * w * 0.328, 0.078, t), 0.071, 0.016, 0.087, 0.61)
-      }
-    }
-    const p = (u, h, t) => point(u * s, h, t * s)
-    beam(0x474342, p(4.53, -0.092, 0), p(26, -0.39, 0), 9.38, 0.323)
-    for (const k of sides) beam(0xc1b5a3, p(4.56, -0.038, k * 5.5), p(26, -0.331, k * 5.5), 1.68, 0.461)
-    const u = 7.11
-    box(0x837f73, ...p(u, 0.82, 5.28), 0.61, 1.53, 0.52)
-    box(silver, ...p(u, 2.56, 5.28), 0.163, 5.18, 0.157)
-    for (const k of sides) {
-      const v = 5.28 + k * 0.448
-      box(soot, ...p(u, 3.18, v), 0.37, 0.506, 0.514)
-      box(0x781b16, ...p(u + 0.202, 3.18, v), 0.057, 0.257, 0.288)
-      box(0x222025, ...p(u + 0.29, 3.38, v), 0.411, 0.098, 0.47)
-      beam(
-        0xe0dfd6,
-        p(u + k * 0.031, 3.88, 5.28 + k * 0.772),
-        p(u + k * 0.031, 4.84, 5.28 - k * 0.772),
-        0.048,
-        0.241,
-      )
-    }
-    for (let i = 0; i < 10; i++) {
-      box(i % 2 ? 0xe7e4ce : 0xb73524, ...p(u + 0.358, 1.37 + i * 0.482, 5.28), 0.102, 0.48, 0.135)
-    }
-  }
-}
-
 function streets(works) {
-  const rails = works.site('Island Avenue · level crossings', ...islandRail)
-  crossing(rails, -20.22, -0.193)
-  crossing(rails, -268.95, -0.105)
+  const rails = works.site('Nicollet Street · rail cut', ...islandRail)
   for (const k of sides) {
     const u = k * 6.88
     const wall = (t, h) => web(t, u, 5, grade(t) + h, 0.631)
