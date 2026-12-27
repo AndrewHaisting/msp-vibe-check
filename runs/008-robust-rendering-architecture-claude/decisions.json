@@ -519,7 +519,7 @@
     "opportunity": "A black block near the far bridge showed up while I checked the trees. One bad pixel can spread through the glow pass, so it could appear anywhere.",
     "evidence": "I scanned the image behind the glow pass in 30 views and found invalid pixels in 6. Removing either solid surfaces or glass cleared them. Both work out a flat surface's direction from neighboring pixels, which can come out with zero length.",
     "approach": "The shader now faces the camera when that direction has no length. I repeated the same scan.",
-    "result": "I kept it because the scan found no invalid pixels in any of the 30 views.",
+    "result": "I kept it because the scan found no invalid pixels in any of the 30 views. Correction: that scan was wrong. The change had stopped the glass shader from compiling, so walls and windows weren't drawn. The next glass repair fixes both.",
     "nextIdeas": [
       "Run this scan as part of the routine browser tests."
     ],
@@ -627,6 +627,76 @@
       }
     ],
     "id": "bring-back-moving-ripples-and-brighter-reflections-on-the-river",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer",
+      "buildings"
+    ],
+    "disciplines": [
+      "rendering",
+      "tooling"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "regression",
+    "viewpoints": [
+      "river",
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "My previous fix removed the walls and windows of buildings across the city. It passed its check because I wasn't looking for shader errors.",
+    "evidence": "A water screenshot showed towers with no front walls. The console said the glass shader failed to compile because I had reused a variable name. With glass drawing again, 3 of 30 views still had invalid pixels.",
+    "approach": "I renamed the variables, then tagged each part of the glass calculation. The bad pixels were the Tyler Street taproom's windows, 2.4 km away. They now use the same simple distant pane as other windows. A failed shader now throws an error, and the frame cost script stops on it.",
+    "result": "I kept it. The walls are back, and the 30 views have no invalid pixels or shader errors. The previous entry's clean result was wrong because the glass wasn't being drawn.",
+    "measurements": [
+      {
+        "metric": "Views with invalid pixels",
+        "value": 3,
+        "unit": "of 30",
+        "context": "glass restored, before the taproom fix, desktop profile, day"
+      },
+      {
+        "metric": "Views with invalid pixels",
+        "value": 0,
+        "unit": "of 30",
+        "context": "after, desktop profile, day"
+      }
+    ],
+    "startedAt": "2026-12-27T19:29:18.553Z",
+    "timestamp": "2026-12-27T19:30:49.631Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2453234,
+      "cachedInputTokens": 2431277,
+      "outputTokens": 8207
+    },
+    "nestedStudyIds": [],
+    "title": "Repair the glass my black block fix broke",
+    "commits": [
+      "aaea8fe603a0f8cd860a4c9171b08da337cb3263"
+    ],
+    "frames": [
+      {
+        "file": "glass-before.webp",
+        "role": "before",
+        "caption": "The walls of the towers behind the sign are missing.",
+        "pair": "glass"
+      },
+      {
+        "file": "glass-after.webp",
+        "role": "after",
+        "caption": "The walls and windows are back.",
+        "pair": "glass"
+      }
+    ],
+    "id": "repair-the-glass-my-black-block-fix-broke",
     "researchRefs": []
   }
 ]
