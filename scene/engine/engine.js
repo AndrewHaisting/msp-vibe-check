@@ -76,7 +76,9 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   const nodes = new Map(), pages = new Map()
   const stage = new Scene(), helper = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
   stage.matrixWorldAutoUpdate = false
+  const turns = { solid: 0, glass: 1, decal: 2, plant: 3, mesh: 3, water: 4, sky: 9, spark: 10 }
   const dome = triangle(kit.dome), finish = triangle(kit.post)
+  dome.renderOrder = turns.sky
   const clip = new Matrix4(), view = new Frustum(), corner = new Vector3(), white = new Color(0)
   let frame = 0, version = 0, memory = 0, date = new Date(), sunMoved = true, relaxed = 1, last = { drawn: [], missing: 1, blur: 1e3 }, lampStamp = -1e9, lampVersion = -1, sky = {}
   const eyeLamp = new Vector3(1e9, 0, 0)
@@ -277,7 +279,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
         meshes.push(caster)
       }
       sideBeds.fill(near, eye, 1e4 / Math.max(1, reach / 12), { coarsest: Math.min(4, i), smallest: i > 3 ? 40 : 4 })
-      meshes.push(...sideBeds.meshes(kit.castPlant, 0))
+      meshes.push(...sideBeds.meshes(kit.castPlant))
       const s = settings.shadow
       put(depthTarget, lens, meshes, [i % 3 * s, Math.floor(i / 3) * s, s, s], true)
       if (!all && ++done > 0) break
@@ -317,7 +319,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
         }
       }
       sideBeds.fill(near, eye, i ? 300 : 1500, { coarsest: 2, smallest: i ? 4 : 3 })
-      meshes.push(...sideBeds.meshes(kit.landPlant, 0))
+      meshes.push(...sideBeds.meshes(kit.landPlant))
       renderer.setClearColor(0x2e3022, 0)
       put(level.target, above, meshes, [0, 0, level.size, level.size], true)
       renderer.setClearColor(white, 0)
@@ -361,12 +363,17 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     for (const { tile } of tiles) for (const { mesh, layer, triangles: n } of tile.meshes) {
       if (layer === skip || layer === 5 && !uniforms.night.value) continue
       mesh.material = kit.layers[layer]
-      mesh.renderOrder = [0, 2, 1, 3, 4, 10][layer]
+      mesh.renderOrder = turns[kit.layers[layer].name]
       meshes.push(mesh)
       triangles += n
     }
     return { meshes, triangles }
   }
+
+  const distance = ({ low, high }, eye) => Math.hypot(Math.max(low[0] - eye.x, 0, eye.x - high[0]), Math.max(low[1] - eye.y, 0, eye.y - high[1]), Math.max(low[2] - eye.z, 0, eye.z - high[2]))
+  const nearestFirst = (tiles, eye) => tiles.map(tile => [distance(tile, eye), tile]).sort((a, b) => a[0] - b[0]).map(([, tile]) => tile)
+
+  const inTurn = meshes => meshes.sort((a, b) => a.renderOrder - b.renderOrder)
 
   let mirror
   const glass = new PerspectiveCamera(), cut = new Plane(), edge = new Vector4(), far = new Vector4()
@@ -401,13 +408,13 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     p[14] = edge.w
     const scale = h * p[5] / 2
     const { drawn } = choose(root, { eye: [m[12], 2 * level - m[13], m[14]], scale, tolerance: settings.tolerance * 2, inView: boxes, frame, want: (node, urgency) => want(node, Math.min(3, urgency * .02)), open: () => {} })
-    const seen = drawn.filter(n => n.high[1] > level && boxes(n))
+    const seen = nearestFirst(drawn.filter(n => n.high[1] > level && boxes(n)), eye)
     const { meshes } = dress(seen, 4)
     mirrorBeds.fill(seen, eye, scale, { coarsest: 2, smallest: 7 })
-    meshes.push(...mirrorBeds.meshes(kit.plant, 3), dome)
+    meshes.push(...mirrorBeds.meshes(kit.plant, () => turns.plant), dome)
     uniforms.lens.value = scale
     uniforms.mirrorMap.value = null
-    stage.children = meshes
+    stage.children = inTurn(meshes)
     renderer.setRenderTarget(mirror)
     renderer.clear()
     renderer.render(stage, glass)
@@ -447,14 +454,13 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     view.setFromProjectionMatrix(clip)
     reflect(camera, width, height)
     view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-    const seen = last.drawn.filter(boxes)
+    const seen = nearestFirst(last.drawn.filter(boxes), eye)
     const { meshes, triangles } = dress(seen)
     counts.plants = mainBeds.fill(seen, eye, scale)
-    meshes.push(...mainBeds.meshes(kit.plant, 3))
-    dome.renderOrder = 9
+    meshes.push(...mainBeds.meshes(kit.plant, order => order < 2 ? -1 : turns.plant))
     aimDome(camera)
     meshes.push(dome)
-    stage.children = meshes
+    stage.children = inTurn(meshes)
     renderer.setRenderTarget(film)
     renderer.clear()
     renderer.render(stage, camera)
@@ -479,6 +485,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     return last.missing > 0 || stream.pending > 0 || !settled()
   }
 
+  renderer.sortObjects = false
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
     const fault = [vertex, fragment].map(shader => gl.getShaderInfoLog(shader)).filter(Boolean).join('\n') || gl.getProgramInfoLog(program)
     queueMicrotask(() => { throw Error('Shader failed to compile. ' + fault) })

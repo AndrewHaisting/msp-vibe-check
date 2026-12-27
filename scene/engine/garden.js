@@ -115,7 +115,7 @@ export function garden(renderer, uniforms, catalog) {
         const mesh = new Mesh(geometry)
         mesh.frustumCulled = mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false
         mesh.matrixWorld.copy(grid)
-        const b = { mesh, slots: new Uint32Array(256), count: 0 }
+        const b = { mesh, order, slots: new Uint32Array(256), count: 0 }
         beds.set(key, b)
       }
       return beds.get(key)
@@ -166,9 +166,9 @@ export function garden(renderer, uniforms, catalog) {
       return total
     }
 
-    function meshes(material, order) {
+    function meshes(material, turn = () => 0) {
       const out = []
-      for (const b of beds.values()) {
+      for (const b of [...beds.values()].sort((a, b) => a.order - b.order)) {
         if (!b.count) continue
         const { geometry } = b.mesh
         let attribute = geometry.attributes.slot
@@ -185,7 +185,7 @@ export function garden(renderer, uniforms, catalog) {
         attribute.needsUpdate = true
         geometry.instanceCount = b.count
         b.mesh.material = material
-        b.mesh.renderOrder = order
+        b.mesh.renderOrder = turn(b.order)
         out.push(b.mesh)
       }
       return out
