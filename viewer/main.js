@@ -15,6 +15,7 @@ import { teleport } from './teleport.js'
 
 const swipeDistance = 24
 const slowArrival = 700
+const bookmark = 'view before graphics reset'
 export const hours = { day: chicago(2026, 8, 7, 18), night: chicago(2026, 8, 7, 22, 30) }
 const notice = document.querySelector('#notice')
 
@@ -69,7 +70,9 @@ async function start() {
   teleport({ canvas, camera, aim, home: opening.position, framePlace, release, close })
   const display = instruments({ camera, aim })
   const lights = document.querySelectorAll('[data-light]')
+  let clock = hours.day
   function setTime(date) {
+    clock = date
     engine.setTime(date)
     const dark = engine.sky.night > .5 ? 'night' : 'day'
     for (const choice of lights) choice.setAttribute('aria-pressed', choice.dataset.light === dark)
@@ -90,6 +93,21 @@ async function start() {
     engine.tick(elapsed)
     return engine.render(eye, options)
   }
+
+  function leaveBookmark() {
+    const { yaw, pitch, zoom, home } = aim
+    sessionStorage.setItem(bookmark, JSON.stringify({ position: camera.position.toArray(), yaw, pitch, zoom, home, time: clock.getTime() }))
+  }
+  function openBookmark() {
+    const saved = JSON.parse(sessionStorage.getItem(bookmark))
+    if (!saved) return
+    sessionStorage.removeItem(bookmark)
+    camera.position.fromArray(saved.position)
+    Object.assign(aim, { yaw: saved.yaw, pitch: saved.pitch, zoom: saved.zoom, home: saved.home })
+    frame()
+    setTime(new Date(saved.time))
+  }
+  openBookmark()
 
   let missingSince
   function report(now) {
@@ -133,7 +151,7 @@ async function start() {
   }
   canvas.addEventListener('webglcontextlost', pause)
   canvas.addEventListener('webglcontextrestored', () => {
-    if (!prepared) return
+    if (prepared) leaveBookmark()
     location.reload()
   })
 

@@ -166,6 +166,27 @@ test('no view draws an invalid pixel, by day or night', async t => {
   assert.deepEqual(bad, [])
 })
 
+test('a graphics reset brings back the same night view', async t => {
+  const page = await open(t, { viewport: { width: 1024, height: 640 } })
+  await page.getByRole('button', { name: 'Night' }).click()
+  await page.mouse.move(640, 300)
+  await page.mouse.wheel(0, -180)
+  await hold(page, 'Space', climbed)
+  const before = await scene(page), standing = [await height(page), await place(page)]
+  await page.locator('canvas').evaluate(canvas => {
+    window.reset = canvas.getContext('webgl2').getExtension('WEBGL_lose_context')
+    window.reset.loseContext()
+  })
+  await page.locator('#notice').waitFor({ state: 'visible' })
+  assert.match(await page.locator('#notice').innerText(), /paused/i)
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => setTimeout(() => window.reset.restoreContext(), 50))])
+  await page.locator('#altitude').waitFor()
+  await page.waitForFunction(() => window.cityBench)
+  await nextFrame(page)
+  assert.deepEqual([await height(page), await place(page)], standing)
+  await same(page, before, await scene(page))
+})
+
 test('a journal shot waits for a distant neighborhood and leaves the visitor in place', async t => {
   const page = await open(t, { viewport: { width: 640, height: 360 } })
   const before = await height(page)
