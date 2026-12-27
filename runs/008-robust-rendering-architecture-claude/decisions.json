@@ -1526,5 +1526,59 @@
     ],
     "id": "keep-overlapping-city-builds-from-breaking-each-other",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "small",
+    "outcome": "kept",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "still"
+    ],
+    "researchRefs": [
+      "how-much-fine-detail-can-one-block-carry-before-frames-run-late"
+    ],
+    "opportunity": "Building the city took over a minute with 1,024 signs on one block.",
+    "evidence": "Each 128 m square was one job, so a crowded square kept one processor core busy while the others waited.",
+    "approach": "Squares with more than 150,000 triangles are now split into quarters that build separately. Reused builds also count as recently used, so cleanup removes older ones first.",
+    "result": "I kept it. That build now takes 35 seconds, and the ordinary city comes out identical.",
+    "measurements": [
+      {
+        "metric": "Build time with 1,024 signs, before",
+        "value": 62,
+        "unit": "s",
+        "context": "unchanged areas reused"
+      },
+      {
+        "metric": "Build time with 1,024 signs, after",
+        "value": 35,
+        "unit": "s",
+        "context": "all tiles rebuilt because the compiler changed"
+      }
+    ],
+    "startedAt": "2026-12-27T22:06:07.184Z",
+    "timestamp": "2026-12-27T22:08:05.294Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 437384,
+      "cachedInputTokens": 431067,
+      "outputTokens": 2214
+    },
+    "nestedStudyIds": [],
+    "title": "Build crowded blocks on every processor core",
+    "commits": [
+      "b0ae681725e781ce0f47cad20014c89a510165dd"
+    ],
+    "id": "build-crowded-blocks-on-every-processor-core"
   }
 ]
