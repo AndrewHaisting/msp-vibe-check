@@ -1874,5 +1874,77 @@
     ],
     "id": "trace-anything-in-view-back-to-its-source",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "vegetation",
+      "tyler-street"
+    ],
+    "disciplines": [
+      "geography",
+      "materials"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "close",
+      "custom"
+    ],
+    "conditions": [
+      "still"
+    ],
+    "opportunity": "The brief asks for plants that show both sharing: several species on one model, and one species that varies from place to place, with records kept apart from artistic choices.",
+    "evidence": "Every tree around Tyler Street was the same generic plant, and nothing in the scene was marked as observed.",
+    "approach": "I added six named trees and two flowers to the species library. I placed 79 street trees from the Park Board inventory and seven flower patches from iNaturalist sightings. Each keeps its record, which the tracing tool shows.",
+    "result": "I kept it. Sugar and red maples turn orange and red in October on the street where the city recorded them, crabapples blossom in May, and wild bergamot fades by October. Three flowers share one model. The trees' heights and the flowers around each sighting are still estimates.",
+    "attempts": [
+      {
+        "trial": "Used recorded positions exactly",
+        "outcome": "rejected",
+        "reason": "Some trees stood in the modeled road, so they now move to the grass beside it."
+      },
+      {
+        "trial": "Left the estimated woodland around the flower sightings",
+        "outcome": "rejected",
+        "reason": "Shrubs buried the flowers and kept them in deep shade."
+      },
+      {
+        "trial": "Kept groups of records that share one spot",
+        "outcome": "rejected",
+        "reason": "Thirty trees sat on a few points, which suggests their real positions weren't recorded."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "recorded street trees placed",
+        "value": 79,
+        "unit": "trees",
+        "context": "of 173 living non-duplicate and duplicate records inside the modeled area"
+      }
+    ],
+    "nextIdeas": [
+      "Shaded ground under trees goes almost black and hides these plants.",
+      "Add the ash replacements if a newer inventory is published."
+    ],
+    "startedAt": "2026-12-27T23:03:32.159Z",
+    "timestamp": "2026-12-27T23:10:21.884Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1677282,
+      "cachedInputTokens": 1630434,
+      "outputTokens": 20000
+    },
+    "nestedStudyIds": [],
+    "title": "Plant the street trees the city recorded",
+    "commits": [
+      "c03f416d7d15e7470f0e4152490ff200f8aaf01d"
+    ],
+    "id": "plant-the-street-trees-the-city-recorded",
+    "researchRefs": []
   }
 ]
