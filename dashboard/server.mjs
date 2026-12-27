@@ -7,6 +7,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { sample } from '../journal/telemetry.mjs'
+import { viewerAtLastCommit } from './run-viewer.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, '..')
@@ -158,6 +159,11 @@ createServer(async (request, response) => {
       return path ? send(200, readFileSync(path), type) : send(404, 'Not found')
     }
     if (pathname === '/api') return send(200, await snapshot(), 'application/json')
+    const viewer = pathname.match(/^\/viewer\/([^/]+)$/)
+    if (viewer) {
+      const tree = (await worktrees()).find(w => w.id === decodeURIComponent(viewer[1]) && !w.archived)
+      return tree ? send(200, await viewerAtLastCommit(tree.path, join(repo, 'node_modules')), 'text/html') : send(404, 'Not found')
+    }
     const frame = pathname.match(/^\/frame\/([^/]+)\/([^/]+)$/)
     if (frame) {
       const [id, file] = frame.slice(1).map(decodeURIComponent)
