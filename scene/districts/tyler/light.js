@@ -42,9 +42,11 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
     lamps.push({ spot, power, reach })
   }
 
+  let sortedRows = 0
   function sortLamps() {
     const { data } = lampCells.image
-    for (let row = 0; row < cellsDeep; row++) for (let column = 0; column < cellsWide; column++) {
+    const last = Math.min(cellsDeep, sortedRows + 8)
+    for (let row = sortedRows; row < last; row++) for (let column = 0; column < cellsWide; column++) {
       const x = extent[0] + column * 4 + 2, z = extent[1] + row * 4 + 2
       const near = lamps.map(({ spot, power, reach }, i) => {
         const distance = Math.max(0, Math.hypot(spot[0] - x, spot[2] - z) - 2.9)
@@ -54,6 +56,8 @@ export function blockLight({ T, renderer, toSun, night, turn, compact }) {
         data[(row * cellsWide * 2 + column + (k > 3 ? cellsWide : 0)) * 4 + k % 4] = i + 1
       })
     }
+    sortedRows = last
+    if (sortedRows < cellsDeep) return true
     lampBook.needsUpdate = lampCells.needsUpdate = true
   }
 
