@@ -148,7 +148,8 @@ createServer(async (request, response) => {
     if (doc) {
       const tree = (await worktrees()).find(w => w.id === decodeURIComponent(doc[1]))
       const path = inputPath(tree, doc[2])
-      return path ? send(200, readFileSync(path), 'text/markdown') : send(404, 'Not found')
+      const type = doc[2] === 'schema.json' ? 'application/json' : 'text/markdown'
+      return path ? send(200, readFileSync(path), type) : send(404, 'Not found')
     }
     if (pathname === '/api') return send(200, await snapshot(), 'application/json')
     const frame = pathname.match(/^\/frame\/([^/]+)\/([^/]+)$/)

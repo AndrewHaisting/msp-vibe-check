@@ -91,14 +91,19 @@ function decision({ run: r, d }, runs) {
     const commit = r.commits.find(c => hash.startsWith(c.hash))
     return commit ? `<a href="${route(r.id, 'commit', commit.hash)}"><code>${esc(commit.hash)}</code> ${esc(commit.subject)}</a>` : esc(hash.slice(0, 7))
   })
-  const shots = (d.frames ?? []).map(f => {
+  const image = f => {
     const frame = r.frames.find(x => x.file === f.file)
     return frame ? shot(r, { ...frame, ...f }) : para(esc(f.caption))
+  }
+  const groups = Map.groupBy(d.frames ?? [], frame => frame.pair)
+  const shots = [...groups].map(([pair, frames]) => {
+    if (pair) frames.sort((a, b) => Number(b.role === 'before') - Number(a.role === 'before'))
+    return `<div class="shots">${frames.map(image).join('')}</div>`
   }).join('')
   const trials = (d.attempts ?? []).map(a => `<div class="finding"><b>${esc(a.trial)}</b>
     <p>${esc(a.outcome)} ${esc(a.reason)}</p>${metrics(a.measurements)}</div>`).join('')
   return `<p class="lead">${prose(r, d.result)}</p>
-    ${shots ? `<div class="shots">${shots}</div>` : ''}
+    ${shots}
     ${block('Why now', para(prose(r, d.opportunity)))}
     ${block('Evidence', para(prose(r, d.evidence)))}
     ${block('What it tried', para(prose(r, d.approach)))}

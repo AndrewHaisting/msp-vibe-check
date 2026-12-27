@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { renderReadme } from './readme.mjs'
 import { delta, runTelemetry, sample } from './telemetry.mjs'
 import { decisionView } from './citations.mjs'
 import { validateJournal } from './validate.mjs'
@@ -27,19 +26,39 @@ function example(id = 'example') {
   }
 }
 
-const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8')
+const readme = ['README.md', 'WRITING.md'].map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
 
-test('README field tables match the schema', () => {
-  assert.equal(readme, renderReadme(readme), 'Refresh the field tables with npm run journal:docs')
-  assert.match(readme, /findings\[\]\.citations\[\]\.via/)
-  assert.match(readme, /frames\[\]\.caption/)
-  assert.match(readme, /researchRefs` \| Defaults/)
+test('the writing guide covers author fields and their allowed values', () => {
+  const { $defs } = read('schema')
+  const metadata = new Set(['id', 'timestamp', 'usage', 'commits', 'startedAt', 'timeBasis', 'reconstructed'])
+  const resolve = field => field?.$ref ? $defs[field.$ref.split('/').at(-1)] : field
+  function fields(schema, prefix = '') {
+    const paths = []
+    for (const [key, field] of Object.entries(schema.properties)) {
+      if (!prefix && metadata.has(key)) continue
+      const name = prefix + key
+      const item = resolve(field)
+      const child = resolve(item.items)
+      paths.push([name, item.enum ?? child?.enum])
+      if (child?.properties && !(prefix && key === 'measurements'))
+        paths.push(...fields(child, name + '[].'))
+    }
+    return paths
+  }
+  const tables = readme.split('| Field | Author input | Guidance |').slice(1)
+  for (const [i, type] of ['decision', 'study'].entries()) {
+    const rows = tables[i].split('\n\n')[0].trim().split('\n').slice(1)
+    const expected = fields($defs[type])
+    assert.deepEqual(rows.map(row => row.split('`')[1]), expected.map(([name]) => name))
+    for (const [index, [, values]] of expected.entries())
+      if (values) assert.ok(rows[index].endsWith(values.map(v => '`' + v + '`').join(', ') + ' |'), rows[index])
+  }
   const magnitude = read('schema').$defs.decision.properties.magnitude
   const table = readme.split('| Magnitude | Typical reach | Example |')[1].split('\n\n')[0]
   assert.deepEqual([...table.matchAll(/^\| `([^`]+)`/gm)].map(m => m[1]), magnitude.enum)
 })
 
-test('README JSON snippets validate against the example journal and source catalog', async t => {
+test('Journal guide JSON snippets validate against the example journal and source catalog', async t => {
   const snippets = new Map()
   for (const [, tag, body] of readme.matchAll(/^```json(?: example:(\w+))?\n([\s\S]*?)\n```$/gm)) {
     assert.ok(tag, 'Add an example tag to ' + body.slice(0, 50))
@@ -106,18 +125,21 @@ test('version 2 requires a purpose while version 1 remains valid without one', (
   assert.throws(check, /purpose/)
   entry.run.purpose = 'Test the bridge.'
   check()
-  entry.run.schemaVersion = 3
+  entry.run.schemaVersion = 4
   assert.throws(check, /schemaVersion/)
   delete entry.run.schemaVersion
   assert.throws(check, /schemaVersion/)
 })
 
-test('earlier research is addressable by run ID', () => {
+test('v3 can archive and reopen a v1 study without a conclusion', () => {
   const later = example('later')
+  later.run.schemaVersion = 3
+  later.run.purpose = 'Check the old study.'
   later.research = []
   later.decisions = [later.decisions[1]]
   later.decisions[0].researchRefs = ['example/canopy-growth']
   const first = example()
+  delete first.research[1].conclusion
   first.research[1].promptRefs = ['launch']
   first.research[1].sourcesConsulted = ['hennepin-underside']
   function seal(entry, runs) {
@@ -447,7 +469,7 @@ test('opt-in workflow checks Git history only at finish and preserves rejected w
   write(dir + 'decisions.json', [rejected, kept])
   fails(/outside this run/, 'finish', 'trial')
   kept.commits = [hash]
-  kept.frames = [{ file: 'missing.webp', role: 'after', caption: 'New scene' }]
+  kept.frames = [{ file: 'missing.webp', role: 'diagnostic', caption: 'New scene' }]
   write(dir + 'decisions.json', [rejected, kept])
   fails(/Missing frame/, 'check')
   kept.frames = []

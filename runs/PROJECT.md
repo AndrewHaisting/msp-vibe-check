@@ -170,7 +170,18 @@ tag and open a draft PR containing only its journal.
 
 1. Commit the implementation and required assets. Preserve recorded commits
    so the journal's links keep working. Don't rebase, squash or amend them.
-2. Follow “Finish and verify” in `runs/<id>/inputs/journal-instructions.md`.
+2. In the run worktree, read “Finish and verify” in the guide saved for
+   that run. For example, use the commands below for `006-ford-dam-night`.
+   Replace the example name with your run ID. The first command prints
+   the guide, the second closes the journal and the third checks the archive.
+
+   ```sh
+   npm run journal -- guide 006-ford-dam-night
+   npm run journal -- finish 006-ford-dam-night
+   npm run journal -- check runs/006-ford-dam-night
+   ```
+
+   If the journal is already closed, skip `finish` and run `check` again.
    A rejected run can have a complete journal. Never tag an incomplete run.
 3. Review the history and journal for private material. Commit the complete
    `runs/<id>/` folder, including inputs, frames and frozen catalogs. Tag this

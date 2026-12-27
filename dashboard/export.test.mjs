@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { detail } from './journal.js'
 import { exportArchive } from './export.mjs'
 
 test('the static dashboard includes finished journals and their linked files without live state', t => {
@@ -26,4 +27,19 @@ test('the static dashboard includes finished journals and their linked files wit
       }
     }
   }
+})
+
+test('the decision view groups interleaved shots and puts before first', () => {
+  const frames = [
+    { file: 'a2.png', pair: 'a', role: 'after' },
+    { file: 'b1.png', pair: 'b', role: 'before' },
+    { file: 'a1.png', pair: 'a', role: 'before' },
+    { file: 'b2.png', pair: 'b', role: 'after' },
+  ]
+  const run = { id: 'example', frames }
+  const html = detail({ kind: 'decision', run, d: { frames, result: 'Done' } }, { runs: [run] })
+  const rows = html.split('<div class="shots">').slice(1)
+  assert.equal(rows.length, 2)
+  assert.match(rows[0], /a1.png[\s\S]+a2.png/)
+  assert.match(rows[1], /b1.png[\s\S]+b2.png/)
 })

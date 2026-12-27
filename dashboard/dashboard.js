@@ -168,7 +168,7 @@ const renderer = {
   link({ href, tokens }) {
     const label = this.parser.parseInline(tokens)
     if (/^https?:\/\//i.test(href)) return `<a href="${esc(href)}" target="_blank" rel="noreferrer">${label}</a>`
-    const file = { 'runs/PROJECT.md': 'project.md', 'journal/README.md': 'journal-instructions.md' }[href]
+    const file = { 'runs/PROJECT.md': 'project.md', 'journal/README.md': 'journal-instructions.md', 'schema.json': 'schema.json' }[href]
     if (file) return `<button data-doc="${esc(file)}">${label}</button>`
     if (href.startsWith('#')) return `<button data-heading="${esc(href.slice(1))}">${label}</button>`
     return label
@@ -195,7 +195,11 @@ async function showDocument(link) {
     if (!response.ok) throw Error()
     const source = await response.text()
     if (controller.signal.aborted) return
-    markdown.innerHTML = new Marked({ renderer }).parse(source)
+    if (file === 'schema.json') {
+      const pre = document.createElement('pre')
+      pre.textContent = source
+      markdown.replaceChildren(pre)
+    } else markdown.innerHTML = new Marked({ renderer }).parse(source)
     markdown.scrollTop = 0
     copy.disabled = false
     copy.onclick = async () => {
@@ -648,7 +652,7 @@ function render() {
   } else if (!$run.hidden) {
     put(by('run-heading'), esc(runName(run)))
     put(by('documents'), (run.documents || []).map(file =>
-      `<a href="./input/${encodeURIComponent(id)}/${esc(file)}" aria-haspopup="dialog">${icon('file')}${esc(docLabels[file])}</a>`).join(''))
+      `<a href="./input/${encodeURIComponent(id)}/${esc(file)}" aria-haspopup="dialog">${icon('file')}${esc(file === 'schema.json' ? 'Schema v' + run.schemaVersion : docLabels[file])}</a>`).join(''))
     renderRun(run, parts)
   }
   tick()
