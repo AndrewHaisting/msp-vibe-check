@@ -2,7 +2,10 @@ import * as T from 'three'
 export function blockLight({ renderer, toSun, night, turn, compact, extent, floor, grain }) {
   const layers = [1, 4, 8, 14].map(v => floor + v)
   const ceiling = floor + 31, base = floor - 9
-  const sunMap = new T.DepthTexture(...(compact ? [4096, 1536] : [8192, 3072]), T.UnsignedShortType)
+  const scale = Math.min(1, Math.hypot(extent[2], extent[3]) / 480)
+  const widthLimit = Math.min(renderer.capabilities.maxTextureSize, compact ? 4096 : 8192)
+  const span = Math.min(widthLimit, Math.max(512, Math.ceil(widthLimit * scale / 64) * 64))
+  const sunMap = new T.DepthTexture(span, Math.round(span * .375), T.UnsignedShortType)
   sunMap.minFilter = sunMap.magFilter = T.LinearFilter
   sunMap.compareFunction = T.LessEqualCompare
   const sunTarget = new T.WebGLRenderTarget(sunMap.image.width, sunMap.image.height, { format: T.RedFormat, depthTexture: sunMap })
@@ -165,9 +168,10 @@ export function blockLight({ renderer, toSun, night, turn, compact, extent, floo
   const bands = 16
   let band = 0
   function bake() {
-    const depthOf = height / bands
+    const lo = Math.floor(band * height / bands)
+    const hi = Math.floor((band + 1) * height / bands)
     skyTarget.scissorTest = true
-    skyTarget.scissor.set(0, band * depthOf, width, depthOf)
+    skyTarget.scissor.set(0, lo, width, hi - lo)
     offscreen(() => {
       renderer.setRenderTarget(skyTarget)
       renderer.render(sheet, over)

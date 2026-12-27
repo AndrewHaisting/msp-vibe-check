@@ -81,6 +81,7 @@ export function letterer() {
       }
       index.push(first, first + 1, first + 2, first, first + 2, first + 3)
     }
+    return index.length / 3
   }
 
   const map = new T.CanvasTexture(canvas)

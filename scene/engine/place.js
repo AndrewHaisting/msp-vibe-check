@@ -26,8 +26,8 @@ export function place(parent, site, manifest, tools) {
   const standin = parent.userData.standins?.[site.id]
   const turn = new T.Matrix4().makeRotationY(site.heading)
   const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain })
-  const letters = letterer()
-  const materials = surfaces(light, letters.map)
+  const letters = manifest.lettering.length ? letterer() : null
+  const materials = surfaces(light, letters?.map ?? null)
   const models = groups(manifest.placements)
   const pages = manifest.pages.map(page => ({
     page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
@@ -65,7 +65,8 @@ export function place(parent, site, manifest, tools) {
     row.meshes = []
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[page.surface], items)
-      mesh.userData.source = { site: site.id, model: page.model, sources: page.sources, items }
+      mesh.userData.source = { site: site.id, model: page.model, file: page.file, sources: page.sources,
+        ends: page.ends, items, flora: manifest.flora, finishes: manifest.finishes }
       row.meshes.push(mesh)
       if (cast && page.surface !== 'paint') light.cast(mesh, page.surface !== 'foliage')
       group.add(mesh)
@@ -79,8 +80,13 @@ export function place(parent, site, manifest, tools) {
     for (const args of manifest.fixtures) light.lamp(...args)
     while (light.sortLamps()) yield
     if (manifest.lettering.length) {
-      for (const args of manifest.lettering) letters.write(...args)
+      const sources = [], ends = []
+      for (const { source, args } of manifest.lettering) {
+        sources.push(source)
+        ends.push(letters.write(...args))
+      }
       glyphs = letters.finish(materials.glyphs, group)
+      glyphs.userData.source = { site: site.id, sources, ends, finishes: manifest.finishes }
       renderer.initTexture(letters.map)
       yield
     }
@@ -125,7 +131,7 @@ export function place(parent, site, manifest, tools) {
     for (const row of pages) detach(row)
     glyphs?.geometry.dispose()
     for (const material of Object.values(materials)) material.dispose()
-    letters.map.dispose()
+    letters?.map.dispose()
     light.dispose()
   }
 

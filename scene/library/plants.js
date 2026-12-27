@@ -72,3 +72,24 @@ export function grass(make, x, y, z, height, seed, tint = 0x9a8f52, blades = 30)
     make.face(M.BLADE, [near, far, tip], tint, seed & 255, i * 5, 0, n)
   }
 }
+
+export function tuft(make) {
+  const roll = random(222)
+  for (let i = 0; i < 34; i++) {
+    const a = roll() * 6.283, dx = Math.cos(a), dz = Math.sin(a)
+    const h = .38 + roll() * .59, lean = .2 + roll() * .65, r = roll() * .21
+    const w = .009 + roll() * .008, curl = roll() * .32
+    const point = (t, side) => {
+      const s = r + lean * (t * .38 + .62 * t * t)
+      const l = w * side * (1 - t * t) + curl * t * t
+      return [s * dx - l * dz, h * t * (1.68 - t * (.58 + lean * .6)) - .06, s * dz + l * dx]
+    }
+    const n = [dx * .6, .8, dz * .6]
+    for (let j = 0; j < 3; j++) {
+      const t = j / 3, e = (j + 1) / 3
+      const path = [point(t, -1), point(t, 1), point(e, 1)]
+      if (j < 2) path.push(point(e, -1))
+      make.face(M.BLADE, path, [0x374421, 0x536429, i % 4 ? 0x778038 : 0xae8838][j], i * 5, j * 34, 0, n)
+    }
+  }
+}

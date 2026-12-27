@@ -136,3 +136,21 @@ a { position:fixed; right:6px; bottom:3px; color:white; font-size:10px; text-dec
   color:var(--paper); background:var(--ink); border:1px solid #ffffff45; border-radius:10px;
   font:inherit; cursor:pointer;
 }
+
+canvas[data-inspecting] { cursor:crosshair }
+#inspect { margin:12px 0 8px }
+#source {
+  right:var(--right); line-height:1.42; font-size:14px; padding:16px;
+  overscroll-behavior:contain; touch-action:pan-y; overflow-wrap:anywhere;
+}
+#source strong, #source small, #source code, #source em { display:block }
+#source small { color:#c5e3ef; font-size:12px; margin-top:4px }
+#source strong { font-size:18px; margin-top:4px }
+#source p { margin:9px 0 2px }
+#source a { color:#c4eeff; position:static; background:none; padding:0; font-size:13px }
+#source code { font-size:12px; margin:7px 0; color:#b1dcff }
+#controls #leave-source { float:right; width:auto; margin:-4px -3px 0 6px; background:#ffffff1f }
+@media (max-width:740px) {
+  #source { top:auto; bottom:var(--bottom); max-height:40dvh }
+  #controls:has(#source:not([hidden])) :is(.fly-pad,.fly-lift) { display:none }
+}

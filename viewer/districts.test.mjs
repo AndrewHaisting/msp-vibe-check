@@ -106,3 +106,27 @@ test('manual retry recovers a failed request and concurrent work is bounded', as
   await next()
   assert.equal(cache.advance().waiting, 0)
 })
+
+test('plant identities can share one mesh, keep evidence local and leave generic models unlabelled', () => {
+  const stand = group => group('foliage', 'example.js', function bank({ make }) {
+    make.plant('susan', [0, 1, 2], .6, 5, { observation: { credit: 'example', url: 'https://example.org' } })
+    make.plant('oxeye', [3, 1, 2], .9, 6)
+    make.plant('silver', [4, 1, 5], 10, 7)
+    make.plant('amur', [5, 1, 6], 4, 8)
+    make.place('grass', [2, 1, 4], .3)
+  })
+  const { pages, placements, flora } = compile(stand, () => '')
+  const [flower, oxeye, silver, amur, grass] = placements
+  assert.equal(flower.model, oxeye.model)
+  assert.notEqual(flower.disk, oxeye.disk)
+  assert.equal(pages.filter(p => p.model === flower.model).length, 1)
+  assert.equal(amur.model, silver.model)
+  assert.ok(flower.observation && !oxeye.observation && !grass.species)
+  assert.equal(flora[amur.species].scientific, 'Acer ginnala')
+  assert.equal(flora[oxeye.species].bloom, 'June–September')
+  assert.equal(amur.source, 'example.js · bank')
+  const invalid = (...args) => compile(group => group('foliage', ({ make }) => make.plant(...args)), () => '')
+  assert.throws(() => invalid('invented'), /species/)
+  assert.throws(() => invalid('amur', [0, 0, 0], 3, 1, { observation: {} }), /observation/)
+  assert.throws(() => invalid('amur', [0, 0, 0], 3, 1, { yaw: NaN }), /placement/)
+})

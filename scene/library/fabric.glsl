@@ -443,6 +443,13 @@ void dress(out vec3 albedo){
   }else if(kind==15.||kind==17.){
     float a=haze2(uv*34.), b=haze2(uv*15.+4.), c=clouded(uv*1.3);
     albedo=tint*(.42+.72*a*b+.55*c);
+    if(kind==15.){
+      vec2 sliver=uv*vec2(160.,260.);
+      float scale=1.-smoothstep(.002,.01,px);
+      float grit=haze2(sliver)+.54*haze2(sliver.yx*.52);
+      albedo*=.82+scale*(grit-.84);
+      albedo+=tint*vec3(.64,.51,.4)*smoothstep(.91,1.16,grit)*scale;
+    }
     relief=vec3(a-.5,haze2(uv*34.+8.)-.5,0.)*1.5*(1.-smoothstep(.01,.05,px));
     grit=.98;
   }else if(kind==16.){
@@ -473,6 +480,12 @@ void dress(out vec3 albedo){
   else if(kind==19.){
     albedo=tint*(.6+.6*dice(vec2(age,seed)));
     grit=.85;
+  }
+  else if(kind==22.||kind==23.){
+    float freckles=haze2((p.xz+p.y*.3)*850.+seed);
+    albedo=tint*(.8+.42*freckles);
+    grit=.76;
+    radiant=albedo*(kind==22.?.27:.06)*(1.-night);
   }
   else if(kind==20.){
     float ridge=haze2(vec2((p.x+p.z)*34.,p.y*5.)), plate=clouded(vec2((p.x-p.z)*9.,p.y*3.));

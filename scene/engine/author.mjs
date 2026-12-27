@@ -1,24 +1,40 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { mason } from '../library/mason.js'
+import { species } from '../library/species.mjs'
 
 export function author(recipe) {
   const placements = [], fixtures = [], lettering = [], parts = []
+  const flora = {}
   const light = { lamp: (...args) => fixtures.push(args) }
-  const letters = { write: (...args) => lettering.push(args) }
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
+    const file = typeof builders[0] === 'string' ? builders.shift() : ''
     for (const build of builders) {
       const make = mason()
-      make.place = (model, at, height, seed = 0, width = 1, identity = {}) => {
-        if (!(height > 0 && width > 0) || ![...at, height, seed, width].every(Number.isFinite))
-          throw Error('Invalid placement in ' + build.name)
-        placements.push({ model, at, height, seed, width, source: build.name, ...identity })
+      const source = file ? file + ' · ' + build.name : build.name
+      const letters = { write: (...args) => lettering.push({ source, args }) }
+      function place(model, at, height, seed = 0, width = 1, { yaw } = {}) {
+        if (at.length !== 3 || !(height > 0 && width > 0) ||
+          ![...at, height, seed, width, yaw ?? 0].every(Number.isFinite)) throw Error('Invalid placement in ' + source)
+        const item = { model, at, height, seed, width, yaw, source }
+        placements.push(item)
+        return item
+      }
+      make.place = place
+      make.plant = (id, at, height, seed, { width, yaw, observation } = {}) => {
+        if (!Object.hasOwn(species, id)) throw Error('Unknown species ' + id)
+        if (observation && (!observation.credit || !/^https:\/\//.test(observation.url))) throw Error('Missing observation source')
+        const account = flora[id] = species[id]
+        const item = place(account.model, at, height, seed, width, { yaw })
+        item.species = id
+        item.observation = observation
+        item.disk = account.disk
       }
       const steps = build({ make, light, letters }, shapes)
       if (steps?.next) while (!steps.next().done) {}
-      parts.push({ surface, source: build.name, ...make.finish() })
+      parts.push({ surface, source, ...make.finish() })
     }
   }
   recipe(group)
-  return { fixtures, lettering, parts, placements }
+  return { fixtures, lettering, parts, placements, flora }
 }

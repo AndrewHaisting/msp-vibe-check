@@ -29,7 +29,12 @@ export function planting({ make }) {
       seed++
       const tall = seed % 5 === 0
       grass(make, x, top, -42.97 + Math.sin(seed * 3) * .25, tall ? 1.15 : .7, seed, tall ? 0xb39f62 : 0x7f8a48, 26)
-      if (seed % 3 === 0) shrub(make, x + .1, top - .05, -42.95, .27, seed, seed % 2 ? [0x6d7f3d, 0x8d5f8f] : [0x68803b, 0xc9992f], 8)
+      if (seed % 3 === 0) shrub(make, x + .1, top - .05, -42.95, .27, seed)
+      for (let i = 0; i < 3; i++) {
+        const n = seed * 3 + i
+        const root = [x + .16 * (i - 1), top, -42.74 + Math.sin(n * 2.7) * .15]
+        make.plant(seed % 4 ? 'susan' : 'oxeye', root, .55 + .28 * Math.abs(Math.sin(n * .75)), n, { yaw: Math.sin(n) * .95 })
+      }
     }
   }
   const pen = layer(make)
@@ -65,7 +70,9 @@ export function planting({ make }) {
     tree(make, x, z, h, .72, s * 77, { stems: 3, bark: 0xc9c2b2, palette: [0x7d8f3e, 0x93a04a, 0x6c8238], density: .8 })
   }
   for (const [x, z] of [[-61.2, -2.4], [-59, -3.1], [-56.8, -2.2], [-60.8, -7.6], [-50.4, -40.5], [-59.6, -48], [-59.8, -58], [-50.2, -55], [-59.6, -68]]) {
-    tree(make, x, z, 3.1, .7, Math.round(x * 13 + z * 7), { base: streetHeight(x, z) + .9, stems: 2, density: .5 })
+    const seed = Math.round(x * 13 + z * 7)
+    if (x === -50.4 || x === -50.2) make.plant('amur', [x, streetHeight(x, z) + .9, z], 3.1, seed, { width: .88 })
+    else tree(make, x, z, 3.1, .7, seed, { base: streetHeight(x, z) + .9, stems: 2 })
   }
 }
 

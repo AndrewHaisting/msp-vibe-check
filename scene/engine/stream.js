@@ -80,6 +80,23 @@ export function stream(parent, tools, catalog = sites) {
 
   return {
     prepare, retry: cache.retry,
+    inspect(ray) {
+      const hits = []
+      ray.layers.set(1)
+      for (const { place } of active.values()) {
+        if (!place?.mounted) continue
+        for (const mesh of place.group.children) {
+          if (mesh.visible && mesh.userData.source) mesh.raycast(ray, hits)
+        }
+      }
+      if (!hits.length) return
+      const hit = hits.reduce((a, b) => a.distance <= b.distance ? a : b)
+      const { site, model, file, items, sources, ends, flora, finishes } = hit.object.userData.source
+      const item = items?.[hit.instanceId]
+      const source = item?.source ?? sources[ends.findIndex(end => hit.faceIndex < end)]
+      const finish = finishes[hit.object.geometry.getAttribute('trait').getX(hit.face.a)]
+      return { site, model, file, source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
+    },
     update(camera) {
       if (preparing) return true
       return tick(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2)

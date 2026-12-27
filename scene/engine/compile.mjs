@@ -4,6 +4,8 @@ import { encode } from './codec.js'
 import { author } from './author.mjs'
 import * as M from '../library/mason.js'
 
+const finishes = Object.fromEntries(Object.entries(M).filter(([, value]) => typeof value === 'number')
+  .map(([name, value]) => [value, name.toLowerCase()]))
 const foundation = new Set([M.GLASS, M.MEMBRANE, M.BRICK, M.BLOCK, M.ASPHALT, M.TURF, M.SOIL])
 const widths = [1024, 384, 112, 64]
 const errors = [0, .55, .16, .045]
@@ -38,7 +40,7 @@ function roofBoxes(parts, coverage) {
 }
 
 export function compile(recipe, store, coverage) {
-  const { parts, fixtures, lettering, placements } = author(recipe)
+  const { parts, fixtures, lettering, placements, flora } = author(recipe)
   const bins = new Map()
   for (const part of parts) for (const span of part.spans) {
     const tier = band(span, part.surface)
@@ -52,17 +54,21 @@ export function compile(recipe, store, coverage) {
     let batch = [], vertices = 0
     function flush() {
       const bounds = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
-      const sources = new Set()
+      const sources = [], ends = []
       let triangles = 0
       for (const { part, span } of batch) {
-        sources.add(part.source)
+        if (part.source !== sources.at(-1)) {
+          sources.push(part.source)
+          ends.push(0)
+        }
         triangles += span.corners / 3
+        ends[ends.length - 1] = triangles
         for (let i = 0; i < 6; i++)
           bounds[i] = (i < 3 ? Math.min : Math.max)(bounds[i], span.bounds[i])
       }
       const data = gzipSync(encode(batch, bounds), { level: 6 })
       const url = store(data)
-      pages.push({ url, bounds, surface, tier, error: errors[tier], sources: [...sources],
+      pages.push({ url, bounds, surface, tier, error: errors[tier], sources, ends,
         bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
       batch = []
       vertices = 0
@@ -75,7 +81,7 @@ export function compile(recipe, store, coverage) {
     if (vertices) flush()
   }
   pages.push(...modelPages(placements, store))
-  return { pages, fixtures, lettering, placements, roofs: roofBoxes(parts, coverage) }
+  return { pages, fixtures, lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
 }
 
 function modelPages(placements, store) {
@@ -87,7 +93,7 @@ function modelPages(placements, store) {
   }
   const pages = []
   for (const [model, instances] of groups) {
-    const { draw, size = 1, surface = 'foliage' } = models[model]
+    const { draw, size = 1, surface = 'foliage', file = 'scene/library/models.mjs' } = models[model]
     const make = M.mason()
     draw(make)
     const part = make.finish()
@@ -95,7 +101,7 @@ function modelPages(placements, store) {
     for (const span of part.spans) {
       const width = Math.max(...span.bounds.slice(0, 3).map((v, k) => span.bounds[k + 3] - v))
       const twig = span.kind === M.BARK && width < size * .16
-      const small = span.kind === M.BLADE || twig
+      const small = model === 'rays' || span.kind === M.BLADE || twig
       bins[small ? 1 : 0].push({ part, span })
     }
     for (const [tier, batch] of bins.entries()) {
@@ -105,7 +111,7 @@ function modelPages(placements, store) {
       const data = gzipSync(encode(batch, bounds))
       const triangles = batch.reduce((n, { span }) => n + span.corners / 3, 0)
       const vertices = batch.reduce((n, { span }) => n + span.vertices, 0)
-      pages.push({ model, size, surface, bounds, url: store(data), tier, error: errors[tier],
+      pages.push({ model, size, file, surface, bounds, url: store(data), tier, error: errors[tier],
         bytes: data.length, memory: vertices * 24 + triangles * 6, triangles })
     }
   }

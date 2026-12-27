@@ -1033,5 +1033,61 @@
     "url": "https://aa.usno.navy.mil/faq/GAST",
     "publisher": "U.S. Naval Observatory",
     "type": "other"
+  },
+  {
+    "id": "amur-maple",
+    "title": "Acer ginnala (Amur Maple)",
+    "url": "https://www.minnesotawildflowers.info/tree/amur-maple",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "silver-maple",
+    "title": "Acer saccharinum (Silver Maple)",
+    "url": "https://www.minnesotawildflowers.info/tree/silver-maple",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "rudbeckia",
+    "title": "Rudbeckia hirta (Black-eyed Susan)",
+    "url": "https://www.minnesotawildflowers.info/flower/black-eyed-susan",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "heliopsis",
+    "title": "Heliopsis helianthoides (Smooth Oxeye)",
+    "url": "https://www.minnesotawildflowers.info/flower/smooth-oxeye",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "maple-130433730",
+    "title": "Amur maple · St. Anthony West, July 31 2022",
+    "url": "https://www.inaturalist.org/observations/130433730",
+    "publisher": "liren via iNaturalist",
+    "type": "other"
+  },
+  {
+    "id": "susan-53010624",
+    "title": "Black-eyed Susan · St. Anthony West, July 13 2020",
+    "url": "https://www.inaturalist.org/observations/53010624",
+    "publisher": "nolankerr via iNaturalist",
+    "type": "other"
+  },
+  {
+    "id": "graco-habitat",
+    "title": "Graco Park Green Infrastructure",
+    "url": "https://www.mwmo.org/projects/graco-park-green-infrastructure/",
+    "publisher": "Mississippi Watershed Management Organization",
+    "type": "other"
+  },
+  {
+    "id": "graco-park",
+    "title": "First phase of Graco Park opens on the Northeast Minneapolis riverfront",
+    "url": "https://www.minneapolisparks.org/news/2024/09/25/first-phase-of-graco-park-opens-on-the-northeast-minneapolis-riverfront/",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "type": "other"
   }
 ]

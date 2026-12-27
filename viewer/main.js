@@ -1,3 +1,4 @@
+import { inspector } from './inspector.js'
 import { daylight } from './daylight.js'
 import { compact } from '../scene/quality.js'
 import { MathUtils, WebGLRenderer } from 'three'
@@ -66,6 +67,7 @@ async function start() {
 
   const { close } = panels({ canvas, release })
   teleport({ canvas, camera, aim, home: world.camera.position, framePlace, release, close })
+  inspector(canvas, camera, world.districts, close)
   const display = instruments({ camera, aim })
   const lights = document.querySelectorAll('[data-light]')
   for (const button of lights)

@@ -61,8 +61,13 @@
       <label>Daylight · reload this view
         <select id="daylight"><option value="">Summer afternoon</option></select>
       </label>
+      <button id="inspect" aria-controls="source" aria-expanded="false">Inspect scenery · I</button>
       <div><button id="hide">Hide controls</button><button id="dismiss">Done</button></div>
     </div>
+    <aside class="sheet" id="source" hidden aria-label="Scenery source">
+      <button id="leave-source" aria-label="Stop inspecting">Done</button>
+      <div aria-live="polite"></div>
+    </aside>
     <div id="teleport" class="sheet" role="group" aria-labelledby="teleport-title" hidden>
       <h2 id="teleport-title">Teleport to</h2>
       <div id="places"></div>

@@ -19,7 +19,12 @@ export function fabric(light, { leaves = false, ...options } = {}) {
       vTrait=trait;
       #ifdef USE_INSTANCING
         vBlock=(instanceMatrix*vec4(position,1.)).xyz;
-        vFace=normalize(mat3(instanceMatrix)*normal);
+        mat3 basis=mat3(instanceMatrix);
+        vec3 scale2=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));
+        vFace=normalize(basis*(normal/scale2));
+        #ifdef USE_INSTANCING_COLOR
+          if(trait.x==23.)vPaint*=sqrt(instanceColor);
+        #endif
       #endif
       vRay=(modelMatrix*vec4(vBlock,1.)).xyz-cameraPosition;
       vRay=vRay*mat3(modelMatrix);
@@ -95,6 +100,11 @@ export function primer(scene, renderer) {
     mesh.layers.set(1)
     root.add(mesh)
   }
+  const flower = new T.InstancedMesh(geometry, materials.foliage, 1)
+  flower.setColorAt(0, new T.Color())
+  flower.frustumCulled = false
+  flower.layers.set(1)
+  root.add(flower)
   scene.add(root)
   function release() {
     root.removeFromParent()

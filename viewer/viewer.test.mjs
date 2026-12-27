@@ -436,3 +436,35 @@ test('changing daylight rebuilds the sky and shadows without moving the eye', as
   assert.equal(await page.inputValue('#daylight'), 'june')
   assert.ok((await pose()).every((value, i) => Math.abs(value - before[i]) < .00001))
 })
+
+test('tap a batched facade, a flower disk and a nearby trunk with the same inspector', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1040, height: 720 }, hasTouch: true })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  for (const [eye, target, builder, detail] of [
+    [[-677.38, 15.11, -2005.62], [-675, 16, -2016], /front.js · livefront/, /glass/],
+    [[-1136.04, 1.99, 59.85], [-1136.04, 1.53, 59.29], /graco\/recipe.mjs · island/, /Rudbeckia hirta/],
+    [[-1122, 2.12, 85], [-1122.61, 1.91, 79.84], /graco\/recipe.mjs · floodplain/, /Acer ginnala/],
+  ]) {
+    await page.evaluate(async ({ eye, target }) => {
+      const { world, view: { camera }, renderer } = window.riverBench
+      renderer.setAnimationLoop(null)
+      camera.position.fromArray(eye)
+      camera.lookAt(...target)
+      await world.districts.prepare(camera.position)
+      world.render(camera, true)
+    }, { eye, target })
+    await page.keyboard.press('i')
+    await page.touchscreen.tap(520, 360)
+    const source = await page.locator('#source').innerText()
+    assert.match(source, builder)
+    assert.match(source, detail)
+    if (source.includes('graco/')) assert.match(source, /Observed nearby/)
+    await page.keyboard.press('Escape')
+    assert.ok(await page.locator('#source').isHidden())
+  }
+})
