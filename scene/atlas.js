@@ -84,7 +84,6 @@ export function atlas(renderer) {
       if (entry.loading !== transfer) return image.close?.()
       const texture = layer(name)
       upload(texture, image)
-      maps[name].value.dispose()
       maps[name].value = texture
       entry.ready = true
     }).catch(() => {

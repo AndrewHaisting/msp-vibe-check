@@ -397,6 +397,20 @@ test('global imagery waits for ascent, survives a brief landing and leaves after
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
+  await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const upload = gl.texSubImage2D
+    const seen = new WeakSet()
+    window.reuploads = []
+    gl.texSubImage2D = function (...args) {
+      const image = args.at(-1)
+      if (image instanceof HTMLImageElement && image.src.startsWith('data:image/avif;')) {
+        if (seen.has(image)) window.reuploads.push(image.width)
+        seen.add(image)
+      }
+      return upload.apply(this, args)
+    }
+  })
   const requests = []
   page.on('request', request => {
     const name = request.url().match(/-(clouds|earth|night|lamps|meridian)\.avif$/)
@@ -418,6 +432,7 @@ test('global imagery waits for ascent, survives a brief landing and leaves after
   await page.waitForFunction(n => window.riverBench.renderer.info.memory.textures <= n - 5, count, { timeout: 8000 })
   assert.ok(await shoot(1.85) > 1000)
   assert.equal(requests.length, 5)
+  assert.deepEqual(await page.evaluate(() => window.reuploads), [])
   await shoot(400)
   assert.deepEqual(requests.sort(), ['clouds', 'earth', 'lamps', 'lamps', 'meridian', 'meridian', 'night'])
 })
