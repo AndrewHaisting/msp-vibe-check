@@ -43,7 +43,7 @@ async function open(t, options) {
   })
   page.on('request', request => {
     const url = new URL(request.url())
-    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-sky\.(?:avif|jpg))?$/.test(url.pathname))
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps)\.avif))?$/.test(url.pathname))
       errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
@@ -399,18 +399,20 @@ test('global imagery waits for ascent and loads once across repeated flights', a
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
   const requests = []
   page.on('request', request => {
-    const name = request.url().match(/-(clouds|earth|night)\.avif$/)
+    const name = request.url().match(/-(clouds|earth|night|lamps|meridian)\.avif$/)
     if (name) requests.push(name[1])
   })
   await page.goto(server.url)
   await page.waitForFunction(() => window.journalShot)
   const shoot = y => page.evaluate(y => window.journalShot({ position: [0, y, 0] }).then(shot => shot.image.length), y)
-  await shoot(400)
+  await shoot(1.85)
   assert.equal(requests.length, 0)
+  await shoot(400)
+  assert.deepEqual(requests.sort(), ['lamps', 'meridian'])
   assert.ok(await shoot(1000000) > 1000)
   await shoot(1.85)
   await shoot(20000)
-  assert.deepEqual(requests.sort(), ['clouds', 'earth', 'night'])
+  assert.deepEqual(requests.sort(), ['clouds', 'earth', 'lamps', 'meridian', 'night'])
 })
 
 test('changing daylight rebuilds the sky and shadows without moving the eye', async t => {
@@ -467,4 +469,34 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
     await page.keyboard.press('Escape')
     assert.ok(await page.locator('#source').isHidden())
   }
+})
+
+test('failure during ascent preserves the opening map and retries only missing coverage', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
+  let failed = true, attempts = 0, lamps = 0
+  await page.route('**/*-meridian.avif', route => {
+    attempts++
+    return failed ? route.abort() : route.continue()
+  })
+  page.on('request', request => { if (request.url().endsWith('-lamps.avif')) lamps++ })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  await page.click('#altitude')
+  await page.getByRole('button', { name: 'Nicollet Island', exact: true }).click()
+  const retry = page.getByRole('button', { name: 'Retry' })
+  await retry.waitFor()
+  assert.equal(attempts, 3)
+  assert.equal(await page.isVisible('canvas'), true)
+  await page.click('[data-light=night]')
+  failed = false
+  await retry.click()
+  await page.locator('#stream').waitFor({ state: 'hidden' })
+  assert.equal(attempts, 4)
+  assert.equal(lamps, 1)
+  await page.evaluate(() => window.riverBench.world.prepareMaps(window.riverBench.view.camera.position))
+  assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
 })

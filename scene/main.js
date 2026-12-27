@@ -22,7 +22,8 @@ import { film } from './film.js'
 export async function createWorld(renderer) {
   const scene = new Scene()
   const draw = film(renderer)
-  const { maps, skyReady, ready, approach, settle: prepareMaps } = atlas(renderer)
+  const imagery = atlas(renderer)
+  const { maps, skyReady, ready, approach, settle: prepareMaps } = imagery
   const local = new Group()
   scene.add(local)
   const loader = new ImageLoader()
@@ -79,6 +80,13 @@ export async function createWorld(renderer) {
     ready,
     districts,
     prepareMaps,
+    get status() {
+      return imagery.failed ? { state: 'failed' } : districts.status
+    },
+    retry() {
+      districts.retry()
+      imagery.retry()
+    },
     get fogDensity() {
       return scene.fog.density
     },

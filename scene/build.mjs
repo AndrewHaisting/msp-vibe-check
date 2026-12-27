@@ -34,7 +34,7 @@ function textureStream(assets) {
       builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
         const id = basename(path)
         if (!/^[\w.-]+$/.test(id) || images.has(id)) throw new Error('Invalid or duplicate asset ' + id)
-        if (assets && /^(sky\.(jpg|avif)|(earth|night|clouds)\.avif)$/.test(id)) {
+        if (assets && /^(sky\.(jpg|avif)|(earth|night|clouds|meridian|lamps)\.avif)$/.test(id)) {
           const body = await readFile(path)
           const url = asset(id, body, id === 'sky.jpg' ? 'image/jpeg' : 'image/avif')
           return { loader: 'js', contents: `export default "${url}"` }

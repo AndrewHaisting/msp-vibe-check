@@ -1,65 +1,101 @@
 import { RepeatWrapping, Texture } from 'three'
-import { charts } from './charts.js'
+import { charts, overview } from './charts.js'
 import smallSkyURL from './assets/sky.jpg'
 
-export function atlas(renderer) {
-  const maps = {}, loading = {}
-  const remote = new Set(['weather', 'land', 'cities'])
-  let flight, retryAt = 0, active = false
-  for (const [name, packet] of Object.entries(charts)) {
-    const texture = new Texture()
-    texture.name = name
-    texture.anisotropy = name === 'meridian' ? 4 : name === 'cloudField' ? 1 : 2
-    texture.wrapS = RepeatWrapping
-    if (name === 'weather') texture.wrapT = RepeatWrapping
-    texture.flipY = false
-    maps[name] = { value: texture }
-    if (!remote.has(name)) loading[name] = prepare(texture, packet)
+function layer(name) {
+  const texture = new Texture()
+  texture.name = name
+  texture.anisotropy = name === 'meridian' ? 4 : name === 'cloudField' ? 1 : 2
+  texture.wrapS = RepeatWrapping
+  if (name === 'weather') texture.wrapT = RepeatWrapping
+  texture.flipY = false
+  return texture
+}
+
+async function openImage(packet, priority = 'auto') {
+  const image = new Image()
+  image.fetchPriority = priority
+  image.src = typeof packet === 'string' ? packet : await packet
+  await image.decode()
+  return image
+}
+
+async function flightImage(packet) {
+  const response = await fetch(await packet, { priority: 'low', signal: AbortSignal.timeout(12000) })
+  if (!response.ok) throw Error('Map request failed')
+  const blob = await response.blob()
+  if (typeof createImageBitmap === 'function') return createImageBitmap(blob)
+  const url = URL.createObjectURL(blob)
+  try {
+    return await openImage(url)
+  } finally {
+    URL.revokeObjectURL(url)
   }
-  async function prepare(texture, packet) {
-    const image = new Image()
-    const sky = texture.name === 'cloudField'
-    if (sky) image.fetchPriority = 'high'
-    const source = sky && renderer.capabilities.maxTextureSize < 6144 ? smallSkyURL : packet
-    image.src = typeof source === 'string' ? source : await source
-    try {
-      await image.decode()
-    } catch (error) {
-      if (!sky) throw error
-      image.src = await smallSkyURL
-      await image.decode()
-    }
+}
+
+export function atlas(renderer) {
+  const maps = Object.fromEntries(Object.keys(charts).map(name => [name, { value: layer(name) }]))
+  function upload(texture, image) {
     texture.image = image
     texture.needsUpdate = true
     if (!renderer.getContext().isContextLost()) renderer.initTexture(texture)
   }
-  const status = Promise.allSettled(Object.values(loading))
+  const sky = renderer.capabilities.maxTextureSize < 6144 ? smallSkyURL : charts.cloudField
+  const skyReady = openImage(sky, 'high').catch(() => openImage(smallSkyURL, 'high'))
+    .then(image => upload(maps.cloudField.value, image))
+  const opening = Object.entries(overview).map(async ([name, packet]) => upload(maps[name].value, await openImage(packet)))
+  const status = Promise.allSettled([skyReady, ...opening])
   async function ready() {
-    for (const result of await status) {
-      if (result.status === 'rejected') throw result.reason
-    }
+    for (const result of await status) if (result.status === 'rejected') throw result.reason
   }
-  function distant(position) {
-    return position.y >= 500 || Math.hypot(position.x, position.z) >= 12000
+
+  const layers = [
+    { names: ['meridian', 'lamps'], needed: (height, radius) => height >= 24 || radius >= 3000 },
+    { names: ['weather', 'land', 'cities'], needed: (height, radius) => height >= 500 || radius >= 12000 },
+  ].map(({ names, needed }) => ({ needed, requests: names.map(name => ({ name, retryAt: 0, attempts: 0 })) }))
+
+  function request(entry) {
+    if (entry.ready || entry.loading || entry.attempts >= 3 || performance.now() < entry.retryAt) return
+    const { name } = entry
+    entry.loading = flightImage(charts[name]).then(image => {
+      const texture = layer(name)
+      upload(texture, image)
+      maps[name].value.dispose()
+      maps[name].value = texture
+      entry.ready = true
+    }).catch(() => {
+      entry.retryAt = performance.now() + 500 * 2 ** entry.attempts++
+      entry.loading = null
+    })
   }
-  function approach(position) {
-    if (!distant(position)) return false
-    if (!flight && performance.now() >= retryAt) {
-      active = true
-      flight = Promise.all([...remote].filter(name => !maps[name].value.image).map(name => prepare(maps[name].value, charts[name])))
-        .catch(error => {
-          retryAt = performance.now() + 5000
-          flight = null
-          console.warn('Global maps unavailable', error)
-        }).finally(() => { active = false })
+
+  let failed = false
+  function approach({ x, y, z }) {
+    const radius = Math.hypot(x, z)
+    let pending = false
+    failed = false
+    for (const { needed, requests } of layers) {
+      if (!needed(y, radius)) continue
+      for (const entry of requests) {
+        request(entry)
+        if (entry.attempts >= 3) failed = true
+        else if (!entry.ready) pending = true
+      }
     }
-    return active || !flight
+    return pending
+  }
+
+  function retry() {
+    for (const { requests } of layers)
+      for (const entry of requests) entry.attempts = entry.retryAt = 0
   }
   async function settle(position) {
-    if (!distant(position)) return
-    approach(position)
-    await flight
-    if (!flight) throw Error("Flight maps unavailable")
+    const deadline = performance.now() + 25000
+    while (approach(position)) {
+      if (performance.now() > deadline) throw Error('Timed out preparing maps')
+      await new Promise(requestAnimationFrame)
+    }
+    if (failed) throw Error('Flight maps unavailable')
   }
-  return { maps, ready, skyReady: loading.cloudField, approach, settle }
+  return { maps, ready, skyReady, approach, settle, retry, get failed() { return failed } }
 }

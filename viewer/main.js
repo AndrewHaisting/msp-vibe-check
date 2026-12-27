@@ -86,13 +86,13 @@ async function start() {
   const status = stream.querySelector('span')
   const retry = stream.querySelector('button')
   retry.onclick = () => {
-    world.districts.retry()
+    world.retry()
     dirty = true
     canvas.focus()
   }
   let previous
   function feedback() {
-    const { state } = world.districts.status
+    const { state } = world.status
     if (state === previous) return
     previous = state
     stream.hidden = state === 'ready'
