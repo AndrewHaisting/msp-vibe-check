@@ -146,19 +146,22 @@ vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out f
   vec3 q=o+d*hit;
   float h=dice(cell+seed);
   burning=step(h,lit);
-  vec3 wallTone=mode<.5?mix(vec3(.55,.53,.49),vec3(.38,.42,.44),h):mode<1.5?vec3(.035,.055,.16):mode<2.5?vec3(.36,.26,.16):mix(vec3(.62,.58,.5),vec3(.42,.47,.5),h);
+  vec3 wallTone=mode<.5?mix(vec3(.55,.53,.49),vec3(.38,.42,.44),h):mode<1.5?mix(vec3(.68,.67,.63),vec3(.035,.06,.21),step(.52,h)):mode<2.5?vec3(.36,.26,.16):mix(vec3(.62,.58,.5),vec3(.42,.47,.5),h);
   vec3 c;
   if(hit==t.y){
     if(d.y>0.){
       c=vec3(.62,.61,.58);
       float strip=line(fract(q.x/1.8)-.5,.055,.02)*step(.8,q.z)*step(q.z,deep-.6);
-      c+=strip*(mode<2.5?2.6:.6)*burning*mix(.35,1.,night);
-    }else c=mode<1.5?vec3(.26,.245,.22)*(.8+.4*haze2(q.xz*2.)):vec3(.22,.17,.12);
+      if(mode>.5&&mode<1.5&&dice(cell+13.)>.4){
+        float beam=max(line(fract(q.x/1.35)-.5,.055,.012),line(fract(q.z/1.35)-.5,.055,.012));
+        c=mix(vec3(.74,.73,.7),vec3(.47,.3,.16),beam);
+      }else c+=strip*(mode<2.5?2.6:.6)*burning*mix(.35,1.,night);
+    }else c=mode<1.5?vec3(.42,.39,.35)*(.8+.4*haze2(q.xz*2.)):vec3(.22,.17,.12);
   }else if(hit==t.z){
     c=wallTone;
     if(mode>.5&&mode<1.5){
       float slats=smoothstep(.35,.5,abs(fract(q.x*7.)-.5)+.12);
-      c=mix(c,mix(vec3(.12,.07,.035),vec3(.56,.36,.18),slats),step(dice(cell+2.),.55)*step(.8,q.x)*step(q.x,3.4));
+      c=mix(c,mix(vec3(.2,.115,.05),vec3(.7,.48,.26),slats),step(dice(cell+2.),.6)*step(.8,q.x)*step(q.x,3.1));
     }
     float art=step(1.1,q.x)*step(q.x,2.7)*step(1.2,q.y)*step(q.y,2.3);
     c=mix(c,vec3(dice(cell+4.),dice(cell+5.),dice(cell+6.))*.55,art*step(.45,h)*(mode<.5||mode>2.5?1.:0.));
@@ -172,7 +175,7 @@ vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out f
     float screen=step(.24,unit)*step(unit,.62)*step(.92,k.y)*step(k.y,1.27);
     float stand=step(abs(unit-.43),.02)*step(.75,k.y)*step(k.y,.92);
     float chair=step(.36,unit)*step(unit,.56)*step(.42,k.y)*step(k.y,.9);
-    float leafy=step(length(vec2((unit-.86)*1.75,k.y-1.02)),.17*(.6+.6*haze2(k.xy*21.)));
+    float leafy=mode>.5&&mode<1.5?step(.74,k.y)*step(k.y,.94+.3*haze2(vec2(k.x*13.,seed)))*step(haze2(k.xy*24.),.72)*step(.5,dice(cell+31.)):step(length(vec2((unit-.86)*1.75,k.y-1.02)),.17*(.6+.6*haze2(k.xy*21.)));
     if(mode>1.5){screen=0.;stand=0.;chair=step(.3,unit)*step(unit,.34)*step(k.y,1.02);leafy=0.;}
     c=mix(c,vec3(.33,.24,.15),max(top,leg));
     c=mix(c,vec3(.045,.05,.055),max(chair,stand));
@@ -188,7 +191,7 @@ vec3 interior(vec3 p, vec3 n, vec3 ray, float mode, float lit, float seed, out f
     if(planeAt<hit){ c=mix(c,vec3(.03),cord*.8); c=mix(c,vec3(1.,.86,.66)*mix(.95,4.6,night),globe); }
   }
   float fall=exp(-hit*d.z*.13);
-  float daylight=(1.-night)*(.1+.42*exp(-hit*d.z*.55));
+  float daylight=(1.-night)*(.15+.5*exp(-hit*d.z*.45));
   vec3 lamp=(mode<.5?vec3(1.,.93,.8):mode<1.5?vec3(1.,.83,.6):mode<2.5?vec3(1.,.72,.4):vec3(1.,.74,.47));
   vec3 lightIn=vec3(daylight)+burning*lamp*mix(.11,.95,night)*fall;
   vec3 glass=c*lightIn+vec3(.004,.006,.01)*night;
@@ -224,12 +227,13 @@ vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age, float extr
   float aa=max(.004,px*.6);
   float cracked=(1.-smoothstep(.004*age,.004*age+aa,seam))*smoothstep(.5,.78,clouded(uv*.21+4.)+age*.3);
   c*=1.-cracked*.6*(1.-smoothstep(.02,.09,px));
-  if(extra>.1){
+  if(extra>.03){
+    float worn=smoothstep(.03,.5,extra);
     float scab=clouded(uv*vec2(.34,.5)+seed*2.7)+.16*(haze2(uv*3.7)-.5)+.05*(haze2(uv*19.)-.5);
     float bare=smoothstep(.5,.525,scab), rim=smoothstep(.47,.5,scab)-bare;
     vec3 gravelly=vec3(.37,.335,.285)*(.62+.72*specks);
-    c=mix(c*.72,gravelly,bare*(.55+.35*mid));
-    c*=1.-.4*rim;
+    c=mix(c*mix(1.,.72,worn),gravelly,bare*worn*(.55+.35*mid));
+    c*=1.-.4*rim*worn;
   }
   c=mix(c,vec3(dot(c,vec3(.33,.45,.22)))*vec3(1.,.985,.95),.5);
   float oil=smoothstep(.72,.86,clouded(uv*.62+19.));
@@ -366,7 +370,8 @@ void dress(out vec3 albedo){
     vec2 g=abs(fract(q)-.5);
     float wire=.5-max(g.x,g.y);
     float thick=clamp(px/.075*.6,.035,.13);
-    if(wire>thick&&!(px>.05&&fract(dot(floor(gl_FragCoord.xy),vec2(.5,.5)))>.25))discard;
+    float stipple=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))));
+    if(px>.016?stipple>.36:wire>thick)discard;
     albedo=tint*.8;grit=.6;
   }else if(kind==9.){
     albedo=tint*.5;

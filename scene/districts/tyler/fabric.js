@@ -38,7 +38,7 @@ export function fabric(T, light, { leaves = false, ...options } = {}) {
       .replace('#include <aomap_fragment>', `
         float open=skyOpen(vBlock,blockFace);
         bool foliage=vTrait.x>17.5&&vTrait.x<19.5;
-        reflectedLight.indirectDiffuse*=mix(.3,1.36,open);
+        reflectedLight.indirectDiffuse*=mix(.46,1.36,open);
         reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.42,.3,.19)*open*(1.-night)*(.35+.65*max(0.,.6-blockFace.y));
         if(foliage)reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,.95,.4)*sunlit*(1.-night)*.55;
         if(night>.5)reflectedLight.directDiffuse+=diffuseColor.rgb*lampsAt(vBlock,normalize(blockFace+(blockFace.y>.7?vec3(relief.x,0.,relief.y):vec3(0.))*.3));

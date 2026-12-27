@@ -58,9 +58,9 @@ export function livefront({ make, light, letters }) {
 function entrance(make, light, u, letters) {
   const w = 3.4, sill = 14.75, back = -1.1
   const site = plane('z', back, 1)
-  panel(make, site, M.PLAIN, u, u + w, sill, sill + 3.2, 0, 0x15223f)
+  panel(make, site, M.PLAIN, u, u + w, sill, sill + 3.2, -.3, 0x15223f)
   wall(make, site, {
-    from: u + .08, to: u + w - .08, bottom: sill, top: sill + 3.12, kind: M.PLAIN, tint: 0x101417, depth: .08,
+    from: u, to: u + w, bottom: sill, top: sill + 3.12, kind: M.PLAIN, tint: 0x101417, depth: .08,
     openings: [
       { u: u + .16, y: sill + .12, w: .72, h: 2.86, columns: 1, rows: [.76], frame: 0x0e1012, room: 1, lit: 100, seed: 91 },
       { u: u + .96, y: sill + .04, w: 1.48, h: 2.28, columns: 2, frame: 0x0e1012, room: 1, lit: 100, seed: 91, edge: .07, bar: .1 },
