@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { capacity } from './capacity.mjs'
 import { profiles } from './profiles.mjs'
 import { replay, route } from './route.mjs'
 import { assess, bySegment, summarize, visibilityIssue } from './score.mjs'
@@ -66,13 +67,15 @@ try {
     const loads = skipLoad ? undefined : await visit(browser, profile, plain.url, cold)
     const data = await visit(browser, profile, instrumented.url, journey)
     await browser.close()
+    const costs = (await capacity({ urls: [instrumented.url], profile: name, names: ['river', 'stone', 'roofs', 'flight'], rounds: 5 })).results[0]
     const summary = summarize(data.frames), legs = bySegment(data.frames, poses)
-    report.results[name] = { ...data, frames: undefined, loads, summary, legs }
-    report.issues.push(...assess(name, { ...data, loads, summary }).map(issue => name + ' ' + issue))
+    report.results[name] = { ...data, frames: undefined, loads, costs, summary, legs }
+    report.issues.push(...assess(name, { ...data, loads, costs, summary }).map(issue => name + ' ' + issue))
     const hidden = visibilityIssue(data.frames, poses)
     if (hidden) report.issues.push(name + ' ' + hidden)
     const f = v => v?.toFixed(1) ?? '–'
     console.log(`${name} ${data.width}×${data.height}`, loads ? `startup ${(loads.startupBytes / 1e6).toFixed(2)} MB in ${Math.round(loads.coldLoadMs)} ms` : '')
+    console.log('  cost    ', Object.entries(costs).map(([view, { fastest }]) => `${view} ${fastest.toFixed(1)}`).join('  '), 'ms')
     for (const [leg, s] of [['all', summary], ...Object.entries(legs)]) console.log(`  ${leg.padEnd(8)} frame p99 ${f(s.frameTimeP99)} max ${f(s.frameTimeMax)}  gpu p50 ${f(s.gpuP50)} p95 ${f(s.gpuP95)}  submit p95 ${f(s.submitP95)} max ${f(s.submitMax)}  ${s.peakCalls} draws  ${(s.peakTriangles / 1e6).toFixed(2)} M tris  missing ${s.framesMissing}`)
   }
 } finally {

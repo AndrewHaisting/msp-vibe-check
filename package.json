@@ -24,6 +24,7 @@
     "bench": "node performance/run.mjs",
     "bench:capacity": "node performance/capacity.mjs",
     "bench:headroom": "node performance/headroom.mjs",
+    "bench:scale": "node --max-old-space-size=16000 performance/scale.mjs",
     "viewer:export": "node scene/build.mjs --export && node dashboard/export.mjs",
     "dashboard": "node dashboard/server.mjs",
     "journal": "node journal/cli.mjs",

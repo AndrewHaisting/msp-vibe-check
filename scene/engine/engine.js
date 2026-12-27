@@ -446,6 +446,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.lens.value = height * camera.projectionMatrix.elements[5] / 2
   }
 
+  let opened = false
+  const sharp = () => last.blur <= roughShare * renderer.domElement.height * 1.05 && !plants.bare
   const settled = () => (uniforms.night.value <= 0 || !lamps.busy && lampVersion === version) && (uniforms.sun.value.y < -.03 || cascades.every(c => c.version === version)) && land.every(l => l.version === version)
   const facing = new Vector3(), ahead = new Vector3(), counts = {}
   function render(camera, { settle = false } = {}) {
@@ -464,6 +466,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     view.setFromProjectionMatrix(clip)
     last = choose(root, { eye: [eye.x, eye.y, eye.z], scale, tolerance: settings.tolerance * relaxed, inView: boxes, frame, want, open, rough: roughShare * height })
+    opened ||= sharp()
+    if (opened && !root.tile) want(root, 1e6)
     plants.wanted((file, bytes, index, part) => want({ file, bytes, model: true, index, part }, part ? 6 : 60))
     stream.pump(Math.min(last.blur, 60) / 8)
     trim()
@@ -561,7 +565,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   return {
     deep, warm, refine, render, setTime, uniforms, counts, settings,
     tick(seconds) { uniforms.clock.value = seconds % 3600 },
-    get status() { return { sharp: last.blur <= roughShare * renderer.domElement.height * 1.05 && !plants.bare, missing: last.missing, blur: last.blur, settled: settled(), pending: stream.pending, failing: stream.failing, downloaded: stream.downloaded } },
+    get status() { return { sharp: sharp(), missing: last.missing, blur: last.blur, settled: settled(), pending: stream.pending, failing: stream.failing, downloaded: stream.downloaded } },
     get sky() { return sky },
     get drawn() { return last.drawn },
     invalidate() { sunMoved = true; version++; for (const l of land) l.version = -1 },

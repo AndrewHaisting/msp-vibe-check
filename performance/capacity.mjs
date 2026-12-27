@@ -42,6 +42,29 @@ export async function prepare() {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
   }
+  const yardstick = (() => {
+    const own = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 }).getContext('webgl2', { powerPreference: 'high-performance' })
+    const program = own.createProgram()
+    for (const [kind, source] of [
+      [own.VERTEX_SHADER, 'void main(){ gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.); }'],
+      [own.FRAGMENT_SHADER, 'precision highp float; out vec4 color; void main(){ vec2 p=gl_FragCoord.xy*.01; float v=0.; for(int i=0;i<60;i++){ p=fract(p*1.7+v)+.3; v+=sin(p.x)*cos(p.y); } color=vec4(v); }'],
+    ]) {
+      const shader = own.createShader(kind)
+      own.shaderSource(shader, '#version 300 es\n' + source)
+      own.compileShader(shader)
+      own.attachShader(program, shader)
+    }
+    own.linkProgram(program)
+    own.useProgram(program)
+    return () => {
+      own.readPixels(0, 0, 1, 1, own.RGBA, own.UNSIGNED_BYTE, pixel)
+      const start = performance.now()
+      for (let i = 0; i < 12; i++) own.drawArrays(own.TRIANGLES, 0, 3)
+      own.readPixels(0, 0, 1, 1, own.RGBA, own.UNSIGNED_BYTE, pixel)
+      return performance.now() - start
+    }
+  })()
+  yardstick()
   function arrived() {
     if (!engine) return true
     const { missing, pending, settled = true } = engine.status
@@ -62,14 +85,34 @@ export async function prepare() {
       return arrived()
     },
     time(frames) {
+      yardstick()
+      const before = yardstick()
       for (let i = 0; i < 4; i++) draw(i)
       flush()
       const start = performance.now()
       for (let i = 0; i < frames; i++) draw(i)
       const submit = (performance.now() - start) / frames
       flush()
-      const { calls, triangles } = renderer.info.render
-      return { ms: (performance.now() - start) / frames, submit, calls, triangles, memory: engine?.counts.memory, relaxed: engine?.counts.relaxed }
+      const ms = (performance.now() - start) / frames, { calls, triangles } = renderer.info.render
+      return { ms, yardstick: (before + yardstick()) / 2, submit, calls, triangles, memory: engine?.counts.memory, relaxed: engine?.counts.relaxed }
+    },
+  }
+}
+
+export function calmRounds() {
+  let best = Infinity
+  const normal = yardstick => yardstick <= best * 1.2
+  return {
+    normal,
+    async take(rounds, measure) {
+      const kept = [], disturbed = []
+      while (kept.length < rounds && kept.length + disturbed.length < rounds * 3) {
+        const round = await measure(kept.length + disturbed.length), slowest = Math.max(...round.map(s => s.yardstick))
+        best = Math.min(best, ...round.map(s => s.yardstick))
+        ;(normal(slowest) ? kept : disturbed).push(round)
+      }
+      const calm = kept.length >= Math.ceil(rounds / 2)
+      return { rounds: calm ? kept : [...kept, ...disturbed], calm }
     },
   }
 }
@@ -88,28 +131,30 @@ export async function capacity({ urls, profile, names, views = stations, frames 
       await page.evaluate(prepare)
       pages.push(page)
     }
-    const results = urls.map(() => ({}))
+    const results = urls.map(() => ({})), quiet = calmRounds()
     for (const [name, pose] of Object.entries(views)) {
       if (names && !names.includes(name)) continue
       for (const night of [false, true]) {
         const settled = []
         for (const page of pages) settled.push(await page.evaluate(([pose, night]) => window.capacity.visit(pose, night), [pose, night]))
-        const samples = pages.map(() => [])
-        for (let round = 0; round < rounds; round++) {
-          const order = [...pages.keys()]
+        const { rounds: taken, calm } = await quiet.take(rounds, async round => {
+          const order = [...pages.keys()], samples = []
           if (round % 2) order.reverse()
-          for (const i of order) samples[i].push(await pages[i].evaluate(frames => window.capacity.time(frames), frames))
-        }
+          for (const i of order) samples[i] = await pages[i].evaluate(frames => window.capacity.time(frames), frames)
+          return samples
+        })
+        const samples = pages.map((_, i) => taken.map(round => round[i]))
         samples.forEach((taken, i) => {
           const costs = taken.map(s => s.ms)
           results[i][name + (night ? ' night' : '')] = {
             ms: middle(costs), fastest: Math.min(...costs), slowest: Math.max(...costs), submit: middle(taken.map(s => s.submit)),
-            calls: taken[0].calls, triangles: taken[0].triangles, memory: taken[0].memory, relaxed: taken[0].relaxed, settled: settled[i],
+            calls: taken[0].calls, triangles: taken[0].triangles, memory: taken[0].memory, relaxed: taken[0].relaxed, settled: settled[i], calm, yardstick: Math.max(...taken.map(s => s.yardstick)),
             ...(i && { change: middle(costs.map((ms, round) => ms - samples[0][round].ms)) }),
           }
         })
       }
     }
+    for (const result of results) for (const view of Object.values(result)) if (!quiet.normal(view.yardstick)) view.calm = false
     if (faults.length) throw Error(faults.join('\n'))
     const [width, height] = await pages[0].evaluate(() => window.capacity.size)
     return { width, height, results }
@@ -128,7 +173,7 @@ if (import.meta.main) {
     const { width, height, results } = report.profiles[profile] = await capacity({ urls: servers.map(server => server.url), profile, names: names?.split(',') })
     console.log(`${profile} ${width}×${height}` + (against ? `  ${against} then ${site}` : ''))
     for (const station of Object.keys(results[0])) {
-      const cells = results.map(result => result[station]).map(({ ms, fastest, slowest, settled }) => `${ms.toFixed(1)} ms (${fastest.toFixed(1)}–${slowest.toFixed(1)})${settled ? '' : ' UNSETTLED'}`.padEnd(22))
+      const cells = results.map(result => result[station]).map(({ ms, fastest, slowest, settled, calm }) => `${ms.toFixed(1)} ms (${fastest.toFixed(1)}–${slowest.toFixed(1)})${settled ? '' : ' UNSETTLED'}${calm ? '' : ' BUSY'}`.padEnd(22))
       const { submit, calls, triangles, change } = results.at(-1)[station]
       console.log(`  ${station.padEnd(14)} ${cells.join('')}${change === undefined ? '' : `change ${change > 0 ? '+' : ''}${change.toFixed(1)}  `}submit ${submit.toFixed(1)}  ${calls} draws  ${(triangles / 1e6).toFixed(2)} M tris`)
     }

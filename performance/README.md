@@ -1,120 +1,62 @@
-# Scenery and performance
+# Measuring performance
 
-## Adding scenery
+All commands need installed Chrome and hardware graphics. Each writes a new
+report file and takes one to three minutes. Close heavy programs first and
+run one at a time. None of them needs a phone.
 
-Keep recognizable silhouettes, ground, collision and lighting in the base
-scene. Add fine detail on approach. For example, the Grain Belt sign keeps
-its frame and lettering while [its cables](../scene/trestle.js) appear up close.
+| Command | Question it answers |
+| --- | --- |
+| `npm run bench -- REPORT.json` | Does the viewer meet its targets? |
+| `npm run bench:capacity -- REPORT.json --against OTHER_CHECKOUT` | Did my change make a view slower? |
+| `npm run bench:headroom -- REPORT.json` | How much more detail fits on one block? |
+| `npm run bench:scale -- REPORT.json` | Does a larger city still open and travel well? |
 
-- Use [batch](../scene/model.js) to draw repeated shapes together.
-- Use [nearDetail](../scene/detail.js) to swap between detailed and distant
-  geometry. Both stay in memory.
-- Use [nearby](../scene/nearby.js) for small optional accents. Register a
-  cluster on a static parent during scene construction. Supply a bounding
-  box in parent coordinates and a base range in metres. Zoom scales the range.
+Add `--only compact` or `--only desktop` for one profile. `bench` also takes
+`--segments river,climb` for part of the ride and `--focus FILE.json` for
+[your own route](#focus-routes).
 
-```js
-nearby(parent, bounds, 45, group => {
-  const { box, finish } = batch(group)
-  for (const [x, y, z] of joints) box(materials.dark, x, y, z, .08, .04, .08)
-  finish()
-})
+## Before and after a change
+
+Keep a second checkout at the commit you started from:
+
+```sh
+git worktree add --detach /path/to/before
+npm run bench:capacity -- .overnight-viewer/change.json --against /path/to/before
 ```
 
-Build geometry inside the callback. The cluster releases its geometry and
-instance buffers on eviction. Reuse world materials and textures. For a shape
-used across clusters, call `sharedGeometry(shape)` once when creating it.
-Its owner disposes it after the last use. Accents skip reflections and shadow casting.
+The two builds take turns in one browser, so a busy computer affects both.
+Trust the `change` column. Two identical builds agree within about 0.1 ms.
+Numbers from separate launches can differ by 2 ms or more.
 
-The viewer indexes clusters at startup and when a district arrives. It keeps up to 32 and builds at
-most two per interactive frame. Small builds matter because a single callback
-can stall a frame. Visible candidates come first. Among similarly placed
-clusters the viewer favors those already loaded. Spare slots keep recently
-departed details hidden for quick returns.
+## Targets
 
-### Adding a district
+The numbers are in [score.mjs](score.mjs). `bench` and `bench:scale` check them.
 
-Give each district a stable name in the [catalog](../scene/districts/catalog.js).
-Add a box in River coordinates around its scenery and import its entry
-module with the `?district` suffix. The viewer fetches it within 250 m of
-the box. Beyond 400 m it unregisters the clusters and releases their geometry.
-Overlapping districts share the same 32 slots and two builds per frame.
-The browser keeps imported code for repeat visits. Standalone HTML embeds it.
+| Target | Desktop | Phone profile | Why |
+| --- | --- | --- | --- |
+| Cost of one frame | 10 ms | 5 ms | A 60 Hz frame lasts 16.7 ms. The rest is room for slower computers and future scenery. The phone limit allows for a graphics chip about three times slower than the test laptop. That ratio is an assumption. |
+| Frame interval, 99th percentile | 17.5 ms | 17.5 ms | Movement stays at 60 frames per second. |
+| Longest pause | 50 ms | 50 ms | Three frames, short enough to keep steering. |
+| Script time per frame, 95th percentile | 5 ms | 5 ms | Leaves time for input and the browser. |
+| First view at 5 Mbps | 6.5 s | 5 s | The replaced viewer took 8.6 s on desktop. |
+| Startup download | 5 MB | 3.2 MB | Includes files still arriving when the controls first respond. |
+| First visit to a place at 25 Mbps | 3 s | 3 s | The brief asks for 3 to 5 s. |
+| Return visit | 0.5 s | 0.5 s | Recent places stay in memory. |
+| Loaded scenery | 280 MB | 110 MB | The engine aims for 256 and 96 MB. The rest covers tiles in use while others are released. |
 
-Use the supplied `batch`, `materials`, `surface`, `canvasMap`, `V`, `seedRandom`,
-`sharedGeometry` and `night` uniform. Importing the whole scene or another
-copy of Three.js adds weight to every affected download. Return a cleanup
-function for district-owned materials and textures. Reuse them across builds
-because cluster eviction only releases geometry and instance buffers.
+Frame cost is measured without waiting for the display. A fixed test drawing
+is timed beside every sample. Samples taken while another program slows
+that drawing are repeated. `BUSY` means the computer never calmed down. Draw calls,
+triangles and graphics timers are reported but have no limits, because
+they don't predict frame cost well here.
 
-Keep the module small enough to arrive before its fixtures come into view.
-Local imports are bundled together, including images. Measure the first
-approach and a direct teleport. A mounted district can still have clusters
-waiting to build. Inspect the view during arrival and after a quick turn.
+Check a real phone occasionally, and always before promoting a run.
 
-### Tyler Street
+## Focus routes
 
-Start in [tyler.js](../scene/districts/tyler.js). Add a `detail(min, max, range, build)`
-per small group of fixtures. The first two arguments are opposite corners
-of a box in River coordinates. Keep expensive work inside `build`. The
-example adds approximate metal caps along two roof edges from the city mesh.
-Replace them if the surveyed buildings change.
-
-Add `--focus performance/tyler-street.json` to both benchmark commands.
-The route approaches Livefront, turns at night, leaves and teleports back.
-Include poses for the densest new views in both runs.
-
-## Benchmarking
-
-See [Performance record](../runs/PROJECT.md#performance-record) for the run workflow.
-Use installed Chrome with hardware graphics on the same computer throughout.
-
-### Focus route
-
-Append `--focus path.json` to include additional scenery. Each entry adds 180 frames
-between two camera poses in River coordinates (x, y, z in metres, yaw and pitch
-in radians). Zero looks toward negative Z. The camera ignores collisions.
-An optional `"districts":{"tyler":true}` checks that Tyler is mounted at the
-last pose of a segment. Use `false` to check release. You can check several
-names at once when crossing a boundary.
+Each entry adds 180 frames between two camera poses. A pose is x, y and z in
+metres, then yaw and pitch in radians. Zero yaw looks toward negative Z.
 
 ```json
-[
-  {"from":[13.2,1.85,141,0.09,0.05],"to":[32,1.85,105,0.6,0.1],"night":false}
-]
+[{ "from": [-677, 15.1, -2005, 0.24, 0.07], "to": [-660, 15.4, -2019, 0.25, 0.02], "night": true }]
 ```
-
-### Reading a report
-
-The production preview loads with empty cache at 5 Mbps and 100 ms latency.
-First movement is approximated by an altitude change after pressing E plus one
-animation frame. Limits are 5 MB of startup downloads and 10 seconds to movement.
-In v3, `startupBytes` counts the encoded response bodies of all HTTP requests
-started by that frame, including pending and repeated downloads. The preview
-must send Content-Length. A retry keeps the larger byte total. The bundle
-fields describe the HTML alone. Use a fresh v3 baseline.
-
-The instrumented viewer applies the same network limits to in-flight downloads,
-warms up for 60 frames, then renders 1,080 fixed steps
-across the river, walk, bridge, flight, turn and return segments. The flight
-covers 329 m at about 110 m/s, turns 180° in half a second and returns at
-night. Each pose checks the scene fog density and far plane against the
-original visibility at that altitude and lighting. Custom shader effects
-and missing silhouettes still need visual inspection. Counts include
-reflections and postprocessing. The report pairs the slowest frame with its
-own counts and records independent peaks.
-
-| Profile | Drawing buffer | Peak draws | Peak triangles |
-| --- | --- | --- | --- |
-| Compact proxy | 560 × 1113 | 450 | 2,350,000 |
-| Desktop | 2190 × 1369 | 590 | 5,000,000 |
-
-These provisional ceilings allow roughly 10% above measured M1 Max workloads.
-The host GPU cannot predict phone heat, bandwidth or sustained frame rate.
-
-A slow load or replay gets one retry on the affected profile. Each replay
-starts on a fresh page so the district must load again. Two slow loads,
-two replays with p99 above 17 ms, or a frame over 25 ms recurring within two
-frames of the same pose fail the check. The report retains both attempts.
-Growth over 10% in segment peak draws or triangles, or total peak resource
-counts, is advisory. Incompatible references skip relative comparisons.

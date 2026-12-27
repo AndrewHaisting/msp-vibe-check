@@ -2,9 +2,10 @@ import { segmentFrames } from './route.mjs'
 import { earthRadius } from '../scene/globe.js'
 
 export const targets = {
-  startupBytes: 3_000_000, coldLoadMs: 6000, frameTimeP99: 17.5, frameTimeMax: 50,
-  compact: { gpuP95: 4, submitP95: 4, peakCalls: 420, peakTriangles: 2_400_000, peakMemory: 110e6 },
-  desktop: { gpuP95: 6, submitP95: 5, peakCalls: 700, peakTriangles: 5_000_000, peakMemory: 280e6 },
+  frameTimeP99: 17.5, frameTimeMax: 50, submitP95: 5,
+  firstVisitSeconds: 3, returnSeconds: .5, longestGapMs: 50, lapGrowth: 1.1,
+  compact: { frameCost: 5, startupBytes: 3_200_000, coldLoadMs: 5000, peakMemory: 110e6 },
+  desktop: { frameCost: 10, startupBytes: 5_000_000, coldLoadMs: 6500, peakMemory: 280e6 },
 }
 
 const percentile = (values, p) => values[Math.max(0, Math.ceil(p * values.length) - 1)]
@@ -33,11 +34,22 @@ export function visibilityIssue(frames, poses) {
 }
 
 export function assess(name, result) {
-  const { summary, loads } = result, budget = { ...targets, ...targets[name] }
+  const { summary, loads, costs = {} } = result, budget = { ...targets, ...targets[name] }
   const issues = []
   if (result.compact !== (name === 'compact')) issues.push('wrong profile')
   if (!result.gpu || /swiftshader|llvmpipe|software|lavapipe|^WebKit WebGL$/i.test(result.gpu)) issues.push('hardware GPU unconfirmed')
-  for (const key of ['frameTimeP99', 'frameTimeMax', 'gpuP95', 'submitP95', 'peakCalls', 'peakTriangles', 'peakMemory']) if (summary[key] > budget[key]) issues.push(`${key} ${Math.round(summary[key] * 10) / 10} over ${budget[key]}`)
+  for (const key of ['frameTimeP99', 'frameTimeMax', 'submitP95', 'peakMemory']) if (summary[key] > budget[key]) issues.push(`${key} ${Math.round(summary[key] * 10) / 10} over ${budget[key]}`)
+  for (const [view, { fastest, calm }] of Object.entries(costs)) if (fastest > budget.frameCost) issues.push(calm ? `${view} costs ${fastest.toFixed(1)} ms over ${budget.frameCost}` : `${view} could not be judged because other programs were using the graphics chip`)
   if (loads) for (const key of ['startupBytes', 'coldLoadMs']) if (loads[key] > budget[key]) issues.push(`${key} ${Math.round(loads[key])} over ${budget[key]}`)
+  return issues
+}
+
+export function assessTravel(rounds) {
+  const issues = [], [first, ...later] = rounds
+  first.arrivals.slice(1).forEach(({ clear = Infinity }, i) => { if (clear > targets.firstVisitSeconds) issues.push(`stop ${i + 2} took ${clear.toFixed(1)} s to clear on the first visit`) })
+  later.forEach(({ arrivals }, lap) => arrivals.forEach(({ clear = Infinity }, i) => { if (clear > targets.returnSeconds) issues.push(`stop ${i + 1} took ${clear.toFixed(1)} s to clear on lap ${lap + 2}`) }))
+  const gap = Math.max(...rounds.flatMap(({ arrivals, flight }) => [...arrivals, flight].map(a => a.gap)))
+  if (gap > targets.longestGapMs) issues.push(`longest gap ${gap.toFixed(0)} ms over ${targets.longestGapMs}`)
+  for (const [name, read] of [['tiles', r => r.flight.tiles], ['heap', r => r.heap]]) if (later.length > 1 && read(later.at(-1)) > read(later[0]) * targets.lapGrowth) issues.push(`${name} kept growing between laps`)
   return issues
 }

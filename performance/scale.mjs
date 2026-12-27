@@ -8,6 +8,7 @@ import { heading, toBlock } from '../scene/tyler/frame.js'
 import { serve } from '../viewer/server.mjs'
 import { stations } from './capacity.mjs'
 import { profiles } from './profiles.mjs'
+import { assessTravel } from './score.mjs'
 
 const across = 11, spacing = 1290
 const crowdedAlready = ([x, z]) => Math.hypot(x + 655, z + 2015) < 900 || Math.hypot(x, z) < 1100
@@ -135,9 +136,11 @@ if (import.meta.main) {
       const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--enable-precise-memory-info'] })
       const cold = await startup(browser, profile, server.url), rounds = await travel(browser, profile, server.url, size - 1, Number(values.laps))
       await browser.close()
-      entry.profiles[name] = { cold, rounds }
+      const issues = assessTravel(rounds)
+      entry.profiles[name] = { cold, rounds, issues }
       console.log(`  ${name}: first view ${(cold.ms / 1000).toFixed(1)} s, ${(cold.bytes / 1e6).toFixed(2)} MB`)
       rounds.forEach(({ arrivals, flight, heap }, lap) => console.log(`    lap ${lap + 1}: clear in ${arrivals.map(a => a.clear?.toFixed(1) ?? 'never').join(' ')} s, complete in ${most(arrivals.map(a => a.seconds)).toFixed(1)} s, longest gap ${most(arrivals.map(a => a.gap)).toFixed(0)} ms, late ${arrivals.reduce((n, a) => n + a.late, 0)}/${arrivals.reduce((n, a) => n + a.frames, 0)} | flight soft ${(flight.soft * 100).toFixed(0)}% gap ${flight.gap.toFixed(0)} ms late ${flight.late}/${flight.frames} | tiles ${mb(most(arrivals.map(a => a.tiles)))} MB, ${flight.geometries} geometries, ${flight.textures} textures, heap ${mb(heap)} MB`))
+      console.log('    ' + (issues.join('\n    ') || 'within targets'))
     }
     server.close()
   }
