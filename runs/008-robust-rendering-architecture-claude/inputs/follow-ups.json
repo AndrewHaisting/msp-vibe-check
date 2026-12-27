@@ -28,5 +28,11 @@
     "kind": "instruction",
     "text": "Please read runs/008-robust-rendering-architecture-claude/PROMPT.md now and follow it as the current working brief for 008. It consolidates the original assignment and both clarifications. Preserve inputs/prompt.md as the launch record and keep journaling follow-ups. Please acknowledge when read.",
     "timestamp": "2026-12-27T18:31:02.667Z"
+  },
+  {
+    "id": "journal-granularity",
+    "kind": "feedback",
+    "text": "For run 008-robust-rendering-architecture-claude, please review your journal granularity now. Close the current decision at the next clean boundary and preserve its actual measured interval. Record each meaningful engineering decision as you make it, including optimizations and rejected approaches. Use begin before starting each change, refresh counters at both boundaries, and use end after committing or reverting before moving on. Avoid retrospective reconstruction wherever possible. Never estimate or split past token usage without measurements. Continue the run.",
+    "timestamp": "2026-12-27T19:21:17.323Z"
   }
 ]

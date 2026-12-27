@@ -1,1 +1,172 @@
-[]
+[
+  {
+    "components": [
+      "renderer",
+      "environment",
+      "tyler-street",
+      "viewer",
+      "vegetation"
+    ],
+    "disciplines": [
+      "rendering",
+      "tooling",
+      "performance",
+      "geometry"
+    ],
+    "magnitude": "massive",
+    "outcome": "kept",
+    "origin": "prompt",
+    "promptRefs": [
+      "launch",
+      "first-principles",
+      "sign-and-bridge-craft",
+      "consolidated-brief"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still",
+      "motion"
+    ],
+    "viewpoints": [
+      "close",
+      "river",
+      "custom"
+    ],
+    "researchRefs": [
+      "can-tyler-street-be-compiled-ahead-of-time-instead-of-built-in-the-browser",
+      "what-should-a-minneapolis-engine-started-today-be-built-on"
+    ],
+    "opportunity": "The old viewer built the whole riverfront in the browser and kept a separate system for Tyler Street. Every new neighborhood would have added startup work and another special case. The brief asks for one city at every height.",
+    "evidence": "Both studies pointed to compiling ahead of time. My first throttled visit was worse than the old viewer, 15.5 MB and 25 s, because opening waited for full detail and coarse tiles repeated a vertex at every hard edge.",
+    "approach": "Places are now authored in Node and compiled into one tree of simplified tiles. I made the browser open on a rough cut of the visible tiles, shared vertices across hard edges, kept clusters of small parts the simplifier dropped, and let authors emphasize a landmark. I replayed the same journeys on both viewers at 5 Mbps.",
+    "result": "I kept it. A cold desktop visit now takes 6.0 s and 3.3 MB, against 8.6 s and 4.8 MB. Tyler Street and the river share one path. The cost is GPU time. Unpaced frames are slower than the old viewer at the river, sign, flight and rooftop stations, so headroom comes next. This entry is too broad because I left it open across many choices.",
+    "measurements": [
+      {
+        "metric": "Cold opening",
+        "value": 8633,
+        "unit": "ms",
+        "context": "old viewer, desktop profile, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "Cold opening",
+        "value": 25162,
+        "unit": "ms",
+        "context": "first compiled version, desktop profile, same network"
+      },
+      {
+        "metric": "Cold opening",
+        "value": 6029,
+        "unit": "ms",
+        "context": "kept version, desktop profile, same network"
+      },
+      {
+        "metric": "Cold opening",
+        "value": 5046,
+        "unit": "ms",
+        "context": "kept version, compact profile, same network"
+      },
+      {
+        "metric": "Opening download",
+        "value": 4.82,
+        "unit": "MB",
+        "context": "old viewer, desktop profile"
+      },
+      {
+        "metric": "Opening download",
+        "value": 3.29,
+        "unit": "MB",
+        "context": "kept version, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at 40 m over the bank",
+        "value": 7,
+        "unit": "ms",
+        "context": "old viewer, desktop profile, 2190 by 1369, Apple GPU"
+      },
+      {
+        "metric": "Unpaced frame at 40 m over the bank",
+        "value": 12.5,
+        "unit": "ms",
+        "context": "kept version, desktop profile, same station"
+      },
+      {
+        "metric": "Longest frame over eleven journeys",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "kept version, compact profile, 60 Hz"
+      },
+      {
+        "metric": "Longest frame over eleven journeys",
+        "value": 33.4,
+        "unit": "ms",
+        "context": "kept version, desktop profile, 60 Hz, one late frame"
+      }
+    ],
+    "attempts": [
+      {
+        "trial": "Cap coarse tiles at 12,000 triangles after keeping clusters of small parts",
+        "outcome": "Discarded. The simplifier had to accept more than twice the error to fit.",
+        "reason": "A 20,000 cap restored the error for 2.7 MB more across the city."
+      },
+      {
+        "trial": "Draw leaf depth first so each leaf pixel is lit once",
+        "outcome": "Discarded. It saved about 5% at the river and cost 2.4 ms over the rooftops.",
+        "reason": "Drawing every tree twice cost more than the lighting it saved.",
+        "measurements": [
+          {
+            "metric": "Unpaced frame at 40 m",
+            "value": 13.4,
+            "unit": "ms",
+            "context": "before the depth pass, desktop"
+          },
+          {
+            "metric": "Unpaced frame at 40 m",
+            "value": 15.8,
+            "unit": "ms",
+            "context": "with the depth pass and lighter leaves, desktop"
+          }
+        ]
+      },
+      {
+        "trial": "Open as soon as the average error looked acceptable, without protecting landmarks",
+        "outcome": "Discarded. The Grain Belt sign opened as a crumpled brown shape and the bridge towers were missing."
+      }
+    ],
+    "nextIdeas": [
+      "Profile where the 40 m frame goes. A CPU sample shows about 2 ms spent scanning 81,331 plants each frame."
+    ],
+    "startedAt": "2026-12-27T18:27:56.649Z",
+    "timestamp": "2026-12-27T19:21:45.521Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 23083060,
+      "cachedInputTokens": 22158774,
+      "outputTokens": 268908
+    },
+    "nestedStudyIds": [],
+    "title": "Compile the whole city into one streamed tree of tiles",
+    "commits": [
+      "1393bb856828f19162665edba6a1f8b439c88ebf",
+      "0882d41b76275eed34931349cc866e65da30adf6",
+      "aa6aa490c20f65f2c2ec931157fa938f70a39653",
+      "81c34735467847da72cac412a3460eabe2158713"
+    ],
+    "frames": [
+      {
+        "file": "before-opening.webp",
+        "role": "before",
+        "caption": "The opening view in the old viewer, drawn from geometry built in the browser.",
+        "pair": "opening"
+      },
+      {
+        "file": "one-tree-opening.webp",
+        "role": "after",
+        "caption": "The same view from compiled tiles. The sign lettering, bridge hangers and far bank all come from one tree of tiles.",
+        "pair": "opening"
+      }
+    ],
+    "id": "compile-the-whole-city-into-one-streamed-tree-of-tiles"
+  }
+]
