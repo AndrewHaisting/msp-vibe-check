@@ -4,5 +4,29 @@
     "kind": "instruction",
     "text": "make sure you journal along the way",
     "timestamp": "2026-12-27T18:18:19.213Z"
+  },
+  {
+    "id": "use-the-journal-cli",
+    "kind": "instruction",
+    "text": "make sure you use the journal CLI",
+    "timestamp": "2026-12-27T18:19:48.090Z"
+  },
+  {
+    "id": "first-principles",
+    "kind": "instruction",
+    "text": "Approach the rendering architecture from first principles. Assume none of the existing rendering code, scenery helpers, district architecture or performance requirements need to survive.\n\nTreat Tyler Street as a reference for visual ambition, authoring complexity and a representative workload. Its implementation has no privileged status.\n\nIf you were starting Minneapolis today with everything you've learned from the previous seven runs, what would you build? Design that engine. Reuse existing code only where it independently earns its place.\n\nThe existing performance requirements are historical context. Establish your own targets and justify them",
+    "timestamp": "2026-12-27T18:25:56.772Z"
+  },
+  {
+    "id": "sign-and-bridge-craft",
+    "kind": "instruction",
+    "text": "Run 008 follow-up from Andrew: Aim to make Grain Belt sign and Hennepin Avenue Bridge craftsmanship routine at Tyler Street scale across Minneapolis. Use run 001 as the benchmark for individual object fidelity and 007 for neighborhood coverage. Study the sign’s 1,044 bulb sockets, collision-aware tube supports and shadows on enamel, and the bridge’s cable clamps, worn ironwork and light reflected onto steel. When testing headroom, include representative fine 3D detail and its lighting at 25–50 cm, then see how it holds up through flight and what it costs across a block. Keep designing from first principles. These are visual references, with no obligation to preserve either implementation or rebuild those landmarks. Record this clarification in your journal.",
+    "timestamp": "2026-12-27T18:30:53.617Z"
+  },
+  {
+    "id": "consolidated-brief",
+    "kind": "instruction",
+    "text": "Please read runs/008-robust-rendering-architecture-claude/PROMPT.md now and follow it as the current working brief for 008. It consolidates the original assignment and both clarifications. Preserve inputs/prompt.md as the launch record and keep journaling follow-ups. Please acknowledge when read.",
+    "timestamp": "2026-12-27T18:31:02.667Z"
   }
 ]

@@ -977,5 +977,40 @@
     "type": "geospatial_dataset",
     "publisher": "Hennepin County",
     "url": "https://gis.hennepin.us/arcgis/rest/services/Imagery/UTM_Aerial_1953/MapServer"
+  },
+  {
+    "id": "webdev-webgpu-support",
+    "title": "WebGPU is now supported in major browsers",
+    "type": "documentation",
+    "url": "https://web.dev/blog/webgpu-supported-major-browsers",
+    "publisher": "web.dev"
+  },
+  {
+    "id": "3d-tiles-spec",
+    "title": "3D Tiles Specification",
+    "type": "documentation",
+    "url": "https://github.com/CesiumGS/3d-tiles/tree/main/specification",
+    "publisher": "Cesium"
+  },
+  {
+    "id": "cook-stochastic-simplification",
+    "title": "Stochastic Simplification of Aggregate Detail",
+    "type": "academic_paper",
+    "url": "https://graphics.pixar.com/library/StochasticSimplification",
+    "publisher": "Pixar"
+  },
+  {
+    "id": "hillaire-sky-2020",
+    "title": "A Scalable and Production Ready Sky and Atmosphere Rendering Technique",
+    "type": "academic_paper",
+    "url": "https://diglib.eg.org/handle/10.1111/cgf14050",
+    "publisher": "Eurographics"
+  },
+  {
+    "id": "meshoptimizer",
+    "title": "meshoptimizer",
+    "type": "source_code",
+    "url": "https://github.com/zeux/meshoptimizer",
+    "publisher": "Arseny Kapoulkine"
   }
 ]
