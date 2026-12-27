@@ -1,4 +1,4 @@
-import { profiles, throttle } from './lab.mjs'
+import { profiles, throttle, initialMotion } from './lab.mjs'
 import { targets } from './targets.mjs'
 import { uniqueShaders } from './cold.mjs'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -21,23 +21,7 @@ const poses = route(focus ? JSON.parse(readFileSync(focus)) : [])
 async function cold(page, url) {
   const nonce = await uniqueShaders(page)
   await throttle(page)
-  const requests = []
-  page.on('request', request => {
-    if (/^https?:/.test(request.url())) requests.push(request)
-  })
-  const response = await page.goto(url)
-  if (response.headers()['content-encoding'] !== 'gzip') throw Error('Expected gzip')
-  await page.waitForSelector('#controls:not([hidden])', { state: 'attached' })
-  const before = await page.textContent('#altitude span')
-  await page.keyboard.down('e')
-  await page.waitForFunction(value => document.querySelector('#altitude span').textContent !== value, before)
-  const ms = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(performance.now()))))
-  const transfers = await Promise.all(requests.map(async request => {
-    const result = await request.response()
-    const length = result?.headers()['content-length']
-    if (!result?.ok() || !/^\d+$/.test(length)) throw Error('Unmeasured startup request ' + request.url())
-    return { path: new URL(request.url()).pathname, bytes: Number(length) }
-  }))
+  const { ms, transfers } = await initialMotion(page, url)
   return { ms, transfers, nonce, shaders: await page.evaluate(() => window.districtShaders) }
 }
 

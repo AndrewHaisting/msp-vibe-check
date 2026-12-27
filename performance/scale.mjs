@@ -1,0 +1,149 @@
+import { mkdir } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
+import { profiles, save, visit, withServer } from './lab.mjs'
+import { motionIssues, targets } from './targets.mjs'
+import { assess, frameStats } from './score.mjs'
+import { distributed } from './scenarios.mjs'
+import { monitorStorage } from './storage.mjs'
+
+function route(sites) {
+  const home = [13.2, 1.85, 141, .09, .05]
+  const tyler = sites.find(s => s.id === 'tyler')
+  const street = ({ id, origin }, phase, night = false) => ({
+    phase, night, id, at: [origin[0] - 6.56, 15.00761, origin[1] + 17.4, -.5388, .06],
+  })
+  const tour = sites.filter(s => ['sample-1', 'sample-2'].includes(s.id))
+  return [
+    { phase: 'opening', at: home },
+    street(tyler, 'cold'),
+    { phase: 'graco', at: [-1137, 2.30106, 62, .02, -.24], id: 'graco' },
+    street(tyler, 'warm', true),
+    ...tour.map(s => street(s, s.id)),
+    ...(tour.length ? [street(tyler, 'after tour')] : []),
+    { phase: 'release', at: home, hold: 320 },
+    street(tyler, 'after eviction'),
+    { phase: 'release again', at: home, hold: 320 },
+  ]
+}
+
+async function repeat(route) {
+  const { renderer, world, view, display, aim } = window.riverBench
+  const { info } = renderer
+  const { camera } = view
+  const frame = () => new Promise(requestAnimationFrame)
+  const results = []
+  info.autoReset = false
+  renderer.setAnimationLoop(null)
+  let total = 0
+  for (const { phase, id, at: [x, y, z, turn, pitch], night = false, hold = 40 } of route) {
+    const frames = []
+    camera.position.set(x, y, z)
+    const fov = Math.min(78, 56 / Math.min(1, camera.aspect))
+    const start = await frame()
+    let now = start, ready, visible
+    while (ready == null || now - ready < (hold - .5) * 1000 / 60) {
+      if (now - start > 20000 || renderer.getContext().isContextLost()) throw Error('Unfinished ' + phase)
+      const begin = performance.now()
+      const yaw = turn + .42 * Math.sin(frames.length * .024)
+      info.reset()
+      aim.yaw = yaw
+      view.look(yaw, pitch, fov)
+      display(now, true)
+      world.update(total++ / 60, night)
+      const pending = world.render(camera)
+      const submit = performance.now() - begin
+      const next = await frame()
+      if (!info.render.calls || !info.render.triangles || next <= now) throw Error('Invalid frame in ' + phase)
+      frames.push({ interval: next - now, submit, ...info.render, ...info.memory, programs: info.programs.length })
+      now = next
+      if (id && world.districts.mounted[id]) visible ??= now - start
+      if (!pending && (!id || visible)) ready ??= now
+      if (world.status.state === 'failed') throw Error('Missing data in ' + phase)
+    }
+    window.gc()
+    await frame()
+    window.gc()
+    const storage = window.storageSample?.()
+    if (storage?.unknown.length) throw Error('Unknown allocation formats')
+    const { stats, mounted } = world.districts
+    const active = Object.keys(mounted).filter(key => mounted[key])
+    results.push({
+      phase, visible, ready: ready - start, count: frames.length, active, stats, frames,
+      heap: performance.memory.usedJSHeapSize, storage,
+    })
+  }
+  return { results }
+}
+
+function score(report, name, instrumented) {
+  const { results, startup } = report
+  const frames = results.flatMap(row => row.frames)
+  const summary = instrumented ? {} : frameStats(frames)
+  if (startup) {
+    summary.startupBytes = startup.transfers.reduce((total, item) => total + item.bytes, 0)
+    summary.coldLoadMs = startup.ms
+  }
+  const issues = instrumented ? [] : [...assess(name, report, summary), ...motionIssues(summary, frames.length)]
+  let last = 0
+  for (const row of results) {
+    const { phase, stats, frames } = row
+    row.download = stats.received - last
+    last = stats.received
+    if (!instrumented) {
+      row.summary = frameStats(frames)
+      row.late = frames.flatMap((f, i) => f.interval > 25 ? [i] : [])
+      if (row.visible && row.ready > targets.arrivalMs) issues.push(phase + ' took ' + Math.round(row.ready) + ' ms')
+    }
+    if (stats.peak > targets.geometryMiB[name] * 1024 ** 2 || stats.skipped || stats.deferred) issues.push(phase + ' page budget')
+    if (phase.startsWith('release') && (stats.memory || stats.pending || row.active.length)) issues.push(phase + ' retained pages')
+    if (phase === 'opening' && row.download) issues.push('distant download at startup')
+    if (phase === 'warm' && row.download) issues.push('missed warm cache')
+    delete row.frames
+  }
+  return { ...report, summary, issues }
+}
+
+async function profile(server, name, steps) {
+  const run = async instrumented => {
+    const data = await visit(server, name, page => page.evaluate(repeat, steps),
+      instrumented ? { instrument: monitorStorage } : { testStartup: true })
+    return score(data, name, instrumented)
+  }
+  const report = await run(false)
+  if (report.issues.length || report.summary.lateFrames) {
+    report.retry = await run(false)
+    for (const [i, row] of report.results.entries()) {
+      const next = report.retry.results[i]
+      if (row.late.some(frame => next.late.some(second => Math.abs(frame - second) <= 2)))
+        report.retry.issues.push(row.phase + ' repeated late frame')
+    }
+  }
+  report.allocations = await run(true)
+  return report
+}
+
+const [folder, ...values] = process.argv.slice(2)
+if (!folder) throw Error('Supply a new output directory and optional copy counts')
+await mkdir(folder)
+for (const count of values.length ? values.map(Number) : [1, 10, 100]) {
+  if (!Number.isInteger(count) || count < 1) throw Error('Invalid city size')
+  const catalog = distributed(count)
+  const packets = [...catalog.packets.values()]
+  const steps = route(catalog.sites)
+  const city = {
+    count, assetBytes: packets.reduce((sum, packet) => sum + packet.length, 0), files: packets.length,
+    indexBytes: gzipSync(JSON.stringify(catalog.sites)).length, steps,
+  }
+  await withServer(async server => {
+    console.log('city', count, city.assetBytes, city.files, server.sizes)
+    for (const name of Object.keys(profiles)) {
+      const report = await profile(server, name, steps)
+      await save(folder + '/' + count + '-' + name + '.json', { city, ...report })
+      const issues = report.retry?.issues ?? report.issues
+      if (issues.length || report.allocations.issues.length) process.exitCode = 1
+      console.log(count, name, report.summary, report.issues, report.retry?.issues, report.allocations.issues)
+      for (const { phase, download, ready, stats, summary } of report.results)
+        console.log(phase, download, Math.round(ready), stats.memory, summary.lateFrames)
+    }
+  }, { catalog })
+}

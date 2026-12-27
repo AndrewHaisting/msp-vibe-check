@@ -27,6 +27,29 @@ export function distribution(samples) {
   return { count: sorted.length, p50: p(.5), p95: p(.95), p99: p(.99), max: sorted.at(-1) }
 }
 
+export async function initialMotion(page, url) {
+  const requests = []
+  const track = request => {
+    if (/^https?:/.test(request.url())) requests.push(request)
+  }
+  page.on('request', track)
+  const response = await page.goto(url)
+  if (response.headers()['content-encoding'] !== 'gzip') throw Error('Expected gzip')
+  await page.waitForSelector('#controls:not([hidden])', { state: 'attached' })
+  const before = await page.textContent('#altitude span')
+  await page.keyboard.down('e')
+  await page.waitForFunction(value => document.querySelector('#altitude span').textContent !== value, before)
+  const ms = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(performance.now()))))
+  page.off('request', track)
+  const transfers = await Promise.all(requests.map(async request => {
+    const result = await request.response()
+    const length = result?.headers()['content-length']
+    if (!result?.ok() || !/^\d+$/.test(length)) throw Error('Unmeasured startup request ' + request.url())
+    return { path: new URL(request.url()).pathname, bytes: Number(length) }
+  }))
+  return { ms, transfers }
+}
+
 export async function withServer(task, { root, ...options } = {}) {
   const serverFile = root ? pathToFileURL(resolve(root, 'viewer/server.mjs')) : new URL('../viewer/server.mjs', import.meta.url)
   const { serve } = await import(serverFile)
@@ -38,7 +61,7 @@ export async function withServer(task, { root, ...options } = {}) {
   }
 }
 
-export async function visit(server, name, task, { cold = true, limitOpening = false, query = '', instrument } = {}) {
+export async function visit(server, name, task, { cold = true, limitOpening = false, testStartup = false, query = '', instrument } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', args: [
     '--enable-gpu', '--disable-gpu-shader-disk-cache', '--enable-precise-memory-info', '--js-flags=--expose-gc',
   ] })
@@ -50,8 +73,12 @@ export async function visit(server, name, task, { cold = true, limitOpening = fa
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
     if (instrument) await page.addInitScript(instrument)
     const nonce = cold && await uniqueShaders(page)
-    const session = limitOpening && await throttle(page)
-    await page.goto(server.url + query)
+    const session = (limitOpening || testStartup) && await throttle(page)
+    let startup
+    if (testStartup) {
+      startup = await initialMotion(page, server.url + query)
+      await page.keyboard.up('e')
+    } else await page.goto(server.url + query)
     await page.waitForFunction(() => Boolean(window.riverBench))
     const display = await page.evaluate(() => {
       const { renderer, compact, view } = window.riverBench
@@ -66,7 +93,7 @@ export async function visit(server, name, task, { cold = true, limitOpening = fa
     const shaders = await page.evaluate(() => window.districtShaders)
     if (cold && !shaders) throw Error('No neighborhood fragment shader observed')
     return { date: new Date().toISOString(), profile, ...display, chrome: browser.version(),
-      host: [platform(), release(), cpus()[0].model], nonce, shaders, ...data }
+      host: [platform(), release(), cpus()[0].model], nonce, shaders, startup, ...data }
   } finally {
     await browser.close()
   }
