@@ -9,7 +9,7 @@ function bounds(scene) {
     masked = []
   const matrix = new Matrix4()
   const frustum = new Frustum()
-  scene.userData.trim = (camera, reach = Infinity) => {
+  scene.userData.trim = (camera, reach = Infinity, landscape = reach) => {
     for (const row of masked) row.obj.layers.mask = row.mask
     masked.length = 0
     if (!camera) {
@@ -20,6 +20,13 @@ function bounds(scene) {
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
     const m = camera.matrixWorld.elements
+    const limit = reach === Infinity ? 2.52 / (scene.fog?.density ?? 0) : Infinity
+    function behindHaze(box) {
+      const x = m[8] > 0 ? box.max.x : box.min.x
+      const y = m[9] > 0 ? box.max.y : box.min.y
+      const z = m[10] > 0 ? box.max.z : box.min.z
+      return (m[12] - x) * m[8] + (m[13] - y) * m[9] + (m[14] - z) * m[10] > limit
+    }
     const p = camera.projectionMatrix.elements
     function side(i) {
       const a = m[i] / p[0],
@@ -29,18 +36,20 @@ function bounds(scene) {
     }
     const sx = side(0),
       sz = side(2)
-    function visible(box) {
+    function visible(box, radius = reach) {
       return (
-        (reach === Infinity || box.distanceToPoint(camera.position) < reach) &&
+        (radius === Infinity || box.distanceToPoint(camera.position) < radius) &&
         !(sx > 0 ? box.max.x < m[12] : sx < 0 && box.min.x > m[12]) &&
         !(sz > 0 ? box.max.z < m[14] : sz < 0 && box.min.z > m[14]) &&
         frustum.intersectsBox(box)
       )
     }
-    for (const crop of cropping) crop(visible)
+    const land = (box) => visible(box, landscape)
+    for (const crop of cropping) crop(land)
     for (const row of list) {
       const { obj, box } = row
-      if (!obj.visible || !obj.layers.test(camera.layers) || visible(box)) continue
+      if (!obj.visible || !obj.layers.test(camera.layers)) continue
+      if (obj.userData.sectioned ? land(box) : visible(box) && !(obj.userData.workshop && behindHaze(box))) continue
       row.mask = obj.layers.mask
       obj.layers.disableAll()
       masked.push(row)

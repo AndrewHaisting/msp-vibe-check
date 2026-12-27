@@ -183,17 +183,19 @@ export function reflection(renderer, time, night) {
     uniforms.otherImage.value = dual ? other.texture : target.texture
     uniforms.otherRange.value = dual ? other.depthTexture : target.depthTexture
     const previous = renderer.getRenderTarget()
-    const reach = 2.05 / (s.fog?.density ?? 0)
+    const visibility = 1 / (s.fog?.density ?? 0)
+    const bankReach = 2.05 * visibility
+    const reflectedReach = Math.min(1.32 * visibility, 1370 + Math.max(0, m[13] - 100) * 3)
     water.visible = false
     try {
       s.userData.coarseWater(mirror.position, height * mirror.projectionMatrix.elements[5] * 0.5)
-      s.userData.trim(mirror, reach)
+      s.userData.trim(mirror, reflectedReach, bankReach)
       renderer.setRenderTarget(target)
       renderer.render(s, mirror)
       if (dual) {
         other.setSize(width, height)
         frame(mirror, c, null, viewport, rise, pools.y)
-        s.userData.trim(mirror, reach)
+        s.userData.trim(mirror, reflectedReach, bankReach)
         renderer.setRenderTarget(other)
         renderer.render(s, mirror)
       }

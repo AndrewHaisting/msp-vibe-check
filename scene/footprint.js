@@ -31,7 +31,7 @@ export function sortParts(mesh) {
     const span = a + b + c - longest - Math.min(a, b, c)
     const fraction = (i * 0.618033989) % 1
     widths[i] =
-      coat && coat.getX(i) !== 0
+      coat && Math.abs(coat.getX(i)) >= 1.5
         ? Infinity
         : (span + Math.min(0.16, 0.027 * longest)) * (0.75 + 0.5 * fraction)
     order[i] = i

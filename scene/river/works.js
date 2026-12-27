@@ -1,3 +1,4 @@
+import { silhouette, stations } from './silhouette.js'
 import storefront from '../trails/storefront.glsl'
 import { shadeGLSL } from './shade.js'
 import { sunGLSL } from '../trails/sun.js'
@@ -258,7 +259,7 @@ export function workshop(scene) {
       box(tint, u, y, t, size, size * 0.68, size, 0.76, gain)
     }
     const verts = new FloatRows(13, 4096)
-    const winding = []
+    const winding = [], runs = []
     const normal = new T.Vector3(),
       d1 = new T.Vector3(),
       d2 = new T.Vector3(),
@@ -286,6 +287,10 @@ export function workshop(scene) {
     }
     function loft(tint, sections, light = 1, glow = 0, stone = 0) {
       if (sections.length < 2) return
+      if (sections.length >= 5 && typeof glow !== 'function') {
+        const stops = stations(sections)
+        if (stops.length < sections.length) runs.push({ first: winding.length, stops })
+      }
       color.set(tint)
       function face(a, b, c, d, brightness, far = brightness) {
         normal.crossVectors(d1.subVectors(b, a), d2.subVectors(c, a)).normalize()
@@ -341,6 +346,7 @@ export function workshop(scene) {
       matrices.pack(object.instanceMatrix.array)
       object.instanceColor = new T.InstancedBufferAttribute(colors.pack(), 3)
       object.userData.sunCaster = !clip
+      object.userData.workshop = true
       object.name = name
       object.position.set(x, 0, z)
       object.rotation.y = Math.atan2(dx, dz)
@@ -364,8 +370,10 @@ export function workshop(scene) {
           indices[j + 5] = k + (reverse ? 2 : 3)
         }
         geometry.setIndex(new T.BufferAttribute(indices, 1))
+        silhouette(geometry, runs)
         const body = new T.Mesh(geometry, material)
         body.userData.sunCaster = true
+        body.userData.workshop = true
         body.name = name + ' · profiles'
         body.position.copy(object.position)
         body.rotation.copy(object.rotation)

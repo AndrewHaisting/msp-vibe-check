@@ -14,7 +14,7 @@ export function mirrorDetail(scene) {
   scene.userData.coarseWater = (eye, density) => {
     for (const item of profiles) {
       item.previous = item.obj.geometry
-      item.obj.geometry = item.proxy
+      if (!item.focus || item.sphere.distanceToPoint(eye) > item.focus * density) item.obj.geometry = item.proxy
     }
     for (const item of stands) item.geometry.drawRange.count = item.limit
     for (const item of instances) {
@@ -35,7 +35,7 @@ export function mirrorDetail(scene) {
   return (obj, sphere, widths) => {
     const { geometry } = obj
     const { mirror, mirrorRange } = geometry.userData
-    if (mirror) profiles.push({ obj, proxy: mirror, previous: geometry })
+    if (mirror) profiles.push({ obj, proxy: mirror, previous: geometry, sphere, focus: geometry.userData.mirrorFocus })
     if (mirrorRange) stands.push({ geometry, count: geometry.drawRange.count, limit: mirrorRange })
     const { branchEnds: ends, sprays } = obj.userData
     if (ends || sprays || widths) instances.push({ obj, sphere, ends, widths, count: obj.count })
