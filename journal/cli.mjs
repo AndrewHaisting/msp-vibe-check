@@ -7,11 +7,11 @@ import { validateJournal } from './validate.mjs'
 import { sample, delta, runTelemetry, startTelemetry, telemetryOptions } from './telemetry.mjs'
 
 const usage = {
-  init: '', components: '', sources: '', check: '[archive-directory]',
+  init: '', guide: '[ID]', components: '', sources: '', check: '[archive-directory]',
   start: 'ID MODEL --purpose TEXT [--base REV] [--budget N] [--effort LEVEL] [--repeat-of ID] [--counters FILE]',
   component: 'add JSON', source: 'add JSON', locator: 'SOURCE ID JSON',
   prompt: 'ID JSON', research: 'ID JSON', decision: 'ID JSON',
-  begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION', end: 'ID JSON',
+  begin: 'ID TITLE [--research]', capture: 'ID IMAGE ROLE CAPTION [--pair NAME]', end: 'ID JSON',
   cancel: 'ID', status: 'ID', plan: 'ID', finish: 'ID', 'backfill-compactions': 'ID',
 }
 const syntax = command => ('journal ' + command + ' ' + usage[command]).trim()
@@ -44,7 +44,10 @@ function payload(file) {
 const instructions = {
   'project.md': '../runs/PROJECT.md',
   'agent-instructions.md': '../AGENTS.md',
-  'journal-instructions.md': './README.md',
+}
+
+function guide() {
+  return ['./README.md', './WRITING.md'].map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
 }
 
 function loadRun(dir) {
@@ -54,6 +57,9 @@ function loadRun(dir) {
   const launch = readFileSync(join(inputs, 'prompt.md'), 'utf8')
   if (!launch.trim()) throw Error('Empty prompt in ' + dir)
   const entry = { run: read(dir, 'run'), launch, dir }
+  if (!readFileSync(join(inputs, 'journal-instructions.md'), 'utf8').trim())
+    throw Error('Empty journal instructions')
+  if (entry.run.schemaVersion >= 3) read(inputs, 'schema')
   entry.prompts = read(inputs, 'follow-ups')
   const names = ['decisions', 'research']
   if (entry.run.endedAt) names.push('components', 'sources', 'imports')
@@ -153,7 +159,7 @@ function start(data, id, model, flags, stateDir) {
     throw Error('Baseline mismatch at ' + baseCommit)
   if (!flags.purpose?.trim())
     throw Error('Missing --purpose TEXT. Use the purpose in the prompt or summarize its goal in one sentence.')
-  const run = { schemaVersion: 2, id, model, purpose: flags.purpose, startedAt: now(), baseCommit, promptCommit, usage: null }
+  const run = { schemaVersion: 3, id, model, purpose: flags.purpose, startedAt: now(), baseCommit, promptCommit, usage: null }
   if (flags.budget !== undefined) {
     if (!/^\d+$/.test(flags.budget) || !Number.isSafeInteger(Number(flags.budget))) throw Error('Invalid budget')
     run.tokenBudget = Number(flags.budget)
@@ -172,6 +178,8 @@ function start(data, id, model, flags, stateDir) {
   const inputs = join(dir, 'inputs')
   for (const [name, source] of Object.entries(instructions))
     copyFileSync(new URL(source, import.meta.url), join(inputs, name), constants.COPYFILE_EXCL)
+  copyFileSync(new URL('./schema.json', import.meta.url), join(inputs, 'schema.json'), constants.COPYFILE_EXCL)
+  writeFileSync(join(inputs, 'journal-instructions.md'), guide(), { flag: 'wx' })
   save(inputs, 'follow-ups', [])
   for (const [key, value] of Object.entries(files)) save(dir, key, value)
   print(run)
@@ -220,6 +228,14 @@ function append(data, target, name, item) {
       item.researchRefs ??= []
     }
   }
+  if (name === 'decisions' && target.run.schemaVersion >= 3 && Array.isArray(item.frames)) {
+    const groups = Map.groupBy(item.frames.filter(frame => frame?.pair), frame => frame.pair)
+    for (const [pair, frames] of groups) {
+      if (frames.length === 2 && frames.some(f => f.role === 'before') && frames.some(f => f.role === 'after')) continue
+      console.error('Warning: incomplete pair ' + pair + '. Saving standalone images.')
+      for (const frame of frames) delete frame.pair
+    }
+  }
   list.push(item)
   check(data)
   if (name === 'research' && item.conclusion === undefined)
@@ -258,19 +274,24 @@ async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     ...telemetryOptions, budget: { type: 'string' }, effort: { type: 'string' }, base: { type: 'string' },
     purpose: { type: 'string' }, 'repeat-of': { type: 'string' },
-    research: { type: 'boolean' }, help: { type: 'boolean' },
+    research: { type: 'boolean' }, pair: { type: 'string' }, help: { type: 'boolean' },
   } })
   const [command, id, arg, extra, caption] = positionals
   if (!command || values.help) return console.log(help)
   if (!Object.hasOwn(usage, command)) throw Error('Unknown command ' + command + '. See journal --help')
   const args = positionals.slice(1)
   const required = usage[command].split(/\[| --/)[0].trim().split(' ').filter(Boolean)
-  const max = command === 'check' ? 1 : required.length
+  const max = ['check', 'guide'].includes(command) ? 1 : required.length
   if (required[0] === 'add' && id !== 'add') throw Error('Expected add. Usage: ' + syntax(command))
   if (args.length < required.length) throw Error('Missing ' + required[args.length] + '. Usage: ' + syntax(command))
   if (args.length > max) throw Error('Unexpected argument ' + args[max] + '. Usage: ' + syntax(command))
   for (const key of Object.keys(values))
-    if (command !== (key === 'research' ? 'begin' : 'start')) throw Error('Unexpected option --' + key)
+    if (command !== (key === 'research' ? 'begin' : key === 'pair' ? 'capture' : 'start')) throw Error('Unexpected option --' + key)
+  if (command === 'guide') {
+    if (!id) return process.stdout.write(guide())
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) throw Error('Invalid run ID')
+    return process.stdout.write(readFileSync(join(runsDir, id, 'inputs/journal-instructions.md'), 'utf8'))
+  }
   if (command === 'check' && id) {
     const entry = loadRun(id)
     if (!entry.run.endedAt) throw Error('Expected a finished archive')
@@ -341,8 +362,17 @@ async function main() {
     if (!/^[a-zA-Z0-9_-]+\.(webp|png|jpg)$/.test(file) ||
         !['before','after','trial','reference','diagnostic'].includes(extra) || !caption.trim())
       throw Error('Invalid frame name, role or caption')
+    const frame = { file, role: extra, caption }
+    if (values.pair !== undefined) {
+      if (entry.run.schemaVersion < 3) throw Error('Optional pairs require journal v3 or later')
+      if (!['before', 'after'].includes(extra) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(values.pair))
+        throw Error('Use --pair with a lowercase slug and a before or after frame')
+      if (pending.frames.some(f => f.pair === values.pair && f.role === extra))
+        throw Error('Duplicate ' + extra + ' in pair ' + values.pair)
+      frame.pair = values.pair
+    }
     copyFileSync(arg, join(entry.dir, 'frames', file), constants.COPYFILE_EXCL)
-    pending.frames.push({ file, role: extra, caption })
+    pending.frames.push(frame)
   } else if (command === 'end') {
     if (!pending) throw Error('No open interval')
     if (!pending.parent) cleanRunPaths()

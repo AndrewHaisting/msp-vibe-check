@@ -121,6 +121,26 @@ async function start() {
   prepared = true
   if (gl.isContextLost()) pause()
   else resume()
+  if (JOURNAL_CAPTURE) {
+    window.journalShot = (shot = {}) => {
+      if (gl.isContextLost()) throw Error('Graphics paused')
+      const eye = camera.clone()
+      if (shot.position) eye.position.fromArray(shot.position)
+      if (shot.rotation) eye.quaternion.fromArray(shot.rotation)
+      eye.fov = shot.fov ?? camera.fov
+      eye.updateProjectionMatrix()
+      const light = shot.night ?? night
+      world.update(0, light)
+      world.render(eye)
+      return {
+        image: canvas.toDataURL('image/png'),
+        view: {
+          position: eye.position.toArray(), rotation: eye.quaternion.toArray(),
+          fov: eye.fov, night: light, width: canvas.width, height: canvas.height,
+        },
+      }
+    }
+  }
   renderer.setAnimationLoop(draw)
 }
 

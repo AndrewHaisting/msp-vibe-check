@@ -17,7 +17,8 @@ Ordinary edits need no journal. For `runs/<id>`, work in the dedicated
 worktree. Never rewrite the assignment commit or invent measurements,
 sources or usage.
 
-If `run.json` exists, resume with the saved instructions in `inputs/`.
+If `run.json` exists, resume with the saved instructions in `inputs/` and
+read the saved guide with `node journal/cli.mjs guide ID` from the worktree.
 For a new run, read the [project brief](runs/PROJECT.md),
 `runs/<id>/inputs/prompt.md` and [journal workflow](journal/README.md)
 before editing. Use the project brief’s terminology.

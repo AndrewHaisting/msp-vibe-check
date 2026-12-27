@@ -137,6 +137,7 @@ function snapshot(entry, runs, shared) {
     }
   }
   for (const study of research) {
+    if (run.schemaVersion >= 3 && study.conclusion === undefined) throw Error('Missing conclusion for ' + study.id)
     promptLinks(study, messages, true)
     findings(study, local)
   }
@@ -145,6 +146,15 @@ function snapshot(entry, runs, shared) {
   for (const decision of decisions) {
     if (['kept', 'partially_kept'].includes(decision.outcome) && !decision.commits.length)
       throw Error(decision.id + ' needs a commit for a retained change. Without an edit, use unchanged, rejected or inconclusive.')
+    if (run.schemaVersion < 3 && decision.frames?.some(frame => frame.pair))
+      throw Error('Frame pairs require journal v3 or later')
+    if (run.schemaVersion >= 3) {
+      const files = new Set()
+      for (const { file } of decision.frames ?? []) {
+        if (files.has(file)) throw Error('Duplicate frame ' + file)
+        files.add(file)
+      }
+    }
     promptLinks(decision, messages, true)
     subjects(decision, local)
     let previous = Date.parse(decision.startedAt)

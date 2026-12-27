@@ -15,7 +15,7 @@ function citedSources(path, dir, entries) {
   return Object.fromEntries(catalog.filter(s => cited.has(s.id)).map(s => [s.id, s]))
 }
 
-const inputs = ['prompt.md', 'project.md', 'agent-instructions.md', 'journal-instructions.md']
+const inputs = ['prompt.md', 'project.md', 'agent-instructions.md', 'journal-instructions.md', 'schema.json']
 export function inputPath(tree, file) {
   if (!tree || !inputs.includes(file)) return
   const path = join(tree.dir, 'inputs', file)
@@ -36,6 +36,7 @@ export function describe({ id, path, dir, archived }, { info, decisions, researc
   } catch (error) { if (error.code !== 'ENOENT') throw error }
   const c = info?.usage?.inputTokens != null ? info.usage : usage.counts
   return {
+    schemaVersion: info?.schemaVersion,
     documents: inputs.filter(file => inputPath({ id, path, dir }, file)),
     id, title: id, pinned, model: info?.model, startedAt: info?.startedAt,
     endedAt: info?.endedAt, active: usage.active || null,

@@ -41,7 +41,7 @@ function textureStream() {
   return { plugin, scripts }
 }
 
-export async function buildScene() {
+export async function buildScene({ journal = false } = {}) {
   const { plugin, scripts } = textureStream()
   const [template, css, license, bundle] = await Promise.all([
     readFile(new URL('index.html', viewer), 'utf8'),
@@ -51,6 +51,7 @@ export async function buildScene() {
       absWorkingDir: fileURLToPath(viewer),
       entryPoints: ['main.js'],
       bundle: true,
+      define: { JOURNAL_CAPTURE: JSON.stringify(journal) },
       target: 'es2022',
       minify: true,
       write: false,
