@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "id": "006-river-ride",
+  "id": "006-central-river-detail",
   "model": "gpt-6",
   "purpose": "Make both riverbanks recognizable from the bicycle trails and 100 meters overhead between Plymouth and Washington avenues.",
   "startedAt": "2026-12-27T06:25:32.094Z",
