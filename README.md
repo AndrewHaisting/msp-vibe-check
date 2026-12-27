@@ -10,3 +10,5 @@ Browse completed journals at `/runs` on the deployed site. For live worktrees, r
 use `npm run dashboard -- 005-one-river`.
 
 [Deploy the viewer and journals](viewer/DEPLOY.md)
+
+[Benchmark an overnight run without a phone](runs/PROJECT.md#performance-record)

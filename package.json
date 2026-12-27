@@ -18,6 +18,7 @@
     "viewer": "node viewer/server.mjs",
     "viewer:preview": "node viewer/server.mjs --preview --no-open",
     "viewer:test": "node --test viewer/*.test.mjs",
+    "bench": "node performance/run.mjs",
     "viewer:export": "node scene/build.mjs --export && node dashboard/export.mjs",
     "dashboard": "node dashboard/server.mjs",
     "journal": "node journal/cli.mjs",

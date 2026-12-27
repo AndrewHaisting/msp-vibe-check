@@ -74,8 +74,7 @@ Follow these steps for each substantial improvement.
 4. Implement an improvement.
 5. Render the affected viewpoints in a browser.
 6. Visually inspect the resulting screenshots.
-7. Evaluate performance.
-8. Retain improvements and revise or discard regressions.
+7. Retain improvements and revise or discard regressions.
 
 ## Target requirements
 
@@ -96,36 +95,31 @@ heights, even while moving, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Record these metrics in the decision’s `measurements[]` before the first
-scene change, after major changes and for the final build. Use the names
-below and add other metrics as needed.
+Before the first scene edit, capture a baseline. For scenery beyond the river,
+parkway and bridge, add the same [focus route](../performance/README.md)
+to every benchmark.
 
-| Metric | Unit | What to record |
-| --- | --- | --- |
-| `bundleBytesRaw`, `bundleBytesGzip` | bytes | Everything loaded for the opening view, including separate files |
-| `coldLoadMs` | ms | Empty cache to a visible river and working movement at 5 Mbps and 100 ms latency |
-| `frameTimeP50`, `frameTimeP95`, `frameTimeP99`, `frameTimeMax` | ms | One continuous movement route through the run's scenery |
-| `worstDrawCalls`, `worstTriangles` | count | Renderer totals for the slowest frame on that route, across all passes |
+```sh
+mkdir -p .overnight-viewer
+npm run bench -- .overnight-viewer/base.json
+```
 
-For cold loads, run `npm run viewer:preview` and restart after edits. It builds
-and compresses the scene before serving. Apply the network limits in the
-browser, verify gzip delivery and time from navigation until the river is
-visible and movement changes the view. If you split the scene, keep this
-command serving the prebuilt files and count all opening assets.
+Focus on visual improvements. Only benchmark mid-run if a batch of changes
+could materially affect rendering or loading, such as dense foliage or new
+reflections. Use a fresh report name and keep the original baseline.
 
-For each reading, note the device, browser, viewport, pixel ratio, route, lighting
-and cache state. Record phone and desktop separately. Keep the route and
-conditions the same before and after. Omit any reading you couldn't take and
-say why in the decision.
+Compare the final build with the baseline.
 
-## Testing mobile
+```sh
+npm run bench -- .overnight-viewer/final.json --against .overnight-viewer/base.json
+```
 
-Use the local Pixel over ADB if available and authorized for this session.
-Otherwise, test mobile performance another way. Say what you used.
-
-## Testing desktop
-
-Run `npm run viewer` and check frame pacing during fast ground-level movement.
+Save each report’s `measurements` in the journal decision. Use the available
+budget for visible detail and keep both resolutions fixed. Growth warnings
+are advisory. The benchmark retries timing misses once automatically.
+Investigate repeated stalls and budget failures. Overnight runs use a mobile
+proxy and a high-resolution desktop profile. Verify sustained performance
+on a real phone before promotion.
 
 ## Create a run
 
