@@ -1,3 +1,4 @@
+import {tenthLandings} from './tenth.js'
 import { energyGrade } from './energy-site.js'
 import { nineGrade } from './nine.js'
 import { museumGrade } from './museum-site.js'
@@ -97,7 +98,7 @@ const streetCut = {
 }
 
 export function grades(...extra) {
-  const layers = [millReach, nineGrade, energyGrade, campusGrades, museumGrade, ...stoneLandings, millService, theaterGrade, mainLanding, firstLanding, islandGrade, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
+  const layers = [millReach, ...tenthLandings, nineGrade, energyGrade, campusGrades, museumGrade, ...stoneLandings, millService, theaterGrade, mainLanding, firstLanding, islandGrade, fieldGrade, streetCut, ...aprons, summit, memorial, ...extra]
   const bounds = millReach.bounds.map((q, i) =>
     (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
   )

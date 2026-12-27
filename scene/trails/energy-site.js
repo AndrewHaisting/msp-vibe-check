@@ -1,3 +1,4 @@
+import { project } from './alignment.js'
 import { MathUtils } from 'three'
 const { lerp, smoothstep: fade } = MathUtils
 export const plantFrame = [1634.546, -1081.032, 0.165452, 0.986376]
@@ -6,15 +7,6 @@ export const energyBlock = (x, z) =>
   Math.hypot(x - 1687.667, z + 1163.583) < 6 ||
   Math.hypot(x - 1629.42, z + 1115.042) < 6 ||
   Math.hypot(x - 1616.75, z + 1157) < 6
-export function project([x, z, s, c]) {
-  const k = 1 / Math.hypot(s, c)
-  const dx = s * k,
-    dz = c * k
-  return {
-    forward: (u, v) => [x + u * dz + v * dx, z - u * dx + v * dz],
-    inverse: (u, v) => [(u - x) * dz - (v - z) * dx, (u - x) * dx + (v - z) * dz],
-  }
-}
 export const cutLine = [
   [-31.8, -67.4],
   [-29.2, -44.6],

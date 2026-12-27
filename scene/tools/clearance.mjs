@@ -1,3 +1,4 @@
+import { tenthPath,tenthEast,tenthWest } from '../trails/tenth.js'
 import { nineEast, nineWest, nineAt } from '../trails/nine.js'
 import { plazaPoint } from '../trails/museum-site.js'
 import { onCampus, walk, approachLevel, transitLane, trainAt, eastEnd, westEnd, terraceGrade, crossGrade } from '../trails/campus.js'
@@ -182,6 +183,33 @@ for(const [end,dir] of [[nineWest,1],[nineEast,-1]]){
      const floor=flightFloor(a,b)-eyeHeight
      assert.ok(Math.abs(h-floor)<.107,'Number 9 landing at '+end+' and '+j+' offset '+x+' step '+(h-floor))
    }
+ }
+}
+for(let j=0;j<=1432;j++){
+  const t=tenthEast+(tenthWest-tenthEast)*j/1432
+  const {world,y}=tenthPath.at(t)
+  for(const [u,step] of [[-8.62,.157],[-3.05,0],[2.276,.154],[3.41,0],[5.653,0],[8.333,.157]]){
+    p.fromArray(world(u,.241))
+    constrain(p,q.copy(p))
+    assert.ok(Math.abs(p.y-y-step-eyeHeight)<.079,'Tenth at '+t+' offset '+u+' got '+p.y+' wanted '+(y+step+eyeHeight))
+  }
+}
+for(const [t,s,h] of [[tenthEast,-1,3.177],[tenthWest,1,6.546]]){
+ const {world,y}=tenthPath.at(t)
+ for(const u of [-8.38,-2.651,3.49,5.639,8.311]){
+   let previous=y+(Math.abs(u)>7?.157:0)
+   for(let j=1;j<=108;j++){
+     const [x,,z]=world(u,0,j*.126*s)
+     const surface=flightFloor(x,z)-eyeHeight
+     assert.ok(Math.abs(surface-previous)<.16,'Tenth step at '+t+' offset '+u+' row '+j+' step '+(surface-previous))
+     previous=surface
+   }
+ }
+ for(let j=-12;j<=12;j++){
+   p.fromArray(world(j,0,-23.8*s))
+   p.y=h+.144
+   constrain(p,q.copy(p))
+   assert.ok(Math.abs(p.y-h-eyeHeight)<.315,'Tenth lower street at '+t+' got '+p.y)
  }
 }
 const promenadeStart = 61

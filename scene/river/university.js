@@ -1,12 +1,12 @@
+import { tenth } from './tenth.js'
 import { numberNine } from './nine-steel.js'
 import { washington } from './washington.js'
 import { universityFrame, westEnd, transitEnd, approachLevel, trainAt, transitLane, onCampus } from '../trails/campus.js'
 import { letters } from './type.js'
 import { sides, signals, approaches } from './spans.js'
-import { web, shaft, sections, pavement, arcade } from './profiles.js'
+import { web, shaft, sections, pavement } from './profiles.js'
 
-const pearl = 0xd2d1ca,
-  stone = 0xb3a994
+const pearl = 0xd2d1ca
 function saintAnthony(site) {
   const { box, loft, shadow, finish, water, lamp } = site
   const y = 13.03,
@@ -98,62 +98,13 @@ function saintAnthony(site) {
   finish()
 }
 
-function tenth(site) {
-  const { box, loft, shadow, finish, water } = site
-  const y = 11.36,
-    w = 21.07
-  const x = (t) =>
-    -7.5 - 0.042 * t + 0.28 * Math.max(-130 - t, 0) ** 1.04 - 0.226 * Math.max(t - 103, 0) ** 1.04
-  const axes = [-155.6, -124.8, -94, -9.3, 75.4, 106.2, 137, 167.8]
-  pavement(site, -266, 350, y, w, { x, lamps: 27, curb: 0.62, walk: 3.75, border: 0xccc0ac })
-  arcade(site, axes, y, {
-    halfWidth: 9.72,
-    ribs: [-7.64, -2.55, 2.55, 7.64],
-    offset: x,
-    paint: stone,
-    cap: 0xd7c9ac,
-    foot: 5.23,
-    rise: 21.27,
-  })
-  for (const [a, b, n] of [
-    [-266, axes[0], 5],
-    [axes.at(-1), 350, 9],
-  ]) {
-    for (let j = 0; j <= n; j++) {
-      const t = a + ((b - a) * j) / n
-      for (const u of [-6.7, 0, 6.7]) {
-        box(stone, x(t) + u, (water + y) / 2, t, 1.85, y - water, 2.35, 0.78)
-        box(stone, x(t) + u, y - 3.75, t, 3.59, 1.79, 2.81, 0.71)
-      }
-      box(0xb5ac9a, x(t), y - 2.88, t, w, 1.84, 2.88)
-    }
-    for (let u = -9; u <= 9; u += 3)
-      loft(
-        0x5d665f,
-        sections(a, b, n * 2, (t) => web(t, x(t) + u, y - 2.51, y - 0.56, 0.42)),
-        0.7,
-      )
-  }
-  for (const t of axes) {
-    const u = x(t)
-    for (const s of sides) {
-      box(0xcabea5, u + 10.19 * s, y + 0.57, t, 0.77, 1.61, 2.44)
-      box(0xab9d87, u + 10.19 * s, y + 1.39, t, 0.96, 0.26, 2.75)
-    }
-  }
-  approaches(site, -266, 350, y, w, x)
-  signals(site, y - 1.35, w, -51.6, 39.8)
-  shadow(w, y)
-  finish()
-}
-
 export function university(works,scene,signs) {
   const { site } = works
   numberNine(scene,works,signs,fender)
   washington(scene,works,signs)
   greenLine(works)
   saintAnthony(site('I-35W · St. Anthony Falls', 1458, -810, 0.68, 0.733))
-  tenth(site('Tenth Avenue', 1518, -884, 0.76, 0.65))
+  tenth(scene,works,signs)
 }
 
 function fender(site, t) {

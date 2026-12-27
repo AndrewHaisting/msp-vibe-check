@@ -1,3 +1,4 @@
+import { tieTenth } from './tenth.js'
 import { eastBranches } from './campus.js'
 import { garageDrive } from './museum-site.js'
 import { stoneWalks } from './stone-landing.js'
@@ -43,6 +44,7 @@ export function strips(visit) {
     }
     if (type === 4 && line[0].x === 698.3 && line[0].z === -12.1) continue
     if (type===6 && (line[0].x===423.3 && line[0].z===163.7 || line[0].x===437.7 && line[0].z===174)) continue
+    if (type < 6) tieTenth(line, half)
     visit(type & 15, half, line, type >= 16)
   }
 }
