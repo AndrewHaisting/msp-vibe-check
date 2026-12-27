@@ -274,7 +274,7 @@ export function woodland(scene, atlas, bark, time, night) {
   const cells = new Map(),
     rng = seedRandom(46420),
     tint = new T.Color()
-  function plant(x, y, z, h, w, exposure, low) {
+  function plant(x, y, z, h, w, exposure, low, planted = false) {
     if (inPark(x, z, 6)) return
     const original = z
     const u = railOffset(x, z)
@@ -288,7 +288,7 @@ export function woodland(scene, atlas, bark, time, night) {
     x = clear
     const terrace = (x+1002)**2+(z-156.5)**2 < 57
     const gangway = x > -935 && x < -924 && z > 105 && z < 132
-    if (terrace || gangway || onStrip(x, z)) {
+    if (terrace || gangway || (!planted && onStrip(x, z))) {
       for (let i = 0; i < (low ? 4 : 5); i++) rng()
       return
     }
@@ -393,6 +393,8 @@ export function woodland(scene, atlas, bark, time, night) {
   }
   for (const [x, z, h, w] of scene.userData.gardens)
     plant(x, ground(x, z), z, h, w, .72, true)
+  for (const [x, y, z, h, w, shrub] of scene.userData.plantings)
+    plant(x, y, z, h, w, .81, shrub, true)
   const groups = Array.from({ length: 4 }, (_, k) =>
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),
   )

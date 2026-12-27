@@ -1,3 +1,4 @@
+import { stAnthony } from './trails/st-anthony.js'
 import { pillsbury } from './trails/pillsbury.js'
 import { schoolGrounds } from './trails/delasalle.js'
 import { stadium } from './trails/stadium.js'
@@ -43,6 +44,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   ruins(works, field)
   mills(works, field)
   pillsbury(works, field)
+  stAnthony(works, field, signs)
   guthrie(scene, works, field)
   remembrance(scene, works, field)
   goldMedal(works, field)
@@ -51,6 +53,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
   const animate = riparianForest(scene, texture)
+  works.shade.value = scene.userData.woodlandShade
   banks(scene, m, texture)
   const stones = talus(scene, geo)
   const clock = { value: 0 }

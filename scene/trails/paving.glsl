@@ -9,7 +9,7 @@ float band(float distanceToLine, float halfWidth, float aa) {
 
 void main() {
   float d = abs(section.x), s = section.y, edge = section.z - d;
-  float kind = section.w==12.?8.:section.w==17.?5.:section.w;
+  float kind = section.w==12.?8.:section.w==17.?5.:section.w==18.?9.:section.w;
   vec2 aa = max(vec2(.001),fwidth(section.xy)*.68);
   vec2 noise = texture2D(grit, site.xz*.038).ba-.5;
   vec2 dust = texture2D(grit, site.xz*.27).ba-.5;
@@ -85,7 +85,11 @@ void main() {
     base = mix(vec3(.173,.096,.067),vec3(.273,.192,.132),.53+(block-.5)*close);
     base *= mix(.88,.52+.48*raised,close);
     base *= 1.+.29*noise.y;
-    curb = band(edge,.244,aa.x);
+    if (section.w==18.) {
+      float border=band(edge-.173,.142,aa.x);
+      base*=vec3(1.06,.91,.88)*(.93+.27*border);
+      base*=1.-.28*band(edge-.35,.022,aa.x)*close;
+    } else curb = band(edge,.244,aa.x);
   } else {
     float plank = fract(s/.17);
     base = vec3(.282,.19,.129)*(.86+.17*sin(floor(s/.17)*53.)*close);

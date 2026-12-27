@@ -1,3 +1,5 @@
+import storefront from '../trails/storefront.glsl'
+import { shadeGLSL } from './shade.js'
 import { sunGLSL } from '../trails/sun.js'
 import { hazeGLSL } from '../haze.js'
 import * as T from 'three'
@@ -52,6 +54,8 @@ const fragmentShader = sunGLSL + `
   uniform vec3 sun;
   uniform float night;
   varying vec2 unitPanel;
+  ${shadeGLSL}
+  ${storefront}
   float speckle(vec2 p) {
     vec3 q=fract(p.xyx*vec3(.123,.187,.107));
     q+=dot(q,q.yzx+19.03);
@@ -119,14 +123,16 @@ const fragmentShader = sunGLSL + `
       float fresnel=pow(max(0.,1.-abs(dot(face,view))),3.);
       vec2 uv=unitPanel;
       vec2 edge=min(uv,1.-uv);
-      vec2 bars=abs(fract(uv*vec2(2.,-paint.z)+.5)-.5);
+      bool retail=paint.z<=-6.;
+      vec2 bars=abs(fract(uv*vec2(2.,retail?-paint.z-4.:-paint.z)+.5)-.5);
       float aa=max(fwidth(uv.x),fwidth(uv.y));
       float close=1.-smoothstep(.016,.18,aa);
       float aperture=smoothstep(.018,.054,min(edge.x,edge.y));
       float mullion=smoothstep(.006,.045,min(bars.x,bars.y));
       vec3 glass=blue*(.14+.60*fresnel)*mix(1.,.083,night);
       float falloff=.56+.55*smoothstep(.05,.93,uv.y);
-      color=(color*falloff*mix(.63,1.,night)+glass)*mix(.89,aperture*(.29+.71*mullion),close);
+      vec3 pane=retail?shopWindow(face,view,uv,blue,abs(paint.x)):color*falloff*mix(.63,1.,night)+glass;
+      color=pane*mix(.89,aperture*(.29+.71*mullion),close);
     }
     if(courseType>=5.) {
       vec2 uv=site.xz+site.y*.28;
@@ -197,10 +203,11 @@ const matrix = new T.Matrix4(),
   color = new T.Color()
 export function workshop(scene) {
   const night = { value: 0 }
+  const shade = { value: null }
   const material = new T.ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, ballast: { value: scene.userData.gravel }, night },
+    uniforms: { woodlandShade: shade, ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, ballast: { value: scene.userData.gravel }, night },
   })
   const riveted = new T.ShaderMaterial({
     defines: { RIVETED: 1 },
@@ -371,6 +378,7 @@ export function workshop(scene) {
   return {
     site,
     shadows,
+    shade,
     animations: [],
     night,
     setNight: (n) => {

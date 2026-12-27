@@ -36,5 +36,6 @@ export function lightField(scene) {
   }
   const gardens = (scene.userData.gardens = [])
   const grasses = (scene.userData.grasses = [])
-  return { dab, pool, gardens, grasses }
+  const plantings = (scene.userData.plantings = [])
+  return { dab, pool, gardens, grasses, plantings }
 }
