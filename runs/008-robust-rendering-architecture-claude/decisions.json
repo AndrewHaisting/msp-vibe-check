@@ -306,5 +306,103 @@
       "0837dd0be371dad17874895a105a082defb93453"
     ],
     "id": "draw-simpler-trees-in-the-river-reflection"
+  },
+  {
+    "components": [
+      "suspension",
+      "railing",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "origin": "regression",
+    "promptRefs": [
+      "sign-and-bridge-craft",
+      "consolidated-brief"
+    ],
+    "viewpoints": [
+      "river"
+    ],
+    "conditions": [
+      "afternoon",
+      "still"
+    ],
+    "opportunity": "The bridge is a craftsmanship reference, and its hangers had mostly vanished from the opening view. Wires, rails and conduit in any neighborhood would fail the same way.",
+    "evidence": "My before and after shots of the opening showed the gap. Simplifying a thin tube folds its sides together until nothing is left to draw.",
+    "approach": "The compiler now looks for long, thin parts that lost most of their surface. It replaces each with a three-sided rod of the same length, thickness and finish. I checked the opening view, frame cost and a throttled cold visit.",
+    "result": "I kept it because every hanger and the whole railing came back. The river frame rose from 6.3 to 6.4 ms. I also fixed the compile cache, which missed this new file and could have served old tiles after an edit.",
+    "attempts": [
+      {
+        "trial": "Allow up to 900 rods per tile",
+        "outcome": "Discarded. A limit of 400 looked the same in the opening view and made the city 0.7 MB smaller."
+      }
+    ],
+    "measurements": [
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.3,
+        "unit": "ms",
+        "context": "before, desktop profile"
+      },
+      {
+        "metric": "Unpaced frame at the river",
+        "value": 6.4,
+        "unit": "ms",
+        "context": "after, desktop profile"
+      },
+      {
+        "metric": "Compiled city",
+        "value": 76.6,
+        "unit": "MB",
+        "context": "before"
+      },
+      {
+        "metric": "Compiled city",
+        "value": 78.6,
+        "unit": "MB",
+        "context": "after"
+      },
+      {
+        "metric": "Cold opening",
+        "value": 6270,
+        "unit": "ms",
+        "context": "after, desktop profile, 5 Mbps, run beside the compact profile"
+      }
+    ],
+    "startedAt": "2026-12-27T19:23:47.602Z",
+    "timestamp": "2026-12-27T19:25:58.459Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1272340,
+      "cachedInputTokens": 1258623,
+      "outputTokens": 7050
+    },
+    "nestedStudyIds": [],
+    "title": "Keep thin bridge hangers and railings visible from the river",
+    "commits": [
+      "80c53d604bc425d80a55c4889d34c253bca2188f"
+    ],
+    "frames": [
+      {
+        "file": "hangers-before.webp",
+        "role": "before",
+        "caption": "Between the bridge towers, only a few hangers survive and the railing breaks up.",
+        "pair": "hangers"
+      },
+      {
+        "file": "hangers.webp",
+        "role": "after",
+        "caption": "Every hanger now reaches the deck, and the railing runs its full length.",
+        "pair": "hangers"
+      }
+    ],
+    "id": "keep-thin-bridge-hangers-and-railings-visible-from-the-river",
+    "researchRefs": []
   }
 ]
