@@ -41,7 +41,9 @@ float sunThrough(vec3 p, vec3 n){
 
 float skyOpen(vec3 p, vec3 n){
   vec3 q=p+n*1.05;
-  vec4 layers=texture2D(blockSky,(q.xz-skyExtent.xy)/skyExtent.zw);
+  vec2 spot=(q.xz-skyExtent.xy)/skyExtent.zw;
+  if(any(lessThan(spot,vec2(0.)))||any(greaterThan(spot,vec2(1.))))return .85;
+  vec4 layers=texture2D(blockSky,spot);
   float y=q.y;
   float a=mix(layers.r,layers.g,clamp((y-15.)/3.,0.,1.));
   a=mix(a,layers.b,clamp((y-18.)/4.,0.,1.));

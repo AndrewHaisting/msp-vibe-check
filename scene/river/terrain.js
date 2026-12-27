@@ -9,6 +9,7 @@ import upland from './upland.glsl'
 import { toSun } from '../sky.js'
 import { subgrade } from '../parkway/grade.js'
 import { tylerFloor } from '../tyler/ground.js'
+import { ringFloor } from '../tyler/ring.js'
 import { avenueCut, avenueFloor } from '../avenue/road.js'
 import { trackBed } from './rail-bed.js'
 import { rockGLSL } from './strata.js'
@@ -106,7 +107,7 @@ export function terrain(scene, maps, shadows, night) {
     soil = new Float32Array(xs.length * 4),
     triangles = new Index(a.length * 3)
   overlays.length = 0
-  overlays.push(avenueFloor, tylerFloor)
+  overlays.push(avenueFloor, tylerFloor, ringFloor)
   for (let i = 0; i < xs.length; i++) {
     const x = xs[i] / 4,
       z = zs[i] / 4,

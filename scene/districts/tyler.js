@@ -10,6 +10,7 @@ import { bauhaus, patio, wingLoft } from './tyler/bauhaus.js'
 import { lotLight, planting, alley } from './tyler/yard.js'
 import { frost, westSheds, stacks, stacksYard } from './tyler/row.js'
 import { avenue, avenueMarks, avenueShops, avenueFurniture, avenueTrees } from './tyler/central.js'
+import { yards, streets, homes, grove, sectors } from './tyler/around.js'
 import { utilities, signs, rearFence, tracks, wildEdge, lawns } from './tyler/works.js'
 
 export default function tyler({ T, root, renderer, toSun, night, compact, stage }) {
@@ -26,17 +27,19 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   const foliage = fabric(T, light, { side: T.DoubleSide, leaves: true })
   const glyphs = fabric(T, light, { map: letters.map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })
   const tools = { make, light, letters }
+  const shapes = { triangulate: path => T.ShapeUtils.triangulateShape(path.map(([x, z]) => new T.Vector2(x, z)), []) }
 
   const built = []
   function assemble(surface, parts, settle) {
     let stepped = false
     stage(() => {
-      if (!stepped) for (const part of parts) part(tools)
+      if (!stepped) for (const part of parts) part(tools, shapes)
       stepped = true
       return !make.build(3)
     })
     stage(() => {
       const mesh = make.finish(surface, block)
+      if (!mesh) return
       built.push(mesh)
       settle?.(mesh)
     })
@@ -44,6 +47,7 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   const section = (...parts) => assemble(skin, parts, mesh => light.cast(mesh))
   const garden = (...parts) => assemble(foliage, parts, mesh => light.cast(mesh, false))
   const marking = part => assemble(paint, [part], mesh => { mesh.renderOrder = 1 })
+  const distant = (surface, ...parts) => assemble(surface, parts)
   stage(light.prepare)
   stage(light.open)
   section(openGround, pavement, avenue)
@@ -69,6 +73,11 @@ export default function tyler({ T, root, renderer, toSun, night, compact, stage 
   garden(stacksYard)
   garden(avenueTrees)
   garden(wildEdge, lawns)
+  distant(skin, yards, streets)
+  for (let i = 0; i < sectors; i++) {
+    distant(skin, homes(i))
+    distant(foliage, grove(i))
+  }
   stage(() => built.push(letters.finish(glyphs, block)))
   stage(() => renderer.initTexture(letters.map))
   stage(light.bake)

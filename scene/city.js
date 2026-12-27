@@ -15,6 +15,7 @@ import { energyBlock } from './trails/energy-site.js'
 import { bruininksBlock } from './trails/campus.js'
 import { museumBlock } from './trails/museum-site.js'
 import { replaced, standins } from './tyler/masses.js'
+import { ringed } from './tyler/ring.js'
 import { cityBlocks } from './blocks.js'
 import { school } from './school.js'
 import plan from './plan.json'
@@ -265,7 +266,7 @@ export function city(scene, m, maps, shadows) {
     const s = station(x, z), v = -offset(x, z)
     if ((x === 606 && z === 71.625) || replaced(x, z)) return
     const custom = energyBlock(x,z) || bruininksBlock(x,z) || museumBlock(x, z) || shopsBlock(x, z) || millBlock(x, z) || westMills(s, v) || guthrieBlock(s, v)
-    const group = custom ? occluders : city
+    const group = custom ? occluders : ringed(x, z) ? tyler : city
     group.block(path, ...rest)
   }
   district(buildings, neighborhood, occluders.block)
