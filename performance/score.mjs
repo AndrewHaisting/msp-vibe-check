@@ -1,0 +1,82 @@
+import { segmentFrames } from './route.mjs'
+
+function frameStats(frames) {
+  const peak = key => Math.max(...frames.map(frame => frame[key]))
+  const sorted = key => frames.map(frame => frame[key]).sort((a, b) => a - b)
+  const percentile = (values, p) => values[Math.ceil(p * frames.length) - 1]
+  const times = sorted('interval')
+  const worst = frames.find(frame => frame.interval === times.at(-1))
+  return {
+    frameTimeP50: percentile(times, .5), frameTimeP95: percentile(times, .95),
+    frameTimeP99: percentile(times, .99), frameTimeMax: worst.interval,
+    worstDrawCalls: worst.calls, worstTriangles: worst.triangles,
+    peakCalls: peak('calls'), peakTriangles: peak('triangles'), peakTextures: peak('textures'),
+    peakPrograms: peak('programs'), peakGeometries: peak('geometries'),
+    submitP95: percentile(sorted('submit'), .95), lateFrames: times.filter(ms => ms > 25).length,
+  }
+}
+
+export function summarize(frames, poses, coldLoadMs, sizes) {
+  if (!frames.length || frames.length !== poses.length) throw Error('Incomplete replay')
+  return {
+    bundleBytesRaw: sizes.raw, bundleBytesGzip: sizes.gzip, coldLoadMs,
+    ...frameStats(frames),
+  }
+}
+
+const limits = {
+  compact: { width: 560, height: 1113, peakCalls: 450, peakTriangles: 2350000 },
+  desktop: { width: 2190, height: 1369, peakCalls: 590, peakTriangles: 5000000 },
+}
+
+export function assess(name, data, summary) {
+  const { width, height, ...budget } = limits[name]
+  const issues = []
+  if (data.compact !== (name === 'compact') || data.width !== width || data.height !== height)
+    issues.push('wrong tier or drawing resolution')
+  if (!data.gpu || /swiftshader|llvmpipe|software|lavapipe|^WebKit WebGL$/i.test(data.gpu))
+    issues.push('hardware GPU unconfirmed')
+  for (const [key, cap] of Object.entries({
+    ...budget, bundleBytesGzip: 5000000, coldLoadMs: 10000,
+  })) {
+    if (!Number.isFinite(summary[key]) || summary[key] > cap)
+      issues.push(key + ' ' + summary[key] + ' exceeds ' + cap)
+  }
+  return issues
+}
+
+export function needsReplay(frames) {
+  return frameStats(frames).frameTimeP99 > 17 || frames.some(f => f.interval > 25)
+}
+
+export function timingIssue(frames, retry) {
+  if (frameStats(frames).frameTimeP99 > 17 && frameStats(retry).frameTimeP99 > 17) return 'p99 exceeded 17 ms twice'
+  const index = frames.findIndex((f, i) => f.interval > 25 &&
+    retry.slice(Math.max(0, i - 2), i + 3).some(other => other.interval > 25))
+  return index < 0 ? null : 'repeated stall near frame ' + index
+}
+
+export function compare(base, report) {
+  const warnings = []
+  if (base.version !== report.version || base.chrome !== report.chrome || JSON.stringify(base.host) !== JSON.stringify(report.host) ||
+      JSON.stringify(base.poses) !== JSON.stringify(report.poses))
+    return ['Comparison skipped. Different benchmark version, browser, host or route']
+  for (const [name, current] of Object.entries(report.results)) {
+    const prior = base.results[name]
+    if (prior.gpu !== current.gpu || prior.fov !== current.fov || prior.frames.length !== current.frames.length)
+      return ['Comparison skipped. Different GPU, lens or frame count']
+    for (const key of ['peakTextures', 'peakGeometries', 'peakPrograms']) {
+      if (current.summary[key] > prior.summary[key] * 1.1) warnings.push(name + ' ' + key + ' grew over 10%')
+    }
+    for (let i = 0; i < report.poses.length; i += segmentFrames) {
+      const segment = report.poses[i].name
+      const stats = data => frameStats(data.frames.slice(i, i + segmentFrames))
+      const before = stats(prior)
+      const after = stats(current)
+      for (const key of ['peakCalls', 'peakTriangles']) {
+        if (after[key] > before[key] * 1.1) warnings.push(name + ' ' + segment + ' ' + key + ' ' + before[key] + ' → ' + after[key])
+      }
+    }
+  }
+  return warnings
+}

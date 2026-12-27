@@ -122,6 +122,7 @@ async function start() {
   if (gl.isContextLost()) pause()
   else resume()
   if (JOURNAL_CAPTURE) {
+    window.riverBench = { renderer, world, view, display, aim, compact }
     window.journalShot = (shot = {}) => {
       if (gl.isContextLost()) throw Error('Graphics paused')
       const eye = camera.clone()
