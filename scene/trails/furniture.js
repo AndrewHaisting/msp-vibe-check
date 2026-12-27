@@ -244,6 +244,7 @@ export function furniture(works, field) {
       for (let i = 1; i < line.length; i++) {
         const [x, z] = line[i - 1],
           [u, v] = line[i]
+        if (kind === 'retaining_wall' && line[0][0] === 1709.7 && line[0][1] === -1403 && i >= line.length - 4) continue
         const s = station(x, z),
           d = offset(x, z)
         if (underWashington(x,z)) continue

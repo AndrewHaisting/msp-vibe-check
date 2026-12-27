@@ -1,3 +1,4 @@
+import { powerPlant } from './trails/plant.js'
 import { bruininks } from './trails/bruininks.js'
 import { weisman } from './trails/weisman.js'
 import { firstStreet } from './trails/first.js'
@@ -56,6 +57,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   goldMedal(works, field)
   weisman(scene, works, maps, signs, field)
   bruininks(scene, works, maps, signs, field)
+  powerPlant(works, field, wire, signs)
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)
