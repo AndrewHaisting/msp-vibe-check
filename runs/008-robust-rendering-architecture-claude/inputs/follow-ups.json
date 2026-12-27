@@ -34,5 +34,11 @@
     "kind": "feedback",
     "text": "For run 008-robust-rendering-architecture-claude, please review your journal granularity now. Close the current decision at the next clean boundary and preserve its actual measured interval. Record each meaningful engineering decision as you make it, including optimizations and rejected approaches. Use begin before starting each change, refresh counters at both boundaries, and use end after committing or reverting before moving on. Avoid retrospective reconstruction wherever possible. Never estimate or split past token usage without measurements. Continue the run.",
     "timestamp": "2026-12-27T19:21:17.323Z"
+  },
+  {
+    "id": "keep-working",
+    "kind": "instruction",
+    "text": "Resume run 008 now, starting with your planned fine-detail capacity tests. Continue working autonomously until Andrew explicitly tells you to stop or you encounter a genuine blocker that requires his input. Natural stopping points are checkpoints for committing, journaling and reporting progress. Immediately proceed to the next task afterward. Do not end your turn simply because you completed a milestone. Preserve this instruction across context compactions.",
+    "timestamp": "2026-12-27T21:33:21.205Z"
   }
 ]
