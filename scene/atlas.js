@@ -20,8 +20,8 @@ async function openImage(packet, priority = 'auto') {
   return image
 }
 
-async function flightImage(packet) {
-  const response = await fetch(await packet, { priority: 'low', signal: AbortSignal.timeout(12000) })
+async function flightImage(packet, signal) {
+  const response = await fetch(await packet, { priority: 'low', signal })
   if (!response.ok) throw Error('Map request failed')
   const blob = await response.blob()
   if (typeof createImageBitmap === 'function') return createImageBitmap(blob)
@@ -51,22 +51,47 @@ export function atlas(renderer) {
   }
 
   const layers = [
-    { names: ['meridian', 'lamps'], needed: (height, radius) => height >= 24 || radius >= 3000 },
-    { names: ['weather', 'land', 'cities'], needed: (height, radius) => height >= 500 || radius >= 12000 },
-  ].map(({ names, needed }) => ({ needed, requests: names.map(name => ({ name, retryAt: 0, attempts: 0 })) }))
+    { names: ['meridian', 'lamps'], height: 24, radius: 3000 },
+    { names: ['weather', 'land', 'cities'], height: 500, radius: 12000 },
+  ].map(({ names, height, radius }) => ({
+    height, radius, requests: names.map(name => ({ name, base: maps[name].value, retryAt: 0, attempts: 0 })),
+  }))
+
+  function release(layer) {
+    for (const entry of layer.requests) {
+      entry.loading?.abort()
+      entry.loading = null
+      const map = maps[entry.name]
+      if (map.value !== entry.base) {
+        map.value.dispose()
+        map.value.image.close?.()
+        map.value = entry.base
+      }
+      entry.ready = false
+      entry.retryAt = entry.attempts = 0
+    }
+    layer.timer = null
+    layer.active = false
+  }
 
   function request(entry) {
     if (entry.ready || entry.loading || entry.attempts >= 3 || performance.now() < entry.retryAt) return
     const { name } = entry
-    entry.loading = flightImage(charts[name]).then(image => {
+    const transfer = new AbortController()
+    const timeout = setTimeout(() => transfer.abort(), 12000)
+    entry.loading = transfer
+    flightImage(charts[name], transfer.signal).then(image => {
+      if (entry.loading !== transfer) return image.close?.()
       const texture = layer(name)
       upload(texture, image)
       maps[name].value.dispose()
       maps[name].value = texture
       entry.ready = true
     }).catch(() => {
-      entry.retryAt = performance.now() + 500 * 2 ** entry.attempts++
-      entry.loading = null
+      if (entry.loading === transfer) entry.retryAt = performance.now() + 500 * 2 ** entry.attempts++
+    }).finally(() => {
+      clearTimeout(timeout)
+      if (entry.loading === transfer) entry.loading = null
     })
   }
 
@@ -75,9 +100,16 @@ export function atlas(renderer) {
     const radius = Math.hypot(x, z)
     let pending = false
     failed = false
-    for (const { needed, requests } of layers) {
-      if (!needed(y, radius)) continue
-      for (const entry of requests) {
+    for (const layer of layers) {
+      if (y < layer.height && radius < layer.radius) {
+        if (layer.active && !layer.timer && y < layer.height * .8 && radius < layer.radius * .9)
+          layer.timer = setTimeout(() => release(layer), 4500)
+        continue
+      }
+      clearTimeout(layer.timer)
+      layer.timer = null
+      layer.active = true
+      for (const entry of layer.requests) {
         request(entry)
         if (entry.attempts >= 3) failed = true
         else if (!entry.ready) pending = true

@@ -391,7 +391,7 @@ test('a failed manifest keeps the view usable, supports retry at rest and releas
   assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
 })
 
-test('global imagery waits for ascent and loads once across repeated flights', async t => {
+test('global imagery waits for ascent, survives a brief landing and leaves after a long stop', async t => {
   const server = await serve({ preview: true, journal: true })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
@@ -413,6 +413,13 @@ test('global imagery waits for ascent and loads once across repeated flights', a
   await shoot(1.85)
   await shoot(20000)
   assert.deepEqual(requests.sort(), ['clouds', 'earth', 'lamps', 'meridian', 'night'])
+  await shoot(1.85)
+  const count = await page.evaluate(() => window.riverBench.renderer.info.memory.textures)
+  await page.waitForFunction(n => window.riverBench.renderer.info.memory.textures <= n - 5, count, { timeout: 8000 })
+  assert.ok(await shoot(1.85) > 1000)
+  assert.equal(requests.length, 5)
+  await shoot(400)
+  assert.deepEqual(requests.sort(), ['clouds', 'earth', 'lamps', 'lamps', 'meridian', 'meridian', 'night'])
 })
 
 test('changing daylight rebuilds the sky and shadows without moving the eye', async t => {
