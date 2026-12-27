@@ -121,13 +121,13 @@ test('startup budget includes separate requests and keeps the larger transfer on
 test('Tyler Street checks arrival, departure and reentry at focus endpoints', async () => {
   const { default: focus } = await import('../performance/tyler-street.json', { with: { type: 'json' } })
   const poses = route(focus)
-  const frames = poses.map(({ y, night, district }) => ({ density: haze(y, night), far: farPlane(y), district }))
-  assert.deepEqual(poses.flatMap(p => p.district ?? []), [true, true, false, true])
+  const frames = poses.map(({ y, night, districts }) => ({ density: haze(y, night), far: farPlane(y), districts: { ...districts } }))
+  assert.deepEqual(poses.flatMap(p => p.districts?.tyler ?? []), [true, true, false, true])
   assert.equal(visibilityIssue(frames, poses), null)
-  const away = frames.find(f => f.district === false)
-  away.district = true
-  assert.match(visibilityIssue(frames, poses), /expected district released/)
-  away.district = false
-  frames.at(-1).district = false
-  assert.match(visibilityIssue(frames, poses), /expected district loaded/)
+  const away = frames.find(f => f.districts.tyler === false)
+  away.districts.tyler = true
+  assert.match(visibilityIssue(frames, poses), /expected tyler released/)
+  away.districts.tyler = false
+  frames.at(-1).districts = { other: true }
+  assert.match(visibilityIssue(frames, poses), /expected tyler loaded/)
 })

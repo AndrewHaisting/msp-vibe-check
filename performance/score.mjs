@@ -2,13 +2,15 @@ import { segmentFrames } from './route.mjs'
 import { earthRadius } from '../scene/globe.js'
 
 export function visibilityIssue(frames, poses) {
-  for (const [i, { y, night, name, district }] of poses.entries()) {
+  for (const [i, { y, night, name, districts }] of poses.entries()) {
     const height = Math.max(0, y)
     const density = (night ? .00119 : .00096) / (1 + (height / 62) ** 2) + .00006 / (1 + (height / 2500) ** 2)
     const far = Math.max(18000, Math.sqrt(height * (2 * earthRadius + height)) + 1500)
     const frame = frames[i]
-    if (district !== undefined && frame?.district !== district)
-      return 'expected district ' + (district ? 'loaded' : 'released') + ' at ' + name + ' frame ' + i
+    for (const [id, expected] of Object.entries(districts ?? {})) {
+      if (frame?.districts?.[id] !== expected)
+        return 'expected ' + id + (expected ? ' loaded' : ' released') + ' at ' + name + ' frame ' + i
+    }
     if (!(frame?.density >= 0 && frame.density <= density + 1e-12 && frame.far >= far))
       return 'reduced visibility at ' + name + ' frame ' + i
   }

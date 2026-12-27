@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, Scene, Vector3 } from 'three'
-import { districtLayer } from '../scene/districts.js'
+import { districtController, districtLayer } from '../scene/districts.js'
 import { nearbyController } from '../scene/nearby.js'
 
 const origin = new Vector3()
@@ -72,4 +72,105 @@ test('failed loads leave the base usable, fail captures and retry on reentry', a
   visit(origin)
   assert.ok(layer.mounted)
   assert.deepEqual(attempts, [0, 1])
+})
+
+test('a request that fails after departure retries on the first frame back', async () => {
+  const attempts = []
+  let reject
+  const { layer, visit } = fixture(attempt => {
+    attempts.push(attempt)
+    if (!attempt) return new Promise((_, fail) => { reject = fail })
+    return Promise.resolve({ default() {} })
+  })
+  visit(origin)
+  const pending = layer.prepare(origin)
+  visit(away)
+  reject(Error('late failure'))
+  await assert.rejects(pending, /late failure/)
+  assert.equal(visit(origin), true)
+  assert.deepEqual(attempts, [0, 1])
+  await layer.prepare(origin)
+  visit(origin)
+  assert.ok(layer.mounted)
+})
+
+test('overlapping districts request together and leave independently', async () => {
+  const parent = new Scene()
+  const requests = []
+  function district(x) {
+    return {
+      bounds: new Box3(new Vector3(x, 0, 0), new Vector3(x, 10, 10)),
+      load: async () => {
+        requests.push(x)
+        return { default() {} }
+      },
+    }
+  }
+  const layers = districtController(parent, nearbyController(parent), {}, {
+    west: district(0), east: district(220), distant: district(1200),
+  })
+  assert.ok(layers.update(origin))
+  assert.deepEqual(requests, [0, 220])
+  await layers.prepare(origin)
+  layers.update(origin, true)
+  assert.deepEqual(layers.mounted, { west: true, east: true, distant: false })
+  layers.update(away)
+  assert.deepEqual(layers.mounted, { west: false, east: true, distant: false })
+  assert.equal(parent.children.length, 1)
+})
+
+test('broken builders leave the base interactive and fail captures until reentry', async () => {
+  let mounts = 0
+  const { layer, visit, parent } = fixture(async () => ({
+    default() {
+      if (++mounts === 1) throw Error('broken builder')
+    },
+  }))
+  await layer.prepare(origin)
+  assert.throws(() => layer.update(origin, true), /broken builder/)
+  assert.equal(visit(origin), false)
+  assert.equal(parent.children.length, 0)
+  await assert.rejects(layer.prepare(origin), /broken builder/)
+  assert.equal(mounts, 1)
+  visit(away)
+  await layer.prepare(origin)
+  visit(origin)
+  assert.ok(layer.mounted)
+})
+
+test('two dense districts share the frame limit and resident budget', async () => {
+  const parent = new Scene()
+  const index = nearbyController(parent)
+  const district = {
+    bounds: new Box3(origin, origin),
+    load: async () => ({
+      default({ detail }) {
+        for (let i = 0; i < 24; i++) detail([i, 0, 0], [i + 1, 1, 1], 40, () => {})
+      },
+    }),
+  }
+  const layers = districtController(parent, index, {}, { east: district, west: district })
+  await layers.prepare(origin)
+  layers.update(origin)
+  assert.ok(index(origin, 1, view))
+  assert.deepEqual(parent.children.map(root => root.children.length), [1, 1])
+  index(origin, 1, view, true)
+  assert.deepEqual(parent.children.map(root => root.children.length), [16, 16])
+  layers.update(away)
+  assert.equal(parent.children.length, 0)
+})
+
+test('interactive mount failure rolls back the root and runs district cleanup', async () => {
+  const parent = new Scene()
+  const index = { mount() { throw Error('index failed') } }
+  let disposed = 0
+  const layer = districtLayer(parent, index, {}, new Box3(origin, origin), async () => ({
+    default: () => () => disposed++,
+  }))
+  await layer.prepare(origin)
+  assert.equal(layer.update(origin), false)
+  assert.equal(layer.mounted, false)
+  assert.equal(parent.children.length, 0)
+  assert.equal(disposed, 1)
+  assert.throws(() => layer.update(origin, true), /index failed/)
 })

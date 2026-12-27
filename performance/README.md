@@ -32,6 +32,26 @@ can stall a frame. Visible candidates come first. Among similarly placed
 clusters the viewer favors those already loaded. Spare slots keep recently
 departed details hidden for quick returns.
 
+### Adding a district
+
+Give each district a stable name in the [catalog](../scene/districts/catalog.js).
+Add a box in River coordinates around its scenery and import its entry
+module with the `?district` suffix. The viewer fetches it within 250 m of
+the box. Beyond 400 m it unregisters the clusters and releases their geometry.
+Overlapping districts share the same 32 slots and two builds per frame.
+The browser keeps imported code for repeat visits. Standalone HTML embeds it.
+
+Use the supplied `batch`, `materials`, `surface`, `canvasMap`, `V`, `seedRandom`,
+`sharedGeometry` and `night` uniform. Importing the whole scene or another
+copy of Three.js adds weight to every affected download. Return a cleanup
+function for district-owned materials and textures. Reuse them across builds
+because cluster eviction only releases geometry and instance buffers.
+
+Keep the module small enough to arrive before its fixtures come into view.
+Local imports are bundled together, including images. Measure the first
+approach and a direct teleport. A mounted district can still have clusters
+waiting to build. Inspect the view during arrival and after a quick turn.
+
 ### Tyler Street
 
 Start in [tyler.js](../scene/districts/tyler.js). Add a `detail(min, max, range, build)`
@@ -40,21 +60,9 @@ of a box in River coordinates. Keep expensive work inside `build`. The
 example adds approximate metal caps along two roof edges from the city mesh.
 Replace them if the surveyed buildings change.
 
-Split the work into local files imported by `tyler.js`. Use the supplied
-`batch`, `materials`, `surface`, `canvasMap`, `V`, `seedRandom`, `sharedGeometry`
-and `night` uniform to reuse the viewer's tools. Importing the whole scene
-or a second copy of Three.js adds weight to the district. Return a cleanup
-function for materials and textures created for the district.
-
-The web viewer fetches the module within 250 m of the [corridor bounds](../scene/main.js).
-Beyond 400 m it removes the clusters and releases their geometry. The browser
-keeps the module for repeat visits. The standalone HTML embeds it. Keep
-silhouettes, ground and collision available even if the download fails.
-
 Add `--focus performance/tyler-street.json` to both benchmark commands.
 The route approaches Livefront, turns at night, leaves and teleports back.
-The optional `district` flag on a segment checks whether the layer is mounted
-at its final pose. Look at the detail from the actual teleport as well.
+Include poses for the densest new views in both runs.
 
 ## Benchmarking
 
@@ -66,6 +74,9 @@ Use installed Chrome with hardware graphics on the same computer throughout.
 Append `--focus path.json` to include additional scenery. Each entry adds 180 frames
 between two camera poses in River coordinates (x, y, z in metres, yaw and pitch
 in radians). Zero looks toward negative Z. The camera ignores collisions.
+An optional `"districts":{"tyler":true}` checks that Tyler is mounted at the
+last pose of a segment. Use `false` to check release. You can check several
+names at once when crossing a boundary.
 
 ```json
 [
@@ -101,7 +112,8 @@ own counts and records independent peaks.
 These provisional ceilings allow roughly 10% above measured M1 Max workloads.
 The host GPU cannot predict phone heat, bandwidth or sustained frame rate.
 
-A slow load or replay gets one retry on the affected profile. Two slow loads,
+A slow load or replay gets one retry on the affected profile. Each replay
+starts on a fresh page so the district must load again. Two slow loads,
 two replays with p99 above 17 ms, or a frame over 25 ms recurring within two
 frames of the same pose fail the check. The report retains both attempts.
 Growth over 10% in segment peak draws or triangles, or total peak resource
