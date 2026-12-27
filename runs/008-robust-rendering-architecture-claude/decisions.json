@@ -980,5 +980,53 @@
     "commits": [],
     "id": "compare-two-builds-side-by-side-in-the-benchmark",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer",
+      "buildings"
+    ],
+    "disciplines": [
+      "performance",
+      "lighting"
+    ],
+    "magnitude": "small",
+    "outcome": "rejected",
+    "origin": "agent_observation",
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "opportunity": "Every pixel samples the shadow map four times and the surrounding land six times. Distant surfaces might not need that many.",
+    "evidence": "Removing whole steps shows the most each could save over the rooftops. Shadows are worth 0.7 ms, surface texture 0.6 and sky shading 0.4. Flat-coloured buildings would still leave the frame at 7.2 ms.",
+    "approach": "I skipped the wide land lookup near the camera and used two shadow samples instead of four beyond the third shadow ring.",
+    "result": "I reverted it. The change measured 0.0 ms at the rooftops, Stone Arch and in flight. I confirmed the two builds really were different. Trimming shading can't close the 2.7 ms gap, so I'll measure the whole frame by pass next.",
+    "measurements": [
+      {
+        "metric": "Rooftop change",
+        "value": 0,
+        "unit": "ms",
+        "context": "desktop, day, alternating with the previous build"
+      },
+      {
+        "metric": "Most that flat-coloured buildings could save",
+        "value": 1.6,
+        "unit": "ms",
+        "context": "rooftops, desktop, day, alternating"
+      }
+    ],
+    "startedAt": "2026-12-27T20:27:57.357Z",
+    "timestamp": "2026-12-27T20:29:09.786Z",
+    "timeBasis": "measured",
+    "usage": null,
+    "nestedStudyIds": [],
+    "title": "Shade distant surfaces with fewer lookups",
+    "commits": [],
+    "id": "shade-distant-surfaces-with-fewer-lookups",
+    "researchRefs": []
   }
 ]
