@@ -130,7 +130,11 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
     }
   }
 
-  return { begin, want, advance, retry, stats, clear: () => entries.forEach(free) }
+  function releaseGraphics() {
+    for (const entry of entries.values()) entry.value?.dispose?.()
+  }
+
+  return { begin, want, advance, retry, stats, releaseGraphics, clear: () => entries.forEach(free) }
 }
 
 export function admission(candidates, limit, capacity) {

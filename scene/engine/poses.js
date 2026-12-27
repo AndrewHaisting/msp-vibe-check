@@ -28,6 +28,14 @@ export function poseTable(groups) {
   return texture
 }
 
+const drawn = new WeakMap()
+
+function releaseBuffers({ target }) {
+  drawn.get(target).dispose()
+  drawn.delete(target)
+  target.removeEventListener('dispose', releaseBuffers)
+}
+
 export class InstanceBatch extends Mesh {
   constructor(source, material, cell, size) {
     const shape = new InstancedBufferGeometry()
@@ -39,9 +47,16 @@ export class InstanceBatch extends Mesh {
     for (let i = 0; i < ids.length; i++) ids[i] = cell.first + i
     shape.setAttribute('placement', new InstancedBufferAttribute(ids, 1))
     super(shape, material)
+    this.source = source
     this.size = size
     this.cell = cell
     this.count = cell.length
+  }
+
+  onBeforeRender() {
+    if (drawn.has(this.source)) return
+    drawn.set(this.source, this.geometry)
+    this.source.addEventListener('dispose', releaseBuffers)
   }
 
   get count() { return this.geometry.instanceCount }
@@ -61,6 +76,7 @@ export class InstanceBatch extends Mesh {
 
   dispose() {
     const shape = this.geometry
+    if (drawn.get(this.source) === shape) return
     shape.index = null
     shape.attributes = { placement: shape.attributes.placement }
     shape.dispose()

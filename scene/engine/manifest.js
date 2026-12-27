@@ -82,7 +82,8 @@ export function encodeManifest({ placements, fixtures, reflections = [], floors 
       }
       cells.push([offset, items.length])
     }
-    resident += reserve(pages, (cursor - start) / columns)
+    const largestBatch = cells.reduce((n, [, length]) => Math.max(n, length), 0)
+    resident += reserve(pages, (cursor - start) / columns) + largestBatch * pages.length * 4
     const { reach, size } = pages[0]
     models.push({ id, cells, reach, size })
   }

@@ -126,6 +126,7 @@ export function stream(parent, tools, catalog = sites) {
       job.place?.dispose()
     }
     active.clear()
+    cache.releaseGraphics()
     pending = failed = false
   })
 

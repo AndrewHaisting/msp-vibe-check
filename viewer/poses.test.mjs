@@ -65,3 +65,34 @@ test('a table spans models with different dimensions and retains local indices f
   table.dispose()
   source.dispose()
 })
+
+test('one drawn copy owns shared buffers through eviction and context restoration', () => {
+  const source = new BoxGeometry()
+  const group = cell([0, 0, -2, 1, 1, 0, 0, 0], [{}], 'piece')
+  const batch = () => assemble({ size: 1, surface: 'skin' }, source, undefined, group)
+  let shared = 0, privateOnly = 0
+  for (let cycle = 1; cycle <= 2; cycle++) {
+    const hidden = batch(), first = batch(), second = batch()
+    for (const mesh of [first, second]) {
+      mesh.geometry.addEventListener('dispose', ({ target }) => {
+        if (!target.index) {
+          assert.deepEqual(Object.keys(target.attributes), ['placement'])
+          privateOnly++
+        } else {
+          assert.equal(target.index, source.index)
+          assert.equal(target.attributes.position, source.attributes.position)
+          shared++
+        }
+      })
+      mesh.onBeforeRender()
+    }
+    first.dispose()
+    second.dispose()
+    hidden.dispose()
+    assert.equal(privateOnly, cycle)
+    assert.equal(shared, cycle - 1)
+    source.dispose()
+    source.dispose()
+    assert.equal(shared, cycle)
+  }
+})

@@ -86,7 +86,7 @@ function score(report, name, instrumented) {
     summary.coldLoadMs = startup.ms
   }
   const issues = instrumented ? [] : [...assess(name, report, summary), ...motionIssues(summary, frames.length)]
-  let last = 0
+  let last = 0, released
   for (const row of results) {
     const { phase, stats, frames } = row
     row.download = stats.received - last
@@ -99,6 +99,15 @@ function score(report, name, instrumented) {
     }
     if (stats.peak > targets.geometryMiB[name] * 1024 ** 2 || stats.skipped || stats.deferred) issues.push(phase + ' page budget')
     if (phase.startsWith('release') && (stats.memory || stats.pending || row.active.length)) issues.push(phase + ' retained pages')
+    if (instrumented && phase.startsWith('release')) {
+      const { storage } = row
+      if (released) for (const kind of Object.keys(storage.count)) {
+        const difference = storage[kind] - released[kind]
+        if (difference > 0 || storage.count[kind] > released.count[kind])
+          issues.push(phase + ' increased ' + kind + ' storage by ' + difference + ' bytes')
+      }
+      released = storage
+    }
     if (phase === 'opening' && row.download) issues.push('distant download at startup')
     if (phase === 'warm' && row.download) issues.push('missed warm cache')
     delete row.frames
