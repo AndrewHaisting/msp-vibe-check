@@ -20,7 +20,7 @@ const hash = (x, z) => { const n = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 function plantTrees({ grow }, trees) {
   for (const { x, y, z, height, spread, wet, low, form } of trees) {
     const pick = hash(x, z), tone = hash(z, x), yaw = pick * 6.283
-    const kind = low || height < 2.2 ? 'shrub' : form === 'wood' && height > 17 && y < 12 && pick < .4 ? 'cottonwood' : form === 'fan' || form === 'tall' ? 'americanElm' : wet || form === 'wood' ? 'bankTree' : 'tree'
+    const kind = low || height < (form === 'bank' || form === 'wood' ? 5.6 : 2.2) ? 'shrub' : form === 'wood' && height > 17 && y < 12 && pick < .4 ? 'cottonwood' : form === 'fan' || form === 'tall' ? 'americanElm' : wet || form === 'wood' ? 'bankTree' : 'tree'
     grow(kind, x, y, z, Math.max(.3, height), { spread: Math.min(2.4, Math.max(.6, spread)), yaw, tone })
   }
 }

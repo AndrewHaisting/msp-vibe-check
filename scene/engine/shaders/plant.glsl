@@ -13,16 +13,19 @@ in vec2 card;
 
 void main(){
   vec3 n=normalize(face), albedo=tint;
-  float through=.0;
+  float through=.0, cover=1.;
   if(trait.x==18.){
     vec2 uv=leafAt(trait,mix(vec2(.02,.98),vec2(.98,.02),card));
-    vec4 leaf=texture(sprays,uv,-.7);
-    float level=max(0.,log2(max(length(dFdx(uv)),length(dFdy(uv)))*1280.));
-    if(leaf.a*(1.+level*.22)<.42)discard;
-    float value=dot(leaf.rgb,vec3(.3,.5,.2));
-    albedo*=.06+1.75*value;
-    albedo*=.3+.75*along.y/255.;
-    through=.75;
+    vec4 leaf=texture(sprays,uv,-.42);
+    vec3 ahead=site-cameraPosition;
+    float edge=abs(dot(normalize(ahead),normalize(cross(dFdx(ahead),dFdy(ahead)))));
+    leaf.a*=smoothstep(.02,.34,edge);
+    if(leaf.a<.22)discard;
+    cover=smoothstep(.22,.67,leaf.a);
+    albedo*=mix(vec3(leaf.g*leaf.g),leaf.rgb*leaf.rgb,.24)*vec3(2.05,2.38,2.1)*(.78+.36*smoothstep(.54,.88,leaf.g));
+    float deep=along.y/255.;
+    color=vec4(hazed(shadeCrown(site,n,albedo,deep*deep),site)*exposure,cover);
+    return;
   }else if(trait.x==20.){
     vec2 uv=vec2((site.x+site.z)*.7,site.y*.42);
     albedo*=.45+1.5*texture(bark,uv).g;

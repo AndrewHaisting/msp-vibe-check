@@ -153,6 +153,20 @@ vec3 shade(vec3 p, vec3 n, vec3 smoothN, vec3 albedo, float rough, float metal, 
   return albedo*(1.-metal)*diffuse+spec+glow;
 }
 
+vec3 shadeCrown(vec3 p, vec3 n, vec3 albedo, float openness){
+  float turnBy=dice(gl_FragCoord.xy)*6.283;
+  vec4 around=landAt(p.xz,4.);
+  float open=1.-.34*clamp((around.a-p.y-.4)/6.,0.,1.);
+  float lit=sun.y>-.03?shadowed(p,n,turnBy):0.;
+  vec3 sunE=sunColor/3.14159;
+  vec3 view=normalize(p-cameraPosition);
+  float forward=pow(max(0.,dot(view,sun)),5.);
+  float direct=clamp(.72+.42*dot(n,sun),.25,1.3)*(1.+forward*1.4);
+  vec3 sky=ambientAt(vec3(0.,1.,0.))*clamp(.78+.3*n.y,.4,1.2)*(.15+.85*openness)*open;
+  vec3 below=abs(around.rgb)*sunE*max(0.,sun.y)*.4*(.5-.5*n.y)*open;
+  return albedo*(sky+below+sunE*direct*lit*(.35+.65*openness)+lampsAt(p,n)*1.2);
+}
+
 vec3 shadeLeaf(vec3 p, vec3 n, vec3 albedo, float through){
   float turnBy=dice(gl_FragCoord.xy)*6.283;
   vec4 around=landAt(p.xz+n.xz*4.,4.);

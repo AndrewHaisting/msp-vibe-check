@@ -1,5 +1,5 @@
 import { BARK, BLADE, LEAF, PETAL, STONE } from './finishes.js'
-import { tone } from '../compile/soup.js'
+import { stride, tone } from '../compile/soup.js'
 
 export const random = seed => () => {
   seed = seed + 0x6d2b79f5 | 0
@@ -11,14 +11,14 @@ export const random = seed => () => {
 const unit = v => { const l = Math.hypot(...v) || 1; return v.map(n => n / l) }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const plain = tone(0xffffff)
-const thinning = [1, .4, .15, .045, .012]
+const thinning = [1, .3, .1, .03, .0085]
 
 const habits = {
-  oval: { stems: 1, trunk: .2, lean: .74, rise: .68, skirt: .45, branches: 5, forks: 3, depth: 3, reach: .34, spray: .082, droop: .02, seat: .55 },
-  spreading: { stems: 1, trunk: .15, lean: .95, rise: .62, branches: 6, forks: 3, depth: 3, reach: .37, spray: .078, droop: -.05, seat: .46, skirt: .72 },
-  vase: { stems: 1, trunk: .3, lean: .6, rise: .95, branches: 5, forks: 3, depth: 3, reach: .36, spray: .08, droop: -.16, seat: .6 },
-  multistem: { stems: 4, trunk: .24, lean: .34, rise: .85, branches: 3, forks: 3, depth: 2, reach: .3, spray: .1, droop: .03, seat: .5 },
-  shrub: { stems: 6, trunk: .16, lean: .7, rise: .5, branches: 3, forks: 2, depth: 1, reach: .4, spray: .24, droop: 0, seat: .4 },
+  oval: { stems: 1, trunk: .2, lean: .74, rise: .68, skirt: .45, branches: 5, forks: 3, depth: 3, reach: .34, spray: .066, droop: .02, seat: .55 },
+  spreading: { stems: 1, trunk: .15, lean: .95, rise: .62, branches: 6, forks: 3, depth: 3, reach: .37, spray: .064, droop: -.05, seat: .46, skirt: .72 },
+  vase: { stems: 1, trunk: .3, lean: .6, rise: .95, branches: 5, forks: 3, depth: 3, reach: .36, spray: .065, droop: -.16, seat: .6 },
+  multistem: { stems: 4, trunk: .24, lean: .34, rise: .85, branches: 3, forks: 3, depth: 2, reach: .3, spray: .082, droop: .03, seat: .5 },
+  shrub: { stems: 6, trunk: .16, lean: .7, rise: .5, branches: 3, forks: 2, depth: 1, reach: .4, spray: .15, droop: 0, seat: .4 },
 }
 
 function limbs(habit, roll) {
@@ -65,10 +65,13 @@ function spray(soup, base, axis, size, roll, center, tile, seed, finish = LEAF) 
   const shade = Math.min(1, Math.hypot(base[0] - center[0], (base[1] - center[1]) * .8, base[2] - center[2]) / .34)
   const flutter = [roll() - .5, roll() * .9 - .35, roll() - .5]
   const n = unit(crown.map((c, k) => c + flutter[k] * 1.25 + lift[k] * .35))
+  const reach = Math.min(1, size * 1.08), middle = base.map((c, k) => c + axis[k] * .42 * size)
   const corners = [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]].map(([u, v], corner) => {
     const bow = (v ? .16 : 0) * size
-    const p = base.map((c, k) => c + side[k] * u * size + axis[k] * (v - .08) * size + lift[k] * bow)
-    return soup.vertex(p, n, plain, finish, seed, tile << 2 | corner, Math.round(60 + 195 * shade))
+    const offset = axis.map((a, k) => side[k] * u * size + a * (v - .5) * size + lift[k] * bow)
+    const at = soup.vertex(middle, n, offset.map(o => 127.5 + 127 * o / reach), finish, seed, tile << 2 | corner, Math.round(60 + 195 * shade))
+    soup.traits[at * stride + 3] = Math.round(255 * reach)
+    return at
   })
   soup.join(corners[0], corners[1], corners[2])
   soup.join(corners[0], corners[2], corners[3])
@@ -85,7 +88,7 @@ function woody(kind) {
       make.tube(BARK, line, t => radius * (1 - t * .5), 0xffffff, [7, 5, 4, 3, 3][Math.min(4, order + (depth > 1 ? 1 : 0))], seed & 255)
     }
     const center = [0, habit.seat, 0]
-    const total = Math.round((kind === 'shrub' ? 170 : kind === 'multistem' ? 600 : 1500))
+    const total = Math.round((kind === 'shrub' ? 420 : kind === 'multistem' ? 900 : 2300))
     const kept = Math.max(6, Math.round(total * share)), scale = Math.sqrt(total / kept) ** .92
     const pick = random(seed + 77)
     for (let i = 0; i < kept; i++) {

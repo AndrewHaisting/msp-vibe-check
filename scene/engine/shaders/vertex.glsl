@@ -56,6 +56,10 @@ void main(){
     float gust=sin(clock*1.3+root.x*.21+root.z*.17)+.5*sin(clock*3.1+q.x*2.+q.y*3.+root.x);
     q.xz+=gust*.012*p.y*p.y*min(root.w,9.)*bend;
   }
+  if(trait.x==18.){
+    vec3 offset=(vec3(byteAt(words.z,0),byteAt(words.z,8),byteAt(words.z,16))-127.5)/127.*float(corner)/255.;
+    q+=offset*root.w*pow(way.y,.45);
+  }
   p=root.xyz+vec3(q.x*c+q.z*s,q.y,q.z*c-q.x*s);
   n=normalize(vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s));
   frame=0.;

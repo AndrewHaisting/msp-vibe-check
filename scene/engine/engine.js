@@ -7,6 +7,7 @@ import { unfold } from '../compile/pages.js'
 import { choose, prepare } from './selection.js'
 import { direction, solar, yearDay } from './sun.js'
 import { skyTable } from './sky.js'
+import { rippleMap } from './ripples.js'
 import { cloudFrame, graded, hazeAt } from './grade.js'
 import { garden } from './garden.js'
 import { glowMap, lampGrid } from './lamps.js'
@@ -67,7 +68,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     sun: { value: new Vector3(0, 1, 0) }, sunColor: { value: new Vector3() }, ambient: { value: Array.from({ length: 5 }, () => new Vector3()) },
     night: { value: 0 }, clock: { value: 0 }, lens: { value: 1 }, season: { value: 219 }, exposure: { value: 1 }, noiseBook: { value: noiseBook() }, skyBook: { value: book.map },
     sunDepth: { value: depthMap }, cascades: { value: reaches.map(() => new Vector4(0, 0, .001, 0)) }, sunTurn: { value: new Matrix3() }, sunSpan: { value: settings.shadow }, spans: { value: reaches.map(() => 1) }, anchor: { value: new Vector3() },
-    mirrorMap: { value: null }, mirrorView: { value: new Matrix4() }, mirrorLevel: { value: new Vector2() },
+    ripples: { value: rippleMap() }, mirrorMap: { value: null }, mirrorView: { value: new Matrix4() }, mirrorLevel: { value: new Vector2() },
     nearLand: { value: land[0].target.texture }, farLand: { value: land[1].target.texture },
     landFrame: { value: new Vector4(0, 0, land[0].span, land[0].span / 512) }, farFrame: { value: new Vector4(0, 0, land[1].span, land[1].span / 512) },
     meridian: { value: null }, meridianReady: { value: 0 }, sprays: { value: null }, bark: { value: null },
