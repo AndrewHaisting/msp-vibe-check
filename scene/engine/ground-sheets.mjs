@@ -55,5 +55,5 @@ export function groundSheets(inputs, layers, save) {
   const raw = packet([header.body], buffers)
   const memory = pages.reduce((size, page) => size + page.memory, header.memory)
   const range = Math.max(...pages.map(page => page.range))
-  return { type: 'drape', url: save(raw), memory, range, draws: pages.length }
+  return { type: 'drape', ...save(raw), memory, range, draws: pages.length }
 }

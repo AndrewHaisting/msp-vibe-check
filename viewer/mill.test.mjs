@@ -17,7 +17,12 @@ import { readDistant } from '../scene/engine/range.js'
 function city(sites, width) {
   const assets = new Map()
   const catalog = publish((key, bytes) => assets.set(key, bytes), sites, undefined, undefined, width)
-  const load = page => page.data ?? gunzipSync(assets.get(page.url.slice(2)))
+  const load = page => {
+    if (page.data) return page.data
+    const bytes = assets.get(page.url.slice(2))
+    assert.equal(page.bytes, bytes.length)
+    return gunzipSync(bytes)
+  }
   return { ...catalog, load, read: tile => readTile(load(tile)) }
 }
 

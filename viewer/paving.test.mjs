@@ -28,14 +28,15 @@ function streets() {
     [crossing('upper-crossing', 2, 1.45), crossing('lower-crossing', 9, -.77)])
   tileIndex(tiles)
   const cache = { want: page => ({ value: readSheets(page, gunzipSync(assets.get(page.url))) }) }
-  return { tiles, cache }
+  return { tiles, cache, assets }
 }
 
 test('pavement shares a draw across places and keeps the station and source of each crossing', () => {
-  const { tiles, cache } = streets()
+  const { tiles, cache, assets } = streets()
   assert.equal(tiles.length, 2)
   for (const tile of tiles) {
     assert.ok(tile.onlyGround)
+    assert.equal(tile.sheets.bytes, assets.get(tile.sheets.url).length)
     assert.equal(tile.sheets.draws, 1)
     assert.equal(tile.shadows, 0)
     const [{ shape, page }] = cache.want(tile.sheets).value.rows

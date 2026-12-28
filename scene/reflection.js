@@ -153,12 +153,12 @@ export function reflection(renderer, time, night) {
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     stamp = -1
   })
-  function paint(s, c, water) {
+  function paint(s, c, water, refresh) {
     renderer.getDrawingBufferSize(size)
     const width = Math.round(T.MathUtils.clamp((compact ? 0.4 : 0.61) * size.x + 66, 320, 1440))
     const height = Math.round(T.MathUtils.clamp((compact ? 0.27 : 0.52) * size.y + 96, 320, 960))
     if (
-      width === target.width &&
+      !refresh && width === target.width &&
       height === target.height &&
       light === night.value &&
       projection.equals(c.projectionMatrix) &&

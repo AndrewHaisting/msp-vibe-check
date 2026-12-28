@@ -113,9 +113,14 @@ async function start() {
     dirty = true
     canvas.focus()
   }
-  let previous
+  let previous, settled
   function feedback() {
     const { state } = world.status
+    const complete = !dirty && state === 'ready'
+    if (complete !== settled) {
+      canvas.toggleAttribute('data-settled', complete)
+      settled = complete
+    }
     if (state === previous) return
     previous = state
     stream.hidden = state === 'ready'

@@ -4,6 +4,8 @@ Run `npm run viewer` and open `/?view=-644,17,-2068,.54,.26,54` on the printed o
 
 Press **I** and tap streamed scenery. The panel shows the placing line, model users and active page. The map shows the tile grid, enabled triangles and resource use. Picking sees triangles through shader cutouts and ignores the permanent city. On the local viewer, `window.riverInspect.pick(x, y)` takes normalized screen coordinates (center 0,0, up positive). Use `window.riverInspect.snapshot()` for nearby sites and pool totals and `await window.riverReload()` for changed district IDs. A changed site layout requires a full reload, which **R** starts automatically. See [browser checks](../viewer/viewer.test.mjs).
 
+The controls become available as soon as the camera can move. For a still in the local viewer, wait for `canvas[data-settled]` after the next rendered frame. This includes the final light and reflection update. A failed request leaves the view interactive and offers Retry.
+
 ## Adding scenery
 
 Add a named builder to an existing recipe or create `scene/places/<name>/recipe.mjs`. The [file list](../scene/places/files.mjs) discovers it automatically. This is the shape of the [Graco recipe](../scene/places/graco/recipe.mjs).

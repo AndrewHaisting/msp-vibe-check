@@ -92,7 +92,7 @@ export async function createWorld(renderer) {
   }
   release()
   await textures
-  let night
+  let night, refreshing = false
   return {
     ready,
     districts,
@@ -147,9 +147,11 @@ export async function createWorld(renderer) {
       const loading = districts.update(eye)
       const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, view, settle)
       local.visible = visible
-      if (visible) reflect(scene, eye)
+      const pending = Boolean(loading || pendingDetail || globalMaps || planting)
+      if (visible) reflect(scene, eye, settle || (refreshing && !pending))
+      refreshing = pending
       draw(scene, eye, night)
-      return Boolean(loading || pendingDetail || globalMaps || planting)
+      return pending
     },
   }
 }

@@ -207,7 +207,10 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const land = [], walks = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
-  const sheets = groundSheets(inputs, layers, raw => save(packets, 'ground', gzipSync(raw)))
+  const sheets = groundSheets(inputs, layers, raw => {
+    const data = gzipSync(raw)
+    return { url: save(packets, 'ground', data), bytes: data.length }
+  })
   const exposure = patch(inputs)
   const onlyGround = sheets && !exposure && inputs.every(row =>
     !row.meshes?.length && !row.surfaces.spans.length && !row.placements.length && !row.lettering.length &&
@@ -242,8 +245,10 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     }))
     for (const page of pages) {
       const { raw, data } = included.get(page.url)
-      if (page.tier && data.length >= 2048) packets.set(page.url.slice(2), data)
-      else page.slot = buffers.push(raw) - 1
+      if (page.tier && data.length >= 2048) {
+        page.bytes = data.length
+        packets.set(page.url.slice(2), data)
+      } else page.slot = buffers.push(raw) - 1
     }
     pages.push(...input.pages)
     for (const page of pages) {

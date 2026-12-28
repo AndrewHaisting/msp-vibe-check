@@ -2,7 +2,7 @@ import { atStone, bays, railSection } from '../scene/geography/stone-track.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
-import { buildScene } from '../scene/build.mjs'
+import { buildScene, compileCity } from '../scene/build.mjs'
 import { serve } from './server.mjs'
 
 test('standalone builds embed both skies and the server exposes only viewer assets', async t => {
@@ -44,16 +44,21 @@ async function open(t, options) {
   })
   page.on('request', request => {
     const url = new URL(request.url())
-    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif))?$/.test(url.pathname))
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:mesh|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
       errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
   await page.goto(server.url)
   await page.locator('#altitude').waitFor()
+  await settled(page)
   return page
 }
 
-const scene = page => page.screenshot({ clip: { x: 40, y: 140, width: 280, height: 200 } })
+const settled = page => page.locator('canvas[data-settled]').waitFor()
+async function scene(page) {
+  await settled(page)
+  return page.screenshot({ clip: { x: 40, y: 140, width: 280, height: 200 } })
+}
 const nextFrame = page => page.evaluate(() => new Promise(resolve =>
   requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
 
@@ -111,6 +116,7 @@ test('restoring WebGL redraws the same night view with reduced motion', async t 
   await nextFrame(page)
   await page.keyboard.up('d')
   await nextFrame(page)
+  await settled(page)
   const before = await page.screenshot()
   const notice = page.locator('#notice')
   await page.locator('canvas').evaluate(canvas => {
@@ -124,6 +130,7 @@ test('restoring WebGL redraws the same night view with reduced motion', async t 
   await page.evaluate(() => window.restore())
   await notice.waitFor({ state: 'hidden' })
   await nextFrame(page)
+  await settled(page)
   assert.ok(before.equals(await page.screenshot()))
   await page.getByRole('button', { name: 'Day' }).click()
   await nextFrame(page)
@@ -340,15 +347,26 @@ test('the controls and both sheets fit narrow and landscape phones', async t => 
   }
 })
 
+async function livefront() {
+  const packets = new Map()
+  const catalog = await compileCity((key, body) => packets.set(key, body))
+  const { origin: [x, z] } = catalog.sites.find(site => site.id === 'tyler')
+  const tiles = catalog.tiles.filter(tile => tile.layers.includes('tyler'))
+  const center = tiles.find(({ clip: [u, v, w, h] }) => x >= u && x < w && z >= v && z < h)
+  const server = await serve({ preview: true, journal: true, catalog: { ...catalog, packets } })
+  const url = tile => new URL(tile.url, server.url).href
+  return { server, urls: new Set(tiles.map(url)), root: url(center) }
+}
+
 test('Livefront requests each tile once on demand and direct journal shots wait for it', async t => {
-  const server = await serve({ preview: true, journal: true })
+  const { server, urls, root } = await livefront()
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
   const modules = []
   page.on('request', request => {
-    if (request.url().includes('-tile.bin')) modules.push(request.url())
+    if (urls.has(request.url())) modules.push(request.url())
   })
   await page.goto(server.url)
   await page.waitForFunction(() => window.journalShot !== undefined)
@@ -363,6 +381,7 @@ test('Livefront requests each tile once on demand and direct journal shots wait 
   await page.click('#altitude')
   await page.getByRole('button', { name: 'Livefront' }).click()
   await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
+  assert.ok(modules.includes(root))
   assert.ok(modules.length > 4)
   assert.equal(modules.length, new Set(modules).size)
 })
@@ -609,16 +628,16 @@ test('restoring a streamed place relights its geometry without downloading the b
 })
 
 test('a corrupt root page keeps the whole fallback until a retry can replace it', async t => {
-  const server = await serve({ preview: true, journal: true })
+  const { server, urls, root } = await livefront()
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 960, height: 640 } })
-  let broken, attempts = 0, good = 0
+  let attempts = 0, good = 0
   await page.route('**/*-tile.bin', route => {
     const url = route.request().url()
-    broken ??= url
-    if (url === broken && ++attempts <= 3)
+    if (!urls.has(url)) return route.continue()
+    if (url === root && ++attempts <= 3)
       return route.fulfill({ contentType: 'application/octet-stream', body: 'incomplete' })
     good++
     return route.continue()
@@ -692,13 +711,16 @@ test('unloading the park leaves the same shared cap on the west end of Stone Arc
       return Object.fromEntries(sites.map(site => [site.id, site.resources.find(r => r.model === 'postCap' && !r.tier)?.url]))
     }
     const shared = await visit([981, 2.5, -609], [968, 2, -614])
+    const westBank = await visit([x - 140, y + 2, z + 80], [x, y, z])
     const alone = await visit([x, y + .52, z + .1], [x, y, z])
     const hit = window.riverInspect.pick()
-    return { shared, alone, hit }
+    return { shared, westBank, alone, hit }
   }, west)
   const url = result.shared['stone-arch']
   assert.ok(url)
   assert.equal(result.shared['bluff-park'], url)
+  assert.equal(result.westBank['bluff-park'], undefined)
+  assert.equal(result.westBank['stone-arch'], url)
   assert.equal(result.alone['stone-arch'], url)
   assert.equal(result.alone['bluff-park'], undefined)
   assert.equal(result.hit.model, 'postCap')
