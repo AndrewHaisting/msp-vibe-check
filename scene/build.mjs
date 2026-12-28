@@ -97,7 +97,11 @@ export async function buildScene({ journal = false, assets, catalog } = {}) {
       absWorkingDir: fileURLToPath(viewer),
       entryPoints: ['main.js'],
       bundle: true,
-      define: { JOURNAL_CAPTURE: JSON.stringify(journal) },
+      define: {
+        JOURNAL_CAPTURE: JSON.stringify(journal),
+        BENCH_PLACES: JSON.stringify(journal && catalog?.limits?.places || null),
+        BENCH_MIB: JSON.stringify(journal && catalog?.limits?.mib || 0),
+      },
       target: 'es2022',
       minify: true,
       write: false,

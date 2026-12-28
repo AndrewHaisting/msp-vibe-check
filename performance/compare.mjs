@@ -1,3 +1,4 @@
+import { compareTurns } from './verdict.mjs'
 import { execFileSync } from 'node:child_process'
 import { cpus } from 'node:os'
 import { chromium } from 'playwright-core'
@@ -129,6 +130,10 @@ try {
     console.log('Completed pass', pass)
     await page.close()
   }
+  report.comparison = compareTurns(report.samples)
+  console.table(report.comparison.map(({ key, before, after, spareMs, signal }) => ({
+    key, before: before.toFixed(2), after: after.toFixed(2), spare: spareMs.toFixed(2), signal,
+  })))
   await writeFile(folder + '/report.json', JSON.stringify(report, null, 2))
   console.log(report.differences, report.warnings)
 } finally {

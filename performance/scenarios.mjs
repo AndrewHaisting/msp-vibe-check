@@ -84,7 +84,7 @@ export function distributed(count) {
   return copies(origins.slice(0, count - 1))
 }
 
-export function quarters(site) {
+export function quarters(site, extra = []) {
   function interior(group) {
     site.recipe((surface, file, ...builders) => {
       if (!file.endsWith('/around.js')) group(surface, file, ...builders)
@@ -92,6 +92,7 @@ export function quarters(site) {
   }
   const [x, z, width, depth] = site.extent
   const origins = [[0, 0], [width, 0], [0, -depth], [width, -depth]]
+  origins.push(...extra)
   const blocks = origins.map(([u, v], i) => ({
     ...site, recipe: interior, id: i ? 'sample-' + i : site.id, origin: localGrid(u, v),
     coverage: [x, z, x + width, z + depth], surround: undefined,

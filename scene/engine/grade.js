@@ -2,7 +2,7 @@ import { Matrix3 } from 'three'
 import { bilinear } from '../library/heights.mjs'
 import { slope } from './slope.js'
 
-export const maximumPlaces = 4
+export const maximumPlaces = typeof BENCH_PLACES === 'number' ? BENCH_PLACES : 4
 
 export function elevation([cols, rows, code], floor, surveyed = false) {
   if (!Number.isSafeInteger(cols) || !Number.isSafeInteger(rows) || cols < 2 || rows < 2)

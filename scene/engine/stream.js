@@ -12,7 +12,8 @@ export function stream(parent, tools, catalog = sites) {
   const { compact, renderer } = tools
   const search = spatialIndex(catalog, 580)
   const active = new Map()
-  const capacity = (compact ? 40 : 80) * 1024 ** 2
+  const override = typeof BENCH_MIB === 'number' && BENCH_MIB
+  const capacity = (override || (compact ? 40 : 80)) * 1024 ** 2
   const cache = pool({
     fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry,
     capacity,
