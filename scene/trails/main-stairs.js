@@ -1,4 +1,4 @@
-import { deckFloor } from './deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { mainFrame, mainPoint } from './main-street.js'
 import { trim } from './craft.js'
 import { drum } from './fabrication.js'

@@ -49,7 +49,7 @@ export function compile(recipe, store, coverage) {
   return pack(author(recipe), store, coverage)
 }
 
-export function pack({ parts, fixtures, lettering, placements, flora, rooms = [] }, store, coverage, shared = new Map()) {
+export function pack({ parts, fixtures, lettering, placements, flora, rooms = [], walks }, store, coverage, shared = new Map()) {
   const bins = new Map()
   for (const part of parts) for (const span of part.spans) {
     const surface = span.kind === M.WINDOW ? 'window' :
@@ -94,7 +94,7 @@ export function pack({ parts, fixtures, lettering, placements, flora, rooms = []
     if (vertices) flush()
   }
   pages.push(...modelPages(placements, store, shared))
-  return { pages, rooms, reflections: bake(parts, rooms), floors: floorShading(parts, placements, rooms),
+  return { pages, rooms, walks: walks?.length ? walks : undefined, reflections: bake(parts, rooms), floors: floorShading(parts, placements, rooms),
     fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
 }
 

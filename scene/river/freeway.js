@@ -2,7 +2,7 @@ import { MathUtils } from 'three'
 import { sides } from './spans.js'
 import { web, shaft, sections } from './profiles.js'
 import { surfacing } from '../trails/deck.js'
-import { deckFloor } from '../trails/deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { markStrip } from '../trails/lines.js'
 import { trim } from '../trails/craft.js'
 import {

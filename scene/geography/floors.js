@@ -1,0 +1,92 @@
+const bin = value => Math.floor(value / 32)
+const key = (x, z) => bin(x) * 65536 + bin(z)
+
+export function floorGrid() {
+  const levels = new Map()
+
+  function triangle([x, y, z], [r, s, t], [a, b, c], opening, clip, entries) {
+    const dx = r - x, dz = t - z, ex = a - x, ez = c - z
+    const area = dx * ez - dz * ex
+    if (Math.abs(area) < 1e-7) return
+    const face = { x, y, z, dx: dx / area, dz: dz / area, ex: ex / area, ez: ez / area, dy: s - y, ey: b - y, opening, clip }
+    const left = Math.max(Math.min(x, r, a), clip?.[0] ?? -Infinity)
+    const right = Math.min(Math.max(x, r, a), clip?.[2] ?? Infinity)
+    const top = Math.max(Math.min(z, t, c), clip?.[1] ?? -Infinity)
+    const bottom = Math.min(Math.max(z, t, c), clip?.[3] ?? Infinity)
+    for (let i = bin(left); i <= bin(right); i++) for (let j = bin(top); j <= bin(bottom); j++) {
+      const k = i * 65536 + j
+      if (!levels.has(k)) levels.set(k, new Set())
+      levels.get(k).add(face)
+      entries.push([k, face])
+    }
+  }
+
+  function add(rows, opening = false, clip) {
+    const entries = []
+    for (let i = 1; i < rows.length; i++) {
+      const [a, b] = rows[i - 1], [p, q] = rows[i]
+      triangle(a, b, p, opening, clip, entries)
+      triangle(p, q, b, opening, clip, entries)
+    }
+    return () => {
+      for (const [k, face] of entries) {
+        const cell = levels.get(k)
+        if (cell?.delete(face) && !cell.size) levels.delete(k)
+      }
+    }
+  }
+
+  function height(x, z, limit, cut) {
+    const cell = levels.get(key(x, z))
+    let h = -Infinity
+    if (cut) cut.bottom = Infinity
+    if (cell) for (const t of cell) {
+      const box = t.clip
+      if (box && (x < box[0] || z < box[1] || x >= box[2] || z >= box[3])) continue
+      const dx = x - t.x, dz = z - t.z
+      const u = dx * t.ez - dz * t.ex
+      if (u < -.00002 || u > 1.00002) continue
+      const v = dz * t.dx - dx * t.dz
+      if (v < -.00002 || u + v > 1.00002) continue
+      const f = t.y + t.dy * u + t.ey * v
+      if (f > h && f < limit) h = f
+      if (t.opening && cut) cut.bottom = Math.min(cut.bottom, f)
+    }
+    return h
+  }
+
+  return { add, height, clear: () => levels.clear(), near: (x, z) => levels.has(key(x, z)), get size() { return levels.size } }
+}
+
+const decks = floorGrid()
+export const deckFloor = rows => decks.add(rows)
+export const clearFloors = decks.clear
+export const crossingHeight = (x, z, y) => decks.height(x, z, y + .68)
+
+export function walkways(ground) {
+  const grid = floorGrid()
+  const cut = {}
+  function mount(walks, { frame, inverse, clip }) {
+    const m = frame.elements
+    const world = (x, y, z) => [m[0] * x + m[8] * z + m[12], y, m[2] * x + m[10] * z + m[14]]
+    const release = []
+    for (const { bounds, levels, opening } of walks) {
+      const [x, z, u, v] = bounds
+      release.push(grid.add([
+        [world(x, levels[0], z), world(u, levels[1], z)],
+        [world(x, levels[2], v), world(u, levels[3], v)],
+      ], opening, clip))
+      if (opening && ground) release.push(ground.cut(bounds, inverse, clip))
+    }
+    return () => release.forEach(remove => remove())
+  }
+  function support(x, z, above, outdoor) {
+    const floor = grid.height(x, z, above + .36, cut)
+    if (cut.bottom !== Infinity) return Math.max(floor, cut.bottom)
+    return Math.max(floor, outdoor)
+  }
+  function near(x, z) {
+    return grid.size > 0 && (grid.near(x, z) || ground?.height(x, z) !== undefined)
+  }
+  return { mount, near, support }
+}

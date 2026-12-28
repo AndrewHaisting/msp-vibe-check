@@ -47,11 +47,11 @@ export function apron({ coverage, pavingGrid, floor, frame }, material) {
   geometry.applyMatrix4(frame)
   const mesh = new T.Mesh(geometry, material)
   mesh.layers.set(1)
-  mesh.userData.lower = ({ bounds: [x, z, u, v], at }) => {
+  mesh.userData.lower = ({ bounds: [x, z, u, v], at }, lowest = Infinity) => {
     const p = geometry.attributes.position
     for (let i = 0; i < p.count; i++) {
       const a = i % w / (w - 1), b = Math.floor(i / w) / (h - 1)
-      p.setXYZ(i, x + (u - x) * a, at(a, b) - 1.2, z + (v - z) * b)
+      p.setXYZ(i, x + (u - x) * a, Math.min(lowest, at(a, b)) - 1.2, z + (v - z) * b)
     }
     p.applyMatrix4(frame)
     p.needsUpdate = true

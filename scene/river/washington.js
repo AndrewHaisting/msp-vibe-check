@@ -1,7 +1,7 @@
 import { web, sections } from './profiles.js'
 import { sides, signals } from './spans.js'
 import { markStrip } from '../trails/lines.js'
-import { deckFloor } from '../trails/deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { surfacing } from '../trails/deck.js'
 import { overhead } from './campus-hall.js'
 import { barrier, campusMarkings } from '../trails/campus-rail.js'

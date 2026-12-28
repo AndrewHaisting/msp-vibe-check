@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { sampleGround, sampleGrade } from './paving.mjs'
 import { pack } from './compile.mjs'
 import { encodeManifest } from './manifest.js'
+import { checkGround, openings } from './ownership.mjs'
 import { author } from './author.mjs'
 
 function validate({ id, origin, heading, floor, extent, coverage, surround, vergeCut }, ids) {
@@ -39,7 +40,8 @@ export function publish(write, sources, compose = author, shared = new Map()) {
     const url = store(site.id + '.bin', data)
     const pavingGrid = sampleGround(content.parts, site, ground)
     const models = [...new Set(manifest.placements.map(item => item.model))]
-    sites.push({ ...site, models, roofs, pavingGrid, graded: ground ? true : undefined, url, bytes: data.length, memory, baseMemory })
+    sites.push({ ...site, openings: openings(content.walks, site, ground), models, roofs, pavingGrid, graded: ground ? true : undefined, url, bytes: data.length, memory, baseMemory })
   }
+  checkGround(sites)
   return { sites, programs: [...programs] }
 }

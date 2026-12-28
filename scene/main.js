@@ -2,6 +2,7 @@ import { district } from './river/survey.js'
 import { programs } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
 import { stream } from './engine/stream.js'
+import { walkways } from './geography/floors.js'
 import { nearbyController } from './nearby.js'
 import { toSun } from './sky.js'
 import { riverSun } from './trails/sun.js'
@@ -64,7 +65,8 @@ export async function createWorld(renderer) {
   const reflect = sky.finish(local, shadows)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
-  const districts = stream(local, { renderer, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
+  const floors = walkways(local.userData.ground)
+  const districts = stream(local, { renderer, walkways: floors, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   draw.compile(scene, lens)
@@ -96,7 +98,7 @@ export async function createWorld(renderer) {
     },
     camera,
     metersPerUnit: 1,
-    constrain,
+    constrain: (point, previous) => constrain(point, previous, floors),
     update(seconds, nextNight) {
       if (night !== nextNight) {
         night = nextNight

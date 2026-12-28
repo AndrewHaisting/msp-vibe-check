@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { serialize, deserialize } from 'node:v8'
 import { Worker } from 'node:worker_threads'
+import { checkGround } from './ownership.mjs'
 import { publish } from './world.mjs'
 import { models } from '../library/models.mjs'
 import { mason } from '../library/mason.js'
@@ -130,5 +131,6 @@ export async function cachedCity(write, workers = Number(process.env.RIVER_WORKE
       sent.add(name)
     }
   }
+  checkGround(sites)
   return { sites, programs: [...programs], compiled: misses.map(job => job.data.sites[0].id) }
 }

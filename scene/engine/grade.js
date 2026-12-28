@@ -1,4 +1,4 @@
-import { Matrix3 } from 'three'
+import { DataTexture, FloatType, Matrix3, RGBAFormat } from 'three'
 import { bilinear } from '../library/heights.mjs'
 import { slope } from './slope.js'
 
@@ -24,12 +24,15 @@ export function elevation([cols, rows, code], floor, surveyed = false) {
 
 export const cutUniforms = `
   uniform int surfaceCount;
-  uniform mat3 surfaceUV[${maximumPlaces}];
+  uniform highp sampler2D surfaceCuts;
 `
 
 export const replaceSurface = `
   if(soil.z>=0.)for(int i=0;i<surfaceCount;i++){
-    vec2 uv=(surfaceUV[i]*vec3(site.xz,1.)).xy;
+    vec4 bounds=texelFetch(surfaceCuts,ivec2(0,i),0);
+    if(any(lessThan(site.xz,bounds.xy))||any(greaterThanEqual(site.xz,bounds.zw)))continue;
+    vec3 p=vec3(site.xz,1.);
+    vec2 uv=vec2(dot(texelFetch(surfaceCuts,ivec2(1,i),0).xyz,p),dot(texelFetch(surfaceCuts,ivec2(2,i),0).xyz,p));
     if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.))))discard;
   }
 `
@@ -54,20 +57,42 @@ export function surveyFloor({ extent, surround, floor }, grid) {
 export function districtGround(land, material) {
   const surfaces = new Set()
   const surfaceCount = { value: 0 }
-  const surfaceUV = { value: Array.from({ length: maximumPlaces }, () => new Matrix3()) }
+  const texture = rows => new DataTexture(new Float32Array(rows * 12), 3, rows, RGBAFormat, FloatType)
+  const surfaceCuts = { value: texture(1) }
+  surfaceCuts.value.needsUpdate = true
 
   function refresh() {
-    let count = 0
-    for (const surface of surfaces) surfaceUV.value[count++].copy(surface.matrix)
-    surfaceCount.value = count
+    if (surfaces.size > surfaceCuts.value.image.height) {
+      surfaceCuts.value.dispose()
+      surfaceCuts.value = texture(2 ** Math.ceil(Math.log2(surfaces.size)))
+    }
+    const data = surfaceCuts.value.image.data
+    let offset = 0
+    for (const { matrix: { elements: m }, clip } of surfaces) {
+      data.set(clip ?? [-1e10, -1e10, 1e10, 1e10], offset)
+      data.set([m[0], m[3], m[6], 0, m[1], m[4], m[7], 0], offset + 4)
+      offset += 12
+    }
+    surfaceCuts.value.needsUpdate = true
+    surfaceCount.value = surfaces.size
+  }
+
+  function register(surface) {
+    surfaces.add(surface)
+    refresh()
+    return () => {
+      if (surfaces.delete(surface)) refresh()
+    }
+  }
+
+  function cut(bounds, inverse, clip) {
+    return register({ matrix: rectangle(bounds, inverse.elements), clip })
   }
 
   function add(site) {
-    if (surfaces.size >= maximumPlaces) throw Error('Too many surface replacements')
-    const { coverage, inverse, pavingGrid, floor } = site
-    const surface = { matrix: rectangle(coverage, inverse.elements), at: elevation(pavingGrid, floor) }
-    surfaces.add(surface)
-    refresh()
+    const { coverage, inverse, pavingGrid, floor, clip } = site
+    const surface = { matrix: rectangle(coverage, inverse.elements), at: elevation(pavingGrid, floor), clip }
+    const release = register(surface)
     return {
       survey(fields) {
         const floor = surveyFloor(site, fields)
@@ -77,20 +102,17 @@ export function districtGround(land, material) {
         refresh()
         return patch
       },
-      release() {
-        surfaces.delete(surface)
-        refresh()
-      },
+      release,
     }
   }
 
   function height(x, z) {
-    for (const surface of surfaces) {
-      const m = surface.matrix.elements
+    for (const { matrix: { elements: m }, at, clip } of surfaces) {
+      if (!at || clip && (x < clip[0] || z < clip[1] || x >= clip[2] || z >= clip[3])) continue
       const u = m[0] * x + m[3] * z + m[6]
       const v = m[1] * x + m[4] * z + m[7]
-      if (u >= 0 && u < 1 && v >= 0 && v < 1) return surface.at(u, v)
+      if (u >= 0 && u < 1 && v >= 0 && v < 1) return at(u, v)
     }
   }
-  return { add, height, uniforms: { surfaceCount, surfaceUV, vergeGrain: { value: null } } }
+  return { add, height, cut, uniforms: { surfaceCount, surfaceCuts, vergeGrain: { value: null } } }
 }

@@ -2,7 +2,7 @@ import { fleet } from './excursions.js'
 import { trim, orient } from './craft.js'
 import { drum, plane, rectangle } from './fabrication.js'
 import { lettering, signFrame } from './markers.js'
-import { deckFloor } from './deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { ground } from '../river/ground.js'
 import { flatsFrame, flatsGrid, dockLevel, lip, courtGrid, shelterFloors } from './landing.js'
 

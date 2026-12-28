@@ -35,6 +35,12 @@ Keep recipes deterministic with static local imports. The [compiler cache](../sc
 
 Set Minneapolis time in Help or append `&when=2026-10-10T16:00` to a view. The first repeated hour wins. Spring gaps are invalid. [Environment](../scene/engine/sun.js) supplies true solar angles, a render light (minimum daylight 3°, fixed night direction), month and approximate canopy state. Use it at load time like [woodland](../scene/river/woodland.js). Species flower windows affect streamed placements. Weather, water and turf stay summery.
 
+### Walkable floors
+
+Use `make.floor([left, top, right, bottom], elevation)` for the walking surface of a slab or tread. Draw the actual slab as well. For a ramp pass four elevations in the order top left, top right, bottom left, bottom right. Use `{ opening: true }` as the third argument wherever the outdoor grade could protrude through the floor. Leave the opening clear of any paving you draw yourself. Separate places cannot claim overlapping ground or cut into each other’s surveys.
+
+Levels can stack. Keep individual risers below 36 cm. A level camera follows the surface down again. Vertical flight stays available. The [stairwell](../viewer/fixtures/stairwell.mjs) crosses two grid lines and includes a basement. [Walking checks](../viewer/walk.test.mjs) also replay the path from Tyler Street under the Crown sign and through the patio door to the bar.
+
 ### Tyler Street
 
 [Tyler](../scene/places/tyler/recipe.mjs) replaces city buildings within `coverage` [left, top, right, bottom]. Its `ground(x, z)` supplies walking elevations. The optional `surround` extends the survey and blends the edge. Setting it equal to coverage as at [Miller Textile](../scene/places/miller/recipe.mjs) keeps a two-meter material transition and joins the street grade to the terrain. Match neighboring grades. Use a local rectangle `vergeCut` in the same format as `coverage` to keep trail grass out of paving, as at [Bluff Park](../scene/places/bluff-park/recipe.mjs). The [compiler](../scene/engine/compile.mjs) derives cheaper views. [Streaming](../scene/engine/stream.js) loads whole foundations, selects refinements by projected size and releases unused pages.

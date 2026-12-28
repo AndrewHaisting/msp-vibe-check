@@ -1,4 +1,4 @@
-import { crossingHeight } from './trails/deck-floor.js'
+import { crossingHeight } from './geography/floors.js'
 import { nicolletStreetFloor } from './river/rail-bed.js'
 import { climb, fieldOfView } from './ascent.js'
 import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
@@ -45,14 +45,47 @@ function posts(position) {
   position.y = Math.max(position.y, flightFloor(position.x, position.z))
 }
 
-export function constrain(position, previous) {
+function support(point, above, floors) {
+  const { x, y, z } = point
+  const bridge = crossingHeight(x, z, y)
+  const street = nicolletStreetFloor(x, z, y)
+  const outdoor = flightFloor(x, z) - eyeHeight
+  const height = floors.support(x, z, above - eyeHeight, outdoor)
+  return Math.max(bridge, street, height) + eyeHeight
+}
+
+function follow(position, previous, floors) {
+  const dx = position.x - previous.x, dz = position.z - previous.z
+  const length = Math.hypot(dx, dz)
+  if (length > .24 && length <= 2) {
+    const steps = Math.ceil(length / .24)
+    const dy = (position.y - previous.y) / steps
+    const start = previous.clone()
+    for (let i = 1; i <= steps; i++) {
+      position.set(previous.x + dx * i / steps, start.y + dy, previous.z + dz * i / steps)
+      follow(position, start, floors)
+      start.copy(position)
+    }
+    return
+  }
+  const h = support(position, Math.max(previous.y, position.y), floors)
+  if (length && Math.abs(position.y - previous.y) < .01 && Math.abs(h - previous.y) <= .36 &&
+      Math.abs(previous.y - support(previous, previous.y, floors)) < .02) position.y = h
+  else position.y = Math.max(position.y, h)
+}
+
+export function constrain(position, previous, floors) {
   if (range(position) > cityEdge) {
     position.y = Math.max(position.y, eyeHeight)
     return
   }
-  const street = nicolletStreetFloor(position.x, position.z, position.y)
-  const bridge = crossingHeight(position.x, position.z, position.y)
-  position.y = Math.max(position.y, flightFloor(position.x, position.z), street + eyeHeight, bridge + eyeHeight)
+  if (floors && (floors.near(position.x, position.z) || floors.near(previous.x, previous.z))) {
+    follow(position, previous, floors)
+  } else {
+    const street = nicolletStreetFloor(position.x, position.z, position.y)
+    const bridge = crossingHeight(position.x, position.z, position.y)
+    position.y = Math.max(position.y, flightFloor(position.x, position.z), street + eyeHeight, bridge + eyeHeight)
+  }
   if (position.z < -45 || position.z > 255) return
 
   posts(position)

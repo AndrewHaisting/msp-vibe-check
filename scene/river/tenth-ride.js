@@ -10,7 +10,7 @@ import {
   trackCenter,
 } from '../trails/tenth.js'
 import { surfacing } from '../trails/deck.js'
-import { deckFloor } from '../trails/deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { stencil, trackMark } from '../trails/lanes.js'
 import { trim } from '../trails/craft.js'
 import { markStrip } from '../trails/lines.js'

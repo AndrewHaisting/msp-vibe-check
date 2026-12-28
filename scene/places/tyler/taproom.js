@@ -5,7 +5,9 @@ const oak = 0x93613d, coal = 0x2a2d2c, red = 0xa23422, crane = 0xe3a329
 const roof = z => 23.44 + 2.55 * (z + 103.1) / 12.7
 
 function shed(make) {
-  make.box(CONCRETE, -46.78, 6.24, floor - .17, floor, -102.96, -88.24, 0x918775, 11, 28, 224)
+  const slab = [-46.78, -102.96, 6.24, -88.24]
+  make.box(CONCRETE, slab[0], slab[2], floor - .17, floor, slab[1], slab[3], 0x918775, 11, 28, 224)
+  make.floor(slab, floor, { opening: true })
   const edge = (x, dir) => {
     const profile = [[-103, 23.48], [-90.4, 25.99], [-88.3, 22.49], [-88.3, 21.96], [-103, 21.96]]
     make.face(BRICK, profile.map(([z, y]) => [x, y, z]), 0xc6ad85, 114, 58, 0, [dir, 0, 0])

@@ -53,6 +53,7 @@ export function place(parent, site, manifest, tools) {
     layers.get(id).push(row)
   }
   for (const rows of layers.values()) rows.sort((a, b) => (a.page.error || Infinity) - (b.page.error || Infinity))
+  let removeFloors
   let mounted = false, changed = false
 
   function detach(row) {
@@ -134,6 +135,7 @@ export function place(parent, site, manifest, tools) {
       if (required.size) yield [...required].some(row => row.entry?.value && !row.entry.blocked)
     }
     while (light.bake()) yield
+    if (manifest.walks) removeFloors = tools.walkways.mount(manifest.walks, site)
     parent.add(group)
     group.updateMatrixWorld(true)
     if (standin) standin.visible = false
@@ -183,6 +185,7 @@ export function place(parent, site, manifest, tools) {
   }
 
   function dispose() {
+    removeFloors?.()
     if (standin) standin.visible = true
     group.removeFromParent()
     for (const row of pages) detach(row)
@@ -199,6 +202,7 @@ export function place(parent, site, manifest, tools) {
   }
 
   return { select, advance, dispose, group, floor, light, casters, grade: manifest.grade,
+    bottom: manifest.walks?.reduce((h, w) => w.opening ? Math.min(h, ...w.levels) : h, Infinity),
     get shadowBytes() {
       let bytes = light.bytes
       for (const { shading } of lighting.values()) bytes += shading.shadowBytes

@@ -7,7 +7,7 @@ import { lettering } from './type.js'
 import { signFrame, lettering as paint } from './markers.js'
 import { markStrip } from './lines.js'
 import { architecture } from './factory.js'
-import { deckFloor } from './deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 
 const both = [-1, 1]
 const iron = 0x32403b,

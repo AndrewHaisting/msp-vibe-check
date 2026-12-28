@@ -1,7 +1,7 @@
 import { nineFrame, nineAt, nineWest, nineEast } from '../trails/nine.js'
 import { markStrip } from '../trails/lines.js'
 import { surfacing } from '../trails/deck.js'
-import { deckFloor } from '../trails/deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { stencil, trackMark } from '../trails/lanes.js'
 import { lettering } from '../trails/markers.js'
 import { swan } from './stone-path.js'

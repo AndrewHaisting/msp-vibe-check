@@ -105,7 +105,7 @@ export function stream(parent, tools, catalog = sites) {
         if (job.grade) {
           if (!job.surveyed) {
             const floor = job.grade.survey(job.place.grade)
-            job.apron.userData.lower(floor)
+            job.apron.userData.lower(floor, job.place.bottom)
             if (floor.mesh) {
               job.edge = floor.mesh
               parent.add(job.edge)

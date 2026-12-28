@@ -2,7 +2,7 @@ import * as T from 'three'
 import { waveMap } from '../current.js'
 import { nearDetail } from '../detail.js'
 import { markStrip } from './lines.js'
-import { deckFloor } from './deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { bluffWest, bluffEast, bluffAt, bluffPoint, fallsFrame, freeway, roadAt } from './freeway.js'
 import coating from './bluff.glsl'
 const concrete = 0xaca390,

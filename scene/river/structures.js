@@ -1,4 +1,4 @@
-import { clearFloors } from '../trails/deck-floor.js'
+import { clearFloors } from '../geography/floors.js'
 import { trailBridges, olson } from '../trails/crossings.js'
 import { nicollet } from './nicollet.js'
 import { gorge } from './gorge.js'

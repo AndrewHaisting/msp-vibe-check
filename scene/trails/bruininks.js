@@ -1,5 +1,5 @@
 import { ground } from '../river/ground.js'
-import { deckFloor } from './deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { CatmullRomCurve3, ShapeUtils, Vector2, Vector3 } from 'three'
 import { universityFrame, towardCampus } from './campus.js'
 import { drum, plane, rectangle } from './fabrication.js'

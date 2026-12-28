@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { crossingHeight, clearFloors, deckFloor } from '../trails/deck-floor.js'
+import { crossingHeight, clearFloors, deckFloor } from '../geography/floors.js'
 
 test('follow a curved crossing across cell boundaries without obstructing the river', () => {
   clearFloors()

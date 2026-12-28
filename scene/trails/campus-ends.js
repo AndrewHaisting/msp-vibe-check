@@ -12,7 +12,7 @@ import {
 import { plazaPoint } from './museum-site.js'
 import { markStrip } from './lines.js'
 import { trim } from './craft.js'
-import { deckFloor } from './deck-floor.js'
+import { deckFloor } from '../geography/floors.js'
 import { globe } from './campus-rail.js'
 
 function eastCut(works, skin) {

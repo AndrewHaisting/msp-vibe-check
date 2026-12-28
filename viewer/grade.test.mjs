@@ -39,7 +39,8 @@ test('one rotated rectangle controls the fallback, walking surface, transition a
   }
   const visible = (x, z) => {
     const p = point(x, z)
-    const uv = new Vector3(p.x, p.z, 1).applyMatrix3(ground.uniforms.surfaceUV.value[0])
+    const m = ground.uniforms.surfaceCuts.value.image.data
+    const uv = { x: m[4] * p.x + m[5] * p.z + m[6], y: m[8] * p.x + m[9] * p.z + m[10] }
     assert.equal(uv.x >= 0 && uv.x < 1 && uv.y >= 0 && uv.y < 1, ground.height(p.x, p.z) !== undefined)
     return ground.height(p.x, p.z) !== undefined
   }

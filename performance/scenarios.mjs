@@ -26,6 +26,9 @@ function vary(template, index, size = sampleSize(index)) {
   const salt = saltFor(index)
   const scale = (v, i) => i % 3 === 1 ? tyler.floor + (v - tyler.floor) * size : v * size
   const rooms = template.rooms.map(bounds => bounds.map(scale))
+  const walks = template.walks.map(({ bounds, levels, ...rest }) => ({
+    ...rest, bounds: bounds.map(n => n * size), levels: levels.map(n => scale(n, 1)),
+  }))
   const parts = template.parts.map(part => {
     const bytes = part.bytes.slice()
     for (let p = 0; p < bytes.length; p += 12) {
@@ -46,7 +49,7 @@ function vary(template, index, size = sampleSize(index)) {
   })
   const lettering = template.lettering.map(({ source, args: [text, at, right, up, width, height, ...font] }) =>
     ({ source, args: [text, at.map(scale), right, up, width * size, height * size, ...font] }))
-  return { ...template, parts, placements, fixtures, lettering, rooms }
+  return { ...template, parts, placements, fixtures, lettering, rooms, walks }
 }
 
 export function scenario(sources, compose) {
