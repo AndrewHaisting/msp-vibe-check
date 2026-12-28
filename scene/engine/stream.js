@@ -8,7 +8,7 @@ import { Frustum, Matrix4, Vector3 } from 'three'
 import { horizon } from './horizon.js'
 import { sites, tiles, embedded, distant } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
-import { anchors, tileIndex, spatialIndex, detailDistance, approachDistance, releaseDistance } from './space.js'
+import { anchors, tileIndex, focusIndex, detailDistance, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { projectionBook } from '../library/part-light.js'
 import { broadShadows } from '../library/sunlight.js'
@@ -44,7 +44,7 @@ export function stream(parent, tools) {
   let frames = drawingFrames(sites)
   surveyDecks(tiles)
   let search = tileIndex(tiles)
-  let clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
+  let clearances = focusIndex(sites)
   let homes = anchors(sites, tiles)
   const cache = pool({
     fetch: (page, signal) => page.type === 'material' ? maps.request(page, signal) : unpack(page.url, embedded, signal),
@@ -115,7 +115,7 @@ export function stream(parent, tools) {
     replaceLight?.(tiles)
     trees?.relight(tiles)
     tools.materials.riverWalk?.lampRow(tiles)
-    clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
+    clearances = focusIndex(sites)
     homes = anchors(sites, tiles)
     return true
   }
@@ -248,7 +248,7 @@ export function stream(parent, tools) {
     const draped = ground.update(position, work)
     stats.fading += draped.fading
     stats.groundTiles = ground.active.size
-    if (stats.fading || draped.waiting) unfinished = true
+    if (stats.fading || stats.distant.writes || draped.waiting) unfinished = true
     for (const [id, mass] of roofs) {
       const amount = covered.get(id) ?? 0
       if (mass.userData.replace) mass.userData.replace(amount)

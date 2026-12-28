@@ -122,22 +122,23 @@ export function horizon(parent, { renderer, survey, sun }, pages) {
     visible.sort((a, b) => a.distance - b.distance)
     for (const region of visible) {
       const { page } = region
+      const cost = sun.distantCost(page)
       if ((!preparing && region.distance >= 520 && !sight.check(region, camera)) ||
-          shadows + (page.shadows ?? 0) > limits.shadows * .25 ||
+          shadows + cost > limits.shadows * .25 ||
           memory + page.memory > limits.memory * .25 || draws + 1 > limits.draws * .15) {
         detach(region)
         continue
       }
       region.entry = cache.want(page, -1)
       memory += page.memory
-      shadows += page.shadows ?? 0
+      shadows += cost
       draws++
     }
     return { memory, draws, shadows, queries: sight.waiting }
   }
 
   function update(active, covered, preparing, coverage) {
-    let draws = 0, vertices = 0, triangles = 0, fading = 0
+    let draws = 0, vertices = 0, triangles = 0, fading = 0, writes = 0
     for (const region of regions) {
       const shape = region.entry?.value
       if (!shape) continue
@@ -146,7 +147,7 @@ export function horizon(parent, { renderer, survey, sun }, pages) {
         mesh.layers.enable(1)
         parent.add(mesh)
       }
-      if (region.page.shadows) sun.horizon(region.page, region.mesh)
+      if (region.page.shadows && sun.horizon(region.page, region.mesh)) writes++
       if (advanceReveal(region, preparing)) fading++
       const visible = exposeRanges(shape, active, covered, coverage, region.opacity)
       region.mesh.visible = visible
@@ -156,7 +157,7 @@ export function horizon(parent, { renderer, survey, sun }, pages) {
         triangles += region.page.triangles
       }
     }
-    return { draws, vertices, triangles, fading }
+    return { draws, vertices, triangles, fading, writes }
   }
 
   function inspect(ray, hits) {

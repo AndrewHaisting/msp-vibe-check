@@ -122,6 +122,10 @@ export function riverSun(renderer, toSun, directional) {
     if (town.length) add(town, directional.map, directional.camera)
   }
 
+  function distantCost(page) {
+    return written.has(page.url) ? 0 : page.shadows ?? 0
+  }
+
   function horizon(page, mesh) {
     if (mesh.userData.sunEpoch === epoch) return
     if (written.has(page.url)) {
@@ -135,6 +139,7 @@ export function riverSun(renderer, toSun, directional) {
       add([mesh], buffer, lens)
       mesh.userData.sunEpoch = epoch
       written.add(page.url)
+      return true
     } finally {
       mesh.geometry.setDrawRange(start, count)
     }
@@ -172,5 +177,5 @@ export function riverSun(renderer, toSun, directional) {
       renderer.shadowMap.needsUpdate = refresh
     }
   }
-  return { uniforms, gather, bake, expose, horizon, reset, get pending() { return pending } }
+  return { uniforms, gather, bake, expose, horizon, distantCost, reset, get pending() { return pending } }
 }

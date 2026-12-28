@@ -20,6 +20,17 @@ export function spatialIndex(sites, radius, records) {
   return position => grid.get(cell(position.x) + ',' + cell(position.z)) ?? []
 }
 
+export function focusIndex(sites) {
+  const regions = []
+  for (const site of sites) {
+    if (site.closeArea) {
+      const [x, z, u, v] = site.closeArea
+      regions.push({ ...site, extent: [x, z, u - x, v - z] })
+    } else if (site.closeFocus) regions.push(site)
+  }
+  return spatialIndex(regions, 128)
+}
+
 export const approachDistance = 490
 export const releaseDistance = 580
 export const searchDistance = releaseDistance

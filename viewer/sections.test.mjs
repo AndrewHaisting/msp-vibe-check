@@ -4,11 +4,29 @@ import { Matrix4, Vector3 } from 'three'
 import { author } from '../scene/engine/author.mjs'
 import { divide, frame } from '../scene/engine/grid.mjs'
 import { definePlace } from '../scene/places/define.mjs'
+import { level } from '../scene/river/course.js'
+import { site as upper } from '../scene/places/upper-st-anthony-lock/recipe.mjs'
+import { site as lower } from '../scene/places/lower-st-anthony-lock/recipe.mjs'
+import { site as ford } from '../scene/places/ford-dam/recipe.mjs'
+import { site as powerhouse } from '../scene/places/ford-powerhouse/recipe.mjs'
 import { site as waterWorks } from '../scene/places/water-works/recipe.mjs'
 import { site as museum } from '../scene/places/weisman/recipe.mjs'
 import { site as hall } from '../scene/places/bruininks/recipe.mjs'
 import { site as garden } from '../scene/places/remembrance-garden/recipe.mjs'
 import { site as park } from '../scene/places/gold-medal-park/recipe.mjs'
+
+test('lock masonry keeps the chamber water datum even across the separate powerhouse survey', () => {
+  for (const [site, gauge, count] of [[upper, upper, 1260], [lower, lower, 991], [ford, ford, 1405], [powerhouse, ford, 519]]) {
+    const { primitives } = author(site.recipe, site)
+    assert.equal(primitives.length, count)
+    const datum = Math.fround(level(...gauge.origin))
+    assert.ok(primitives.every(({ data, layout }) => data[22] === datum && layout.cast && layout.reflect))
+    if (site === lower) {
+      const gates = primitives.filter(({ data }) => data[13] === Math.fround(-15.46))
+      assert.deepEqual(gates.map(({ data }) => data[14]), [-22.525, -1.575, 19.375, 40.325].map(Math.fround))
+    }
+  }
+})
 
 test('a separate survey frame preserves a rotated plate, its normal, water level and rivets', () => {
   const survey = [104, -200, 7, 0]

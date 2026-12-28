@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
+import { Scene, Vector3 } from 'three'
+import { focusIndex } from '../scene/engine/space.js'
+import { horizon } from '../scene/engine/horizon.js'
+import { riverSun } from '../scene/environment/sun.js'
 import { chromium } from 'playwright-core'
 import { serve } from './server.mjs'
 import { publish } from '../scene/engine/world.mjs'
@@ -161,6 +165,57 @@ test('a glass panel cannot suppress shadows from the walls in its tile', () => {
   const paint = shape.attributes.pigment
   assert.ok(paint.getZ(walls.start) > paint.getX(walls.start))
   assert.ok(paint.getZ(pane.start) < paint.getX(pane.start))
+})
+
+test('only unwritten shadows compete for a frame until the distant map resets', () => {
+  const places = [62, 830].map(x => definePlace({ id: 'river-' + x, floor: 0, origin: [x, 62] }, {
+    skin({ make }) {
+      make.sections().box(0xcccccc, 0, 7, 0, 12, 5, 6)
+    },
+  }))
+  const { distant, packets } = catalog(places)
+  assert.deepEqual(distant.map(page => page.shadows), [12, 12])
+  const entries = new Map(distant.map(page => [
+    page, { value: readDistant(page, gunzipSync(packets.get(page.url.slice(2)))) },
+  ]))
+  const cache = { want: page => entries.get(page) }
+  const passes = []
+  const renderer = {
+    getContext: () => ({}), capabilities: { maxTextureSize: 256 },
+    domElement: { addEventListener() {} }, shadowMap: { needsUpdate: false },
+    getRenderTarget() { return null }, setRenderTarget() {}, autoClear: true,
+    render(scene) {
+      for (const mesh of scene.children) passes.push(mesh.geometry.drawRange.count)
+    },
+  }
+  const sun = riverSun(renderer, new Vector3(.3, .5, .6).normalize())
+  const city = horizon(new Scene(), { renderer, survey: {}, sun }, distant)
+  function render() {
+    const { shadows, draws } = city.select(cache, new Vector3(62, 3, 62), null,
+      { shadows: 48, memory: 1e6, draws: 40 }, true, new Map())
+    const { writes } = city.update(new Map(), new Map(), true, new Map())
+    return [draws, shadows, writes]
+  }
+  assert.deepEqual(render(), [1, 12, 1])
+  assert.deepEqual(render(), [2, 12, 1])
+  assert.deepEqual(render(), [2, 0, 0])
+  city.reset()
+  assert.deepEqual(render(), [2, 0, 0])
+  sun.reset()
+  assert.deepEqual(render(), [1, 12, 1])
+  assert.deepEqual(render(), [2, 12, 1])
+  assert.deepEqual(passes, [36, 36, 36, 36])
+})
+
+test('close views can extend beyond measured masonry without enlarging tile bounds', () => {
+  const site = { ...a, heading: Math.PI / 2, extent: [-2, -2, 4, 4], closeArea: [-10, -30, 10, 30] }
+  const p = new Vector3(site.origin[0] + 25, site.floor, site.origin[1])
+  const index = focusIndex([site, { ...b, extent: site.extent }])
+  const places = index(p)
+  assert.deepEqual(places.map(record => record.id), [a.id])
+  assert.ok(places[0].box.containsPoint(p))
+  assert.deepEqual(site.extent, [-2, -2, 4, 4])
+  assert.throws(() => catalog([{ ...a, closeArea: [4, 3, 2, 1] }]), /Invalid coverage/)
 })
 
 test('a diagonal enclosure includes every lamp even when the builder only supplies light in those tiles', () => {

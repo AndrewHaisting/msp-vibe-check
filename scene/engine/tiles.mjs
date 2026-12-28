@@ -35,11 +35,11 @@ function save(packets, name, bytes) {
   return './' + key
 }
 
-function validate({ id, origin, heading, floor, coverage, surround, vergeCut, shadowArea, plantingOrder = 0, hold = 1 }) {
+function validate({ id, origin, heading, floor, coverage, surround, vergeCut, shadowArea, closeArea, plantingOrder = 0, hold = 1 }) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid place ' + id)
   if (origin?.length !== 2 || ![...origin, heading, floor, hold, plantingOrder].every(Number.isFinite) || hold < 1)
     throw Error('Invalid frame for ' + id)
-  for (const area of [coverage, surround, vergeCut, shadowArea]) {
+  for (const area of [coverage, surround, vergeCut, shadowArea, closeArea]) {
     if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
         area[0] >= area[2] || area[1] >= area[3])) throw Error('Invalid coverage for ' + id)
   }

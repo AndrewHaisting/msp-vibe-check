@@ -54,6 +54,8 @@ If the river terrain already accounts for the grade, call `make.reserveGround([l
 
 The compiler measures the surfaces, fittings and models that need detailed light. Tiles with overlapping footprints in the sun’s view use a common shadow map. An adjacent tile can cast a shadow across the edge, including through a doorway. The near projection stays centered on the visitor. The broad projections stay fixed while the camera moves. Only occupied groups allocate maps. They share up to 16 MiB on desktop and 4 MiB on compact.
 
+For an arm’s length view beside a landmark, the engine normally uses its measured size to set the camera’s near plane. [Stone Arch](../scene/places/stone-arch/recipe.mjs) extends that area past its masonry to the adjoining lock wall with `closeArea: [left, top, right, bottom]` in local metres. This changes depth precision and near clipping. The compiler still measures the actual scenery for tile assignment and lighting.
+
 For a large foreground survey surrounded by distant streets, set `shadowArea: [left, top, right, bottom]` in the place’s local frame. This gives the broad projection its center and diagonal and limits the area sampled for sky lighting. The [Tyler survey](../scene/places/tyler/recipe.mjs) uses its original 384 × 296 m lighting rectangle inside a much larger area of trees and housing. Tile assignment and measured bounds still include those streets. Leave the option out for ordinary places.
 
 ### Roofs and towers
