@@ -16,7 +16,7 @@ export const site = {
   coverage: [-190, -112, 101, 100], surround: [ring.left, ring.top, ring.right, ring.bottom],
 }
 
-export default function tyler(group) {
+export function tylerCore(group) {
   group('skin', openGround, pavement)
   group('skin', avenue)
   group('paint', lotMarks, frontMarks)
@@ -34,6 +34,10 @@ export default function tyler(group) {
   group('foliage', stacksYard)
   group('foliage', avenueTrees)
   group('foliage', wildEdge, lawns)
+}
+
+export default function tyler(group) {
+  tylerCore(group)
   group('skin', yards, streets)
   for (let i = 0; i < sectors; i++) {
     group('skin', homes(i))

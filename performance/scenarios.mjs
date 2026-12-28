@@ -1,3 +1,4 @@
+import { tylerCore } from '../scene/places/tyler/recipe.mjs'
 import { author } from '../scene/engine/author.mjs'
 import { places } from '../scene/places/index.mjs'
 import { publish } from '../scene/engine/world.mjs'
@@ -84,11 +85,10 @@ export function distributed(count) {
   return copies(origins.slice(0, count - 1))
 }
 
-export function quarters(site, extra = []) {
+export function quarters(site, extra = [], decorate) {
   function interior(group) {
-    site.recipe((surface, file, ...builders) => {
-      if (!file.endsWith('/around.js')) group(surface, file, ...builders)
-    })
+    tylerCore(group)
+    decorate?.(group)
   }
   const [x, z, width, depth] = site.extent
   const origins = [[0, 0], [width, 0], [0, -depth], [width, -depth]]

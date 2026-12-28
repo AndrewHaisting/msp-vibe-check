@@ -75,14 +75,15 @@ function festival(steps, planting) {
 }
 
 export function block(steps, { adjacent = false, planting = false } = {}) {
+  const decorate = steps ? group => group('skin', festival(steps, planting)) : null
   const sites = places.map(site => site.id === 'tyler' && steps ? {
     ...site,
     recipe(group) {
       site.recipe(group)
-      group('skin', 'performance/block.mjs', festival(steps, planting))
+      decorate(group)
     },
   } : site)
-  const catalog = adjacent ? quarters(sites.find(site => site.id === 'tyler')) : scenario(sites)
+  const catalog = adjacent ? quarters(places.find(site => site.id === 'tyler'), [], decorate) : scenario(sites)
   const test = catalog.sites.filter(site => site.id === 'tyler' || site.id.startsWith('sample-'))
   const counts = {}, packets = new Map()
   let baseMemory = 0, manifest = 0, fullTriangles = 0, staticTriangles = 0, lights = 0
