@@ -142,6 +142,7 @@ export function stream(parent, tools) {
     const selection = admission(candidates, {
       memory: capacity - detailReserve - far.memory - sheets.memory,
       draws: limits.draws - fixed.draws - far.draws - sheets.draws - grove.draws,
+      extras: Math.ceil(pages.draws / 8),
       shadows: limits.shadows - fixed.shadows - far.shadows - grove.shadows,
     }, Math.min(3, pixels * 1.2 / renderer.domElement.height))
     selection.draws += fixed.draws + far.draws + sheets.draws + grove.draws
@@ -154,7 +155,10 @@ export function stream(parent, tools) {
     for (const { tile, distance } of selection.admitted) {
       const priority = camera && !view.intersectsBox(tile.box) ? distance + 140 : distance
       const entry = cache.want(tile, priority)
-      if (!active.has(tile.key)) active.set(tile.key, { tile })
+      if (active.get(tile.key)?.entry !== entry) {
+        retire(tile.key)
+        active.set(tile.key, { tile, entry })
+      }
       const job = active.get(tile.key)
       if (!entry.value) continue
       job.pieces ??= entry.value.map(part => ({ part }))

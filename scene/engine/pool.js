@@ -8,11 +8,15 @@ export async function unpack(url, embedded, signal) {
 }
 
 export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, timeout = 6500, idle = 5000 }) {
-  const entries = new Map()
+  const entries = new Map(), included = new WeakMap()
+  const queued = []
   let pending = 0, memory = 0, peak = 0, received = 0, evicted = 0, epoch = 0
 
   function want(page, priority) {
-    let entry = entries.get(page.url)
+    let entry = page.slot != null && included.get(page)
+    if (entry) {
+      if (!entry.value && entry.epoch !== epoch) queued.push(entry)
+    } else entry = entries.get(page.url)
     if (!entry) {
       const { data, ...descriptor } = page
       entry = { page: descriptor, data, attempts: 0, priority, retry: 0 }
@@ -27,11 +31,36 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     return entry
   }
 
+  function ownMeshes(entry) {
+    entry.meshes = []
+    for (const part of entry.value) for (const page of part.pages) {
+      if (page.slot == null) continue
+      const data = new Uint8Array(page.data)
+      if (page.tier) {
+        page.data = data
+      } else {
+        const mesh = { page, data, tile: entry, attempts: 0 }
+        page.data = null
+        included.set(page, mesh)
+        entry.meshes.push(mesh)
+      }
+    }
+  }
+
+  function release(entry) {
+    entry.value?.dispose?.()
+    for (const mesh of entry.meshes ?? []) mesh.value?.dispose?.()
+  }
+
   function free(entry) {
     clearTimeout(entry.expiry)
     entry.request?.abort()
     if (entry.value) {
-      entry.value.dispose?.()
+      release(entry)
+      for (const mesh of entry.meshes ?? []) {
+        mesh.value = mesh.data = null
+        included.delete(mesh.page)
+      }
       entry.value = null
       memory -= entry.page.memory
       evicted++
@@ -41,6 +70,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
 
   function begin() {
     epoch++
+    queued.length = 0
   }
 
   async function request(entry) {
@@ -71,7 +101,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
 
   function advance(budget = 2) {
     const start = performance.now()
-    const wanted = [], spare = []
+    const wanted = queued.slice(), spare = []
     for (const entry of entries.values()) {
       if (entry.epoch === epoch) wanted.push(entry)
       else if (entry.value) spare.push(entry)
@@ -81,6 +111,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     if (spare.length && (memory > capacity * .65 || wanted.some(e => e.data))) spare.sort((a, b) => b.epoch - a.epoch)
     let ink = 0, reserved = 0, waiting = 0, failed = 0, skipped = 0, uploads = 0
     for (const entry of wanted) {
+      if (entry.tile) continue
       const size = entry.page.memory
       const covered = entry.page.type === 'ink' ? Math.min(size, inkBudget - ink) : 0
       if (reserved + size - covered > capacity) {
@@ -96,22 +127,31 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     for (const entry of wanted)
       if (entry.blocked && (entry.value || entry.data || entry.request)) free(entry)
     for (const entry of wanted) {
-      if (entry.blocked) continue
+      if (entry.blocked || entry.tile?.blocked) continue
       if (entry.value) continue
       if (entry.attempts >= 3) {
         failed++
         continue
       }
       if (entry.data && (uploads === 0 || performance.now() - start < budget) && uploads < 12) {
-        while (memory + entry.page.memory > limit && spare.length) free(spare.pop())
+        const cost = entry.tile ? 0 : entry.page.memory
+        while (memory + cost > limit && spare.length) free(spare.pop())
         try {
           entry.value = decode(entry.page, entry.data)
           entry.data = null
-          memory += entry.page.memory
+          if (entry.page.type === 'tile') ownMeshes(entry)
+          memory += cost
           peak = Math.max(peak, memory)
           uploads++
           continue
         } catch (error) {
+          entry.value = null
+          if (entry.tile) {
+            entry.error = error.message
+            entry.attempts = 3
+            failed++
+            continue
+          }
           fail(entry, error)
         }
       }
@@ -131,11 +171,12 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     for (const entry of entries.values()) {
       entry.attempts = entry.retry = 0
       entry.error = null
+      if (entry.meshes?.some(mesh => mesh.error)) free(entry)
     }
   }
 
   function releaseGraphics() {
-    for (const entry of entries.values()) entry.value?.dispose?.()
+    for (const entry of entries.values()) release(entry)
   }
 
   return { begin, want, advance, retry, stats, releaseGraphics, clear: () => entries.forEach(free) }
@@ -156,19 +197,21 @@ export function shadowCost(tile, distance, scale) {
 export function admission(candidates, limits, scale = Infinity) {
   candidates.sort((a, b) => a.distance - b.distance)
   const admitted = [], shared = new Set()
-  let memory = 0, draws = 0, shadows = 0, deferred = 0
+  let memory = 0, draws = 0, shadows = 0, deferred = 0, reserved = 0
   for (const item of candidates) {
     const { tile } = item
     const cost = shadowCost(tile, item.distance, scale)
     let bytes = tile.baseMemory
     for (const [key, size] of tile.shared ?? []) if (shared.has(key)) bytes -= size
-    if (memory + bytes > limits.memory || draws + tile.draws > limits.draws || shadows + cost > limits.shadows) {
+    if (memory + bytes > limits.memory || draws + tile.draws + reserved > limits.draws || shadows + cost > limits.shadows) {
       deferred++
       continue
     }
     for (const [key] of tile.shared ?? []) shared.add(key)
     memory += bytes
     draws += tile.draws
+    if (tile.extras && item.distance < 64 * scale)
+      reserved = Math.min(limits.extras ?? 0, reserved + tile.extras, limits.draws - draws)
     shadows += cost
     admitted.push(item)
   }

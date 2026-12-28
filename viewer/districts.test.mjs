@@ -169,6 +169,19 @@ test('admit complete foundations before refinement and leave oversize shells in 
   assert.equal(admission(lots, { ...limits, memory: 80, shadows: 899 }).admitted.length, 2)
 })
 
+test('nearby details take draws before a distant tile without forcing a reservation in flight', () => {
+  const lots = [0, 48, 120, 143].map((distance, i) => ({
+    distance, tile: { baseMemory: 100, draws: 6, extras: i === 0 ? 3 : 8, shadows: 5 },
+  }))
+  const limits = { draws: 24, extras: 6, memory: 500, shadows: 50 }
+  const close = admission(lots, limits, 1)
+  assert.equal(close.draws, 18)
+  assert.deepEqual(close.admitted, lots.slice(0, 3))
+  assert.equal(admission(lots, { ...limits, draws: 6 }, 1).admitted[0], lots[0])
+  assert.equal(admission(lots.map(row => ({ ...row, distance: row.distance + 100 })), limits, 1).draws, 24)
+  assert.equal(admission(lots.map(row => ({ ...row, tile: { ...row.tile, extras: 0 } })), limits, 1).draws, 24)
+})
+
 test('departing aborts downloads and a late response cannot populate a new visit', async () => {
   let finish, signal
   const cache = pool({ capacity: 20, fetch: (_, s) => new Promise(resolve => {
@@ -255,8 +268,8 @@ test('publishing validates place frames, emits a shared mesh once and retains pe
   const roots = tiles.map(tile => {
     const bytes = gunzipSync(store.get(tile.url.slice(2)))
     const [{ pages }] = readTile(bytes)
-    assert.ok(tile.memory >= bytes.length)
-    assert.equal(tile.baseMemory, tile.memory + pages[0].memory)
+    assert.ok(tile.memory >= Math.max(pages[0].data.length, pages[0].memory))
+    assert.equal(tile.baseMemory, tile.memory)
     assert.ok(pages[0].data.length)
     return pages[0].url
   })

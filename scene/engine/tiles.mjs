@@ -246,7 +246,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
   const margins = [], land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = [], roofs = []
   const ranges = new Map()
-  let draws = 0, shadows = 0, memory = 0, base = 0
+  let draws = 0, extras = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   const lit = [], detail = []
   for (const input of inputs) for (const { layout } of input.meshes ?? []) {
@@ -303,11 +303,15 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       if (page.tier && data.length >= 2048) {
         page.bytes = data.length
         packets.set(page.url.slice(2), data)
-      } else page.slot = buffers.push(raw) - 1
+      } else {
+        page.slot = buffers.push(raw) - 1
+        memory += page.tier ? raw.length : Math.max(page.memory, raw.length)
+      }
     }
     pages.push(...input.pages)
     for (const page of pages) {
       if (!page.attributes) programs.add(page.lighting ? 'instance/hardware' : (page.model ? 'instance/' : '') + page.surface)
+      if (page.tier) extras++
       if (page.tier && !page.cast) continue
       const count = page.model ? input.placements.filter(item => item.model === page.model).length : 1
       if (page.cast !== false && page.surface !== 'window' && page.surface !== 'paint') {
@@ -318,7 +322,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
         }
       }
       if (page.tier) continue
-      reserve(page)
+      if (page.slot == null) reserve(page)
       if (page.pattern) reserve(page.pattern)
       draws++
     }
@@ -336,7 +340,6 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     parts.push(manifest.body)
   }
   const raw = packet(parts, buffers)
-  if (buffers.length) memory += raw.length
   const data = parts.length ? gzipSync(raw) : null
   const url = data ? save(packets, 'tile', data) : undefined
   const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
@@ -345,7 +348,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     lit: lit.length ? lit : undefined,
     roofs: roofs.length ? roofs : undefined, resident: resident.length ? resident : undefined, blocks: blocks.length ? blocks : undefined,
     shadowRanges: ranges.size ? [...ranges] : undefined,
-    memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
+    memory, baseMemory: memory + base, draws, extras: extras || undefined, shadows, decks: walks.length ? walks : undefined,
     rowLights: rowLights.length ? rowLights : undefined, trees: trees.length ? trees : undefined,
     margins: margins.length ? margins : undefined, land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }
