@@ -13,7 +13,7 @@ export function controls({ canvas, camera, aim, keys }) {
     if (e.pointerType !== 'mouse' || !down) return
     const click = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5
     down = null
-    if (click && !locked() && !document.querySelector('#controls').hidden)
+    if (click && !canvas.hasAttribute('data-inspecting') && !locked() && !document.querySelector('#controls').hidden)
       canvas.requestPointerLock?.()?.catch?.(() => {})
   })
   document.addEventListener('pointerlockchange', () => {

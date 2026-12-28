@@ -1,51 +1,26 @@
-import { sunGLSL } from '../trails/sun.js'
-import { refine } from './refine.js'
-import { grades } from '../trails/grades.js'
-import { poolsGLSL } from '../trails/light.js'
-import { mapShader } from '../earth.js'
-import { streetsUV } from '../streets.js'
-import cityDepth from '../city-depth.glsl'
-import upland from './upland.glsl'
-import { toSun } from '../sky.js'
-import { subgrade } from '../parkway/grade.js'
-import { tylerFloor } from '../tyler/ground.js'
-import { ringFloor } from '../tyler/ring.js'
-import { avenueCut, avenueFloor } from '../avenue/road.js'
-import { trackBed } from './rail-bed.js'
+import { revealTest, bindReveal } from '../engine/reveal.js'
+import { relief } from './relief.js'
+import { embankment } from '../geography/floors.js'
+import { parkFloor } from '../geography/parkway-grade.js'
+import { avenueFloor } from '../geography/hennepin-approaches.js'
+import { cutUniforms, districtGround, replaceSurface } from '../engine/grade.js'
+import { sunGLSL } from '../environment/sun.js'
+import { poolsGLSL } from '../environment/path-light.js'
+import { district, surface } from './survey.js'
 import { rockGLSL } from './strata.js'
-import { shadeGLSL } from './shade.js'
-import { indexGround, overlays } from './ground.js'
+import { shadeGLSL } from '../environment/woodland-shade.js'
+import { ground, indexGround, overlays } from '../geography/ground.js'
 import * as T from 'three'
-import data from './terrain.json' with { type: 'json' }
-import { level } from './course.js'
 import { waveMap } from '../current.js'
-import { shore } from '../bank.js'
 
-import { unpack } from './encoding.js'
-
-function district(maps, shadows, night) {
-  return {
-    ...shadows.uniforms, toSun: { value: toSun }, night,
-    meridian: maps.meridian, lamps: maps.lamps, streetMap: maps.streetMap,
-  }
-}
-
-const projection = `
-  uniform sampler2D streetMap;
-  uniform float night;
-  uniform vec3 toSun;
-  ${streetsUV}
-  ${mapShader}
-  ${cityDepth}
-  ${upland}
-`
+const projection = 'uniform float night;\n' + surface
 
 export function surveyPatches(scene, maps, shadows, night) {
   const amount = { value: 0 }
   const material = new T.ShaderMaterial({
     uniforms: {
       ...T.UniformsUtils.clone(T.UniformsLib.lights),
-      ...district(maps, shadows, night), amount,
+      ...district(maps, shadows, night), amount, presence: { value: 1 },
     },
     lights: true, depthWrite: false, transparent: true,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
@@ -65,7 +40,7 @@ export function surveyPatches(scene, maps, shadows, night) {
       }`,
     fragmentShader: `
       varying vec3 site, slope;
-      uniform float amount;
+      uniform float amount, presence;
       #include <common>
       #include <packing>
       #include <bsdfs>
@@ -74,6 +49,7 @@ export function surveyPatches(scene, maps, shadows, night) {
       #include <shadowmask_pars_fragment>
       ${projection}
       void main(){
+        ${revealTest}
         vec3 c=plateau(site,normalize(slope),getShadowMask());
         gl_FragColor=vec4(c,amount);
         #include <tonemapping_fragment>
@@ -84,68 +60,38 @@ export function surveyPatches(scene, maps, shadows, night) {
   scene.traverse(obj => {
     if (obj.material?.userData.survey) patches.push(obj)
   })
-  const copies = patches.map(source => {
+  material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => bindReveal(material, mesh.parent)
+  function project(source) {
     const drape = new T.Mesh(source.geometry, material)
     drape.renderOrder = 20
     drape.receiveShadow = true
     drape.layers.set(1)
     source.add(drape)
     return drape
-  })
-  return height => {
+  }
+  const copies = patches.map(project)
+  function cover(height) {
     amount.value = T.MathUtils.smoothstep(height, 86, 260)
     for (const obj of copies) obj.visible = amount.value > 0
   }
+  cover.project = project
+  return cover
 }
 
 export function terrain(scene, maps, shadows, night) {
-  const [xs, zs, ys, dist, surface] = data.vertices.map((t) => unpack(t))
-  const [a, b, c] = data.faces.map((t, i) => unpack(t, i === 0))
-  const Index = xs.length > 65535 ? Uint32Array : Uint16Array
-  const geo = new T.BufferGeometry(),
-    original = new Float64Array(xs.length * 3),
-    soil = new Float32Array(xs.length * 4),
-    triangles = new Index(a.length * 3)
+  const { xyz, strata, index, surface, dist } = relief()
+  const geo = new T.BufferGeometry()
   overlays.length = 0
-  overlays.push(avenueFloor, tylerFloor, ringFloor)
-  for (let i = 0; i < xs.length; i++) {
-    const x = xs[i] / 4,
-      z = zs[i] / 4,
-      d = dist[i]
-    const water = level(x, z)
-    let y = d === 0 ? water - 0.38 : ys[i] / 5
-    if (d && d < 670) y = Math.max(water + 0.28, y)
-    if (d && d < 670 && ((x > 220 && x < 1550) || (x > 9060 && x < 9500))) {
-      const reach = Math.min(35, 3 + d * 1.5)
-      y = Math.max(y, level(x - reach, z - reach) + 0.32, level(x - reach, z + reach) + 0.32)
-    }
-    if (x >= -348 && x <= 236 && z > shore(x) - 13 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
-    if (x > -405 && x < 430 && z > 82 && z < 230 && (x >= -75.8 || z < 159))
-      y = Math.min(y, 3)
-    y = avenueCut(x, z, subgrade(x, z, y))
-    original[i * 3] = x
-    original[i * 3 + 1] = trackBed(x, z, y)
-    original[i * 3 + 2] = z
-    const kind = surface[i]
-    soil[i * 4] = y - water
-    soil[i * 4 + 1] = d
-    soil[i * 4 + 2] = kind === 1 ? 1 : kind === 3 ? 1.35 : 0
-    soil[i * 4 + 3] = kind === 2 ? 1 : 0
-  }
-  for (let i = 0; i < a.length; i++) {
-    triangles[i * 3] = a[i]
-    triangles[i * 3 + 1] = a[i] + c[i]
-    triangles[i * 3 + 2] = a[i] + b[i]
-  }
-  const { xyz, strata, index } = refine(original, soil, triangles, grades())
-  indexGround(xyz, index)
+  overlays.push(avenueFloor, parkFloor, embankment)
+  const mat = new T.MeshLambertMaterial()
+  const replacement = scene.userData.ground = districtGround((x, z) => ground(x, z), mat)
+  indexGround(xyz, index, replacement.height)
   geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   geo.setAttribute('strata', new T.BufferAttribute(strata, 4))
   geo.setIndex(new T.BufferAttribute(index, 1))
   geo.computeVertexNormals()
-  const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, district(maps, shadows, night))
+    Object.assign(s.uniforms, district(maps, shadows, night), replacement.uniforms)
     Object.assign(s.uniforms,scene.userData.sun)
     s.uniforms.pathLight = { value: scene.userData.pathLight }
     s.uniforms.woodlandShade = { value: scene.userData.woodlandShade }
@@ -162,10 +108,10 @@ export function terrain(scene, maps, shadows, night) {
       )
     s.fragmentShader =
       sunGLSL + poolsGLSL + shadeGLSL +
-      rockGLSL +
+      cutUniforms + rockGLSL +
       vary +
       `
-      uniform sampler2D grit, scree;
+      uniform sampler2D grit, scree, vergeGrain;
       ${projection}
       vec2 grainAt(vec3 p,vec3 w){
         vec2 sampleA=texture2D(grit,p.yz).ba;
@@ -178,7 +124,7 @@ export function terrain(scene, maps, shadows, night) {
         .replace('#include <shadowmap_pars_fragment>',
           '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
         .replace('#include <fog_fragment>', panorama)
-        .replace('#include <color_fragment>', sediment).replace(
+        .replace('#include <color_fragment>', replaceSurface + sediment).replace(
         '#include <normal_fragment_begin>',
         `
           #include <normal_fragment_begin>
@@ -208,7 +154,9 @@ const panorama = `
     turf*=shadow*clamp(.91+.22*grain+.22*rough.x,.46,1.36);
     turf*=mix(vec3(1.23,1.11,.82),vec3(.053,.084,.154),night);
     float green=smoothstep(-.016,.021,district.g-district.b)*smoothstep(-.034,.011,district.g-district.r);
+    vec3 paving=district;
     district=mix(district,turf,verge*mix(.34+.54*green,.32,night));
+    if(soil.z<0.)district=mix(district,vergeColor(paving,site,vergeGrain),-soil.z);
     gl_FragColor.rgb=mix(gl_FragColor.rgb,district,approach);
   }
   vec2 lawn=site.xz-vec2(1206.4,-201.05);

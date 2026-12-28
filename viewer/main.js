@@ -1,3 +1,7 @@
+import { environment } from '../scene/environment/calendar.js'
+import { districtReload } from './reload.js'
+import { inspector } from './inspector.js'
+import { daylight } from './daylight.js'
 import { compact } from '../scene/quality.js'
 import { MathUtils, WebGLRenderer } from 'three'
 import { createWorld } from '../scene/main.js'
@@ -61,9 +65,11 @@ async function start() {
   }
   addEventListener('resize', resize)
   resize()
+  daylight(camera, aim)
 
   const { close } = panels({ canvas, release })
   teleport({ canvas, camera, aim, home: world.camera.position, framePlace, release, close })
+  inspector(canvas, camera, world.districts, close)
   const display = instruments({ camera, aim })
   const lights = document.querySelectorAll('[data-light]')
   for (const button of lights)
@@ -74,9 +80,52 @@ async function start() {
       canvas.focus()
     }
 
+  if (environment.night) document.querySelector('[data-light="night"]').click()
+  if (location.hostname === '127.0.0.1') {
+    let saved
+    const key = 'river:' + location.href
+    try {
+      saved = JSON.parse(sessionStorage.getItem(key))
+      sessionStorage.removeItem(key)
+    } catch {}
+    if (saved && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+      camera.position.fromArray(saved.position)
+      aim.zoom = saved.fov / homeFov
+      aim.look(saved.yaw, saved.pitch)
+      elapsed = saved.elapsed
+      document.querySelector(saved.night ? '[data-light="night"]' : '[data-light="afternoon"]').click()
+    }
+    addEventListener('pagehide', () => {
+      const river = { position: camera.position.toArray(), yaw: aim.yaw, pitch: aim.pitch, fov: camera.fov, elapsed, night }
+      try { sessionStorage.setItem(key, JSON.stringify(river)) } catch {}
+    })
+  }
+
   function render(isNight) {
     world.update(elapsed, isNight)
     return world.render(camera)
+  }
+  const stream = document.querySelector('#stream')
+  const status = stream.querySelector('span')
+  const retry = stream.querySelector('button')
+  retry.onclick = () => {
+    world.retry()
+    dirty = true
+    canvas.focus()
+  }
+  let previous, settled
+  function feedback() {
+    const { state } = world.status
+    const complete = !dirty && state === 'ready'
+    if (complete !== settled) {
+      canvas.toggleAttribute('data-settled', complete)
+      settled = complete
+    }
+    if (state === previous) return
+    previous = state
+    stream.hidden = state === 'ready'
+    retry.hidden = state !== 'failed'
+    status.textContent = state === 'failed' ? 'Some scenery is unavailable.' : 'Loading nearby detail…'
   }
   const gl = renderer.getContext()
   let last
@@ -91,6 +140,7 @@ async function start() {
     if (!dirty && !moved && still.matches) return
     if (!still.matches) elapsed += dt
     dirty = render(night)
+    feedback()
   }
   function pause() {
     release()
@@ -136,7 +186,10 @@ async function start() {
       eye.fov = shot.fov ?? camera.fov
       eye.updateProjectionMatrix()
       const light = shot.night ?? night
-      await world.districts.prepare(eye.position)
+      await Promise.all([
+        world.districts.prepare(eye.position, canvas.height * eye.projectionMatrix.elements[5] / 2, undefined, eye),
+        world.prepareMaps(eye.position),
+      ])
       world.update(0, light)
       world.render(eye, true)
       return {
@@ -148,6 +201,10 @@ async function start() {
       }
     }
   }
+  if (DISTRICT_RELOAD) districtReload(world.districts, camera, canvas, () => {
+    dirty = true
+    draw(performance.now())
+  })
   renderer.setAnimationLoop(draw)
 }
 

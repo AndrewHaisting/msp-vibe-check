@@ -6,7 +6,7 @@ The coordinates are local meters. X increases roughly downstream. Positive Z fol
 
 ## Inputs and alignment
 
-- [OpenStreetMap](https://www.openstreetmap.org/copyright) provides the horizontal layout. `data-tools/map.py` linearizes longitude and latitude near the sign, then rotates them into the bridge axes. To review a refresh, download the [plan extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) as XML. Run `python3 scene/data-tools/map.py path/to/extract.osm > new-plan.json` and compare way IDs with `plan.json`. IDs, outlines and the corresponding roof fits can change.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) provides the horizontal layout. `data-tools/map.py` linearizes longitude and latitude near the sign, then rotates them into the bridge axes. To review a refresh, download the [plan extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.271,44.983,-93.254,44.993) as XML. Run `python3 scene/data-tools/map.py path/to/extract.osm > new-plan.json` and compare way IDs with `geography/plan.json`. IDs, outlines and the corresponding roof fits can change.
 - The [USGS 3DEP public point cloud](https://registry.opendata.aws/usgs-lidar/) is project [MN_CentralMissRiver_4_B22](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json). The horizontal coordinates were translated in Web Mercator, scaled by the cosine of the reference latitude and rotated using the same axes. A local selection of 83 point tiles retained 1,992,684 points. A wider selection of 121 tiles retained 3,184,266. The selections overlap. They sample the dataset at different resolutions.
 - The geometry combines fitted curves, manually selected cross sections and photo interpretation. The last decimal in a fit keeps adjoining parts aligned. It does not specify measurement accuracy.
 
@@ -38,12 +38,12 @@ The four red edges each show two runs. Separating red pixels and fitting paralle
 | Cables | Four fitted runs with midpoint height about 15.74 m and curvature coefficient 0.002564 m⁻¹. Estimated wrapped diameter 0.402 m. See [MnDOT bridge details](https://www.dot.state.mn.us/bridge/pdf/chapter-b.pdf#page=136). The clamps, suspender pairs and lamp mounts are simplified. |
 | Railing | Returns along the sidewalk show a repeated post interval near 8.93 m. The modeled handrail center is 20.21 m from the median. Curled iron, seams, post lights and abrasion follow photographs. |
 | Approach | [West Island Avenue](https://www.openstreetmap.org/way/908585608) crosses at Z ≈ −32 m, about 2.35 m above water. The [west](https://www.openstreetmap.org/way/157652961) and [east](https://www.openstreetmap.org/way/157652959) stair alignments are mapped. Step sizes, lighting and hidden surfaces are inferred. |
-| East channel | The [island road extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.2641,44.9850,-93.2581,44.9886) supplies centerlines and stops. The two road profiles in `avenue/road.js` combine these with nearby deck returns. |
+| East channel | The [island road extract](https://api.openstreetmap.org/api/0.6/map?bbox=-93.2641,44.9850,-93.2581,44.9886) supplies centerlines and stops. The two road profiles in `geography/hennepin-approaches.js` combine these with nearby deck returns. |
 | Hennepin downtown | The streets follow the [mapped bend](https://www.openstreetmap.org/way/139633886) on a grade estimated from USGS ground returns. At Z 261, 353 and 475 the medians near the centre of the road reached approximately Y 10.2, 10.4 and 11.0 m. The through lanes continue beyond 1st Street with simplified junctions and turns. |
 | At the railing | [Two](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_1.jpg) [views](https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_2.jpg) by Innotata guided the eye height, expansion joint and median placement. |
 | Bank | `bank.js` uses 28 cross sections. Columns give the waterline, six inland elevations and a canopy envelope. Ground and water classes separate the rock line from overhanging foliage. Individual rocks and driftwood are placed procedurally. The closest trees use a separate fit below. |
-| Island interior | `island.json` stores a 79 × 45 elevation grid at 5 m spacing. Each sample uses the median of nine nearby ground returns, with edge corrections at the channel. The 230 crown positions sample higher, irregular returns on a jittered grid with exclusions for roads and buildings. They are estimates of canopy cover. |
-| Buildings | Of 292 mapped plans, 259 yielded a ground and roof pair in `roofs.json`. Perimeter ground returns set the base. A smoothed 0.5 m height histogram chooses a roof peak with at least 27% support within 1.1 m. Other heights use levels or estimates. Stepped towers, facades and rooftops are simplified individually or by building type. |
+| Island interior | `geography/island.json` stores a 79 × 45 elevation grid at 5 m spacing. Each sample uses the median of nine nearby ground returns, with edge corrections at the channel. The 230 crown positions sample higher, irregular returns on a jittered grid with exclusions for roads and buildings. They are estimates of canopy cover. |
+| Buildings | Of 292 mapped plans, 259 yielded a ground and roof pair in `geography/roofs.json`. Perimeter ground returns set the base. A smoothed 0.5 m height histogram chooses a roof peak with at least 27% support within 1.1 m. Other heights use levels or estimates. Stepped towers, facades and rooftops are simplified individually or by building type. |
 | Far crossings | The [rail bridge](https://johnmarvigbridges.org/new/bridge.php?id=46) and [Third Avenue Bridge](https://www.dot.state.mn.us/historicbridges/2440.html) initially used approximate span rhythms. The flight build replaces both models. |
 
 ## Riverbank crowns
@@ -54,7 +54,7 @@ A denser 3DEP selection of 78 tiles retained 1,460,648 returns. The two strips a
 
 `data-tools/grove.py` groups returns in 0.78 m cells, dropping cells with fewer than five points. The 25,727 centers guide growth from 57 estimated trunks. Each target pulls on the nearest branch within 4 m until a branch reaches within 1.11 m of it. The branch directions, root positions, leaf density and two pale crowns are interpretations. The scan alone cannot establish individual tree counts, species or branch paths.
 
-The stored tree shapes include three adjustments for the view. Reduce the crown below the sign by 10.5% above 6 m to clear the green tubes. Lift the pale forks by 2.6% above 5 m and lower the adjacent foliage by 5% above 4 m. The browser adds the smallest twigs, leaf sprays and wind. The low scrub and more distant trees still use estimated spacing.
+The stored tree shapes in `geography/grove.json` include three adjustments for the view. Reduce the crown below the sign by 10.5% above 6 m to clear the green tubes. Lift the pale forks by 2.6% above 5 m and lower the adjacent foliage by 5% above 4 m. The browser adds the smallest twigs, leaf sprays and wind. The low scrub and more distant trees still use estimated spacing.
 
 At the island end of the bridge, three estimated eye positions at X = 41 m, Y = 14 m and Z = 6, 15 and 26 m identify the shoots visible from the walk. At startup, each nearby shoot traces to these points through the 0.75 m canopy grid. A clear sightline up to 16.65 m qualifies for individual leaves, and intervening foliage reduces that range. Other shoots retain curved sprays. These thresholds control rendering detail. The scan cannot resolve the leaf shapes or growth pattern.
 
@@ -178,7 +178,7 @@ and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge
 
 ### Paths on both banks
 
-The route and pavement extracts in `scene/trails` contain data from
+The route and pavement extracts in [geography](geography/) contain data from
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 Run `python scene/data-tools/loop.py --extract` after the street and terrain
@@ -216,7 +216,7 @@ and the treatment of unmarked crossings are illustrative.
 
 ### Boom Island and trail canopy
 
-For the infill in `trails/crowns.json`, a second [USGS 3DEP](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json) selection covered the central river at EPT depth 8, with depth 9 at Boom Island and near the mills. The 160 tiles yielded 4,428,536 samples after cropping. Candidate tops use high class 1 returns in 3 m cells, the median of five nearby ground samples and the vertical spread among 22 nearby unclassified returns. Mapped buildings, bridges, existing crown positions, pavement and mismatches with the rendered ground restrict the fit. The file holds 1,124 candidate X, Z and height triples. Crown shape, species and individual stem positions remain approximate.
+For the infill in `geography/crowns.json`, a second [USGS 3DEP](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json) selection covered the central river at EPT depth 8, with depth 9 at Boom Island and near the mills. The 160 tiles yielded 4,428,536 samples after cropping. Candidate tops use high class 1 returns in 3 m cells, the median of five nearby ground samples and the vertical spread among 22 nearby unclassified returns. Mapped buildings, bridges, existing crown positions, pavement and mismatches with the rendered ground restrict the fit. The file holds 1,124 candidate X, Z and height triples. Crown shape, species and individual stem positions remain approximate.
 
 The [MWMO photograph](https://commons.wikimedia.org/wiki/File:Boom_Island_Lighthouse_(49788091628).jpg) guided the taper, gallery, terrace and stone base. The highest unclassified return within 3.4 m of the mapped tower center was Y 14.62 m. The blue belt and circular motif use estimated proportions. The highest returns near shelters A, B and C reached Y 9.72, 9.53 and 9.49 m. Roof pitches, rafters, slides, dock fittings and shadows are interpretations. The two mapped pier ways locate the outer dock. The inner fingers and ramp are estimates based on the gallery and the available water in the modeled basin.
 

@@ -1,20 +1,21 @@
+import { geometryCatalog, structuralGeometry } from './compiled.mjs'
+import { residentTiles } from '../engine/resident.js'
 import { build } from 'esbuild'
-import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
+import { Scene, Matrix4, Vector3, Texture } from 'three'
 
 export async function study() {
   const script = await build({
     stdin: {
       resolveDir: import.meta.dirname + '/..',
       contents: `
-  export { structures } from './river/structures.js'
-  export { bridge } from './bridge.js'
-  export { city } from './city.js'
-  export { crossings } from './reach.js'
+  export { surveyDecks, walkingDeck } from './geography/floors.js'
+  export { masonry } from './library/masonry.js'
+  export { buildingMaterials } from './library/building.js'
+  export { city } from './engine/city.js'
   export { materials } from './model.js'
   export { terrain } from './river/terrain.js'
-  export { floorHeight } from './river/ground.js'
-  export { parkFloor, inPark } from './parkway/grade.js'
-  export { streets } from './trails/streets.js'
+  export { floorHeight } from './geography/ground.js'
+  export { parkFloor, inPark } from './geography/parkway-grade.js'
   export { slope } from './bank.js'
 `,
     },
@@ -29,24 +30,22 @@ export async function study() {
   const lib = await import(
     'data:text/javascript;base64,' + Buffer.from(script.outputFiles[0].contents).toString('base64')
   )
-  return { lib, scene: model(lib) }
+  const catalog = await geometryCatalog()
+  const { tiles, sites } = catalog
+  const scene = model(lib, residentTiles(tiles, sites))
+  const structures = await structuralGeometry(catalog)
+  scene.add(structures)
+  return { lib, scene, catalog }
 }
-function model(lib) {
+function model(lib, resident) {
   const scene = new Scene(),
     other = new Scene()
   lib.terrain(other)
   lib.slope(other, null)
-  lib.structures(scene)
+  lib.surveyDecks(resident.tiles)
   const m = lib.materials(() => new Texture())
-  lib.city(scene, m, {}, { cast() {} })
-  for (const name of ['bridge', 'crossings']) {
-    lib[name](scene, m)
-  }
-  const sign = new Mesh(new BoxGeometry(19.5, 30, 4))
-  sign.position.set(0.36, 20, 2.78)
-  sign.rotation.y = 0.32
-  sign.name = 'sign'
-  scene.add(sign)
+  lib.city(scene, {}, { cast() {}, instances() {} }, resident)
+  resident.mount(scene, { ...lib.masonry(scene, { value: 0 }), ...lib.buildingMaterials(m, { value: 0 }) })
   scene.updateMatrixWorld()
   return scene
 }

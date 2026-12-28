@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { walkStreets, strokes } from '../scene/street-plan.js'
+import { walkStreets, strokes } from '../scene/geography/street-plan.js'
 
 const data = readFileSync(new URL('../scene/assets/flight/streets.bin', import.meta.url))
 

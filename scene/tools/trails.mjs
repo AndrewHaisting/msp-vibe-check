@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
+import { tiledGeometry } from './compiled.mjs'
 import { study, triangles } from './geometry.mjs'
 import { MeshBVH } from 'three-mesh-bvh'
-import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide, Scene } from 'three'
-import network from '../trails/network.json' with { type: 'json' }
+import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide } from 'three'
+import network from '../geography/network.json' with { type: 'json' }
 
-const { lib, scene } = await study()
-const paving = new Scene()
-lib.streets(paving, { value: 0 })()
-paving.updateMatrixWorld()
+const { lib, scene, catalog } = await study()
+const paving = await tiledGeometry(page => page.surface === 'paving', catalog)
 
 function index(scene) {
   let positions = new Float32Array(1 << 20), used = 0
@@ -70,7 +69,8 @@ function report(label, parts, longitudinal) {
           const [u, lo] = profile[index-1], [v, hi] = profile[index]
           modeled = lo + (station-u)/(v-u)*(hi-lo)
         }
-        const y = longitudinal ? Math.max(ground, walk, bridge ? modeled : -Infinity) : modeled
+        const deck = lib.walkingDeck(x, z, modeled + .1)
+        const y = longitudinal ? Math.max(ground, walk, deck, bridge ? modeled : -Infinity) : modeled
         const reach = longitudinal ? .18 : .45
         ray.origin.set(x,y+reach,z)
         const paved = paths.hit(ray, 2*reach)

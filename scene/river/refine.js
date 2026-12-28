@@ -1,3 +1,36 @@
+import { level } from './course.js'
+
+export function gradeLayers(layers) {
+  const bounds = layers[0].bounds.map((q, i) =>
+    (i < 2 ? Math.min : Math.max)(...layers.map((l) => l.bounds[i])),
+  )
+  const bin = n => Math.floor(n / 48)
+  const [x0, z0, x1, z1] = bounds.map(bin)
+  const stride = x1 - x0 + 1
+  const index = (x, z) => x - x0 + (z - z0) * stride
+  const cells = new Array(stride * (z1 - z0 + 1))
+  for (const layer of layers) {
+    const [l, a, r, b] = layer.bounds.map(bin)
+    for (let z = a; z <= b; z++)
+      for (let x = l; x <= r; x++) (cells[index(x, z)] ??= []).push(layer)
+  }
+  const inside = (x, z, box) => x >= box[0] && x <= box[2] && z >= box[1] && z <= box[3]
+  const empty = []
+  const nearby = (x, z) => cells[index(bin(x), bin(z))] ?? empty
+  function spacing(x, z) {
+    let d = Infinity
+    for (const layer of nearby(x, z)) if (inside(x, z, layer.bounds)) d = Math.min(d, layer.spacing(x, z))
+    return d
+  }
+  function height(x, z, y, soil, i) {
+    let h = y
+    for (const layer of nearby(x, z)) if (inside(x, z, layer.bounds)) h = layer.height(x, z, h, soil, i)
+    if (h !== y) soil[i] = h - level(x, z)
+    return h
+  }
+  return { bounds, spacing, height }
+}
+
 export function refine(original, soil, triangles, { bounds, spacing, height }) {
   const [left, top, right, bottom] = bounds
   const size = original.length / 3

@@ -71,20 +71,41 @@ const composition = `
     gl_FragColor.rgb+=(d-.5)*.0055;
   }`
 
-export function samples(renderer, hdr) {
+export function colorTarget(renderer, multisample = !compact) {
   const gl = renderer.getContext()
-  const supported = (format) => gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES)
-  const color = supported(hdr ? gl.RGBA16F : gl.RGBA8)
-  const depth = supported(gl.DEPTH_COMPONENT24)
-  return [4, 2].find((n) => color?.includes(n) && depth?.includes(n)) || 0
+  const hdr = renderer.extensions.has('EXT_color_buffer_float')
+  const supported = format => gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES)
+  const depth = multisample && supported(gl.DEPTH_COMPONENT24)
+  function samples(format) {
+    if (!depth) return 0
+    const color = supported(format)
+    return [4, 2].find(n => color?.includes(n) && depth.includes(n)) || 0
+  }
+  if (!hdr) return { type: T.UnsignedByteType, format: T.RGBAFormat, samples: samples(gl.RGBA8) }
+  const packed = samples(gl.R11F_G11F_B10F), full = samples(gl.RGBA16F)
+  if (packed < full) return { type: T.HalfFloatType, format: T.RGBAFormat, samples: full }
+  return { type: T.UnsignedInt101111Type, format: T.RGBFormat, samples: packed }
 }
 
 export function film(renderer) {
-  let warm = false
-  renderer.domElement.addEventListener('webglcontextrestored', () => { warm = false })
+  let warm = false, compiled = false
+  renderer.domElement.addEventListener('webglcontextrestored', () => { warm = compiled = false })
+  function prepare(draw, target = null) {
+    draw.target = target
+    draw.compile = (root, lens, scene) => {
+      if (renderer.getContext().isContextLost()) return
+      renderer.setRenderTarget(target)
+      renderer.compile(root, lens, scene)
+      renderer.setRenderTarget(null)
+      renderer.getContext().flush()
+      if (!scene) compiled = true
+    }
+    return draw
+  }
   function paint(scene, camera) {
     if (warm) return renderer.render(scene, camera)
-    renderer.compile(scene, camera)
+    if (!compiled) renderer.compile(scene, camera)
+    for (const program of renderer.info.programs) program.getUniforms()
     const forced = []
     const seen = [new Set(), new Set()]
     scene.traverseVisible((obj) => {
@@ -105,7 +126,7 @@ export function film(renderer) {
   const capable = renderer.extensions.has('EXT_color_buffer_float')
   if (!capable) {
     renderer.toneMapping = T.ACESFilmicToneMapping
-    return paint
+    return prepare(paint)
   }
   const quad = new T.BufferGeometry()
   quad.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
@@ -122,12 +143,9 @@ export function film(renderer) {
     draw.frustumCulled = false
     return draw
   }
-  const target = new T.WebGLRenderTarget(1, 1, {
-    type: T.HalfFloatType,
-    samples: compact ? 0 : samples(renderer, capable),
-    resolveDepthBuffer: false,
-  })
-  const scratch = () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
+  const { type, format, samples } = colorTarget(renderer)
+  const target = new T.WebGLRenderTarget(1, 1, { type, format, samples, resolveDepthBuffer: false })
+  const scratch = () => new T.WebGLRenderTarget(1, 1, { type, format, depthBuffer: false })
   const levels = (compact ? [3, 9, 21] : [2, 6, 18]).map((divisor) => ({
     divisor,
     raw: scratch(),
@@ -174,6 +192,5 @@ export function film(renderer) {
     renderer.setRenderTarget(null)
     renderer.render(merge, lens)
   }
-  draw.target = target
-  return draw
+  return prepare(draw, target)
 }

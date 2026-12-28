@@ -1,9 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { plans, district } from '../scene/district.js'
-
-import { finishes, towers } from '../scene/skyline.js'
+import { plans } from '../scene/geography/building-plans.mjs'
+import { author } from '../scene/engine/author.mjs'
+import { finishes } from '../scene/library/wall-finishes.js'
+import { site as mail } from '../scene/places/main-post-office/recipe.mjs'
+import { site as center } from '../scene/places/ids-center/recipe.mjs'
+import { site as bank } from '../scene/places/wells-fargo-center/recipe.mjs'
+import { site as halo } from '../scene/places/capella-tower/recipe.mjs'
 
 const data = readFileSync(new URL('../scene/assets/flight/city.bin', import.meta.url))
 
@@ -27,31 +31,22 @@ test('the IDS shaft and Capella rim retain their own plans and the pool datum', 
 })
 
 test('the four mapped post office floors share a roof with the fitted wings', () => {
-  const parts = []
-  district(data, (path, base, top, floors, color, style, raised) => {
-    if (path.some(([x, z]) => Math.hypot(x - 238, z - 209) < 110)) {
-      parts.push([base, top, floors, raised])
-    }
-  })
+  const { blocks } = author(mail.recipe, mail)
+  assert.equal(blocks.length, 5)
+  assert.ok(blocks.every(block => block.shadowOnly))
+  const parts = blocks.map(({ base, top, floors, raised }) => [base, top, floors, raised])
   assert.ok(parts.some(([, top, n, raised]) => top === 30.6 && n === 4 && !raised))
   assert.ok(parts.some(([base, top, , raised]) => base === 30.6 && top === 35.8 && raised))
 })
 
 test('tower sections end at the surveyed setbacks and keep the halo open', () => {
-  const skyline = {}
-  plans(data, (id, path, base) => {
-    if (!towers[id]) return
-    const parts = (skyline[id] = [])
-    towers[id](
-      (outline, bottom, top, floors, color, style) => {
-        assert.ok(bottom < top && floors > 0 && outline.length >= 3)
-        parts.push({ outline, bottom, top, style })
-      },
-      path,
-      base,
-    )
-  })
-  const { ids, wells, capella } = skyline
+  function sections(site) {
+    return author(site.recipe, site).blocks.map(({ path: outline, base: bottom, top, floors, kind: style }) => {
+      assert.ok(bottom < top && floors > 0 && outline.length >= 3)
+      return { outline, bottom, top, style }
+    })
+  }
+  const ids = sections(center), wells = sections(bank), capella = sections(halo)
   const peak = (pieces) => Math.max(...pieces.map((p) => p.top))
   assert.ok(peak(ids) > 292 && peak(ids) < 294)
   assert.ok(peak(ids.filter((p) => p.style === finishes.IDS)) < 238)

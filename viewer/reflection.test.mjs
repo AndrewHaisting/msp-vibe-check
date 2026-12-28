@@ -1,9 +1,47 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Frustum, Matrix4, PerspectiveCamera, Vector3 } from 'three'
+import { Frustum, HalfFloatType, Matrix4, PerspectiveCamera, RGBAFormat, RGBFormat, UnsignedByteType, UnsignedInt101111Type, Vector3 } from 'three'
 import { pools } from '../scene/river/pools.js'
 import { planes, reflection, seesPool } from '../scene/reflection.js'
 import { level } from '../scene/river/course.js'
+import { colorTarget, film } from '../scene/film.js'
+
+test('packed HDR keeps coverage, matching depth and a path for standard color buffers', () => {
+  const gl = {
+    DEPTH_COMPONENT24: [4, 2], RGBA16F: [4, 2], RGBA8: [4], R11F_G11F_B10F: [2],
+    getInternalformatParameter: (_, values) => new Int32Array(values),
+  }
+  const renderer = { getContext: () => gl, extensions: { has: () => true } }
+  assert.deepEqual(colorTarget(renderer, true), { type: HalfFloatType, format: RGBAFormat, samples: 4 })
+  assert.deepEqual(colorTarget(renderer, false), { type: UnsignedInt101111Type, format: RGBFormat, samples: 0 })
+  gl.DEPTH_COMPONENT24 = [2]
+  assert.deepEqual(colorTarget(renderer, true), { type: UnsignedInt101111Type, format: RGBFormat, samples: 2 })
+  renderer.extensions.has = () => false
+  assert.deepEqual(colorTarget(renderer, true), { type: UnsignedByteType, format: RGBAFormat, samples: 0 })
+})
+
+test('resolve the inputs of hidden shaders before first paint and again after context restoration', () => {
+  const order = []
+  const renderer = {
+    domElement: new EventTarget(),
+    extensions: { has: () => false },
+    info: { programs: [] },
+    compile() {
+      order.push('compile')
+      this.info.programs = ['visible', 'hidden'].map(name => ({ getUniforms: () => order.push(name) }))
+    },
+    render() { order.push('paint') },
+  }
+  const draw = film(renderer)
+  const scene = { traverseVisible() {} }
+  draw(scene, {})
+  draw(scene, {})
+  assert.deepEqual(order, ['compile', 'visible', 'hidden', 'paint', 'paint'])
+  order.length = 0
+  renderer.domElement.dispatchEvent(new Event('webglcontextrestored'))
+  draw(scene, {})
+  assert.deepEqual(order, ['compile', 'visible', 'hidden', 'paint'])
+})
 
 function reflectionAt(x, y, z) {
   return planes(x, y, z, new Vector3())

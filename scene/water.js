@@ -1,16 +1,16 @@
-import { sunGLSL } from './trails/sun.js'
-import cityDepth from './city-depth.glsl'
-import { mapShader } from './earth.js'
+import { sunGLSL } from './environment/sun.js'
+import cityDepth from './environment/city-depth.glsl'
+import { mapShader } from './environment/earth.js'
 import upstream from './falls.glsl'
-import { shadeGLSL } from './river/shade.js'
+import { shadeGLSL } from './environment/woodland-shade.js'
 import { whitewater, spray } from './river/rapids.js'
 import { compact } from './quality.js'
 import * as T from 'three'
 import { pools } from './river/pools.js'
 import { reflection } from './reflection.js'
 import { waveMap, banks, flecks } from './current.js'
-import { gust } from './wind.js'
-import { toSun } from './sky.js'
+import { gust } from './environment/wind.js'
+import { toSun } from './environment/sky.js'
 
 const surface = `
   varying vec4 worldPosition;
@@ -244,15 +244,19 @@ export function river(scene, renderer, night, time, shadows) {
   water.renderOrder = 1
   scene.add(water)
   spray(scene, night, time)
-  return function reflect(root, c) {
+  return function reflect(root, c, refresh) {
     if (!water.visible || !water.layers.test(c.layers)) return
     for (const b of crossings) b.distance = (b.x - c.position.x) ** 2 + (b.z - c.position.z) ** 2
     crossings.sort((a, b) => a.distance - b.distance)
     for (let i = 0; i < spans.length; i++) {
       const b = crossings[i]
+      if (!b) {
+        sizes[i].set(-1, 0)
+        continue
+      }
       spans[i].set(b.x, b.z, b.dz, -b.dx)
       sizes[i].set(b.width * 0.5, b.height)
     }
-    if (c.position.y < 215) paint(root, c, water)
+    if (c.position.y < 215) paint(root, c, water, refresh)
   }
 }

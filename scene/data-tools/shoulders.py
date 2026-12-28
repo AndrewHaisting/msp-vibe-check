@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 
 
 def grade_paths(points, land, boundary, features):
-    data = json.loads(Path("scene/trails/network.json").read_text())
+    data = json.loads(Path("scene/geography/network.json").read_text())
     lines = []
     shelves = []
     cuts = []

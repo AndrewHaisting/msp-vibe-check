@@ -1,4 +1,4 @@
-export function sortParts(mesh) {
+export function sortParts(mesh, mapping) {
   const g = mesh.geometry,
     mat = mesh.material,
     coat = g.attributes.finish
@@ -37,6 +37,7 @@ export function sortParts(mesh) {
     order[i] = i
   }
   order.sort((i, j) => widths[j] - widths[i])
+  if (mapping) mapping.order = order
   function permute(attribute) {
     const { array, itemSize } = attribute
     const copy = array.slice()
@@ -50,6 +51,10 @@ export function sortParts(mesh) {
   const sorted = new Float32Array(mesh.count)
   for (let i = 0; i < order.length; i++) sorted[i] = widths[order[i]]
   return sorted
+}
+
+export function smallReflection(d, radius, scale, pixels) {
+  return d > 174 * scale && radius < d / pixels * 184
 }
 
 export function partCount(widths, threshold) {

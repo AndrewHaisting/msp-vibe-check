@@ -977,5 +977,260 @@
     "type": "geospatial_dataset",
     "publisher": "Hennepin County",
     "url": "https://gis.hennepin.us/arcgis/rest/services/Imagery/UTM_Aerial_1953/MapServer"
+  },
+  {
+    "id": "epic-hlod",
+    "title": "World Partition - Hierarchical Level of Detail",
+    "url": "https://dev.epicgames.com/documentation/unreal-engine/world-partition-hierarchical-level-of-detail-in-unreal-engine",
+    "publisher": "Epic Games",
+    "type": "other"
+  },
+  {
+    "id": "nasa-tiles",
+    "title": "3DTilesRendererJS",
+    "url": "https://github.com/NASA-AMMOS/3DTilesRendererJS",
+    "publisher": "NASA-AMMOS",
+    "type": "other"
+  },
+  {
+    "id": "three-compile",
+    "title": "WebGLRenderer",
+    "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+    "publisher": "Three.js",
+    "type": "other"
+  },
+  {
+    "id": "guerrilla-stream",
+    "title": "Streaming the World of Horizon Zero Dawn",
+    "url": "https://www.guerrilla-games.com/read/Streaming-the-World-of-Horizon-Zero-Dawn",
+    "publisher": "Guerrilla",
+    "type": "other"
+  },
+  {
+    "id": "meshopt-readme",
+    "title": "meshoptimizer",
+    "url": "https://github.com/zeux/meshoptimizer/blob/master/README.md",
+    "publisher": "Arseny Kapoulkine",
+    "type": "other"
+  },
+  {
+    "id": "usno-sun",
+    "title": "Computing Approximate Solar Coordinates",
+    "url": "https://aa.usno.navy.mil/faq/sun_approx",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "usno-alt",
+    "title": "Computing Altitude and Azimuth",
+    "url": "https://aa.usno.navy.mil/faq/alt_az",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "usno-sidereal",
+    "title": "Computing Approximate Sidereal Time",
+    "url": "https://aa.usno.navy.mil/faq/GAST",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "amur-maple",
+    "title": "Acer ginnala (Amur Maple)",
+    "url": "https://www.minnesotawildflowers.info/tree/amur-maple",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "silver-maple",
+    "title": "Acer saccharinum (Silver Maple)",
+    "url": "https://www.minnesotawildflowers.info/tree/silver-maple",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "rudbeckia",
+    "title": "Rudbeckia hirta (Black-eyed Susan)",
+    "url": "https://www.minnesotawildflowers.info/flower/black-eyed-susan",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "heliopsis",
+    "title": "Heliopsis helianthoides (Smooth Oxeye)",
+    "url": "https://www.minnesotawildflowers.info/flower/smooth-oxeye",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "maple-130433730",
+    "title": "Amur maple · St. Anthony West, July 31 2022",
+    "url": "https://www.inaturalist.org/observations/130433730",
+    "publisher": "liren via iNaturalist",
+    "type": "other"
+  },
+  {
+    "id": "susan-53010624",
+    "title": "Black-eyed Susan · St. Anthony West, July 13 2020",
+    "url": "https://www.inaturalist.org/observations/53010624",
+    "publisher": "nolankerr via iNaturalist",
+    "type": "other"
+  },
+  {
+    "id": "graco-habitat",
+    "title": "Graco Park Green Infrastructure",
+    "url": "https://www.mwmo.org/projects/graco-park-green-infrastructure/",
+    "publisher": "Mississippi Watershed Management Organization",
+    "type": "other"
+  },
+  {
+    "id": "graco-park",
+    "title": "First phase of Graco Park opens on the Northeast Minneapolis riverfront",
+    "url": "https://www.minneapolisparks.org/news/2024/09/25/first-phase-of-graco-park-opens-on-the-northeast-minneapolis-riverfront/",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "type": "other"
+  },
+  {
+    "id": "jg-guard",
+    "title": "SP-12 large oval LED bulkhead with cage · dimensions and fixings",
+    "url": "https://jgcoughtrie.com/app/uploads/2024/07/20241003_JG_COUGHTRIE_BROCHURE-SP-12-LARGE-OVAL-LED-BULKHEAD-WITH-CAGE_lowres.pdf",
+    "publisher": "J&G Coughtrie",
+    "type": "other"
+  },
+  {
+    "id": "bistro-socket",
+    "title": "Bistro lights · strand and socket drawings",
+    "url": "https://cdn2.toro.com/en/-/media/Files/Unique/spec_sheets_new/Bistro_Spec_Rev2.ashx",
+    "publisher": "Unique Lighting Systems",
+    "type": "other"
+  },
+  {
+    "id": "s14-string",
+    "title": "ADAPT Commercial String Light · S14 assembly",
+    "url": "https://tivolilighting.com/wp-content/uploads/Tivoli_Assets/Product_SpecSheet_Files/3077-ADAPT%20Commercial%20String%20Light_SS_10-16-25%20v2.pdf",
+    "publisher": "Tivoli Lighting",
+    "type": "other"
+  },
+  {
+    "id": "web-dev-rendering",
+    "title": "Rendering performance",
+    "url": "https://web.dev/articles/rendering-performance",
+    "publisher": "Google",
+    "type": "other"
+  },
+  {
+    "id": "web-dev-inp",
+    "title": "Interaction to Next Paint (INP)",
+    "url": "https://web.dev/articles/inp",
+    "publisher": "Google",
+    "type": "other"
+  },
+  {
+    "id": "mdn-clientwaitsync",
+    "title": "WebGL2RenderingContext: clientWaitSync() method",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/clientWaitSync",
+    "publisher": "MDN Web Docs",
+    "type": "other"
+  },
+  {
+    "id": "mdn-webgl-budget",
+    "title": "WebGL best practices",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices",
+    "publisher": "MDN Web Docs",
+    "type": "other"
+  },
+  {
+    "id": "meshopt-js",
+    "title": "meshoptimizer JavaScript bindings and simplification options",
+    "url": "https://github.com/zeux/meshoptimizer/blob/master/js/README.md",
+    "publisher": "Arseny Kapoulkine",
+    "type": "other"
+  },
+  {
+    "id": "epic-nanite-technical",
+    "title": "Nanite Technical Details",
+    "url": "https://dev.epicgames.com/documentation/unreal-engine/nanite-technical-details",
+    "publisher": "Epic Games",
+    "type": "other"
+  },
+  {
+    "id": "nasa-error",
+    "title": "3DTilesRendererJS core renderer API",
+    "url": "https://github.com/NASA-AMMOS/3DTilesRendererJS/blob/master/src/core/renderer/API.md",
+    "publisher": "NASA AMMOS",
+    "type": "other"
+  },
+  {
+    "id": "shelter-bauhaus",
+    "title": "Bauhaus Brew Labs · project photography",
+    "url": "https://shelterarchitecture.com/portfolio/bauhaus-brew-labs/",
+    "publisher": "Shelter Architecture",
+    "type": "other"
+  },
+  {
+    "id": "an-crown",
+    "title": "Assembly Line · Midwest edition, page 5",
+    "url": "https://www.usmodernist.org/AN/AN-MW-2014-10.pdf#page=5",
+    "publisher": "The Architect’s Newspaper",
+    "type": "other"
+  },
+  {
+    "id": "webgl-float-attachment",
+    "title": "WebGL EXT_color_buffer_float extension",
+    "url": "https://registry.khronos.org/webgl/extensions/EXT_color_buffer_float/",
+    "publisher": "Khronos Group",
+    "type": "other"
+  },
+  {
+    "id": "webgl-format-samples",
+    "title": "WebGL2RenderingContext.getInternalformatParameter",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/getInternalformatParameter",
+    "publisher": "MDN Web Docs",
+    "type": "other"
+  },
+  {
+    "id": "bluff-plan",
+    "title": "Father Hennepin Bluff Park design development plan and bandshell concept images",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/01/fhbpubi_design_development_drawings_2.pdf",
+    "type": "government_record"
+  },
+  {
+    "id": "stone-hill",
+    "type": "government_record",
+    "title": "James J. Hill Stone Arch Bridge (Bridge 27004)",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.mndot.net/historicbridges/27004.html"
+  },
+  {
+    "id": "sixth-greenway",
+    "title": "Central Mississippi Riverfront Regional Park master plan, Father Hennepin Bluff Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/_asset/899tbj/Central-Riverfront-Masterplan---FHP.pdf"
+  },
+  {
+    "id": "miller-ackerberg",
+    "title": "100 Years and Counting, A Look Inside the Miller Textile Building",
+    "type": "photograph",
+    "publisher": "The Ackerberg Group",
+    "url": "https://ackerberg.com/100-years-and-counting-a-look-inside-the-miller-textile-building/",
+    "locators": {
+      "cafe": {
+        "label": "Five Watt stair and blade sign",
+        "url": "https://ackerberg.com/wp-content/uploads/2018/07/fivewatt.jpg"
+      },
+      "terrace": {
+        "label": "HeadFlyer terrace and fire escape",
+        "url": "https://ackerberg.com/wp-content/uploads/2018/07/headflyer.jpg"
+      }
+    }
+  },
+  {
+    "id": "miller-footprint",
+    "title": "Miller Textile footprint, way 363977436",
+    "type": "geospatial_dataset",
+    "publisher": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/363977436"
   }
 ]

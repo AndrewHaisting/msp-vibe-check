@@ -11,6 +11,10 @@
 <body>
   <canvas aria-busy="true" tabindex="0" aria-label="Hennepin Avenue, Minneapolis" aria-describedby="tips"></canvas>
   <div id="notice" role="status">Loading the river…</div>
+  <div id="stream" hidden>
+    <span role="status"></span>
+    <button type="button" hidden>Retry</button>
+  </div>
   <div id="controls" hidden>
     <div class="fly-cross"></div>
     <div class="fly-pad" role="group" aria-label="Move" hidden><div class="fly-thumb"></div></div>
@@ -54,8 +58,21 @@
         <p>Drag the stick to move. Push to the rim for speed. Use the arrows to rise and descend. Pinch to zoom.</p>
       </div>
       <p>Heights use the water at the sign as zero. Tap the view to restore hidden controls.</p>
+      <label>Daylight · reload this view
+        <select id="daylight"><option value="">Summer afternoon</option></select>
+      </label>
+      <form id="clock">
+        <label for="when">Minneapolis local time</label>
+        <input id="when" type="datetime-local" min="1900-01-01T00:00" max="2099-12-31T23:59" required>
+        <button>Apply</button>
+      </form>
+      <button id="inspect" aria-controls="source" aria-expanded="false">Inspect scenery · I</button>
       <div><button id="hide">Hide controls</button><button id="dismiss">Done</button></div>
     </div>
+    <aside class="sheet" id="source" hidden aria-label="Scenery source">
+      <button id="leave-source" aria-label="Stop inspecting">Done</button>
+      <div aria-live="polite"></div>
+    </aside>
     <div id="teleport" class="sheet" role="group" aria-labelledby="teleport-title" hidden>
       <h2 id="teleport-title">Teleport to</h2>
       <div id="places"></div>

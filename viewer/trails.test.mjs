@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { indexGround, nearbyFaces } from '../scene/river/ground.js'
-import { drape, join } from '../scene/trails/ribbon.js'
-import { strips, onStrip, clearStrips, markStrip } from '../scene/trails/lines.js'
-import network from '../scene/trails/network.json' with { type: 'json' }
+import { indexGround, nearbyFaces } from '../scene/geography/ground.js'
+import { drape, join } from '../scene/geography/ribbon.js'
+import { strips, onStrip, clearStrips, markStrip } from '../scene/geography/lines.js'
+import network from '../scene/geography/network.json' with { type: 'json' }
 
 function inspect(parts, start) {
   const ids = new Set()

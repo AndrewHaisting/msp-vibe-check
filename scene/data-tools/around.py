@@ -3,7 +3,7 @@
 Usage: python scene/data-tools/around.py LOCAL.npy AREA.osm OUTPUT.json GROUND.json
 
 LOCAL.npy is the input of tyler.py. AREA.osm is an OpenStreetMap API extract.
-OUTPUT.json holds decimetres in the block frame of scene/tyler/frame.js and
+OUTPUT.json holds decimetres in the block frame of scene/places/tyler/frame.js and
 leaves out the block modeled by hand. GROUND.json is an eight metre height grid.
 """
 import json

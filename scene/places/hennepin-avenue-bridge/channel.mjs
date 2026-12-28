@@ -1,0 +1,34 @@
+import * as T from 'three'
+import { V } from '../../library/suspension/deck.mjs'
+import { directions, grade, outer, station } from '../../geography/hennepin.js'
+
+export function channelLights(lights, m) {
+  const {
+    details: { box, beam, place },
+    lens,
+    flare,
+  } = lights
+  const rim = new T.CylinderGeometry(0.146, 0.156, 0.041, 12)
+  const fresnel = new T.CylinderGeometry(0.116, 0.116, 0.172, 16)
+  const cap = V(1, 1, 1)
+  for (const side of directions) {
+    const x = side * (outer + 0.32)
+    for (const i of [4, 12.5, 21]) {
+      const z = station(i),
+        y = grade(z) - 2.958
+      const color = i === 12.5 ? 0x18ffc3 : 0xff1b0d
+      box(m.dark, x, y + 0.351, z, 0.391, 0.075, 0.398)
+      box(m.girder, x, y + 0.236, z, 0.172, 0.222, 0.178, 0x4c5458)
+      for (const d of directions) {
+        place(rim, m.dark, V(x, y + d * 0.109, z), cap)
+        for (const u of directions) {
+          const a = x + 0.104 * d,
+            b = z + 0.104 * u
+          beam(m.girder, [a, y - 0.129, b], [a, y + 0.123, b], 0.017, true)
+        }
+      }
+      place(fresnel, lens, V(x, y, z), cap, undefined, color)
+      flare(x, y, z, 1.45, color, 1.96)
+    }
+  }
+}

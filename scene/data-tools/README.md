@@ -12,23 +12,25 @@ OpenStreetMap (OSM) extract, named `mn.osm.pbf` in `.overnight-viewer/` and
 
 | Script | Purpose | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `map.py` | Project the island, bank, bridge and buildings into local coordinates | OSM XML file | Plan JSON on stdout for comparison with `scene/plan.json` |
-| `survey.py` | Sample USGS 3DEP lidar and fit island ground, canopy and roofs | 3DEP tiles and `scene/plan.json` | Review copies of `island.json` and `roofs.json` |
-| `grove.py` | Fit near-bank trees | 3DEP tiles and `scene/bank.js` | Review copy of `grove.json` |
-| `parkway.py` | Fit trees along West River Parkway | 3DEP tiles, planting positions and `scene/parkway/profile.js` via Node | Review copy of `allee.json` |
+| `map.py` | Project the island, bank, bridge and buildings into local coordinates | OSM XML file | Plan JSON on stdout for comparison with `scene/geography/plan.json` |
+| `survey.py` | Sample USGS 3DEP lidar and fit island ground, canopy and roofs | 3DEP tiles and `scene/geography/plan.json` | Review copies of `island.json` and `roofs.json` |
+| `grove.py` | Fit near-bank trees | 3DEP tiles and `scene/bank.js` | Review copy of `geography/grove.json` |
+| `parkway.py` | Fit trees along West River Parkway | 3DEP tiles, planting positions and `scene/geography/parkway.js` via Node | Review copy of `allee.json` |
 | `features.py` | Select nearby ways and sample city lidar | Minnesota PBF and 3DEP tiles | `ways.json` and `city.npy` |
 | `fetch.py` | Download flight imagery | Minnesota WMS, Landsat and NASA imagery | JPEGs, GeoTIFFs and neighboring scene arrays (`.npz`) |
 | `metro.py` | Rasterize roads for night lighting | Minnesota PBF | `metro.npy` |
+| `material-mips.mjs` | Generate the opening material levels using Chrome WebGL 2 and cwebp | Original gravel, grass, chips, aggregate and brick WebPs | Content-addressed WebPs in `scene/assets/opening/` |
+| `mips.mjs` | Build the opening maps and sky lighting with FFmpeg and libsvtav1 after publishing the atlas | `meridian.avif`, `lamps.avif`, `sky.avif` | `meridian-overview.avif`, `lamps-overview.avif`, `skylight.avif` |
 | `atlas.py` | Project and encode day, night and cloud textures | Imagery from `fetch.py`, `ways.json` and `metro.npy` | Cached `color.npy` and `glow.npy`, plus `meridian.avif`, `lamps.avif`, `earth.avif`, `night.avif` and `clouds.avif` |
-| `buildings.py` | Fit building heights and footprints | `scene/plan.json`, `ways.json` and `city.npy` | `city.bin` and `height-report.json` |
+| `buildings.py` | Fit building heights and footprints | `scene/geography/plan.json`, `ways.json` and `city.npy` | `city.bin` and `height-report.json` |
 | `streets.py` | Join street and trail centerlines | `ways.json` | `streets.bin` |
 | `river-map.py` | Extract river corridor geometry and tags | Minnesota PBF | `features.json` |
 | `river-scan.py` | Sample the river corridor | 3DEP tiles | `survey.npy` |
-| `loop.py` | Connect and grade paths and crossings | `survey.npy` and `loop.json` (extracted from the Minnesota PBF and `features.json`) | Cached `loop.json` and `scene/trails/network.json`, plus paving via `paving.py` |
-| `paving.py` | Build pavement geometry for `loop.py` | Route network and mapped ways | `scene/trails/paving.json` |
+| `loop.py` | Connect and grade paths and crossings | `survey.npy` and `loop.json` (extracted from the Minnesota PBF and `features.json`) | Cached `loop.json` and `scene/geography/network.json`, plus paving via `paving.py` |
+| `paving.py` | Build pavement geometry for `loop.py` | Route network and mapped ways | `scene/geography/paving.json` |
 | `terrain.py` | Triangulate the river and surrounding land | `features.json`, `survey.npy`, `flight/city.npy` and the trail network | `scene/river/terrain.json` and `pools.wkb` |
 | `upland.py` | Fit higher ground for `terrain.py` | City lidar, river geometry and mesh points | Ground samples and blended elevations in memory |
-| `shoulders.py` | Grade terrain along paths for `terrain.py` | `scene/trails/network.json` and land geometry | Shoulder points and a height adjustment function |
+| `shoulders.py` | Grade terrain along paths for `terrain.py` | `scene/geography/network.json` and land geometry | Shoulder points and a height adjustment function |
 | `woodland.py` | Locate likely tree crowns | `features.json`, `survey.npy` and `pools.wkb` | `scene/river/wood.json` and `wood.npy` |
 | `rivercodec.py` | Encode terrain, vegetation and pavement data | Numeric sequences | Differences or packed strings in memory |
 
@@ -103,6 +105,14 @@ the global maps. The azimuth seam repeats. The radial coordinate clamps.
   directory lists the source of each fitted height. Several riverfront
   buildings have additional tiers in `district.js`. Parapets, materials
   and window layouts are estimated.
+- `node scene/data-tools/furniture.mjs` prints candidate placements using
+  the OpenStreetMap features, trail survey and terrain in this checkout.
+  The output is an array of type, River X and Z, followed by an angle in
+  radians for fixtures, a size for pools or an endpoint for walls and fences.
+  Review the candidates against the bridge approaches before adding them to
+  a path recipe. In 011 that review excluded 20 lamps and the drinking
+  fountain at (2294.3, −1020.6). The editable placements live with each
+  place. This command leaves hand edits intact.
 - `streets.py` joins like sections of the street and trail network. The
   derived `streets.bin` carries the same ODbL license as the map extract.
   The renderer paints the centre lines, margins, markings and pools of
@@ -119,11 +129,11 @@ See the [credits](../SOURCES.md) for provenance and licenses.
 
 ## Tyler Street
 
-`tyler.py` fits the street-level ground around the Livefront block. `around.py` collects the buildings, roads, parking lots and tree crowns beyond it, along with a coarser ground grid. Both read 3DEP returns in the block frame of `scene/tyler/frame.js`. The returns sit about 2.2 m off the map and aerial there, so both scripts shift them onto the mapped walls.
+`tyler.py` fits the street-level ground around the Livefront block. `around.py` collects the buildings, roads, parking lots and tree crowns beyond it, along with a coarser ground grid. Both read 3DEP returns in the block frame of `scene/places/tyler/frame.js`. The returns sit about 2.2 m off the map and aerial there, so both scripts shift them onto the mapped walls.
 
 ```sh
-python scene/data-tools/tyler.py LOCAL.npy scene/tyler/ground.json
-python scene/data-tools/around.py LOCAL.npy AREA.osm scene/districts/tyler/around.json scene/tyler/ring.json
+python scene/data-tools/tyler.py LOCAL.npy scene/places/tyler/ground.json
+python scene/data-tools/around.py LOCAL.npy AREA.osm scene/places/tyler/around.json scene/places/tyler/ring.json
 ```
 
-Lidar gives each building its eave and ridge height. Wall colors, window positions and roof shapes in `scene/districts/tyler/around.js` are inferred.
+Lidar gives each building its eave and ridge height. Wall colors, window positions and roof shapes in `scene/places/tyler/around.js` are inferred.

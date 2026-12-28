@@ -1,0 +1,57 @@
+import { differences } from './difference.mjs'
+import { recorder } from './record.mjs'
+import { poses } from './approach.mjs'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { profiles, visit, withServer, save } from './lab.mjs'
+import { motionIssues } from './targets.mjs'
+import { frameStats } from './score.mjs'
+import { replay } from './route.mjs'
+
+const [folder, mode = 'both', against, clock = 'fixed'] = process.argv.slice(2)
+if (!folder || !['frames', 'timing', 'both'].includes(mode)) throw Error('Supply a new folder and optionally frames, timing or both, followed by a reference folder')
+if (!['fixed', 'wall'].includes(clock)) throw Error('Choose fixed or wall for image timing')
+await mkdir(folder)
+await withServer(async server => {
+  for (const profile of Object.keys(profiles)) for (const night of [false, true]) {
+    const key = profile + (night ? '-night' : '-day')
+    const path = poses.map(p => ({ ...p, night }))
+    const report = await visit(server, profile, async page => {
+      const result = { path, fov: profile === 'compact' ? 78 : 56 }
+      if (mode !== 'frames') {
+        await page.evaluate(() => {
+          const { view, compact, renderer } = window.riverBench
+          renderer.setAnimationLoop(null)
+          view.look(0, 0, compact ? 78 : 56)
+        })
+        const ride = await page.evaluate(replay, path)
+        result.fov = ride.fov
+        result.frames = ride.frames
+        result.summary = frameStats(ride.frames)
+        result.issues = motionIssues(result.summary, ride.frames.length)
+        if (result.issues.length || result.summary.lateFrames) process.exitCode = 1
+        console.log(key, result.summary, result.issues)
+      }
+      if (mode !== 'timing') {
+        const capture = await recorder(page, path, clock === 'wall')
+        result.capture = { clock, states: capture.states }
+        const deltas = []
+        for (let first = 0; first < path.length; first += 16) {
+          const steps = path.slice(first, first + 16)
+          const sheet = await capture.sheet(first, steps)
+          const name = '/' + key + '-' + first + '.png'
+          await writeFile(folder + name, Buffer.from(sheet.image.split(',')[1], 'base64'))
+          if (against) {
+            const old = 'data:image/png;base64,' + await readFile(against + name, 'base64')
+            deltas.push(...await page.evaluate(differences, { ...sheet, old, count: steps.length }))
+          }
+        }
+        result.deltas = deltas
+        const flags = deltas.filter(d => d.fraction > .005 || d.mean > 1)
+        if (flags.length) process.exitCode = 1
+        console.log(key, 'recorded', path.length, 'compared', deltas.length, 'review', flags.length)
+      }
+      return result
+    })
+    await save(folder + '/' + key + '.json', report)
+  }
+}, { root: process.env.RIVER_BASE })

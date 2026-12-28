@@ -119,3 +119,41 @@ a { position:fixed; right:6px; bottom:3px; color:white; font-size:10px; text-dec
   :root { --top:calc(8px + env(safe-area-inset-top)); --bottom:calc(15px + env(safe-area-inset-bottom)) }
   #tips { display:none }
 }
+
+#stream {
+  position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--bottom) + 44px);
+  display:flex; align-items:center; gap:12px; padding:10px 17px; border-radius:26px;
+  background:var(--glass); box-shadow:var(--halo); color:var(--paper);
+  font-size:13px; white-space:nowrap;
+}
+#stream button {
+  border:none; background:var(--paper); color:var(--ink); border-radius:20px;
+  padding:8px 14px; font-weight:600; cursor:pointer;
+}
+
+#clock { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; margin-bottom:14px }
+#clock label { grid-column:1/-1 }
+#clock input { color-scheme:dark; min-width:0; box-sizing:border-box; margin:0 }
+#daylight, #when {
+  display:block; width:100%; padding:9px; margin:6px 0 14px;
+  color:var(--paper); background:var(--ink); border:1px solid #ffffff45; border-radius:10px;
+  font:inherit; cursor:pointer;
+}
+
+canvas[data-inspecting] { cursor:crosshair }
+#inspect { margin:12px 0 8px }
+#source {
+  right:var(--right); line-height:1.42; font-size:14px; padding:16px;
+  overscroll-behavior:contain; touch-action:pan-y; overflow-wrap:anywhere;
+}
+#source strong, #source small, #source code, #source em { display:block }
+#source small { color:#c5e3ef; font-size:12px; margin-top:4px }
+#source strong { font-size:18px; margin-top:4px }
+#source p { margin:9px 0 2px }
+#source a { color:#c4eeff; position:static; background:none; padding:0; font-size:13px }
+#source code { font-size:12px; margin:7px 0; color:#b1dcff }
+#controls #leave-source { float:right; width:auto; margin:-4px -3px 0 6px; background:#ffffff1f }
+@media (max-width:740px) {
+  #source { top:auto; bottom:var(--bottom); max-height:40dvh }
+  #controls:has(#source:not([hidden])) :is(.fly-pad,.fly-lift) { display:none }
+}

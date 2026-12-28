@@ -1,9 +1,9 @@
 """Fit the Tyler Street ground grid from 3DEP class 2 returns.
 
-Usage: python scene/data-tools/tyler.py LOCAL.npy scene/tyler/ground.json
+Usage: python scene/data-tools/tyler.py LOCAL.npy scene/places/tyler/ground.json
 
 LOCAL.npy holds one row per return in the block frame described in
-scene/tyler/frame.js: x south along Tyler, elevation in River metres,
+scene/places/tyler/frame.js: x south along Tyler, elevation in River metres,
 z toward the street, then the ASPRS class. SHIFT_X and SHIFT_Z move the
 returns onto the OpenStreetMap and county aerial positions of the same walls.
 """

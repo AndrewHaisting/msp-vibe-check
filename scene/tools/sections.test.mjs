@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { BufferGeometry, Float32BufferAttribute, Matrix4 } from 'three'
-import { sections } from '../trails/sections.js'
+import { sections } from '../engine/sections.js'
 
 function strip() {
   const geo = new BufferGeometry()
