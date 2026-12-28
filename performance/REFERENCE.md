@@ -1,0 +1,20 @@
+# Checking scenery against run 010
+
+Use a checkout of the [archived city](https://github.com/AndrewHaisting/msp-vibe-check/tree/22e72c53eaa2fd5c987784bc4126977e3580adfd) with its own dependencies. Run the following in the candidate checkout with Chrome installed. Each command creates a **new** folder. The two full flight recordings take several gigabytes together.
+
+```sh
+mkdir -p .overnight-viewer
+original=../river-010
+RIVER_BASE="$original" node performance/reference.mjs .overnight-viewer/original
+node performance/reference.mjs .overnight-viewer/current .overnight-viewer/original
+RIVER_BASE="$original" node performance/mill.mjs .overnight-viewer/flight-010
+node performance/mill.mjs .overnight-viewer/flight-current both .overnight-viewer/flight-010
+```
+
+The [cameras](views.mjs) include the viewer stops plus approaches, skyline, deck, trail and detail views. Each camera gets an afternoon and a night frame at 1600 × 900. For a smaller comparison, append a regular expression matching camera names to the second reference command, for example `'guthrie|mill|ruins|gold-medal'`. The opening mesh inventory includes hidden and instanced geometry.
+
+The [walk sampler](walk.mjs) also replays both banks, crossing decks and their approaches from the path network. It takes the middle of equal subsegments no longer than a metre. A digest records the route coordinates and nominal elevation. Each height is the constrained camera Y in millimetres when descending from normal eye height toward the route. The [recorded heights](010-routes.json) came from 010 on Chrome. Use `node scene/tools/trails.mjs --check` to test mesh support separately. The original east bank has a 2.7 m gap near Nicollet and 12.2 m of obstructions in that check.
+
+[Mill District](mill.mjs) replays a continuous 1,624-frame approach at 60 Hz in the compact and desktop benchmark profiles. The path looks down into Mill Ruins Park, tracks past the mills at about 12 m/s and climbs toward the Guthrie before turning back. The `timing` pass checks full-resolution frame intervals and submission cost without readback. The separate `frames` pass draws each pose at the profile resolution and saves reduced PNGs, four frames per row, up to 16 per sheet. The filename gives the first frame, starting at zero. Use `both` for the full check.
+
+Compare matching RGB values with the maximum absolute channel difference. Review a view or frame if the mean exceeds 1 level or more than 0.5% of pixels differ by over 20 levels. These thresholds flag changes for inspection. Check their location, continuity in motion and close views before deciding what is acceptable. A simulated handset viewport does not measure sustained phone performance.
