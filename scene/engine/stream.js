@@ -1,3 +1,4 @@
+import { Vector3 } from 'three'
 import { sites, embedded } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
 import { maximumPlaces } from './grade.js'
@@ -33,7 +34,9 @@ export function stream(parent, tools, catalog = sites) {
     job.apron = null
   }
 
+  const lastEye = new Vector3()
   function select(position, pixels, camera) {
+    lastEye.copy(position)
     cache.begin()
     const candidates = []
     for (const site of search(position)) {
@@ -140,6 +143,22 @@ export function stream(parent, tools, catalog = sites) {
       }
       return limit
     },
+    snapshot() {
+      return { ...this.stats, capacity, sites: search(lastEye).map(site => {
+        const job = active.get(site)
+        const pages = new Map()
+        let triangles = 0
+        for (const mesh of job?.place?.group.children ?? []) {
+          const page = mesh.userData.source?.page
+          if (!page) continue
+          pages.set(page.url, page.memory)
+          if (mesh.visible) triangles += page.triangles * (page.model ? mesh.count : 1)
+        }
+        return { id: site.id, min: site.box.min.toArray(), max: site.box.max.toArray(),
+          mounted: Boolean(job?.place?.mounted), admitted: Boolean(job), triangles,
+          pages: pages.size, meshBytes: [...pages.values()].reduce((a, b) => a + b, 0) }
+      }), eye: lastEye.toArray() }
+    },
     inspect(ray) {
       const hits = []
       ray.layers.set(1)
@@ -155,7 +174,11 @@ export function stream(parent, tools, catalog = sites) {
       const item = hit.object.userData.item?.(hit.instanceId)
       const source = item?.source ?? sources[ends.findIndex(end => hit.faceIndex < end)]
       const finish = finishes[hit.object.geometry.getAttribute('trait').getX(hit.face.a)]
-      return { site, model, file, surface, hardware: Boolean(shadow), source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
+      const { page } = hit.object.userData.source
+      const cost = page && { tier: page.tier, role: page.role, triangles: page.triangles,
+        meshBytes: page.memory, poseBytes: model ? 32 : 0, indexBytes: model ? 4 : 0, url: page.url }
+      const users = model && catalog.filter(site => site.models?.includes(model)).map(site => site.id)
+      return { cost, users, site, model, file, surface, hardware: Boolean(shadow), source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
     },
     update(camera) {
       if (preparing) return true

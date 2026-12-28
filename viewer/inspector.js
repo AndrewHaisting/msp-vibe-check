@@ -1,3 +1,4 @@
+import { districtMap } from './district-map.js'
 import { Raycaster } from 'three'
 
 export function inspector(canvas, camera, districts, close) {
@@ -15,16 +16,22 @@ export function inspector(canvas, camera, districts, close) {
     }
     readout.append(node)
   }
-  function pick(x = 0, y = 0) {
+  function inspect(x = 0, y = 0) {
     camera.updateMatrixWorld()
     ray.setFromCamera({ x, y }, camera)
     ray.near = camera.near
-    const hit = districts.inspect(ray)
+    return districts.inspect(ray)
+  }
+  if (JOURNAL_CAPTURE || location.hostname === '127.0.0.1')
+    window.riverInspect = { pick: inspect, snapshot: () => districts.snapshot() }
+  function pick(x, y) {
+    const hit = inspect(x, y)
     readout.replaceChildren()
     pane.scrollTop = 0
     if (!hit) {
       write('strong', 'Inspect scenery')
       write('p', 'Tap a building or plant in a streamed area. Try Livefront or Graco Park in Teleport.')
+      districtMap(readout, districts.snapshot(), write)
       return
     }
     const { site, source, finish, model, item, species, point, file, surface, hardware } = hit
@@ -50,6 +57,15 @@ export function inspector(canvas, camera, districts, close) {
     write('code', surface === 'lettering' ? 'scene/library/letters.js' : 'scene/library/noise.js')
     const position = item?.at ?? point
     write('small', (item ? 'Local root' : 'World hit') + ' · ' + position.map(n => n.toFixed(2)).join(', ') + ' m')
+    if (hit.cost) {
+      const { tier, role, triangles, meshBytes, poseBytes, indexBytes } = hit.cost
+      write('p', 'Tier ' + tier + ' · ' + (role ?? 'mesh') + ' · ' + triangles + ' triangles · ' + meshBytes + ' B shared page')
+      if (model) {
+        write('small', poseBytes + ' B pose + ' + indexBytes + ' B per page index')
+        write('small', 'Used in ' + hit.users.join(', '))
+      }
+    }
+    districtMap(readout, districts.snapshot(), write)
     if (item) write('small', 'Size ' + item.height.toFixed(2) + ' m · seed ' + item.seed)
   }
   function toggle(active) {

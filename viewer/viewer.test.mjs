@@ -490,6 +490,9 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
     await page.keyboard.press('i')
     await page.touchscreen.tap(520, 360)
     const source = await page.locator('#source').innerText()
+    assert.match(source, /scene\/places\/[^\s]+:\d+/)
+    const snapshot = await page.evaluate(() => window.riverInspect.snapshot())
+    assert.ok(snapshot.sites.some(site => site.mounted && site.meshBytes > 0 && site.triangles > 0))
     assert.match(source, builder)
     assert.match(source, detail)
     assert.match(source, /scene\/places\//)
@@ -601,4 +604,30 @@ test('a corrupt root page keeps the whole fallback until a retry can replace it'
   await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
   assert.equal(attempts, 4)
   assert.equal(good - before, 1)
+})
+
+test('local reload restores the moved camera and night lighting', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.goto(server.url + '?sun=june')
+  await page.waitForFunction(() => window.riverBench)
+  await page.evaluate(() => {
+    const { view, aim } = window.riverBench
+    view.camera.position.set(-644, 17, -2068)
+    aim.zoom = .8
+    aim.look(.54, .26)
+    document.querySelector('[data-light="night"]').click()
+  })
+  const read = () => page.evaluate(() => {
+    const { view: { camera }, aim } = window.riverBench
+    return [camera.position.toArray(), aim.yaw, aim.pitch, camera.fov,
+      document.querySelector('[data-light="night"]').getAttribute('aria-pressed')]
+  })
+  const before = await read()
+  await page.reload()
+  await page.waitForFunction(() => window.riverBench)
+  assert.deepEqual(await read(), before)
 })

@@ -18,7 +18,7 @@ const unit = v => {
   return v.map(n => n / length)
 }
 
-export function mason() {
+export function mason(trace) {
   let vertices = 0, corners = 0, room = 4096, slots = 8192
   let position = new Float32Array(room * 3), bytes = new Uint8Array(room * 12), index = new Uint32Array(slots)
   const spans = []
@@ -185,7 +185,7 @@ export function mason() {
           bounds[k + 3] = Math.max(bounds[k + 3], v)
         }
       }
-      spans.push({ tolerance, start, first, vertices: vertices - start, corners: corners - first, bounds, kind: args[0] })
+      spans.push({ source: trace?.(), tolerance, start, first, vertices: vertices - start, corners: corners - first, bounds, kind: args[0] })
     }
   }
 

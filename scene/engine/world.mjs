@@ -5,7 +5,6 @@ import { pack } from './compile.mjs'
 import { encodeManifest } from './manifest.js'
 import { author } from './author.mjs'
 
-
 function validate({ id, origin, heading, floor, extent, coverage, surround }, ids) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || ids.has(id)) throw Error('Invalid or duplicate place ' + id)
   if (origin?.length !== 2 || extent?.length !== 4 ||
@@ -39,7 +38,8 @@ export function publish(write, sources, compose = author, shared = new Map()) {
     const baseMemory = manifest.pages.reduce((total, page) => total + (page.tier ? 0 : page.memory), memory)
     const url = store(site.id + '.bin', data)
     const pavingGrid = sampleGround(content.parts, site, ground)
-    sites.push({ ...site, roofs, pavingGrid, graded: ground ? true : undefined, url, bytes: data.length, memory, baseMemory })
+    const models = [...new Set(manifest.placements.map(item => item.model))]
+    sites.push({ ...site, models, roofs, pavingGrid, graded: ground ? true : undefined, url, bytes: data.length, memory, baseMemory })
   }
   return { sites, programs: [...programs] }
 }

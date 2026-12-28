@@ -1,3 +1,4 @@
+import { placementSource } from './trace.mjs'
 import { ShapeUtils, Vector2 } from 'three'
 import { mason } from '../library/mason.js'
 import { species } from '../library/species.mjs'
@@ -11,13 +12,14 @@ export function author(recipe) {
   function group(surface, ...builders) {
     const file = typeof builders[0] === 'string' ? builders.shift() : ''
     for (const build of builders) {
-      const make = mason()
       const source = file ? file + ' · ' + build.name : build.name
-      const letters = { write: (...args) => lettering.push({ source, args }) }
+      const trace = () => placementSource(source)
+      const make = mason(trace)
+      const letters = { write: (...args) => lettering.push({ source: trace(), args }) }
       function place(model, at, height, seed = 0, width = 1, { yaw } = {}) {
         if (at.length !== 3 || !(height > 0 && width > 0) ||
           ![...at, height, seed, width, yaw ?? 0].every(Number.isFinite)) throw Error('Invalid placement in ' + source)
-        const item = { model, at, height, seed, width, yaw, source }
+        const item = { model, at, height, seed, width, yaw, source: trace() }
         placements.push(item)
         return item
       }

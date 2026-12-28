@@ -79,7 +79,12 @@ async function start() {
     }
 
   if (location.hostname === '127.0.0.1') {
-    const saved = history.state?.river
+    let saved
+    const key = 'river:' + location.href
+    try {
+      saved = JSON.parse(sessionStorage.getItem(key))
+      sessionStorage.removeItem(key)
+    } catch {}
     if (saved && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
       camera.position.fromArray(saved.position)
       aim.zoom = saved.fov / homeFov
@@ -89,7 +94,7 @@ async function start() {
     }
     addEventListener('pagehide', () => {
       const river = { position: camera.position.toArray(), yaw: aim.yaw, pitch: aim.pitch, fov: camera.fov, elapsed, night }
-      history.replaceState({ ...history.state, river }, '')
+      try { sessionStorage.setItem(key, JSON.stringify(river)) } catch {}
     })
   }
 

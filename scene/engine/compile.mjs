@@ -68,8 +68,9 @@ export function pack({ parts, fixtures, lettering, placements, flora, rooms = []
       const sources = [], ends = []
       let triangles = 0
       for (const { part, span } of batch) {
-        if (part.source !== sources.at(-1)) {
-          sources.push(part.source)
+        const source = span.source ?? part.source
+        if (source !== sources.at(-1)) {
+          sources.push(source)
           ends.push(0)
         }
         triangles += span.corners / 3
