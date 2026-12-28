@@ -1,0 +1,337 @@
+[
+  {
+    "components": [
+      "sky",
+      "atmosphere",
+      "environment",
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "The 008 sun already stood within a quarter of a degree of the showcase sun, yet every view looked colder and flatter. The loss was in the sky, light colour and film response.",
+    "evidence": "Matched frames of the opening and bridge deck, plus nine other hours, seasons and heights from sunrise to 5 km up.",
+    "approach": "I brought back the showcase cloud photograph, film curve, three-size glow and valley haze. The old world was fixed at one hour, so I measured its light as a ratio against the physical sky at that hour and apply the same ratio all day. The photograph turns to keep its bright patch near the sun. A small copy of the picture loads first and the full one follows after the first view.",
+    "result": "The opening sky now matches both benchmarks and other hours stay believable. The first trial turned the whole sunrise sky orange, so only clouds near the sun take its colour. Glare taken from neighbouring pixels put white specks on the horizon at 400 m until I moved it outside the branch. The clouds no longer drift with the wind as separate shapes, and mornings show the thick western cloud bank in the east.",
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "nextIdeas": [
+      "Give the ground its street light at night, which is now the largest difference from both benchmarks."
+    ],
+    "startedAt": "2026-12-28T00:08:06.391Z",
+    "timestamp": "2026-12-28T00:13:02.793Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1929612,
+      "cachedInputTokens": 1793960,
+      "outputTokens": 18632
+    },
+    "nestedStudyIds": [],
+    "title": "Bring back the showcase evening light and clouds",
+    "commits": [
+      "840ba52ba8cfa2a8dd45c12524847c8dbe753a14"
+    ],
+    "frames": [
+      {
+        "file": "sky-hours.webp",
+        "role": "after",
+        "caption": "One cloud photograph relit for nine hours, seasons and heights. Dawn and dusk turn gold, winter noon stays blue."
+      },
+      {
+        "file": "opening-sky.webp",
+        "role": "after",
+        "caption": "The opening in 008, Codex 008 and this change, left to right. The sky and warm light now agree. Trees, sign paint and water still differ."
+      }
+    ],
+    "id": "bring-back-the-showcase-evening-light-and-clouds",
+    "researchRefs": []
+  },
+  {
+    "title": "Let landmarks bring their own finishes, starting with the sign and Hennepin",
+    "reconstructed": true,
+    "commits": [
+      "01948b3890401d41bb3e43dfd022e07b3bc3a051"
+    ],
+    "components": [
+      "bridge",
+      "sign",
+      "bridge-lighting",
+      "bulbs",
+      "enamel",
+      "railing",
+      "renderer"
+    ],
+    "disciplines": [
+      "materials",
+      "lighting",
+      "rendering",
+      "tooling"
+    ],
+    "magnitude": "massive",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "In 008 I turned every authored surface into one of 29 shared finishes. The stains, porcelain seams, cable wrapping and all the night light written for the bridge and sign were dropped on the way.",
+    "evidence": "Eighteen matched views against the showcase from arm's length to 100 m, and six against Codex 008. I looked at the light around each socket, the cable clamps and the wear on the railings, by day and night.",
+    "approach": "A place can now describe a craft: a photo, a coating and its own night light, written in the landmark's coordinates. Crafts travel with the city catalogue and draw through one shader per landmark, on the same streamed tiles. The bridge's original finishes moved over almost unchanged. The sign's bulb light is baked into a picture, its porcelain seams and runnels are computed from the same pattern, and bulbs now look like frosted glass by day. Lamps gained halos.",
+    "result": "The bridge and sign now sit close to both benchmarks, including the floodlit towers, sidewalk pools, lanterns and lit letters. The first render showed how much was missing, because the sign had been trying to light thousands of bulbs with eight lamps per surface. The underside of the deck uses a simpler skylight estimate than the showcase, the tower caps are still dark by day, and trees beside the sign glow a little more orange than before. I began this work without opening a journal interval, so time and usage are unknown.",
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "frames": [
+      {
+        "file": "hennepin-night.webp",
+        "role": "diagnostic",
+        "caption": "Hennepin at night in 008, Codex 008 and this change, left to right. The pavement, railings, cables and towers carry their light again."
+      },
+      {
+        "file": "sockets-night.webp",
+        "role": "diagnostic",
+        "caption": "The light around each socket at one metre: 008, showcase and this change. The baked glow now pools on the enamel, and a dead bulb stays dark."
+      },
+      {
+        "file": "railing-close.webp",
+        "role": "diagnostic",
+        "caption": "Railing at half a metre: 008, showcase and this change. Look for rust specks, brushed highlights and the runoff below the post."
+      }
+    ],
+    "id": "let-landmarks-bring-their-own-finishes-starting-with-the-sign-and-hennepin",
+    "timestamp": "2026-12-28T00:26:44.773Z",
+    "usage": null,
+    "researchRefs": []
+  },
+  {
+    "title": "Stop stretching leaves, and give the river finer ripples",
+    "components": [
+      "canopy",
+      "leaves",
+      "water-surface",
+      "renderer"
+    ],
+    "disciplines": [
+      "materials",
+      "rendering",
+      "performance"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "Crowns looked like flat fir boughs beside both benchmarks. The river showed broad wobbling reflections where the benchmarks show short wind ripples.",
+    "evidence": "One engine flaw explained most of the foliage gap. Each tree's spread scaled its leaf pictures sideways as well as its branches. On the water, broad noise bent the reflection instead of roughening it.",
+    "approach": "A leaf vertex now stores the middle of its spray and a separate offset in four bytes that were unused, so spread moves sprays without stretching them. Crowns are lit from the sky, sun and depth inside the crown, with soft edges from multisampling. The river reads small waves from a 256-pixel slope map and smears the reflection by the waves too small to draw. I followed the showcase's wave sizes.",
+    "result": "The bank and opening sit close to both benchmarks. Within three metres leaves are still larger than the showcase's individual sprigs. Drifting foam flecks and the calmer strip along each bank are not back.",
+    "measurements": [
+      {
+        "metric": "desktop river frame cost",
+        "value": 8.3,
+        "unit": "ms",
+        "context": "start of 009"
+      },
+      {
+        "metric": "desktop river frame cost",
+        "value": 5.7,
+        "unit": "ms",
+        "context": "with this change"
+      },
+      {
+        "metric": "phone-size river frame cost",
+        "value": 2,
+        "unit": "ms",
+        "context": "with this change, on the desktop GPU"
+      },
+      {
+        "metric": "desktop startup download",
+        "value": 3.08,
+        "unit": "MB",
+        "context": "with this change"
+      }
+    ],
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "startedAt": "2026-12-28T00:28:54.245Z",
+    "timestamp": "2026-12-28T00:37:20.470Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2702124,
+      "cachedInputTokens": 2531075,
+      "outputTokens": 17727
+    },
+    "nestedStudyIds": [],
+    "commits": [
+      "e88ed2258a5447410d9c1c5497d7da829aa2a2b3"
+    ],
+    "frames": [
+      {
+        "file": "bank-foliage.webp",
+        "role": "diagnostic",
+        "caption": "The east bank from 110 m: 008, Codex 008 and this change. Crowns lose the flat fir-bough shape, and the sign reflection stands upright."
+      },
+      {
+        "file": "opening-water.webp",
+        "role": "diagnostic",
+        "caption": "The opening: 008, Codex 008 and this change. Wind ripples are finer and the river is brown under blue sky."
+      }
+    ],
+    "id": "stop-stretching-leaves-and-give-the-river-finer-ripples",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "skyline",
+      "buildings",
+      "environment",
+      "atmosphere",
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting",
+      "materials",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "From the air, 008 had brown roofs, flat glass and streets that went black at night. Both benchmarks show pale roofs, reflective towers and a lit street grid.",
+    "evidence": "Six matched views from street level to 400 m, by day and night, against 008 and Codex 008. The showcase's roof patterns, office lighting and street-light map were still in the repository but unused by the engine.",
+    "approach": "I brought the showcase's roof and façade rules into the shared shaders. Its street-light map now lights roads, open ground, trees and the lowest floors. Glass checks the height map for neighbors to reflect. I also thickened high-altitude haze to match the benchmark's atmosphere, not to save rendering time. My first pass was about four times too bright on the streets, so I reduced it by eye.",
+    "result": "I kept it because the city now reads much like Codex 008 in all six views, and the performance run still passes. Lower floors of glass towers are too dark, distant highways are dimmer, the river is bluer from above, and grass near the streets is darker at night. The desktop roof view rose to 9.4 ms, close to the 10 ms limit.",
+    "measurements": [
+      {
+        "metric": "desktop roof view frame cost",
+        "value": 8.7,
+        "unit": "ms",
+        "context": "before this change, 2190×1369, day"
+      },
+      {
+        "metric": "desktop roof view frame cost",
+        "value": 9.4,
+        "unit": "ms",
+        "context": "with this change, 2190×1369, day"
+      },
+      {
+        "metric": "phone-size flight frame cost",
+        "value": 4,
+        "unit": "ms",
+        "context": "with this change, 560×1113 on the desktop GPU, day"
+      },
+      {
+        "metric": "desktop p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "with this change, full route"
+      },
+      {
+        "metric": "desktop startup download",
+        "value": 3.03,
+        "unit": "MB",
+        "context": "with this change"
+      },
+      {
+        "metric": "phone-size startup download",
+        "value": 2.4,
+        "unit": "MB",
+        "context": "with this change"
+      }
+    ],
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "startedAt": "2026-12-28T00:37:20.995Z",
+    "timestamp": "2026-12-28T00:45:42.968Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2908681,
+      "cachedInputTokens": 2824638,
+      "outputTokens": 15828
+    },
+    "nestedStudyIds": [],
+    "title": "Restore the city from the air: roofs, façades and road light",
+    "commits": [
+      "a48091e06d030bd83655e0d58aaf8dedaeacfa9e"
+    ],
+    "frames": [
+      {
+        "file": "city-400-day.webp",
+        "role": "diagnostic",
+        "caption": "From 400 m by day: 008, Codex 008 and this change. Roofs turn from brown to pale membrane. The river is still bluer than in Codex 008."
+      },
+      {
+        "file": "city-400-night.webp",
+        "role": "diagnostic",
+        "caption": "From 400 m at night: 008, Codex 008 and this change. The street grid is lit again. Highways on the horizon remain dimmer than in Codex 008."
+      },
+      {
+        "file": "downtown-day.webp",
+        "role": "diagnostic",
+        "caption": "Downtown from 120 m by day: 008, Codex 008 and this change. Curtain walls reflect the sky and neighbors, but their lower floors are too dark."
+      },
+      {
+        "file": "downtown-night.webp",
+        "role": "diagnostic",
+        "caption": "Downtown from 120 m at night: 008, Codex 008 and this change. Offices light by floor, and the Wells Fargo crown glows again."
+      }
+    ],
+    "id": "restore-the-city-from-the-air-roofs-fa-ades-and-road-light",
+    "researchRefs": []
+  },
+  {
+    "title": "Stop early with the taproom and the rest of the river unfinished",
+    "reconstructed": true,
+    "components": [
+      "every-bridge",
+      "tyler-street",
+      "parkway",
+      "buildings"
+    ],
+    "disciplines": [
+      "composition",
+      "materials"
+    ],
+    "magnitude": "tiny",
+    "outcome": "inconclusive",
+    "origin": "prompt",
+    "opportunity": "The run was ended early, before the assignment was complete. This entry lists what was not done, so the result is not mistaken for full parity.",
+    "evidence": "Matched views cover the opening, the sign, Hennepin, the east bank and downtown. The taproom was compared twice but not worked on. The matched survey of the remaining river stops was never started.",
+    "approach": "I stopped new work, kept the open city change, and ran the tests and performance route once on the final scene.",
+    "result": "The final scene passes 119 tests and the desktop and phone-size performance route. The assignment is not complete. At the taproom, bulbs are still oversized balls, the crane lettering is badly spaced and the steel lacks Codex 008's light. Many custom finishes outside the sign and Hennepin are still replaced by generic ones. Brick, steel and ground do not use the new photo library yet. Tower caps look dark by day, tree leaves are too large within three metres, and drifting foam is missing. I did not run the capacity comparison, compare images before and after flying away, or test on a real phone. I found no visible gap that the architecture itself forced, but the taproom and river survey could still show one.",
+    "measurements": [
+      {
+        "metric": "tests passed",
+        "value": 119,
+        "unit": "tests",
+        "context": "final scene"
+      }
+    ],
+    "nextIdeas": [
+      "Compare the taproom from the matched camera first, then every viewer stop along the river."
+    ],
+    "promptRefs": [
+      "early-stop"
+    ],
+    "id": "stop-early-with-the-taproom-and-the-rest-of-the-river-unfinished",
+    "timestamp": "2026-12-28T00:45:43.480Z",
+    "usage": null,
+    "commits": [],
+    "researchRefs": []
+  }
+]
