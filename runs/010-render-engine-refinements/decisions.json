@@ -1,0 +1,2414 @@
+[
+  {
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4718278,
+        "unit": "bytes",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2670103,
+        "unit": "bytes",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2975058,
+        "unit": "bytes",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6288.100000023842,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999891,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.799999999999272,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000109,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 33.399999999999636,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 322,
+        "unit": "count",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1805472,
+        "unit": "count",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4718278,
+        "unit": "bytes",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2670103,
+        "unit": "bytes",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2975058,
+        "unit": "bytes",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6284.100000023842,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999891,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.799999999999272,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000109,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 53,
+        "unit": "count",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 626855,
+        "unit": "count",
+        "context": "2026-12-28T01:00:40.323Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      }
+    ],
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "performance"
+    ],
+    "magnitude": "large",
+    "outcome": "unchanged",
+    "researchRefs": [
+      "which-parts-of-the-two-008-engines-can-isolate-an-edit"
+    ],
+    "opportunity": "Establish the inherited frame budget and locate a safe compilation boundary.",
+    "evidence": "Both compact passes missed frame 688 in daylight at 100 m with Graco mounted. Submission took 3.6 ms each time. Programs and geometries stayed flat across frames 686–690. This does not isolate a GPU or scheduling cause.",
+    "approach": "Run the standard benchmark before any scene edits and compare both compilers.",
+    "result": "Desktop passed. Keep the compact miss visible in the comparison. Cache districts independently before considering a different renderer.",
+    "startedAt": "2026-12-28T01:00:37.767Z",
+    "timestamp": "2026-12-28T01:02:38.979Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 729659,
+      "cachedInputTokens": 695230,
+      "outputTokens": 2789,
+      "reasoningTokens": 251
+    },
+    "nestedStudyIds": [
+      "which-parts-of-the-two-008-engines-can-isolate-an-edit"
+    ],
+    "title": "Measure Codex 008 and locate rebuild costs",
+    "commits": [],
+    "id": "measure-codex-008-and-locate-rebuild-costs"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "commits": [
+      "fb6f1c45c1502107fc6936b33c9166f460e88b78"
+    ],
+    "opportunity": "The viewer fork rebuilt every place. A lamp edit should leave neighboring packets alone.",
+    "evidence": "The Bauhaus pole moves right in the test frames. Fresh processes reused both sites, a yard edit rebuilt Tyler alone and a mason edit rebuilt both. Cold builds for 101 dirty sites took 1035, 902 and 1066 ms using one, two and one workers respectively.",
+    "approach": "Discover recipes, hash static dependencies and persist packets atomically. Time a yard.js save through the prepared night WebP in Chrome with Tyler and 1, 10 or 100 Graco-sized gardens. This scales garden count, not total triangles proportionally.",
+    "result": "Keep serial by default and allow parallel cold builds. Warm edits were nearly flat across garden counts. Shared compiler and library imports conservatively invalidate all consumers. Cache entries last until node_modules is cleared.",
+    "measurements": [
+      {
+        "metric": "lamp save to capture",
+        "value": 4509.53,
+        "unit": "ms",
+        "context": "008, Tyler plus 1 gardens, single sample 960×540"
+      },
+      {
+        "metric": "lamp save to capture",
+        "value": 4563.19,
+        "unit": "ms",
+        "context": "008, Tyler plus 10 gardens, single sample 960×540"
+      },
+      {
+        "metric": "lamp save to capture",
+        "value": 4985.56,
+        "unit": "ms",
+        "context": "008, Tyler plus 100 gardens, single sample 960×540"
+      },
+      {
+        "metric": "lamp save to capture",
+        "value": 4439.66,
+        "unit": "ms",
+        "context": "cached, Tyler plus 1 gardens, single sample 960×540"
+      },
+      {
+        "metric": "lamp save to capture",
+        "value": 4350.52,
+        "unit": "ms",
+        "context": "cached, Tyler plus 10 gardens, single sample 960×540"
+      },
+      {
+        "metric": "lamp save to capture",
+        "value": 4364.46,
+        "unit": "ms",
+        "context": "cached, Tyler plus 100 gardens, single sample 960×540"
+      }
+    ],
+    "startedAt": "2026-12-28T01:02:39.362Z",
+    "timestamp": "2026-12-28T01:05:04.920Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 965151,
+      "cachedInputTokens": 948310,
+      "outputTokens": 4450,
+      "reasoningTokens": 341
+    },
+    "nestedStudyIds": [],
+    "title": "Rebuild changed districts and return to the same lamp",
+    "frames": [
+      {
+        "file": "1before.webp",
+        "role": "diagnostic",
+        "caption": "008 lamp in front of the red door at Bauhaus."
+      },
+      {
+        "file": "1after.webp",
+        "role": "diagnostic",
+        "caption": "Temporary edit in a disposable copy moves the pole right of the door."
+      }
+    ],
+    "id": "rebuild-changed-districts-and-return-to-the-same-lamp",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "viewer",
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "interaction"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "Batched meshes hid which line placed a fitting. The local viewer also lost the camera on refresh.",
+    "evidence": "Chrome picked a facade, cage lamp, flower and trunk with a source line and nonzero district counters. A reload test exposed lost history state and a lettering callback referred to an unavailable page.",
+    "approach": "Capture repository-relative place call sites for spans, lettering and instance metadata. Expose the same hit and residency snapshot to automation. Retest the four picks and a moved night camera after switching to session storage and excluding labels from page accounting.",
+    "result": "All three targeted browser tests passed. Costs describe the selected page, pose and index. Shadow buffers, textures and hidden triangles are not a per-object GPU total. The diagram is a snapshot of nearby bounding boxes. Legacy river geometry is outside the streamed inspector.",
+    "startedAt": "2026-12-28T01:05:05.238Z",
+    "timestamp": "2026-12-28T01:07:33.607Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1405074,
+      "cachedInputTokens": 1386183,
+      "outputTokens": 4253,
+      "reasoningTokens": 357
+    },
+    "nestedStudyIds": [],
+    "title": "Trace a picked fitting to its author and show district costs",
+    "commits": [
+      "af99b136f0a2ba85038302d9dd708ddd1d1e265a"
+    ],
+    "id": "trace-a-picked-fitting-to-its-author-and-show-district-costs",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "commits": [
+      "8e7b3f59c2a58b325479888d50f8888f066a5a5f"
+    ],
+    "opportunity": "A refresh-limited replay hides spare time and unrelated edits could damage a landmark.",
+    "approach": "Run A/B/A/B in Chrome. Synchronize every five unpaced frames with one pixel read, compare repeat medians and decode matched WebP frames. Add a close sign view, CPU load sampling and shader variants for the first visits after the pilot.",
+    "evidence": "In the compact pilot all ten pairs matched exactly. At the pose near the original frame 688, daylight batch medians were 3.38, 3.42, 3.78 and 3.50 ms. A 33 ms paced interval did not reproduce as sustained render load.",
+    "result": "Keep the comparison alongside paced rides. Unpaced timing includes CPU and readback, so spare time is an estimate. Repeat drift and external process load can flag interference without identifying the cause. Warm driver reuse is not guaranteed.",
+    "startedAt": "2026-12-28T01:07:33.979Z",
+    "timestamp": "2026-12-28T01:10:07.923Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1741213,
+      "cachedInputTokens": 1724189,
+      "outputTokens": 4615,
+      "reasoningTokens": 673
+    },
+    "nestedStudyIds": [],
+    "title": "Compare identical turns and frames across two builds",
+    "id": "compare-identical-turns-and-frames-across-two-builds",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering",
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "commits": [
+      "bf763aeab0718d091856e9fdd4a994023ee0cc7d"
+    ],
+    "researchRefs": [
+      "does-the-mixed-planting-night-turn-still-saturate-the-desktop-renderer-at-four-levels"
+    ],
+    "measurements": [
+      {
+        "metric": "settled arrival",
+        "value": 4533.2,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, four, night descent and return"
+      },
+      {
+        "metric": "peak pool",
+        "value": 29563276,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, four, night descent and return"
+      },
+      {
+        "metric": "submission p95",
+        "value": 3.100000023841858,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, four, night descent and return"
+      },
+      {
+        "metric": "most skipped pages",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, four, night descent and return"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, four, night descent and return"
+      },
+      {
+        "metric": "settled arrival",
+        "value": 5633.2,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, six, night descent and return"
+      },
+      {
+        "metric": "peak pool",
+        "value": 40903650,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, six, night descent and return"
+      },
+      {
+        "metric": "submission p95",
+        "value": 3.699999988079071,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, six, night descent and return"
+      },
+      {
+        "metric": "most skipped pages",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, six, night descent and return"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, six, night descent and return"
+      },
+      {
+        "metric": "settled arrival",
+        "value": 5249.8,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, pressure, night descent and return"
+      },
+      {
+        "metric": "peak pool",
+        "value": 30408390,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, pressure, night descent and return"
+      },
+      {
+        "metric": "submission p95",
+        "value": 3.399999976158142,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, pressure, night descent and return"
+      },
+      {
+        "metric": "most skipped pages",
+        "value": 26,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, pressure, night descent and return"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact proxy, six Tyler interiors, pressure, night descent and return"
+      },
+      {
+        "metric": "city index gzip",
+        "value": 1411,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "initial motion",
+        "value": 6058.399999976158,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "opening heap",
+        "value": 307284850,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "startup transfer",
+        "value": 2977126,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "city index gzip",
+        "value": 6758,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "initial motion",
+        "value": 6098.899999976158,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "opening heap",
+        "value": 307525046,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "startup transfer",
+        "value": 2980741,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "city index gzip",
+        "value": 47592,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "initial motion",
+        "value": 6145.399999976158,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "opening heap",
+        "value": 309942390,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "startup transfer",
+        "value": 3023535,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "WebGL storage requests",
+        "value": 434817934,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact mixed route, opening"
+      },
+      {
+        "metric": "pool residency",
+        "value": 0,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact mixed route, opening"
+      },
+      {
+        "metric": "WebGL storage requests",
+        "value": 573995862,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact mixed route, landing"
+      },
+      {
+        "metric": "pool residency",
+        "value": 15467910,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact mixed route, landing"
+      },
+      {
+        "metric": "WebGL storage requests",
+        "value": 438153350,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact mixed route, release"
+      },
+      {
+        "metric": "pool residency",
+        "value": 0,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, compact mixed route, release"
+      },
+      {
+        "metric": "pointer handling to submit p95",
+        "value": 3.799999952316284,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact Tyler arrival"
+      },
+      {
+        "metric": "input to next callback p95",
+        "value": 67.90000003576279,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact Tyler arrival"
+      },
+      {
+        "metric": "pointer handling to submit p95",
+        "value": 3,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact Tyler settled"
+      },
+      {
+        "metric": "input to next callback p95",
+        "value": 69,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact Tyler settled"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, compact planted displays 120 per bay, day and night motion"
+      },
+      {
+        "metric": "arrival",
+        "value": 2616.5999999999995,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, compact planted displays 120 per bay"
+      },
+      {
+        "metric": "city index gzip",
+        "value": 1411,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "initial motion",
+        "value": 6000.199999988079,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "opening heap",
+        "value": 311314036,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "startup transfer",
+        "value": 2977126,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 1 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "city index gzip",
+        "value": 6758,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "initial motion",
+        "value": 6084,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "opening heap",
+        "value": 311595580,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "startup transfer",
+        "value": 2980741,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 10 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "city index gzip",
+        "value": 47592,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "initial motion",
+        "value": 6119.5,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "opening heap",
+        "value": 313852000,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "startup transfer",
+        "value": 3023535,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, desktop distributed 100 Tyler blocks, 5 Mbps, 100 ms latency"
+      },
+      {
+        "metric": "WebGL storage requests",
+        "value": 736266174,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop mixed route, opening"
+      },
+      {
+        "metric": "pool residency",
+        "value": 0,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop mixed route, opening"
+      },
+      {
+        "metric": "WebGL storage requests",
+        "value": 911401364,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop mixed route, landing"
+      },
+      {
+        "metric": "pool residency",
+        "value": 15859506,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop mixed route, landing"
+      },
+      {
+        "metric": "WebGL storage requests",
+        "value": 739141498,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop mixed route, release"
+      },
+      {
+        "metric": "pool residency",
+        "value": 0,
+        "unit": "bytes",
+        "context": "Chrome 159, Apple M1 Max, desktop mixed route, release"
+      },
+      {
+        "metric": "pointer handling to submit p95",
+        "value": 4.300000011920929,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop Tyler arrival"
+      },
+      {
+        "metric": "input to next callback p95",
+        "value": 30.80000001192093,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop Tyler arrival"
+      },
+      {
+        "metric": "pointer handling to submit p95",
+        "value": 2.699999988079071,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop Tyler settled"
+      },
+      {
+        "metric": "input to next callback p95",
+        "value": 25.099999964237213,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop Tyler settled"
+      },
+      {
+        "metric": "late frames",
+        "value": 0,
+        "unit": "count",
+        "context": "Chrome 159, Apple M1 Max, desktop planted displays 120 per bay, day and night motion"
+      },
+      {
+        "metric": "arrival",
+        "value": 2916.6,
+        "unit": "ms",
+        "context": "Chrome 159, Apple M1 Max, desktop planted displays 120 per bay"
+      }
+    ],
+    "opportunity": "Can more neighborhoods mount together without slowing arrivals or dropping fittings? Separate nearby contention from distant city growth and per-block planting.",
+    "approach": "Vary the admission limit and pool in the journal benchmark only. Fly out of six Tyler interiors and turn back. Repeat the distributed, pointer, residency and mixed display tests. Use the dedicated night study for the four-level turn.",
+    "evidence": "Six places cut two deferrals but added 1.10 s to compact settlement. Even four exceeded 4 s. At 29 MiB six foundations remained after 26 optional pages were skipped in descent. The 120-lamp ride had zero late motion frames on both profiles. At 400 m the compact draw retained 3,857 cage shells. At 25 cm nine lamps drew both fine layers.",
+    "result": "Keep four. Reserve foundations and adapt by projected error. A reactive quality switch has no signal in these zero-late six-block rides. Distant index gzip grew from 1,411 to 47,592 bytes at 100× with zero opening district transfer. Pool memory returned to zero after idle. WebGL totals include non-district storage. Phone thermals and actual presentation latency remain unknown.",
+    "startedAt": "2026-12-28T01:10:08.287Z",
+    "timestamp": "2026-12-28T01:21:50.141Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 8038248,
+      "cachedInputTokens": 7982330,
+      "outputTokens": 15532,
+      "reasoningTokens": 3523
+    },
+    "nestedStudyIds": [
+      "does-the-mixed-planting-night-turn-still-saturate-the-desktop-renderer-at-four-levels"
+    ],
+    "title": "Measure competing districts, memory pressure and night turns",
+    "frames": [
+      {
+        "file": "normal.webp",
+        "role": "diagnostic",
+        "caption": "At frame 1638 the eye passes four illuminated levels of fittings and planting. This density is a stress test."
+      },
+      {
+        "file": "120-compact-night-display-25-cm.webp",
+        "role": "diagnostic",
+        "caption": "At 25 cm the cage, glass ribs, clips and screws survive the compact detail filter."
+      }
+    ],
+    "id": "measure-competing-districts-memory-pressure-and-night-turns"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "rendering",
+      "performance"
+    ],
+    "magnitude": "small",
+    "outcome": "rejected",
+    "promptRefs": [
+      "launch"
+    ],
+    "researchRefs": [
+      "does-the-mixed-planting-night-turn-still-saturate-the-desktop-renderer-at-four-levels"
+    ],
+    "opportunity": "Four levels of planting and lights left little desktop margin.",
+    "evidence": "The full unmodified 480-per-bay headroom ride arrived in 3717 ms with zero late frames, 16.8 ms maximum and 5.0 ms p95 submission. Direct arrival at the turn itself took 5483 ms. The marked shader varied more than the ordinary viewer.",
+    "approach": "Replay the same night batches with two isolated shader edits. Unroll four slots per texture read, then independently skip lamps beyond reach or outside their cone.",
+    "result": "Retain the original shader. Unrolling took 16.32 ms versus 15.75 ms and changed the WebP. Early rejection matched the original WebP bytes but took 23.61 ms with 20 late frames. Sequential trials cannot separate thermal effects. Neither justifies a change or a reactive reduction in scenery.",
+    "startedAt": "2026-12-28T01:21:50.484Z",
+    "timestamp": "2026-12-28T01:23:21.741Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1221548,
+      "cachedInputTokens": 1217977,
+      "outputTokens": 1017,
+      "reasoningTokens": 240
+    },
+    "nestedStudyIds": [],
+    "title": "Preserve spill light while testing cheaper night shading",
+    "commits": [],
+    "id": "preserve-spill-light-while-testing-cheaper-night-shading"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "Source tracing raised Tyler author time to 1.18 s. Reloading the renderer still dominated each lamp check.",
+    "approach": "Reuse the live camera and graphics context on R. Recompile in a fresh process and replace changed manifests only when site frames agree. Cache model output signatures, shorten common call stacks and memoize filenames.",
+    "evidence": "The same lamp moves produced byte-identical WebPs at all three scales. The harness asserted only Tyler recompiled. A tank recolor invalidated Tyler, a flower recolor invalidated both sites and changed both manifests, and a process restart hit both.",
+    "result": "Retain district refresh for recipe edits. Use normal reload for engine changes or changed footprints. A district still rebuilds as a unit, and the server retains old hashed packets until restart. Elapsed times include a prepared WebP capture.",
+    "measurements": [
+      {
+        "metric": "lamp save to capture",
+        "unit": "ms",
+        "value": 1980.596,
+        "context": "Chrome local R, Tyler + 1 gardens, 960×540 night"
+      },
+      {
+        "metric": "lamp save to capture",
+        "unit": "ms",
+        "value": 1969.65,
+        "context": "Chrome local R, Tyler + 10 gardens, 960×540 night"
+      },
+      {
+        "metric": "lamp save to capture",
+        "unit": "ms",
+        "value": 2074.985,
+        "context": "Chrome local R, Tyler + 100 gardens, 960×540 night"
+      }
+    ],
+    "startedAt": "2026-12-28T01:23:22.214Z",
+    "timestamp": "2026-12-28T01:27:21.777Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2802140,
+      "cachedInputTokens": 2783566,
+      "outputTokens": 6756,
+      "reasoningTokens": 2081
+    },
+    "nestedStudyIds": [],
+    "title": "Reduce tracing overhead and reload edited packets in place",
+    "commits": [
+      "9a934c35f765573c58443d64fe157e5e0191403e"
+    ],
+    "id": "reduce-tracing-overhead-and-reload-edited-packets-in-place",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "every-bridge",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials",
+      "tooling",
+      "lighting"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "researchRefs": [
+      "which-stone-arch-details-are-supported-by-local-records-and-photographs"
+    ],
+    "opportunity": "Adding turned lamp bases exposed two ways of placing fittings and a coating locked inside Hennepin.",
+    "approach": "Share the station survey with a recipe, convert world points to local coordinates in definePlace and extract the painted steel finish. Keep the distant silhouette. Reduce rust after checking the first trial.",
+    "evidence": "168 tests passed. Matched opening, steel, spill and fitting images were identical. At the crossing 0.50% of day and 0.27% of night pixels exceeded the difference threshold. Timing drift limits comparisons.",
+    "result": "The bridge gains modeled post caps, rolled top faces and light pools. Graco uses the same builder interface. Profiles and paint wear are interpretations of photographs.",
+    "startedAt": "2026-12-28T01:27:22.151Z",
+    "timestamp": "2026-12-28T01:36:10.366Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7566892,
+      "cachedInputTokens": 7493382,
+      "outputTokens": 16823,
+      "reasoningTokens": 2017
+    },
+    "nestedStudyIds": [
+      "which-stone-arch-details-are-supported-by-local-records-and-photographs"
+    ],
+    "title": "Author Stone Arch railing and lamp details from the shared library",
+    "commits": [
+      "b40c2f522114ba9a952490b18c0a7ee7f2b85b72"
+    ],
+    "frames": [
+      {
+        "file": "stone0-rail.webp",
+        "role": "before",
+        "caption": "Look along the existing flat cap and upper rail.",
+        "pair": "rail"
+      },
+      {
+        "file": "stone1-rail.webp",
+        "role": "trial",
+        "caption": "The first coating left excessive rust on the upper face."
+      },
+      {
+        "file": "stone3-rail.webp",
+        "role": "after",
+        "caption": "Compare the rolled lip, worn coating and raised caps.",
+        "pair": "rail"
+      },
+      {
+        "file": "stone0-base.webp",
+        "role": "before",
+        "caption": "The inherited standard meets the path in a square block.",
+        "pair": "base"
+      },
+      {
+        "file": "stone3-base.webp",
+        "role": "after",
+        "caption": "The turned standard repeats along both sides.",
+        "pair": "base"
+      },
+      {
+        "file": "stone3-lamp.webp",
+        "role": "diagnostic",
+        "caption": "Check the pool of light at cycling height."
+      }
+    ],
+    "id": "author-stone-arch-railing-and-lamp-details-from-the-shared-library"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting",
+      "materials",
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "researchRefs": [
+      "when-should-the-garden-canopy-and-flowers-change-in-minneapolis"
+    ],
+    "opportunity": "Three baked times left riders unable to check morning shadows or see seasonal variation.",
+    "approach": "Resolve Central wall times through the Chicago time zone, feed the sky direction to existing light consumers and vary crowns and flowers during loading. Rebuild shadow maps on navigation.",
+    "evidence": "Three independent PyEphem pole projections agree within 0.05° and 0.2% in length. Browser tests kept the Tyler pose, rejected the spring gap and selected night. Graco retained both July species, only Susan in October and neither in December.",
+    "result": "Help accepts local dates in 1900–2099. Repeated hours use the earlier instant. Rendering floors daylight at 3° and uses the existing night sky below the horizon. Leaf dates are estimates. Water, turf, weather and bare branch silhouettes remain stylized.",
+    "startedAt": "2026-12-28T01:36:10.761Z",
+    "timestamp": "2026-12-28T01:40:22.867Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1233988,
+      "cachedInputTokens": 1190600,
+      "outputTokens": 7431,
+      "reasoningTokens": 240
+    },
+    "nestedStudyIds": [
+      "when-should-the-garden-canopy-and-flowers-change-in-minneapolis"
+    ],
+    "title": "Explore Minneapolis dates and seasonal plants",
+    "commits": [
+      "072c8d4ecd7bf4587a82a371cd93eae87c31f5d7"
+    ],
+    "frames": [
+      {
+        "file": "maple07-13.webp",
+        "role": "diagnostic",
+        "caption": "The July Amur maple with the riverbank canopy beyond it."
+      },
+      {
+        "file": "maple10-10.webp",
+        "role": "diagnostic",
+        "caption": "The same tree in October, red against yellow crowns."
+      },
+      {
+        "file": "maple12-21.webp",
+        "role": "diagnostic",
+        "caption": "December leaves the bare branch structure exposed."
+      },
+      {
+        "file": "ride03-20.webp",
+        "role": "diagnostic",
+        "caption": "Morning light along the bridge in March."
+      },
+      {
+        "file": "ride12-21.webp",
+        "role": "diagnostic",
+        "caption": "December noon casts a picket pattern across the lane."
+      }
+    ],
+    "id": "explore-minneapolis-dates-and-seasonal-plants"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "README had no path to the lamp edit. The guide required two obsolete registration steps and Tyler repeated its own filenames.",
+    "approach": "Start with a night camera and lotLight edit. Link the shared library, transforms, cache boundaries, environment and benchmark scripts from the existing guide. Remove handwritten Tyler paths and expose shader and texture sources in the same hit used by the panel.",
+    "evidence": "The browser picked glass, a bulkhead, a Susan and a maple and matched all three programmatic paths to the panel. Both placement tests passed.",
+    "result": "A new author can use the same named builders in an existing place or a new directory. The guide distinguishes per-page and per-instance inspection from benchmarking.",
+    "startedAt": "2026-12-28T01:40:23.237Z",
+    "timestamp": "2026-12-28T01:42:15.392Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 902756,
+      "cachedInputTokens": 883314,
+      "outputTokens": 2988,
+      "reasoningTokens": 158
+    },
+    "nestedStudyIds": [],
+    "title": "Follow the README from a lamp edit to a new district",
+    "commits": [
+      "65a3908c13ba00cc75c7fd24c1b05ab6b1e6c6fb"
+    ],
+    "id": "follow-the-readme-from-a-lamp-edit-to-a-new-district",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer",
+      "every-bridge"
+    ],
+    "disciplines": [
+      "geometry",
+      "lighting",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "researchRefs": [
+      "which-features-mark-the-transition-from-stone-arch-to-father-hennepin-bluff-park"
+    ],
+    "opportunity": "Repeated Tyler blocks could not show how real neighbors hand off at a park. A garage occupied the performance shelter and grass pierced the plaza.",
+    "approach": "Fit the bandshell and bike racks to the mapped footprint and concept drawings. Give authors a local verge exclusion. Use the rail cap in both places. Extend the journey via Livefront and inspect the return.",
+    "evidence": "The clean 008 focus baseline passed on retry with 16.8 ms p99 for both profiles. Compact commute mounted bridge and park at frames 29 and 132. Zero late frames in 3,960. Peak pool 14,156,875 B. Browser test picked the west cap after unloading the park and observed one shared download.",
+    "result": "The new ride exercises three real districts. Existing spatial bins handled the route. The plaza, ramps, signs and concert graphics are approximations. The inland link is a flight. The focus readings here measure 008 before applying the new districts.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4718278,
+        "unit": "bytes",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2670103,
+        "unit": "bytes",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2975058,
+        "unit": "bytes",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 5897.399999976158,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.799999999995634,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 33.30000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 64,
+        "unit": "count",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 823010,
+        "unit": "count",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4718278,
+        "unit": "bytes",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2670103,
+        "unit": "bytes",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2975058,
+        "unit": "bytes",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 5948.699999988079,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000004366,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 33.400000000001455,
+        "unit": "ms",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 139,
+        "unit": "count",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1485872,
+        "unit": "count",
+        "context": "2026-12-28T01:49:19.340Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      }
+    ],
+    "attempts": [
+      {
+        "trial": "First focus baseline on 008",
+        "outcome": "inconclusive",
+        "reason": "The compact stall repeated at 688. A visual preview overlapped desktop. Reran both in isolation.",
+        "measurements": [
+          {
+            "metric": "bundleBytesRaw",
+            "value": 4718278,
+            "unit": "bytes",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "bundleBytesGzip",
+            "value": 2670103,
+            "unit": "bytes",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "startupBytes",
+            "value": 2975058,
+            "unit": "bytes",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+          },
+          {
+            "metric": "coldLoadMs",
+            "value": 6337,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+          },
+          {
+            "metric": "frameTimeP50",
+            "value": 16.69999999999709,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "frameTimeP95",
+            "value": 16.799999999995634,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "frameTimeP99",
+            "value": 16.80000000000291,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "frameTimeMax",
+            "value": 33.29999999999927,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "worstDrawCalls",
+            "value": 322,
+            "unit": "count",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "worstTriangles",
+            "value": 1805472,
+            "unit": "count",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "bundleBytesRaw",
+            "value": 4718278,
+            "unit": "bytes",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "bundleBytesGzip",
+            "value": 2670103,
+            "unit": "bytes",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "startupBytes",
+            "value": 2975058,
+            "unit": "bytes",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+          },
+          {
+            "metric": "coldLoadMs",
+            "value": 6012.5,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+          },
+          {
+            "metric": "frameTimeP50",
+            "value": 16.69999999999709,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "frameTimeP95",
+            "value": 16.700000000004366,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "frameTimeP99",
+            "value": 16.80000000000291,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "frameTimeMax",
+            "value": 33.29999999999927,
+            "unit": "ms",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "worstDrawCalls",
+            "value": 145,
+            "unit": "count",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          },
+          {
+            "metric": "worstTriangles",
+            "value": 1556056,
+            "unit": "count",
+            "context": "2026-12-28T01:45:16.351Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+          }
+        ]
+      }
+    ],
+    "startedAt": "2026-12-28T01:42:15.789Z",
+    "timestamp": "2026-12-28T01:55:29.508Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 11804139,
+      "cachedInputTokens": 11709963,
+      "outputTokens": 19365,
+      "reasoningTokens": 1713
+    },
+    "nestedStudyIds": [
+      "which-features-mark-the-transition-from-stone-arch-to-father-hennepin-bluff-park"
+    ],
+    "title": "Measure the east landing and adjacent Stone Arch districts",
+    "commits": [
+      "d8258d16be0c1e19fe3588045103fbe28bff64b4"
+    ],
+    "frames": [
+      {
+        "file": "plaza0b-poster.webp",
+        "role": "before",
+        "caption": "The concrete path ends at the side of a generic building.",
+        "pair": "east"
+      },
+      {
+        "file": "plaza3-poster.webp",
+        "role": "after",
+        "caption": "Striped blockwork, poster cases and bicycle hoops line the entry.",
+        "pair": "east"
+      },
+      {
+        "file": "plaza0b-stage.webp",
+        "role": "before",
+        "caption": "The original north elevation faces the lawn.",
+        "pair": "stage"
+      },
+      {
+        "file": "plaza3-stage.webp",
+        "role": "after",
+        "caption": "The lawn now faces a stage sheltered by a tilted wood canopy.",
+        "pair": "stage"
+      },
+      {
+        "file": "evening.webp",
+        "role": "diagnostic",
+        "caption": "Downlights graze the rear wall above the stage."
+      }
+    ],
+    "id": "measure-the-east-landing-and-adjacent-stone-arch-districts"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "Compact 008 often missed frame 688 with a texture appearing one frame earlier. Ordinary submission timing missed asynchronous uploads.",
+    "approach": "Instrument texSubImage2D through the standard flight. Allocate the destination once and copy at most a megapixel per map per animation callback. Keep the overview until the final mip chain is ready.",
+    "evidence": "The 4096² meridian transfer took 18.4 ms in the first probe and 17.1 ms in the repeat. The new repeat peaked at 1.1 ms per strip. Both repeat traces had zero late frames. Day and night flight WebPs matched the earlier candidate exactly. Retry and release tests passed.",
+    "result": "Sixteen strips delay the full map by about 267 ms at 60 Hz. The repeatable upload spike is gone. The traces show a likely contributor to intermittent misses, not proof of sole causation.",
+    "attempts": [
+      {
+        "trial": "Use the destination itself as the CPU source.",
+        "outcome": "rejected",
+        "reason": "Three selected its GPU copy path. No strips were uploaded. Use a separate source and test the entire row sequence."
+      }
+    ],
+    "startedAt": "2026-12-28T01:55:41.212Z",
+    "timestamp": "2026-12-28T01:59:05.737Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4651796,
+      "cachedInputTokens": 4634290,
+      "outputTokens": 4759,
+      "reasoningTokens": 720
+    },
+    "nestedStudyIds": [],
+    "title": "Spread the flight map upload across frames",
+    "commits": [
+      "b4fc4bc02969aa1048579d99773d4ca58ac7cb0d"
+    ],
+    "id": "spread-the-flight-map-upload-across-frames",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "every-bridge",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "lighting",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "researchRefs": [
+      "where-does-the-stone-arch-deck-change-under-a-rider-s-wheels"
+    ],
+    "opportunity": "The cycle lanes stayed identical between masonry and steel. The top rail had square edges and the lamps cast blobs.",
+    "approach": "Curve the divider into the wider span, add recessed joint lines and fasteners, local crack sealing and a rolled painted lip. Project the swan necks onto the deck with the same local sun vector as the railing.",
+    "evidence": "Checked both directions, at wheel height, at the lamp base and above the rail. The first analytic pass left a second soft shadow from the broad river map. Separating lamp casters removed the duplicate at 7 pm. Cap and lamp alignment checks passed.",
+    "result": "Truss boundaries now interrupt the aggregate and paint. Shadows use approximate mean lamp spacing and fade near the horizon. Only the broad shadow pass omits the standards.",
+    "startedAt": "2026-12-28T01:59:06.112Z",
+    "timestamp": "2026-12-28T02:04:18.537Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6052300,
+      "cachedInputTokens": 6025272,
+      "outputTokens": 7219,
+      "reasoningTokens": 1154
+    },
+    "nestedStudyIds": [
+      "where-does-the-stone-arch-deck-change-under-a-rider-s-wheels"
+    ],
+    "title": "Fit the pavement and rail wear to the Stone Arch crossing",
+    "commits": [
+      "b8aaf88581cbb74100459efa515aa3e40ebce9a6"
+    ],
+    "frames": [
+      {
+        "file": "cycle0-jointlow.webp",
+        "role": "before",
+        "caption": "At wheel height the surface runs straight across the span break.",
+        "pair": "wheel"
+      },
+      {
+        "file": "cycle4-jointlow.webp",
+        "role": "after",
+        "caption": "A dark seal sits between fasteners and patched aggregate.",
+        "pair": "wheel"
+      },
+      {
+        "file": "cycle0-edge.webp",
+        "role": "before",
+        "caption": "Look at the square top of the handrail and the orientation of the caps.",
+        "pair": "grip"
+      },
+      {
+        "file": "cycle4-edge.webp",
+        "role": "after",
+        "caption": "The rolled lip catches light on worn edges. Caps turn with the rail.",
+        "pair": "grip"
+      },
+      {
+        "file": "double.webp",
+        "role": "trial",
+        "caption": "At seven the soft duplicate shadow crosses the lamp silhouette."
+      },
+      {
+        "file": "ride.webp",
+        "role": "diagnostic",
+        "caption": "The pole, curved neck and bell cast a single shadow across the lane."
+      }
+    ],
+    "id": "fit-the-pavement-and-rail-wear-to-the-stone-arch-crossing"
+  },
+  {
+    "components": [
+      "every-bridge",
+      "renderer"
+    ],
+    "disciplines": [
+      "geometry",
+      "materials"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "At hand distance the iron posts floated on featureless limestone and the inherited square head broke through the new cap.",
+    "approach": "Seat each cap on a shorter post, model the plate and threaded anchors in the close tier, and mix two sizes of aggregate on limestone.",
+    "evidence": "Compared matched deck, shoe and cap views. The first stone treatment made dark repeated bands across the block. The second keeps fine pores and broader variation without the stripes.",
+    "result": "The rail now has inspectable fixings and a continuous cap. The viewer suite also exposed a stale path filter in the adjacent block experiment, addressed next.",
+    "researchRefs": [
+      "where-does-the-stone-arch-deck-change-under-a-rider-s-wheels"
+    ],
+    "startedAt": "2026-12-28T02:04:18.911Z",
+    "timestamp": "2026-12-28T02:08:52.749Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3907697,
+      "cachedInputTokens": 3871293,
+      "outputTokens": 8655,
+      "reasoningTokens": 554
+    },
+    "nestedStudyIds": [],
+    "title": "Carry the limestone courses and iron fixings down to hand distance",
+    "commits": [
+      "3cd9b0ed0789cebd7a6f9c186cefdde4e3002f01"
+    ],
+    "frames": [
+      {
+        "file": "iron0-shoe.webp",
+        "role": "before",
+        "caption": "Smooth rail shoe at deck height",
+        "pair": "plate"
+      },
+      {
+        "file": "iron2-shoe.webp",
+        "role": "after",
+        "caption": "Four anchors on the foot and two scales of limestone grain",
+        "pair": "plate"
+      },
+      {
+        "file": "iron0-cap.webp",
+        "role": "before",
+        "caption": "Original post head in the cap",
+        "pair": "cap"
+      },
+      {
+        "file": "iron2-cap.webp",
+        "role": "after",
+        "caption": "Post ends under the sloped cap",
+        "pair": "cap"
+      },
+      {
+        "file": "iron1-shoe.webp",
+        "role": "trial",
+        "caption": "Striping dominates the first stone treatment"
+      }
+    ],
+    "id": "carry-the-limestone-courses-and-iron-fixings-down-to-hand-distance"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "The neighboring blocks test failed after removal of the redundant Tyler source strings.",
+    "approach": "Export the core builders independently of the surrounding streets and add the festival decorations explicitly when composing a test block.",
+    "evidence": "The neighboring blocks test passes. Repeated compact flight settled in 4.78 s with four places, 5.87 s with six and 5.48 s under pressure. All three had zero late frames. The tight pool skipped 11 pages at return.",
+    "result": "Restored the experiment without relying on source filenames. The admission tradeoff still favors four by default.",
+    "startedAt": "2026-12-28T02:08:53.124Z",
+    "timestamp": "2026-12-28T02:10:39.181Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 624015,
+      "cachedInputTokens": 602464,
+      "outputTokens": 2289,
+      "reasoningTokens": 116
+    },
+    "nestedStudyIds": [],
+    "title": "Decouple adjacent block benchmarks from builder paths",
+    "commits": [
+      "25bd3856ca1ecdd14ade3e0229fd4da769da357a"
+    ],
+    "id": "decouple-adjacent-block-benchmarks-from-builder-paths",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "materials",
+      "geometry"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "researchRefs": [
+      "where-do-the-cobbles-begin-on-6th-avenue-se"
+    ],
+    "opportunity": "At 6th Avenue SE two different pavement conditions read as one asphalt road. Looking closely also cut away the lower part of the road.",
+    "approach": "Keep the mapped grade and width. Add broom grooves and saw cuts on concrete, irregular setts with chipped edges and a gutter course, and reduce lens clearance only at ground level. Add stops on the route.",
+    "evidence": "Compared the approach, return and lamp pools. A 55 cm clearance had clipped the bottom fifth of a frame. Two new tests cover the mapped surfaces and near plane. Compact commute had no late frames, 16.8 ms maximum.",
+    "result": "A rider now crosses a distinct boundary. Raking light on each stone is approximate, with relief in the material and no physical wheel displacement.",
+    "startedAt": "2026-12-28T02:11:13.237Z",
+    "timestamp": "2026-12-28T02:14:42.128Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1378649,
+      "cachedInputTokens": 1355860,
+      "outputTokens": 5211,
+      "reasoningTokens": 308
+    },
+    "nestedStudyIds": [],
+    "title": "Ride from the concrete apron onto worn stone setts",
+    "commits": [
+      "d6436af91cad96d3b22ff8dff708253697d6c66b"
+    ],
+    "frames": [
+      {
+        "file": "sixth0-cross.webp",
+        "role": "before",
+        "caption": "Continuous asphalt beyond the park",
+        "pair": "approach"
+      },
+      {
+        "file": "sixth3-cross.webp",
+        "role": "after",
+        "caption": "Concrete ends and transverse courses begin",
+        "pair": "approach"
+      },
+      {
+        "file": "sixth0-wheel.webp",
+        "role": "before",
+        "caption": "At wheel height the near plane clips the street",
+        "pair": "wheel"
+      },
+      {
+        "file": "sixth3-wheel.webp",
+        "role": "after",
+        "caption": "Worn edges and embedded grit at the same clearance",
+        "pair": "wheel"
+      },
+      {
+        "file": "sixth0-night.webp",
+        "role": "before",
+        "caption": "Asphalt in the lamp pool",
+        "pair": "pool"
+      },
+      {
+        "file": "sixth3-night.webp",
+        "role": "after",
+        "caption": "Mineral colors under the same lamps",
+        "pair": "pool"
+      }
+    ],
+    "id": "ride-from-the-concrete-apron-onto-worn-stone-setts"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "materials",
+      "geometry",
+      "lighting"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "researchRefs": [
+      "how-does-five-watt-meet-east-hennepin"
+    ],
+    "opportunity": "The approach to Five Watt ended at a generic gray office block on an aerial texture.",
+    "approach": "Use the shared wall, add a segmental arch builder, reuse Tyler’s patio sockets and fit a stepped brick block with a blade, galvanized stair, bike racks and a terrace. Save the matching 008 route baseline here.",
+    "evidence": "Compared 15 angles by day and night. Corrected a stair entering the canopy. The first survey blended green terrain across the street. Limiting the fade to available margin leaves Tyler’s wide margins intact. Editing the bulb rebuilt Miller and Tyler alone.",
+    "result": "The raised entrances and red band now read from across the avenue. Rear finishes, planting and lighting are estimates. The street is still short, with the wider area reverting to the aerial image. Script font varies by platform.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4718278,
+        "unit": "bytes",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2670103,
+        "unit": "bytes",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2975058,
+        "unit": "bytes",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6250.599999964237,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000004366,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 210,
+        "unit": "count",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 1053509,
+        "unit": "count",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4718278,
+        "unit": "bytes",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2670103,
+        "unit": "bytes",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2975058,
+        "unit": "bytes",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6207.100000023842,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000004366,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 30,
+        "unit": "count",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 473525,
+        "unit": "count",
+        "context": "2026-12-28T02:15:33.306Z, 99386c4c751f, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      }
+    ],
+    "startedAt": "2026-12-28T02:16:06.904Z",
+    "timestamp": "2026-12-28T02:21:46.971Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2890211,
+      "cachedInputTokens": 2860059,
+      "outputTokens": 11545,
+      "reasoningTokens": 528
+    },
+    "nestedStudyIds": [],
+    "title": "Replace the office proxy with the Miller Textile building on East Hennepin",
+    "commits": [
+      "b197a3b0681bc458665ec04519e394f74c7b5d5c"
+    ],
+    "frames": [
+      {
+        "file": "office-approach.webp",
+        "role": "before",
+        "caption": "Office proxy on East Hennepin",
+        "pair": "door"
+      },
+      {
+        "file": "coffee-approach.webp",
+        "role": "after",
+        "caption": "Buff brick, blade, steps and a script sign over the raised cafe",
+        "pair": "door"
+      },
+      {
+        "file": "office-terraceNight.webp",
+        "role": "before",
+        "caption": "Wall at the brewery terrace",
+        "pair": "strand"
+      },
+      {
+        "file": "coffee-terraceNight.webp",
+        "role": "after",
+        "caption": "112 shared sockets above the outdoor tables",
+        "pair": "strand"
+      },
+      {
+        "file": "office-lookNight.webp",
+        "role": "before",
+        "caption": "Looking back from the corner",
+        "pair": "corner"
+      },
+      {
+        "file": "coffee-lookNight.webp",
+        "role": "after",
+        "caption": "Lit sign faces the returning rider",
+        "pair": "corner"
+      },
+      {
+        "file": "office-street.webp",
+        "role": "before",
+        "caption": "Original four floors and the avenue",
+        "pair": "avenue"
+      },
+      {
+        "file": "street.webp",
+        "role": "trial",
+        "caption": "The wide verge blend turned the road green"
+      },
+      {
+        "file": "coffee-street.webp",
+        "role": "after",
+        "caption": "Compact verge blend keeps the asphalt intact",
+        "pair": "avenue"
+      }
+    ],
+    "id": "replace-the-office-proxy-with-the-miller-textile-building-on-east-hennepin"
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "commits": [
+      "e70dbe8ce85897027771020ed1de504c08ec7e36"
+    ],
+    "opportunity": "Check the author loop and landmarks with the new stops in the city and add Miller to the round trip.",
+    "approach": "Repeat identical lamp moves in copies of 008 and the candidate. Alternate builds for 12 matched views. Descend twice at Miller and verify release on the compact ride.",
+    "evidence": "Save to image at 1, 10 and 100 gardens took 4282, 4273 and 4615 ms on 008 and 1966, 1970 and 1969 ms here. All three edited WebPs matched exactly. Only the two changed deck views triggered pixel review. Both compact commutes had p99 16.8 ms, two late frames then zero over 6120 frames each.",
+    "result": "Opening, spill and Tyler fitting pixels matched exactly. Steel stayed below threshold. Repeat drift exceeded 20% for crossing and fitting by day. Avoid timing claims there. Both rides mounted Tyler twice on one approach.",
+    "startedAt": "2026-12-28T02:21:53.771Z",
+    "timestamp": "2026-12-28T02:27:23.898Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 5395354,
+      "cachedInputTokens": 5358643,
+      "outputTokens": 5830,
+      "reasoningTokens": 1091
+    },
+    "nestedStudyIds": [],
+    "title": "Recheck the author loop and the matched landmark views with four new stops",
+    "frames": [
+      {
+        "file": "baseline-deck-day.webp",
+        "role": "before",
+        "caption": "008 lane at cycling height by day",
+        "pair": "deck-day"
+      },
+      {
+        "file": "revised-deck-day.webp",
+        "role": "after",
+        "caption": "Changed lane edge, wear and shadows by day",
+        "pair": "deck-day"
+      },
+      {
+        "file": "baseline-deck-night.webp",
+        "role": "before",
+        "caption": "008 lane at cycling height by night",
+        "pair": "deck-night"
+      },
+      {
+        "file": "revised-deck-night.webp",
+        "role": "after",
+        "caption": "Changed lane edge, wear and shadows by night",
+        "pair": "deck-night"
+      }
+    ],
+    "id": "recheck-the-author-loop-and-the-matched-landmark-views-with-four-new-stops",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "Both extended rides mounted Tyler at 3224, released it six frames later and rebuilt it at 3328. The turn reached 601 m. One miss at 3316 cost 14.7 ms of submission before remounting.",
+    "approach": "Hold admitted places for up to a third of their long side beyond the 490 m entry, bounded to 90–180 m. Preserve nearest-first admission and memory limits.",
+    "evidence": "Tyler mounted at 3224 and released once at 4269. Peak pooled bytes were unchanged at 15,516,696. Tests cover slot and byte pressure. The 6120-frame compact trial had one 33.3 ms frame elsewhere at 4458. The prior passes had two and zero.",
+    "result": "Avoided the extra release and rebuilt no spatial hierarchy. One extra texture at peak and a wider lookup radius are the costs. The trials do not show a consistent change in late frames.",
+    "startedAt": "2026-12-28T02:27:24.230Z",
+    "timestamp": "2026-12-28T02:29:36.547Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1568305,
+      "cachedInputTokens": 1562531,
+      "outputTokens": 1811,
+      "reasoningTokens": 278
+    },
+    "nestedStudyIds": [],
+    "title": "Avoid remounting a large district on a short turn away",
+    "commits": [
+      "922be164a6fc4851497495a4448b7ebfa15971dd"
+    ],
+    "id": "avoid-remounting-a-large-district-on-a-short-turn-away",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer"
+    ],
+    "disciplines": [
+      "tooling",
+      "performance"
+    ],
+    "magnitude": "medium",
+    "outcome": "kept",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "Author refresh spent a display interval waiting after each preparation batch, even with spare time for local work.",
+    "approach": "Allow the explicit R command to yield with a timer. Keep animation pacing for flight and the default preparation path.",
+    "attempts": [
+      {
+        "trial": "Use scheduler.yield between all batches",
+        "outcome": "rejected",
+        "reason": "The first edit kept Chrome busy until the 25 s preparation timeout. A timer lets network delivery progress."
+      }
+    ],
+    "evidence": "Repeated 1, 10 and 100 garden edits took 1558, 1551 and 1609 ms, down from 1966, 1970 and 1969 ms with frame pacing. Only Tyler rebuilt. Each night capture was byte-identical to the corresponding edited 008 image.",
+    "result": "Keep the timer for development only. Against the repeated 008 run the actual reductions were about 64%, 64% and 65%. This measures a scripted key action and settled image, excluding human reaction time.",
+    "startedAt": "2026-12-28T02:29:36.914Z",
+    "timestamp": "2026-12-28T02:30:56.820Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1614303,
+      "cachedInputTokens": 1609497,
+      "outputTokens": 1501,
+      "reasoningTokens": 183
+    },
+    "nestedStudyIds": [],
+    "title": "Let explicit author refreshes yield between batches without waiting for display refresh",
+    "commits": [
+      "74a61d9ae566a8dfa37bb1d792e7a9d24f2d9512"
+    ],
+    "id": "let-explicit-author-refreshes-yield-between-batches-without-waiting-for-display-refresh",
+    "researchRefs": []
+  },
+  {
+    "components": [
+      "renderer",
+      "every-bridge"
+    ],
+    "disciplines": [
+      "performance",
+      "tooling"
+    ],
+    "magnitude": "medium",
+    "outcome": "unchanged",
+    "promptRefs": [
+      "launch"
+    ],
+    "opportunity": "Check final costs on identical journeys, including each new district, before archiving.",
+    "approach": "Run the full viewer and journal suites, build the standalone HTML, compare the three routes to their matching 008 reports and open the local file in Chrome at Five Watt in both lighting states.",
+    "evidence": "175 viewer and 19 journal tests passed. The standalone file made no HTTP requests and raised no page errors. Compact and desktop passed all three rides with no retries, zero late frames and 16.8 ms maximum over 13,320 frames. Startup was 2,980,146 bytes and 5.98–6.06 seconds.",
+    "result": "Startup grew by 5,088 bytes. The default compact miss did not recur. Peak textures reached 87 on the crossing. Local desktop calls grew from 108 to 149 in crossing segment 2 and 22 to 45 in Miller segment 8. Longer stress flights still had occasional misses. Compact is a desktop proxy. No real phone was available.",
+    "measurements": [
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4736041,
+        "unit": "bytes",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2675191,
+        "unit": "bytes",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2980146,
+        "unit": "bytes",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6029.699999988079,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999891,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000000728,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000109,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 58,
+        "unit": "count",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 211816,
+        "unit": "count",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4736041,
+        "unit": "bytes",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2675191,
+        "unit": "bytes",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2980146,
+        "unit": "bytes",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6008.300000011921,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999891,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000000728,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000109,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 65,
+        "unit": "count",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 478063,
+        "unit": "count",
+        "context": "2026-12-28T02:33:25.959Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 1080 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4736041,
+        "unit": "bytes",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2675191,
+        "unit": "bytes",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2980146,
+        "unit": "bytes",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 5981,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000004366,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 47,
+        "unit": "count",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 244631,
+        "unit": "count",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4736041,
+        "unit": "bytes",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2675191,
+        "unit": "bytes",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2980146,
+        "unit": "bytes",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6036.900000035763,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.799999999995634,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 54,
+        "unit": "count",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 571288,
+        "unit": "count",
+        "context": "2026-12-28T02:34:23.393Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2880 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4736041,
+        "unit": "bytes",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2675191,
+        "unit": "bytes",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2980146,
+        "unit": "bytes",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6052.100000023842,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000004366,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 39,
+        "unit": "count",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 126646,
+        "unit": "count",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, compact proxy, 448x891, DPR 2.25, 560x1113, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesRaw",
+        "value": 4736041,
+        "unit": "bytes",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "bundleBytesGzip",
+        "value": 2675191,
+        "unit": "bytes",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "startupBytes",
+        "value": 2980146,
+        "unit": "bytes",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "coldLoadMs",
+        "value": 6039.200000047684,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, empty cache gzip 5 Mbps 100 ms to altitude change + RAF"
+      },
+      {
+        "metric": "frameTimeP50",
+        "value": 16.69999999999709,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP95",
+        "value": 16.700000000004366,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeP99",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "frameTimeMax",
+        "value": 16.80000000000291,
+        "unit": "ms",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstDrawCalls",
+        "value": 30,
+        "unit": "count",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      },
+      {
+        "metric": "worstTriangles",
+        "value": 473525,
+        "unit": "count",
+        "context": "2026-12-28T02:36:20.978Z, 54fecb9a6687, darwin 25.4.0 Apple M1 Max, ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version), Chrome 159.0.8154.113, desktop, 1440x900, DPR 2, 2190x1369, River v3 day to night 2700 frames, warm route"
+      }
+    ],
+    "startedAt": "2026-12-28T02:30:57.203Z",
+    "timestamp": "2026-12-28T02:39:37.184Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3218743,
+      "cachedInputTokens": 3208124,
+      "outputTokens": 3859,
+      "reasoningTokens": 388
+    },
+    "nestedStudyIds": [],
+    "title": "Verify the complete viewer, standalone build and all three matched benchmark routes",
+    "commits": [],
+    "id": "verify-the-complete-viewer-standalone-build-and-all-three-matched-benchmark-routes",
+    "researchRefs": []
+  }
+]
