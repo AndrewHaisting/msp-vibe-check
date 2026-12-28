@@ -69,6 +69,27 @@ test('park structures have finite profiles, including the lantern and pier', asy
   }
 })
 
+test('the promenade keeps the four cage bars, glow, base and pool together at each named lamp', async () => {
+  const { site } = await import('../scene/places/boom-promenade/recipe.mjs')
+  const { primitives, marks } = author(site.recipe, site)
+  const posts = new Map()
+  for (const piece of primitives.filter(p => p.layout.range === 365)) {
+    assert.match(piece.source, /^scene\/places\/boom-promenade\/recipe\.mjs:\d+ · alongPath$/)
+    if (!posts.has(piece.source)) posts.set(piece.source, [])
+    posts.get(piece.source).push(piece.data)
+  }
+  const pools = marks.filter(([, kind]) => kind === 'pool')
+  assert.equal(posts.size, 5)
+  assert.equal(posts.size, pools.length)
+  for (const parts of posts.values()) {
+    assert.equal(parts.length, 14)
+    const [pane] = parts.filter(piece => piece[19] > 6)
+    const x = pane[12] + site.origin[0], z = pane[14] + site.origin[1]
+    assert.ok(pools.some(([, , u, v]) => Math.hypot(x - u, z - v) < .0001))
+    assert.equal(parts.filter(part => Math.abs(part[13] - pane[13]) < .001).length, 5)
+  }
+})
+
 test('all four Bohemian Flats gangways connect the floating dock to the upper walk in a tiled index', () => {
   const { tiles } = publish(() => {}, [landing])
   const index = floorGrid()

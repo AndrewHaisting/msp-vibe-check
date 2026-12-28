@@ -3,7 +3,6 @@ import { lightPassage } from './geography/plymouth.js'
 import { markers } from './trails/markers.js'
 import { trussShade } from './trails/truss-shade.js'
 import { lightField } from './environment/path-light.js'
-import { furniture } from './trails/furniture.js'
 import { meadow } from './trails/meadow.js'
 import { streets } from './trails/streets.js'
 import { parkway } from './parkway/terrain.js'
@@ -24,7 +23,6 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const signs = markers(scene, night)
   const works = structures(scene, trussShade(scene), signs)
   seedLandscape(field, 'island-crossings', 'delasalle-stadium', 'delasalle')
-  furniture(works, field)
   seedLandscape(field, 'halls-lighthouse', 'boom-shelters', 'boom-marina', 'boom-playground')
   lightPassage(field)
   seedLandscape(field, 'rice-riverwalk', 'north-loop-playground')

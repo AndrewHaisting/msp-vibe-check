@@ -104,6 +104,14 @@ the global maps. The azimuth seam repeats. The radial coordinate clamps.
   directory lists the source of each fitted height. Several riverfront
   buildings have additional tiers in `district.js`. Parapets, materials
   and window layouts are estimated.
+- `node scene/data-tools/furniture.mjs` prints candidate placements using
+  the OpenStreetMap features, trail survey and terrain in this checkout.
+  The output is an array of type, River X and Z, followed by an angle in
+  radians for fixtures, a size for pools or an endpoint for walls and fences.
+  Review the candidates against the bridge approaches before adding them to
+  a path recipe. In 011 that review excluded 20 lamps and the drinking
+  fountain at (2294.3, −1020.6). The editable placements live with each
+  place. This command leaves hand edits intact.
 - `streets.py` joins like sections of the street and trail network. The
   derived `streets.bin` carries the same ODbL license as the map extract.
   The renderer paints the centre lines, margins, markings and pools of

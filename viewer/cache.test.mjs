@@ -12,12 +12,27 @@ test('fresh compiler processes reuse districts and invalidate transitive inputs'
   for (const name of ['scene', 'package.json', 'package-lock.json'])
     await cp(name, resolve(cwd, name), { recursive: true })
   const run = async workers => {
-    const code = "import {cachedCity} from './scene/engine/cache.mjs'; console.log(JSON.stringify(await cachedCity(()=>{}, " + workers + ")))"
+    const code = `
+      import { cachedCity } from './scene/engine/cache.mjs'
+      const { compiled, rebuilt, tiles } = await cachedCity(() => {}, ${workers})
+      const summary = tiles.map(({ key, layers, url }) => ({ key, layers, url }))
+      console.log(JSON.stringify({ compiled, rebuilt, tiles: summary }))
+    `
     return JSON.parse((await promisify(execFile)(process.execPath, ['--input-type=module', '-e', code], { cwd })).stdout)
   }
   const first = await run(2)
   assert.ok(first.compiled.includes('tyler') && first.compiled.includes('graco'))
   assert.deepEqual(await run(1), { ...first, compiled: [], rebuilt: [] })
+  const promenade = resolve(cwd, 'scene/places/boom-promenade/recipe.mjs')
+  const original = await readFile(promenade, 'utf8')
+  const moved = original.replace('path.lamp(-769.7, 83.1)', 'path.lamp(-766, 83.1)')
+  assert.notEqual(moved, original)
+  await writeFile(promenade, moved)
+  const lamp = await run(1)
+  assert.deepEqual(lamp.compiled, ['boom-promenade'])
+  assert.deepEqual(lamp.rebuilt.sort(), ['-6,0', '-7,0'])
+  const live = new Map(lamp.tiles.map(tile => [tile.key, tile.url]))
+  assert.deepEqual(first.tiles.filter(t => live.get(t.key) !== t.url).map(t => t.key).sort(), lamp.rebuilt)
   await appendFile(resolve(cwd, 'scene/places/tyler/yard.js'), '\n')
   assert.deepEqual((await run(1)).compiled, ['tyler'])
   async function recolor(file, original) {
