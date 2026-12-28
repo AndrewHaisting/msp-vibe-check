@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, cp, mkdir, rm, appendFile } from 'node:fs/promises'
+import { mkdtemp, cp, mkdir, rm, appendFile, readFile, writeFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { resolve } from 'node:path'
@@ -18,8 +18,22 @@ test('fresh compiler processes reuse districts and invalidate transitive inputs'
   const first = await run(2)
   assert.ok(first.compiled.includes('tyler') && first.compiled.includes('graco'))
   assert.deepEqual(await run(1), { ...first, compiled: [] })
-  await appendFile(resolve(cwd,'scene/places/tyler/yard.js'), '\n')
+  await appendFile(resolve(cwd, 'scene/places/tyler/yard.js'), '\n')
   assert.deepEqual((await run(1)).compiled, ['tyler'])
-  await appendFile(resolve(cwd,'scene/library/mason.js'), '\n')
+  async function recolor(file, original) {
+    const path = resolve(cwd, 'scene/library', file)
+    const text = await readFile(path, 'utf8')
+    assert.ok(text.includes(original))
+    await writeFile(path, text.replace(original, '0x112233'))
+    return run(1)
+  }
+  const tank = await recolor('fermenter.mjs', '0xc7cdd1')
+  assert.deepEqual(tank.compiled, ['tyler'])
+  const flower = await recolor('rays.mjs', '0x638533')
+  assert.deepEqual(flower.compiled.sort(), ['graco', 'tyler'])
+  for (const site of flower.sites.filter(s => flower.compiled.includes(s.id)))
+    assert.notEqual(site.url, tank.sites.find(s => s.id === site.id).url)
+  assert.deepEqual((await run(1)).compiled, [])
+  await appendFile(resolve(cwd, 'scene/library/mason.js'), '\n')
   assert.deepEqual((await run(1)).compiled, first.compiled)
 })

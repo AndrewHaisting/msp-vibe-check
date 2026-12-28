@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const viewer = new URL('../viewer/', import.meta.url)
 
-function compileCity(write) {
+export function compileCity(write) {
   return new Promise((resolve, reject) => {
     const compiler = fork(new URL('./engine/export.mjs', import.meta.url), [], { serialization: 'advanced', execArgv: [] })
     let result
@@ -87,7 +87,7 @@ function textureStream(assets, catalog) {
   return { plugin, scripts }
 }
 
-export async function buildScene({ journal = false, assets, catalog } = {}) {
+export async function buildScene({ journal = false, assets, catalog, development = false } = {}) {
   const { plugin, scripts } = textureStream(assets, catalog)
   const [template, css, license, bundle] = await Promise.all([
     readFile(new URL('index.html', viewer), 'utf8'),
@@ -99,6 +99,7 @@ export async function buildScene({ journal = false, assets, catalog } = {}) {
       bundle: true,
       define: {
         JOURNAL_CAPTURE: JSON.stringify(journal),
+        DISTRICT_RELOAD: JSON.stringify(development),
         BENCH_PLACES: JSON.stringify(journal && catalog?.limits?.places || null),
         BENCH_MIB: JSON.stringify(journal && catalog?.limits?.mib || 0),
       },

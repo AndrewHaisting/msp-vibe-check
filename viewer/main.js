@@ -1,3 +1,4 @@
+import { districtReload } from './reload.js'
 import { inspector } from './inspector.js'
 import { daylight } from './daylight.js'
 import { compact } from '../scene/quality.js'
@@ -193,6 +194,10 @@ async function start() {
       }
     }
   }
+  if (DISTRICT_RELOAD) districtReload(world.districts, camera, canvas, () => {
+    dirty = true
+    draw(performance.now())
+  })
   renderer.setAnimationLoop(draw)
 }
 

@@ -1,0 +1,30 @@
+export function districtReload(districts, camera, canvas, redraw) {
+  const notice = document.querySelector('#notice')
+  let pending
+  async function refresh() {
+    notice.textContent = 'Rebuilding districts…'
+    notice.hidden = false
+    try {
+      const response = await fetch('/districts.json')
+      if (!response.ok) throw Error(await response.text())
+      const { sites, compiled } = await response.json()
+      if (!districts.replace(sites)) {
+        location.reload()
+        return
+      }
+      await districts.prepare(camera.position, canvas.height * camera.projectionMatrix.elements[5] / 2)
+      notice.hidden = true
+      redraw()
+      return compiled
+    } catch (error) {
+      notice.textContent = error.message + ' · Press R to retry'
+      throw error
+    }
+  }
+  window.riverReload = () => pending ??= refresh().finally(() => { pending = null })
+  addEventListener('keydown', event => {
+    if (event.key.toLowerCase() !== 'r' || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+        event.target.matches('input, select, textarea') || canvas.hasAttribute('aria-busy')) return
+    window.riverReload().catch(error => console.error(error))
+  })
+}

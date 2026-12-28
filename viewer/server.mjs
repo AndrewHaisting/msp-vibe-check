@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { buildScene } from '../scene/build.mjs'
+import { buildScene, compileCity } from '../scene/build.mjs'
 
 function acceptsGzip(header = '') {
   const encodings = header.toLowerCase().split(',').map(item => item.trim().split(/\s*;\s*q\s*=\s*/))
@@ -12,6 +12,13 @@ function acceptsGzip(header = '') {
 
 export async function serve({ port = 0, preview = false, journal = false, catalog } = {}) {
   const assets = new Map()
+  const development = !preview && !catalog
+  let refresh
+  function districts() {
+    refresh ??= compileCity((name, body) => assets.set(name, { body, type: 'application/octet-stream' }))
+      .finally(() => { refresh = null })
+    return refresh
+  }
   const html = preview ? Buffer.from(await buildScene({ journal, assets, catalog })) : null
   const gzip = preview ? gzipSync(html) : null
   const server = createServer(async (request, response) => {
@@ -30,8 +37,10 @@ export async function serve({ port = 0, preview = false, journal = false, catalo
           request.headers['sec-fetch-site'] === 'cross-site') return send(403, 'Local viewer only')
       if (request.method !== 'GET') return send(405, 'GET only')
       const { pathname } = new URL(request.url, 'http://127.0.0.1')
+      if (development && pathname === '/districts.json')
+        return send(200, JSON.stringify(await districts()), 'application/json')
       if (pathname === '/') {
-        if (!preview) return send(200, await buildScene({ journal, assets, catalog }), 'text/html')
+        if (!preview) return send(200, await buildScene({ journal, assets, catalog, development }), 'text/html')
         const compressed = acceptsGzip(request.headers['accept-encoding'])
         const body = compressed ? gzip : html
         response.setHeader('Vary', 'Accept-Encoding')

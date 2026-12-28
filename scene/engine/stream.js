@@ -10,7 +10,8 @@ import { noiseBook, fillNoise } from '../library/noise.js'
 
 export function stream(parent, tools, catalog = sites) {
   const { compact, renderer } = tools
-  const search = spatialIndex(catalog, 580)
+  const records = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD ? new Map() : null
+  const search = spatialIndex(catalog, 580, records)
   const active = new Map()
   const override = typeof BENCH_MIB === 'number' && BENCH_MIB
   const capacity = (override || (compact ? 40 : 80)) * 1024 ** 2
@@ -35,6 +36,28 @@ export function stream(parent, tools, catalog = sites) {
     job.apron = null
   }
 
+  function retire(site) {
+    const job = active.get(site)
+    if (!job) return
+    release(job)
+    job.place?.dispose()
+    active.delete(site)
+  }
+
+  function replace(sites) {
+    if (!records || preparing || sites.length !== catalog.length) return false
+    const frame = ({ url, memory, bytes, baseMemory, models, ...rest }) => JSON.stringify(rest)
+    if (sites.some((site, i) => frame(site) !== frame(catalog[i]))) return false
+    for (const [i, site] of sites.entries()) {
+      if (catalog[i].url === site.url) continue
+      const record = records.get(site.id)
+      retire(record)
+      Object.assign(record, site)
+      Object.assign(catalog[i], site)
+    }
+    return true
+  }
+
   const lastEye = new Vector3()
   function select(position, pixels, camera) {
     lastEye.copy(position)
@@ -45,13 +68,7 @@ export function stream(parent, tools, catalog = sites) {
       if (distance < (active.has(site) ? 580 : 490)) candidates.push({ site, distance })
     }
     const { admitted, deferred } = admission(candidates, maximumPlaces, capacity)
-    for (const [site, job] of active) {
-      if (!admitted.some(item => site === item.site)) {
-        release(job)
-        job.place?.dispose()
-        active.delete(site)
-      }
-    }
+    for (const site of active.keys()) if (!admitted.some(item => site === item.site)) retire(site)
     for (const { site, distance } of admitted) {
       const entry = cache.want(site, distance - 10000)
       if (!active.has(site)) {
@@ -136,6 +153,7 @@ export function stream(parent, tools, catalog = sites) {
 
   return {
     prepare, retry: cache.retry,
+    replace: records ? replace : undefined,
     near(position) {
       let limit = Infinity
       for (const site of search(position)) {
