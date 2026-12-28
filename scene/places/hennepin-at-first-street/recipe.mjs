@@ -1,5 +1,7 @@
 import { Vector3 } from 'three'
-import { downtown, roadway } from '../geography/hennepin-approaches.js'
+import { downtown, roadway } from '../../geography/hennepin-approaches.js'
+import { carriageway } from '../../library/carriageway.mjs'
+import { definePlace } from '../define.mjs'
 
 const first = downtown[0][0] - .18
 const last = downtown.at(-1)[0]
@@ -7,7 +9,16 @@ const concrete = 0xc4beb1
 const sidewalk = 0xefe4d0
 const stripe = 0xfff6db
 
-export function bluff(quad) {
+function bluff(context) {
+  const pave = carriageway(context)
+  const center = new Vector3()
+  function quad(a, b, c, d, tint) {
+    const path = [a, b, c, d].map(([x, y, z]) => {
+      const side = x > 69.54 + .25 * (z - 261) ? 1 : -1
+      return [x, y, z, (x - roadway(side, z, center).x) * side]
+    })
+    pave(path, [0, 1, 2, 0, 2, 3], tint)
+  }
   const at = new Vector3()
   for (const side of [-1, 1]) {
     function point(z, offset, rise = 0) {
@@ -68,3 +79,7 @@ export function bluff(quad) {
     quad(edge(a, 1, 1), edge(b, 1, 1), edge(b, 3, -1), edge(a, 3, -1), band(a)[1])
   }
 }
+
+export const site = definePlace({
+  id: 'hennepin-at-first-street', origin: [96, 384], floor: 10.6,
+}, { skin: bluff })

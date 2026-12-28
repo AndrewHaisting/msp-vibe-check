@@ -4,7 +4,6 @@ import { meadow } from './library/meadow.js'
 import { reservePavement } from './geography/paving.js'
 import { clearStrips, markStrip } from './geography/lines.js'
 import { talus } from './river/talus.js'
-import { eastApproach } from './east-approach.js'
 import { terrain } from './river/terrain.js'
 import { banks } from './bank.js'
 import { riparianForest } from './engine/island-trees.js'
@@ -19,7 +18,6 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   const plan = plantingPlan(resident, markStrip)
   scene.userData.spans = plan.bridges
   city(scene, maps, shadows, resident, night)
-  const inland = eastApproach(scene, m)
   const animate = riparianForest(scene, foliage, plan, resident)
   banks(scene, m, texture)
   const stones = talus(scene, geo)
@@ -33,7 +31,6 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
     resident.update(t)
     if (phase === n) return
     stones(n)
-    inland(n)
     phase = n
   }
 }

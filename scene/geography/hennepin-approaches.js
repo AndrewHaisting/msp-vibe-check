@@ -2,6 +2,7 @@ import { MathUtils, Vector3 } from 'three'
 import { bend, grade, origin, skew, station } from './hennepin.js'
 
 const { lerp } = MathUtils
+export const eastChannel = [-78, -325, 190, -193]
 export const island = [
   [-51.28, 51.51, 10.44, 69.47, 10.44],
   [-59.8, 51.29, 9.98, 69.39, 9.96],
@@ -90,7 +91,7 @@ export function avenueCut(x, z, y) {
 
 export function avenueFloor(x, z) {
   if (x < -78 || x > 190 || z < -397 || z > 510 ||
-      (z > -325 && z < -193) || (z > -50 && z < 255)) return -Infinity
+      (z > eastChannel[1] && z < eastChannel[3]) || (z > -50 && z < 255)) return -Infinity
   let floor = -Infinity
   for (let side = -1; side <= 1; side += 2) {
     roadway(side, z, at)
