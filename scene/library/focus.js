@@ -20,7 +20,7 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
   const lens = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 1, range * 2 + 1)
   lens.layers.set(1)
   const span = shadowSpan(lens)
-  const center = new T.Vector3()
+  const center = new T.Vector3(), targetPoint = new T.Vector3()
   const projection = new T.Matrix4()
   const frustum = new T.Frustum()
   let target, previous = []
@@ -70,7 +70,7 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
     target = scene = null
   }
 
-  function update(position, blocks) {
+  function update(position, blocks, camera) {
     const first = blocks[0]
     const distance = first ? Math.max(position.y - first.floor, first.distance) : Infinity
     const mix = wide ? Number(Boolean(first)) : 1 - T.MathUtils.smoothstep(distance, 75, 125)
@@ -79,6 +79,10 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
     } else {
       const contributors = blocks.filter(block => block.distance <= (wide ? 620 : 300))
       if (!contributors.length) contributors.push(first)
+      if (wide && camera) {
+        const direction = camera.getWorldDirection(targetPoint)
+        position = direction.multiplyScalar(110).add(position)
+      }
       const fresh = !target ||
         Math.hypot(center.x - position.x, center.z - position.z) > (wide ? 72 : 20) || Math.abs(center.y - first.floor - 6) > 8
       expose(position, first.floor, contributors, fresh)

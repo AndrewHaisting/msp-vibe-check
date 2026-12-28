@@ -22,16 +22,19 @@ export function skyExposure(renderer) {
         uniform vec2 area, origin;
         uniform vec3 limits;
         float blocked(vec2 p,float y){
-          vec2 q=(p+24.)/(area+48.);
-          if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return 0.;
-          float roof=limits.y-(limits.y-limits.x)*texture2D(above,vec2(q.x,1.-q.y)).r;
-          float under=limits.x+(limits.y-limits.x)*texture2D(below,q).r;
+          ivec2 size=textureSize(above,0);
+          ivec2 q=ivec2(ceil(p*2.))-2*ivec2(origin)+47;
+          if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,size)))return 0.;
+          float roof=limits.y-(limits.y-limits.x)*texelFetch(above,ivec2(q.x,size.y-1-q.y),0).r;
+          float under=limits.x+(limits.y-limits.x)*texelFetch(below,q,0).r;
           return step(y,roof-.05)*step(under+.05,y);
         }
         float open(vec2 p,float y){
-          if(blocked(p,y)>0.)return 0.;
+          float clearHere=1.-.25*(blocked(p,y)+blocked(p+vec2(.25,0.),y)
+            +blocked(p+vec2(0.,.25),y)+blocked(p+.25,y));
+          if(clearHere==0.)return 0.;
           float sum=0.,total=0.;
-          float start=fract(sin(dot(p+origin,vec2(12.98,78.2)))*43758.5);
+          float start=fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);
           for(int i=0;i<12;i++){
             float a=(float(i)+start)*.5236;
             vec2 d=vec2(cos(a),sin(a));
@@ -46,10 +49,10 @@ export function skyExposure(renderer) {
               sum+=clear*weight; total+=weight;
             }
           }
-          return sum/total;
+          return clearHere*clearHere*sum/total;
         }
         void main(){
-          vec2 p=floor(at*area)+.5;
+          vec2 p=floor(at*area)+.5+origin;
           gl_FragColor=vec4(open(p,limits.z+1.),open(p,limits.z+4.),open(p,limits.z+8.),open(p,limits.z+14.));
         }`,
   })

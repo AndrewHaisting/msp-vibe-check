@@ -160,7 +160,7 @@ export function stream(parent, tools) {
       }
     }
     stats.buildSteps = work.steps
-    broad.update(position, blocks)
+    broad.update(position, blocks, camera)
     focus.update(position, blocks)
     if (exposure.update(blocks, deadline, preparing)) unfinished = true
     stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes + broad.bytes + projections.bytes)
