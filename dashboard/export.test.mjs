@@ -17,9 +17,7 @@ test('the static dashboard includes finished journals and their linked files wit
   assert.ok(runs.some(run => run.id === '001-astra-overnighter'))
   for (const run of runs) {
     assert.ok(run.endedAt)
-    assert.equal(run.active, null)
     assert.equal(run.now, undefined)
-    assert.deepEqual(run.viewers, [])
     for (const file of run.documents) assert.ok(existsSync(join(output, 'input', run.id, file)))
     for (const frame of run.frames) assert.ok(existsSync(join(output, 'frame', run.id, frame.file)))
     if (!run.commits.length) continue

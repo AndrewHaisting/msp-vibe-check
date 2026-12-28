@@ -8,7 +8,6 @@ import { basename, dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { sample } from '../journal/telemetry.mjs'
-import { viewerAtLastCommit } from './run-viewer.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, '..')
@@ -24,7 +23,6 @@ const gitDirs = new Map()
 const logs = new Map()
 const counters = new Map()
 const lastGood = new Map()
-let viewers = { at: 0, map: new Map() }
 
 const priority = ({ started, exact }) => 2 * started + exact
 
@@ -74,37 +72,7 @@ function tokens(thread) {
   return next
 }
 
-async function findViewers() {
-  if (Date.now() - viewers.at < 30_000) return viewers.map
-  const map = new Map()
-  try {
-    const listen = (await run('lsof', ['-nP', '-iTCP', '-sTCP:LISTEN', '-a', '-c', 'node', '-Fpn'])).stdout
-    const ports = new Map()
-    let pid
-    for (const line of listen.split('\n')) {
-      if (line[0] === 'p') pid = line.slice(1)
-      const match = line.match(/^n127\.0\.0\.1:(\d+)$/)
-      if (match) ports.set(pid, match[1])
-    }
-    if (ports.size) {
-      const ids = [...ports.keys()].join(',')
-      const [cwds, args] = await Promise.all([
-        run('lsof', ['-a', '-p', ids, '-d', 'cwd', '-Fpn']), run('ps', ['-o', 'pid=,args=', '-p', ids])])
-      const commands = new Map(args.stdout.trim().split('\n').map(l => l.trim().match(/^(\d+)\s+(.*)$/).slice(1)))
-      for (const line of cwds.stdout.split('\n')) {
-        if (line[0] === 'p') pid = line.slice(1)
-        if (line[0] !== 'n' || !commands.get(pid)?.includes('viewer/server.mjs')) continue
-        const cwd = line.slice(1)
-        map.set(cwd, [...(map.get(cwd) ?? []), {
-          url: 'http://127.0.0.1:' + ports.get(pid), preview: commands.get(pid).includes('--preview') }])
-      }
-    }
-  } catch { /* viewer links are optional */ }
-  viewers = { at: Date.now(), map }
-  return map
-}
-
-async function readRun({ id, path, dir, archived }, links) {
+async function readRun({ id, path, dir, archived }) {
   const info = json(join(dir, 'run.json'), null)
   if (!archived && !gitDirs.has(path)) gitDirs.set(path, await git(path, 'rev-parse', '--absolute-git-dir'))
   const state = archived ? {} : json(join(gitDirs.get(path), 'journal', id + '.json'), {})
@@ -119,7 +87,6 @@ async function readRun({ id, path, dir, archived }, links) {
     archived ? '' : git(path, 'status', '--porcelain')])
   return describe({ id, path, dir, archived }, {
     info, decisions, research, state, usage, log, changed,
-    viewers: archived ? [] : links.get(path) ?? [],
   })
 }
 
@@ -128,8 +95,8 @@ function snapshot() {
   // Several open tabs share one read.
   if (Date.now() - cache.at > 3000) {
     cache = { at: Date.now(), work: (async () => {
-      const [list, links] = await Promise.all([worktrees(), findViewers()])
-      const runs = await Promise.all(list.map(w => readRun(w, links).catch(e => ({ id: w.id, title: w.id, error: e.message }))))
+      const list = await worktrees()
+      const runs = await Promise.all(list.map(w => readRun(w).catch(e => ({ id: w.id, error: e.message }))))
       return JSON.stringify({ runs, components: components(repo) })
     })() }
   }
@@ -158,11 +125,6 @@ createServer(async (request, response) => {
       return path ? send(200, readFileSync(path), type) : send(404, 'Not found')
     }
     if (pathname === '/api') return send(200, await snapshot(), 'application/json')
-    const viewer = pathname.match(/^\/viewer\/([^/]+)$/)
-    if (viewer) {
-      const tree = (await worktrees()).find(w => w.id === decodeURIComponent(viewer[1]) && !w.archived)
-      return tree ? send(200, await viewerAtLastCommit(tree.path, join(repo, 'node_modules')), 'text/html') : send(404, 'Not found')
-    }
     const frame = pathname.match(/^\/frame\/([^/]+)\/([^/]+)$/)
     if (frame) {
       const [id, file] = frame.slice(1).map(decodeURIComponent)
