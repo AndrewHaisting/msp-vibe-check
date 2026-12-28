@@ -15,6 +15,8 @@ The [cameras](views.mjs) include the viewer stops plus approaches, skyline, deck
 
 For lossless comparison, set `RIVER_LOSSLESS=1` on **both** reference commands. This keeps the journal WebPs and adds PNGs from the same draw, with `diff` for the lossless pixels and `encoded` for the WebPs. A change on a few edges can alter the WebP encoder’s settings for the rest of a frame. Compare the two results before attributing a change to the shader. Use the same map state on both sides. By default both passes load the flight maps before each capture. Set `RIVER_MAPS=auto` to exercise the normal timed release.
 
+The normal flight camera moves its near plane farther away at altitude. For diagnostics at a rooftop or antenna, set `RIVER_CAPTURE_NEAR=.085` for both builds. This caps the near plane at 85 mm in the reference and stride tools. The standard routes and normal comparisons use the viewer setting. Record the cap alongside any detail views taken this way.
+
 To step sideways at walking speed across a particular view, use the same camera name in both checkouts. [Stride](stride.mjs) renders 64 consecutive poses per lighting condition at 960 × 540, spaced 25 mm apart, equivalent to 1.5 m/s at 60 Hz. It follows the camera right vector at fixed elevation. The PNG sheets hold the frames reduced to 320 × 180. Use the flight benchmark to measure timing.
 
 ```sh

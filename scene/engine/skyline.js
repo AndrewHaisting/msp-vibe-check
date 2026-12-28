@@ -50,8 +50,7 @@ export function skylineBatch(builder, tiles, book, material, shadowOnly = false)
     if (!box.isEmpty()) bins.push({ box: box.expandByScalar(1.5), end: builder.count })
   }
   if (!parts.length) return
-  const draw = builder.finish(shadowOnly, material)
-  const mesh = draw?.mesh
+  const mesh = builder.finish(shadowOnly, material)
   if (mesh) {
     mesh.userData.crop = crop(mesh.geometry, bins)
     mesh.userData.source = { page: sheet, surface }
@@ -61,5 +60,5 @@ export function skylineBatch(builder, tiles, book, material, shadowOnly = false)
     part.memory = part.vertices * 56 + part.triangles * 3 * indexWidth
     book.add(part.key, part.owner, part, mesh, true)
   }
-  return draw
+  return mesh
 }

@@ -47,9 +47,9 @@ export function stream(parent, tools) {
   const fixed = resident?.cost ?? { memory: 0, draws: 0, shadows: 0 }
   const pages = costs(compact)
   const limits = {
-    memory: pages.memory + (trees ? 9 * 1024 ** 2 : 0) + 256 * 1024,
-    draws: pages.draws + (trees ? 56 : 0) + 32,
-    shadows: pages.shadows + (trees ? 260000 : 0) + 16000,
+    memory: pages.memory + (trees ? 9 * 1024 ** 2 : 0) + 12 * 1024 ** 2,
+    draws: pages.draws + (trees ? 56 : 0) + 16,
+    shadows: pages.shadows + (trees ? 260000 : 0) + 112000,
   }
   const capacity = limits.memory - (trees?.memory ?? 0) - fixed.memory
   const active = new Map()
@@ -92,10 +92,10 @@ export function stream(parent, tools) {
 
   function replace(next, replacements, ranges = []) {
     if (preparing || next.length !== sites.length) return false
-    const layout = ({ id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid }) =>
-      JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid])
+    const layout = ({ id, origin, heading, floor, coverage, surround, vergeCut, pavingGrid }) =>
+      JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, pavingGrid])
     if (next.some((site, i) => layout(site) !== layout(sites[i]))) return false
-    const outlines = list => JSON.stringify(list.filter(t => t.resident || t.blocks).map(t => [t.key, t.resident, t.blocks]))
+    const outlines = list => JSON.stringify(list.filter(t => t.resident || t.blocks || t.roofs).map(t => [t.key, t.resident, t.blocks, t.roofs]))
     if (outlines(tiles) !== outlines(replacements)) return false
     if (trees || replacements.some(tile => tile.trees)) {
       const foliage = list => JSON.stringify(list.filter(t => t.trees).map(t => [t.key, t.trees]))

@@ -41,6 +41,12 @@ The [West River promenade](../scene/places/west-river-promenade/recipe.mjs) span
 
 If the river terrain already accounts for the grade, call `make.reserveGround([left, front, right, back])` in local coordinates for the occupied area. A winding strip can reserve several rectangles. They may meet a neighboring survey edge. An overlap with another place’s ground or underground opening fails compilation. This reserves the area without changing the river’s elevations.
 
+### Roofs and towers
+
+For a simple extruded building, use `make.block(path, base, top, floors, tint, kind = 0, raised = false)`. Supply an array of local [x, z] pairs, two elevations in metres, the storey count, a hex color and an optional [wall finish](../scene/library/wall-finishes.js). Use `raised` for a setback that begins above the street. Freestanding walls extend to meet the land. A roof line visible across the city goes into a shared draw with an entry for each tile. The engine charges its geometry and shadows even when all the nearby fittings have unloaded.
+
+The [North Loop](../scene/places/north-loop-roofs/recipe.mjs) reads footprints from the [roof survey](../scene/geography/roof-survey.mjs). The nearest named origin groups plans for editing. These are approximate work areas. Use [surveyBlocks](../scene/library/high-rise.mjs) for plans already in city coordinates. A custom building can keep a surveyed outline for shadow casting alone, as at the [post office](../scene/places/main-post-office/roof.mjs). A recognizable profile like [Wells Fargo Center](../scene/places/wells-fargo-center/recipe.mjs) belongs in its own place. Keep setbacks, fins and upper lights in the same frame.
+
 ### Choosing the size of a place
 
 Start with a name someone could use to arrange a meeting. A garden, a theater and a bridge can each have one recipe. **About 30–230 m on the long side** covers six of the first eight places. Use that range as a starting point. The compiler owns the grid. Moving a joint or changing the tile width should never change the list of places.

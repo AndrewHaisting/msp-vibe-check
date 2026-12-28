@@ -4,7 +4,7 @@ import { compact } from '../quality.js'
 import { toSun, cloudProjection } from '../environment/sky.js'
 import { mapShader } from '../environment/earth.js'
 import cityDepth from '../environment/city-depth.glsl'
-import { finishes } from '../skyline.js'
+import { finishes } from '../library/wall-finishes.js'
 import facade from '../library/facade.glsl'
 
 const vertex = `
@@ -48,7 +48,32 @@ const bays = {
 }
 const plain = new Set([finishes.METAL, finishes.GRILLE, finishes.DOTS, finishes.LIT])
 
-export function cityBlocks(scene, maps, shadows) {
+export function facadeMaterial(maps, shadows, night) {
+  const mat = new T.ShaderMaterial({
+    defines: {
+      ...Object.fromEntries(Object.entries(finishes).map(([k, v]) => [k, v.toFixed(1)])),
+      ...cloudProjection,
+      REFLECTION_STEPS: compact ? 7 : 14,
+      REFLECTION_SPACING: compact ? 1.48 : 1.21,
+      FIRST_STEP: compact ? 9.8 : 6.7,
+    },
+    uniforms: {
+      ...shadows.uniforms,
+      presence: { value: 1 },
+      night,
+      meridian: maps.meridian,
+      toSun: { value: toSun },
+      heights: shadows.roofs,
+      cloudField: maps.cloudField,
+    },
+    vertexShader: vertex,
+    fragmentShader: 'uniform float night; uniform vec3 toSun;\n' + mapShader + cityDepth + 'uniform float presence;\n' + facade.replace('void main(){', `void main(){\n  if(presence<1.&&${screenSample}<1.-presence)discard;`),
+  })
+  mat.onBeforeRender = (renderer, scene, camera, geometry, object) => bindReveal(mat, object)
+  return mat
+}
+
+export function cityBlocks(scene, shadows) {
   const pos = [],
     normals = [],
     uv = [],
@@ -124,9 +149,8 @@ export function cityBlocks(scene, maps, shadows) {
       }
     }
   }
-  const night = { value: 0 }
   let indexWidth
-  function finish(shadowOnly = false, shared) {
+  function finish(shadowOnly, mat) {
     const geo = new T.BufferGeometry()
     for (const [name, data, n] of [
       ['position', pos, 3],
@@ -141,34 +165,11 @@ export function cityBlocks(scene, maps, shadows) {
     indexWidth = geo.index.array.BYTES_PER_ELEMENT
     shadows.cast(geo)
     if (shadowOnly) return
-    const mat = shared ?? new T.ShaderMaterial({
-      defines: {
-        ...Object.fromEntries(Object.entries(finishes).map(([k, v]) => [k, v.toFixed(1)])),
-        ...cloudProjection,
-        REFLECTION_STEPS: compact ? 7 : 14,
-        REFLECTION_SPACING: compact ? 1.48 : 1.21,
-        FIRST_STEP: compact ? 9.8 : 6.7,
-      },
-      uniforms: {
-        ...shadows.uniforms,
-        presence: { value: 1 },
-        night,
-        meridian: maps.meridian,
-        toSun: { value: toSun },
-        heights: shadows.roofs,
-        cloudField: maps.cloudField,
-      },
-      vertexShader: vertex,
-      fragmentShader: 'uniform float night; uniform vec3 toSun;\n' + mapShader + cityDepth + 'uniform float presence;\n' + facade.replace('void main(){', `void main(){\n  if(presence<1.&&${screenSample}<1.-presence)discard;`),
-    })
-    mat.onBeforeRender = (renderer, scene, camera, geometry, object) => bindReveal(mat, object)
     const blocks = new T.Mesh(geo, mat)
     blocks.userData.sectioned = true
     blocks.userData.sunCaster = true
     scene.add(blocks)
-    const illuminate = (value) => (night.value = Number(value))
-    illuminate.mesh = blocks
-    return illuminate
+    return blocks
   }
   return {
     block, finish,

@@ -1,3 +1,4 @@
+import { parcels } from './coverage.js'
 import { groundSheets } from './ground-sheets.mjs'
 import { patch } from './patches.mjs'
 import { createHash } from 'node:crypto'
@@ -111,6 +112,15 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   const whole = emptyBox(), bounds = emptyBox()
   const selected = distant ? null : outlines(parts, site.floor)
   const cells = divide(source, content, width)
+  const { world } = frame(site)
+  for (const roof of roofBoxes(parts, site.coverage)) {
+    const [x, u, z, v] = roof
+    const key = world((x + u) / 2, (z + v) / 2).map(n => Math.floor(n / width)).join(',')
+    const tile = cells.get(key)
+    if (!tile) throw Error('Roof outside tile in ' + site.id)
+    tile.roofs ??= []
+    tile.roofs.push([site.id, ...roof])
+  }
   let alternative
   if (distant) {
     const version = compose(distant, site)
@@ -132,7 +142,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const local = [box[0], box[2], box[3], box[5]]
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
-      blocks: cell.blocks,
+      blocks: cell.blocks, roofs: cell.roofs,
       resident: residentPages(cell.primitives.filter(item => item.layout.resident), packets),
       meshes: batches(cell.primitives.filter(item => !item.layout.resident)),
       marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
@@ -154,7 +164,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     ...site, extent: extent(whole), bounds, models, graded: ground ? true : undefined,
     closeFocus: placements.length || parts.some(part => part.position.length) || rooms.length ? true : undefined,
     bottom: walks?.filter(w => w.opening).reduce((h, w) => Math.min(h ?? Infinity, ...w.levels), undefined),
-    openings: openings(walks, site, ground), roofs: roofBoxes(parts, site.coverage),
+    openings: openings(walks, site, ground),
     pavingGrid: sampleGround(parts, site, ground),
   }
   const lamps = content.fixtures.concat(pools(placements))
@@ -223,7 +233,7 @@ export function planTiles(records) {
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
-  const land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = []
+  const land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = [], roofs = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   for (const input of inputs) for (const { layout } of input.meshes ?? []) {
@@ -246,7 +256,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const [i, { fixtures }] of layers.entries()) {
-    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, trees: grove, blocks: plans, resident: fixed, ...input } = inputs[i]
+    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, trees: grove, blocks: plans, roofs: skyline, resident: fixed, ...input } = inputs[i]
+    if (skyline) roofs.push(...skyline)
     if (plans) blocks.push(...plans)
     if (fixed) resident.push([input.id, fixed])
     if ((plans || fixed) && !surfaces.spans.length && !meshes && !marks && !input.survey && !input.lettering.length &&
@@ -307,7 +318,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const url = data ? save(packets, 'tile', data) : undefined
   const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
   const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, light, url, bytes: data?.length ?? 0,
-    resident: resident.length ? resident : undefined, blocks: blocks.length ? blocks : undefined,
+    roofs: roofs.length ? roofs : undefined, resident: resident.length ? resident : undefined, blocks: blocks.length ? blocks : undefined,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     rowLights: rowLights.length ? rowLights : undefined, trees: trees.length ? trees : undefined,
     land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
@@ -335,5 +346,17 @@ export function collect(write, records, results) {
     }
     return { ...site, lampHeights: [low, high] }
   })
-  return { finishes, sites, distant: distancePages(write, results), tiles: results.map(r => r.tile), programs: [...programs] }
+  const locate = parcels(sites)
+  const tiles = results.map(({ tile }) => {
+    if (!tile.blocks) return tile
+    const blocks = []
+    for (const block of tile.blocks) {
+      const { path, shadowOnly } = block
+      const mean = axis => path.reduce((total, point) => total + point[axis], 0) / path.length
+      const owner = shadowOnly ? undefined : locate(mean(0), mean(1))
+      if (!owner?.replaced) blocks.push(owner ? { ...block, edge: owner.id } : block)
+    }
+    return { ...tile, blocks: blocks.length ? blocks : undefined }
+  })
+  return { finishes, sites, distant: distancePages(write, results), tiles, programs: [...programs] }
 }

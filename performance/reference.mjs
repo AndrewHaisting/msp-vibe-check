@@ -1,3 +1,4 @@
+import { captureNear } from './capture-near.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { resolve } from 'node:path'
@@ -25,6 +26,7 @@ try {
   await page.goto(server.url)
   await page.waitForFunction(() => Boolean(window.riverBench))
   await page.evaluate(() => window.riverBench.renderer.setAnimationLoop(null))
+  const nearLimit = await captureNear(page)
   const inventory = await page.evaluate(() => {
     const { renderer, world, view } = window.riverBench
     const render = renderer.render, result = []
@@ -74,7 +76,7 @@ try {
       if (errors.length) throw Error(errors.join('\n'))
       await writeFile(folder + '/' + key + '.webp', Buffer.from(image.split(',')[1], 'base64'))
       if (lossless) await writeFile(folder + '/' + key + '.png', Buffer.from(pixels.split(',')[1], 'base64'))
-      results[key] = { view, maps: flight ? 'flight' : 'auto', format: lossless ? 'png' : 'webp' }
+      results[key] = { view, nearLimit, maps: flight ? 'flight' : 'auto', format: lossless ? 'png' : 'webp' }
       if (against) {
         const old = await readFile(against + '/' + key + '.webp', 'base64')
         const encoded = await page.evaluate(difference, ['data:image/webp;base64,' + old, image])

@@ -153,15 +153,16 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
     if (a === d && b === e && span.vertices <= 32000) cell(a, b).rows.push({ part, span })
     else cut(part, span, world, width, cell)
   }
-  for (const { path, ...block } of blocks) {
+  for (const { path, survey, ...block } of blocks) {
     let x = 0, z = 0
     for (const [a, b] of path) {
       x += a
       z += b
     }
-    const tile = at([x / path.length, 0, z / path.length])
+    const [u, v] = survey ? [x / path.length, z / path.length] : world(x / path.length, z / path.length)
+    const tile = cell(column(u), column(v))
     tile.blocks ??= []
-    tile.blocks.push({ ...block, path: path.map(([a, b]) => world(a, b)), owner: site.id })
+    tile.blocks.push({ ...block, path: survey ? path : path.map(([a, b]) => world(a, b)), owner: site.id })
   }
   for (const item of primitives) {
     if (item.layout.instance) {

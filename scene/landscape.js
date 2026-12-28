@@ -13,7 +13,7 @@ import { terrain } from './river/terrain.js'
 import { banks } from './bank.js'
 import { crossings } from './reach.js'
 import { riparianForest } from './trees.js'
-import { city } from './city.js'
+import { city } from './engine/city.js'
 
 export function landscape(scene, m, texture, maps, shadows, night, foliage, resident) {
   const { geo } = terrain(scene, maps, shadows, night)
@@ -35,7 +35,7 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   seedLandscape(field, 'remembrance-garden', 'gold-medal-park')
   seedLandscape(field, 'weisman', 'bruininks')
   seedLandscape(field, 'education-sciences', 'main-energy-plant')
-  const lights = city(scene, maps, shadows, resident)
+  city(scene, maps, shadows, resident, night)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
   const animate = riparianForest(scene, foliage)
@@ -53,7 +53,6 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
     for (const advance of works.animations) advance(t)
     if (phase === n) return
     works.setNight(n)
-    lights(n)
     stones(n)
     lanterns(n)
     inland(n)

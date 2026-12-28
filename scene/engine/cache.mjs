@@ -2,7 +2,7 @@ import { build } from 'esbuild'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile, rename, access } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { serialize, deserialize } from 'node:v8'
 import { Worker } from 'node:worker_threads'
 import { tileWidth } from './grid.mjs'
@@ -59,7 +59,12 @@ async function fingerprints(paths = recipes) {
   const files = new Map()
   await Promise.all([...Object.keys(inputs), 'package-lock.json'].map(async path => {
     const bytes = await readFile(resolve(root, path))
-    files.set(path, createHash('sha256').update(bytes).digest('hex'))
+    const hash = createHash('sha256').update(bytes)
+    if (path.endsWith('.mjs') || path.endsWith('.js')) {
+      for (const [, name] of bytes.toString().matchAll(/new URL\(['"]([^'"]+\.bin)['"],\s*import\.meta\.url\)/g))
+        hash.update(await readFile(resolve(root, dirname(path), name)))
+    }
+    files.set(path, hash.digest('hex'))
   }))
   const library = 'scene/library/models.mjs'
   function dependencies(entry, skip) {

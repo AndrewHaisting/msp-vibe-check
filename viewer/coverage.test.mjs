@@ -8,7 +8,6 @@ import { apron, parcels, silhouettes } from '../scene/engine/coverage.js'
 const lot = {
   id: 'warehouse', heading: Math.PI / 2, origin: [300, -1180], floor: 12,
   coverage: [-30, -10, 25, 5], surround: [-75, -65, 125, 100],
-  roofs: [[-30, 25, -10, 5, 28.4]],
 }
 
 test('mapped buildings yield to the core and stay available for a missing surround', () => {
@@ -24,7 +23,14 @@ test('the instanced stand-in and its shadow have the original roof line and bear
   const scene = new Scene()
   const casts = []
   const shadows = { instances(mesh) { casts.push(mesh) } }
-  silhouettes(scene, shadows, new MeshBasicMaterial(), [lot], new Map())
+  const reports = []
+  const tiles = [{ key: '2,-10', roofs: [[lot.id, -30, 25, -10, 5, 28.4, 'roof']] }]
+  silhouettes(scene, shadows, new MeshBasicMaterial(), {
+    sites: [lot], tiles, add: (...args) => reports.push(args),
+  }, new Map())
+  assert.equal(reports.length, 1)
+  assert.equal(reports[0][0], '2,-10')
+  assert.equal(reports[0][2].triangles, 12)
   scene.updateMatrixWorld()
   const group = scene.userData.standins.warehouse
   const mass = group.children[0]

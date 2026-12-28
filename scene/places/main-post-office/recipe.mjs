@@ -1,3 +1,4 @@
+import { roofShadow } from './roof.mjs'
 import * as T from 'three'
 import { definePlace } from '../define.mjs'
 import { facades, finishes } from '../../library/frontage.mjs'
@@ -269,5 +270,5 @@ function delivery(builder) {
 }
 
 export const site = definePlace({ id: 'main-post-office', origin, heading, floor: 3.31, hold: 1.8 }, {
-  skin: [riverFront, firstStreet, delivery],
+  skin: [riverFront, firstStreet, delivery, roofShadow],
 })

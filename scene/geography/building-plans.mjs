@@ -1,4 +1,4 @@
-import { towers } from './skyline.js'
+import { readFileSync } from 'node:fs'
 
 const palette = [
   [0xb17d60, 0xa88770, 0xb59a80, 0x945c42, 0xb2a59a, 0xb79776, 0x907463, 0xa99d92],
@@ -45,31 +45,6 @@ export function plans(data, visit) {
   }
 }
 
-function rectangle(cx, cz, dx, dz, l, r, a, b) {
-  return [
-    [l, a],
-    [l, b],
-    [r, b],
-    [r, a],
-  ].map(([u, v]) => [cx + dx * u - dz * v, cz + dz * u + dx * v])
-}
-
-function postOffice(block, path, base) {
-  const limestone = 0xc8ac82
-  const wing = (...bounds) => rectangle(238.23, 208.68, 0.888, -0.46, ...bounds)
-  block(path, base, 30.6, 4, limestone, 1)
-  block(wing(-64, 72, -1, 39), 30.6, 35.8, 1, 0xbe9f73, 1, true)
-  block(wing(-65, -50, -50, -24), 30.6, 35.5, 1, limestone, 1, true)
-  for (const x of [-42, 52]) block(wing(x - 8, x + 8, 12, 26), 35.8, 41, 1, 0x97826a, 1, true)
-}
-
-function reserve(block, path, base) {
-  const wing = (...bounds) => rectangle(-80.17, 288.02, 0.24, 0.971, ...bounds)
-  block(path, base, 16.9, 2, 0xab9d87)
-  block(wing(-49, 14, -2, 55), 16.9, 26.4, 2, 0xb59f83, 1, true)
-  block(wing(-18, 48, -60, -2), 16.9, 21, 1, 0xada28f, 1, true)
-}
-
 const special = {
   carlyleBase: [0xb69374, 1],
   churchill: [0x905749, 2],
@@ -85,13 +60,14 @@ const special = {
   annex: [0xbd9a71, 1],
 }
 
-export function district(data, block, mail = block) {
-  plans(data, (key, path, base, top, floors, color, kind, raised) => {
-    if (key === 'post') return postOffice(mail, path, base)
-    if (key === 'fed') return reserve(block, path, base)
-    if (key === 'crown') return
-    if (towers[key]) return towers[key](block, path, base)
-    if (special[key]) [color, kind] = special[key]
-    block(path, base, top, floors, color, kind, raised)
-  })
-}
+
+export const landmarks = new Map()
+export const outlines = []
+const data = readFileSync(new URL('../assets/flight/city.bin', import.meta.url))
+plans(data, (key, path, base, top, floors, color, kind, raised) => {
+  if (special[key]) [color, kind] = special[key]
+  const part = [path, base, top, floors, color, kind, raised]
+  if (key) landmarks.set(key, part)
+  if (!['post', 'fed', 'fedWall', 'fedGlass', 'crown', 'ids', 'wells', 'capella', 'sixth',
+        'carlyle', 'carlyleBase', 'washington'].includes(key)) outlines.push(part)
+})

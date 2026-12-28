@@ -1,3 +1,4 @@
+import { packBuildings } from './engine/pack-buildings.mjs'
 import { compressSurvey } from './river/fans.js'
 import { existsSync } from 'node:fs'
 import { fork } from 'node:child_process'
@@ -51,7 +52,9 @@ function textureStream(assets, catalog) {
         }
         const { sites, tiles, programs, finishes, distant = [] } = catalog ?? await compileCity(receive)
         if (catalog) for (const [name, body] of catalog.packets) receive(name, body)
-        return { contents: 'export const sites=' + JSON.stringify(sites) + ', tiles=' + JSON.stringify(tiles) +
+        return { resolveDir: fileURLToPath(new URL('./engine/', import.meta.url)),
+          contents: "import { expandBuildings } from './unpack-buildings.js'\nexport const sites=" + JSON.stringify(sites) +
+          ', tiles=expandBuildings(...' + JSON.stringify(packBuildings(tiles)) + ')' +
           ', distant=' + JSON.stringify(distant) + ', programs=' + JSON.stringify(programs) + ', finishes=' + JSON.stringify(finishes) +
           ', embedded=' + JSON.stringify(embedded) }
       })

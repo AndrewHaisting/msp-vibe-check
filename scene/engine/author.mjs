@@ -44,12 +44,12 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         return item
       }
       make.model = model
-      make.block = (path, base, top, floors, tint, kind = 0, raised = false, shadowOnly = false) => {
+      make.block = (path, base, top, floors, tint, kind = 0, raised = false, { shadowOnly = false, survey = false } = {}) => {
         if (path.length < 3 || !path.every(p => p.length === 2 && p.every(Number.isFinite)) ||
             ![base, top, floors, tint, kind].every(Number.isFinite) || top <= base ||
             !Number.isInteger(kind) || kind < 0 || kind > 13 || !Number.isInteger(tint) || tint < 0 || tint > 0xffffff)
           throw Error('Invalid building at ' + trace())
-        blocks.push({ path, base, top, floors, tint, kind, raised, shadowOnly, source: trace() })
+        blocks.push({ path, base, top, floors, tint, kind, raised, shadowOnly, survey, source: trace() })
       }
       make.tree = (at, tree) => {
         if (at.length !== 3 || !at.every(Number.isFinite) || !Number.isInteger(tree.seed) || !tree.form || !tree.data)

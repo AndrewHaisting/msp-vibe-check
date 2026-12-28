@@ -1,14 +1,9 @@
 import * as T from 'three'
 import { fixtures } from './fixtures.mjs'
 
-export function surveyBlocks({ make, local }) {
-  return (path, ...rest) => {
-    const outline = path.map(([x, z]) => {
-      const [a, , b] = local([x, 0, z])
-      return [a, b]
-    })
-    make.block(outline, ...rest)
-  }
+export function surveyBlocks({ make }, shadowOnly = false) {
+  return (path, base, top, floors, tint, kind, raised, shadow = shadowOnly) =>
+    make.block(path, base, top, floors, tint, kind, raised, { survey: true, shadowOnly: shadow })
 }
 
 export function highRise(context) {

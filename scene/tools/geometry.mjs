@@ -11,7 +11,7 @@ export async function study() {
   export { structures } from './river/structures.js'
   export { bridge } from './bridge.js'
   export { buildingMaterials } from './library/building.js'
-  export { city } from './city.js'
+  export { city } from './engine/city.js'
   export { crossings } from './reach.js'
   export { materials } from './model.js'
   export { terrain } from './river/terrain.js'

@@ -77,22 +77,23 @@ function surveyedRoof(site, group) {
   }
 }
 
-export function silhouettes(scene, shadows, material, sites, context) {
+export function silhouettes(scene, shadows, material, resident, context) {
+  const roofsBySite = new Map()
+  for (const tile of resident.tiles) for (const [id, ...roof] of tile.roofs ?? []) {
+    if (!roofsBySite.has(id)) roofsBySite.set(id, [])
+    roofsBySite.get(id).push({ key: tile.key, roof })
+  }
   const box = new T.BoxGeometry()
   const matrix = new T.Matrix4()
-  const lights = []
   const standins = Object.create(null)
-  for (const site of sites) {
-    const { id, roofs, pavingGrid, origin, heading, floor } = site
+  for (const site of resident.sites) {
+    const { id, pavingGrid, origin, heading, floor } = site
     const surroundings = context.get(id)
+    const roofs = roofsBySite.get(id)
     if (!roofs?.length && !surroundings && !pavingGrid) continue
     const group = new T.Group()
     if (pavingGrid) group.userData.apron = site => apron(site, material)
-    if (surroundings) {
-      const light = surroundings.finish()
-      group.add(light.mesh)
-      lights.push(light)
-    }
+    if (surroundings) group.add(surroundings)
     if (roofs?.length) {
       const mass = new T.InstancedMesh(box, material, roofs.length)
       mass.position.set(origin[0], 0, origin[1])
@@ -100,7 +101,16 @@ export function silhouettes(scene, shadows, material, sites, context) {
       mass.updateMatrix()
       mass.userData.sunCaster = true
       mass.userData.fogCull = true
-      for (const [i, [x, u, z, v, top]] of roofs.entries()) {
+      const page = { surface: 'facade', instance: 'box', attributes: true, sources: [], ends: [], tiles: [], parts: [],
+        shader: 'scene/library/facade.glsl', texture: 'Surveyed roof' }
+      mass.userData.source = { site: id, page, surface: page.surface }
+      for (const [i, { key, roof: [x, u, z, v, top, source] }] of roofs.entries()) {
+        const part = { surface: page.surface, tier: 0, triangles: 12, memory: 64, url: key + '/' + id + '/roof/' + i }
+        page.sources.push(source)
+        page.ends.push(i + 1)
+        page.tiles.push(key)
+        page.parts.push(part)
+        resident.add(key, id, part, mass, true)
         const bottom = floor - 4
         matrix.makeScale(u - x, top - bottom, v - z).setPosition((x + u) / 2, (top + bottom) / 2, (z + v) / 2)
         mass.setMatrixAt(i, matrix)
@@ -113,7 +123,4 @@ export function silhouettes(scene, shadows, material, sites, context) {
     standins[id] = group
   }
   scene.userData.standins = standins
-  return night => {
-    for (const light of lights) light(night)
-  }
 }

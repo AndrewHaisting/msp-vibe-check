@@ -35,11 +35,11 @@ export function roofBoxes(parts, coverage) {
   if (!coverage) return boxes
   const [left, top, right, bottom] = coverage
   for (const part of parts) {
-    for (const { bounds, kind } of part.spans) {
+    for (const { bounds, kind, source } of part.spans) {
       if (kind !== M.MEMBRANE && kind !== M.RIBBED) continue
       const [x, y, z, u, h, v] = bounds
       if (x < left || z < top || u > right || v > bottom || (u - x) * (v - z) < 40) continue
-      boxes.push([x, u, z, v, (h + y) / 2].map(n => Math.round(n * 10) / 10))
+      boxes.push([...([x, u, z, v, (h + y) / 2].map(n => Math.round(n * 10) / 10)), source ?? part.source])
     }
   }
   return boxes

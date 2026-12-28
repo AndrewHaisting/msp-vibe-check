@@ -1,3 +1,4 @@
+import { captureNear } from './capture-near.mjs'
 import { writeFile, readFile, mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { withServer } from './lab.mjs'
@@ -55,6 +56,7 @@ await withServer(async server => {
     await page.goto(server.url)
     await page.waitForFunction(() => Boolean(window.riverBench))
     await page.evaluate(() => window.riverBench.renderer.setAnimationLoop(null))
+    const nearLimit = await captureNear(page)
     for (const name of names) for (const night of [false, true]) {
       const key = name + (night ? '-night' : '-day')
       const pose = viewpoints[name]
@@ -71,7 +73,7 @@ await withServer(async server => {
       }
       const review = deltas.filter(d => d.fraction > .005 || d.mean > 1)
       if (review.length) process.exitCode = 1
-      report[key] = { pose, states, deltas, maps: flight ? 'flight' : 'auto' }
+      report[key] = { pose, states, deltas, nearLimit, maps: flight ? 'flight' : 'auto' }
       console.log(key, states.length, 'frames,', deltas.length, 'compared,', review.length, 'to review')
     }
     await writeFile(folder + '/views.json', JSON.stringify(report))
