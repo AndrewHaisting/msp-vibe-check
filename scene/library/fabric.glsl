@@ -416,6 +416,20 @@ void dress(out vec3 albedo){
     float rust=smoothstep(.72-.42*age,.94-.36*age,run);
     albedo=mix(albedo,vec3(.26,.13,.07)*(.6+.8*haze2(uv*31.)),rust*min(1.,age*1.4));
     grit=mix(.52,.92,rust); shine=.35*(1.-rust);
+  }else if(kind==31.){
+    vec2 q=uv+seed*.137;
+    vec3 stain=texture2D(noiseBook,q*.23).rgg;
+    vec3 streak=texture2D(noiseBook,q*vec2(1.6,.14)).rgg;
+    vec3 fleck=texture2D(noiseBook,q.yx*2.1).rgg;
+    float fine=1.-smoothstep(.001,.015,px);
+    albedo=paintedSteel(tint,stain,streak,fleck)*.71;
+    float polish=flat_?age*smoothstep(.27,.76,clouded(q*2.)):0.;
+    float chip=smoothstep(.74,.89,haze2(q*41.)*.53+clouded(q*7.)*.47);
+    albedo=mix(albedo,vec3(.19,.121,.074),chip*age*fine);
+    albedo*=1.+.27*polish+.14*fine*(fleck.g-.5);
+    relief=(fleck-.5)*.18*fine;
+    shine=.22+.29*polish;
+    grit=.55-.25*polish;
   }else if(kind==4.){
     albedo=rusted(uv+p.xz*.31,tint,age,seed);
   }else if(kind==7.){

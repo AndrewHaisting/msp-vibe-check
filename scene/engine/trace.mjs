@@ -10,7 +10,9 @@ function source(frames, builder) {
   for (const { scriptName, lineNumber } of frames) {
     if (!scriptName.startsWith(prefix)) continue
     if (!names.has(scriptName)) names.set(scriptName, fileURLToPath(scriptName).slice(base.length))
-    return builder + ' · ' + names.get(scriptName) + ':' + lineNumber
+    const file = names.get(scriptName)
+    const label = builder.includes(' · ') ? builder : file + ' · ' + builder
+    return label + ' · ' + file + ':' + lineNumber
   }
 }
 

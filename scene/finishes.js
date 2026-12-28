@@ -8,6 +8,7 @@ export function finishMaterial(base, color, options) {
     roughness,
     metalness = 0,
     strength = 0.35,
+    helpers = '',
     vertex = '',
     coating = '',
     shading = '',
@@ -41,7 +42,7 @@ export function finishMaterial(base, color, options) {
   ${vertex}
   `,
       )
-    s.fragmentShader = deckGLSL + extra +
+    s.fragmentShader = deckGLSL + helpers + extra +
       'varying vec3 stationP;\n' +
       Object.keys(uniforms)
         .map(
@@ -60,7 +61,7 @@ export function finishMaterial(base, color, options) {
         .replace('#include <map_fragment>', coating)
         .replace('#include <opaque_fragment>', shading + '\n#include <opaque_fragment>')
   }
-  mat.customProgramCacheKey = () => [scale, pipe, vertex, coating, shading].join('|')
+  mat.customProgramCacheKey = () => [scale, pipe, helpers, vertex, coating, shading].join('|')
   return mat
 }
 

@@ -33,7 +33,7 @@ export function author(recipe) {
         item.observation = observation
         item.disk = account.disk
       }
-      const steps = build({ make, light, letters }, shapes)
+      const steps = build({ make, light, letters, local: recipe.local }, shapes)
       if (steps?.next) while (!steps.next().done) {}
       parts.push({ surface, source, ...make.finish() })
     }

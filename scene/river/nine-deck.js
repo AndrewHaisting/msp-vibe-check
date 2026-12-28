@@ -159,12 +159,12 @@ export function greenway(scene, works, site, signs) {
   for (const [i, t] of stations.entries())
     for (const side of sides)
       if (i === 0 || i === stations.length - 1 || side === (i % 2 ? 1 : -1))
-        swan(site, fine, { point: nineAt(t).point, width: outer }, side, 0.265, [
+        swan(site, fine, { point: nineAt(t).point, width: outer }, side, { inset: .265, colors: [
           dark,
           plum,
           0x9f556c,
           0x68364b,
-        ])
+        ] })
   for (const side of sides) bollards(site, nineAt(side > 0 ? nineWest : nineEast), side)
   site.loft(0xada599, foundation, 0.883, 0.037, 3)
   deckFloor(beds)

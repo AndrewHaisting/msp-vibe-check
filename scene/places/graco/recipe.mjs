@@ -1,7 +1,10 @@
+import { definePlace } from '../define.mjs'
 import { random } from '../../library/plants.js'
 import { SOIL } from '../../library/mason.js'
 
-export const site = { id: 'graco', recipe: graco, origin: [-1137, 60], heading: 0, extent: [-36, -32, 72, 64], floor: 1 }
+export const site = definePlace({
+  id: 'graco', origin: [-1137, 60], extent: [-36, -32, 72, 64], floor: 1,
+}, { foliage: [floodplain, island] })
 
 const maple = {
   credit: 'liren · 31 July 2022 · iNaturalist · CC BY',
@@ -55,6 +58,4 @@ function island({ make }) {
   }
 }
 
-export default function graco(group) {
-  group('foliage', 'scene/places/graco/recipe.mjs', floodplain, island)
-}
+export default site.recipe

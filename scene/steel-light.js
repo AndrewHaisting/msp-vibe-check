@@ -1,3 +1,4 @@
+import paintedSteel from './library/painted-steel.glsl'
 import { finishMaterial } from './finishes.js'
 import { bayLighting } from './bay-lighting.js'
 import { toSun } from './sky.js'
@@ -7,6 +8,7 @@ import { waveMap } from './current.js'
 export function steelFinish(m, night, time) {
   return finishMaterial(m.girder, 0x7e9eaa, {
     scale: 4.42,
+    helpers: paintedSteel,
     roughness: 0.53,
     metalness: 0.17,
     strength: 0.18,
@@ -20,9 +22,7 @@ export function steelFinish(m, night, time) {
    vec3 stain=texture2D(map,vMapUv).rgb;
    vec3 streak=texture2D(map,vMapUv*vec2(6.62,.58)).rgb;
    vec3 grit=texture2D(map,vMapUv.yx*3.5).rgb;
-   float oxidation=smoothstep(.355,.408,(stain.r-stain.b)*.52+(grit.r-grit.b)*.45);
-   vec3 baseCoat=diffuseColor.rgb*(.81+.42*stain.b+.33*streak.g+.24*grit.g);
-   diffuseColor.rgb=mix(baseCoat,vec3(.066,.025,.013),oxidation*.94);
+   diffuseColor.rgb=paintedSteel(diffuseColor.rgb,stain,streak,grit);
    float x=abs(deckX(stationP)), z=stationP.z;
    float depth=deckHeight(z)-stationP.y;
    float outer=smoothstep(20.695,20.801,x);

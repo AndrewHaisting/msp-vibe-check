@@ -1,3 +1,4 @@
+import { postCap, lampStandard } from './iron.mjs'
 import { fermenter } from './fermenter.mjs'
 import { trestle, stool } from './trestle.mjs'
 import { caseModel } from './bulkhead.mjs'
@@ -26,6 +27,8 @@ const plants = 'scene/library/plants.js'
 const crown = (stems, seed, options) => make => tree(make, 0, 0, 6, .8, seed, { stems, density: .76, ...options })
 
 export const models = {
+  postCap: { draw: postCap, size: .038, surface: 'skin', file: 'scene/library/iron.mjs' },
+  lampStandard: { draw: lampStandard, size: 4.124, surface: 'skin', file: 'scene/library/iron.mjs' },
   fermenter: { draw: fermenter, size: 5.662, surface: 'skin', file: 'scene/library/fermenter.mjs' },
   trestle: { draw: trestle, size: .76, surface: 'skin', file: 'scene/library/trestle.mjs' },
   barstool: { draw: make => stool(make, .76, 0x158898), size: .76, surface: 'skin', file: 'scene/library/trestle.mjs' },

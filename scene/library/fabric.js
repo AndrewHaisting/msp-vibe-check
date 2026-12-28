@@ -1,3 +1,4 @@
+import paintedSteel from './painted-steel.glsl'
 import * as T from 'three'
 import { surface } from '../river/survey.js'
 import { focusUniforms } from './focus.js'
@@ -9,7 +10,7 @@ import { windowGlass } from './window.js'
 import hardwareCode from './hardware.glsl'
 import fabricCode from './fabric.glsl'
 
-const code = fabricCode.replace('#include <hardware>', hardwareCode).replace('#include <reflection>', reflection).replace('#include <probe>', probe)
+const code = paintedSteel + fabricCode.replace('#include <hardware>', hardwareCode).replace('#include <reflection>', reflection).replace('#include <probe>', probe)
 const scenery = '!defined(LEAVES) && !defined(USE_MAP) && !defined(HARDWARE)'
 const ground = scenery + ' && !defined(PLACED)'
 const boundary = `

@@ -3,7 +3,7 @@ import { markStrip } from '../trails/lines.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../trails/deck-floor.js'
 import { trim } from '../trails/craft.js'
-import { axes, atStone } from './stone-track.js'
+import { lamps, bays, atStone, railSection } from './stone-track.js'
 import { stoneSigns } from '../trails/stone-signs.js'
 import { sides } from './spans.js'
 
@@ -11,11 +11,6 @@ const oxide = 0x994931,
   lacquer = 0xa45540,
   iron = 0x73372c,
   edge = 0x572e2a
-const lamps = [
-  3.6, 16.5, 31, 45, 60.5, 71.4, 85.7, 99.3, 112.2, 125.6, 139.5, 153, 166, 179.5, 193.5, 206.5, 226.4, 237.9,
-  250.2, 264.5, 278.6, 297.6, 312.7, 329.7, 345, 362.1, 378.4, 393.5, 406.3, 419.9, 432.7, 446.4, 459.1, 473,
-  485.3, 499.5, 511.7, 526.2, 538.2, 552.1, 565.4, 578.8, 591.8, 605.4, 619, 635.8,
-]
 
 function rhythm(s) {
   let index = 1
@@ -23,18 +18,18 @@ function rhythm(s) {
   return index - 1 + (s - lamps[index - 1]) / (lamps[index] - lamps[index - 1])
 }
 
-export function swan(rails, parts, { point, width }, sign, inset = 0.719, colors) {
+export function swan(rails, parts, { point, width }, sign, { inset = .719, colors, sleeved = false } = {}) {
   const u = (width - inset) * sign
   const [iron, oxide, lacquer, edge] = colors ?? [0x73372c, 0x994931, 0xa45540, 0x572e2a]
   const foot = point(u, 0)
   const post = (tint, r, a, b, gain = 1, glow = 0) =>
     rails.beam(tint, point(u, a), point(u, b), r, r, gain, glow)
   post(iron, 0.258, 0.004, 0.078, 1.21)
-  post(0x958779, 0.19, 0.067, 0.212)
-  post(oxide, 0.143, 0.18, 1.54, 1.1, 0.24)
-  post(lacquer, 0.092, 1.51, 4.17, 1, 0.097)
-  for (const h of [0.279, 1.48, 1.54, 4.058]) post(iron, h < 1.6 ? 0.176 : 0.125, h, h + 0.04)
-  for (const i of sides)
+  post(0x958779, sleeved ? .123 : .19, .067, .212)
+  post(oxide, sleeved ? .094 : .143, 0.18, 1.54, 1.1, 0.24)
+  post(lacquer, sleeved ? .068 : .092, 1.51, 4.17, 1, 0.097)
+  for (const h of [0.279, 1.48, 1.54, 4.058]) post(iron, sleeved ? .069 : h < 1.6 ? .176 : .125, h, h + 0.04)
+  if (!sleeved) for (const i of sides)
     for (const j of sides)
       parts.box(0xb3ab9c, foot[0] + i * 0.093, foot[1] + 0.087, foot[2] + j * 0.093, 0.037, 0.025, 0.037)
   const crook = (a) => point(u - sign * 0.521 * (1 - Math.cos(a)), 4.124 + 0.608 * Math.sin(a))
@@ -68,24 +63,11 @@ export function swan(rails, parts, { point, width }, sign, inset = 0.719, colors
   rails.box(0xffdea8, x, y + 3.869, z, 0.307, 0.113, 0.307, 1, 7.25)
 }
 
-const spans = [...axes.slice(0, 10), 222.62, 251.5, 280.38, ...axes.slice(10), 640]
-const bays = [0]
-for (let i = 1; i < spans.length; i++) {
-  const a = spans[i - 1],
-    b = spans[i]
-  const n = b <= 312.7 ? Math.ceil((b - a) / 6.7) : 1
-  for (let j = 1; j < n; j++) bays.push(a + ((b - a) * j) / n)
-  bays.push(b)
-}
 function railing(fine, frame, a, b, count, sign) {
   const p = atStone(a),
     q = atStone(b)
-  const middle = (a + b) * 0.5,
-    steel = middle > 221.3 && middle < 281.7
+  const { steel, base, across, h, center } = railSection(a, b)
   const gray = steel ? 0x837f74 : 0xc9bca5
-  const base = steel ? 0.178 : 0.422
-  const across = steel ? 0.274 : 0.474
-  const h = steel ? 1.43 : 1.497
   function end(row, depth, rise) {
     return row.point(sign * (row.width - depth), rise)
   }
@@ -100,7 +82,6 @@ function railing(fine, frame, a, b, count, sign) {
       style,
     )
   }
-  const center = across * 0.52
   strip(gray, across * 0.5, (base - 0.49) * 0.5, across, base + 0.49, 1.09, 0.033, steel ? 3 : 2.462)
   strip(steel ? iron : 0xa08a6f, across * 0.447, -0.611, across + 0.125, 0.303, 0.96, 0.021, steel ? 0 : 2.29)
   strip(
@@ -231,7 +212,7 @@ export function archPath(scene, works, signs) {
   for (let i = 1; i < bays.length; i++) {
     const a = bays[i - 1],
       b = bays[i]
-    const n = Math.max(1, Math.round((b - a) / 2.047))
+    const { count: n } = railSection(a, b)
     const p = atStone(a),
       q = atStone(b)
     if (i === 1) blocks.push(slab(p))
@@ -254,7 +235,7 @@ export function archPath(scene, works, signs) {
     }
     phase += n
   }
-  for (const [i, t] of lamps.entries()) swan(frame, section(t), atStone(t), i % 2 === 0 ? 1 : -1)
+  for (const [i, t] of lamps.entries()) swan(frame, section(t), atStone(t), i % 2 === 0 ? 1 : -1, { sleeved: true })
   frame.loft(0x948874, blocks, 0.96, 0, 2.39)
   wingWalls(frame)
   if (signs) stoneSigns(frame, signs)
