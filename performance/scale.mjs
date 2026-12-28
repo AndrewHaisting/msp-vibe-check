@@ -16,15 +16,18 @@ function route(sites) {
   }
   const tour = sites.filter(s => ['sample-1', 'sample-2'].includes(s.id))
   return [
-    { phase: 'opening', at: home },
+    { phase: 'opening', at: home, still: true },
+    { phase: 'opening pan', at: home },
     street(tyler, 'cold'),
     { phase: 'graco', at: [-1137, 2.30106, 62, .02, -.24], id: 'graco' },
     street(tyler, 'warm', true),
     ...tour.map(s => street(s, s.id)),
     ...(tour.length ? [street(tyler, 'after tour')] : []),
-    { phase: 'release', at: home, hold: 320 },
+    { phase: 'return pan', at: home, hold: 320 },
+    { phase: 'release', at: home, still: true, hold: 320 },
     street(tyler, 'after eviction'),
-    { phase: 'release again', at: home, hold: 320 },
+    { phase: 'second return pan', at: home, hold: 320 },
+    { phase: 'release again', at: home, still: true, hold: 320 },
   ]
 }
 
@@ -37,7 +40,7 @@ async function repeat(route) {
   info.autoReset = false
   renderer.setAnimationLoop(null)
   let total = 0
-  for (const { phase, id, at: [x, y, z, turn, pitch], night = false, hold = 40 } of route) {
+  for (const { phase, id, at: [x, y, z, turn, pitch], night = false, hold = 40, still } of route) {
     const frames = []
     camera.position.set(x, y, z)
     const fov = Math.min(78, 56 / Math.min(1, camera.aspect))
@@ -46,7 +49,7 @@ async function repeat(route) {
     while (ready == null || now - ready < (hold - .5) * 1000 / 60) {
       if (now - start > 20000 || renderer.getContext().isContextLost()) throw Error('Unfinished ' + phase)
       const begin = performance.now()
-      const yaw = turn + .42 * Math.sin(frames.length * .024)
+      const yaw = still ? turn : turn + .42 * Math.sin(frames.length * .024)
       info.reset()
       aim.yaw = yaw
       view.look(yaw, pitch, fov)
@@ -98,7 +101,9 @@ function score(report, name, instrumented) {
       if (row.visible && row.ready > targets.arrivalMs) issues.push(phase + ' took ' + Math.round(row.ready) + ' ms')
     }
     if (stats.peak > targets.geometryMiB[name] * 1024 ** 2 || stats.skipped || stats.deferred) issues.push(phase + ' page budget')
-    if (phase.startsWith('release') && (stats.memory || stats.pending || row.active.length)) issues.push(phase + ' retained pages')
+    if (phase.endsWith('return pan') && (stats.memory > stats.distant.memory || stats.pending || row.active.length))
+      issues.push(phase + ' retained idle pages')
+    if (phase.startsWith('release') && (stats.memory || stats.pending || stats.entries || row.active.length)) issues.push(phase + ' retained pages')
     if (instrumented && phase.startsWith('release')) {
       const { storage } = row
       if (released) for (const kind of Object.keys(storage.count)) {

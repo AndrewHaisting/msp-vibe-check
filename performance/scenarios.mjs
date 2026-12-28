@@ -49,7 +49,8 @@ function vary(template, index, size = sampleSize(index)) {
   })
   const lettering = template.lettering.map(({ source, args: [text, at, right, up, width, height, ...font] }) =>
     ({ source, args: [text, at.map(scale), right, up, width * size, height * size, ...font] }))
-  return { ...template, parts, placements, fixtures, lettering, rooms, walks }
+  const emitters = template.emitters.map(({ source }, index) => ({ source, entry: fixtures[index] }))
+  return { ...template, parts, placements, fixtures, emitters, lettering, rooms, walks }
 }
 
 export function scenario(sources, compose) {

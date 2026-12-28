@@ -43,7 +43,7 @@ async function turn({ poses, repetitions }) {
   }
   try {
     render(poses.length / 2, true)
-    await world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2)
+    await world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, undefined, camera)
     audit = true
     render(poses.length / 2, true)
     synchronize()

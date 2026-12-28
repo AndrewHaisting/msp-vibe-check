@@ -1,0 +1,199 @@
+import { gzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
+import { frame } from './grid.mjs'
+import { emptyBox, extend, union } from './measure.mjs'
+import { tone, GLOW, GLASS, WINDOW, TURF, SOIL, ASPHALT, BALLAST, MESH } from '../library/mason.js'
+
+const ground = new Set([TURF, SOIL, ASPHALT, BALLAST, MESH])
+const crowns = new Set(['canopy', 'broadleaf', 'clump', 'birch'])
+
+function colors(part, span) {
+  const k = 12 * span.start, bytes = part.bytes
+  const r = bytes[k + 4], g = bytes[k + 5], b = bytes[k + 6], light = bytes[k + 11]
+  if (span.kind === GLASS || span.kind === WINDOW) {
+    const lit = span.kind === GLASS && (bytes[k + 9] * 37 + 13) % 100 < light
+    return [r >> 1, g >> 1, b >> 1, lit ? 1 : 0]
+  }
+  return [r, g, b, span.kind === GLOW ? Math.min(255, 2 + light) : 0]
+}
+
+function faceWidth(part, span) {
+  const p = part.position, indices = part.index
+  let width = 0
+  for (let k = span.first; k < span.first + span.corners; k += 3) {
+    const i = 3 * indices[k], j = 3 * indices[k + 1], m = 3 * indices[k + 2]
+    const x = p[j] - p[i], y = p[j + 1] - p[i + 1], z = p[j + 2] - p[i + 2]
+    const u = p[m] - p[i], h = p[m + 1] - p[i + 1], v = p[m + 2] - p[i + 2]
+    const twiceArea = Math.hypot(y * v - z * h, z * u - x * v, x * h - y * u)
+    const length = Math.max(Math.hypot(x, y, z), Math.hypot(u, h, v), Math.hypot(u - x, h - y, v - z))
+    if (length) width = Math.max(width, twiceArea / length)
+  }
+  return width
+}
+
+export function outlines(parts, floor) {
+  const selected = new WeakSet()
+  for (const part of parts) {
+    if (part.surface !== 'skin') continue
+    for (const span of part.spans) {
+      const { bounds, kind } = span
+      if (span.tolerance > 0 || ground.has(kind) || bounds[4] < floor + 1.1) continue
+      const [a, b] = [0, 1, 2].map(i => bounds[i + 3] - bounds[i]).sort((a, b) => b - a)
+      if (kind === GLOW) {
+        if (a >= .35) selected.add(span)
+        continue
+      }
+      const glass = kind === GLASS || kind === WINDOW
+      if (b < .52 || a * b < (glass ? 1.6 : 4)) continue
+      if (kind === GLASS && a * b < 4 && !colors(part, span)[3]) continue
+      if (faceWidth(part, span) >= .4) selected.add(span)
+    }
+  }
+  return selected
+}
+
+function lozenge([x, y, z], radius, height, emit) {
+  const top = [x, y + height, z], bottom = [x, y - height, z]
+  const ring = [[x + radius, y, z], [x, y, z + radius], [x - radius, y, z], [x, y, z - radius]]
+  for (let i = 0; i < 4; i++) {
+    const a = ring[i], b = ring[(i + 1) % 4]
+    emit(top, b, a)
+    emit(bottom, a, b)
+  }
+}
+
+export function distanceShape(site, cell, selected) {
+  const explicit = !selected
+  const { world } = frame(site)
+  const points = [], colorsAt = [], faces = [], sources = [], ends = []
+  const bounds = emptyBox()
+  const vertices = new Map()
+  const [left, top] = cell.clip
+  let source, color
+
+  function vertex([x, y, z]) {
+    const [u, v] = world(x, z)
+    const a = Math.round(32 * (u - left)), b = Math.round(32 * y), c = Math.round(32 * (v - top))
+    const key = String.fromCharCode(a, b, c, ...color)
+    let id = vertices.get(key)
+    if (id !== undefined) return id
+    if (Math.max(Math.abs(a), Math.abs(b), Math.abs(c)) > 32767) throw Error('Distant geometry out of range for ' + site.id)
+    id = vertices.size
+    vertices.set(key, id)
+    extend(bounds, left + a / 32, b / 32, top + c / 32)
+    points.push(a, b, c)
+    colorsAt.push(...color)
+    return id
+  }
+
+  function triangle(p, q, r) {
+    const a = vertex(p), b = vertex(q), c = vertex(r)
+    if (a === b || a === c || b === c) return
+    if (source !== sources.at(-1)) {
+      sources.push(source)
+      ends.push(0)
+    }
+    faces.push(a, b, c)
+    ends[ends.length - 1] = faces.length / 3
+  }
+
+  for (const { part, span, original = span } of cell.rows) {
+    if (selected && !selected.has(original)) continue
+    source = span.source ?? part.source
+    color = colors(part, span)
+    const at = i => {
+      const start = part.index[i] * 3
+      return part.position.subarray(start, start + 3)
+    }
+    for (let k = span.first; k < span.first + span.corners; k += 3) {
+      const a = at(k), b = at(k + 1), c = at(k + 2)
+      if (!explicit && span.kind !== GLOW && original === span) {
+        const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]
+        const u = c[0] - a[0], h = c[1] - a[1], v = c[2] - a[2]
+        const twiceArea = Math.hypot(y * v - z * h, z * u - x * v, x * h - y * u)
+        if (twiceArea < .4) continue
+      }
+      triangle(a, b, c)
+    }
+  }
+  for (const item of cell.placements) {
+    if (!crowns.has(item.model) || item.height < 3) continue
+    const { at: [x, y, z], height, width } = item
+    source = item.source
+    color = [...tone(item.model === 'birch' ? 0x7d8f3e : 0x515e33), 0]
+    lozenge([x, y + .63 * height, z], .33 * width * height, .38 * height, triangle)
+  }
+  for (const { entry: [at, tint, power, radius], source: owner } of cell.emitters ?? []) {
+    if (radius < 4 || power < 1) continue
+    source = owner
+    color = [...tone(tint), Math.min(255, Math.round(36 + power * 3))]
+    const size = Math.min(.48, .12 + .042 * Math.sqrt(power))
+    lozenge(at, size, size, triangle)
+  }
+  if (!faces.length) return
+  const size = vertices.size
+  if (size > 65535) throw Error('Too many distant vertices in ' + site.id + ' at ' + cell.key)
+  const data = new Uint8Array(size * 10 + faces.length * 2)
+  const words = new Uint16Array(data.buffer)
+  for (let i = 0; i < size; i++) {
+    for (let k = 0; k < 3; k++) words[k * size + i] = points[3 * i + k]
+    for (let k = 0; k < 4; k++) data[(6 + k) * size + i] = colorsAt[i * 4 + k]
+  }
+  for (let i = 0; i < faces.length; i++) words[5 * size + i] = faces[i] - (faces[i - 1] ?? 0)
+  const header = { site: site.id, key: cell.key, left, top, size, count: faces.length, sources, ends, explicit }
+  return { header, bounds, data }
+}
+
+function enclosure(steps, [x, , z, u, , v]) {
+  let area = (u - x) * (v - z) * .55
+  if (area < 256 || steps.length < 2) return
+  let box
+  const corners = steps.flatMap(({ bounds: [a, , b, c, , d] }) => [[a, b], [a, d], [c, b], [c, d]])
+  for (let i = 1; i < 24; i++) {
+    const heading = i * Math.PI / 48
+    const c = Math.cos(heading), s = Math.sin(heading)
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity
+    for (const [a, b] of corners) {
+      const r = c * a - s * b, t = s * a + c * b
+      left = Math.min(left, r)
+      right = Math.max(right, r)
+      top = Math.min(top, t)
+      bottom = Math.max(bottom, t)
+    }
+    const w = right - left, h = bottom - top
+    if (w * h >= area) continue
+    area = w * h
+    const r = (left + right) / 2, t = (top + bottom) / 2
+    box = [i, c * r + s * t, c * t - s * r, w, h].map(n => Math.round(n * 8) / 8)
+  }
+  return box
+}
+
+export function distancePages(write, results) {
+  const areas = new Map()
+  for (const { tile, shapes } of results) {
+    if (!shapes?.length) continue
+    const [x, z] = tile.clip
+    const area = Math.floor(x / 768) + ',' + Math.floor(z / 768)
+    if (!areas.has(area)) areas.set(area, [])
+    areas.get(area).push(...shapes)
+  }
+  return [...areas.values()].map(steps => {
+    const bounds = emptyBox()
+    let vertices = 0, count = 0
+    for (const step of steps) {
+      union(bounds, step.bounds)
+      vertices += step.header.size
+      count += step.header.count
+    }
+    const text = Buffer.from(JSON.stringify(steps.map(step => step.header)))
+    const prefix = Buffer.alloc(4 + text.length + text.length % 2)
+    prefix.writeUInt32LE(text.length)
+    text.copy(prefix, 4)
+    const data = gzipSync(Buffer.concat([prefix, ...steps.map(step => step.data)]))
+    const name = createHash('sha256').update(data).digest('hex').slice(0, 16) + '-distant.bin'
+    write(name, data)
+    const memory = text.length * 3 + 17 * vertices + count * (vertices > 65535 ? 4 : 2)
+    return { type: 'distant', url: './' + name, bounds, enclosure: enclosure(steps, bounds), vertices, triangles: count / 3, bytes: data.length, memory }
+  })
+}

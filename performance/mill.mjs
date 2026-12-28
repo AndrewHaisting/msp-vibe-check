@@ -22,7 +22,7 @@ async function record({ steps, first }) {
     camera.position.set(x, y, z)
     view.look(yaw, pitch, compact ? 78 : 56)
     if (!first && !i) {
-      await world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2)
+      await world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, undefined, camera)
       await world.prepareMaps(camera.position)
     }
     world.update((first + i) / 60, night)

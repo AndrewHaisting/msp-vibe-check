@@ -48,7 +48,7 @@ async function sample({ pose, night, capture }) {
   const look = angle => view.look(angle, pitch, Math.min(78, 56 / Math.min(1, camera.aspect)))
   look(yaw)
   const start = performance.now()
-  await Promise.all([world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2),
+  await Promise.all([world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, undefined, camera),
     world.prepareMaps(camera.position)])
   world.update(0, night)
   world.render(camera, true)

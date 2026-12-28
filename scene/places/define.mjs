@@ -1,4 +1,4 @@
-export function definePlace({ heading = 0, ...site }, groups) {
+export function definePlace({ heading = 0, distant, ...site }, groups) {
   const [x, z] = site.origin
   const c = Math.cos(heading), s = Math.sin(heading)
   function recipe(group) {
@@ -6,5 +6,10 @@ export function definePlace({ heading = 0, ...site }, groups) {
       group(surface, ...[builders].flat())
   }
   recipe.local = ([u, y, v]) => [(u - x) * c - (v - z) * s, y, (u - x) * s + (v - z) * c]
-  return { ...site, heading, recipe }
+  if (!distant) return { ...site, heading, recipe }
+  function skyline(group) {
+    group('skin', ...[distant].flat())
+  }
+  skyline.local = recipe.local
+  return { ...site, heading, recipe, distant: skyline }
 }

@@ -15,7 +15,7 @@ async function examine({ pose, capture }) {
   view.look(yaw, pitch, Math.min(78, 56 / Math.min(1, camera.aspect)))
   world.update(0, night)
   const pixels = renderer.domElement.height * camera.projectionMatrix.elements[5] / 2
-  await Promise.all([world.districts.prepare(camera.position, pixels), world.prepareMaps(camera.position)])
+  await Promise.all([world.districts.prepare(camera.position, pixels, undefined, camera), world.prepareMaps(camera.position)])
   const render = renderer.renderBufferDirect
   const draws = {}
   renderer.renderBufferDirect = function(eye, scene, shape, material, mesh, group) {

@@ -8,7 +8,7 @@ export function author(recipe) {
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = []
-  const light = { lamp: (...args) => fixtures.push(args), room: bounds => rooms.push(bounds) }
+  const emitters = []
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
     const file = typeof builders[0] === 'string' ? builders.shift() : ''
@@ -16,6 +16,13 @@ export function author(recipe) {
       const source = file ? file + ' · ' + build.name : build.name
       const trace = () => placementSource(source)
       const make = mason(trace)
+      const light = {
+        lamp(...entry) {
+          emitters.push({ entry, source: trace() })
+          fixtures.push(entry)
+        },
+        room: bounds => rooms.push(bounds),
+      }
       const letters = { write: (...args) => lettering.push({ source: trace(), args }) }
       function place(model, at, height, seed = 0, width = 1, { yaw } = {}) {
         if (at.length !== 3 || !(height > 0 && width > 0) ||
@@ -41,5 +48,5 @@ export function author(recipe) {
     }
   }
   recipe(group)
-  return { fixtures, lettering, parts, placements, flora, rooms, walks }
+  return { fixtures, emitters, lettering, parts, placements, flora, rooms, walks }
 }

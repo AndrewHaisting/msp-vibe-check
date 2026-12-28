@@ -11,6 +11,7 @@ import { frame, divide, overlaps, tileWidth } from './grid.mjs'
 import { emptyBox, extent, union, measure, modelBounds } from './measure.mjs'
 import { encodeManifest } from './manifest.js'
 import { packet } from './packet.js'
+import { distanceShape, distancePages, outlines } from './distance.mjs'
 
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 
@@ -66,7 +67,7 @@ function resource(packets, name, fields) {
 }
 
 export function preparePlace(source, shared = new Map(), width = tileWidth, compose = author) {
-  const { recipe, ground, ...site } = source
+  const { recipe, ground, distant, ...site } = source
   validate(site)
   if (ground) site.surround ??= site.coverage
   const content = compose(recipe, site)
@@ -82,7 +83,19 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   const boxes = rooms.map(([x, , z, u, , v]) => [x - 4, z - 4, u + 4, v + 4])
   const fragments = new Map(), body = new Map()
   const whole = emptyBox(), bounds = emptyBox()
-  for (const cell of divide(source, content, width).values()) {
+  const selected = distant ? null : outlines(parts, site.floor)
+  const cells = divide(source, content, width)
+  let alternative
+  if (distant) {
+    const version = compose(distant, site)
+    if (version.walks.length || version.lettering.length || version.placements.length)
+      throw Error('Use surfaces and lamps in a distant builder for ' + site.id)
+    alternative = divide(site, version, width)
+    for (const [key, cell] of alternative) {
+      if (!cells.has(key)) cells.set(key, { ...cell, rows: [] })
+    }
+  }
+  for (const cell of cells.values()) {
     const { key, clip, placements, lettering, walks, graded } = cell
     const { box, bounds: measured } = measure(site, cell, sizes)
     union(whole, box)
@@ -98,6 +111,8 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
       atlas: boxes.some(room => overlaps(local, room)) ? atlas : undefined,
       survey: graded ? survey : undefined,
     }
+    const reduced = alternative ? alternative.get(key) : cell
+    if (reduced) input.distant = distanceShape(site, reduced, selected)
     const raw = serialize(input)
     const hash = digest(raw)
     fragments.set(key, { hash, bounds: measured, clip })
@@ -172,7 +187,7 @@ export function planTiles(records) {
 
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
-  const loaded = new Map(), shared = [], buffers = [], parts = []
+  const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   function reserve(page) {
     if (!page || loaded.has(page.url)) return
@@ -181,7 +196,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const { hash, fixtures } of layers) {
-    const { surfaces, ...input } = resolve(hash)
+    const { surfaces, distant, ...input } = resolve(hash)
+    if (distant) shapes.push(distant)
     const included = new Map()
     const pages = surfacePages(rows(surfaces), (data, raw) => {
       const url = './' + digest(data).slice(0, 16) + '-mesh.bin'
@@ -218,7 +234,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const url = save(packets, 'tile', data)
   const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', url, bytes: data.length,
     memory, baseMemory: memory + base, draws, shadows, shared: shared.length ? shared : undefined }
-  return { tile, packets, programs: [...programs] }
+  return { tile, shapes, packets, programs: [...programs] }
 }
 
 export function collect(write, records, results) {
@@ -242,5 +258,5 @@ export function collect(write, records, results) {
     }
     return { ...site, lampHeights: [low, high] }
   })
-  return { finishes, sites, tiles: results.map(r => r.tile), programs: [...programs] }
+  return { finishes, sites, distant: distancePages(write, results), tiles: results.map(r => r.tile), programs: [...programs] }
 }

@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
-import { sites, tiles, embedded } from './catalog.js'
+import { horizon } from './horizon.js'
+import { sites, tiles, embedded, distant } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
 import { tileIndex, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
@@ -45,6 +46,8 @@ export function stream(parent, tools) {
   const cache = pool({
     fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry, capacity,
   })
+  const skyline = horizon(parent, tools, distant)
+  const covered = new Set()
   const grain = noiseBook()
   if (parent.userData.ground) parent.userData.ground.uniforms.vergeGrain.value = grain
   const focus = focusShadows(tools)
@@ -63,7 +66,7 @@ export function stream(parent, tools) {
     active.delete(key)
   }
 
-  function replace(next, replacements) {
+  function replace(next, replacements, ranges = []) {
     if (preparing || next.length !== sites.length) return false
     const layout = ({ id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid }) =>
       JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid])
@@ -76,6 +79,7 @@ export function stream(parent, tools) {
     sites.splice(0, sites.length, ...next)
     tiles.splice(0, tiles.length, ...replacements)
     frames = drawingFrames(sites)
+    skyline.replace(ranges)
     search = tileIndex(tiles)
     homes = anchors(sites, tiles)
     return true
@@ -90,7 +94,10 @@ export function stream(parent, tools) {
       const distance = tile.box.distanceToPoint(position)
       if (distance < (active.has(tile.key) ? releaseDistance : approachDistance)) candidates.push({ tile, distance })
     }
-    const selection = admission(candidates, limits)
+    const far = skyline.select(cache, position, camera, limits, preparing)
+    const selection = admission(candidates, { memory: capacity - far.memory, draws: limits.draws - far.draws, shadows: limits.shadows })
+    selection.draws += far.draws
+    selection.distant = far
     const budget = { extra: limits.draws - selection.draws, distance: 0 }
     const keep = new Set(selection.admitted.map(item => item.tile.key))
     for (const key of active.keys()) if (!keep.has(key)) retire(key)
@@ -121,7 +128,8 @@ export function stream(parent, tools) {
   }
 
   function tick(position, pixels, camera) {
-    const deadline = performance.now() + (preparing ? 5 : 1.8)
+    const jump = !preparing && lastEye.distanceToSquared(position) > 96 ** 2
+    const deadline = performance.now() + (preparing ? 5 : jump ? .35 : 1.8)
     const work = {
       steps: 0,
       begin() {
@@ -130,15 +138,16 @@ export function stream(parent, tools) {
         return true
       },
     }
-    const { admitted, deferred, draws, shadows } = select(position, pixels, camera, work)
+    const { admitted, deferred, draws, shadows, distant } = select(position, pixels, camera, work)
     let unfinished = !noiseReady && admitted.length > 0
-    if (unfinished) {
+    if (!noiseReady && !jump) {
       do {
         noiseReady = !fillNoise(grain)
-      } while (!noiseReady && performance.now() < deadline)
+      } while (unfinished && !noiseReady && performance.now() < deadline)
     }
     stats = cache.advance(Math.max(0, deadline - performance.now()))
     Object.assign(stats, { deferred, draws, shadows, tiles: admitted.length })
+    covered.clear()
     const blocks = []
     for (const { tile, distance } of admitted) {
       const job = active.get(tile.key)
@@ -156,26 +165,30 @@ export function stream(parent, tools) {
         if (block.mounted) {
           block.distance = distance
           blocks.push(block)
+          covered.add(piece.part.id)
         }
       }
     }
+    stats.distant = { ...distant, ...skyline.update(active, covered) }
+    for (const [id, mass] of Object.entries(parent.userData.standins ?? {})) mass.visible = !covered.has(id)
     stats.buildSteps = work.steps
     broad.update(position, blocks, camera)
     focus.update(position, blocks)
     if (exposure.update(blocks, deadline, preparing)) unfinished = true
     stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes + broad.bytes + projections.bytes)
     failed = Boolean(stats.failed)
-    const waiting = Boolean(stats.waiting || stats.uploads || unfinished && !failed)
+    const waiting = Boolean(distant.queries || stats.waiting || stats.uploads || unfinished && !failed)
     if (waiting && !pending) start = performance.now()
     pending = waiting
     return pending
   }
 
-  async function prepare(position, pixels = 1800, pause = requestAnimationFrame) {
+  async function prepare(position, pixels = 1800, pause = requestAnimationFrame, camera) {
+    camera?.updateMatrixWorld()
     preparing = true
     try {
       const until = performance.now() + 25000
-      while (tick(position, pixels)) {
+      while (tick(position, pixels, camera)) {
         if (performance.now() > until) throw Error('Timed out preparing view')
         await new Promise(pause)
       }
@@ -189,6 +202,7 @@ export function stream(parent, tools) {
     focus.reset()
     broad.reset()
     exposure.reset()
+    skyline.reset()
     for (const key of active.keys()) retire(key)
     cache.releaseGraphics()
     pending = failed = false
@@ -246,8 +260,10 @@ export function stream(parent, tools) {
           if (mesh.visible && mesh.userData.source) mesh.raycast(ray, hits)
         }
       }
+      skyline.inspect(ray, hits)
       if (!hits.length) return
       const hit = hits.reduce((a, b) => a.distance <= b.distance ? a : b)
+      if (hit.distant) return hit.distant
       const { site, model, file, surface, sources, ends, flora, finishes, shadow } = hit.object.userData.source
       const item = hit.object.userData.item?.(hit.instanceId)
       const source = item?.source ?? sources[ends.findIndex(end => hit.faceIndex < end)]

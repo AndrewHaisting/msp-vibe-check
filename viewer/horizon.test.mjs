@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { gunzipSync } from 'node:zlib'
+import { chromium } from 'playwright-core'
+import { serve } from './server.mjs'
+import { publish } from '../scene/engine/world.mjs'
+import { readDistant } from '../scene/engine/range.js'
+import { definePlace } from '../scene/places/define.mjs'
+import { BRICK, GLOW, STEEL } from '../scene/library/mason.js'
+
+function beacon({ make }) {
+  make.box(BRICK, -15, 15, 170, 210, -5, 5, 0x855136)
+  make.box(GLOW, -13, 13, 180, 200, 5, 5.25, 0xff7221, 1, 10, 45)
+  make.detail(.08, () => make.box(STEEL, -3, 3, 188, 188.07, 5.25, 5.35, 0x28292a))
+}
+
+function lamp({ make }) {
+  make.box(GLOW, -15, 15, 170, 210, -5, 5, 0xff7221, 1, 10, 45)
+}
+
+const a = definePlace({ id: 'brick-yard', floor: 170, origin: [-4000, -3000], distant: lamp, hold: 4 }, { skin: beacon })
+const b = definePlace({ id: 'factory', floor: 170, origin: [-3940, -3000] }, { skin: beacon })
+
+function catalog(sources = [a, b]) {
+  const packets = new Map()
+  return { ...publish((name, data) => packets.set(name, data), sources), packets }
+}
+
+test('a distant page merges generated and hand-drawn shapes with separate visibility, night color and source ranges', () => {
+  const { distant, packets, tiles } = catalog()
+  assert.equal(distant.length, 1)
+  assert.equal(tiles.length, 2)
+  const page = distant[0], body = gunzipSync(packets.get(page.url.slice(2)))
+  const shape = readDistant(page, body)
+  const ranges = shape.userData.ranges
+  assert.equal(shape.index.count, page.triangles * 3)
+  assert.ok(shape.attributes.position.count < shape.index.count)
+  assert.ok(shape.attributes.position.count === page.vertices)
+  assert.ok(page.memory >= page.vertices * 17 + page.triangles * 6)
+  assert.ok(ranges.find(r => r.site === a.id && r.explicit && r.sources.includes('lamp')))
+  assert.ok(ranges.find(r => r.site === b.id && !r.explicit && r.sources.includes('beacon')))
+  assert.ok(ranges.every(row => row.ends.at(-1) * 3 === row.count))
+  for (const row of ranges) {
+    const pigment = shape.attributes.pigment
+    const colors = pigment.array.subarray(row.start * 4, (row.start + row.size) * 4)
+    assert.ok(colors.some((v, i) => i % 4 === 3 && v > 1))
+    for (let i = row.first * 3; i < row.first * 3 + row.count; i++)
+      assert.ok(shape.index.array[i] >= row.start && shape.index.array[i] < row.start + row.size)
+  }
+  assert.throws(() => readDistant(page, body.subarray(0, 5)), /Truncated/)
+  assert.throws(() => readDistant({ ...page, vertices: page.vertices + 1 }, body), /length/)
+  assert.throws(() => catalog([{ ...b, hold: .7 }]), /Invalid frame/)
+})
+
+test('a diagonal enclosure includes every lamp even when the builder only supplies light in those tiles', () => {
+  const lights = definePlace({ id: 'promenade', floor: 0, origin: [128, 128] }, {
+    skin({ light }) {
+      for (let i = 0; i < 19; i++) light.lamp([i * 30, 3, i * 30], 0xffbf88, 7, 6)
+    },
+  })
+  const { distant, packets } = catalog([lights])
+  assert.equal(distant.length, 1)
+  const page = distant[0]
+  const [i, x, z, w, h] = page.enclosure
+  const c = Math.cos(i * Math.PI / 48), s = Math.sin(i * Math.PI / 48)
+  const body = gunzipSync(packets.get(page.url.slice(2)))
+  const { position } = readDistant(page, body).attributes
+  assert.equal(position.count, 19 * 6)
+  for (let j = 0; j < position.count; j++) {
+    const a = position.getX(j) - x, b = position.getZ(j) - z
+    assert.ok(Math.abs(c * a - s * b) <= w / 2 + .75)
+    assert.ok(Math.abs(s * a + c * b) <= h / 2 + .75)
+  }
+})
+
+async function tour() {
+  const { world, renderer, view } = window.riverBench
+  const { camera } = view
+  const gl = renderer.getContext()
+  const { width, height } = renderer.domElement
+  renderer.setAnimationLoop(null)
+  async function look(x, distance, yaw, night) {
+    camera.position.set(x, 190, -3000 + distance)
+    view.look(yaw, 0, 56)
+    const start = performance.now()
+    while (true) {
+      if (performance.now() - start > 10000) throw Error('Visibility never settled')
+      await new Promise(requestAnimationFrame)
+      world.update(0, night)
+      if (!world.render(camera)) break
+    }
+    const sample = new Uint8Array(4)
+    gl.readPixels(Math.floor(width / 2), Math.floor(height / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, sample)
+    const { site, source, finish, surface } = window.riverInspect.pick() ?? {}
+    const { distant, sites } = world.districts.snapshot()
+    return { site, source, finish, surface, sample: [...sample], distant,
+      refined: sites.filter(s => s.resources.some(p => p.tier)).map(s => s.id) }
+  }
+  const away = await look(-4000, 720, Math.PI, false)
+  const day = await look(-4000, 720, 0, false)
+  const night = await look(-4000, 720, 0, true)
+  const other = await look(-3940, 720, 0, true)
+  const near = await look(-4000, 72, 0, false)
+  const leave = await look(-4000, 720, 0, false)
+  return { away, day, night, other, near, leave, error: gl.getError() }
+}
+
+test('turning reveals the skyline, hold keeps only the chosen trim and leaving restores the original distant source', async t => {
+  const server = await serve({ journal: true, preview: true, catalog: catalog() })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 640, height: 400 }, reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  await page.goto(server.url)
+  await page.waitForFunction(() => Boolean(window.riverBench))
+  const { away, day, night, other, near, leave, error } = await page.evaluate(tour)
+  assert.deepEqual(errors, [])
+  assert.equal(error, 0)
+  assert.equal(away.distant.draws, 0)
+  assert.equal(day.distant.draws, 1)
+  assert.equal(day.site, a.id)
+  assert.equal(day.source, 'lamp')
+  assert.equal(day.finish, 'authored')
+  assert.equal(day.surface, 'distant')
+  assert.ok(night.sample[0] > night.sample[2] + 20)
+  assert.notDeepEqual(night.sample, day.sample)
+  assert.equal(other.site, b.id)
+  assert.equal(other.finish, 'simplified')
+  assert.equal(near.distant.draws, 0)
+  assert.equal(near.source, 'beacon')
+  assert.deepEqual(near.refined, [a.id])
+  assert.equal(leave.source, day.source)
+  assert.deepEqual(leave.sample, day.sample)
+})

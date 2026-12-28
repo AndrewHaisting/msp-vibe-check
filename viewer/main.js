@@ -182,7 +182,7 @@ async function start() {
       eye.updateProjectionMatrix()
       const light = shot.night ?? night
       await Promise.all([
-        world.districts.prepare(eye.position, canvas.height * eye.projectionMatrix.elements[5] / 2),
+        world.districts.prepare(eye.position, canvas.height * eye.projectionMatrix.elements[5] / 2, undefined, eye),
         world.prepareMaps(eye.position),
       ])
       world.update(0, light)

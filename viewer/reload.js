@@ -11,12 +11,12 @@ export function districtReload(districts, camera, canvas, redraw) {
     try {
       const response = await fetch('/districts.json')
       if (!response.ok) throw Error(await response.text())
-      const { sites, tiles, compiled } = await response.json()
-      if (!districts.replace(sites, tiles)) {
+      const { sites, tiles, compiled, distant } = await response.json()
+      if (!districts.replace(sites, tiles, distant)) {
         location.reload()
         return
       }
-      await districts.prepare(camera.position, canvas.height * camera.projectionMatrix.elements[5] / 2, yieldToInput)
+      await districts.prepare(camera.position, canvas.height * camera.projectionMatrix.elements[5] / 2, yieldToInput, camera)
       notice.hidden = true
       redraw()
       return compiled

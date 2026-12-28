@@ -36,7 +36,6 @@ export function foundations(parent) {
     if (!users.has(id)) users.set(id, { count: 0, surveys: 0 })
     const entry = users.get(id)
     entry.count++
-    if (mass) mass.visible = false
     let uncover
     if (patch) {
       if (!entry.surveys++) {
@@ -61,7 +60,6 @@ export function foundations(parent) {
         entry.patch = entry.apron = null
       }
       if (--entry.count) return
-      if (mass) mass.visible = true
       users.delete(id)
     }
   }

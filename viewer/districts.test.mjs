@@ -245,8 +245,10 @@ test('publishing validates place frames, emits a shared mesh once and retains pe
     assert.ok(!store.has(key))
     store.set(key, data)
   }
-  const { tiles, sites, programs } = publish(sink, [square, { ...square, id: 'triangle', origin: [-24, 24] }])
-  assert.equal(store.size, 2)
+  const { tiles, sites, programs, distant } = publish(sink, [square, { ...square, id: 'triangle', origin: [-24, 24] }])
+  assert.equal(distant.length, 1)
+  assert.ok(store.has(distant[0].url.slice(2)))
+  assert.equal(store.size, 2 + distant.length)
   assert.equal(tiles.length, 2)
   assert.ok(sites.every(site => !site.url && site.bounds.length === 6))
   assert.deepEqual(programs, ['skin'])

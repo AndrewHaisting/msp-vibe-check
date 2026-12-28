@@ -113,7 +113,7 @@ function cut(part, span, world, width, cell) {
   for (const [tile, slice] of pieces) tile.rows.push(slice.row())
 }
 
-export function divide(site, { parts, placements, lettering, walks = [] }, width = tileWidth) {
+export function divide(site, { parts, placements, lettering, walks = [], emitters = [] }, width = tileWidth) {
   if (!(width > 0 && Number.isFinite(width))) throw Error('Invalid tile width')
   const { world, local } = frame(site)
   const cells = new Map()
@@ -146,6 +146,12 @@ export function divide(site, { parts, placements, lettering, walks = [] }, width
   }
   for (const item of placements) at(item.at).placements.push(item)
   for (const label of lettering) at(label.args[1]).lettering.push(label)
+  for (const item of emitters) {
+    const [u, v] = world(item.entry[0][0], item.entry[0][2])
+    const tile = cell(column(u), column(v))
+    tile.emitters ??= []
+    tile.emitters.push(item)
+  }
   for (const walk of walks) area(walk.bounds, tile => tile.walks.push(walk))
   if (site.ground && site.coverage) area(site.surround ?? site.coverage, tile => { tile.graded = true })
   return cells

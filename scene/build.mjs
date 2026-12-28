@@ -45,10 +45,10 @@ function textureStream(assets, catalog) {
           if (assets) assets.set(name, { body, type: 'application/octet-stream' })
           else embedded['./' + name] = body.toString('base64')
         }
-        const { sites, tiles, programs, finishes } = catalog ?? await compileCity(receive)
+        const { sites, tiles, programs, finishes, distant = [] } = catalog ?? await compileCity(receive)
         if (catalog) for (const [name, body] of catalog.packets) receive(name, body)
         return { contents: 'export const sites=' + JSON.stringify(sites) + ', tiles=' + JSON.stringify(tiles) +
-          ', programs=' + JSON.stringify(programs) + ', finishes=' + JSON.stringify(finishes) +
+          ', distant=' + JSON.stringify(distant) + ', programs=' + JSON.stringify(programs) + ', finishes=' + JSON.stringify(finishes) +
           ', embedded=' + JSON.stringify(embedded) }
       })
       builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
