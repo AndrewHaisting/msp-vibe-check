@@ -1,5 +1,6 @@
 import { DataTexture, FloatType, Matrix3, RGBAFormat } from 'three'
 import { bilinear } from '../library/heights.mjs'
+import { screenSample } from './reveal.js'
 import { slope } from './slope.js'
 
 function complete(steps) {
@@ -42,7 +43,9 @@ export const replaceSurface = `
     vec4 bounds=texelFetch(surfaceCuts,ivec2(0,i),0);
     if(any(lessThan(site.xz,bounds.xy))||any(greaterThanEqual(site.xz,bounds.zw)))continue;
     vec3 p=vec3(site.xz,1.);
-    vec2 uv=vec2(dot(texelFetch(surfaceCuts,ivec2(1,i),0).xyz,p),dot(texelFetch(surfaceCuts,ivec2(2,i),0).xyz,p));
+    vec4 cut=texelFetch(surfaceCuts,ivec2(1,i),0);
+    if(cut.w<1.&&${screenSample}>=cut.w)continue;
+    vec2 uv=vec2(dot(cut.xyz,p),dot(texelFetch(surfaceCuts,ivec2(2,i),0).xyz,p));
     if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.))))discard;
   }
 `
@@ -79,13 +82,18 @@ function join(clips, along) {
 
 function combine(surfaces) {
   const groups = new Map()
-  for (const { matrix, clip } of surfaces) {
-    if (!groups.has(matrix)) groups.set(matrix, [])
-    groups.get(matrix).push(clip?.slice() ?? [-1e10, -1e10, 1e10, 1e10])
-  }
   const rows = []
+  for (const { matrix, clip, opacity = 1 } of surfaces) {
+    const box = clip?.slice() ?? [-1e10, -1e10, 1e10, 1e10]
+    if (opacity < 1) {
+      if (opacity > 0) rows.push({ matrix, clip: box, opacity })
+      continue
+    }
+    if (!groups.has(matrix)) groups.set(matrix, [])
+    groups.get(matrix).push(box)
+  }
   for (const [matrix, boxes] of groups)
-    for (const clip of join(join(boxes, 0), 1)) rows.push({ matrix, clip })
+    for (const clip of join(join(boxes, 0), 1)) rows.push({ matrix, clip, opacity: 1 })
   return rows
 }
 
@@ -106,9 +114,9 @@ export function districtGround(land, material) {
     }
     const data = map.image.data
     let offset = 0
-    for (const { matrix: { elements: m }, clip } of rows) {
+    for (const { matrix: { elements: m }, clip, opacity } of rows) {
       data.set(clip, offset)
-      data.set([m[0], m[3], m[6], 0, m[1], m[4], m[7], 0], offset + 4)
+      data.set([m[0], m[3], m[6], opacity, m[1], m[4], m[7], 0], offset + 4)
       offset += 12
     }
     map.needsUpdate = true
@@ -118,9 +126,15 @@ export function districtGround(land, material) {
   function register(surface) {
     surfaces.add(surface)
     dirty = true
-    return () => {
+    function release() {
       if (surfaces.delete(surface)) dirty = true
     }
+    release.show = opacity => {
+      if (surface.opacity === opacity) return
+      surface.opacity = opacity
+      dirty = true
+    }
+    return release
   }
 
   function cut(bounds, inverse, clip) {

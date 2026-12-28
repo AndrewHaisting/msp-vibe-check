@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { advanceReveal } from './reveal.js'
+import { approachDistance, releaseDistance } from './space.js'
 import { finishes } from './catalog.js'
 import { receiver } from '../library/light.js'
 import { lettering } from '../library/letters.js'
@@ -52,7 +54,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
   for (const rows of layers.values()) rows.sort((a, b) => (a.page.error || Infinity) - (b.page.error || Infinity))
   let release, removeFloors
-  let mounted = false, changed = false
+  const reveal = {}
+  let mounted = false, changed = false, fading = false, opacity = 0
 
   function detach(row) {
     for (const mesh of row.meshes ?? []) {
@@ -61,6 +64,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       mesh.dispose?.()
     }
     row.meshes = null
+    row.step = 0
   }
 
   let density, view
@@ -76,7 +80,10 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       const projected = page.error * density * (model ? model.scale / page.size : 1) / Math.max(.05, depth)
       const cost = model?.cells.length ?? 1
       if (!page.tier || projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
-        if (page.tier) budget.extra -= cost
+        if (page.tier) {
+          budget.extra -= cost
+          if (!model) row.weight = T.MathUtils.smoothstep(projected, .7, 1)
+        }
         row.entry = pool.want(page, priority)
       } else {
         row.entry = null
@@ -146,7 +153,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   const builder = build()
-  function advance(work) {
+  function advance(work, distance) {
     let count = 0
     function available() {
       return count < 4 && work.begin()
@@ -173,7 +180,24 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       group.updateMatrixWorld(true)
     }
     light.contact(eye)
-    const frame = {}
+    fading = advanceReveal(reveal, work.preparing)
+    const strength = Math.min(reveal.opacity, 1 - T.MathUtils.smoothstep(distance, approachDistance, releaseDistance))
+    if (strength !== opacity) {
+      opacity = strength
+      release?.show?.(opacity)
+      removeFloors?.show?.(opacity)
+      for (const mesh of labels) mesh.userData.opacity = opacity
+    }
+    for (const row of pages) {
+      if (!row.meshes) continue
+      let amount = opacity
+      if (row.page.tier && !row.page.model) {
+        if (advanceReveal(row, work.preparing)) fading = true
+        amount = Math.min(amount, row.opacity, row.weight)
+      }
+      for (const mesh of row.meshes) mesh.userData.opacity = amount
+    }
+    const frame = { blend: !work.preparing }
     for (const rows of layers.values()) {
       let finer
       for (const { meshes } of rows) {
@@ -185,8 +209,9 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
         finer = meshes
       }
     }
+    if (frame.pending) fading = true
     changed = false
-    return pages.every(row => !row.entry?.value || row.entry.blocked || row.meshes)
+    return !fading && pages.every(row => !row.entry?.value || row.entry.blocked || row.meshes)
   }
 
   function dispose() {
@@ -209,6 +234,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   return { select, advance, dispose, group, floor, light, casters, solids, frame, box, halo,
     get shadowBytes() { return light.bytes },
     get mounted() { return mounted },
+    get opacity() { return opacity },
+    get fading() { return fading },
   }
 }
 

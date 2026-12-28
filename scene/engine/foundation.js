@@ -50,7 +50,7 @@ export function foundations(parent) {
       }
       uncover = entry.patch.claim(clip)
     }
-    return () => {
+    function release() {
       uncover?.()
       if (patch && !--entry.surveys) {
         for (const mesh of [entry.patch.mesh, entry.apron]) {
@@ -62,6 +62,8 @@ export function foundations(parent) {
       if (--entry.count) return
       users.delete(id)
     }
+    release.show = uncover?.show
+    return release
   }
   return { prepare, mount }
 }

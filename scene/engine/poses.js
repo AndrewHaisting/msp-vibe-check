@@ -1,6 +1,9 @@
 import { DataTexture, FloatType, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Mesh, RGBAFormat } from 'three'
 
+export const poseMask = 2 ** 20 - 1
+
 export function layout(length) {
+  if (length > poseMask + 1) throw Error('Too many poses in one tile layer')
   const width = Math.min(256, length)
   return [width * 2, Math.ceil(length / width)]
 }
@@ -65,7 +68,7 @@ export class InstanceBatch extends Mesh {
 
   getMatrixAt(i, matrix) {
     const { first, data } = this.cell
-    const k = (this.geometry.attributes.placement.array[i] - first) * 8
+    const k = ((this.geometry.attributes.placement.array[i] & poseMask) - first) * 8
     const h = data[k + 3] / this.size
     const c = h * data[k + 4], s = h * data[k + 5]
     matrix.set(c, 0, s, data[k], 0, h, 0, data[k + 1], -s, 0, c, data[k + 2], 0, 0, 0, 1)

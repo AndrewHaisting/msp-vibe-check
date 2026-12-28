@@ -1,3 +1,4 @@
+import { bindReveal, revealTest } from '../engine/reveal.js'
 import { environment } from '../engine/sun.js'
 import paintedSteel from './painted-steel.glsl'
 import * as T from 'three'
@@ -43,7 +44,7 @@ function fabric(light, { leaves = false, plant = false, placed = false, cutout =
   if (map) defaults.map = { value: map }
   const material = new T.ShaderMaterial({
     vertexShader, fragmentShader, fog: true, lights: true,
-    uniforms: { ...T.UniformsUtils.clone(uniforms), ...defaults },
+    uniforms: { ...T.UniformsUtils.clone(uniforms), presence: { value: 1 }, ...defaults },
     ...options,
   })
   if (map) material.map = map
@@ -60,6 +61,7 @@ function fabric(light, { leaves = false, plant = false, placed = false, cutout =
       material.uniformsNeedUpdate = true
     }
     if (bound !== mesh.userData.inputs) bind(mesh.userData.inputs)
+    bindReveal(material, mesh)
   }
   material.unbind = inputs => {
     if (inputs === bound) bind()
@@ -77,6 +79,7 @@ function fabric(light, { leaves = false, plant = false, placed = false, cutout =
       #ifdef PLACED
         #define USE_INSTANCING
         attribute uint placement;
+        flat varying vec2 vExposure;
         uniform sampler2D poses;
       #endif
       #ifdef HARDWARE
@@ -93,7 +96,8 @@ function fabric(light, { leaves = false, plant = false, placed = false, cutout =
     ` + shader.vertexShader.replace('#include <beginnormal_vertex>', `
       #ifdef PLACED
         int w=textureSize(poses,0).x;
-        int id=int(placement)*2;
+        int id=int(placement&1048575u)*2;
+        vExposure=vec2(float((placement>>20u)&63u),63.-float(placement>>26u))/63.;
         ivec2 uv=ivec2(id%w,id/w);
         vec4 p=texelFetch(poses,uv,0);
         vec4 pose=texelFetch(poses,uv+ivec2(1,0),0);
@@ -150,7 +154,14 @@ function fabric(light, { leaves = false, plant = false, placed = false, cutout =
       'getDirectionalLightInfo( directionalLight, directLight );',
       'getDirectionalLightInfo( directionalLight, directLight );\ndirectLight.color*=sunlit;',
     )
-    shader.fragmentShader = '#undef USE_SHADOWMAP\n' + (leaves ? '#define LEAVES\n' : '') + code + boundary + shader.fragmentShader
+    shader.fragmentShader = `
+      #undef USE_SHADOWMAP
+      uniform float presence;
+      #ifdef PLACED
+        flat varying vec2 vExposure;
+      #endif
+    ` + (leaves ? '#define LEAVES\n' : '') + code + boundary + shader.fragmentShader
+      .replace('#include <clipping_planes_fragment>', revealTest)
       .replace('#include <fog_fragment>', `
         #include <fog_fragment>
         #if ${ground}

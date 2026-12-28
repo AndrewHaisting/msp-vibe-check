@@ -1,10 +1,16 @@
 import * as T from 'three'
+import { bindReveal, revealTest } from '../engine/reveal.js'
 import reflection from './reflection.glsl'
 
 export function windowGlass(light) {
-  const material = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide })
+  const { uniforms, vertexShader, fragmentShader } = T.ShaderLib.basic
+  const material = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, side: T.DoubleSide, fog: true, vertexShader, fragmentShader,
+    uniforms: { ...T.UniformsUtils.clone(uniforms), presence: { value: 1 } },
+  })
   material.forceSinglePass = true
   material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => {
+    bindReveal(material, mesh)
     const inputs = mesh.userData.inputs
     if (!inputs) return
     for (const name of ['noiseBook', 'night', 'skySun']) light.uniforms[name].value = inputs[name].value
@@ -20,7 +26,8 @@ export function windowGlass(light) {
         vSurface=mat3(modelMatrix)*normal;
         vTint=paint.rgb;
       `)
-    shader.fragmentShader = inputs + 'uniform float night; uniform sampler2D noiseBook;\n' + reflection + shader.fragmentShader
+    shader.fragmentShader = inputs + 'uniform float presence, night; uniform sampler2D noiseBook;\n' + reflection + shader.fragmentShader
+      .replace('#include <clipping_planes_fragment>', revealTest)
       .replace('#include <opaque_fragment>', `
         vec3 ray=normalize(vSight);
         vec3 face=normalize(vSurface);

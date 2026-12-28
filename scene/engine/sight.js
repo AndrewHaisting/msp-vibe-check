@@ -74,8 +74,8 @@ export function visibility(parent, renderer) {
       waiting++
       return keep
     }
-    if (state.seen !== undefined && state.position.distanceToSquared(camera.position) < (state.seen ? 4096 : 16) &&
-        Math.abs(state.rotation.dot(camera.quaternion)) > (state.seen ? .95 : .9995) && state.fov === camera.fov &&
+    if (state.seen !== undefined && state.position.distanceToSquared(camera.position) < (state.seen ? 256 : 16) &&
+        Math.abs(state.rotation.dot(camera.quaternion)) > (state.seen ? .998 : .9995) && state.fov === camera.fov &&
         state.aspect === camera.aspect) return state.seen
     waiting++
     if (budget <= 0) return keep

@@ -131,7 +131,7 @@ export function stream(parent, tools) {
     const jump = !preparing && lastEye.distanceToSquared(position) > 96 ** 2
     const deadline = performance.now() + (preparing ? 5 : jump ? .35 : 1.8)
     const work = {
-      steps: 0,
+      steps: 0, preparing,
       begin() {
         if (this.steps && (this.steps >= (preparing ? 64 : 18) || performance.now() >= deadline)) return false
         this.steps++
@@ -146,7 +146,7 @@ export function stream(parent, tools) {
       } while (unfinished && !noiseReady && performance.now() < deadline)
     }
     stats = cache.advance(Math.max(0, deadline - performance.now()))
-    Object.assign(stats, { deferred, draws, shadows, tiles: admitted.length })
+    Object.assign(stats, { deferred, draws, shadows, tiles: admitted.length, fading: 0 })
     covered.clear()
     const blocks = []
     for (const { tile, distance } of admitted) {
@@ -161,15 +161,18 @@ export function stream(parent, tools) {
           continue
         }
         const block = piece.block
-        if (!block.advance(work)) unfinished = true
+        block.distance = distance
+        if (!block.advance(work, distance)) unfinished = true
         if (block.mounted) {
-          block.distance = distance
+          if (block.fading) stats.fading++
           blocks.push(block)
-          covered.add(piece.part.id)
+          if (block.opacity === 1) covered.add(piece.part.id)
         }
       }
     }
-    stats.distant = { ...distant, ...skyline.update(active, covered) }
+    stats.distant = { ...distant, ...skyline.update(active, covered, preparing) }
+    stats.fading += stats.distant.fading
+    if (stats.fading) unfinished = true
     for (const [id, mass] of Object.entries(parent.userData.standins ?? {})) mass.visible = !covered.has(id)
     stats.buildSteps = work.steps
     broad.update(position, blocks, camera)

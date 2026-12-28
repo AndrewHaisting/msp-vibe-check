@@ -1,3 +1,4 @@
+import { poseMask } from './poses.js'
 import { DynamicDrawUsage, Sphere } from 'three'
 
 const sphere = new Sphere()
@@ -63,29 +64,28 @@ export function placeInstances(mesh, batch, { size, error, role }) {
   const active = mesh.userData.active = new Uint8Array(length)
   const buffer = mesh.geometry.attributes.placement
   const displayed = buffer.array
-  mesh.userData.item = i => batch.item(displayed[i] - first)
+  mesh.userData.item = i => batch.item((displayed[i] & poseMask) - first)
   buffer.setUsage(DynamicDrawUsage)
   let previous = 0
   mesh.userData.filter = (eye, pixels, frustum, finer, turn) => {
     const range = error ? pixels * error / size + batch.reach : Infinity
     const limit = range * range
     let count = 0, changed = false
-    if (bounds.distanceToPoint(eye) <= range * 1.5 * radius) {
+    if (previous || bounds.distanceToPoint(eye) <= range * 1.5 * radius) {
       records.select(eye, frustum, turn)
       const { visible, distances, length } = records
       for (let k = 0; k < length; k++) {
         const i = visible[k]
-        if (finer?.[i]) {
-          active[i] = 1
-          continue
-        }
-        if (distances[i] > limit * (active[i] ? 1.69 : 1)) {
-          active[i] = 0
-          continue
-        }
-        active[i] = 1
-        if (count >= previous || displayed[count] !== first + i) {
-          displayed[count] = first + i
+        const low = finer?.[i] ?? 0
+        const desired = distances[i] <= limit * (active[i] ? 1.69 : 1) ? 63 : 0
+        const high = turn?.blend && error ?
+          Math.max(low, Math.min(active[i] + 6, Math.max(active[i] - 6, desired))) : Math.max(low, desired)
+        if (turn && high !== Math.max(low, desired)) turn.pending = true
+        active[i] = high
+        if (high === low) continue
+        const encoded = ((first + i) | (low << 20) | ((63 - high) << 26)) >>> 0
+        if (count >= previous || displayed[count] !== encoded) {
+          displayed[count] = encoded
           changed = true
         }
         count++

@@ -68,10 +68,17 @@ Run `node performance/<script>.mjs .overnight-viewer/<new-folder>` in isolation.
 | [journey](journey.mjs) and [transit](transit.mjs) | First arrival, flight and return |
 | [interaction](interaction.mjs) | Turn latency. Supply a fresh JSON filename instead of a folder. |
 | [residency](residency.mjs) | WebGL storage requests through release |
-| [scale](scale.mjs) | 1, 10 and 100 distributed copies |
+| [scale](scale.mjs) | 1, 10 and 100 distributed copies. Two return pans check the cost of visible distant geometry. Come to rest after each to check eviction. |
+| [burst](burst.mjs) | Eight arrivals of 25 cached tiles by day and night. Separate passes time frames and check the color handoff. |
 | [headroom](headroom.mjs) | Detail per block. Append lamp counts per bay, e.g. `--capture --garden 120 240`. Use `--adjacent` for four blocks. |
 | [edit](edit.mjs) | Save to visible night frame at three scales. Omit the folder. An optional argument selects a checkout. |
 | [competition](competition.mjs) | Six contenders under different admission and memory limits |
 | [night](night.mjs) | Dense planting and lights during the Tyler turn |
 | [commute](commute.mjs) | Cold crossing, park arrival, Five Watt, Livefront and a night return with resource release. Append the profile name. |
 | [uploads](uploads.mjs) | Large texture transfers by frame. Supply a fresh JSON file and optionally a checkout and profile. |
+
+### Late arrivals
+
+The burst fixture puts a red distant roof and a blue near roof on the same plane. It returns to all 25 buildings at once, with their packets still in memory, and reports submission time and frames until settled. Construction can use up to 18 steps a frame. Captures made with the journal API wait for the final state.
+
+The separate image pass samples a 96 × 96 square every frame. Count red and blue on the linear color attachment before glare mixes adjacent colors. The final image must also change gradually. Read `tone` as the largest step in the displayed mean blue minus red, divided by its change from start to finish. A single-frame replacement scores 1. Readback and WebP encoding stay out of the timing pass. The fixture tests arrival under pressure. Check visible changes in the real city with the [Mill District flight](REFERENCE.md) and the local focus routes.

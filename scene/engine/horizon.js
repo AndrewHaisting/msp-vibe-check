@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { advanceReveal, screenSample } from './reveal.js'
 import { visibility } from './sight.js'
 import cityDepth from '../city-depth.glsl'
 
@@ -30,7 +31,7 @@ function skyline(survey) {
       #include <fog_pars_fragment>
       ${cityDepth}
       void main(){
-        if(reveal<1.&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))>=reveal)discard;
+        if(reveal<1.&&${screenSample}<1.-reveal)discard;
         vec3 n=normalize(cross(dFdx(p),dFdy(p)));
         float sun=max(0.,dot(n,toSun))*cityLight(p+n*.3);
         vec3 daylight=vec3(.47,.51,.61)+vec3(1.96,1.44,.9)*sun;
@@ -60,6 +61,7 @@ export function horizon(parent, { renderer, survey }, pages) {
   function detach(region) {
     region.mesh?.removeFromParent()
     region.mesh = region.entry = null
+    region.step = 0
   }
 
   function retire(region) {
@@ -110,8 +112,8 @@ export function horizon(parent, { renderer, survey }, pages) {
     return { memory, draws, queries: sight.waiting }
   }
 
-  function update(active, covered) {
-    let draws = 0, vertices = 0, triangles = 0
+  function update(active, covered, preparing) {
+    let draws = 0, vertices = 0, triangles = 0, fading = 0
     for (const region of regions) {
       const shape = region.entry?.value
       if (!shape) continue
@@ -120,17 +122,27 @@ export function horizon(parent, { renderer, survey }, pages) {
         mesh.layers.enable(1)
         parent.add(mesh)
       }
+      if (advanceReveal(region, preparing)) fading++
       const exposure = shape.attributes.exposure
-      let visible = false
+      let first = exposure.count, end = 0, visible = false
       for (const row of shape.userData.ranges) {
-        covered.add(row.site)
+        if (region.opacity === 1) covered.add(row.site)
         const piece = active.get(row.key)?.pieces?.find(p => p.part.id === row.site)
-        const value = piece?.block?.mounted ? 0 : 255
+        const value = Math.round(255 * Math.min(region.opacity, 1 - (piece?.block?.opacity ?? 0)))
         if (value) visible = true
         if (value === row.exposure) continue
         row.exposure = value
         exposure.array.fill(value, row.start, row.start + row.size)
-        exposure.addUpdateRange(row.start, row.size)
+        first = Math.min(first, row.start)
+        end = Math.max(end, row.start + row.size)
+      }
+      if (end) {
+        for (const { start, count } of exposure.updateRanges) {
+          first = Math.min(first, start)
+          end = Math.max(end, start + count)
+        }
+        exposure.clearUpdateRanges()
+        exposure.addUpdateRange(first, end - first)
         exposure.needsUpdate = true
       }
       region.mesh.visible = visible
@@ -140,7 +152,7 @@ export function horizon(parent, { renderer, survey }, pages) {
         triangles += region.page.triangles
       }
     }
-    return { draws, vertices, triangles }
+    return { draws, vertices, triangles, fading }
   }
 
   function inspect(ray, hits) {

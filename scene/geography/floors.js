@@ -78,7 +78,9 @@ export function walkways(ground) {
       ], opening, clip))
       if (opening && ground) release.push(ground.cut(bounds, inverse, clip))
     }
-    return () => release.forEach(remove => remove())
+    const leave = () => release.forEach(remove => remove())
+    leave.show = opacity => release.forEach(remove => remove.show?.(opacity))
+    return leave
   }
   function support(x, z, above, outdoor) {
     const floor = grid.height(x, z, above + .36, cut)
