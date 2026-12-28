@@ -5,8 +5,8 @@ import { MeshBVH } from 'three-mesh-bvh'
 import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide } from 'three'
 import network from '../geography/network.json' with { type: 'json' }
 
-const { lib, scene } = await study()
-const paving = await tiledGeometry(page => page.surface === 'paving')
+const { lib, scene, catalog } = await study()
+const paving = await tiledGeometry(page => page.surface === 'paving', catalog)
 
 function index(scene) {
   let positions = new Float32Array(1 << 20), used = 0

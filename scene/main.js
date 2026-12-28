@@ -1,3 +1,4 @@
+import { wearingCourse } from './library/deck-surface.js'
 import { residentTiles } from './engine/resident.js'
 import { buildingMaterials } from './library/building.js'
 import { promenade } from './library/promenade.js'
@@ -67,7 +68,7 @@ export async function createWorld(renderer) {
   const trees = treeCover(local, tiles, foliage, clock, phase)
   Object.assign(finishes, trees?.materials, local.userData.sections, buildingMaterials(m, phase), promenade(m, phase, clock), lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
-    paving: pathMaterial(local, phase),
+    paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase),
     print: local.userData.print, netting: netting(local, phase),
     curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })

@@ -134,7 +134,7 @@ Append `--focus performance/tyler-street.json` to both benchmarks or use [the cr
 
 ### Comparing the same detail across builds
 
-Use [reference.mjs](reference.mjs) for stills and route elevations. [stride.mjs](stride.mjs) walks sideways at 1.5 m/s for 64 frames per pose by day and night. Add an eye position, yaw and pitch to [views.mjs](views.mjs). Use fresh output folders and the same selector on both sides. The baseline working tree needs its dependencies installed.
+Use [reference.mjs](reference.mjs) for stills and route elevations. Set `RIVER_SUN=june`, `august` or `september` on both captures to test the same deck with a different sun angle. [stride.mjs](stride.mjs) walks sideways at 1.5 m/s for 64 frames per pose by day and night. Add an eye position, yaw and pitch to [views.mjs](views.mjs). Use fresh output folders and the same selector on both sides. The baseline working tree needs its dependencies installed.
 
 ```sh
 RIVER_BASE=../baseline node performance/reference.mjs .overnight-viewer/old '' '^queen-'

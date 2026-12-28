@@ -7,7 +7,7 @@ import { onCampus, walk, approachLevel, transitLane, trainAt, eastEnd, westEnd, 
 import { atStone } from '../geography/stone-track.js'
 import { streetGrade } from '../geography/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../geography/pitch.js'
-import { cachedCity } from '../engine/cache.mjs'
+import { geometryCatalog, tiledGeometry } from './compiled.mjs'
 import { build } from 'esbuild'
 import { Raycaster, Scene, Vector3 } from 'three'
 import { edgeZ, eyeHeight, inlandZ, walkY, junction } from '../geography/parkway.js'
@@ -38,7 +38,8 @@ const { surveyDecks, structures, terrain, crossings, flightFloor, constrain, slo
 const scene = new Scene()
 const { geo: land } = terrain(scene)
 structures(scene)
-surveyDecks((await cachedCity(() => {})).tiles)
+const catalog = await geometryCatalog()
+surveyDecks(catalog.tiles)
 const basic = { uuid: 'test' }
 crossings(scene, { stone: basic, mortar: basic, dark: basic })
 const p = new Vector3(),
@@ -218,7 +219,8 @@ for(const [t,s,h] of [[tenthEast,-1,3.177],[tenthWest,1,6.546]]){
  }
 }
 scene.updateMatrixWorld(true)
-const plymouthWorks=scene.children.filter(child=>child.name.startsWith('Plymouth Avenue'))
+const bridges = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing'].includes(page.surface), catalog)
+const plymouthWorks = bridges.children.filter(mesh => mesh.userData.owners.includes('plymouth-avenue-bridge'))
 assert.ok(plymouthWorks.length>=2)
 for(let j=0;j<=725;j++){
  const t=graco+j*(rice-graco)/725

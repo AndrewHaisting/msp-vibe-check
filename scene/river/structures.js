@@ -6,12 +6,10 @@ import { third } from './third.js'
 import { stone } from './stone.js'
 import { locks } from './locks.js'
 import { workshop } from './works.js'
-import { plymouthAvenue } from './plymouth.js'
 
 export function structures(scene, cast = () => () => {}, signs) {
   clearFloors()
   const works = workshop(scene)
-  plymouthAvenue(scene,works,signs)
   third(works,scene)
   locks(works)
   stone(scene, works, signs)

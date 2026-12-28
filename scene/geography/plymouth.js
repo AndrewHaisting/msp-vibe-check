@@ -74,13 +74,6 @@ function approach(east) {
   }
 }
 export const plymouthEnds = [approach(true), approach(false)]
-export function lightPassage(field) {
-  for (const u of [-8, -2, 4, 10]) {
-    const [x, , z] = trailPoint(u, -0.535, 0)
-    field.pool(x, z, 0.716)
-    field.dab(x, z, 6.044, 0.727)
-  }
-}
 export function lowerPassage(visit) {
   const add = (k, r, points) => {
     let station = 0

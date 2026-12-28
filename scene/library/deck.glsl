@@ -56,7 +56,9 @@ float imprint(float u) {
   float stamp=texture2D(casting,uv,.68).x;
   return mix(1.,.23,stamp*(1.-smoothstep(.893,.942,uv.y))*smoothstep(.005,.08,uv.y));
 }
+uniform float presence;
 void main() {
+  #include <reveal_test>
   float u=section.x,s=section.y,d=abs(u);
   vec2 aa=max(vec2(.00043),fwidth(section.xy)*.55);
   float close=1.-smoothstep(.033,.267,length(aa));

@@ -1,5 +1,4 @@
-import { cachedCity } from '../engine/cache.mjs'
-import { tiledGeometry } from './compiled.mjs'
+import { geometryCatalog, tiledGeometry } from './compiled.mjs'
 import { residentTiles } from '../engine/resident.js'
 import { build } from 'esbuild'
 import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
@@ -33,11 +32,12 @@ export async function study() {
   const lib = await import(
     'data:text/javascript;base64,' + Buffer.from(script.outputFiles[0].contents).toString('base64')
   )
-  const { tiles, sites } = await cachedCity(() => {})
+  const catalog = await geometryCatalog()
+  const { tiles, sites } = catalog
   const scene = model(lib, residentTiles(tiles, sites))
-  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile'].includes(page.surface))
+  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing'].includes(page.surface), catalog)
   scene.add(structures)
-  return { lib, scene }
+  return { lib, scene, catalog }
 }
 function model(lib, resident) {
   const scene = new Scene(),

@@ -1,4 +1,4 @@
-import { brushes, width, height } from '../geography/path-light.js'
+import { width, height } from '../geography/path-light.js'
 import * as T from 'three'
 
 export const poolsGLSL = `
@@ -15,9 +15,4 @@ export function lightField(scene) {
   map.magFilter = map.minFilter = T.LinearFilter
   map.needsUpdate = true
   scene.userData.pathLight = map
-  const { dab, pool } = brushes((x, y, channel, value) => {
-    const n = 2 * (y * width + x) + channel
-    pixels[n] = Math.min(255, pixels[n] + value)
-  })
-  return { dab, pool }
 }

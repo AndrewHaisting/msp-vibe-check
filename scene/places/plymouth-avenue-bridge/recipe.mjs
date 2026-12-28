@@ -1,11 +1,8 @@
-import { graco, rice, passage, plymouthFrame, plymouth } from '../geography/plymouth.js'
-import { surfacing } from '../trails/deck.js'
-import { deckFloor } from '../geography/floors.js'
-import { markStrip } from '../geography/lines.js'
-import { trim } from '../library/craft.js'
-import { stencil, trackMark } from '../library/lanes.js'
-import { signals, sides } from '../library/spans.js'
-import { toSun } from '../environment/sky.js'
+import { definePlace } from '../define.mjs'
+import { graco, rice, passage, plymouthFrame, plymouth, trailPoint } from '../../geography/plymouth.js'
+import { deckSurface } from '../../library/deck-surface.mjs'
+import { stencil, trackMark } from '../../library/lanes.js'
+import { signals, sides } from '../../library/spans.js'
 
 const spans = [-159.02, -112.86, -53.51, 25.74, 80.16, 125.673]
 const bone = 0xdad5cc,
@@ -112,7 +109,7 @@ function lamps(site, fine) {
   }
 }
 const stairAt = graco + (5.25 * (rice - graco)) / 123
-function boomStair(site, fine) {
+function boomStair(site, fine, make, landscape) {
   const top = row(stairAt).y
   const path = []
   const tread = (a, b, y) => {
@@ -142,16 +139,16 @@ function boomStair(site, fine) {
     section(3.269, 7, 1.218)
     section(i === 2 ? 2.417 : 2.802, 1, 0)
   }
-  deckFloor(path)
+  make.deck(path)
   const line = [11, 31].map((u) => {
     const [x, , z] = row(stairAt).world(u)
     return { x, z }
   })
-  markStrip(...line, 1.68)
+  landscape.clear(...line, 1.68)
 }
 
 function fittings(site, fine, signs) {
-  const paint = signs && stencil(signs)
+  const paint = stencil(signs)
   for (const s of sides) {
     const x = s < 0 ? -11.113 : 11.376
     const n = 123
@@ -177,22 +174,30 @@ function fittings(site, fine, signs) {
         fine.box(0xc1beb6, u, y + d, t, 0.09, 0.094, 0.09, 0.879, 0.355)
       }
     }
-    if (paint)
-      for (const t of [-192.517, -136.753, -76.224, -14.31, 47.076, 106.976]) {
-        const { world } = row(t)
-        trackMark(paint, (x, z) => world(x + 0.516 + 6.067 * s, 0.016, z), s, -s, 1.221, 2.671)
-      }
+    for (const t of [-192.517, -136.753, -76.224, -14.31, 47.076, 106.976]) {
+      const { world } = row(t)
+      trackMark(paint, (x, z) => world(x + 0.516 + 6.067 * s, 0.016, z), s, -s, 1.221, 2.671)
+    }
   }
 }
 
-export function plymouthAvenue(scene, works, signs) {
-  const site = works.site('Plymouth Avenue', ...plymouthFrame)
-  const fine = works.site('Plymouth Avenue · pickets', ...plymouthFrame)
+function lightPassage(landscape) {
+  for (const u of [-8, -2, 4, 10]) {
+    const [x, , z] = trailPoint(u, -0.535, 0)
+    landscape.pool(x, z, 0.716)
+    landscape.shade(x, z, 6.044, 0.727)
+  }
+}
+function plymouthAvenue(context) {
+  const { make, landscape, signs } = context
+  const site = make.sections()
+  const fine = make.sections({ range: 221 })
+  lightPassage(landscape)
   substructure(site, fine)
   lamps(site, fine)
   fittings(site, fine, signs)
-  boomStair(site, fine)
-  const surface = surfacing(scene, works.night, 'Plymouth Avenue')
+  boomStair(site, fine, make, landscape)
+  const surface = deckSurface(context)
   const full = Array.from({ length: 87 }, (_, i) => row(graco + ((rice - graco) * i) / 86))
   const floor = []
   let prev
@@ -206,18 +211,18 @@ export function plymouthAvenue(scene, works, signs) {
       t,
       12,
       0,
-      toSun.x * dz - toSun.z * dx,
-      toSun.x * dx + toSun.z * dz,
+      [dz, -dx],
+      [dx, dz],
       pool,
     )
     floor.push([world(-11.354), world(11.594)])
     if (prev) {
       surface.connect(prev.k, k)
-      markStrip(prev.a, a, 11.967)
+      landscape.clear(prev.a, a, 11.967)
     }
     prev = { k, a }
   }
-  deckFloor(floor)
+  make.deck(floor)
   const ribbon = (u, w, h, y, tint, scale = 1, width = w) => {
     const segments =
       u > 11
@@ -253,7 +258,9 @@ export function plymouthAvenue(scene, works, signs) {
     ribbon(u, 0.348, 0.362, 0.986, concrete, 1, 0.264)
     ribbon(u, 0.264, 0.983, 1.026, bone)
   }
-  site.finish()
-  trim(fine, 221)
-  surface.finish()
 }
+
+export const site = definePlace({
+  id: 'plymouth-avenue-bridge', origin: plymouthFrame.slice(0, 2),
+  heading: Math.atan2(plymouthFrame[2], plymouthFrame[3]), floor: row(0).y,
+}, { skin: plymouthAvenue })

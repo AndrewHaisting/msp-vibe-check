@@ -4,7 +4,7 @@ import { toSun } from '../environment/sky.js'
 import { nearDetail } from '../detail.js'
 import { waveMap } from '../current.js'
 import { sunGLSL } from '../environment/sun.js'
-import paving from './deck.glsl'
+import paving from '../library/deck.glsl'
 
 const vertexShader = `
   attribute vec4 axis;
@@ -50,7 +50,7 @@ export function surfacing(scene, night, name, casting = null) {
         sun: { value: toSun },
       },
       vertexShader,
-      fragmentShader: sunGLSL + '\n#define mist ' + hazeGLSL.trim().replaceAll('\n', '') + '\n' + paving,
+      fragmentShader: sunGLSL + '\n#define mist ' + hazeGLSL.trim().replaceAll('\n', '') + '\n' + paving.replace('#include <reveal_test>', ''),
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -2,

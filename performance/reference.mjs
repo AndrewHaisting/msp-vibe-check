@@ -1,3 +1,4 @@
+import { dates } from '../scene/environment/calendar.js'
 import { captureNear } from './capture-near.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
@@ -11,6 +12,8 @@ import { profiles } from './lab.mjs'
 const profile = process.env.RIVER_CAPTURE_PROFILE
 if (profile && !Object.hasOwn(profiles, profile)) throw Error('Unknown capture profile ' + profile)
 const display = profiles[profile] ?? { viewport: { width: 1600, height: 900 } }
+const sun = process.env.RIVER_SUN
+if (sun && !Object.hasOwn(dates, sun)) throw Error('Unknown capture sun ' + sun)
 const lossless = process.env.RIVER_LOSSLESS === '1'
 const [folder, against, match] = process.argv.slice(2)
 if (!folder) throw Error('Supply a fresh folder, optional reference folder and optional view pattern')
@@ -23,7 +26,9 @@ try {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
-  await page.goto(server.url)
+  const url = new URL(server.url)
+  if (sun) url.searchParams.set('sun', sun)
+  await page.goto(url.href)
   await page.waitForFunction(() => Boolean(window.riverBench))
   await page.evaluate(() => window.riverBench.renderer.setAnimationLoop(null))
   const nearLimit = await captureNear(page)
@@ -76,7 +81,7 @@ try {
       if (errors.length) throw Error(errors.join('\n'))
       await writeFile(folder + '/' + key + '.webp', Buffer.from(image.split(',')[1], 'base64'))
       if (lossless) await writeFile(folder + '/' + key + '.png', Buffer.from(pixels.split(',')[1], 'base64'))
-      results[key] = { view, nearLimit, maps: flight ? 'flight' : 'auto', format: lossless ? 'png' : 'webp' }
+      results[key] = { view, nearLimit, sun, maps: flight ? 'flight' : 'auto', format: lossless ? 'png' : 'webp' }
       if (against) {
         const old = await readFile(against + '/' + key + '.webp', 'base64')
         const encoded = await page.evaluate(difference, ['data:image/webp;base64,' + old, image])
