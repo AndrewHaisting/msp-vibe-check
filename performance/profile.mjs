@@ -44,7 +44,7 @@ export function traceLoading() {
     }
   }
   watch(HTMLCanvasElement.prototype, 'getContext')
-  for (const name of ['compileShader', 'linkProgram', 'getProgramParameter', 'getUniformLocation',
+  for (const name of ['compileShader', 'linkProgram', 'getProgramInfoLog', 'getShaderInfoLog', 'getProgramParameter', 'getUniformLocation',
     'getActiveUniform', 'bufferData', 'texStorage2D', 'texSubImage2D', 'texImage2D', 'generateMipmap'])
     watch(WebGL2RenderingContext.prototype, name)
   document.addEventListener('DOMContentLoaded', () => { marks.dom = now() })

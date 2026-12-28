@@ -105,6 +105,7 @@ export function film(renderer) {
   function paint(scene, camera) {
     if (warm) return renderer.render(scene, camera)
     if (!compiled) renderer.compile(scene, camera)
+    for (const program of renderer.info.programs) program.getUniforms()
     const forced = []
     const seen = [new Set(), new Set()]
     scene.traverseVisible((obj) => {
