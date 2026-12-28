@@ -1,3 +1,4 @@
+import { packRows } from './pack-rows.mjs'
 import { isDeepStrictEqual } from 'node:util'
 import { blockTile, precision } from './unpack-buildings.js'
 
@@ -84,5 +85,6 @@ export function packBuildings(tiles) {
       polygon(path)
     }
   }
-  return [plain, side, sources.entries, palette.entries, Buffer.from(data).toString('base64')]
+  const [rows, ...survey] = packRows(JSON.parse(JSON.stringify(plain)))
+  return [rows, side, sources.entries, palette.entries, Buffer.from(data).toString('base64'), survey]
 }

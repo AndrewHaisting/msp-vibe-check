@@ -1,3 +1,4 @@
+import { retainedResource } from './pool.js'
 import { projectedFinish } from '../library/porcelain/projection.js'
 import * as T from 'three'
 import { retention } from './pool.js'
@@ -45,7 +46,7 @@ export function refine(pool, budget) {
   }
 }
 
-export function layer(parent, site, manifest, tools, atlas, survey) {
+export function layer(parent, site, manifest, tools, atlas, survey, entry) {
   const { renderer, night, compact, toSun, grain } = tools
   const { floor, frame, box, hold = 1 } = site
   const group = new T.Group()
@@ -67,7 +68,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   if (light) light.uniforms.poses = { value: poses }
   const { materials } = tools
   const projector = manifest.pages.find(page => page.projector)?.projector
-  const finish = projector && projectedFinish(manifest.pages, projector, frame, tools)
+  const finish = projector && retainedResource(entry, manifest, () =>
+    projectedFinish(manifest.pages, projector, frame, tools))
   const pages = manifest.pages.map(page => ({
     page, covered: false, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
   }))
@@ -219,7 +221,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   function advance(work, distance, settled, coverage = 1) {
     let count = 0
     function step() {
-      return count < 4 && work.begin()
+      return (work.opening || count < 4) && work.begin()
     }
     while (!mounted && step()) {
       count++
@@ -302,7 +304,6 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   function dispose() {
-    finish?.dispose()
     removeFloors?.()
     release?.()
     group.removeFromParent()

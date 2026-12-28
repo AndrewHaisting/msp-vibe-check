@@ -1,3 +1,5 @@
+import { stableShadows } from './environment/shadows.js'
+import { openingAssets } from './engine/arrival.js'
 import { ashlar } from './library/ashlar.js'
 import { masonry } from './library/masonry.js'
 import { printMaterial } from './library/print.js'
@@ -21,7 +23,7 @@ import { amber } from './library/amber.js'
 import { district } from './river/survey.js'
 import { treeMaps } from './library/leaves.js'
 import { treeCover } from './engine/groves.js'
-import { programs, tiles, sites } from './engine/catalog.js'
+import { programs, tiles, sites, embedded, opening, survey } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
 import { stream } from './engine/stream.js'
 import { walkways } from './geography/floors.js'
@@ -64,19 +66,25 @@ export async function createWorld(renderer) {
   lens.layers.enable(1)
   sky.update(0, true)
   const { root, release, primeShapes, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
+  const casting = castPanel()
+  Object.assign(finishes, buildingMaterials(m, phase), avenueMaterials(m, phase), promenade(m, phase, clock),
+    lampLight(phase), suspensionMaterials(m, phase, clock), signMaterials(m, phase), {
+    frontage: frontageMaterial(m.stone.map, phase), aluminum: aluminum(local, phase, casting),
+    ashlar: ashlar(local, phase), netting: netting(local, phase), glazing: glazing(phase),
+    curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
+  })
+  primeShapes(false)
+  stableShadows(root, Object.values(finishes))
   draw.compile(root, lens, scene)
   const foliage = treeMaps(texture)
+  await survey
+  const records = openingAssets(opening, embedded)
   const resident = residentTiles(tiles, sites)
   const land = landscape(local, m, texture, maps, shadows, phase, foliage, resident)
   const trees = treeCover(local, tiles, foliage, clock, phase)
-  const casting = castPanel()
-  Object.assign(finishes, trees?.materials, masonry(local, phase), buildingMaterials(m, phase), avenueMaterials(m, phase),
-    promenade(m, phase, clock), lampLight(phase), suspensionMaterials(m, phase, clock), signMaterials(m, phase), {
-    frontage: frontageMaterial(m.stone.map, phase),
+  Object.assign(finishes, trees?.materials, masonry(local, phase), {
     paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase, casting),
-    aluminum: aluminum(local, phase, casting), lining: tunnelLining(local, phase),
-    ashlar: ashlar(local, phase), print: printMaterial(local, phase), netting: netting(local, phase),
-    glazing: glazing(phase), curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
+    lining: tunnelLining(local, phase), print: printMaterial(local, phase),
   })
   resident.mount(local, finishes)
   primeShapes()
@@ -102,6 +110,7 @@ export async function createWorld(renderer) {
   }
   release()
   await surfaces.ready()
+  districts.prime(camera.position, await records)
   let night, refreshing = false
   return {
     ready,

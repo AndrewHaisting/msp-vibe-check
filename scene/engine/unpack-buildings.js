@@ -1,3 +1,5 @@
+import { expandRows } from './survey-rows.js'
+
 export const precision = [2, 4, 10, 100, 1000, 10000, 1000000]
 
 export function blockTile(i, j, width, blocks) {
@@ -19,7 +21,8 @@ export function blockTile(i, j, width, blocks) {
     bytes: 0, blocks, memory: 0, baseMemory: 0, draws: 0, shadows: 0 }
 }
 
-export function expandBuildings(plain, width, sources, palette, data) {
+export function expandBuildings(plain, width, sources, palette, data, survey) {
+  if (survey) expandRows(plain, ...survey)
   if (!data) return plain
   const raw = atob(data)
   const decimal = new DataView(new ArrayBuffer(8))

@@ -54,7 +54,10 @@ export function projectedFinish(pages, profile, frame, { renderer, toSun }) {
     cache.set(key, mat)
     return mat
   }
+  let projected = false
   function project(group) {
+    if (projected) return
+    projected = true
     shadow.project(group.children.filter(mesh => mesh.userData.source?.page.selfShadow))
   }
   function dispose() {

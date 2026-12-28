@@ -110,17 +110,18 @@ export function stream(parent, tools) {
   function select(position, pixels, camera, work) {
     lastEye.copy(position)
     cache.begin()
-    maps.select(cache)
+    if (!work.opening) maps.select(cache)
     if (camera) view.setFromProjectionMatrix(screen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const candidates = [], surfaces = []
     for (const tile of search(position)) {
+      if (work.opening && !work.opening.has(tile.url)) continue
       if ((tile.detail ?? tile.layers).every(id => coverage.get(id) === 0)) continue
       const distance = tile.box.distanceToPoint(position)
       if (tile.sheets) surfaces.push({ tile, distance, depth: tile.approach.distanceToPoint(position) })
       const range = active.has(tile.key) ? releaseDistance : approachDistance
       if (tile.url && !tile.onlyGround && detailDistance(distance, position.y, tile.box.min.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
     }
-    const far = skyline.select(cache, position, camera, pages, preparing, coverage)
+    const far = work.opening ? { memory: 0, draws: 0, shadows: 0 } : skyline.select(cache, position, camera, pages, preparing, coverage)
     const sheets = ground.select(surfaces, cache, camera, pixels, pages, preparing)
     const grove = trees?.select(position, Math.min(3, pixels * 1.2 / renderer.domElement.height)) ??
       { memory: 0, draws: 0, shadows: 0 }
@@ -160,7 +161,7 @@ export function stream(parent, tools) {
             continue
           }
           const frame = { ...frames.get(part.id), key: tile.key, clip: tile.clip, box: tile.box }
-          piece.block = layer(parent, frame, part, shared, atlas?.value, survey?.value)
+          piece.block = layer(parent, frame, part, shared, atlas?.value, survey?.value, entry)
         }
         budget.distance = distance
         piece.block.select(cache, position, pixels, preparing ? undefined : camera, budget)
@@ -171,14 +172,15 @@ export function stream(parent, tools) {
     return selection
   }
 
-  function tick(position, pixels, camera) {
+  function tick(position, pixels, camera, opening) {
     const zoom = Math.max(1, pixels * 1.06 / renderer.domElement.height)
     for (const [id, mass] of roofs) coverage.set(id, mass.userData.distance?.(position, zoom) ?? 1)
     const jump = !preparing && lastEye.distanceToSquared(position) > 96 ** 2
     const deadline = performance.now() + (preparing ? 5 : jump ? .35 : 1.8)
     const work = {
-      steps: 0, preparing,
+      steps: 0, preparing, opening,
       begin() {
+        if (opening) return ++this.steps
         if (this.steps && (this.steps >= (preparing ? 64 : 18) || performance.now() >= deadline)) return false
         this.steps++
         return true
@@ -205,7 +207,7 @@ export function stream(parent, tools) {
         noiseReady = !fillNoise(grain)
       } while (unfinished && !noiseReady && performance.now() < deadline)
     }
-    if (!reuse) stats = cache.advance(Math.max(0, deadline - performance.now()))
+    if (!reuse) stats = cache.advance(opening ? Infinity : Math.max(0, deadline - performance.now()), opening)
     Object.assign(stats, { deferred, draws: draws + grove.draws - plan.grove.draws, shadows, tiles: admitted.length, fading: 0, reused: Boolean(reuse) })
     stats.grove = grove
     stats.forest = forest
@@ -259,6 +261,20 @@ export function stream(parent, tools) {
     return pending
   }
 
+  function prime(position, records) {
+    if (!records?.size) return
+    preparing = true
+    try {
+      while (!noiseReady) noiseReady = !fillNoise(grain)
+      do {
+        tick(position, renderer.domElement.height, null, records)
+      } while (stats.uploads)
+    } finally {
+      records.clear()
+      preparing = false
+    }
+  }
+
   async function prepare(position, pixels = 1800, pause = requestAnimationFrame, camera) {
     camera?.updateMatrixWorld()
     preparing = true
@@ -298,7 +314,7 @@ export function stream(parent, tools) {
   }
 
   return {
-    prepare, retry: cache.retry,
+    prime, prepare, retry: cache.retry,
     replace: editable ? replace : undefined,
     near(position) {
       let limit = Infinity

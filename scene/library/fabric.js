@@ -272,11 +272,14 @@ export function primer(scene, renderer, programs, extra = {}) {
   const meshShape = new T.PlaneGeometry(1, 1)
   const flatShape = meshShape.clone().deleteAttribute('normal')
   for (const shape of [meshShape, flatShape]) shape.setDrawRange(0, 0)
-  function primeShapes() {
+  const primed = new Set()
+  function primeShapes(complete = true) {
     for (const program of programs) {
-      if (!program.startsWith('shape/')) continue
+      if (!program.startsWith('shape/') || primed.has(program)) continue
       const [, mode, surface] = program.split('/')
       const material = materials[surface]
+      if (!material && !complete) continue
+      primed.add(program)
       if (!material) throw Error('No tile material for ' + surface)
       material.name ||= surface
       for (const finish of material.steady ? [material, material.steady] : [material]) {

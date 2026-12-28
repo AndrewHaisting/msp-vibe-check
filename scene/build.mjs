@@ -1,3 +1,4 @@
+import { entryTiles } from './engine/entry.mjs'
 import { packBuildings } from './engine/pack-buildings.mjs'
 import { compressSurvey } from './river/fans.js'
 import { existsSync } from 'node:fs'
@@ -28,6 +29,7 @@ export function compileCity(write) {
 
 function textureStream(assets, catalog) {
   const images = new Map()
+  let geography
   function assetName(id, body) {
     const hash = createHash('sha256').update(body).digest('hex').slice(0, 16)
     return hash + '-' + id
@@ -52,11 +54,16 @@ function textureStream(assets, catalog) {
         }
         const { sites, tiles, programs, finishes, distant = [] } = catalog ?? await compileCity(receive)
         if (catalog) for (const [name, body] of catalog.packets) receive(name, body)
+        const first = entryTiles(tiles, sites, url => assets ? assets.get(url.slice(2)).body : Buffer.from(embedded[url], 'base64'), !assets)
+        const opening = assets && first && assetName('opening.bin', first)
+        if (opening) receive(opening, first)
+        geography = JSON.stringify(packBuildings(tiles)).replaceAll('<', '\\u003c')
         return { resolveDir: fileURLToPath(new URL('./engine/', import.meta.url)),
           contents: "import { expandBuildings } from './unpack-buildings.js'\nexport const sites=" + JSON.stringify(sites) +
-          ', tiles=expandBuildings(...' + JSON.stringify(packBuildings(tiles)) + ')' +
+          ', tiles=[]' +
+          ', survey=new Promise(resolve=>riverImages.set("survey",resolve)).then(rows=>{ for (const tile of expandBuildings(...rows)) tiles.push(tile) })' +
           ', distant=' + JSON.stringify(distant) + ', programs=' + JSON.stringify(programs) + ', finishes=' + JSON.stringify(finishes) +
-          ', embedded=' + JSON.stringify(embedded) }
+          ', opening=' + JSON.stringify(opening ? './' + opening : assets ? null : first ?? null) + ', embedded=' + JSON.stringify(embedded) }
       })
       builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
         const id = basename(path)
@@ -97,6 +104,7 @@ function textureStream(assets, catalog) {
         return `riverImages.get("${id}")("data:image/${mime};base64,${data}");riverImages.delete("${id}")`
       }),
     )
+    packets.splice(1, 0, 'riverImages.get("survey")(' + geography + ');riverImages.delete("survey")')
     return ['const riverImages = new Map();' + code, ...packets].join('</script><script>')
   }
   return { plugin, scripts }

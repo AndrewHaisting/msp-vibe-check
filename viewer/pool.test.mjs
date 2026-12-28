@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
 import { publish } from '../scene/engine/world.mjs'
 import { geometry } from '../scene/engine/mesh.js'
-import { pool, tileBudget } from '../scene/engine/pool.js'
+import { pool, tileBudget, retainedResource } from '../scene/engine/pool.js'
 import { STEEL } from '../scene/library/mason.js'
 
 test('the device tier sets one budget for resident and streamed tiles', () => {
@@ -198,4 +198,48 @@ test('an optional detail can be evicted and decoded again while the base remains
   assert.equal(cache.advance().uploads, 1)
   assert.ok(restored.value.isBufferGeometry && solid.value.isBufferGeometry)
   cache.clear()
+})
+
+test('retain expensive tile products through idle time, with eviction under pressure', async () => {
+  const cache = pool({ capacity: 6, idle: 5, decode: () => ({}) })
+  const events = []
+  function want(url, memory) {
+    cache.begin()
+    const entry = cache.want({ url, memory, data: new Uint8Array([7]) }, 0)
+    cache.advance()
+    return entry
+  }
+  const a = want('a', 4)
+  function retain() {
+    return retainedResource(a, 'plate', () => ({ dispose: () => events.push('evicted') }))
+  }
+  const plate = retain()
+  want('b', 2)
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(want('a', 4), a)
+  assert.equal(retain(), plate)
+  assert.equal(cache.stats().memory, 4)
+  want('c', 2)
+  assert.deepEqual(events, [])
+  want('d', 6)
+  assert.deepEqual(events, ['evicted'])
+  assert.equal(cache.stats().memory, 6)
+  assert.notEqual(want('a', 4), a)
+  cache.clear()
+})
+
+test('a context loss frees every tile product once before reuse', () => {
+  const cache = pool({ capacity: 20, decode: () => ({}) })
+  cache.begin()
+  const entry = cache.want({ memory: 10, url: 'q', data: new Uint8Array([1]) }, 0)
+  cache.advance()
+  const disposed = []
+  const resource = key => retainedResource(entry, key, () => ({ dispose: () => disposed.push(key) }))
+  const first = resource(1)
+  resource(2)
+  cache.releaseGraphics()
+  assert.deepEqual(disposed, [1, 2])
+  assert.notEqual(resource(1), first)
+  cache.clear()
+  assert.deepEqual(disposed, [1, 2, 1])
 })

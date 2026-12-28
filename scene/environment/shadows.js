@@ -24,6 +24,8 @@ const filter = `
   #endif
 `
 
+const stable = new WeakSet()
+
 export function stableShadows(scene, materials = []) {
   const receivers = new Set(materials.filter(m => m?.isMeshStandardMaterial || m?.lights))
   scene.traverse((obj) => {
@@ -32,6 +34,8 @@ export function stableShadows(scene, materials = []) {
     if (m?.isMeshStandardMaterial || m?.lights) receivers.add(m)
   })
   for (const material of receivers) {
+    if (stable.has(material)) continue
+    stable.add(material)
     const customize = material.onBeforeCompile
     const key = material.customProgramCacheKey()
     material.onBeforeCompile = function (shader, renderer) {

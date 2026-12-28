@@ -24,10 +24,16 @@ export function tileBudget(compact, residentBytes, streamedMiB = 0) {
   return { pages, limits, capacity, inkBudget: 20 * mib, detailReserve: compact ? pages.memory / 16 : 0 }
 }
 
-export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, timeout = 6500, idle = 5000 }) {
+export function retainedResource(entry, key, build) {
+  entry.retained ??= new Map()
+  if (!entry.retained.has(key)) entry.retained.set(key, build())
+  return entry.retained.get(key)
+}
+
+export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, windowBytes = 160 * 1024, timeout = 6500, idle = 5000 }) {
   const entries = new Map(), included = new WeakMap()
   const queued = []
-  let pending = 0, memory = 0, peak = 0, received = 0, evicted = 0, epoch = 0
+  let pending = 0, pendingBytes = 0, memory = 0, peak = 0, received = 0, evicted = 0, epoch = 0
 
   function want(page, priority, tier = page.tier) {
     let entry = page.slot != null && included.get(page)
@@ -66,6 +72,8 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
   }
 
   function release(entry) {
+    for (const item of entry.retained?.values() ?? []) item.dispose()
+    entry.retained = undefined
     entry.value?.dispose?.()
     for (const mesh of entry.meshes ?? []) mesh.value?.dispose?.()
   }
@@ -95,6 +103,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     const control = new AbortController()
     entry.request = control
     pending++
+    pendingBytes += entry.page.bytes ?? 0
     const timer = setTimeout(() => control.abort(), timeout)
     try {
       const data = await fetch(entry.page, control.signal)
@@ -107,6 +116,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     } finally {
       clearTimeout(timer)
       pending--
+      pendingBytes -= entry.page.bytes ?? 0
       entry.request = null
     }
   }
@@ -117,7 +127,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     entry.data = null
   }
 
-  function advance(budget = 2) {
+  function advance(budget = 2, opening) {
     const start = performance.now()
     const wanted = queued.slice(), spare = []
     for (const entry of entries.values()) {
@@ -126,7 +136,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
       else free(entry)
     }
     if (wanted.some(e => !e.value)) wanted.sort((a, b) => a.priority - b.priority)
-    if (spare.length && (memory > capacity * .65 || wanted.some(e => e.data))) spare.sort((a, b) => b.epoch - a.epoch)
+    if (spare.length) spare.sort((a, b) => Number(Boolean(b.retained)) - Number(Boolean(a.retained)) || b.epoch - a.epoch)
     let ink = 0, reserved = 0, waiting = 0, failed = 0, skipped = 0, skippedRequired = 0, uploads = 0
     for (const entry of wanted) {
       if (entry.tile) continue
@@ -152,7 +162,8 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
         failed++
         continue
       }
-      if (entry.data && (uploads === 0 || performance.now() - start < budget) && uploads < 12) {
+      entry.data ??= opening?.get(entry.page.url)
+      if (entry.data && (uploads === 0 || performance.now() - start < budget) && (opening || uploads < 12)) {
         const cost = entry.tile ? 0 : entry.page.memory
         while (memory + cost > limit && spare.length) free(spare.pop())
         try {
@@ -174,11 +185,12 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
           fail(entry, error)
         }
       }
-      if (!entry.request && !entry.data && pending < concurrency && entry.retry <= start) request(entry)
+      if (!opening && !entry.request && !entry.data && pending < concurrency && entry.retry <= start &&
+          (!pending || pendingBytes + (entry.page.bytes ?? 0) <= windowBytes)) request(entry)
       waiting++
     }
-    while (spare.length && memory > capacity * .65) free(spare.pop())
-    for (const entry of spare) entry.expiry ??= setTimeout(() => free(entry), idle)
+    while (spare.length && (memory > limit || memory > capacity * .65 && !spare.at(-1).retained)) free(spare.pop())
+    for (const entry of spare) if (!entry.retained) entry.expiry ??= setTimeout(() => free(entry), idle)
     return { waiting, failed, skipped, skippedRequired, uploads, ink, ...stats() }
   }
 
