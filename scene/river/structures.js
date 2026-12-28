@@ -1,5 +1,4 @@
 import { clearFloors } from '../geography/floors.js'
-import { gorge } from './gorge.js'
 import { third } from './third.js'
 import { stone } from './stone.js'
 import { locks } from './locks.js'
@@ -11,7 +10,6 @@ export function structures(scene, signs) {
   third(works,scene)
   locks(works)
   stone(scene, works, signs)
-  gorge(works)
   scene.userData.spans = works.shadows
   return works
 }

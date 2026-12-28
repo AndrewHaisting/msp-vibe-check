@@ -79,3 +79,42 @@ test('the park beds, terrace trees, lit slats and animated water sheet have a un
     }
   }
 })
+
+function profileArea(primitives) {
+  const a = new Vector3(), b = new Vector3(), c = new Vector3()
+  let area = 0
+  for (const { layout, data, index } of primitives) {
+    if (layout.surface !== 'profile') continue
+    for (let i = 0; i < index.length; i += 3) {
+      a.fromArray(data, index[i] * layout.stride)
+      b.fromArray(data, index[i + 1] * layout.stride)
+      c.fromArray(data, index[i + 2] * layout.stride)
+      area += b.sub(a).cross(c.sub(a)).length() / 2
+    }
+  }
+  return area
+}
+
+test('gorge arches and haunches conserve surface area and keep each lamp and span exactly once', async () => {
+  for (const [id, lamps] of [
+    ['dartmouth-bridge', 22], ['short-line-bridge', 10], ['franklin-avenue-bridge', 38],
+    ['lake-street-marshall-avenue-bridge', 100], ['intercity-bridge', 146],
+  ]) {
+    const { site } = await import('../scene/places/' + id + '/recipe.mjs')
+    const design = author(site.recipe, site)
+    const area = profileArea(design.primitives)
+    const members = design.primitives.filter(p => p.layout.instance)
+    assert.equal(members.filter(p => p.data[19] > 0).length, lamps)
+    for (const side of [64, 128, 192]) {
+      const cells = [...divide(site, design, side).values()]
+      const fragments = cells.flatMap(cell => cell.primitives)
+      assert.equal(cells.flatMap(cell => cell.marks ?? []).filter(mark => mark[1] === 'span').length, 1)
+      assert.ok(Math.abs(area - profileArea(fragments)) < area * 1e-6)
+      const whole = fragments.filter(p => p.layout.instance)
+      assert.equal(whole.length, members.length)
+      const unique = new Set(whole)
+      assert.ok(members.every(p => unique.has(p)))
+      assert.ok(fragments.every(p => p.source.startsWith('scene/places/' + id + '/recipe.mjs:')))
+    }
+  }
+})
