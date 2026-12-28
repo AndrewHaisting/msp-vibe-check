@@ -126,13 +126,13 @@ export function stream(parent, tools, catalog = sites) {
     return pending
   }
 
-  async function prepare(position, pixels = 1800) {
+  async function prepare(position, pixels = 1800, pause = requestAnimationFrame) {
     preparing = true
     try {
       const until = performance.now() + 25000
       while (tick(position, pixels)) {
         if (performance.now() > until) throw Error('Timed out preparing view')
-        await new Promise(requestAnimationFrame)
+        await new Promise(pause)
       }
       if (failed) throw Error('Scenery unavailable')
     } finally {

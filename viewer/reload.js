@@ -1,3 +1,7 @@
+function yieldToInput(resume) {
+  setTimeout(resume, 0)
+}
+
 export function districtReload(districts, camera, canvas, redraw) {
   const notice = document.querySelector('#notice')
   let pending
@@ -12,7 +16,7 @@ export function districtReload(districts, camera, canvas, redraw) {
         location.reload()
         return
       }
-      await districts.prepare(camera.position, canvas.height * camera.projectionMatrix.elements[5] / 2)
+      await districts.prepare(camera.position, canvas.height * camera.projectionMatrix.elements[5] / 2, yieldToInput)
       notice.hidden = true
       redraw()
       return compiled
