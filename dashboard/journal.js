@@ -44,6 +44,16 @@ export function item(e, read, suffix = '', components = {}) {
   </a>`
 }
 
+const timeOf = e => new Date(e.at).getTime()
+
+export function withCompactions(entries, compactions) {
+  const markers = (compactions ?? []).map((at, index) => ({ kind: 'compaction', at, number: index + 1 }))
+  return [...entries, ...markers].sort((a, b) => timeOf(b) - timeOf(a))
+}
+
+export const compactionMarker = ({ at, number }) =>
+  `<div class="compaction-marker"><span>${icon('compaction')}Context compaction ${number}</span>${when(at)}</div>`
+
 function citation(r, cite, text) {
   const { url, title } = sourceFor(r, cite)
   const label = esc(text ?? title)

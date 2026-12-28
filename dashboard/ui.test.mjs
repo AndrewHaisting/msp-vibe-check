@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { spotlight } from './journal.js'
+import { compactionMarker, spotlight, withCompactions } from './journal.js'
 import { ago, estimateCost, runCounts, runList, runSummary } from './ui.js'
 
 const tokens = { spent: 3e6, fresh: 2e6, cached: 1e8, output: 1e6 }
@@ -71,4 +71,24 @@ test('the run header shows cost over tokens, duration and counts', () => {
   assert.match(summaryText({ ...live, model: 'mystery-1' }), /tokens 3M$/)
   assert.equal(summaryText({ ...live, tokens: null, startedAt: undefined }), 'duration — cost —')
   assert.equal(visibleText(runCounts({ ...live, commits: [{}] })), '2 decisions 0 studies 1 commit')
+})
+
+test('the run header counts compactions only when they were recorded', () => {
+  const summary = compactions => summaryText({ ...liveRun, model: 'gpt-6', endedAt, compactions })
+  assert.match(summary([startedAt, endedAt]), /^duration 2h 0m compactions 2 3M tokens/)
+  assert.match(summary([startedAt]), /compaction 1 /)
+  assert.match(summary([]), /compactions 0 /)
+  assert.doesNotMatch(summary(null), /compaction/)
+})
+
+test('compactions sit between the entries finished before and after them', () => {
+  const entries = [
+    { kind: 'frame', id: 'latest', at: Date.parse('2026-12-27T12:00:00Z') },
+    { kind: 'decision', id: 'middle', at: '2026-12-27T05:00:00-06:00' },
+    { kind: 'commit', id: 'first', at: '2026-12-27T10:00:00Z' },
+  ]
+  const rows = withCompactions(entries, ['2026-12-27T10:30:00Z', '2026-12-27T11:30:00Z'])
+  assert.deepEqual(rows.map(row => row.id ?? row.number), ['latest', 2, 'middle', 1, 'first'])
+  assert.match(visibleText(compactionMarker(rows[1])), /^Context compaction 2/)
+  assert.deepEqual(withCompactions(entries, null), entries)
 })

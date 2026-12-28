@@ -23,3 +23,11 @@ test('live file counters measure from run start while the first decision is open
   writeFileSync(countersFile, JSON.stringify({ ...current, thread: 'different' }))
   assert.equal(read().tokens, null)
 })
+
+test('saved compactions win over live ones and unrecorded ones stay unknown', () => {
+  const read = (info, compactions) =>
+    describe({ dir: 'missing', path: 'missing' }, { info, compactions, decisions: [], research: [] }).compactions
+  assert.deepEqual(read({ compactions: ['saved'] }, ['live']), ['saved'])
+  assert.deepEqual(read({}, ['live']), ['live'])
+  assert.equal(read({}, null), null)
+})
