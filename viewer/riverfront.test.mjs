@@ -2,6 +2,10 @@ import { islandDeck } from '../scene/geography/paving.js'
 import { islandSpan } from '../scene/trails/island-trusses.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { publish } from '../scene/engine/world.mjs'
+import { site as landing } from '../scene/places/bohemian-landing/recipe.mjs'
+import { flatsGrid, dockLevel, lip } from '../scene/geography/bohemian-flats.js'
+import { floorGrid } from '../scene/geography/floors.js'
 import { author } from '../scene/engine/author.mjs'
 import { strips } from '../scene/geography/lines.js'
 import crowns from '../scene/trails/crowns.json' with { type: 'json' }
@@ -62,6 +66,23 @@ test('park structures have finite profiles, including the lantern and pier', asy
     }
     if (id === 'halls-lighthouse') assert.ok(primitives.filter(p => p.layout.surface === 'profile').length > 50)
     if (id === 'boom-marina') assert.ok(primitives.filter(p => p.layout.range === 151).length > 100)
+  }
+})
+
+test('all four Bohemian Flats gangways connect the floating dock to the upper walk in a tiled index', () => {
+  const { tiles } = publish(() => {}, [landing])
+  const index = floorGrid()
+  for (const tile of tiles) for (const strip of tile.decks ?? []) index.add(strip)
+  const height = (x, z) => index.height(...flatsGrid.forward(x, z), 0)
+  for (const station of [-37.46, -9.854, 4.513, 36.826]) {
+    assert.ok(Math.abs(height(station, -1) - dockLevel) < .00001)
+    for (let step = 0; step <= 20; step++) {
+      const t = step / 20
+      const expected = dockLevel + t * (lip - dockLevel)
+      const actual = height(station, -.132 + 2.831 * t)
+      assert.ok(Math.abs(actual - expected) < .00001)
+    }
+    assert.ok(Math.abs(height(station, 3.18) - lip) < .00001)
   }
 })
 

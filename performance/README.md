@@ -97,6 +97,19 @@ The [comparison](compare.mjs) alternates builds twice in one browser. First arri
 
 Append `--focus performance/tyler-street.json` to both benchmarks or use [the crossing](crossing.json) or [East Hennepin](miller.json) in place of [Tyler Street](tyler-street.json). Each segment interpolates 180 frames between world poses [x, y, z, yaw, pitch]. Zero yaw faces −Z. `districts` checks mount or release at the end.
 
+### Comparing the same detail across builds
+
+Use [reference.mjs](reference.mjs) for stills and route elevations. [stride.mjs](stride.mjs) walks sideways at 1.5 m/s for 64 frames per pose by day and night. Add an eye position, yaw and pitch to [views.mjs](views.mjs). Use fresh output folders and the same selector on both sides. The baseline working tree needs its dependencies installed.
+
+```sh
+RIVER_BASE=../baseline node performance/reference.mjs .overnight-viewer/old '' '^queen-'
+node performance/reference.mjs .overnight-viewer/new .overnight-viewer/old '^queen-'
+RIVER_BASE=../baseline node performance/stride.mjs .overnight-viewer/old-walk '' '^queen-wheel$'
+node performance/stride.mjs .overnight-viewer/new-walk .overnight-viewer/old-walk '^queen-wheel$'
+```
+
+The two comparisons preload the flight maps before each pose. This keeps the same ground imagery after both high and low approaches. With `RIVER_MAPS=auto` the viewer can release those maps after 4.5 seconds near the ground. Use automatic selection to check the actual transition and record the approach order. Startup, movement and memory benchmarks use the normal viewer policy.
+
 ### Reading a report
 
 [Targets](targets.mjs) cover initial movement at 5 Mbps and 100 ms latency, cold arrival and a 60 Hz frame with room for input. Inspect both attempts after a miss. Draw and triangle growth is advisory. Preserve resolution and visibility.

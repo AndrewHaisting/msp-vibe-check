@@ -10,7 +10,7 @@ const names = Object.keys(viewpoints).filter(name => new RegExp(selector).test(n
 if (!names.length) throw Error('No matching views')
 await mkdir(folder)
 
-async function traverse({ pose, night }) {
+async function traverse({ pose, night, flight }) {
   const { renderer, world, view } = window.riverBench
   const { camera } = view
   const [x, y, z, yaw, pitch] = pose
@@ -26,7 +26,7 @@ async function traverse({ pose, night }) {
   }
   move(0)
   await Promise.all([
-    world.prepareMaps(camera.position),
+    world.prepareMaps(flight ? { x, y: Math.max(24, y), z } : camera.position),
     world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, undefined, camera),
   ])
   world.update(0, night)
@@ -58,7 +58,8 @@ await withServer(async server => {
     for (const name of names) for (const night of [false, true]) {
       const key = name + (night ? '-night' : '-day')
       const pose = viewpoints[name]
-      const { width, height, sheets, states } = await page.evaluate(traverse, { pose, night })
+      const flight = process.env.RIVER_MAPS !== 'auto'
+      const { width, height, sheets, states } = await page.evaluate(traverse, { pose, night, flight })
       if (errors.length) throw Error(errors.join('\n'))
       const deltas = []
       for (const [i, image] of sheets.entries()) {
@@ -70,7 +71,7 @@ await withServer(async server => {
       }
       const review = deltas.filter(d => d.fraction > .005 || d.mean > 1)
       if (review.length) process.exitCode = 1
-      report[key] = { pose, states, deltas }
+      report[key] = { pose, states, deltas, maps: flight ? 'flight' : 'auto' }
       console.log(key, states.length, 'frames,', deltas.length, 'compared,', review.length, 'to review')
     }
     await writeFile(folder + '/views.json', JSON.stringify(report))

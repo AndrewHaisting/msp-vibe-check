@@ -51,20 +51,22 @@ try {
     console.log('Changed constrained eye heights in millimetres', delta)
     if (delta.length) process.exitCode = 1
   }
+  const flight = process.env.RIVER_MAPS !== 'auto'
   const results = {}
   for (const [name, pose] of Object.entries(viewpoints)) {
     if (match && !new RegExp(match).test(name)) continue
     for (const night of [false, true]) {
       const key = name + (night ? '-night' : '-day')
-      const { image, view } = await page.evaluate(async ({ pose, night }) => {
+      const { image, view } = await page.evaluate(async ({ pose, night, flight }) => {
         const { view } = window.riverBench
         const [x, y, z, yaw, pitch] = pose
+        if (flight) await window.riverBench.world.prepareMaps({ x, y: Math.max(24, y), z })
         view.look(yaw, pitch, 56)
         return window.journalShot({ position: [x, y, z], rotation: view.camera.quaternion.toArray(), fov: 56, night })
-      }, { pose, night })
+      }, { pose, night, flight })
       if (errors.length) throw Error(errors.join('\n'))
       await writeFile(folder + '/' + key + '.webp', Buffer.from(image.split(',')[1], 'base64'))
-      results[key] = { view }
+      results[key] = { view, maps: flight ? 'flight' : 'auto' }
       if (against) {
         const old = await readFile(against + '/' + key + '.webp', 'base64')
         const diff = await page.evaluate(difference, ['data:image/webp;base64,' + old, image])

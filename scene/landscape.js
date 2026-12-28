@@ -1,10 +1,7 @@
 import { seedLandscape } from './engine/landscape.js'
 import { lightPassage } from './geography/plymouth.js'
-import { powerPlant } from './trails/plant.js'
-import { flats } from './trails/flats.js'
 import { bruininks } from './trails/bruininks.js'
 import { weisman } from './trails/weisman.js'
-import { netting } from './trails/netting.js'
 import { markers } from './trails/markers.js'
 import { trussShade } from './trails/truss-shade.js'
 import { lightField } from './environment/path-light.js'
@@ -28,13 +25,12 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const field = lightField(scene)
   const signs = markers(scene, night)
   const works = structures(scene, trussShade(scene), signs)
-  const wire = netting(scene, night)
   seedLandscape(field, 'island-crossings', 'delasalle-stadium', 'delasalle')
   furniture(works, field)
   seedLandscape(field, 'halls-lighthouse', 'boom-shelters', 'boom-marina', 'boom-playground')
   lightPassage(field)
   seedLandscape(field, 'rice-riverwalk', 'north-loop-playground')
-  flats(works, field, wire, signs)
+  seedLandscape(field, 'bohemian-landing', 'bohemian-flats')
   seedLandscape(field, 'island-homes')
   seedLandscape(field, 'grove-street-flats', 'nicollet-inn', 'friendship-bell', 'nicollet-pavilion')
   seedLandscape(field, 'mill-ruins', 'mills', 'guthrie', 'water-works')
@@ -42,7 +38,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   seedLandscape(field, 'remembrance-garden', 'gold-medal-park')
   weisman(scene, works, maps, signs, field)
   bruininks(scene, works, maps, signs, field)
-  powerPlant(works, field, wire, signs)
+  seedLandscape(field, 'education-sciences', 'main-energy-plant')
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)
@@ -54,7 +50,6 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const clock = { value: 0 }
   meadow(scene, night, clock)
   signs.finish()
-  wire.finish()
   addPaving()
   let phase
   return (t, n) => {
