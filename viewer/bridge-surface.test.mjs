@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { author } from '../scene/engine/author.mjs'
+import { site as third } from '../scene/places/third-avenue-bridge/recipe.mjs'
+import { alignment, row, axes, start, end } from '../scene/places/third-avenue-bridge/alignment.mjs'
 import { nineAt } from '../scene/geography/nine.js'
 import { tenthPath } from '../scene/geography/tenth.js'
 import { site as nine } from '../scene/places/bridge-number-nine/recipe.mjs'
@@ -13,6 +15,70 @@ import { bluffWest, bluffEast, bluffPoint } from '../scene/geography/interstate-
 import { site as tunnel } from '../scene/places/bluff-street-tunnel/recipe.mjs'
 import { graco, passage, plymouth, rice } from '../scene/geography/plymouth.js'
 import { site } from '../scene/places/plymouth-avenue-bridge/recipe.mjs'
+
+test('Third Avenue keeps its panel pattern and the six walks outside the parapet line', () => {
+  const { primitives, decks } = author(third.recipe, third)
+  assert.equal(decks.length, 7)
+  const grilles = primitives.filter(p => p.layout.surface === 'aluminum')
+  assert.equal(grilles.reduce((n, p) => n + p.index.length / 3, 0), 878)
+  assert.deepEqual(new Set(grilles.map(p => p.layout.order)), new Set([1, -1]))
+  const map = primitives.filter(p => p.layout.surface === 'wearing')
+  for (const { data } of map) {
+    for (let i = 0; i < data.length; i += 15) {
+      const kind = data[i + 6]
+      if (!kind) continue
+      const [, , , c, s] = alignment(start + data[i + 4])
+      assert.ok(Math.abs(data[i + 11] - c) + Math.abs(data[i + 12] - s) < .00001)
+      const u = data[i + 13], v = data[i + 14]
+      assert.ok(Math.abs(u * c + v * s) < .00001)
+      assert.equal(u === 0 && v === 0, kind === 2)
+    }
+  }
+  for (const width of [64, 128, 192]) {
+    const packets = new Map()
+    const { tiles } = publish((name, data) => packets.set('./' + name, data), [third], undefined, undefined, width)
+    surveyDecks(tiles)
+    function check(t, u) {
+      const { y, at } = row(t)
+      const [x, , z] = at(u, y)
+      const h = crossingHeight(x + 438, z - 100, y)
+      assert.ok(Math.abs(h - y - .03) < .026)
+      assert.equal(crossingHeight(x + 438, z - 100, y - 3), -Infinity)
+    }
+    for (const side of [-1, 1]) {
+      for (const i of [2, 7, 9]) {
+        const t = axes[i][0]
+        for (let j = -10; j <= 10; j++) check(t + j * .2, side * 14.23)
+      }
+      for (let j = 0; j <= 950; j++) check(start + (end - start) * j / 950, side * 11)
+    }
+    surveyDecks([])
+    const edges = new Map()
+    let shared = 0
+    for (const { key, sheets } of tiles) {
+      if (!sheets) continue
+      const bed = readSheets(sheets, gunzipSync(packets.get(sheets.url)))
+      for (const { page, shape } of bed.rows) {
+        if (page.surface !== 'aluminum') continue
+        assert.ok(page.sources.every(name => name.includes('third-avenue-bridge/walks.mjs:')))
+        const { position, uv } = shape.attributes
+        for (let i = 0; i < position.count; i++) {
+          const x = position.getX(i), z = position.getZ(i)
+          if (x % width && z % width) continue
+          const point = [x, position.getY(i), z].join()
+          const other = edges.get(point)
+          if (other && other.key !== key) {
+            assert.ok(Math.abs(other.u - uv.getX(i)) + Math.abs(other.v - uv.getY(i)) < .00001)
+            shared++
+          }
+          edges.set(point, { key, u: uv.getX(i), v: uv.getY(i) })
+        }
+      }
+      bed.dispose()
+    }
+    assert.ok(shared >= 6)
+  }
+})
 
 test('Plymouth carries the lamp field, lane coordinates and walkable deck across tile cuts', () => {
   for (const width of [64, 128, 192]) {

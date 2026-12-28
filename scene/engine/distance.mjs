@@ -93,6 +93,12 @@ function lozenge([x, y, z], radius, height, emit) {
 
 function shadowBody(item) {
   if (item.layout.cast !== true) return false
+  if (item.layout.surface === 'profile') {
+    const { bounds } = item
+    let sides = 0
+    for (let k = 0; k < 3; k++) if (bounds[k + 3] - bounds[k] >= .25) sides++
+    return sides >= 2
+  }
   if (item.layout.instance !== 'box') return true
   const { data } = item
   let sides = 0

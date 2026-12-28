@@ -23,7 +23,7 @@ const vertexShader = `
     gl_Position=projectionMatrix*(modelViewMatrix*vec4(position,1.));
   }`
 
-export function wearingCourse(scene, night, casting = null) {
+export function wearingCourse(scene, night, casting) {
   const material = new ShaderMaterial({
     uniforms: {
       ...scene.userData.sun,

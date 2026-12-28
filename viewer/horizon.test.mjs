@@ -137,13 +137,14 @@ test('thin rails keep their distant outline without casting a second coarse shad
     skin({ make }) {
       const sections = make.sections()
       sections.beam(0x888877, [-6, 4, 4], [6, 4, -4], .09, .08)
+      sections.panel(0xf6f0df, [[0, 5, 0], [0, 5.096, 0], [4, 5.096, .055], [4, 5, .055]], 1, .4)
       sections.box(0x333366, 0, 2, 0, 24, 2, 8)
     },
   })
   const { distant, tiles } = catalog([crossing])
-  assert.equal(distant[0].triangles, 24)
+  assert.equal(distant[0].triangles, 26)
   assert.equal(distant[0].shadows, 12)
-  assert.equal(tiles[0].shadows, 24)
+  assert.equal(tiles[0].shadows, 26)
 })
 
 test('a glass panel cannot suppress shadows from the walls in its tile', () => {

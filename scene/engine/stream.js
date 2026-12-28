@@ -39,6 +39,7 @@ export function stream(parent, tools) {
     shadows: pages.shadows + (trees ? 260000 : 0) + 112000 + (forest ? compact ? 300000 : 1450000 : 0),
   }
   const capacity = limits.memory - (trees?.memory ?? 0) - fixed.memory
+  const detailReserve = compact ? pages.memory / 16 : 0
   const active = new Map()
   let stable
   let frames = drawingFrames(sites)
@@ -139,7 +140,7 @@ export function stream(parent, tools) {
     const grove = trees?.select(position, Math.min(3, pixels * 1.2 / renderer.domElement.height)) ??
       { memory: 0, draws: 0, shadows: 0 }
     const selection = admission(candidates, {
-      memory: capacity - far.memory - sheets.memory,
+      memory: capacity - detailReserve - far.memory - sheets.memory,
       draws: limits.draws - fixed.draws - far.draws - sheets.draws - grove.draws,
       shadows: limits.shadows - fixed.shadows - far.shadows - grove.shadows,
     }, Math.min(3, pixels * 1.2 / renderer.domElement.height))

@@ -1,3 +1,4 @@
+import { aluminum, castPanel } from './library/aluminum.js'
 import { tunnelLining } from './library/tunnel-lining.js'
 import { glazing } from './library/glazing.js'
 import { wearingCourse } from './library/deck-surface.js'
@@ -68,9 +69,11 @@ export async function createWorld(renderer) {
   const resident = residentTiles(tiles, sites)
   const land = landscape(local, m, texture, maps, shadows, phase, foliage, resident)
   const trees = treeCover(local, tiles, foliage, clock, phase)
+  const casting = castPanel()
   Object.assign(finishes, trees?.materials, local.userData.sections, buildingMaterials(m, phase), promenade(m, phase, clock), lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
-    paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase), lining: tunnelLining(local, phase),
+    paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase, casting),
+    aluminum: aluminum(local, phase, casting), lining: tunnelLining(local, phase),
     print: local.userData.print, netting: netting(local, phase),
     glazing: glazing(phase), curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })

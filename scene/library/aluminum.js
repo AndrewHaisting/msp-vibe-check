@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { nearDetail } from '../detail.js'
+import { bindReveal, revealTest } from '../engine/reveal.js'
 import { hazeGLSL } from '../environment/haze.js'
 import { sunGLSL } from '../environment/sun.js'
 
@@ -70,10 +70,11 @@ const fragmentShader =
   sunGLSL +
   `
   uniform sampler2D casting;
-  uniform float night;
+  uniform float night,presence;
   varying vec2 panel;
   varying vec3 site;
   void main(){
+    ${revealTest}
     vec3 sampleCoat=texture2D(casting,panel).rgb;
     float light=pathSun(site,vec3(0.,1.,0.));
     vec3 day=(.22+pow(sampleCoat.g/max(.01,sampleCoat.b),2.)*2.26)*vec3(.061,.057,.053)*(.71+.56*light);
@@ -89,38 +90,16 @@ const fragmentShader =
     #include <colorspace_fragment>
   }`
 
-export function grilles(scene, night, casting) {
-  const vertices = [],
-    faces = []
-  function add(at, pieces = 1) {
-    for (let k = 0; k <= pieces; k++) {
-      const u = k / pieces
-      const i = vertices.length / 5
-      for (const v of [0.214, 1.301]) {
-        const [x, y, z] = at(u, v)
-        vertices.push(x + 438, y, z - 100, u, v / 1.6)
-      }
-      if (k) faces.push(i - 2, i, i - 1, i - 1, i, i + 1)
-    }
-  }
-  function finish() {
-    const geo = new T.BufferGeometry()
-    const data = new T.InterleavedBuffer(new Float32Array(vertices), 5)
-    geo.setAttribute('position', new T.InterleavedBufferAttribute(data, 3, 0))
-    geo.setAttribute('uv', new T.InterleavedBufferAttribute(data, 2, 3))
-    geo.setIndex(faces)
-    const material = new T.ShaderMaterial({
-      uniforms: { ...scene.userData.sun, night, casting: { value: casting } },
-      vertexShader,
-      fragmentShader,
-      side: T.DoubleSide,
-      transparent: true,
-      depthWrite: false,
-      forceSinglePass: true,
-    })
-    const screen = new T.Mesh(nearDetail(geo, 789), material)
-    screen.name = 'Third Avenue · ornamental aluminum'
-    scene.add(screen)
-  }
-  return { add, finish }
+export function aluminum(scene, night, casting) {
+  const material = new T.ShaderMaterial({
+    uniforms: { ...scene.userData.sun, night, presence: { value: 1 }, casting: { value: casting } },
+    vertexShader,
+    fragmentShader,
+    side: T.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    forceSinglePass: true,
+  })
+  material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => bindReveal(material, mesh)
+  return material
 }
