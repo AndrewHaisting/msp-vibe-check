@@ -1,0 +1,3664 @@
+[
+  {
+    "id": "original-route",
+    "components": [
+      "camera",
+      "renderer",
+      "bridge",
+      "buildings",
+      "railing",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The network centre lines and approach pieces yielded 57,957 positions on 68 routes. Sampling the camera constraint at each position twice gave the same eye heights at millimetre precision."
+      },
+      {
+        "basis": "measured",
+        "text": "The original trail audit reported a 2.7 m east bank support gap near Nicollet and 12.2 m of centre obstructions at Boom Island and I-35W. The west bank had zero for both. The audit tests mesh coverage separately from the flight constraint."
+      },
+      {
+        "basis": "observed",
+        "text": "At the railing I could see the Stone Arch deck joint, individual Grain Belt sockets and the lower ruins walk through the bars. At night the Guthrie amber glass looks through to the river. A skyline test alone would miss changes to all four."
+      },
+      {
+        "basis": "measured",
+        "text": "In the opening scene the workshop made 160,732 box instances and 267,522 panel triangles. The mill facades alone had 15,826 panel triangles. The Guthrie also used four glass panes (eight triangles) outside the box and panel batches."
+      },
+      {
+        "basis": "observed",
+        "text": "My first approach ended inside foliage before I could check the theater as I turned around. The Endless Bridge camera at (1021, 22, −201) cleared the canopy."
+      }
+    ],
+    "conclusion": "A useful control needs to include close materials, separate glazing, approaches and lower paths. A single pass along the river misses them, and the original already has gaps in its trail audit.",
+    "application": "Keep identical cameras in both light settings, record navigation heights separately, and raise the last leg of the flight past the theater. Keep the original trail audit thresholds and investigate the east bank on migration.",
+    "limitations": "Sampling the routes does not test collisions between points or every possible path. Compact here is a Chrome profile on the same computer.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T02:58:23.987Z",
+    "timestamp": "2026-12-28T03:11:57.573Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 13284517,
+      "cachedInputTokens": 13075544,
+      "outputTokens": 25844,
+      "reasoningTokens": 4566
+    },
+    "question": "Which views, elevations and fine details need to survive the move?"
+  },
+  {
+    "id": "taproom-entry",
+    "components": [
+      "tyler-street",
+      "buildings",
+      "camera",
+      "controls"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "conclusion": "The open bay off the Crown aisle already reaches a clear strip between the indoor stools. A person passing through it needs to step up about 8.5 cm and back down.",
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The 007 and 008 journals explain the open patio bays and the later move from an image to a furnished interior. In the 010 door views the crane and tables remain visible from the patio, and the outdoor lights are visible on the return."
+      },
+      {
+        "basis": "measured",
+        "text": "I intersected the Tyler core triangles, including placed models, with 25 cm grid cells 24 cm to 1.87 m above the walking surface. The route at local X = −52.5 met a steel pad. Entering at −51.5, changing to −56.7 at Z = −34.5, then passing through the bay at Z = −95.7 kept the cells clear within 28 cm of the path."
+      },
+      {
+        "basis": "measured",
+        "text": "The street survey gives 15.2246 m at (−46.78, −95.7). The modeled slab is at 15.31 m. Elsewhere under its footprint the outdoor survey ranges from 15.187 to 15.364 m in a 10 cm sampling grid."
+      }
+    ],
+    "application": "Use the real slab bounds and height to register an indoor floor and an opening. Replay the walk in both directions using the same 1.64 m eye height as the river paths. Keep vertical flight independent.",
+    "limitations": "The clearance check samples geometry in the model, not access to the real building. It does not model a person’s limbs or dynamic collision response.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T03:14:56.194Z",
+    "timestamp": "2026-12-28T03:17:37.374Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2199117,
+      "cachedInputTokens": 2170715,
+      "outputTokens": 5028,
+      "reasoningTokens": 1970
+    },
+    "question": "Where can a walker actually enter the Bauhaus taproom?"
+  },
+  {
+    "id": "surface-sharing",
+    "components": [
+      "renderer",
+      "reflections",
+      "bridge-lighting",
+      "tyler-street"
+    ],
+    "directions": [
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "conclusion": "One set of surface programs can serve consecutive receivers with different maps. The renderer needs an explicit uniform update on each change of receiver, including changes between meshes with the same material.",
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "In the installed Three.js renderer, refreshMaterial is set on a program or material switch. ShaderMaterial also accepts an explicit uniformsNeedUpdate flag. Standard materials get a prefiltered sky from the renderer. Custom shaders need to supply it."
+      },
+      {
+        "basis": "measured",
+        "text": "I counted 29 distinct materials on meshes with source records while touring Graco, Tyler, Miller, Bluff Park and Stone Arch on 010. Tyler alone used four lettering materials and two hardware materials. The same tour with explicit bindings used ten overall and the same mesh counts at every stop."
+      },
+      {
+        "basis": "measured",
+        "text": "At the busiest sampled pose both variants had 15 active sampler uniforms in a scenery program. The WebGL error flag stayed zero."
+      },
+      {
+        "basis": "observed",
+        "text": "In the browser two identical walls drew with one material. Reading back the colours from both sides after day and night switches and reversing their draw order kept red on the left and blue on the right."
+      }
+    ],
+    "application": "Use the programs warmed on load as the runtime materials, pass per-draw uniforms with each mesh and prefilter each sky once. Share the four-way fixture projections by geometry, light profile and orientation.",
+    "limitations": "These counts include drawn variants and additional loaded meshes encountered on the tour. They are not a ceiling on programs needed for future kinds of scenery.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T03:24:18.290Z",
+    "timestamp": "2026-12-28T03:28:56.711Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6628119,
+      "cachedInputTokens": 6587982,
+      "outputTokens": 9427,
+      "reasoningTokens": 3159
+    },
+    "question": "Can one shared material keep the right light maps on consecutive draws?"
+  },
+  {
+    "id": "tile-width",
+    "components": [
+      "renderer",
+      "tyler-street",
+      "buildings",
+      "vegetation"
+    ],
+    "directions": [
+      "implementation",
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Across five recipes, 64, 128, 192 and 256 metre grids produced 499, 226, 141 and 114 static mesh pages. Peaks for one recipe fragment were 1.31, 2.34, 6.11 and 5.03 MB. Every grid retained all 5,279 placements."
+      },
+      {
+        "basis": "measured",
+        "text": "The 128 m grid added 24,080 triangles to 374,418 static triangles. Clipping and compressing the five places took 350 ms after authoring in this run. Most of the extra faces came from Tyler Street."
+      },
+      {
+        "basis": "observed",
+        "text": "With independent page origins but a common 1/8192 metre lattice, every interior segment on the rotated ramp had an exact second copy after decoding on all four grids. A vertical wall coincident with the grid belonged to one side."
+      }
+    ],
+    "conclusion": "128 m is a practical first width. Doubling it reduces page overhead but more than doubles the largest indivisible static allocation on this sample.",
+    "application": "Keep the choice in the compiler. Assign model and lettering anchors once and preserve the original detail class when cutting a large surface.",
+    "limitations": "One pass on battery. These are CPU and geometry figures before room, model and shadow resources, transfer batching or mixing several places in the same tile. Revisit with playback.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T03:35:56.136Z",
+    "timestamp": "2026-12-28T03:39:22.598Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1062563,
+      "cachedInputTokens": 1047381,
+      "outputTokens": 7691,
+      "reasoningTokens": 739
+    },
+    "question": "How does tile width affect the five existing places and their cut edges?"
+  },
+  {
+    "id": "dependencies",
+    "components": [
+      "renderer",
+      "tyler-street",
+      "buildings"
+    ],
+    "directions": [
+      "implementation",
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "In fresh compiler processes a cold assembly of the five recipes rebuilt 72 tiles in 1,921 ms and a warm build took 34 ms. A newline in the Tyler yard file reran its recipe and left every tile cached."
+      },
+      {
+        "basis": "measured",
+        "text": "Moving the parking lot standard from x = −18 to −16 m with two 38 m beams changed four tile hashes, all around its nearest grid intersection. Recolouring the shared bistro lamp rebuilt just two tile packets across Tyler and Miller."
+      },
+      {
+        "basis": "observed",
+        "text": "Each quarter of the rotated stairwell reads the same reflection and floor occlusion atlas, grade resource and lamp. An adjacent place with a different heading received the beam in its own local frame."
+      }
+    ],
+    "conclusion": "Use independent hashes for the complete place recipe and for the exact contribution to each square. Decide lamp receivers after assembling the place records, including neighbours across a place boundary.",
+    "application": "Keep the dependency graph and per-model checks. Save contribution bytes separately so warm compiles need only headers and completed tile packets. Include reached lamps, grade, room and actual model URLs in the tile inputs.",
+    "limitations": "Compiler timings exclude process launch, delivery and drawing. A geometry-neutral edit still runs its whole recipe. The lighting test checks packet contents, with browser checks to follow.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T03:39:43.859Z",
+    "timestamp": "2026-12-28T03:46:12.257Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2245754,
+      "cachedInputTokens": 2202327,
+      "outputTokens": 14690,
+      "reasoningTokens": 4103
+    },
+    "question": "Which dependencies should invalidate a tile when a single lamp moves?"
+  },
+  {
+    "id": "edge-light",
+    "components": [
+      "renderer",
+      "buildings",
+      "tyler-street",
+      "bridge-lighting"
+    ],
+    "directions": [
+      "implementation",
+      "scene"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The previous coarse sun and ambient maps collected only one group of casters. A focused projection already accepted multiple frames, including the instance transforms needed by the depth pass."
+      },
+      {
+        "basis": "measured",
+        "text": "All 57,957 walk heights were unchanged. The four-quadrant stairwell returned the expected upper and basement heights. The red and blue test walls switched order with the camera and kept their own light."
+      },
+      {
+        "basis": "observed",
+        "text": "In the first 40 comparisons the cage fixture retained its steel, screws, glass and shadow. The pipe and brick registration shifted slightly, and I saw differences in shade at Miller and the park. The effect is most visible at arm’s length."
+      }
+    ],
+    "conclusion": "Use the same world-space projection for both levels of sun detail. Gather nearby opaque geometry in an extended depth pass for ambient exposure, and apply one grade and one room atlas across clipped pieces.",
+    "application": "Accumulate new tile casters into the existing depth target, reset when the set shrinks and quantize camera motion to texels. Draw ambient samples with a 24 m margin and share the scratch targets.",
+    "limitations": "This is an initial visual pass. Close registration, lighting during arrival and response to dense motion still need work.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T03:46:38.796Z",
+    "timestamp": "2026-12-28T04:00:09.010Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 10873326,
+      "cachedInputTokens": 10787496,
+      "outputTokens": 26466,
+      "reasoningTokens": 10186
+    },
+    "question": "How can neighbouring tiles keep a continuous floor, lamp field and sun shadow?"
+  },
+  {
+    "id": "pixel-pressure",
+    "components": [
+      "viewer",
+      "renderer",
+      "controls"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "In the paired USB test, Chrome drew 560 × 1113 on a Pixel 8 Pro using the Mali-G715. In 18,548 frames per build, both held 16.8 ms p99 on each leg. Seven frames exceeded 25 ms on 010 and five on the first tile build. The worst rose from 91.8 to 100 ms. Repeat Tyler trips lost the 100 ms spike. Android thermal status stayed at zero while the battery reading rose from 23.3 to 31.8 °C."
+      },
+      {
+        "basis": "measured",
+        "text": "The uninstrumented visits took 12,992.5 and 9,650 ms to first motion. With the order reversed the instrumented candidate finished transferring the document at 4,934 ms, experienced long tasks of 3,721 and 2,469 ms, and moved at 9,494 ms. A cacheless HTTP request alone cannot distinguish reuse of driver work."
+      },
+      {
+        "basis": "measured",
+        "text": "The second Tyler flight on the phone still took 9.5 ms p95 CPU submission for the candidate versus a 6 ms budget. Three consecutive first-arrival frames increased the linked program count from 112 to 115, including a 100.3 ms submission. The first desktop run and the compact timing retry also had spikes near 1110."
+      },
+      {
+        "basis": "measured",
+        "text": "The reversed profile spent 34.6 and 23.7 ms inside tile updates on frames 1112–1113. A return took 28 and 20.4 ms in tile updates even without new programs. Through Tyler the instrumented renderer peaked at 507 draws, including up to 274 offscreen."
+      }
+    ],
+    "conclusion": "Optimize the CPU and the first use of depth and exposure programs. A single isolated shader fix cannot cover simultaneous construction, caster work and driver synchronization. No sampled thermal status change explains the cold stalls.",
+    "application": "Keep the unmodified paired ride as the timing record, run a separate overhead trace, check trusted touch moves with the same observer as desktop, log thermal samples and repeat after each major change.",
+    "limitations": "Chrome scheduling, battery temperature and WebGL allocation requests cannot measure scanout or driver memory. The first paired Mill passes used the home lens at 58.454° on both builds. Later tests use 78° for consistency with the separate Mill recording. One device, USB charging.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T04:00:28.403Z",
+    "timestamp": "2026-12-28T04:17:48.670Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 14359389,
+      "cachedInputTokens": 14177312,
+      "outputTokens": 36158,
+      "reasoningTokens": 8910
+    },
+    "question": "How does the real phone divide its time between preparation, rendering and thermal drift?"
+  },
+  {
+    "id": "tile-stalls",
+    "components": [
+      "viewer",
+      "renderer",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "In a separate instrumented visit, first Tyler updates took 34.6 and 23.7 ms. Preparing the three programs removed first-use program growth but a later trial still spent 13.1 ms at once on the survey grid and its edge mesh. Submitted frames near the walk and flight cuts also stalled on 010."
+      },
+      {
+        "basis": "measured",
+        "text": "Livefront on the Pixel settled in 2,299 ms on 010 and 4,300 on the first tiles. The compact resource trace waited until 1,857 ms to start the survey after 56 tile requests, with 917,610 compressed tile bytes. Moving nearby dependencies ahead of distant descriptions made the anchor ready in 1,031 ms instead of 2,323."
+      },
+      {
+        "basis": "measured",
+        "text": "All six raw framebuffer comparisons between one and four tiles at the same two-storey fixture met the review thresholds. The largest mean maximum RGB change was 0.134 levels on the overhead afternoon view. Lamp-height ranges previously differed seven ways inside Tyler."
+      }
+    ],
+    "conclusion": "Time-slice the common survey once, select the nearest required pages first, filter shadow work to actual sun coverage and align each lamp grid vertically across receivers. Keep shader priming, but continue checking first motion separately.",
+    "application": "Fold the batch per model into the tile itself. Stage attachments globally. Share the height range in the catalogue without invalidating other tile packets, reduce label allocations and verify the resulting costs with the same rides.",
+    "limitations": "Separate all-fragment cache stress visits exceeded 16 seconds on both builds. These inserted a unique unreachable branch by design. Cold-program overhead can show up in later GL calls. Main-view scene construction and CPU submission still need work.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T04:18:01.448Z",
+    "timestamp": "2026-12-28T04:28:33.911Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 12448845,
+      "cachedInputTokens": 12361103,
+      "outputTokens": 21099,
+      "reasoningTokens": 8859
+    },
+    "question": "Where do cold tile construction and neighboring light or shadow work diverge from 010?"
+  },
+  {
+    "id": "depth-samples",
+    "components": [
+      "renderer",
+      "viewer",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Replaying 40 views of the old whole-place renderer with the new submillimetre coordinates alone flagged 26 for review. At the cage light by day 6.39% changed by over 20 levels, close to 6.53% with tiles."
+      },
+      {
+        "basis": "measured",
+        "text": "Overlapping sky maps at the Miller landing returned 0 and 128 for the same low sky sample. The normalized depth lookup could land exactly between texels. Integer sampling brought both maps into agreement."
+      },
+      {
+        "basis": "observed",
+        "text": "False color separated sky exposure, direct sun and fixture shading. Miller changed in the sky channel and the far row beyond Tyler in direct sunlight. A single deterministic sample moved the brightness error to the opposite side of the door."
+      },
+      {
+        "basis": "measured",
+        "text": "A 640 m sun map looking 132 m ahead put shadows past the original extent. Looking 110 m ahead on the original 512 m shared map brought the Tyler aerial difference down to 0.86% from 2.09%."
+      }
+    ],
+    "conclusion": "Use integer depth coordinates for each ray, average the four adjacent starting samples and keep broad shadows ahead of the visitor. Keep the shared coordinate precision for cut surfaces.",
+    "application": "Check four height bands at the same 16 points on both sides of a seam. Retain day and night pairs for the measurable texture and light differences.",
+    "limitations": "Measurements are maximum RGB changes in Chrome WebP captures at 1600 × 900. Compression and shifted brick grain can trip a review without a missing object. The sky readback and stair test use raw pixels.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T04:28:51.643Z",
+    "timestamp": "2026-12-28T04:37:57.039Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7190162,
+      "cachedInputTokens": 7070030,
+      "outputTokens": 17042,
+      "reasoningTokens": 4380
+    },
+    "question": "Are the remaining differences actual seams, lost work, lighting shifts or changes in geometry precision?"
+  },
+  {
+    "id": "horizon-fidelity",
+    "components": [
+      "renderer",
+      "buildings",
+      "skyline",
+      "tyler-street",
+      "every-bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The first reduction produced 52,602 triangles and 237,477 compressed bytes. Actual triangle widths rejected wires, thin track ties and small bulbs at distance. The second reduction used 34,770 triangles and 180,589 bytes."
+      },
+      {
+        "basis": "measured",
+        "text": "I compared day and night at six far cameras. Between reductions the worst changed fraction above 20 levels was 0.035% rounded up. Tyler’s distant daylight view changed 4.28% against 010 and 2.93% against a forced full neighborhood."
+      },
+      {
+        "basis": "observed",
+        "text": "With the 010 batch loaded from farther away the same pitched houses come back. Keeping their outline and a darker crown color is closer to that neighborhood than the skyline of substitute blocks."
+      },
+      {
+        "basis": "measured",
+        "text": "The desktop opening requested six distant pages in the first trial. After correcting the box transforms, visibility queries read zero visible samples on all six at the opening. From the high view at Tyler five pages drew in both profiles."
+      }
+    ],
+    "conclusion": "Reduce the actual surfaces into one mesh per region with independent ranges per tile. Preserve window lights, lamp color and trace data. Ask the GPU about the enclosing volume before loading a hidden page.",
+    "application": "Choose the second reduction and allow an authored replacement for recognizable shapes. Keep the visibility check in the normal viewer and exercise it with an actual distant turn, approach and retreat.",
+    "limitations": "The aerial comparison uses fixed WebPs and the forced full model is a diagnostic build with a longer approach. Automatic silhouettes retain major color and outlines. Fine branches, individual panes and exact lamp shading stay in nearby pages.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T04:38:38.670Z",
+    "timestamp": "2026-12-28T04:54:36.552Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 15776024,
+      "cachedInputTokens": 15642274,
+      "outputTokens": 32302,
+      "reasoningTokens": 13252
+    },
+    "question": "How much of each silhouette survives beyond the tile loading distance and what does the condensed geometry cost?"
+  },
+  {
+    "id": "roof-burst",
+    "components": [
+      "renderer",
+      "viewer",
+      "buildings"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "In a cold cut followed by eight warm round trips over 25 buildings, the previous engine replaced all 9,216 sampled pixels in one frame. Both layouts reached the final state in a median 116.7 ms."
+      },
+      {
+        "basis": "observed",
+        "text": "With a bright orange and blue emissive roof, glare turns pixels pink. Classifying the final pixel by a ten-level channel margin treated up to 26% as neither roof. I read color before glare separately and also measured the mean blue minus red in the displayed image."
+      },
+      {
+        "basis": "measured",
+        "text": "In eight more warm arrivals the linear handover peaked at 12.55% compact and 12.59% desktop. All 9,216 pixels belonged to one surface on every recorded frame. The largest displayed color change was 15.14% compact and 14.95% desktop."
+      },
+      {
+        "basis": "measured",
+        "text": "All 375 compact and 376 desktop intervals in the repeated timing pass were at most 16.8 ms. Median settlement was 299.9 and 300.0 ms. The peak was 18 construction steps and 45 or 53 draws. The control peaked at 46 or 52 draws."
+      }
+    ],
+    "conclusion": "Twelve rendered steps give a bounded handoff at a cost of about 183 ms until the last refinement settles. Alternate depth-writing samples between matching surfaces, including instance variants.",
+    "application": "Keep one screen pattern for the far surface, arriving meshes, trim, model shells and ground openings. Measure the resolved attachment and the finished image after the timed turns.",
+    "limitations": "The fixture stresses a full warm cache and a common roof plane. Arrival while flying over the real city also depends on downloads, occlusion and lighting. The first compact control had one late frame. Its repeat had none.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T05:03:41.978Z",
+    "timestamp": "2026-12-28T05:11:56.179Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7981606,
+      "cachedInputTokens": 7921928,
+      "outputTokens": 17720,
+      "reasoningTokens": 6076
+    },
+    "question": "How quickly can a burst of late tile arrivals settle without replacing a street in a single frame?"
+  },
+  {
+    "id": "save-radius",
+    "components": [
+      "renderer",
+      "viewer",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Moving the Bauhaus lot light two metres rebuilt Tyler and the four tiles around the pole in cities with 5, 14 and 104 places. The night WebP returned in 1.93, 1.85 and 1.88 s. The inspector points back to front.js:33 on the Livefront facade."
+      },
+      {
+        "basis": "measured",
+        "text": "In a shared test copy the compiler reused an earlier edit on the second scale. Fresh caches at each size force the same change. Three repeated fresh-process checks passed, including a bistro change in two places and two tiles. One prior trial had reported an extra tile for that change."
+      },
+      {
+        "basis": "measured",
+        "text": "Two traces turned from home to Tyler. In both the engine received 1,531,205 bytes. The first quiet frame moved from 316 to 222 after letting loaded instances age outside the frustum. A close daylight cage view went from 20.24% of pixels off by more than 20 levels to 6.60%."
+      }
+    ],
+    "conclusion": "There is no measurable growth trend for the single save in these three samples. Count actual cache misses and check the resulting image. Treat availability as time since a model is ready, independent of where the eye points.",
+    "application": "Use the same measured recipe interface for the five and subsequent places. Show the picked tile and cost next to the source. Keep tests for a camera turn, a rotated floor and a rotated terrain patch.",
+    "limitations": "The extra gardens are copies spread across unoccupied ground. Timing includes local rendering and a WebP readback. The extra bistro miss has not repeated or been explained. The steady-state comparison still has differences around brick and shadows.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T05:12:22.788Z",
+    "timestamp": "2026-12-28T05:24:21.895Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 9227850,
+      "cachedInputTokens": 9097187,
+      "outputTokens": 26422,
+      "reasoningTokens": 6964
+    },
+    "question": "Does a saved lamp edit still change just its neighborhood when the city grows to a hundred gardens?"
+  },
+  {
+    "id": "east-bank",
+    "components": [
+      "buildings",
+      "renderer",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 006 located the lower walk about 12.5 m below the cycleway. Its studies distinguish the two back-to-back signs over the bins, the steel star, the round theater and the separate amber room. Close cameras show grating, dark letter returns and the truss under the cantilever."
+      },
+      {
+        "basis": "measured",
+        "text": "Comparing 010 to the full local builders before clipping matched 3,124,124 bytes of positions, transforms, tint, normals and finishes across ten objects. Profile and glass indices matched independently. Planting retained 566 garden rows and the two-channel exposure image."
+      },
+      {
+        "basis": "measured",
+        "text": "During wall-clock recording the two map textures could disappear at different poses. Both real-time passes and the controlled image sequence released them at pose 903. After restoring floor-relative clipping, none of 6,496 matched poses crossed the review thresholds. The highest mean was 0.239 levels or less."
+      },
+      {
+        "basis": "measured",
+        "text": "The first Pixel pass had a 33.2 ms frame when its active shader count rose from 117 to 118. On desktop the same turn created the amber shader. A replay with daylight explicitly set also showed a shadow variant using instance colors. Preparing the glass and reusing plain depth removed both late program creations in a 260-pose probe."
+      }
+    ],
+    "conclusion": "Whole transforms, clipped facings, a shared sun map and ground light divided by receiver can preserve the close work. Flight comparisons also need a reproducible map clock and a stable camera clipping policy.",
+    "application": "Keep the full mill builders, the hand-authored distant sign and the original amber shader. Prepare glass before flying. Continue to time real frames separately from image capture.",
+    "limitations": "The PNGs are reduced from the rendered frames. A separate full-size comparison still flagged the high timber walkway by mean RGB error. The Pixel trace records program counts and cannot identify a particular shader on its own.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T05:26:30.314Z",
+    "timestamp": "2026-12-28T05:55:36.597Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 24850217,
+      "cachedInputTokens": 24528642,
+      "outputTokens": 62701,
+      "reasoningTokens": 16487
+    },
+    "question": "Which surfaces, lighting and sight lines must survive on a continuous approach from the east bank?"
+  },
+  {
+    "id": "place-size",
+    "components": [
+      "buildings",
+      "bridge",
+      "renderer",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The local extents of Bluff Park, Graco, Miller, the Guthrie, Mill Ruins and the mills span 36 to 228 m on the longer side. In three edits each, median compiler time ranged from 95 ms at Bluff Park to 704 ms at Mill Ruins. A common rail tint changed seven Stone Arch tiles in 168 ms. Four Livefront tiles took 1,681 ms because the Tyler builder also generates outlying blocks."
+      },
+      {
+        "basis": "measured",
+        "text": "In the first Graco trial both tiles rebuilt even though just the soil changed. The other tile produced identical decoded data. In a fresh process its position was stored as three doubles instead of indexed values. A key computed from field values and binary attributes eliminated false rebuilds on 24 of 24 tested edits."
+      },
+      {
+        "basis": "observed",
+        "text": "The 47-line Stone Arch recipe shares stations across the full run. The Guthrie has several nearly independent assemblies within one theater. Tyler has eight sectors around the main block connected through a single grade survey."
+      }
+    ],
+    "conclusion": "Use roughly 30 to 230 m for a typical named place. The cost of a build, a shared grade or station line and the ability to name a destination all inform where to divide it.",
+    "application": "Keep one Stone Arch alignment, the Guthrie together and the adjacent park separate. Show authors the changed tile counts and real edit times as well as footprints. Track compiler artifacts separately from geometry content.",
+    "limitations": "The benchmark changes one color per place in a copy. The edit fanout depends on where the tint is used. These warm-cache times include repacking and exclude browser draw time. Stone Arch here comprises its handrail and lamps, ahead of the full crossing conversion.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T05:55:43.733Z",
+    "timestamp": "2026-12-28T06:01:10.714Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7119468,
+      "cachedInputTokens": 7087331,
+      "outputTokens": 11182,
+      "reasoningTokens": 3407
+    },
+    "question": "How do the eight named places compare when editing one builder and its affected tiles?"
+  },
+  {
+    "id": "mill-submission",
+    "components": [
+      "renderer",
+      "viewer",
+      "reflections",
+      "buildings"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Across the first 325 frames on the Pixel, 010 spent 0.2 ms median selecting and updating tiles. The Mill District build took 0.6 ms. The six-frame trial with tighter culling took 0.5 ms. Both trials spent more drawing mirrors than the controls."
+      },
+      {
+        "basis": "measured",
+        "text": "At sample 65 a small camera step gave 128 calls on 010, 166 with the three new places and 164 with tighter boxes. Four later views saved at most one call apiece."
+      },
+      {
+        "basis": "measured",
+        "text": "The two candidate visits had 0 late frames, about 537.62 MiB peak requested WebGL storage compared with 543.06 MiB in the controls, and CPU p95 above target."
+      }
+    ],
+    "conclusion": "Keep quick plan reuse for stable movement. Removing extra draws needs a batch that can span authors and hold the same source information. The extra per-pass culling loop saved too little.",
+    "application": "Discard the second visibility test. Keep frame-level transitions, pose filters and lens checks. Measure the shared surface pass again as larger areas move.",
+    "limitations": "The profiler adds CPU cost and only one flight was measured in each order. The two changes were tried together on the phone, so there is no isolated estimate of the reuse gain.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:02:12.000Z",
+    "timestamp": "2026-12-28T06:09:50.928Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7472965,
+      "cachedInputTokens": 7384754,
+      "outputTokens": 15850,
+      "reasoningTokens": 4380
+    },
+    "question": "Which work grows on the Pixel when plans are divided into tiles?"
+  },
+  {
+    "id": "common-survey",
+    "components": [
+      "renderer",
+      "sky",
+      "environment",
+      "viewer",
+      "parkway",
+      "every-bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Runs 004 and 005 share grades under West River Parkway with the camera. Run 006 uses deck triangles at more than one elevation. Run 008 bins the surface in 24 m cells and preserves grade order. Run 010 supplies the same sun direction to the city on a given date."
+      },
+      {
+        "basis": "observed",
+        "text": "The old paths feed the paving, clear vegetation, constrain the viewer and drive clearance checks. The directional depth map also reaches the terrain, masonry, vegetation and water."
+      },
+      {
+        "basis": "measured",
+        "text": "53 modules and data files matched after normalizing relative imports. Against the immediately preceding build 215 of 216 images were identical. At Graco one night pixel differed by over 20 levels."
+      },
+      {
+        "basis": "measured",
+        "text": "A stairwell roof and wall occupied the same top plane. Changing the grid moved a brick stripe on the roof with 1.209% of the overhead view affected. Ending the walls at the underside of the slab reduced this to 0%. Both builds reproduced it before correcting the fixture."
+      }
+    ],
+    "conclusion": "Keep one copy of each layout and sampling rule. Shared sky and light can move without the terrain. Record the testing geometry fix separately from the unchanged survey data.",
+    "application": "Move survey functions and path data into geography, the sky, atlas and shared light into environment. Follow imports into data preparation, clearance checks and benchmarks.",
+    "limitations": "The images include lossy compression. Earlier matches against 010 and the new comparison to the previous revision answer different questions.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:10:18.967Z",
+    "timestamp": "2026-12-28T06:14:12.418Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3562109,
+      "cachedInputTokens": 3496557,
+      "outputTokens": 7203,
+      "reasoningTokens": 1177
+    },
+    "question": "Which surveys define the same point for terrain, walkers, bridge painters and the sun?"
+  },
+  {
+    "id": "parks-detail",
+    "components": [
+      "renderer",
+      "water-works",
+      "vegetation",
+      "buildings",
+      "camera"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 006 placed the terrace over the older limestone bays. Its entry arches, tables, overhead fins and timber stairs share the parkway profile. Gold Medal Park has lit slats and the garden has thirteen columns, an overlook, stone bed and animated wall."
+      },
+      {
+        "basis": "observed",
+        "text": "Every old section call, including the patio shade, signs and lighting on the path, is covered by the author comparison. The moving water is a separate plane."
+      },
+      {
+        "basis": "measured",
+        "text": "Before clipping, 6,584 section instances and profile quads retained count, winding and finishes. The maximum coordinate deviation was 0.0611 mm. The 28 garden groups, 15 plantings, 564 grasses and full path-light textures matched."
+      },
+      {
+        "basis": "measured",
+        "text": "With close focus applied to the whole lawn the near plane at the waterfall went from 0.64 m to 0.085 m. 77 of 640 stride samples needed review. Restoring outdoor depth precision at structures left none."
+      }
+    ],
+    "conclusion": "Keep survey structure depths consistent with the outdoor camera. Interior and model detail still require close focus. Separate the three names, share patio fixtures, keep animated water in the library.",
+    "application": "Repeat five sideways walks in day and night, including views of the entry arch and benches. Retain the geometry and planting checks.",
+    "limitations": "The 64 samples at each viewpoint cover about 1.6 m, independent of the long camera rides. These are image checks with readback. The older sign and sculpture approximations remain.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:14:37.370Z",
+    "timestamp": "2026-12-28T06:22:06.997Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6678447,
+      "cachedInputTokens": 6602387,
+      "outputTokens": 16481,
+      "reasoningTokens": 3006
+    },
+    "question": "How do the earlier builders keep the Water Works terraces, memorial and sculpture lawn connected to the survey?"
+  },
+  {
+    "id": "main-print",
+    "components": [
+      "buildings",
+      "every-bridge",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 006 treats the cinema blade, cinema bills, café menus, stair landings, Pillsbury steel and the First Street signal heads as separate close subjects. The 010 stair builder also records four sloping floors, three curved platforms and a top exit."
+      },
+      {
+        "basis": "measured",
+        "text": "Compared 21,469 boxes and profiles by world coordinates, finish, cast, range and winding. The greatest change was 0.014 mm rounded. The printed commands for 38 panels, all eight stair strips, 60 plantings and light map pixels matched."
+      },
+      {
+        "basis": "measured",
+        "text": "Printing first disappeared in the browser despite an exact command match. The shader used world coordinates as local coordinates. After correcting the transform the close poster check distinguished over 7,000 pixels from its backing. Picking returned the placement in cinema.js."
+      }
+    ],
+    "conclusion": "The compiler can keep the design, emission and placement in the same page. Actual drawing and a physical tap are separate checks from a geometry audit.",
+    "application": "Record drawing operations in the builder, pack only signs that share a tile and paint a sheet on first use. Split walking strips by section and load the height data with the city index.",
+    "limitations": "Ink rasterization and edge filtering depend on canvas and the browser font. The walking test checks support and exits separately from the render.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:22:43.872Z",
+    "timestamp": "2026-12-28T06:32:08.897Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6518880,
+      "cachedInputTokens": 6417611,
+      "outputTokens": 20951,
+      "reasoningTokens": 3122
+    },
+    "question": "Which inscriptions, light pools and entrance levels distinguish the four Third Avenue approaches?"
+  },
+  {
+    "id": "island-levels",
+    "components": [
+      "buildings",
+      "island",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The crossing and school records in 006 identify the offset west path, two east paths, stepped spectator bank, four unlit masts, clock, garden beds and the ceremonial stair. Island porch lengths depend on the road edges."
+      },
+      {
+        "basis": "measured",
+        "text": "All 11,630 boxes and profiles agreed in finish, winding, cast and range. Maximum position error was 0.016 mm rounded up. All 97 net panels retained their spacing, wire thickness, winding and UVs. A strip through the school door reproduced 4,800 heights from the original overlay."
+      },
+      {
+        "basis": "measured",
+        "text": "The first new rail cut changed 26.35% of pixels by more than 20 levels. In 010 the painter consumes a seeded sequence after the planting loop. Moving painting to the end of the recipe reduced this to 0.0028% in daylight. The rerun matched the 225 garden placements, 15 grasses and path light bytes."
+      }
+    ],
+    "conclusion": "The planting and paint share a sequence, and the houses need the road clearance at compile time. Explicit order and a shared paving survey preserve both.",
+    "application": "Defer stamp recording until recipes finish, keep the original school step profile in a three-row strip, and expose the street extent to separate builders.",
+    "limitations": "The survey compares authored panels before clipping. The window past DeLaSalle also sees the distant riverbank, which changes with other neighborhoods.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:32:38.256Z",
+    "timestamp": "2026-12-28T06:38:40.487Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3946598,
+      "cachedInputTokens": 3881255,
+      "outputTokens": 12332,
+      "reasoningTokens": 1181
+    },
+    "question": "What ties the stadium nets and lights to the school courts, village and rail cut?"
+  },
+  {
+    "id": "island-parks",
+    "components": [
+      "island",
+      "shoreline",
+      "buildings",
+      "vegetation",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The 006 checks identify the stepped Grove porches, two layers of inn lettering, cast bell inside an open arch, three lines on the pavilion tower, blue beacon band, angled taxi dock and the slide with rollers beside the bike route."
+      },
+      {
+        "basis": "measured",
+        "text": "The first inn recipe twisted a vertical member when it changed frames. Reusing the original south park axes through the placement transform matched 14,789 sections and profiles within 0.031 mm. The original Grove stair strips, 36 garden clumps, 81 plantings and light field matched too."
+      },
+      {
+        "basis": "measured",
+        "text": "World plan widths and depths from the compiler put the bell below 7 m, the lighthouse below 13 and the shelter group around 112 by 105. The Island Avenue crossings and wall extend 262 m along Z."
+      }
+    ],
+    "conclusion": "Keep small landmarks with their own approaches separate. Share a builder for the repeated shelters. Keep the measured origin for orienting each inn, bell and pavilion profile.",
+    "application": "Use ten recipes for these three areas. Retain the order of garden marks, defer the font measurement until paint and give the open spaces and structures their original viewing ranges.",
+    "limitations": "The count concerns the original 010 structural builders. Surrounding tree and grass rendering is a later conversion. The park path daylight view differs from 010 in its grass shade.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:39:11.364Z",
+    "timestamp": "2026-12-28T06:44:45.394Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6003853,
+      "cachedInputTokens": 5948267,
+      "outputTokens": 11168,
+      "reasoningTokens": 1537
+    },
+    "question": "How do the inns, lighthouse, boat landings and park fixtures meet the paths?"
+  },
+  {
+    "id": "excursion-approaches",
+    "components": [
+      "buildings",
+      "vegetation",
+      "shoreline",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 006 calls out the stack fins, building heights, fence and retaining wall on the greenway side and the red wheel, fretwork, cabin reflections, rails, gangways and picnic roofs along the lower river."
+      },
+      {
+        "basis": "measured",
+        "text": "Compared 10,065 sections and profiles within 0.008 mm. The four recipes matched 44 wire panels, 11 sign positions and images, six deck strips, 83 grass clumps, 66 gardens, eleven plantings and path lighting."
+      },
+      {
+        "basis": "measured",
+        "text": "When captured alone, even 010 changed 23.96% of pixels by over 20 levels at the park board versus a second 010 capture in a longer tour. At 24 m altitude the flight imagery loads. The atlas can release it after 4.5 s at low altitude. Day and night frames change with approach history."
+      },
+      {
+        "basis": "measured",
+        "text": "The same sequence in both builds reduced the park sign difference to 0.00986%, the school wall to 0.00625% and Boom Island to 0.00174%. Preloading the flight maps on each side reproduced those results across the longer set."
+      }
+    ],
+    "conclusion": "Use the same flight map for repeatable stills and close rides. Retain automatic resolution changes when testing loading and memory.",
+    "application": "Keep the boats and ramps together at one landing, use the school survey for its retaining wall and give the plant its own frame. Add a controlled map choice to both visual comparisons and document how to run with the normal policy.",
+    "limitations": "The walking clips compare fixed viewpoints and steps. A transition between image resolutions in ordinary flight can still change the ground, as in 010.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:45:10.661Z",
+    "timestamp": "2026-12-28T06:50:51.601Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7977862,
+      "cachedInputTokens": 7931828,
+      "outputTokens": 10644,
+      "reasoningTokens": 1732
+    },
+    "question": "Which details distinguish the plant, boat landings and fields from the trail?"
+  },
+  {
+    "id": "campus-folds",
+    "components": [
+      "buildings",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 006 follows the museum name, door badges, overlapping steel canopy and parking entry from Washington Avenue. The Bruininks spiral is visible through the curved front after dark, with separate strip lights and terrace furniture."
+      },
+      {
+        "basis": "measured",
+        "text": "010 has 1,944 steel vertices, 244 curtain vertices, 5,341 other sections, eight sign placements and seven deck strips. Coordinates on the rolled corners come from distances accumulated along each sheet. Adjacent sheets do not share vertices."
+      },
+      {
+        "basis": "measured",
+        "text": "Computing the normals before the cut preserves the normals, UVs and per-panel steel gain. All 1,732 triangle windings matched before cutting. At 16 m the two sides of every grid intersection carry identical vertex attributes."
+      }
+    ],
+    "conclusion": "Finish the panels as authored, then let the compiler split them. The transparent screen still needs the illuminated stairs behind it.",
+    "application": "Keep the original cloud reflection, water grain and material response in shared shaders. Use the original survey frame for the terrace, with the atrium as the place origin.",
+    "limitations": "The comparisons use the archived model. The spiral is a visual interior and the terrace is the walkable surface mapped in 010.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:51:26.864Z",
+    "timestamp": "2026-12-28T06:57:35.551Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2640027,
+      "cachedInputTokens": 2556596,
+      "outputTokens": 13585,
+      "reasoningTokens": 579
+    },
+    "question": "Which surfaces, lights and paths distinguish Weisman and Bruininks at the bluff?"
+  },
+  {
+    "id": "trail-clearance",
+    "components": [
+      "renderer",
+      "viewer",
+      "buildings",
+      "vegetation"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 006 used pale slats and green ironwork, found a panel obstructing the gravel, then fitted points to the side paths. The 010 code orients fittings to the closest segment, skips steep and flooded spots and keeps lamps apart."
+      },
+      {
+        "basis": "measured",
+        "text": "With just the paving and school exclusions the old function selected 23,414 parts. The first paired views added a fountain beside Weisman. The actual 010 renderer enumerates 23,131 parts in 113 meshes."
+      },
+      {
+        "basis": "measured",
+        "text": "Replaying 753 earlier strips including the bridge approaches removed 20 lamps and one fountain, matching the 010 transforms within 0.123 mm, light map bytes, finishes and distance classes. Each of the 21 added approach views passed by day and night."
+      },
+      {
+        "basis": "measured",
+        "text": "A Boom Island lamp edit across x = −768 m in a fresh copy invalidates only boom-promenade and tiles −7,0 and −6,0. Other tile URLs were unchanged."
+      }
+    ],
+    "conclusion": "Keep the accepted survey points in place files. Preserve the profile code as shared models, and leave refitting new observations to a separate data tool.",
+    "application": "Use one line per point or wall segment. Include the omitted approaches in the saved route set and check the pole and light pool together.",
+    "limitations": "Source positions include seeded infill. A new fit produces candidates for review before applying the bridge clearances. Extending a path must not silently reseed the accepted lamps.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T06:58:10.630Z",
+    "timestamp": "2026-12-28T07:07:23.909Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 6588137,
+      "cachedInputTokens": 6504207,
+      "outputTokens": 18195,
+      "reasoningTokens": 4369
+    },
+    "question": "Where do the survey points, generated lamps and wall runs belong along each shore?"
+  },
+  {
+    "id": "lane-paint",
+    "components": [
+      "parkway",
+      "renderer",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The original 125 batches contain 262,521 triangles in 24 finishes. In place coordinates every station, width, kind and height agrees, with at most 0.0153 mm of horizontal drift before cutting."
+      },
+      {
+        "basis": "measured",
+        "text": "At 490 m the first pass put 62 of 136 WebPs above the review thresholds. Retaining the original view transformation and extending the draw range lowered it to 19. In lossless comparison only one remained above either threshold."
+      },
+      {
+        "basis": "measured",
+        "text": "All 2,048 final walking poses passed. Comparing the detailed route survey produced identical output, including the inherited 2.7 m east bank gap and 12.2 m of reported obstacles."
+      }
+    ],
+    "conclusion": "Carry path distance and lateral position through clipping. Project in the same order as the original, retain the longer view across bends and avoid a draw per place for paint on the same tile.",
+    "application": "Compile the preserved profiles from 101 named reaches into bounded ground packets. Keep a source table for each contributing reach and use the same cache as the near and distant geometry.",
+    "limitations": "The raised island view still crosses the changed-area threshold at 0.676%. The earlier control with the old paving also crossed it. Keep the pair for the skyline review. The survey records existing issues, not a clearance certificate.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T07:07:58.795Z",
+    "timestamp": "2026-12-28T07:25:49.081Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 16518613,
+      "cachedInputTokens": 16380924,
+      "outputTokens": 35065,
+      "reasoningTokens": 8167
+    },
+    "question": "Which cuts and paving attributes keep the trail network continuous on the surveyed slopes?"
+  },
+  {
+    "id": "still-reflection",
+    "components": [
+      "viewer",
+      "renderer",
+      "reflections"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The first integration suite passed 217 of 229 tests. The opening now requests local assets. The bluff is 535.8 m from the west end of Stone Arch, inside the 580 m release distance."
+      },
+      {
+        "basis": "measured",
+        "text": "Even after waiting for the last tile, restoring a reduced motion view changed 16,938 of 655,360 pixels, all below row 412. A day and night cycle cleared every difference."
+      },
+      {
+        "basis": "observed",
+        "text": "When the camera and clock stopped, the mirror kept its old image even as new lamps arrived. Refreshing it on the last pending frame produced identical images before and after context loss."
+      },
+      {
+        "basis": "measured",
+        "text": "The camera moved in 5.86 s on compact and 5.90 s on desktop over 5 Mbps with 100 ms latency. The opening requested 3.35 and 3.22 MB respectively, above the 2.98 MB control."
+      }
+    ],
+    "conclusion": "Show controls promptly, signal when work settles separately, and invalidate the mirror at that boundary. Tests need to target specific catalog entries independent of which request happens to go first.",
+    "application": "The viewer marks a settled canvas. The retry test corrupts the Tyler origin tile. A short detour releases the bluff before returning to the shared cap. Publish compressed lengths for drapes and independent mesh pages so the received byte counter stays finite.",
+    "limitations": "This mid-migration start transfers more bytes than 010. Pavement alone accounted for 1.77 and 2.56 MB through the first complete frame. Another opening and device comparison will be needed as the remaining places move.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T07:26:29.228Z",
+    "timestamp": "2026-12-28T07:31:34.169Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3450189,
+      "cachedInputTokens": 3392721,
+      "outputTokens": 9342,
+      "reasoningTokens": 2153
+    },
+    "question": "How can the viewer distinguish a stable view from a usable first frame and recover a specific broken tile?"
+  },
+  {
+    "id": "exact-vertices",
+    "components": [
+      "renderer",
+      "parkway",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The 590 paving meshes represent 282,896 triangles with 711,474 vertices before packing. Only 263,472 distinct records are needed within their respective pages."
+      },
+      {
+        "basis": "measured",
+        "text": "In 687 non-instanced pages, comparing the unindexed bit patterns, bounds and source ranges for all 375,258 triangles found zero differences. All 78 PNGs from paired views were identical."
+      },
+      {
+        "basis": "measured",
+        "text": "Compressed paving fell from 10.46 MB to 4.57 MB. With the same link the first settled frames arrived 1.52 s sooner on compact and 2.06 s sooner on desktop."
+      }
+    ],
+    "conclusion": "Weld on the entire vertex record, including the bits of every attribute. Keep face order unchanged and store index differences in two byte planes.",
+    "application": "Use the same index codec as the material surfaces and guard reads against invalid indices. Keep whole models on their existing instance path.",
+    "limitations": "Measurements use one throttled load per profile. HTML and early requests together are still about 208 KB above run 010. Deduplication here does not alter page selection.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T07:32:11.930Z",
+    "timestamp": "2026-12-28T07:36:01.734Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3651461,
+      "cachedInputTokens": 3630246,
+      "outputTokens": 6661,
+      "reasoningTokens": 1113
+    },
+    "question": "How much can the tiles reuse exact vertex records without changing a single drawn triangle?"
+  },
+  {
+    "id": "limestone",
+    "components": [
+      "buildings",
+      "parkway",
+      "renderer",
+      "reflections",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Runs 003 and 004 traced the 22 bays, older block and step-back from the parkway. The 010 builder retained the 5.08 m pitch, arch curves, facade joints, medallions, panes, four-bar globes, corner stairs, loading doors and service stack."
+      },
+      {
+        "basis": "measured",
+        "text": "Compared 1,126 authored shapes to the 010 placements, including 16,060 faces before clipping. All matched in paint and winding, with maximum position error 0.015 mm. The audit also resolved all 14 lenses and 14 flares. Both budget modes picked a source on the Post Office across the river."
+      },
+      {
+        "basis": "measured",
+        "text": "At 1600 × 900 the 209 × 85 window crop changed by over 20 levels at 2,235 pixels on the first jump. The next render at identical pose changed zero. Suppressing the query boxes fixed the first frame too. Removing the query calls alone, changing shader varyings and hiding distant geometry did not."
+      },
+      {
+        "basis": "measured",
+        "text": "An additive zero-color, zero-opacity query pass kept multisample coverage in the same crop across repeated jumps. The first daylight comparison to 010 from that camera fell from 1.86% over threshold to 0.22%."
+      },
+      {
+        "basis": "measured",
+        "text": "The terrace was 8.63 m high. The new 32 treads and sloped approach support a climb to a 10.27 m eye height and a level return with each step below 22 cm."
+      }
+    ],
+    "conclusion": "Keep the limestone, iron, glazing and carved stone on a single tile shader. Give the long front a longer approach. Use the same shadows as the city and isolate visibility tests from the final colors.",
+    "application": "Use four intersected tiles, a 1.8 distance multiplier and a shared globe and glow finish. Accumulate the directional depth once per static page. Reset after edits or a context restore. Recheck the first frame of a jump alongside steady views.",
+    "limitations": "The elevated overhead view includes more than the postal block. Differences remain near the distant mill buildings and along the far river approaches. The visibility pass was isolated in desktop Chrome on this host. The driver-level cause is unknown.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T07:36:15.614Z",
+    "timestamp": "2026-12-28T07:58:24.630Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 20034945,
+      "cachedInputTokens": 19806100,
+      "outputTokens": 43335,
+      "reasoningTokens": 12265
+    },
+    "question": "Which surfaces, lamps and reflections make the Post Office recognizable from the river and from the curb?"
+  },
+  {
+    "id": "parkway-grade",
+    "components": [
+      "parkway",
+      "renderer",
+      "reflections",
+      "shoreline",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 003 followed the 471.94 m promenade and narrow turns in west-bank-profile and inside-of-the-curve. Foot-of-the-steps cut crossings into the same survey. The later 005 connection extended the lane split and shelf to the Water Works fork."
+      },
+      {
+        "basis": "measured",
+        "text": "Before cuts, the seven surfaces have all 92,003 vertices and 104,706 triangles of 010. Original indices, normals, texture coordinates and margins matched exactly. Positions differed by at most 0.00000382 m."
+      },
+      {
+        "basis": "measured",
+        "text": "The 128 m compile used twelve tiles, 52 surface draws and up to 35 additional aerial overlays. The largest relative surface area drift after clipping was below 9e-9. At 96 m it took 15 tiles and 70 draws, at 192 m eight tiles and 40 draws."
+      },
+      {
+        "basis": "measured",
+        "text": "All 3,584 walking frames passed. The largest difference across the walking samples was 0.066% above 20 levels. The four still outliers all also exceeded the threshold on the preceding commit."
+      },
+      {
+        "basis": "measured",
+        "text": "The opening took 5.76 to 5.77 s to first motion but requested 3,566,798 bytes. Two ground files alone contributed 391,463 bytes. Full settlement was 9.81 s on compact and 10.32 s on desktop."
+      }
+    ],
+    "conclusion": "Keep the winding section in one grade with its crossing cuts and seat. Share shaded ribbons across tiles and include the rising aerial survey in draw admission.",
+    "application": "Preserve all sampled edges and add normals to the ground packets. Use the old canopy, lamp, aggregate and impression treatments. Reserve narrow ground parcels along the corridor. Check wide views against both the parent commit and 010.",
+    "limitations": "Cold tests used the same Mac with a compact viewport or desktop at 5 Mbps and 100 ms latency. Night pools and distant paving still differ outside the immediate corridor. The opening transfer is above the 010 baseline.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T07:59:33.593Z",
+    "timestamp": "2026-12-28T08:13:00.051Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 14769061,
+      "cachedInputTokens": 14662476,
+      "outputTokens": 27389,
+      "reasoningTokens": 8878
+    },
+    "question": "How do the curb cuts, underpass pools, basin shelf and cast impressions meet across tile cuts?"
+  },
+  {
+    "id": "aerial-paving",
+    "components": [
+      "parkway",
+      "renderer",
+      "environment",
+      "buildings",
+      "skyline"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The 810 m camera above the Post Office lost a triangular parcel in Railroad Overlook. The closest corner of its 128 m tile was 970 m away. The 010 street batch spanned 384 m and reached closer to the camera."
+      },
+      {
+        "basis": "measured",
+        "text": "The 204 lit tiles stored 3,371,866 uncompressed bytes for 395,608 nonzero channels. Replaying 7,318 strokes clipped per receiver took 17.45 ms in Node and matched every channel. Adding the strokes cost 86,226 gzip bytes in the catalog before adding road bounds. Downloads for active tile records fell by 462,524 bytes across the city."
+      },
+      {
+        "basis": "measured",
+        "text": "Widening every street range to 900 m restored the lot but drew dark tarmac over the aerial chart beside the mills. Using only the pavement bounds within a 384 m neighborhood and holding rooftops separately cut the worst night difference from 2.67% to 0.104% over 20 RGB levels."
+      }
+    ],
+    "conclusion": "The drops at altitude came from three different distances. Lamp pools and contact shade persist on the ground, road markings give way to the aerial map and large roofs still need their full outline.",
+    "application": "Use clipped receiver strokes in the catalog and one permanent path light map. Group the fade of nearby pavement using its own height. Allow extra approach distance at altitude without changing eligibility for close fittings.",
+    "limitations": "The raster comparison used the earlier 011 compiled city. The visual comparisons used archived 010 in Chrome. The aerial samples exercise a few views above the central reach and cannot cover every flight.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T08:13:36.787Z",
+    "timestamp": "2026-12-28T08:25:34.551Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 9263818,
+      "cachedInputTokens": 9121212,
+      "outputTokens": 24951,
+      "reasoningTokens": 4898
+    },
+    "question": "Which tiles still have to contribute to the ground when their lamps and buildings are distant?"
+  },
+  {
+    "id": "opening-transfers",
+    "components": [
+      "viewer",
+      "renderer",
+      "parkway",
+      "vegetation",
+      "bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "At 956e468 the camera moved in 5.93 s compact and 5.98 s desktop. Requests then totaled 3,655,373 bytes. The nearest two pavement files alone were 391,037 bytes."
+      },
+      {
+        "basis": "measured",
+        "text": "Lossless second mip levels for six surfaces cut gzip HTML by 631 kB. In a paused network view without new tiles the largest mean difference was 0.0353 levels. Full replacement and settlement left under 0.04% changed by 20 levels for the opening pair."
+      },
+      {
+        "basis": "measured",
+        "text": "Giving visible files priority and testing pavement against the GPU depth buffer reduced the desktop transfer to 2,678,293 bytes for first motion and 4,489,806 at settlement. The prior build took 5,288,601 bytes through settlement."
+      },
+      {
+        "basis": "measured",
+        "text": "On a Pixel 8 Pro with instrumentation the first candidate standard route had 12 late frames to three for 010. Five new programs and 252 ms in the main pass marked a 308 ms frame. A 1280² upload cost 45 ms. The Mill District route had zero late candidate frames."
+      }
+    ],
+    "conclusion": "There are useful transfer savings in material levels and actual pavement visibility. The first use of new programs and large texture levels can still stall the browser.",
+    "application": "Carry over the visibility query and small first transfer. Check the cost of linking new programs and refreshing leaf shadows separately from settling the network queue.",
+    "limitations": "The cold camera and two instrumented Pixel rides are separate trials. The physical phone and compact profile share a canvas size, but use different GPUs. The phone timed one circuit, with the candidate first.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T08:26:00.039Z",
+    "timestamp": "2026-12-28T08:36:34.636Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 15095279,
+      "cachedInputTokens": 15019009,
+      "outputTokens": 20447,
+      "reasoningTokens": 7871
+    },
+    "question": "Which parts of the opening transfer affect the first view and which can wait for a nearer view?"
+  },
+  {
+    "id": "first-shaders",
+    "components": [
+      "renderer",
+      "viewer",
+      "parkway",
+      "vegetation"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The moving Pixel trace on the earlier build linked five programs, uploaded 173 textures and stalled for a 45 ms leaf transfer. The startup leaf proxy also invalidated the sun pass. Restoring that full atlas and warming shape families brought the profiled route to four late frames and a 14.1 ms gravel upload."
+      },
+      {
+        "basis": "measured",
+        "text": "Moving the five flipped surface decodes to ImageBitmap brought every one of their measured uploads below 4 ms on the next Pixel run. The 12-pose desktop shader scan located two remaining first-use variants involving meshes without normal attributes. Priming those modes left zero new variants in the scan."
+      },
+      {
+        "basis": "measured",
+        "text": "Eight opening images against 956e468, covering both native profiles at boot and settlement by day and night, had zero pixels over 20 levels. After settlement all four were identical. The uninstrumented paired phone run had 2 late frames vs 3 in 010, but a 58.3 ms maximum vs 41.6 and 12.5 ms submit P95 vs 9.8."
+      }
+    ],
+    "conclusion": "Avoid a second foliage shadow pass, prime actual vertex layouts against valid depth maps and decode arriving color levels off the submission path.",
+    "application": "Keep the full leaf sheet and five small color levels. Exercise first use, context restoration and map retry in the viewer suite. Keep tracking CPU time as more of the city enters tiles.",
+    "limitations": "The phone still misses the worst-frame and CPU goals. A single paired run includes jumps and device load variation. Profiling itself affects timings.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T08:36:58.364Z",
+    "timestamp": "2026-12-28T08:45:23.599Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 13207014,
+      "cachedInputTokens": 13145092,
+      "outputTokens": 18273,
+      "reasoningTokens": 3722
+    },
+    "question": "Where do the Pixel and desktop recordings block while streamed scenery appears?"
+  },
+  {
+    "id": "excavation",
+    "components": [
+      "parkway",
+      "railing",
+      "bridge-lighting",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 003 decisions on the railing, excavation and iron display identify the post rings, glass lantern, two walkway illustrations, gravel bed, pitted capsule ribs, and the unequal link sets. Its railing, low arches and rusted object studies explain the narrow light core, crossing and eyes. Run 004 records the wider bridge approach."
+      },
+      {
+        "basis": "measured",
+        "text": "Compared old instanced meshes and all nearDetail alternatives with decoded custom shapes. All 7,106 transforms and colors matched in 17 shape/range groups within 0.031 mm, including 394 panels at each level. Of 1,061 strip vertices, the largest non-position difference was under 1e-9. All 1,082 strip triangles retained winding."
+      },
+      {
+        "basis": "measured",
+        "text": "At 128 m the repeated geometry would total 406,006 compressed bytes without sharing. It occupies 27,350 bytes once. At 96 and 192 m the same models, counts and 30 lamps survive, and a byte comparison of all 1,024 RGBA lamp columns passes even in reverse tile order."
+      },
+      {
+        "basis": "measured",
+        "text": "The first night comparison exceeded the one-level mean threshold through glass in one still and 16 of 3,200 walking frames. The difference followed the panes. Drawing glass first reduced the still mean from 1.044 to 0.038. All 118 corrected stills, 84 compact views and 3,200 frames passed."
+      }
+    ],
+    "conclusion": "Preserve the rail segments and the original visibility ranges. Make their complete geometry a model shared by tile instances. Keep glass and glow order explicit.",
+    "application": "Use indexed and flat shared models, independent per-tile fades and disjoint screen samples for the three rail levels. Repaint the whole lamp row from tile records after local edits.",
+    "limitations": "The survey preserves the earlier interpretation of buried masonry. Some compact views exhaust the detail allowance. The tests cover the sampled walking views and skyline, not all approach angles.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T08:45:46.630Z",
+    "timestamp": "2026-12-28T08:58:38.835Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 9695016,
+      "cachedInputTokens": 9549280,
+      "outputTokens": 26132,
+      "reasoningTokens": 5390
+    },
+    "question": "Which details, contacts and light keep the promenade rail legible from the path?"
+  },
+  {
+    "id": "impressions",
+    "components": [
+      "parkway",
+      "vegetation",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 003 followed seven frogs toward the larger turtle, coil, little turtles, salamander and three squat toads. Its paving, mulch and sculpture studies describe curled marks, narrow patches of worn bronze, exposed grass beyond the bed and gaps for trees and paths. The 010 code stamps the seat from the middle model under the actual sun."
+      },
+      {
+        "basis": "measured",
+        "text": "The three alternatives for 16 casts and the 43,124 lawn and chip instances reproduced the original 14 model and range combinations, color and transformation values within 0.031 mm. At widths 96, 128 and 192 the same 43,172 records and 266,715 compressed model bytes occur in seven, six and three tiles respectively."
+      },
+      {
+        "basis": "measured",
+        "text": "Compared all 4,096 by 640 RGBA values of the original and new seat canvas after visiting four camera positions. Default, June and September had 55,383, 56,759 and 52,313 marked pixels. All three were byte identical to the matching 010 maps."
+      },
+      {
+        "basis": "measured",
+        "text": "146 stills, 102 compact stills and 4,480 walking frames passed, including worn frog heads, the coil, the cross-joint tail, contact marks and moving tufts."
+      }
+    ],
+    "conclusion": "The shadow needs the middle geometry before the visitor reaches the small cast. Keep that model available for painting even when it is outside its direct drawing range.",
+    "application": "Let tiles reference a shared model for a material imprint. Reset on local change, reuse the mark across eviction, bind the grass wind to the original world position and retain the selected shadow level independently of the visible alternative.",
+    "limitations": "Pixel matching covers three sun settings. The retained chip and grass distribution follows the original seeded interpretation.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T08:59:09.062Z",
+    "timestamp": "2026-12-28T09:06:14.023Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 8168844,
+      "cachedInputTokens": 8115431,
+      "outputTokens": 13806,
+      "reasoningTokens": 4085
+    },
+    "question": "How do the animal casts leave marks on the wall, and where does the planted verge give way to the path?"
+  },
+  {
+    "id": "tree-volume",
+    "components": [
+      "parkway",
+      "canopy",
+      "vegetation",
+      "branches",
+      "leaves",
+      "renderer",
+      "reflections"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "003 derived the canopies from 159,736 heights, preserved a gap at x 92–99 and lit the ground through moving leaves. 005 and 006 separate the reflected crown from individual leaves."
+      },
+      {
+        "basis": "measured",
+        "text": "Across the 11 stands I found 28,369 sprays, 752 sprigs and 1,498 mirror cards. 26,310 sprays contribute to the moving shade and 2,059 to the directional shadow. Transferring the leaf transforms alone takes 2,496,472 bytes raw or 1,482,101 bytes after the mesh packing and gzip."
+      },
+      {
+        "basis": "measured",
+        "text": "Compiling 51 stem records instead takes 39,050 compressed bytes. With 64, 128 and 192 m cells, the reconstructed positions, colors and light inputs of 69,594 instances matched 010 including both levels. So did 52,576 trunk faces with normals and UVs, all mirror centers and colors, and every byte of the 405 × 26 × 152 light field."
+      },
+      {
+        "basis": "measured",
+        "text": "At [164,2,96], scale 1.3, I counted 53, 46 and 38 draws with these cell sizes and 255,968 static shadow triangles at each size. Unique buffer bytes and the transmission field took 8,726,320 bytes at 128 m."
+      }
+    ],
+    "conclusion": "Keep the compact growth records in the tile index so every tree contributes to the first sun and reflection passes. Generate pose buffers once per tile. Keep a single continuous volume for light through leaves.",
+    "application": "Charge the shared light field and tile buffers to the same memory ceiling as pages. Share the high and low transforms. Bind both levels to the same cell and lamp buffers. Use the first spray of the original planting group for its shadow mode.",
+    "limitations": "The field spans all four current cells, so the compact records and buffers remain resident. Changing a tree rebuilds the volume on reload. Changes to positions of row lights update spray brightness in place.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T09:06:36.947Z",
+    "timestamp": "2026-12-28T09:22:05.816Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 9545861,
+      "cachedInputTokens": 9386620,
+      "outputTokens": 33280,
+      "reasoningTokens": 6938
+    },
+    "question": "Which parts of the tree volume, leaf shadows and water reflections can be computed once per tile?"
+  },
+  {
+    "id": "school-wing",
+    "components": [
+      "buildings",
+      "island",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "006 fitted the campus and added the three approaches. In 010 the ceremonial entry, arcade, chapel, auditorium and field use the trail survey. The original brick wing and its night switch are still built by city()."
+      },
+      {
+        "basis": "measured",
+        "text": "That pass draws 30 brick boxes, 86 stone details and one stone disk, 13 mortar bands, 142 frames, 110 unlit panes, 14 emissive panes and four roof caps. In all, 400 placements and 4,868 triangles. The warm pane emission at night is [.57, .293503, .097721] in linear RGB."
+      },
+      {
+        "basis": "measured",
+        "text": "A decoded geometry comparison found every matrix, tint and shape with maximum component error 0.000003815. The compiler preserved all 400 instances with a trace at 96, 128 and 192 m. The only custom model is the 685-byte compressed disk."
+      }
+    ],
+    "conclusion": "Use the same DeLaSalle recipe for the wing and its entrance. Use the material scale in metres and the original world-space offset to keep the brick courses aligned.",
+    "application": "Factor out the world texture correction shared with the old bridge anchors. Use the evening uniform to switch the 14 panes. Retain the unscaled UVs on the round stone and include window lights and large walls in the merged skyline.",
+    "limitations": "The school is scenery. The landing is walkable in both versions. The ceremonial doors were closed in 010 and stay closed here.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T09:22:41.304Z",
+    "timestamp": "2026-12-28T09:26:26.461Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4589951,
+      "cachedInputTokens": 4555588,
+      "outputTokens": 6867,
+      "reasoningTokens": 1378
+    },
+    "question": "Which part of the school still comes from the old city pass, and how do its windows light at night?"
+  },
+  {
+    "id": "street-horizon",
+    "components": [
+      "skyline",
+      "buildings",
+      "renderer",
+      "island",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "92 of 248 day and night views from the school, approach slopes and vertical climbs tripped the 0.5% or one-level check. At 640 m over Tyler 45.53% of pixels changed. The richer neighborhood remained above a height where 010 showed only the surveyed roofs."
+      },
+      {
+        "basis": "measured",
+        "text": "An 80 m handoff with two independent visibility limits brought that view to zero differing pixels. On the 45 m/s out-and-back test, the largest compact daytime change between adjacent frames fell from 8.61% to 2.09% in a 180 × 320 capture. An early experiment started the handoff too soon and changed 5.17% instead of 1.59% of the approach image."
+      },
+      {
+        "basis": "measured",
+        "text": "Retaining 902 original mill panes alone left out the courtyard and roof parapets. At 1,300 m the compact overhead image differed by 1.20%. Returning the buildings, keeping the shadows and separating four noncasting amber panes from the solid walls brought every one of the 96 compact stills within the same check."
+      },
+      {
+        "basis": "observed",
+        "text": "The bright rectangle below Pillsbury’s lettering was the maximum wall-wash intensity extended over the full wall. Integrating the original falloff gives 8.82% of that brightness over a whole panel. The Post Office has a separate upward-facing stone response."
+      }
+    ],
+    "conclusion": "Use the ground survey for the last step at mapped replacement sites. Share coverage between the near pieces, their merged shapes and the survey. Cast solid shapes separately from glass.",
+    "application": "Keep the measured assembly of the mills without its close trim. Match the lighting law of each type of wall, and fade over the projected approach distance. Check the tile budgets and the route in both directions.",
+    "limitations": "The fly-in reads pixels every frame so its submission timings cannot stand in for the frame benchmark. The earlier and final roof tests used different Tyler detail ranges. Four desktop images warrant separate close inspection.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T09:31:25.108Z",
+    "timestamp": "2026-12-28T09:59:58.598Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 33437665,
+      "cachedInputTokens": 33167509,
+      "outputTokens": 54161,
+      "reasoningTokens": 15353
+    },
+    "question": "At what distances do the school and tree cameras catch a different skyline, and which materials cause it?"
+  },
+  {
+    "id": "brick-clearance",
+    "components": [
+      "tyler-street",
+      "buildings",
+      "renderer",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "008’s cage light and doorway work and 004’s daylight and window studies separate attaching a fitting to its wall from how that wall gets light. In 010 the shed front at local z = 0 overlaps the livefront brick by 0.4 m. The end post shares the same plane."
+      },
+      {
+        "basis": "measured",
+        "text": "All 42 brick rays beside the cage hit the same builder as 010. Two sampled points moved about 1.75 mm in world z. On a copy of 010 with only the finer position format, the day view changed over 7% of pixels by more than 20 levels. Holding that grid constant cut the remaining area to 0.183%. Brick sand is evaluated at 1,050 cycles per metre."
+      },
+      {
+        "basis": "measured",
+        "text": "At Miller 34 brick rays agreed. The mean absolute change in sampled sky opening was 6.7 levels, against 0.3 for red diffuse color. Changing the phase or a single visibility sample did not restore all three views together. The 010 and 011 near planes matched."
+      },
+      {
+        "basis": "measured",
+        "text": "At 1.5 m/s the fourteenth zero-based pose shows vertical strips of metal bleeding through brick. The 010 copy with the finer grid reproduces the fault. A 2 mm setback clears the metal in the same pose, including the middle of the affected panel."
+      }
+    ],
+    "conclusion": "A depth tie at the shed, position rounding in the brick noise and a change in sampled open sky have separate causes.",
+    "application": "Keep the shared coordinate grid. Set back the final post and adjacent ribbed panel while preserving both sizes. Test the decoded clearance at different packet bounds.",
+    "limitations": "The probe reads quantized shader outputs at specific rays. Sky and grain measurements describe these views only. The 010 copy includes the fine grid for models as well as walls.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T10:01:20.828Z",
+    "timestamp": "2026-12-28T10:08:18.227Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 5128736,
+      "cachedInputTokens": 5036257,
+      "outputTokens": 14417,
+      "reasoningTokens": 1358
+    },
+    "question": "Which close views changed because of the position grid, sky exposure or actual missing surfaces?"
+  },
+  {
+    "id": "tower-depth",
+    "components": [
+      "buildings",
+      "skyline",
+      "renderer",
+      "reflections",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "001’s roof fits distinguish the Pinnacle podium, shaft and crown at way 93680819. The later pan test in 001 found pane and wall depths could coincide from the water. The 010 code puts the center of each 25 cm pane 40 cm behind its arched opening. 004 uses the roofs to shade nearby glass and streets."
+      },
+      {
+        "basis": "measured",
+        "text": "An audit against the original highRises builder matched 14 plan sections and the attributes and winding of 297 facade triangles. All 697 cladding, balcony, roof and glazing placements matched within 0.025 mm, with identical shape attributes and instance colors. Compiling at 96, 128 or 192 m kept those counts."
+      },
+      {
+        "basis": "measured",
+        "text": "The first version charged 23 draws on 12 tiles. Combining compatible instances in world space costs nine draws. The inspector returned identical sources for all 38 tower hits on the two profiles. The four other center rays in each profile looked beyond these towers."
+      },
+      {
+        "basis": "measured",
+        "text": "Nine 3 × 3 samples per pose followed crown panes through a 53-step pan and return at 1920 × 1080. Peak single-frame brightness reversals matched 010 at all four positions in both light settings to three decimals. Maximum difference from the return pose was zero."
+      }
+    ],
+    "conclusion": "Distant glass and balcony silhouettes require the same depth and shadow treatment in the opening, the mirror and during flight.",
+    "application": "Keep the footprint as a whole model on its centroid tile. Draw compatible fittings together with reverse indices for the original tile, place and source. Keep the full arches and the pane setback.",
+    "limitations": "The frozen pan samples a few rays. Its 3 × 3 average includes the frame at long distances and is a different test from the 001 metric. The survey does not independently resolve the original balcony estimates.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T10:08:50.056Z",
+    "timestamp": "2026-12-28T10:19:37.035Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 9693891,
+      "cachedInputTokens": 9587128,
+      "outputTokens": 22332,
+      "reasoningTokens": 4738
+    },
+    "question": "Which wall attributes, shadows, cladding and window lights define the East Bank towers in 010?"
+  },
+  {
+    "id": "survey-ownership",
+    "components": [
+      "skyline",
+      "buildings",
+      "renderer",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 004’s tower study kept separate backs, antennae, fins and lamps above the survey. The 010 code also retained the raised sections of the Federal Reserve, the post office footprint, proxy shadows behind bespoke facades and measured roof boxes in the five detailed areas. The original profiles and the exclusion rules both matter."
+      },
+      {
+        "basis": "measured",
+        "text": "The migrated survey retains 3,257 sections including 78 shadow-only sections and 23 sections at an edge. Comparing sorted triangles with full attributes and winding against 010 gave identical digests for the city, Tyler fringe, invisible casters and all 59 roof matrices."
+      },
+      {
+        "basis": "measured",
+        "text": "In the production catalogue, 939 tiles had only survey buildings. Exact packing omitted the full descriptor in 934 of these. Bounds changing after parcel replacement and layers that cannot be recovered from the remaining footprints keep their full descriptors. All 1,613 decoded tiles matched JSON from the compiler."
+      },
+      {
+        "basis": "measured",
+        "text": "The new high view toward downtown from beyond Tyler exceeded the image threshold. The same view before migrating the survey also lacks the long afternoon shadows. The close comparisons at the high towers passed including a second diagnostic with the near plane limited to 85 mm."
+      }
+    ],
+    "conclusion": "Keep the 010 plan rules in geography, give individual landmarks their own recipes and group the remaining plans around named neighborhoods. Preserve the original footprint in double precision where integer steps cannot recover it.",
+    "application": "Budget facade and shadow pages by tile, batch their draws by finish and retain a source range for the click inspector. Keep both a normal flight pass and separate detail captures.",
+    "limitations": "The survey origins are editing landmarks. The grouping is not an administrative boundary survey. The closer near plane applies to the diagnostic captures only. The broad sunlight projection needs separate review.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T10:20:15.631Z",
+    "timestamp": "2026-12-28T10:36:12.928Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 11673505,
+      "cachedInputTokens": 11529071,
+      "outputTokens": 34542,
+      "reasoningTokens": 6892
+    },
+    "question": "How do the survey, six downtown towers, replacement roofs and hidden shadow casters combine in the 010 city?"
+  },
+  {
+    "id": "lot-shade",
+    "components": [
+      "buildings",
+      "tyler-street",
+      "renderer",
+      "environment"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "All 32 paired hits across five poses found the same finish and part within 1.89 mm. Eleven rays to the housing showed sun coordinates ranging past the detailed map. Removing direct light reduced the lots discrepancy from 1.006% to .405% in the isolation trial. Sky alone explained much of the Miller mean."
+      },
+      {
+        "basis": "observed",
+        "text": "010 framed Tyler light around 384 × 296 m, far inside the 912 × 792 m context. Treating measured scenery bounds as light coverage and moving the distant camera map on approach changed the shade. The apron under the street also used the taproom opening level everywhere."
+      },
+      {
+        "basis": "measured",
+        "text": "Direct compact visits changed the 760 m vista by 16.0% in 010 itself compared with arriving from the district. 011 reproduced that change. Removing the detail hold from the instance filter scarcely affected the lots (1.756% vs 1.759%)."
+      }
+    ],
+    "conclusion": "Separate light coverage from the size of the source model and measure loaded detail independently of resident proxies.",
+    "application": "Compile receivers per tile, group overlapping projections in sun space, retain wide maps until contributors change and recess only apron cells at the door. Use the original lighting rectangles where surveyed.",
+    "limitations": "Shade samples still differ, particularly in tree crowns and close under roofs. The direct visit experiment has a different starting history. Compare like routes to judge the release margin.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T10:36:52.379Z",
+    "timestamp": "2026-12-28T11:02:54.065Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 27039649,
+      "cachedInputTokens": 26826588,
+      "outputTokens": 50381,
+      "reasoningTokens": 12869
+    },
+    "question": "What leaves the north approach to Tyler and the back of its parking lots unshaded?"
+  },
+  {
+    "id": "verge-survey",
+    "components": [
+      "vegetation",
+      "renderer",
+      "shoreline"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "The 006 trail study introduced two margins per eligible segment, seeded in 12 m or shorter lengths, with roots cached in 16 m cells. The grass sampler runs after 010 clears its temporary road and bridge strips. Parking and sand polygons persist. Trees and talus see the earlier mask."
+      },
+      {
+        "basis": "measured",
+        "text": "Exactly 6,366 ordered edges contributed across 62 named walks and 195 tiles. Enumerating their stored ranges reproduced both endpoints, station, width, bloom and sequence. The 19 contributing gardens retained all 928 shrub, 186 tree or shrub and 662 fixed grass records in order."
+      },
+      {
+        "basis": "measured",
+        "text": "The complete 010 capture includes 11 close looks at flowering tufts. In 011 a 48-ray search around the center in each view returned a meadow placement and builder line for all 22 combinations of view and display."
+      }
+    ],
+    "conclusion": "Keep the timing of terrain exclusions explicit. The shared random stream for planted beds makes their original ordering important even when source files move.",
+    "application": "Have each path enroll margins by survey index, keep the reservoir of 3,100 or 6,400 visible roots and store provenance beside each root. Use an independent lot mask. Traverse the planted beds in survey order.",
+    "limitations": "The trial preserves old growth through pavement such as the stripe near the ruins. Seasonal flower selection has a unit test. Comparisons use the standard afternoon and night.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T11:03:22.706Z",
+    "timestamp": "2026-12-28T11:11:30.515Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 5458248,
+      "cachedInputTokens": 5368080,
+      "outputTokens": 16144,
+      "reasoningTokens": 2924
+    },
+    "question": "How does 010 distribute seeds, garden rows and pavement clearances across the two banks?"
+  },
+  {
+    "id": "grove-fit",
+    "components": [
+      "vegetation",
+      "island",
+      "canopy",
+      "branches",
+      "leaves",
+      "shoreline",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "001 fits 57 crowns to individual trunk returns near the sign, including adjustments for sight lines above 6 m. 002 fills floodplain gaps on the terrain. 006 adds crowns around Boom Island. 010 varies the leaves, not the root locations."
+      },
+      {
+        "basis": "measured",
+        "text": "An initial extraction overcounted the island by eight at the wharf and missed five cutouts in Water Power Park. Applying the same wharf clearance to the survey and registering that park's crowns separately restores the exact population."
+      },
+      {
+        "basis": "measured",
+        "text": "All 38 near buffers match 010 per profile after the change. So do the shade maps and active instances for all 91 forest viewpoints per profile. Opening costs include the bank canopy shared with the river."
+      }
+    ],
+    "conclusion": "Use the tree type and survey order as evidence of authorship. The naturally generated floodplain stays with the banks. The island fittings and park trees can be traced to individual builders.",
+    "application": "Keep the common shade, animated leaves and tiered wood in shared batches with per-tile membership. Account for fixed maps and shared geometry separately from the walkable detail.",
+    "limitations": "Buffer comparison covers loaded instances and both preset device classes. It cannot establish performance under memory pressure on a phone.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T11:11:48.741Z",
+    "timestamp": "2026-12-28T11:27:49.603Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 13176647,
+      "cachedInputTokens": 13047435,
+      "outputTokens": 35713,
+      "reasoningTokens": 6224
+    },
+    "question": "Which crowns come from measured ground returns, which are hand planted and which belong to the riverbank?"
+  },
+  {
+    "id": "north-profiles",
+    "components": [
+      "bridge",
+      "deck",
+      "girders",
+      "railing",
+      "bridge-lighting",
+      "shoreline",
+      "every-bridge",
+      "water"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "002 places the deck truss under the Camden Place rails and a through truss on the BNSF main span. Lowry has crossed hangers on a 137.16 m blue arch and concrete V piers. Broadway uses amber bulbs. 005 adds the flared promenade and descending western landings."
+      },
+      {
+        "basis": "measured",
+        "text": "Matched the source matrices, finishes, winding, shadow choice and ranges of 6,967 structural instances, 14,156 profile faces and 117 parts of 13 curved Ole Olson standards. The greatest numerical discrepancy was below 1e-12 m."
+      },
+      {
+        "basis": "measured",
+        "text": "All five span axes agree with the prior water inputs. Splitting a pair of differently oriented decks at 64, 128 and 192 m preserves exactly two axes. Comparing 40 wider views to the immediately preceding commit isolates less than 0.037% changed area per view."
+      }
+    ],
+    "conclusion": "Treat the water shade as a survey value belonging to the structure. The arch and flared sidewalks need their measured coordinates, while the rail crossings share enough dimensions and routines for one model.",
+    "application": "Publish a full width and height once at the origin of each bridge and retain the original sun and water calculations. Keep a separate 420 m reach for the Ole Olson trail.",
+    "limitations": "The 010 aerial view at Camden Place differs mostly along distant roads at the edge of pavement admission. These northern decks had no additional deckFloor records in 010.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T11:28:07.492Z",
+    "timestamp": "2026-12-28T11:35:14.573Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4604673,
+      "cachedInputTokens": 4516192,
+      "outputTokens": 13126,
+      "reasoningTokens": 1916
+    },
+    "question": "Which deck, truss, lamp and shadow details distinguish the northern crossings?"
+  },
+  {
+    "id": "two-channels",
+    "components": [
+      "bridge",
+      "deck",
+      "girders",
+      "railing",
+      "bridge-lighting",
+      "viewer",
+      "renderer",
+      "shoreline"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "002 distinguishes seven Baltimore panels and their punched webs from three shorter East Channel spans with girders of two kinds. 006 puts sidewalks over the rail cut, carries pale panels across both approaches and keeps unmarked crossings on either side."
+      },
+      {
+        "basis": "measured",
+        "text": "The first extraction matched 5,788 instances and 566 profile faces within 0.016 mm but flagged five desktop views, three compact and 55 walking frames. The inspector found the ballast cap on the abutment and a flush pier cap. The truss still had all its rivets."
+      },
+      {
+        "basis": "measured",
+        "text": "Splitting riveted from ordinary boxes changed which flush faces showed. Keeping their common survey frame and draw group restored the cap and abutment. Turning off the distant shadow removed residual daylight changes on two diagonals. Four times the position precision kept their shadows and passed 84 targeted stills and 256 walking frames."
+      },
+      {
+        "basis": "measured",
+        "text": "An initial sweep found 26 errors at the exact rail abutments from a tolerance meant for short steps. With the tighter tolerance all 604,336 samples per grid width matched the original analytic heights at 64, 128 and 192 m."
+      }
+    ],
+    "conclusion": "Preserve the frames that determine contact order as well as the measured shapes. Store elevated and solid strips separately so the road is never the floor of the passage underneath.",
+    "application": "Use a common railway zero for the adjacent places. Group steel fittings as in 010 and carry the overpass threshold of 11.85 m in its strip data. Give distant shadow casters as much as 1/128 m precision using the original signed coordinate width.",
+    "limitations": "Both rail channels still use the original near-channel shade axis. The expanded ray survey can see street furniture and crossing panels that the original tool omitted. Its additional hits need a controlled comparison.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T11:35:38.553Z",
+    "timestamp": "2026-12-28T11:53:50.986Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 19441589,
+      "cachedInputTokens": 19319658,
+      "outputTokens": 34184,
+      "reasoningTokens": 10441
+    },
+    "question": "Where do the track, cut and sidewalk elevations part company and what survives on each girder?"
+  },
+  {
+    "id": "plymouth-levels",
+    "components": [
+      "bridge",
+      "bridge-lighting",
+      "deck",
+      "railing",
+      "girders",
+      "renderer",
+      "every-bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "006 tied the two raised, protected bikeways and staggered luminaires to the uneven five-span deck. Its missing plans left the Graco connection approximate. Both lower paths pass beneath a walkable upper road."
+      },
+      {
+        "basis": "measured",
+        "text": "The 010 builder uses 87 transverse rows, 12 cycling stencils, 510 coarse and 4,712 fine pieces, 6,568 profile faces, two floor strips and one river shadow. Four pools belong under the Graco end."
+      },
+      {
+        "basis": "measured",
+        "text": "The 172 wearing-course triangles retain every lane and lighting attribute to within 0.000011. Switching the sun to June and September passed all 92 comparisons with the original shader."
+      },
+      {
+        "basis": "measured",
+        "text": "Clearing the Graco passage and Rice trail takes 18 and 9 ray tests respectively. Both pass below the tiled works, with the upper road in reach from all 5,808 surveyed points."
+      }
+    ],
+    "conclusion": "Store the local road directions in each row and project the current sun in the shader. This keeps both lane markings and shadows in phase under a change of season.",
+    "application": "Reuse the deck strip for other bridges. Keep separate stairs, declared deck height, path lights, shade, clearings and water shadows with each place.",
+    "limitations": "The June night view shows tufts through the Graco pavement in both scenes. The reference already includes that planting. The clearance check tests the built spans.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T11:54:40.473Z",
+    "timestamp": "2026-12-28T12:00:45.054Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 3470369,
+      "cachedInputTokens": 3400281,
+      "outputTokens": 12560,
+      "reasoningTokens": 641
+    },
+    "question": "Where do the riding lanes, path lights and surveyed stairs meet the five spans?"
+  },
+  {
+    "id": "island-shade",
+    "components": [
+      "bridge",
+      "every-bridge",
+      "deck",
+      "girders",
+      "railing",
+      "island",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "006 used the eight panels and doubled braces at Boom, seven panels with cresting on Merriam and the concrete walks outside the red steel. It documented a previous gap through the landing and a misplaced brace."
+      },
+      {
+        "basis": "measured",
+        "text": "All 960 regular and 1,864 fine pieces match the nine elevated spans in 010. Projecting the same 642 lines at Boom and 1,300 at Merriam gives the same shade input, including wire rails and portal lacing."
+      },
+      {
+        "basis": "measured",
+        "text": "All 96 June and September comparisons passed. At 64 m and 128 m tile widths both decks cross a seam. Every packet covering the planks or concrete includes the full outline, even read in reverse order."
+      },
+      {
+        "basis": "measured",
+        "text": "The Boom exit ray at −498.342, −135.250 finds ground at 1.621 m, concrete at 2.482 m and a strip at 2.484 m. In 010 a camera descending at midspan reaches almost plank height. The builder supplies geometry but no walkable strip."
+      },
+      {
+        "basis": "measured",
+        "text": "A separate trial supporting the nine decks and island landings raised 11 west samples and 474 east samples. The Franklin daytime rail frame changed over 5.76% of pixels near the eye."
+      }
+    ],
+    "conclusion": "Ship each complete outline inside the clipped pavement packets. Treat the missing walkable strips as a separate correction with its own control.",
+    "application": "Give the two iron spans their own places. Keep the smaller crossings with the survey of the path they carry and test the shadows in two seasons.",
+    "limitations": "The old clearance tool treats a landing as an obstruction if its terrain is low. Testing the projected shadows and beams does not prove a visitor can walk at deck level.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T12:03:04.557Z",
+    "timestamp": "2026-12-28T12:14:26.401Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 10242504,
+      "cachedInputTokens": 10154195,
+      "outputTokens": 20650,
+      "reasoningTokens": 6711
+    },
+    "question": "Which trail spans carry a separate profile, a cast shadow or a second grade?"
+  },
+  {
+    "id": "trail-drop",
+    "components": [
+      "bridge",
+      "every-bridge",
+      "deck",
+      "viewer",
+      "camera",
+      "controls",
+      "railing"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "At sample 5683 at Boom the 010 camera stopped at 2.332 m, inside the planks. The submitted floor stops it at 3.985 m. At sample 6510 on Merriam the same descent rose from 3.861 to 5.527 m."
+      },
+      {
+        "basis": "measured",
+        "text": "Using only the centerline endpoints missed five paved samples at the caps. After I included the pavement corners, all 490 changed heights were higher and their surfaces within 0.871 mm of a downward ray. I enabled every mesh layer in the survey tool to include the unreflected pavement."
+      },
+      {
+        "basis": "measured",
+        "text": "Using the large bridge near plane for these floors changed eight stills and flagged 675 walking frames. Limiting both cameras to 185 mm passed all ten diagnostic frames. The change came from exposing a part of the foreground rail previously clipped off."
+      },
+      {
+        "basis": "measured",
+        "text": "Walking each deck and both Merriam sidewalks forward and back at intervals of up to 10 cm passed at 64, 128 and 192 m. The same points a metre beneath each floor passed through."
+      }
+    ],
+    "conclusion": "Use the exact corners of the trail surface, with separate approaches and sidewalks. Keep the ordinary trail camera when a floor only adds support.",
+    "application": "Give make.deck a walkOnly option, test the nine crossings from both directions and keep the original 010 survey alongside the corrected heights.",
+    "limitations": "The trail layer check still finds one metre under a freeway profile on the east side. The new heights do not change the trail geometry or the terrain.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T12:15:46.377Z",
+    "timestamp": "2026-12-28T12:23:22.050Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 10408784,
+      "cachedInputTokens": 10369093,
+      "outputTokens": 13582,
+      "reasoningTokens": 4155
+    },
+    "question": "Why does the old camera settle at the planks of the Boom Island truss?"
+  },
+  {
+    "id": "freeway-levels",
+    "components": [
+      "bridge",
+      "every-bridge",
+      "deck",
+      "railing",
+      "bridge-lighting",
+      "parkway",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "In the I-35W audit 586 standard pieces, 1,694 fittings and 19,752 profile faces agree with the old dimensions and finishes within 0.012 mm. All 1,160 surfacing triangles keep their lamp and stripe coordinates within 0.08 mm of the original world positions."
+      },
+      {
+        "basis": "measured",
+        "text": "Bluff Street accounts for another 233 pieces, 282 faces and 384 lining triangles. All 20 clearance rays and the 3,665 height checks through both portals passed. The roof and floor agree with the two declared levels on three grid widths."
+      },
+      {
+        "basis": "observed",
+        "text": "002 used the waisted stems and variable depth of the parallel blue decks to distinguish the crossing. 006 checked the clear bore under the freeway and the sequence of amber lamps. The first compact night view turned the piers white because the distant compiler took the absolute brightness."
+      },
+      {
+        "basis": "measured",
+        "text": "Two University strips start on either side of the old 384 m batch boundary. Reversing their draw order reduced the area of changed paint above 20 levels from 0.832% to zero at the compact stop line. Replaying the parent commit showed the same conflict before moving the overpass."
+      },
+      {
+        "basis": "measured",
+        "text": "The ray under the railing showed a second shadow from rounding the distant outline. Moving from 128 to 256 subdivisions per metre fixed one angle but changed 23 rail frames. Measuring the actual extent allowed 500 for small spans. Leaving slender boxes out of the distant shadow and keeping the full cast passed 108 targeted stills and 768 walking frames."
+      },
+      {
+        "basis": "observed",
+        "text": "The original Fifth Street trail deck ends above a traffic lane. Its path resumes at ground level outside the freeway rail. The current low survey still reports one metre of obstruction at 1059.59, −1411.80. Neither the matched geometry nor the high camera route provides a visual landing there."
+      }
+    ],
+    "conclusion": "Author the twin decks together. Give the crossing road and the lined tunnel their own floors. Preserve the signed blue light and the order of the approaches. Narrow rails need a single precise shadow close to the eye.",
+    "application": "Keep the shared grades and solar projection. Use station coordinates for the lining, sort paint at the junction, fit distant precision to the actual bounds and leave full shadows on the rails.",
+    "limitations": "The missing landing is a prior modelling gap. Adding new approach spans would change the reference. The one-metre warning remains in the trail report.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T12:25:08.846Z",
+    "timestamp": "2026-12-28T12:46:25.169Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 20823909,
+      "cachedInputTokens": 20633280,
+      "outputTokens": 38906,
+      "reasoningTokens": 7429
+    },
+    "question": "Which lanes, underpasses, trail heads and light fixtures share the I-35W grade?"
+  },
+  {
+    "id": "campus-joints",
+    "components": [
+      "bridge",
+      "every-bridge",
+      "deck",
+      "girders",
+      "railing",
+      "lettering",
+      "bridge-lighting"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "002’s crossing survey records two main concrete arches and five shorter spans on Tenth. Run 006 follows the S curve across six offsets, including separated cycles. The old recipe registers five floors and sixteen painted panels."
+      },
+      {
+        "basis": "observed",
+        "text": "002’s railway survey counts three longitudinal trusses per long span and places a five-course fender at pier four. Run 006 follows the pink railing, bell lights and curving four lanes. Its walk stencil copies the active fill into the stroke."
+      },
+      {
+        "basis": "measured",
+        "text": "With a write-only canvas state the walk stencil recorded a null stroke. Restoring the active style across save and restore recovered all six walking figures and all thirty print records. The bridge surfaces agree to within 0.072 mm in world space."
+      },
+      {
+        "basis": "measured",
+        "text": "Across 312 clearance strips the geometry audit recovered both river shadows, 29,806 profile faces and all 19,747 fixed and range-limited members. The compact approach crosses the old and new tiling at 480 m altitude. The four elevated flags occur before this change too."
+      }
+    ],
+    "conclusion": "The separate alignments already meet the bank paving. The transferable pieces are the swan neck lamp, the speed lettering and the drawing state.",
+    "application": "Assign the two structures separate local frames. Keep every original deck, the directional sun in the curved surface, and the clipping distances for rail and truss detail. Compare the skyline to both 010 and the immediate parent.",
+    "limitations": "The parent comparison isolates these two bridges but does not settle the other contributions to the aerial difference. Walking samples follow the rendered surfaces. They do not validate field elevations.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T12:49:54.069Z",
+    "timestamp": "2026-12-28T13:00:48.936Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 12178905,
+      "cachedInputTokens": 12060013,
+      "outputTokens": 21390,
+      "reasoningTokens": 1691
+    },
+    "question": "Where do the concrete ribs, open railway truss, trail pavement and fenders meet the river and each other?"
+  },
+  {
+    "id": "train-survey",
+    "components": [
+      "bridge",
+      "deck",
+      "bridge-lighting",
+      "railing",
+      "lettering",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "002 traced the five columns under each pier and the maroon web. The 006 survey separates the north bicycle path, glazed campus hall and outdoor walk above the railway. Its cars take their pitch and yaw from two points on a grade that bends into campus."
+      },
+      {
+        "basis": "measured",
+        "text": "Matched all 1,272 panels and their drawing commands, including 172 painted variants. Packing repeated work separately in each tile made one tile cost 14.39 MB at admission. Sharing the larger sets reduced the largest base to 3.52 MB. Losing precision in printed corners changed the gold panel even when its paint matched."
+      },
+      {
+        "basis": "measured",
+        "text": "One car has 94 pieces. A sweep of 9,611 times at 10 cm intervals for each of three cars matched all visibility switches. Maximum position and rotation errors were 0.00183 mm and 0.000000211 rad."
+      },
+      {
+        "basis": "measured",
+        "text": "Keeping only the round lamps at long range lost some navigation lights. Holding the whole span but keeping print at its usual range cut the compact horizon from 310 to 280 draws and from 97.02 to 76.77 MB in the pool. The changed area stayed below 0.4% by day and night."
+      }
+    ],
+    "conclusion": "The rail vehicle needs one moving model and a path, with a cut at each portal. Stationary glass and artwork stay with the hall. Keeping accurate print positions and charging each sheet just once preserves fine detail across the tile boundaries.",
+    "application": "Use the fitted local path and front and rear truck positions. Test the drawn and pickable vehicle at both ends. Keep the 010 paint order and survey vertices. Release the cost of small shadow casters when outside their longest retention distance.",
+    "limitations": "Measurements compare the 010 model and its own surveyed artwork. The paintings remain the earlier original designs. WebGL storage counts requested resources and omits driver overhead.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T13:01:24.901Z",
+    "timestamp": "2026-12-28T13:27:50.870Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 23419957,
+      "cachedInputTokens": 23143852,
+      "outputTokens": 51460,
+      "reasoningTokens": 10310
+    },
+    "question": "Which parts follow the train and which stay fixed at the deck, concourse and campus portals?"
+  },
+  {
+    "id": "gorge-sections",
+    "components": [
+      "bridge",
+      "railing",
+      "deck",
+      "girders",
+      "bridge-lighting",
+      "every-bridge",
+      "renderer",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 002, gorge-axis, sets the six-span Dartmouth grade and widening and records the six, eight and seven railway panels. Its three-arcs and inside-arch studies distinguish the paired Franklin shafts, split Lake springing and shallow arcade under the Intercity cornice."
+      },
+      {
+        "basis": "measured",
+        "text": "Matched the five sets of 010 section transforms, colors, windings, coatings, water levels and shadows. All 8,402 members and 41,376 profile quads agreed before cutting. The truss has ten emitting parts and the Intercity span has 146."
+      },
+      {
+        "basis": "measured",
+        "text": "Cutting at 64, 128 and 192 m kept every member once, one shadow per crossing and each bridge’s profile area within one part per million. Forty close inspection cases requested no deferrals or skipped pages. The red marker needed a pick right of center."
+      },
+      {
+        "basis": "measured",
+        "text": "Every sampled eye height matched the previous commit. The 010 trail survey already reports more than 100 m of disagreement with the mapped sidewalk on one Ford Parkway line. The 010 gorge builders had no deck registrations."
+      }
+    ],
+    "conclusion": "The deck markings follow the grade. The split piers at Lake and the arcade at Ford need different ribs, even though both can use the same arch and lantern functions. The offset rail track and deep truss are a separate design.",
+    "application": "Share the road and arch functions. Keep station lines, spans, spacing, finish, utility hangers, overlook lamps, buoys and rod-mounted lights in their own crossing recipes. Inspect from the water, the approaches and the rail.",
+    "limitations": "The comparison preserves the existing modeled paths and guide heights. It does not certify that every mapped line follows a continuous physical sidewalk.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T13:30:57.069Z",
+    "timestamp": "2026-12-28T13:38:05.007Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7858825,
+      "cachedInputTokens": 7797172,
+      "outputTokens": 11954,
+      "reasoningTokens": 2023
+    },
+    "question": "What distinguishes the gorge decks, arches and shore spans between Dartmouth and Ford Parkway?"
+  },
+  {
+    "id": "lock-shadows",
+    "components": [
+      "water-works",
+      "buildings",
+      "renderer",
+      "bridge",
+      "railing",
+      "reflections",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 002 surveyed the three drops and both Ford channels. Its dam silhouettes and chamber cuts distinguish the glazed upper control room, four lower radial gates and hipped Ford powerhouse. Their water datums still come from the original chamber axes."
+      },
+      {
+        "basis": "measured",
+        "text": "All 4,175 cast sections matched in size, finish, glow, reflected water level and orientation, to within 0.007 mm in world position. Picks on both profiles reached each lock and the powerhouse."
+      },
+      {
+        "basis": "measured",
+        "text": "The first upper fence still changed by 40.25%. The camera clipped at 0.248 m against the measured rail extent instead of 0.085 m against the former close zone. With the old close zone and coping order restored the same view changed by 0.125%."
+      },
+      {
+        "basis": "measured",
+        "text": "From the lower lock, 118,524 of 162,500 allowed shadow triangles stayed reserved on compact. A 48,543 triangle page with the I-35W piers and Tenth could never enter. Reserving only unwritten pages cut the changed area from 1.512% to 0.474%."
+      }
+    ],
+    "conclusion": "The lower lock needs its first wall to cover the cap where both faces coincide. Its distant bridge needs the shadow reserve for a single write. Keeping a charge until eviction needlessly drops other structures.",
+    "application": "Share the lock fittings, separate the Ford station and keep its river gauge. Preserve the camera zone by Stone Arch. Reconsider distant pages after each new shadow draw. Charge again on a map reset.",
+    "limitations": "The coping shares a plane with parts of the wall in 010. This preserves that behavior. The campus skyline still differs in a few distant views.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T13:39:01.750Z",
+    "timestamp": "2026-12-28T13:54:35.146Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 14991345,
+      "cachedInputTokens": 14833887,
+      "outputTokens": 31114,
+      "reasoningTokens": 4680
+    },
+    "question": "Which masonry, gates, lights and control buildings belong to each lock?"
+  },
+  {
+    "id": "third-castings",
+    "components": [
+      "bridge",
+      "bridge-lighting",
+      "deck",
+      "railing",
+      "girders",
+      "every-bridge",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "Run 006 describes the geometric panels, fluted posts, separated lanes and landings, drawing on the survey, restoration photos, terrain and map. Earlier runs 002 and 004 set five ribbed spans and two barrels in a reverse curve."
+      },
+      {
+        "basis": "measured",
+        "text": "The 010 bridge contains 3,246 principal and 6,558 close pieces, 24,990 profile faces, 878 grille triangles and 1,788 lane triangles. One main floor and six extensions follow the stations. All pieces and finishes matched. The texture bytes and panel coordinates matched."
+      },
+      {
+        "basis": "measured",
+        "text": "Compact admission filled the pool before loading the fine castings. Up to 71 requests were skipped across the 52 checks. Leaving one sixteenth of the compact stream budget for details reduced the peak to ten. A larger trial reserve displaced more skyline detail."
+      },
+      {
+        "basis": "measured",
+        "text": "The 010 grille and lamp flares switch their draw order between the two walks. The nearest panel is over the flares on the upstream side. The reverse ordering matched the other side."
+      },
+      {
+        "basis": "measured",
+        "text": "In June a distant 96 mm coping face crossed a shadow texel missed by the exact face. Increasing the distance scale from 256 to 480 had little effect. Keeping narrow profile shadows in the full model solved the stripe view."
+      }
+    ],
+    "conclusion": "The railing needs both its cast pattern and its projection. Base geometry alone left the separator flat and the lamp ends bare at close range on compact.",
+    "application": "Use one pattern for deck and grilles, with per-station sun directions. Keep the short and tall posts, flutes, lamp cages, joints and raised strips, preserving both sides’ light order. Leave room for detail before admitting the last distant tile.",
+    "limitations": "The distant review gates measure the whole image, including the skyline. The 010 model represents some fittings with a texture without physical thickness.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T13:55:22.469Z",
+    "timestamp": "2026-12-28T14:14:23.543Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 22056081,
+      "cachedInputTokens": 21897828,
+      "outputTokens": 33115,
+      "reasoningTokens": 8110
+    },
+    "question": "How do the restored castings, shadow pattern and six overlooks follow the reverse curve?"
+  },
+  {
+    "id": "arch-joints",
+    "components": [
+      "bridge",
+      "deck",
+      "railing",
+      "girders",
+      "bridge-lighting",
+      "lettering",
+      "viewer",
+      "renderer",
+      "every-bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "002 stone curve and 004 bridge profiles place a ten-panel Warren span between nine western and twelve eastern arches. 006 recorded the bronze and blue civil engineering plaque, 1883 tablet and red rail. 010 put joints at 221.3 and 281.7 m and kept the alternating lamp shadow on the path."
+      },
+      {
+        "basis": "measured",
+        "text": "A replay of the old builders matched 15,021 masonry quads, 9,074 profile quads, 11,842 sections, 29 signs including all drawing commands, 65 clearings, 220 paving triangles, the water shadow and the full walk. Maximum coordinate error was 0.031 mm."
+      },
+      {
+        "basis": "measured",
+        "text": "At 128 m the eight designs cost 8,350,568 bytes packed separately in six tile sheets. Two shared sheets cost 2,455,712. Both trials, sharing or giving private sheets the ink allowance, restored the compact path lettering. Sharing also saves memory."
+      },
+      {
+        "basis": "measured",
+        "text": "At the close cap the 010 rail page could round Z to an 8.463 mm grid. The compiler now uses 0.122 mm. Repeating the coarse rounding in a test cut the largest desktop change among 36 images to 0.621%. Moving the origin to the entrance shifted the whole weather pattern."
+      },
+      {
+        "basis": "measured",
+        "text": "Close views 4 and 7 flagged the day grain. Moving world rounding earlier made little difference. Passing the measured XZ through as texture and lighting coordinates cleared the desktop flags. Compact still flagged a wedge split by Z = −128."
+      }
+    ],
+    "conclusion": "The keystones need their own intact faces. Small shifts on the cap come from more precise rail coordinates. Losing signs altogether is a texture allocation problem.",
+    "application": "Keep the raised blocks whole. Cut the wall, barrel and approach at the grid. Pass the survey points to the shader, reuse a single drawing at both ends and retain the straight rail at its authored dimensions.",
+    "limitations": "These comparisons test 010. Measurements and photographic interpretation come from the earlier runs. Close views put a few centimetres of steel across the screen. The cap and its rust therefore move several pixels even with millimetre changes.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T14:19:22.337Z",
+    "timestamp": "2026-12-28T14:34:01.804Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 14591765,
+      "cachedInputTokens": 14453850,
+      "outputTokens": 23030,
+      "reasoningTokens": 6436
+    },
+    "question": "How do the arch courses, truss fittings, signs and repaired path meet at the lock?"
+  },
+  {
+    "id": "tile-storage",
+    "components": [
+      "renderer",
+      "viewer",
+      "bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The 379 streamable tiles in the city after the Stone Arch migration contained 645 required inline meshes. Their 69,264,795 bytes occupied the same backing stores as metadata and optional meshes. Decoding left the data views alive as long as the tile."
+      },
+      {
+        "basis": "measured",
+        "text": "The sum of standalone base reservations fell from 196,179,486 to 121,963,766 bytes with identical compressed payload sizes. The reduction covers both the overlapping storage and the discarded manifest bytes."
+      },
+      {
+        "basis": "measured",
+        "text": "With the lighter reservations, no page skipped the compact memory check on 41 Stone Arch and 52 Third Avenue probes. Yet the Stone Arch lamp lost its sleeve and the Third Avenue globe lost both ends."
+      },
+      {
+        "basis": "observed",
+        "text": "The engine tested optional draws after admitting all the foundations it could afford. A full draw budget could hide nearby trim before it ever reached the cache."
+      },
+      {
+        "basis": "measured",
+        "text": "Setting aside 33 or 65 draws all the time restored the fittings but increased changed area against 010 at the high Stone Arch view from 0.58% to 1.49% and 1.51% respectively."
+      },
+      {
+        "basis": "measured",
+        "text": "Reserving draws only near the camera restored 69 Stone Arch pages from 57 at the lamp. It kept 65 at the aerial view with 0.58% changed. The Third Avenue shade fell from 6.44% changed to 0.09%."
+      },
+      {
+        "basis": "measured",
+        "text": "Over ten stops the maximum heap sample went from 234.1 to 222.9 MiB on desktop and from 213.5 to 210.5 MiB on compact. Requested WebGL storage peaked at 795.2 and 476.8 MiB. The standard ride still had no late frames on either profile."
+      },
+      {
+        "basis": "measured",
+        "text": "The compact test with six Tyler interiors mounted three of six center tiles both before and after. Both spent 1,061,992 of 1,062,000 reserved shadow triangles. Peak pool use fell from 63,493,829 to 57,620,023 bytes. Both missed the five-center requirement before the test could run with less memory."
+      }
+    ],
+    "conclusion": "Keep each required mesh with its tile. Let decoded geometry take over its space. The extra room exposes a separate draw limit that can leave nearby lights unfinished even when every request fits.",
+    "application": "Separate payloads once, decode by priority and keep small optional bytes for reuse. Protect up to one eighth of streamed draws when the eye approaches a tile, starting with the closest complete base. Investigate shadow demand separately.",
+    "limitations": "The sum repeats shared costs across tiles and is not a working set. The pool tracks retained data. Temporary allocations and driver costs require separate measurements. The compact browser uses the host GPU.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T14:36:55.476Z",
+    "timestamp": "2026-12-28T14:57:05.944Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 21393825,
+      "cachedInputTokens": 21218268,
+      "outputTokens": 37386,
+      "reasoningTokens": 8161
+    },
+    "question": "How much space and frame time do inline meshes consume from fetch to eviction?"
+  },
+  {
+    "id": "city-allowance",
+    "components": [
+      "renderer",
+      "viewer",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The six Tyler interiors span 61 tiles. All bases together need 30,877,070 bytes, 442 draws and 1,669,962 shadow triangles. Tree clumps alone account for 407,160 triangles. The bistro sockets use 183,600."
+      },
+      {
+        "basis": "measured",
+        "text": "At 155 m the first 29 tiles in distance order contain all six origins and require 1,232,688 shadow triangles. The old test world offered only 1,057,824 after resident work. All nine tiles in view fit but only three origins loaded."
+      },
+      {
+        "basis": "observed",
+        "text": "The renderer subtracted the promenade tree allowance when a catalog omitted those trees. It also credited unused resident bytes toward the test override, so asking for 18 MiB still left space for every base."
+      },
+      {
+        "basis": "measured",
+        "text": "With the full compact device allowance the first test restored six centers. Peak calls grew from 472 to 679. Under the new 18 MiB limit, three centers and all admitted tiles loaded."
+      },
+      {
+        "basis": "measured",
+        "text": "The city and the smaller catalog now have the same normal caps. The compact run reached all six and drew 57 tiles. Desktop reached all six and 61 tiles. With 18 MiB each mounted 48 tiles and three centers. Peak skipped page counts were 76 and 140. No base request failed in those trials."
+      },
+      {
+        "basis": "measured",
+        "text": "Desktop submission reached 30.8 and 28 ms at frame 687. The instrumented replay spent 20.5 ms in getProgramInfoLog on the first survey overlay draw at 86.42 m. The frame interval exceeded 25 ms in only one of the two uninstrumented replays."
+      }
+    ],
+    "conclusion": "The normal test had plenty of memory. Its smaller catalog artificially cut the shadow cap. Charge resident and streamed work against one device budget, and put pressure on the exact number of bytes requested.",
+    "application": "Keep the full city ceilings for partial worlds. Test a strict 18 MiB after subtracting resident data. In addition to the existing skipped count, track requirements separately and fail on even one blocked base resource. Prepare the survey shader before first use in a separate trial.",
+    "limitations": "The test clones the Tyler interior. It checks many tiles arriving together, including work outside the frustum. Mounted centers are probes for the test. Individual tiles still load and leave independently. No physical phone timing here.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T14:57:25.352Z",
+    "timestamp": "2026-12-28T15:06:39.623Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 10718550,
+      "cachedInputTokens": 10654402,
+      "outputTokens": 14483,
+      "reasoningTokens": 3012
+    },
+    "question": "Which triangles and draws keep six neighboring Tyler blocks from settling together?"
+  },
+  {
+    "id": "first-link",
+    "components": [
+      "renderer",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch",
+      "pixel"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "At 86.42 m up on frame 687 of the six-block return, the desktop CPU took 30.8 and 28 ms to submit. One interval registered as just 16.7 ms."
+      },
+      {
+        "basis": "measured",
+        "text": "The general trace showed 28.9 ms for the main camera, 1.2 ms for streaming and 0.4 ms in other draws. A trace per object found a 21.8 ms draw of the aerial survey, including 20.5 ms just to read its program log."
+      },
+      {
+        "basis": "observed",
+        "text": "The renderer compiles hidden materials during startup. This Three.js build still collects diagnostics, uniforms and attribute locations on first use. The initial draw only forces visible meshes into its frustum."
+      },
+      {
+        "basis": "measured",
+        "text": "After reading the compiled uniforms before the first paint, the instrumented return needed 5.7 ms at that frame. The uninstrumented replay needed 4.5 ms. Its worst submission was 8 ms and p95 was 5.9 ms."
+      },
+      {
+        "basis": "measured",
+        "text": "Both profiles matched all 20 lossless stills per profile, including real city views at four positions from the synthetic return. At 5 Mbps and 100 ms latency, movement took 6.40 then 6.05 s on compact and 6.06 then 6.13 s on desktop. The HTML grew 27 bytes compressed."
+      }
+    ],
+    "conclusion": "Resolving already compiled programs at first paint removed the repeated wait at the survey transition. The overlay can keep its original threshold.",
+    "application": "Ask Three.js for uniform locations on every compiled program when preparing the first frame and after restoring a context. Trace both program and shader log requests in the mobile profiler.",
+    "limitations": "A program linked only after the initial paint can still stall on first use. Per-call tracing adds overhead and raised p95 to 6.2 ms on desktop. Separate the instrumented pass from the motion result. The single pair of load timings cannot establish a small change in startup.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T15:06:48.144Z",
+    "timestamp": "2026-12-28T15:11:22.756Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 8119088,
+      "cachedInputTokens": 8088798,
+      "outputTokens": 7047,
+      "reasoningTokens": 1732
+    },
+    "question": "Can the first survey draw avoid a synchronous shader link while keeping the original height transition?"
+  },
+  {
+    "id": "wall-cap",
+    "components": [
+      "shoreline",
+      "parkway",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "At 010 the five wall chords draw 5 mortar cores, 214 face blocks, 5 toes, 5 caps, 78 pieces of iron and 5 glass lanterns. All 312 boxes cast and receive. No lamp pool. Face widths and random depths alternate by course."
+      },
+      {
+        "basis": "observed",
+        "text": "002 noted a near-bank eye below the coping. 003 distinguishes the First Bridge Park fixtures. 006 revised the Rice edge and the lower promenade. Here the cap ends at x = -75.8, exactly where the walk drops from 3.245 m to 3.1 m."
+      },
+      {
+        "basis": "measured",
+        "text": "The survey polyline agrees at 120,001 stations. At 2,814,375 test points the four-corner section with 1.07 shoulders and a half-open cut at the ends differs from 010 support by at most 5.2e-14 m."
+      }
+    ],
+    "conclusion": "Keep the five panels together. Their upper surface belongs to the wall, the west bank line also sets water flow. Share the line with the river and stop the high deck precisely at the low walk.",
+    "application": "Use the original seed and box layout, add the two lamp finishes to the promenade set and reuse stone trim. Give all surveyed deck types the same clip rule as a floor.",
+    "limitations": "The wall and walking surveys agree. Two compact frames on the adjoining promenade show a missing run of rail ahead of the viewer. Check the tile budget separately.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T15:11:33.960Z",
+    "timestamp": "2026-12-28T15:20:59.764Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 8301152,
+      "cachedInputTokens": 8203385,
+      "outputTokens": 19766,
+      "reasoningTokens": 2600
+    },
+    "question": "Which stone courses, posts, lanterns and walkable heights belong to the wall?"
+  },
+  {
+    "id": "rail-visibility",
+    "components": [
+      "renderer",
+      "railing",
+      "parkway",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "At West River Parkway, compact loads all seven tiles with the promenade railing and spends all 392 draws. Only tile (0,1) mounted rail meshes, including 7 hidden by finer variants. Tile (1,1) kept the base contact marks and lamps alone."
+      },
+      {
+        "basis": "measured",
+        "text": "37 of 186 compact frames exceeded tolerance. In a close view beside the seats the missing rings changed 37.66% of pixels. Sorting optional draws across tiles by distance brought all 186 within tolerance, but a crop still showed an open corner."
+      },
+      {
+        "basis": "measured",
+        "text": "Ranking covered shapes behind visible detail restores the corner. Giving the coarser shape the outer part of the fine range to reappear, starting at 70%, still passes 186 of 186 compact stills."
+      }
+    ],
+    "conclusion": "Rank optional groups across the admitted tiles. Favor a visible panel over a hidden version while keeping both near a change in resolution.",
+    "application": "Keep the draw and shadow limits. Share the optional queue, sort only under pressure and count whole batches. Test approach and retreat in the renderer and add portrait walking capture.",
+    "limitations": "These are browser profiles. At the longest visible distances some bridge lights still soften. Revisit the far view over the finished city.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T15:21:39.811Z",
+    "timestamp": "2026-12-28T15:31:47.481Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 9960800,
+      "cachedInputTokens": 9865571,
+      "outputTokens": 17433,
+      "reasoningTokens": 4006
+    },
+    "question": "Why do the rail shadows reach the next lantern while the iron stops short?"
+  },
+  {
+    "id": "approach-support",
+    "components": [
+      "bridge",
+      "deck",
+      "parkway",
+      "traffic",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "001 traced the island street past two stops. 003 placed the back span and First Bridge Park below. 004 fitted the downtown curve, noting the change of pavement beyond the stop line. 005 drove traffic down both mapped approaches. Keep those curves and the same joints."
+      },
+      {
+        "basis": "measured",
+        "text": "010 has 644 vertices and 576 triangles for East Hennepin and First Avenue, 2,452 vertices and 1,226 triangles at First Street, and 490 instances. The 142 concrete, 282 railing and 40 pole parts join nine lamp plates, nine flares and eight stop furnishings."
+      },
+      {
+        "basis": "measured",
+        "text": "Lowering the eye 25 mm per 25 mm step over both east-channel decks and walks in both directions gave 56,223 of 64,748 steps below the road in 010. Supporting only the river opening left 804 steps over 20 mm low approaching on the inside pavement."
+      },
+      {
+        "basis": "measured",
+        "text": "Covering all streets with the drawn heights moved 127 established route samples by 1 to 42 mm. Keeping existing terrain support on land except along the inside curbs holds all 64,748 test steps within 5 mm and recovers the recorded heights."
+      }
+    ],
+    "conclusion": "Carry both roads and the stops as one island approach, and keep the downtown continuation separate. The opening must still admit a boat or a low camera. The upper walks need support even where the abutment falls away.",
+    "application": "Use the original road and sidewalk ribbons as shallow walking decks at the channel. Carry the narrow inward strips back to the bridge. Send lamp centers with each cut of island pavement so the wheels and pools stay aligned.",
+    "limitations": "Stress tests lower the camera at every step to find exposed ground. This is a coverage check. It does not measure frequency of falls in normal play. The eastern sidewalks still end at their original stations.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T15:33:23.902Z",
+    "timestamp": "2026-12-28T15:44:34.694Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 13043334,
+      "cachedInputTokens": 12985883,
+      "outputTokens": 19641,
+      "reasoningTokens": 5410
+    },
+    "question": "How do the lamp pools, two bus stops and lane markings follow the roads on both banks?"
+  },
+  {
+    "id": "crossing-passes",
+    "components": [
+      "bridge",
+      "deck",
+      "girders",
+      "railing",
+      "towers",
+      "suspension",
+      "bridge-lighting",
+      "viewer",
+      "renderer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "001 r8 d9 d13–17 d21 d23 describe the 25 bays at 7.62 m, rust, paired wrapped hangers, curls, median lights, dim recesses, turquoise crowns and reflected flicker. 003 r8 d4–5 d12 d19 explain the west bearing, mirror silhouette, limestone and pools of light. 004 r11 d13 d17 follows the curved approach and stairs. 005 d12 traffic was absent in 010."
+      },
+      {
+        "basis": "measured",
+        "text": "010 built 26,246 placements in 235 batches. Walkway 4,675, girders 12,796, supports 1,769, approaches 1,944, back spans 82, towers 432, suspension 3,568 and lights 980. 106 mesh signatures and 29 materials. No moving geometry. Saved 610 lossless views on each profile and 30,592 walking poses."
+      },
+      {
+        "basis": "measured",
+        "text": "All 29,735 rows across variants and passes match the original material, range, cast, reflection, vertex, normal, UV, index, transform and tint. Zero float difference on 64, 128 and 192 m grids. 1,361,048 close triangles, 396,780 directional, 17,092 also in river sunlight, 57,000 mirrored including the simpler cable."
+      },
+      {
+        "basis": "measured",
+        "text": "At 128 m, four tiles, 203 base and 111 optional draws, 216 source lines and 63 shared meshes (124,248 bytes). At 64 m, 14 tiles and 685 draws. At 192 m, three and 280. Using split sphere radii suppressed reflections. The original cast and mirror lists restored them."
+      },
+      {
+        "basis": "measured",
+        "text": "118,792 compact steps at 25 mm spacing in both directions, half with 25 mm downward pressure. 010 dropped below support by over 22 cm on 3,460 normal and 31,189 pressure samples. An intermediate fix still hit a 3.35 m obstruction. Final worst step 193 mm. No sample more than 22 cm above or below. Checked the 26 updated trail samples against the deck, maximum 1.94 mm residual."
+      }
+    ],
+    "conclusion": "Keep the four full-resolution tile groups with exact shared models, separate shadow and reflection costs, and original lights. Reject the terrain across the island stair and support both sidewalks with their physical edges.",
+    "application": "Move the builders, give each landing and tread a floor, open the ground only in the stair footprint and preserve the original ranges. Check draw pressure and unloaded views separately.",
+    "limitations": "Mesh equality does not establish identical visibility, speed or startup. The opening view still lacks the span while the first requests are in flight.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T15:46:02.492Z",
+    "timestamp": "2026-12-28T16:26:19.948Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 36732850,
+      "cachedInputTokens": 36331951,
+      "outputTokens": 80139,
+      "reasoningTokens": 16901
+    },
+    "question": "Which materials, models, shadow passes and moving parts account for the full Hennepin crossing?"
+  },
+  {
+    "id": "silhouette-updates",
+    "components": [
+      "renderer",
+      "bridge",
+      "parkway",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Disabling blending for the entire crossing during diagnosis took two 90-frame walks from 17 and 17 late frames to 4 and 4. Keeping both materials and using the simple one only on opaque batches brought the bridge segment to zero. Changing draw order, copying all the pavement shaders and disabling the mirror still left stalls."
+      },
+      {
+        "basis": "measured",
+        "text": "At 2190 by 1369, 22 continuous frames near sample 245 with a final readback took 18.9 ms per frame. The previous commit took 19.8 ms and 010 took 5.3 ms. Omitting a few distant packets brought this to 11.6 ms. Omitting just the mirror copy or removing the discard test did not explain it."
+      },
+      {
+        "basis": "measured",
+        "text": "Freezing only the skyline visibility buffer gave 11.7 ms for the same 537 calls and 3.09 million triangles. Static group numbers plus uniform ranges gave 11.9 ms with blending. Both repeats of the two 90-frame moves had no late frames. The standard ride went from 2 and 8 late on desktop to 0 on both profiles before further tuning. Startup still exceeded the byte target."
+      },
+      {
+        "basis": "measured",
+        "text": "Central span on compact at x 418.94, z 46.37 used the distant model with detailed ends. Of 358 available draws, 81 went to nearby detail. A hold of 1.8 recovered the long view but still left the center out. Simulating 16 more draws fit all four. Budgeting the original 235 external draws now gives 627 and 811 including the full tile pool. No additional memory."
+      },
+      {
+        "basis": "measured",
+        "text": "Bright Third Avenue lamp panels were individually smaller than the 36 cm cutoff. Exempting all glow of 3 or more added 21,531 triangles and 37,310 bytes citywide. At 5 with a 1.6 hold the increase was 6,573 and 14,506. Compact guard-east-10-night changed area fell from 0.363% in the earlier shared pass to 0.085%, hennepin-across-night from 0.505% to 0.390%."
+      },
+      {
+        "basis": "measured",
+        "text": "A long hold for every object made the curls visible too soon in the view from a cable lantern. Keep the 1.8 hold for the structural group and mark the measured distances on its fittings as fixed. At 54 probe views the inspector rays on the bridge named six different builders and no required request was skipped."
+      }
+    ],
+    "conclusion": "Keep the fades and move their changing endpoints into a small uniform table for each draw. Leave the positions, colors and group numbers on the GPU. A crossing that remains prominent should have a useful hold distance even when budgets tighten.",
+    "application": "Use 128 pairs per packet and split larger batches. Test 137 places together. Submit fully visible suspension surfaces without discards, charge both shadow passes, rank using apparent distance, and retest silhouettes and walking views against 010.",
+    "limitations": "Readback times are diagnostic. They include queued GPU work and differ from the regular frame clock. Freezing visibility, disabling the mirror and skipping draws are disposable controls. The early benchmark here precedes the final bridge budgets and sign.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T16:26:27.056Z",
+    "timestamp": "2026-12-28T16:42:56.197Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 18885659,
+      "cachedInputTokens": 18799489,
+      "outputTokens": 26139,
+      "reasoningTokens": 8865
+    },
+    "question": "Why does the walk past the span still stall after the bridge arrives?"
+  },
+  {
+    "id": "arrival-size",
+    "components": [
+      "renderer",
+      "bridge",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The first compiled crossing transferred 3,506,895 bytes at startup against 2,980,146 in 010. Gzip on the catalog alone was about 723 kB. Replacing long decimals with byte planes saved only 7 kB. An experimental structural dictionary plus exact integers and doubles shrank a 723,462 byte sample to 644,820. No decoder yet."
+      },
+      {
+        "basis": "measured",
+        "text": "Putting the 2nd mip of the spray atlas and 3rd of two diffuse textures in the opening saved 358 kB, 59 kB and 81 kB before compression. All 44 stills passed, with a largest changed area of 0.171%. The bridge still came in after the first picture."
+      },
+      {
+        "basis": "measured",
+        "text": "The launching camera sees two tiles with visible held geometry in a 270 m frustum. Combining their required packets and patterns produced a 237,486 byte gzip. Limiting speculative transfers and warming these tiles brought compact to 2,894,999 bytes and desktop to 2,891,797 in the trial."
+      },
+      {
+        "basis": "measured",
+        "text": "The first warm-up had no effect. The common noise texture finished after tile selection. Finishing noise first made the span visible in both opening pictures at 6.17 s. The nearest underside still showed a dark stripe until the remaining detail arrived."
+      }
+    ],
+    "conclusion": "The visible tiles need the same preparation as their materials. The catalog could save another 79 kB, but test the simpler texture and request changes with the sign included first.",
+    "application": "Keep the compiled crossing. Reserve a first-frame pass after the sign. Start from the camera, pack the required resources for visible landmarks and give their preparation priority. Recheck the underside and the overall cost before shipping.",
+    "limitations": "Only the startup trials use the experimental pack and mips. The full sign was still outside the tile budget. Trial times are individual local observations. The size estimate for the dictionary excludes browser code.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T16:43:07.807Z",
+    "timestamp": "2026-12-28T16:59:45.936Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 17718904,
+      "cachedInputTokens": 17635426,
+      "outputTokens": 29175,
+      "reasoningTokens": 9219
+    },
+    "question": "Can the bridge, terrain and deck catalog reach the browser in a smaller lossless packet?"
+  },
+  {
+    "id": "porcelain-and-glass",
+    "components": [
+      "sign",
+      "sign-structure",
+      "enamel",
+      "lettering",
+      "bulbs",
+      "renderer",
+      "reflections"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "observed",
+        "text": "001 traces the 63 by 52 ft frame and deep trestle, the raised copy, fluted skirt, two circuits, RGBW lamps with roughly 45 mm globes, and 17 dim points. It projects globe shadows onto direct light and the glow onto the metal. 003 keeps the near fittings. 004 and 006 use coarser reflections."
+      },
+      {
+        "basis": "measured",
+        "text": "010 has 35 draws up close. The 3,645 placements include steel, poles, braces, 288 joint heads, mortar pads, ladder, three cabinets, four curved cables, 584 standoffs, 44 clips, rim fasteners, 1,044 collars and as many globes. The two painted outlines, folded skirt, badge, bulbs, sockets, enamel, returns and neon account for 258,320 triangles with the supports."
+      },
+      {
+        "basis": "measured",
+        "text": "Geometry templates alone would transfer 661,708 bytes gzip. Sending press profiles and tube paths alongside the instance columns brought the first detail tile to 99,802. An anchored assembly keeps it in one tile even when it crosses two grid lines. The initial skyline separately split into three. Reusing the one anchor for the distant model fixed that."
+      },
+      {
+        "basis": "measured",
+        "text": "Matched every transform, vertex column and index at 64, 128 and 192 m against 010. Worst matrix or color difference was 0.000001946, the second UV differed by one float step, and both 800 square light maps, the 2048 by 1600 weathering map and the 2048 by 768 contact mask matched byte for byte in the default sun."
+      },
+      {
+        "basis": "measured",
+        "text": "The first 308 desktop and 308 compact stills flagged 12 and 20. Seven desktop views saw light leaking through the back of the pleats. Using both sides for the directional cast cut the changed part of skirt 5 from 7.321% to 0.0011%. All 130 trial views passed. Restoring the 288 joint heads to the separate projection brings that pass to 89,836 triangles."
+      }
+    ],
+    "conclusion": "Send the outlines and lamp rows in the tile and make the same molds in the compiler and browser. Give the cast steel, enamel and fittings their correct shadow passes. The river can use the original coarser globe profile.",
+    "application": "Keep the placements, both light textures and the direct-only mask. Budget the old 35 draws, 42 MiB and 314,000 shadow triangles inside the caps. Include the molds, masks and reflected profile in tests. Check the default and short near planes separately.",
+    "limitations": "The geometry inventory used the full desktop profile with a dummy canvas and no render target. It compared the generated arrays. Browser views cover the canvas art, depth render and compact variants. The first comparison still had an extra reflection at 160 m.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T17:00:26.450Z",
+    "timestamp": "2026-12-28T17:17:38.432Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 15388930,
+      "cachedInputTokens": 15258523,
+      "outputTokens": 33538,
+      "reasoningTokens": 7670
+    },
+    "question": "How does the Grain Belt sign cast shadows and light its painted panels in 010?"
+  },
+  {
+    "id": "cap-inspection",
+    "components": [
+      "sign",
+      "renderer",
+      "camera",
+      "bulbs",
+      "reflections"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "With the original 0.64 m near plane, 010 clipped whole rows of bulbs and the cable beside the cabinets. At a fixed 0.11 m the two builds passed all 5,504 walking frames after the directional cast fix. Raising the plane under the skirt while keeping a short plane at the lights limits changes on the ground."
+      },
+      {
+        "basis": "measured",
+        "text": "A first box extending down to the street moved 11.158% of the pedestal view. Keeping the height limits near the steel reduced that to a pixel. Tapering from 0.085 to 0.64 m flagged 105 desktop and 96 compact views of 308, and 6,264 of 18,816 steps against 010 at its default."
+      },
+      {
+        "basis": "measured",
+        "text": "Replaying 010 at 0.085 m cleared 178 of 178 desktop and 178 of 178 compact pairs. The 11,392 matching steps passed too. Largest changed areas were 0.1713%, 0.2755% and 0.3369%. All other steps passed against the default lens. Compact stills retain two exceptions over the crossing at 0.533% at night and 0.641% by day."
+      },
+      {
+        "basis": "measured",
+        "text": "At 160 m the bright tubes gave a 0.54% desktop and 1.57% compact difference at night. Keeping small light sources in the distant profile cut these to 0.033% and 0.067%. The cast profile includes the joint heads. None of 42 scene probes skipped for memory and 28 rays resolved to four sign builders."
+      },
+      {
+        "basis": "measured",
+        "text": "The complete sign now arrives via the tile. A trial opening pack with three resized initial material levels showed the underside of the deck on the first frame. The busy machine took 6.82 and 6.69 seconds, so repeat in isolation."
+      }
+    ],
+    "conclusion": "Tighten the transition around the elevated work. Keep the 010 plane on the ground. Compare close views twice because the old plane can hide an entire fitting. Keep the dim and bright sources at distance.",
+    "application": "Include the smooth camera range on the tile, the second set of close controls, the joint heads and reflected profiles. Test the opening packet separately.",
+    "limitations": "Matching near planes isolates the geometry. It does not assert identical clipping by default. All crossing tiles were present at the two compact exceptions, with 26 draws held back in one pass. The small residuals include skyline differences and highlights.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T17:17:46.186Z",
+    "timestamp": "2026-12-28T17:34:17.541Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 24742434,
+      "cachedInputTokens": 24646253,
+      "outputTokens": 30869,
+      "reasoningTokens": 6187
+    },
+    "question": "Where should the camera, water and light maps change level as visitors approach the sign?"
+  },
+  {
+    "id": "opening-cost",
+    "components": [
+      "sign",
+      "viewer",
+      "renderer",
+      "camera",
+      "bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Bundling the visible held tiles at the opening camera took 364,844 compressed bytes. The pack includes the tile bodies, required profiles and patterns in front of the viewer. Three more WebP materials can start at their third mip. They replace themselves with the full original images through the same queue as all other tile resources."
+      },
+      {
+        "basis": "measured",
+        "text": "The catalog of 1,653 tiles was identical after a round trip through the new survey rows. It took about 16 ms to decode on this Mac and saved about 79 kB gzipped. Rebuilding with smaller background charts saved another 126 kB and passed all 100 selected stills. Keep the existing charts to maintain the resolution."
+      },
+      {
+        "basis": "measured",
+        "text": "The first catalog trial scored 6.13 / 6.13 seconds compact and desktop. Preloading the opening packet in the header moved that to 6.57 / 6.65 in separate timing checks. Shadow calls moved before the sky only waited longer. Deferring the survey until after the shaders start got to 6.09 / 6.03."
+      },
+      {
+        "basis": "measured",
+        "text": "The first eager material trial generated nine shader errors per layout. The sign relies on a shared filter. Installing it once for each receiver fixed that. The first compact visit then took 6.65 seconds and a repeat took 5.91. The standard ride measured 5.88 / 5.96 with 2,847,173 bytes, zero late frames and p99 of 16.8 ms in both."
+      },
+      {
+        "basis": "measured",
+        "text": "Against 010 the peak storage estimate fell from 546.5 to 435.5 MiB compact and 869.1 to 753.6 desktop. CPU submission p95 rose from 4.3 to 4.4 and 3.7 to 5.1 ms, within target. An extra departure and return after eviction took 193 ms on one compact frame."
+      }
+    ],
+    "conclusion": "Let the browser compile the first materials while it receives the survey. Spend the first packet on the scenery the camera faces. Use a narrow queue for later fetches so the initial stream remains responsive.",
+    "application": "Use an indexed opening packet with a regular fetch fallback, the existing embedded resources in standalone builds, and exact coordinates in the catalog. Keep the original charts. Probe the departure and return next.",
+    "limitations": "One Mac, Chrome 159 and an emulated 5 Mbps connection with 100 ms latency. Timings vary with cold compilation. Some storage and return probes overlapped. The opening frames were captured after the first control movement, at slightly different heights.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T17:34:54.893Z",
+    "timestamp": "2026-12-28T17:44:48.124Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7145008,
+      "cachedInputTokens": 7065579,
+      "outputTokens": 16862,
+      "reasoningTokens": 4597
+    },
+    "question": "Which resources need to arrive with the camera?"
+  },
+  {
+    "id": "revisit-lamps",
+    "components": [
+      "sign",
+      "renderer",
+      "camera",
+      "viewer"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "On an unprepared jump from the opening to Tyler Street, 340 frames away and back again, the worst return submission was 192.8 ms compact and 189.5 ms desktop, producing one 183 ms interval in each layout. An earlier short absence did not evict the tile."
+      },
+      {
+        "basis": "measured",
+        "text": "Hold the prepared finish on the same pool entry as its required geometry. Unlike a normal spare this entry can survive the idle timeout. Pressure releases idle ordinary tiles first and then these prepared tiles. A context loss releases the products. Both resource lifetime tests passed."
+      },
+      {
+        "basis": "measured",
+        "text": "With the cache, the worst return submission fell to 6.9 / 7.2 ms and the worst interval was 16.8 ms on both. No required resource skipped. WebGL peaks were 471.5 / 792.5 MiB compared with 546.5 / 869.1 on 010. Live storage on returning home was 340.5 / 634.3 MiB."
+      },
+      {
+        "basis": "measured",
+        "text": "The compact storage probe still exceeded 25 ms once on frame one at the opening. The same miss occurred before this change. A dedicated trace found zero late frames in 417 compact frames and a slowest render of 14.7 ms, with 13 ms in tile updates. The short 010 control needed only 62 frames to finish and also had no misses."
+      },
+      {
+        "basis": "measured",
+        "text": "71 of 72 full-resolution stills matched the preceding sign build within the review threshold. Against 010, the long compact view retained 0.627% changed by day and 0.564% at night. The crossing remains complete, with differences near the skyline and distant lamps beyond the river."
+      }
+    ],
+    "conclusion": "Keep procedural light maps with the tile that paid for them, including its static projection, until actual memory pressure. A return to the tile then needs only to assemble the meshes.",
+    "application": "Retain the prepared product by manifest within the entry. Release it under the hard cap and on context loss. Keep the five-second limit for ordinary spares. Record the first-frame miss separately from the improvement on return.",
+    "limitations": "The two homes are teleports, with one heading and time of day. The storage probe instruments WebGL. Its opening can be affected by shader compilation and traffic from other jobs. Cold re-entry after pressure is still possible. Check the full ride without profiling.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T17:44:58.160Z",
+    "timestamp": "2026-12-28T17:48:47.782Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4275739,
+      "cachedInputTokens": 4251418,
+      "outputTokens": 6487,
+      "reasoningTokens": 1326
+    },
+    "question": "How do we avoid rebuilding the sign on the way back without taking memory from nearer scenery?"
+  },
+  {
+    "id": "full-grid",
+    "components": [
+      "renderer",
+      "buildings",
+      "every-bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "A 128 m compilation covers 245 places and 1,653 tiles. Of these, 719 have a detail packet and 615 carry ground. All four widths kept 251,408 individually placed models including instances from shared meshes. Every warm build skipped all places and tiles."
+      },
+      {
+        "basis": "measured",
+        "text": "Across the standard ride once and three focus routes without repeated lead-ins, 7,200 poses produced p95 candidate tile counts of 201, 71, 40 and 28 at widths of 64, 128, 192 and 256 m. The corresponding compressed detail bodies total 3,425,033, 2,973,832, 3,395,238 and 3,306,914 bytes at p95."
+      },
+      {
+        "basis": "measured",
+        "text": "128 m incurred 85,357 more surface triangles after cutting than the unsplit geometry, against 178,862 at 64 m and 58,918 at 192. Required draw counts at p95 before selection are 850, 433, 390 and 350 in order of width. The 256 m city saved 2.34 MB in total packets over 128 m but its largest tile rose from 45.49 to 50.97 MB."
+      },
+      {
+        "basis": "measured",
+        "text": "The first full suite passed 300 of 312 tests. Seven failures list four newly streamed files as unknown. The global texture probe measured 72, then 73 after another tile arrived, then 68 as all five flight textures left. At Stone Arch, one section of bridge was visible even when the section serving as its anchor was not."
+      }
+    ],
+    "conclusion": "Keep 128 m. It has the lowest p95 candidate bytes with a smaller cost per tile than 192 and 256 m. The 64 m grid is too expensive in base draws, clipped geometry and metadata.",
+    "application": "Count the actual published resources, including terrain, patterns and artwork, and include the site origin in the authorship probe. Test both cached builds and uncached place cuts. Track active hardware and individual map releases directly.",
+    "limitations": "The demand calculation counts candidates before occlusion, budget caps and hysteresis. Published bytes include unused packets. The grid report separates whole-city publication, resources reachable from the tiles, and the catalog. No whole-city total is a simultaneous frame measurement.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T17:49:32.615Z",
+    "timestamp": "2026-12-28T17:54:14.571Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 5893268,
+      "cachedInputTokens": 5856295,
+      "outputTokens": 8560,
+      "reasoningTokens": 2076
+    },
+    "question": "Which grid width balances tile cost and rebuilds across the finished city?"
+  },
+  {
+    "id": "tile-lifetimes",
+    "components": [
+      "renderer",
+      "viewer",
+      "bridge",
+      "sky",
+      "vegetation",
+      "sign"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Both the bridge and park had the same cap. On the way west the bridge still had the cap but its anchor tile was gone. Inspect the actual resources of all admitted sections. The URL stayed the same across three views and the ray hit the painted steel at the end."
+      },
+      {
+        "basis": "measured",
+        "text": "A late surface texture changed the live count from 72 to 73 before the five high altitude maps expired. Their deletion left 68. Counting the five WebGL objects directly passed. The material test saw all eight full resolution images and exactly four attempts for the deliberately damaged gravel."
+      },
+      {
+        "basis": "measured",
+        "text": "A night context loss changed 18 pixels by one level. Refreshing only the canopy projection left those behind. Setting the directional refresh flag on its own made about 109,000 pixels differ, as it cleared directional shadows written by tile meshes. Resetting the sun before the next draw lets the engine replay all casters. One trial then matched exactly and another differed in one pixel by four levels."
+      },
+      {
+        "basis": "measured",
+        "text": "The mill skyline separates structural casters from trim. In one packet the shadow prefix contains 3,670 of 5,962 faces. Checking a complete boundary, trace origins and emissive returns passed. The first full rerun since these fixes passed the restoration test."
+      }
+    ],
+    "conclusion": "Measure what was loaded or released for each tile. Whole-scene totals and the anchor for a long place cannot tell whether a particular resource was present. Replay the full directional shadow pass after a new leaf texture.",
+    "application": "Track actual flight textures through deletion, preserve the exact restoration assertion, distinguish the shadow prefix, and observe hardware on all admitted tiles. Keep the test for a single fetch and the click through its original model unchanged.",
+    "limitations": "The lost context probe moves with live frame times. The one-pixel residual did not occur on every run. The flight image checks use Chrome and ImageBitmap, with the fallback path still usable in the viewer.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T17:54:29.569Z",
+    "timestamp": "2026-12-28T18:00:25.319Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 7457823,
+      "cachedInputTokens": 7431554,
+      "outputTokens": 9874,
+      "reasoningTokens": 3956
+    },
+    "question": "How can a test distinguish resource release, visibility and a changed pixel?"
+  },
+  {
+    "id": "garden-smoke",
+    "components": [
+      "renderer",
+      "viewer",
+      "vegetation"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The recipe in the guide made a flower and a shrub in tile -9,0. Recompiling after changing the shrub height from 1.50 to 1.49 in the same Node process marked garden as changed but returned the original tile from the module cache. The viewer itself already uses a new process."
+      },
+      {
+        "basis": "measured",
+        "text": "Isolating even a single missed recipe and refreshing discovery in the compiler made the same change rebuild garden and only -9,0. A test now extracts that code from the guide, adds it after importing the compiler, checks the packet changes, then restores it and reuses both cached records."
+      },
+      {
+        "basis": "measured",
+        "text": "In a disposable copy of the entire city the garden mounted with 379 triangles. A first ray went between leaves to a Graco flower. A second view at [-1135, 2.9, 60] with yaw 0, pitch -0.4196 and field of view 56 put the shrub under the center ray. The inspector returned garden, shrub and line 5 of border."
+      }
+    ],
+    "conclusion": "An unchanged server process must never put old module contents under a new source fingerprint. A worker can import the entire updated dependency chain and release it once the batch has been written.",
+    "application": "Discover paths per build. Read changed builders and uncached model signatures in fresh workers. Document the exact file and camera, and keep the actual guide example in a regression test.",
+    "limitations": "The example deliberately sits on the same island as Graco. It is for demonstrating the compiler and inspection. No fictitious garden was added to the production city. The smoke test used Chrome in the compact layout.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T18:00:27.683Z",
+    "timestamp": "2026-12-28T18:03:49.137Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4635856,
+      "cachedInputTokens": 4622030,
+      "outputTokens": 5931,
+      "reasoningTokens": 1787
+    },
+    "question": "Can an author follow the guide, edit one plant and rebuild only its tile?"
+  },
+  {
+    "id": "real-cache",
+    "components": [
+      "renderer",
+      "viewer",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The original scale script expected the opening to be empty. At rest it now contains 45 compact detail tiles, plus ground, groves, horizon and static geometry. It checked the entire resident and streamed city against a 40 or 80 MiB streaming share. None of the first 10 compact stops skipped required resources."
+      },
+      {
+        "basis": "measured",
+        "text": "At 5 Mbps the first compact Tyler visit requested 1,535,203 bytes. After the short trip to Graco the return transferred 691,890 bytes. The desktop return also fetched 857 bytes. The five-second expiry was still in effect. An early cleanup above 65% was counting the costly retained projection against the allowance for normal spare tiles."
+      },
+      {
+        "basis": "measured",
+        "text": "Instrument a separate unoccupied view at [0, 1.85, 2630] facing away from the city. The nearest detail envelope in the survey snapshot was over 1,200 m away after allowing for holds. Count resident bytes, retained products and material entries separately at rest. Charge all of them throughout, including peaks."
+      }
+    ],
+    "conclusion": "Do not spend the idle allowance on products held until pressure. Enforce the total cap at all times. Require zero ordinary pages after the last idle stop and zero downloads on the short return.",
+    "application": "Record inventory through the inspector, test idle and hard eviction, keep the same camera ride with an extra empty viewpoint and rerun the full city checks. Compare on-screen motion with 010 independently.",
+    "limitations": "These first figures are from the original scale route, one copy, with the full city. Some cold visits overlapped other work. The scale harness measures a series of jumps. Evidence for normal flight comes from the benchmark.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T18:06:12.631Z",
+    "timestamp": "2026-12-28T18:09:13.339Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4217608,
+      "cachedInputTokens": 4197995,
+      "outputTokens": 5619,
+      "reasoningTokens": 2144
+    },
+    "question": "How much unused scenery stays in memory on a return trip?"
+  },
+  {
+    "id": "visited-grounds",
+    "components": [
+      "viewer",
+      "renderer",
+      "every-bridge",
+      "parkway"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "The east bank ray that still fails at 8,261 m hits both tubes of the freeway barrier, at y=4.52–4.96. A ray 0.65 m west hits the roadway at y=3.78. The Fifth Street crossing ends at (1051.2, −1415.2) at 7.88 m while the ground there is 3.17 m. Ground at the next two path nodes is 2.87 and 2.89 m. Extending just one segment would still end over 5 m above the shoulder."
+      },
+      {
+        "basis": "measured",
+        "text": "The west and east bank sweeps find no unsupported samples over 17,582.3 and 18,959.4 m. The separate tracked sidewalk lines produce up to 101.0 m without support and up to 116.6 m of obstruction on Ford Parkway. Franklin and Lake return smaller discrepancies. These lines cross the modeled curbs, rails and ends of spans."
+      },
+      {
+        "basis": "observed",
+        "text": "The gorge roadway loft places the two raised walks within its own straight cross section. The crossing report instead follows independent survey polylines at recorded heights. Assigning floors to those lines would sometimes put the camera outside the sidewalk."
+      }
+    ],
+    "conclusion": "The earlier Fifth Street exception needs an approach redesign, beyond a conversion. The gorge survey and continuous movement on the rendered pavement measure different things.",
+    "application": "Keep the crossing, its pictured shortfall and the full survey. Retain the strict bank check. Keep measured walking heights tied to actual geometry.",
+    "limitations": "The strict bank check remains red for one metre. A matching height digest identifies preserved behavior and cannot certify obstacle-free travel along every recorded polyline.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T18:09:15.644Z",
+    "timestamp": "2026-12-28T18:14:15.345Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1966515,
+      "cachedInputTokens": 1917381,
+      "outputTokens": 10550,
+      "reasoningTokens": 877
+    },
+    "question": "Which remaining route discrepancies belong to the walked surface and which to the older survey?"
+  },
+  {
+    "id": "last-drawn",
+    "components": [
+      "viewer",
+      "renderer",
+      "tyler-street"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "A continuously moving compact camera had five idle pages at the first return and four at the second. After a full pan and 320 stationary frames both had zero. Facing out of the city emptied all tile entries except retained maps and material handles."
+      },
+      {
+        "basis": "measured",
+        "text": "Three compact releases grew from 848 to 856 to 864 buffers in equal 5,476-byte steps. The eight allocations had interleaved template vertices and indices. Three more releases with a drawn owner returned to 834 buffers and exactly 45,753,556 buffer bytes every time."
+      },
+      {
+        "basis": "observed",
+        "text": "The last shape to retire can be culled for its entire life. Three installs its release listener on drawn geometry. Removing shared attributes from every drawn geometry and asking the unseen last one to release them leaves their WebGL buffers live."
+      }
+    ],
+    "conclusion": "Use a geometry known to have drawn the shared attributes to dispose them when the final instance retires.",
+    "application": "Remember a drawn owner in visible and shadow passes. Test retiring it before a never-drawn neighbor. Retain the second release comparison for each device.",
+    "limitations": "Timing varies during network arrivals. The compact trace isolates one full city on the local GPU. A stable buffer count does not establish sustained handset performance.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T18:14:24.999Z",
+    "timestamp": "2026-12-28T18:27:54.484Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 4034763,
+      "cachedInputTokens": 4004565,
+      "outputTokens": 9655,
+      "reasoningTokens": 1730
+    },
+    "question": "Can a pan distinguish demand for city tiles from a leak on the next visit?"
+  },
+  {
+    "id": "final-city-check",
+    "components": [
+      "viewer",
+      "renderer",
+      "every-bridge"
+    ],
+    "directions": [
+      "scene",
+      "implementation"
+    ],
+    "promptRefs": [
+      "launch"
+    ],
+    "findings": [
+      {
+        "basis": "measured",
+        "text": "Standard startup fell from 2,980,146 to 2,847,486 bytes. Both profiles delivered 16.8 ms p99 with zero late frames. Compact and desktop peak WebGL storage fell from 546.5 and 869.1 to 474.3 and 792.4 MiB. Submission p95 rose to 5.1 and 5.7 ms."
+      },
+      {
+        "basis": "measured",
+        "text": "Compact crossing stalled around 183 ms at frames 2757 and 2755. An isolated repeat hit 2757 and 2759. At the first miss the CPU submitted for 189.8 ms on focus9 with no change in programs or texture count. Miller had one late compact frame which did not repeat."
+      },
+      {
+        "basis": "measured",
+        "text": "Both final viewer suites passed 312 of 313. The reduced-motion night screenshot differed after WebGL restoration. All 6,496 Mill District frames ran on time. The comparison flagged 17 compact day, 14 desktop day and three desktop night frames, all during loading."
+      }
+    ],
+    "conclusion": "Hold the showcase merge. Faster startup and lower memory do not resolve a repeated hitch or failed recovery.",
+    "application": "Archive the conversion for inspection. Profile the compact night flyover and compare restoration pixels before a sustained phone trial.",
+    "limitations": "The earlier Pixel measurements cover an intermediate build. ADB no longer lists a device. The Fifth Street break remains. Timing alone does not identify the cause of the stall.",
+    "outcome": "applied",
+    "startedAt": "2026-12-28T18:28:10.887Z",
+    "timestamp": "2026-12-28T18:54:05.284Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1519890,
+      "cachedInputTokens": 1511060,
+      "outputTokens": 3012,
+      "reasoningTokens": 601
+    },
+    "question": "Do the final rides, routes and every frame of the Mill District still hold?"
+  }
+]

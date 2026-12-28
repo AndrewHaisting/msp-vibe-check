@@ -1,0 +1,1659 @@
+[
+  {
+    "id": "mill-ruins-mprb",
+    "title": "Mill Ruins Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/mill_ruins_park/"
+  },
+  {
+    "id": "ride-osm",
+    "title": "OpenStreetMap riverfront features between Plymouth and Washington",
+    "type": "geospatial_dataset",
+    "publisher": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/#map=15/44.9846/-93.2546"
+  },
+  {
+    "id": "river005-3dep",
+    "title": "USGS 3DEP LiDAR Point Clouds",
+    "type": "geospatial_dataset",
+    "url": "https://registry.opendata.aws/usgs-lidar/",
+    "publisher": "US Geological Survey",
+    "locators": {
+      "mississippi": {
+        "label": "MN_CentralMissRiver_4_B22, ground samples in the bridge coordinate frame",
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json"
+      }
+    }
+  },
+  {
+    "id": "north-star-light",
+    "title": "Lawrence Sign renovates North Star Blankets historical sign",
+    "type": "other",
+    "publisher": "Lawrence Sign via PRWeb",
+    "url": "https://www.prweb.com/releases/lawrence_sign_renovates_north_star_blankets_historical_sign/prweb13415918.htm"
+  },
+  {
+    "id": "millcity-preservation",
+    "title": "Preservation at Mill City Museum",
+    "type": "other",
+    "publisher": "Minnesota Historical Society",
+    "url": "https://www.mnhs.org/millcity/learn/preservation"
+  },
+  {
+    "id": "elevator-one",
+    "title": "Washburn Crosby Elevator Number One",
+    "type": "photograph",
+    "publisher": "Downtown Minneapolis Neighborhood Association",
+    "url": "https://www.thedmna.org/historic-signage/washburn-crosby-elevator-number-one/"
+  },
+  {
+    "id": "washburn-ruins",
+    "title": "Mill City Museum",
+    "type": "photograph",
+    "publisher": "MSR Design",
+    "url": "https://msrdesign.com/projects/mill-city-museum/"
+  },
+  {
+    "id": "north-star-wool",
+    "title": "North Star Woolen Mill",
+    "type": "photograph",
+    "publisher": "Downtown Minneapolis Neighborhood Association",
+    "url": "https://www.thedmna.org/historic-signage/north-star-woolen-mill/"
+  },
+  {
+    "id": "north-star-refit",
+    "title": "North Star Lofts iconic sign rehabilitation project",
+    "type": "other",
+    "publisher": "FirstService Residential",
+    "url": "https://www.fsresidential.com/minnesota/news-events/press-releases/north-star-lofts-iconic-sign-rehabilitation-projec/"
+  },
+  {
+    "id": "guthrie-stairs",
+    "title": "Guthrie steps",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Guthrie_steps.jpg"
+  },
+  {
+    "id": "guthrie-park",
+    "title": "Guthrie Theater from Gold Medal Park",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_April_2025_46_%28Guthrie_Theater_from_Gold_Medal_Park%29.jpg"
+  },
+  {
+    "id": "guthrie-facts",
+    "title": "Guthrie Theater project fact sheet",
+    "type": "other",
+    "publisher": "Guthrie Theater",
+    "url": "https://www.guthrietheater.org/globalassets/8-footer/b-for-press/for-press/guthrie_factsheet.pdf#page=2"
+  },
+  {
+    "id": "guthrie-matinee",
+    "title": "Student Matinee Guide, architecture",
+    "type": "other",
+    "publisher": "Guthrie Theater",
+    "url": "https://www.guthrietheater.org/globalassets/7-education/student-matinees/studentmatineeguide.pdf#page=15"
+  },
+  {
+    "id": "guthrie-plans",
+    "title": "Guthrie Theater, elevations and sections",
+    "type": "other",
+    "publisher": "Ateliers Jean Nouvel",
+    "url": "https://www.jeannouvel.com/en/projects/theatre-guthrie/"
+  },
+  {
+    "id": "guthrie-walk",
+    "title": "Under the Walkway",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Under_the_Walkway_-_Guthrie_Theater_-_Minneapolis%2C_MN_-_panoramio.jpg"
+  },
+  {
+    "id": "guthrie-overhang",
+    "title": "Guthrie cantilevered lobby",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Guthrie_cantilevered_lobby.jpg"
+  },
+  {
+    "id": "guthrie-lights",
+    "title": "Guthrie Theater at night, March 2007",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Guthrie_Theater-night-2007-03-12.jpg"
+  },
+  {
+    "id": "guthrie-west",
+    "title": "Guthrie from the parkway",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Guthrie-North.jpg"
+  },
+  {
+    "id": "guthrie-sunset",
+    "title": "Guthrie Theater at sunset",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:2023-0902-Guthrie_Theater-Sunset.jpg"
+  },
+  {
+    "id": "central-river",
+    "title": "Central Mississippi Riverfront Regional Park Master Plan · circulation, pp. 40–46 of PDF",
+    "url": "https://www.minneapolisparks.org/_asset/d6kv9t/central_riverfront_masterplan_approved.pdf#page=42",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "type": "government_record"
+  },
+  {
+    "id": "mn-osm",
+    "title": "Minnesota OpenStreetMap extract",
+    "url": "https://download.geofabrik.de/north-america/us/minnesota.html",
+    "publisher": "OpenStreetMap contributors via Geofabrik",
+    "type": "geospatial_dataset",
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  {
+    "id": "hennepin-anchors",
+    "title": "Design of a Suspension Bridge Anchorage System · figure 1, printed pp. 41–42",
+    "url": "https://www.bscesjournal.org/wp-content/uploads/CEP-Vol-8-No-1.pdf#page=44",
+    "publisher": "Civil Engineering Practice, Boston Society of Civil Engineers Section",
+    "type": "engineering_document"
+  },
+  {
+    "id": "first-park",
+    "title": "First Bridge Park · river walk, seating wall, sculpture and old anchors",
+    "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html",
+    "publisher": "Marjorie Pitz, Landscape Architecture",
+    "type": "photograph"
+  },
+  {
+    "id": "usgs-3dep",
+    "title": "3DEP Entwine point tiles, MN Central Mississippi River 4 B22",
+    "url": "https://registry.opendata.aws/usgs-lidar/",
+    "publisher": "USGS",
+    "type": "geospatial_dataset",
+    "locators": {
+      "central": {
+        "label": "MN_CentralMissRiver_4_B22",
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/ept.json"
+      }
+    }
+  },
+  {
+    "id": "metro-mississippi",
+    "title": "USBR 45 & 45A / MRT panel maps, Metro Mississippi",
+    "type": "map",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://edocs-public.dot.state.mn.us/edocs_public/DMResultSet/download?docId=37168575",
+    "locators": {
+      "ford": {
+        "label": "PDF p. 6, gorge distances and directions at the Ford ramps",
+        "url": "https://edocs-public.dot.state.mn.us/edocs_public/DMResultSet/download?docId=37168575#page=6"
+      }
+    }
+  },
+  {
+    "id": "gorge-park",
+    "title": "Mississippi River Gorge Regional Park",
+    "publisher": "City of Saint Paul",
+    "type": "government_record",
+    "url": "https://www.stpaul.gov/facilities/mississippi-river-gorge-regional-park",
+    "locators": {
+      "bluff": {
+        "label": "Bike and pedestrian trail along Mississippi River Boulevard"
+      }
+    }
+  },
+  {
+    "id": "olson",
+    "title": "New north Minneapolis riverfront trail connection is open!",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://content.govdelivery.com/accounts/MNPARKREC/bulletins/4193459",
+    "locators": {
+      "bnsf": {
+        "label": "26th Avenue North to Ole Olson Park beneath the railroad",
+        "url": "https://content.govdelivery.com/attachments/fancy_images/MNPARKREC/2026/05/13761401/6917582/north-minneapolis-trail-connection-aerial-05-26-26-_crop.jpg"
+      },
+      "promenade": {
+        "label": "May 26, 2026, two paths at Ole Olson Park",
+        "url": "https://content.govdelivery.com/attachments/fancy_images/MNPARKREC/2026/05/13761284/6917581/ole-olson-park-5-26-2026-h8_crop.jpg"
+      }
+    }
+  },
+  {
+    "id": "upper-harbor",
+    "title": "Grand opening of Upper Harbor Park",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "type": "government_record",
+    "url": "https://www.minneapolisparks.org/news/2026/09/14/join-us-at-the-grand-opening-of-upper-harbor-park-on-saturday-september-19/",
+    "locators": {
+      "entrance": {
+        "label": "Access at Dowling Avenue and planned extensions"
+      }
+    }
+  },
+  {
+    "id": "river005-mn",
+    "title": "OpenStreetMap Minnesota extract",
+    "type": "geospatial_dataset",
+    "publisher": "Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/minnesota.html",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "locators": {
+      "south": {
+        "label": "Way 23113477, Hennepin toward downtown",
+        "url": "https://www.openstreetmap.org/way/23113477"
+      },
+      "north": {
+        "label": "Way 23113479, Hennepin toward Nicollet Island",
+        "url": "https://www.openstreetmap.org/way/23113479"
+      },
+      "bend": {
+        "label": "Ways 422269549, 1079695303, 422269548, 139633886 and 1024879838 at 1st Street",
+        "url": "https://www.openstreetmap.org/way/139633886"
+      },
+      "westbank": {
+        "label": "Promenade, cross-link and forks. Ways 151368636, 1008655656, 1507996506, 1507996545 and 1539514895",
+        "url": "https://www.openstreetmap.org/way/1008655656"
+      },
+      "basin": {
+        "label": "Top of basin and guide wall, closed way 95773171",
+        "url": "https://www.openstreetmap.org/way/95773171"
+      },
+      "divided": {
+        "label": "Opposing lanes at Third Avenue, ways 1208333935 and 1208333933",
+        "url": "https://www.openstreetmap.org/way/1208333933"
+      },
+      "mezzanine": {
+        "label": "Park switchback, lawn, City Steps, play area and pavilion. Ways 890882264, 1247368437, 1247368438, 1219088553, 1219088554, 1247368436 and 324307572",
+        "url": "https://www.openstreetmap.org/way/890882264"
+      },
+      "westloop": {
+        "label": "Mississippi River Trail in Minnesota, west bank from Camden, including Washington Avenue, 2nd Street and West River Parkway",
+        "url": "https://www.openstreetmap.org/relation/2175906"
+      },
+      "eastloop": {
+        "label": "Minnesota alternate, Marshall Street, East Bank Trail, Nicollet Island, campus and Saint Paul",
+        "url": "https://www.openstreetmap.org/relation/3365974"
+      },
+      "campus": {
+        "label": "Paths 704086795 and 704086796, parallel East River Parkway ways 704086793 and 704086794",
+        "url": "https://www.openstreetmap.org/way/704086796"
+      },
+      "gorgeends": {
+        "label": "Ways 180909312, 1104335719 and 23014299, approaches to Lock and Dam No. 1",
+        "url": "https://www.openstreetmap.org/way/1104335719"
+      },
+      "spans": {
+        "label": "Main channel bridges from Camden to Intercity, including the separate path ways. The loop build recipe lists IDs.",
+        "url": "https://www.openstreetmap.org/way/161610198"
+      }
+    }
+  },
+  {
+    "id": "campus-slope",
+    "title": "East River Parkway Slope Failure Assessment and Stabilization",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/park-care-improvements/park-projects/current_projects/east-river-parkway-slope-failure-assessment-and-stabilization/",
+    "locators": {
+      "crossing": {
+        "label": "Project location near Arlington Street and proposed stabilization north of Washington Avenue"
+      }
+    }
+  },
+  {
+    "id": "third-2440",
+    "title": "Bridge 2440 (Third Avenue Bridge) National Register of Historic Places Registration Form",
+    "type": "government_record",
+    "publisher": "Minnesota State Historic Preservation Office",
+    "url": "https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination_tcm36-619721.pdf"
+  },
+  {
+    "id": "third-rail",
+    "title": "Bridge 2440 (Third Avenue Bridge), nomination photographs 1–12",
+    "type": "photograph",
+    "publisher": "Minnesota State Historic Preservation Office",
+    "url": "https://mn.gov/admin/assets/CLG%20%26%20SRB_Bridge%202440%20%28Third%20Avenue%20Bridge%29_nomination%20photos_tcm36-619722.pdf"
+  },
+  {
+    "id": "east-bank-main",
+    "title": "St. Anthony Main",
+    "type": "photograph",
+    "publisher": "East Bank Works",
+    "url": "https://www.eastbankworks.org/st-anthony-main"
+  },
+  {
+    "id": "usno-sun",
+    "title": "Computing Approximate Solar Coordinates",
+    "url": "https://aa.usno.navy.mil/faq/sun_approx",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "usno-alt",
+    "title": "Computing Altitude and Azimuth",
+    "url": "https://aa.usno.navy.mil/faq/alt_az",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "usno-sidereal",
+    "title": "Computing Approximate Sidereal Time",
+    "url": "https://aa.usno.navy.mil/faq/GAST",
+    "publisher": "U.S. Naval Observatory",
+    "type": "other"
+  },
+  {
+    "id": "gold-medal-design",
+    "title": "Gold Medal Park design and history",
+    "type": "other",
+    "publisher": "Gold Medal Park Conservancy",
+    "url": "https://www.goldmedalpark.org/design/"
+  },
+  {
+    "id": "remembrance-architecture",
+    "title": "35W Bridge Remembrance Garden",
+    "type": "other",
+    "publisher": "Tadd Kreun, FASLA, Landscape Architect and Specifier News",
+    "url": "https://landscapearchitect.com/landscape-articles/35w-bridge-remembrance-garden"
+  },
+  {
+    "id": "water-works-enter",
+    "title": "Water Works Park Pavilion",
+    "type": "other",
+    "publisher": "ENTER, AIA Minnesota",
+    "url": "https://www.entermn.com/articles/water-works-park-pavilion"
+  },
+  {
+    "id": "water-works-park",
+    "title": "Water Works at Mill Ruins Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/water-works-at-mill-ruins-park/",
+    "locators": {
+      "planting": {
+        "label": "Site features and history, first phase completed summer 2021"
+      },
+      "steps": {
+        "label": "View upstream from City Steps to Third Avenue, 15 July 2021",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/07/Water-Works-_7-15-21_L02.jpg"
+      },
+      "rail": {
+        "label": "Open railing at lawn edge, 12 May 2021",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/05/Water-Works_5-12-21_L13.jpg"
+      }
+    }
+  },
+  {
+    "id": "a-mill-reuse",
+    "title": "A-Mill Artist Lofts",
+    "type": "other",
+    "publisher": "BKV Group",
+    "url": "https://bkvgroup.com/projects/a-mill-artist-lofts/"
+  },
+  {
+    "id": "pillsbury-roof",
+    "title": "Pillsbury A-Mill Complex",
+    "type": "photograph",
+    "publisher": "Chad Davis Photography",
+    "url": "https://chaddavis.photography/sets/pillsbury-a-mill-complex-minneapolis/"
+  },
+  {
+    "id": "sam-terrace",
+    "title": "Discover St. Anthony Main in Northeast Minneapolis",
+    "type": "photograph",
+    "publisher": "Meet Minneapolis",
+    "url": "https://www.minneapolis.org/things-to-do/itineraries/52-must-sees/st-anthony-main/"
+  },
+  {
+    "id": "main-night",
+    "title": "St Anthony Main at night",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:St_Anthony_Main_at_night.JPG"
+  },
+  {
+    "id": "mndot-nicollet",
+    "title": "Minneapolis Jct. to TFS, sheets 8 and 9, North and South Bridges at Nicollet Island",
+    "type": "government_record",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.dot.state.mn.us/passengerrail/pdfs/exhibit-2-station-stops-alt-routes.pdf#page=8"
+  },
+  {
+    "id": "dls-entrance",
+    "title": "DeLaSalle High School 1",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:DeLaSalle_High_School_1.jpg"
+  },
+  {
+    "id": "dls-west",
+    "title": "DeLaSalle High School door 1",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:DeLaSalle_High_School_door_1.jpg"
+  },
+  {
+    "id": "dls-facilities",
+    "title": "Facilities & Rentals - De La Salle High School",
+    "type": "other",
+    "publisher": "DeLaSalle High School",
+    "url": "https://www.delasalle.com/about/facilities-rentals"
+  },
+  {
+    "id": "dls-pitch",
+    "title": "DeLaSalle High School Athletic Field",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:DeLaSalle_High_School_Athletic_Field_(21895195329).jpg"
+  },
+  {
+    "id": "dls-stands",
+    "title": "DeLaSalle High School Stadium on Nicollet Island, Downtown Minneapolis",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:DeLaSalle_High_School_Stadium_on_Nicollet_Island,_Downtown_Minneapolis_(41759102450).jpg"
+  },
+  {
+    "id": "ifab-field",
+    "title": "Law 1 - The Field of Play",
+    "type": "other",
+    "publisher": "The International Football Association Board",
+    "url": "https://theifab.com/laws/2025-26/the-field-of-play/"
+  },
+  {
+    "id": "dls-door",
+    "title": "DeLaSalle High School door 2",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:DeLaSalle_High_School_door_2.jpg"
+  },
+  {
+    "id": "dls-arcade",
+    "title": "DeLaSalle High School rear",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:DeLaSalle_High_School_rear.jpg"
+  },
+  {
+    "id": "dls-clock",
+    "title": "DeLaSalle High School 2",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:DeLaSalle_High_School_2.jpg"
+  },
+  {
+    "id": "light-directory",
+    "title": "Lighthouses of the U.S. Minnesota",
+    "type": "other",
+    "publisher": "The Lighthouse Directory",
+    "url": "https://www.ibiblio.org/lighthouse/mn.htm"
+  },
+  {
+    "id": "boom-light-photo",
+    "title": "Boom Island Lighthouse (49788091628)",
+    "type": "photograph",
+    "publisher": "Mississippi Watershed Management Organization",
+    "url": "https://commons.wikimedia.org/wiki/File:Boom_Island_Lighthouse_(49788091628).jpg"
+  },
+  {
+    "id": "boom-park",
+    "title": "Boom Island Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/boom_island_park/"
+  },
+  {
+    "id": "park-tree-inventory",
+    "title": "msvcMPRB_ParkTrees_PROD",
+    "type": "geospatial_dataset",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://services.arcgis.com/afSMGVsC7QlRK1kZ/ArcGIS/rest/services/msvcMPRB_ParkTrees_PROD/FeatureServer"
+  },
+  {
+    "id": "north-loop-play",
+    "title": "Playground at James I Rice Park",
+    "type": "other",
+    "publisher": "North Loop Neighborhood Association",
+    "url": "https://northloop.org/directory/business/playground-at-james-i-rice-park/"
+  },
+  {
+    "id": "rice-pictures",
+    "title": "Park Series: North Loop Playground",
+    "type": "photograph",
+    "publisher": "MinneMama Adventures",
+    "url": "https://www.minnemamaadventures.com/2018/07/30/park-series-north-loop-playground/"
+  },
+  {
+    "id": "streets-island",
+    "title": "Walking All the Streets of Nicollet Island",
+    "type": "other",
+    "publisher": "Streets.mn",
+    "url": "https://streets.mn/2025/06/19/walking-all-the-streets-of-nicollet-island/"
+  },
+  {
+    "id": "island-charamana",
+    "title": "Nicollet Island on the Mississippi River, Minneapolis, MN USA (Travel)",
+    "type": "photograph",
+    "publisher": "Charamana Consulting",
+    "url": "https://charamana.com/2021/09/28/nicollet/"
+  },
+  {
+    "id": "nicollet-mprb",
+    "title": "Nicollet Island Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/nicollet_island_park/"
+  },
+  {
+    "id": "main-heating",
+    "title": "Main Energy Plant",
+    "type": "photograph",
+    "publisher": "University of Minnesota Campus Maps",
+    "url": "https://campusmaps.umn.edu/main-energy-plant"
+  },
+  {
+    "id": "main-energy",
+    "title": "UMN’s new Main Energy Plant helps reduce campus emissions by 50 percent",
+    "type": "photograph",
+    "publisher": "University of Minnesota",
+    "url": "https://twin-cities.umn.edu/news-events/umns-new-main-energy-plant-helps-reduce-campus-emissions-50-percent"
+  },
+  {
+    "id": "main-flue",
+    "title": "New U of M energy plant reuses energy to bolster efficiency",
+    "type": "photograph",
+    "publisher": "MPR News",
+    "url": "https://www.mprnews.org/story/2017/12/21/u-of-m-energy-plant-reuses-energy-to-bolster-efficiency"
+  },
+  {
+    "id": "ed-sciences",
+    "title": "Education Sciences Building",
+    "type": "photograph",
+    "publisher": "University of Minnesota Campus Maps",
+    "url": "https://campusmaps.umn.edu/education-sciences-building"
+  },
+  {
+    "id": "flats-queen",
+    "title": "Minneapolis Queen",
+    "type": "photograph",
+    "publisher": "Paradise Charter Cruises",
+    "url": "https://www.twincitiescruises.com/tour-our-fleet/minneapolis-queen/"
+  },
+  {
+    "id": "flats-park",
+    "title": "Bohemian Flats Park",
+    "type": "photograph",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/bohemian_flats_park/"
+  },
+  {
+    "id": "flats-dock",
+    "title": "Directions & Parking for The Minneapolis Queen",
+    "type": "photograph",
+    "publisher": "Paradise Charter Cruises",
+    "url": "https://www.twincitiescruises.com/directions-mississippi/"
+  },
+  {
+    "id": "wam-sah",
+    "title": "Frederick R. Weisman Art Museum",
+    "type": "other",
+    "publisher": "SAH Archipedia",
+    "url": "https://sah-archipedia.org/buildings/MN-01-053-0002"
+  },
+  {
+    "id": "wam-visit",
+    "title": "Weisman Art Museum, Minneapolis, MN USA (Art & Travel)",
+    "type": "photograph",
+    "publisher": "Charamana Consulting",
+    "url": "https://charamana.com/2022/08/28/wam/"
+  },
+  {
+    "id": "wam-river",
+    "title": "Weisman",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Weisman.jpg"
+  },
+  {
+    "id": "bruininks-kpf",
+    "title": "Robert H. Bruininks Hall (Science Teaching & Student Services Building)",
+    "type": "other",
+    "publisher": "Kohn Pedersen Fox",
+    "url": "https://www.kpf.com/project/robert-h-bruininks-hall-science-teaching-student-services-building"
+  },
+  {
+    "id": "bruininks-metal",
+    "title": "University of Minnesota Robert H. Bruininks Hall",
+    "type": "photograph",
+    "publisher": "MG McGrath",
+    "url": "https://mgmcgrath.com/projects/university-of-minnesota-robert-h-bruininks-hall/"
+  },
+  {
+    "id": "bruininks-campus",
+    "title": "Washington Avenue, downtown Minneapolis, and Weisman Art Museum",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Washington_Avenue%2C_downtown_Minneapolis%2C_and_Weisman_Art_Museum.jpg"
+  },
+  {
+    "id": "bruininks-entry",
+    "title": "Weisman Art Museum, University of Minnesota (35887343746)",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Weisman_Art_Museum%2C_University_of_Minnesota_%2835887343746%29.jpg"
+  },
+  {
+    "id": "bluff-fhwa",
+    "title": "Achieving Multimodal Networks, Building Tunnels for Future Trails, p. 56",
+    "type": "government_record",
+    "publisher": "Federal Highway Administration",
+    "url": "https://www.govinfo.gov/content/pkg/GOVPUB-TD2-PURL-gpo89898/pdf/GOVPUB-TD2-PURL-gpo89898.pdf#page=64"
+  },
+  {
+    "id": "bluff-inner",
+    "title": "Every Tunnel Tells a Story, opening photograph, upper right",
+    "type": "photograph",
+    "publisher": "Streets.mn",
+    "url": "https://streets.mn/2020/04/29/every-tunnel-tells-a-story-the-underground-passageways-of-saint-paul-and-minneapolis/"
+  },
+  {
+    "id": "sixth-greenway",
+    "title": "Central Mississippi Riverfront Regional Park master plan, Father Hennepin Bluff Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/_asset/899tbj/Central-Riverfront-Masterplan---FHP.pdf"
+  },
+  {
+    "id": "third-river",
+    "title": "Downtown Minneapolis skyline across the Mississippi River",
+    "url": "https://commons.wikimedia.org/wiki/File:Downtown_Minneapolis_skyline_across_the_Mississippi_River.jpg",
+    "publisher": "Guywelch2000 via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "fed-river",
+    "title": "Federal Reserve Bank of Minneapolis from across the river",
+    "url": "https://commons.wikimedia.org/wiki/File:Federal_Reserve_Bank_of_Minneapolis_from_across_river_2.jpg",
+    "publisher": "Innotata via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "island-skyline",
+    "title": "Minneapolis skyline from Nicollet Island",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_Skyline_from_Nicollet_Island_(47967304517).jpg",
+    "publisher": "Tony Webster via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "arch-skyline",
+    "title": "Minneapolis skyline from Stone Arch Bridge",
+    "url": "https://commons.wikimedia.org/wiki/File:Minneapolis_Skyline_from_Stone_Arch_Bridge,_Mill_District,_Minneapolis,_MN_-_51779947927.jpg",
+    "publisher": "w_lemay via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "hennepin-under-2010",
+    "title": "Underneath the Hennepin Avenue Bridge",
+    "publisher": "Wikimedia Commons",
+    "type": "photograph",
+    "url": "https://commons.wikimedia.org/wiki/File:Underneath_the_Hennepin_Avenue_Bridge.jpg",
+    "locators": {
+      "west": {
+        "label": "Looking inland from First Bridge Park",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Underneath_the_Hennepin_Avenue_Bridge.jpg"
+      }
+    }
+  },
+  {
+    "id": "pitz-first-bridge",
+    "title": "First Bridge Park",
+    "type": "photograph",
+    "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html",
+    "publisher": "Marjorie Pitz",
+    "locators": {
+      "photo-0": {
+        "label": "River edge looking toward Third Avenue",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#0"
+      },
+      "photo-1": {
+        "label": "Wall, paving and lighting",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#1"
+      },
+      "photo-2": {
+        "label": "Bronzes on the wall",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#2"
+      },
+      "photo-3": {
+        "label": "Turtles and trails",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#3"
+      },
+      "photo-4": {
+        "label": "Frogs",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#4"
+      },
+      "photo-5": {
+        "label": "Worm and turtle",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#5"
+      },
+      "photo-6": {
+        "label": "Animal tracks",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#6"
+      },
+      "photo-7": {
+        "label": "Spirit Island Split",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#7"
+      },
+      "photo-8": {
+        "label": "Bridge footings",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#8"
+      },
+      "photo-9": {
+        "label": "1855 pavement panel",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#9"
+      },
+      "photo-10": {
+        "label": "Etched panel",
+        "url": "https://www.marjoriepitz.com/Marjorie_Pitz/Landscape_Architecture/Pages/First_Bridge_Park.html#10"
+      }
+    }
+  },
+  {
+    "id": "drew-hennepin",
+    "title": "Hennepin Reflections",
+    "type": "photograph",
+    "publisher": "William Drew Photography",
+    "url": "https://www.williamdrewphotography.com/store/art_print_products/us-mn-minneapolis-hennepin-reflections"
+  },
+  {
+    "id": "west-river-osm",
+    "title": "Downtown Minneapolis and the west riverfront",
+    "type": "map",
+    "publisher": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/#map=17/44.983/-93.264",
+    "license": "ODbL 1.0",
+    "locators": {
+      "extract": {
+        "label": "OSM XML bounding box around Hennepin and Third Avenue",
+        "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-93.2687,44.9796,-93.2520,44.9875"
+      },
+      "way-6026443": {
+        "label": "Diagonal footpath",
+        "url": "https://www.openstreetmap.org/way/6026443"
+      },
+      "way-81049499": {
+        "label": "Shared asphalt trail at Hennepin",
+        "url": "https://www.openstreetmap.org/way/81049499"
+      },
+      "way-129778222": {
+        "label": "Shared trail by post office",
+        "url": "https://www.openstreetmap.org/way/129778222"
+      },
+      "way-151368629": {
+        "label": "Bridge stairs",
+        "url": "https://www.openstreetmap.org/way/151368629"
+      },
+      "way-151368636": {
+        "label": "Riverside promenade",
+        "url": "https://www.openstreetmap.org/way/151368636"
+      },
+      "way-794151797": {
+        "label": "West River Parkway",
+        "url": "https://www.openstreetmap.org/way/794151797"
+      },
+      "way-900530990": {
+        "label": "Second link to parkway",
+        "url": "https://www.openstreetmap.org/way/900530990"
+      },
+      "way-900530992": {
+        "label": "First link to parkway",
+        "url": "https://www.openstreetmap.org/way/900530992"
+      },
+      "way-1507996534": {
+        "label": "Connecting footway",
+        "url": "https://www.openstreetmap.org/way/1507996534"
+      },
+      "way-151368634": {
+        "label": "Branch to the shared trail",
+        "url": "https://www.openstreetmap.org/way/151368634"
+      },
+      "way-117219841": {
+        "label": "James I Rice Parkway Trail by the steps",
+        "url": "https://www.openstreetmap.org/way/117219841"
+      },
+      "way-151368643": {
+        "label": "Projecting stair landing",
+        "url": "https://www.openstreetmap.org/way/151368643"
+      },
+      "way-220958516": {
+        "label": "Upper stair upstream of Hennepin Avenue",
+        "url": "https://www.openstreetmap.org/way/220958516"
+      },
+      "way-1507996530": {
+        "label": "Middle flight upstream of Hennepin Avenue",
+        "url": "https://www.openstreetmap.org/way/1507996530"
+      },
+      "way-1507996528": {
+        "label": "Lower return flight upstream of Hennepin Avenue",
+        "url": "https://www.openstreetmap.org/way/1507996528"
+      },
+      "way-424129526": {
+        "label": "Bridge outline and abutments",
+        "url": "https://www.openstreetmap.org/way/424129526"
+      },
+      "way-1383334797": {
+        "label": "Upper switchback at the downtown end",
+        "url": "https://www.openstreetmap.org/way/1383334797"
+      },
+      "way-129778221": {
+        "label": "Lower ramp to West River Parkway",
+        "url": "https://www.openstreetmap.org/way/129778221"
+      },
+      "way-23125944": {
+        "label": "Martin Olav Sabo Post Office, main footprint",
+        "url": "https://www.openstreetmap.org/way/23125944"
+      },
+      "way-146806743": {
+        "label": "Post office service wing",
+        "url": "https://www.openstreetmap.org/way/146806743"
+      },
+      "way-1429607785": {
+        "label": "Post office link",
+        "url": "https://www.openstreetmap.org/way/1429607785"
+      }
+    }
+  },
+  {
+    "id": "west-downtown-walk",
+    "title": "Downtown West, Day 4",
+    "type": "photograph",
+    "publisher": "Streets.mn",
+    "url": "https://streets.mn/2018/02/09/downtown-west-day-4/",
+    "locators": {
+      "photo-3": {
+        "label": "Suspension tower",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/03-4-1024x576.jpg"
+      },
+      "photo-4": {
+        "label": "Main Post Office from the bridge",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/04-4-1024x576.jpg"
+      },
+      "photo-5": {
+        "label": "Large bronze turtle",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/05-4-1024x576.jpg"
+      },
+      "photo-6": {
+        "label": "Small bronze turtle",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/06-4-1024x576.jpg"
+      },
+      "photo-7": {
+        "label": "Three bronze toads",
+        "url": "https://media.streets.mn/wp-content/uploads/2018/01/07-4-1024x576.jpg"
+      }
+    }
+  },
+  {
+    "id": "polyhaven-concrete-floor-03",
+    "title": "Concrete Floor 03",
+    "publisher": "Poly Haven, Matterfield and Rob Tuytel",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/concrete_floor_03",
+    "locators": {
+      "diffuse": {
+        "label": "1K diffuse JPEG",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_03/concrete_floor_03_diff_1k.jpg"
+      }
+    }
+  },
+  {
+    "id": "polyhaven-concrete-floor",
+    "title": "Concrete Floor",
+    "publisher": "Poly Haven, eye-candy.xyz",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/concrete_floor",
+    "locators": {
+      "diffuse": {
+        "label": "1K diffuse JPEG",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor/concrete_floor_diff_1k.jpg"
+      }
+    }
+  },
+  {
+    "id": "polyhaven-gravel-embedded-concrete-02",
+    "title": "Gravel Embedded Concrete 02",
+    "publisher": "Poly Haven, Charlotte Baglioni",
+    "type": "asset",
+    "url": "https://polyhaven.com/a/gravel_embedded_concrete_02",
+    "locators": {
+      "diffuse": {
+        "label": "1K diffuse JPEG",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_embedded_concrete_02/gravel_embedded_concrete_02_diff_1k.jpg"
+      }
+    }
+  },
+  {
+    "id": "mprb-first-bridge",
+    "title": "First Bridge Park",
+    "type": "government_record",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/parks-lakes/first_bridge_park/"
+  },
+  {
+    "id": "falls-guidelines",
+    "title": "St. Anthony Falls Historic District Design Guidelines (2012)",
+    "type": "government_record",
+    "publisher": "City of Minneapolis",
+    "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/St.-Anthony-Falls-District-Design-Guidelines.pdf",
+    "locators": {
+      "corridor": {
+        "label": "Page 145, Rail Corridor River Edge and promenade photo",
+        "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/St.-Anthony-Falls-District-Design-Guidelines.pdf#page=151"
+      },
+      "linear": {
+        "label": "Page 146, objectives and site guidelines",
+        "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/St.-Anthony-Falls-District-Design-Guidelines.pdf#page=152"
+      }
+    }
+  },
+  {
+    "id": "streets-urban-nature",
+    "title": "Urban Nature: Discovering the Idiosyncratic Greenery of Downtown Minneapolis",
+    "publisher": "Streets.mn",
+    "type": "photograph",
+    "attribution": "Bryan Formhals, 2024",
+    "url": "https://streets.mn/2024/08/19/urban-nature-in-downtown-minneapolis/",
+    "locators": {
+      "first-bridge": {
+        "label": "First Bridge Park viewed from Third Avenue Bridge, May 2024",
+        "url": "https://media.streets.mn/wp-content/uploads/2024/08/May-18-2024-5-1024x768.jpg"
+      }
+    }
+  },
+  {
+    "id": "kochmann-walk",
+    "title": "Riverfront Walkway Approaching Hennepin Avenue Bridge",
+    "publisher": "Federal Highway Administration, America’s Byways",
+    "attribution": "Chuck Kochmann, October 2004",
+    "type": "photograph",
+    "url": "https://fhwaapps.fhwa.dot.gov/bywaysp/photos/56169"
+  },
+  {
+    "id": "haven-leafy-grass",
+    "title": "Leafy Grass",
+    "type": "asset",
+    "publisher": "Poly Haven",
+    "url": "https://polyhaven.com/a/leafy_grass",
+    "license": "CC0 1.0",
+    "attribution": "Charlotte Baglioni"
+  },
+  {
+    "id": "haven-sparse-grass",
+    "title": "Sparse Grass",
+    "type": "asset",
+    "publisher": "Poly Haven",
+    "url": "https://polyhaven.com/a/sparse_grass",
+    "license": "CC0 1.0"
+  },
+  {
+    "id": "haven-wood-chip-path",
+    "title": "Wood Chip Path",
+    "type": "asset",
+    "publisher": "Poly Haven",
+    "url": "https://polyhaven.com/a/wood_chip_path",
+    "license": "CC0 1.0",
+    "attribution": "Dimitrios Savva"
+  },
+  {
+    "id": "hennepin-2018",
+    "title": "High Resolution Orthoimagery, Hennepin County, Minnesota, Spring 2018",
+    "type": "geospatial_dataset",
+    "publisher": "Minnesota Geospatial Information Office",
+    "url": "https://www.arcgis.com/sharing/rest/content/items/1126f25f82da4a43bf3eac6a9b492aa1/info/metadata/metadata.xml?format=default&output=html",
+    "locators": {
+      "first-bridge": {
+        "label": "First Bridge Park, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479045.89,4981182.46,479217.61,4981381.29&WIDTH=1789&HEIGHT=2071&FORMAT=image/jpeg"
+      },
+      "post-office": {
+        "label": "Main Post Office, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479138.74,4981086.73,479310.45,4981285.56&WIDTH=1789&HEIGHT=2071&FORMAT=image/jpeg"
+      },
+      "third-avenue": {
+        "label": "Third Avenue west approach, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479230.60,4980973.51,479404.20,4981174.56&WIDTH=1808&HEIGHT=2094&FORMAT=image/jpeg"
+      },
+      "downstream": {
+        "label": "Below Third Avenue, MnGeo WMS hen18",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=hen18&STYLES=&SRS=EPSG:26915&BBOX=479317.43,4980885.97,479490.84,4981083.11&WIDTH=1806&HEIGHT=2053&FORMAT=image/jpeg"
+      }
+    }
+  },
+  {
+    "id": "phase-two",
+    "title": "Waterworks Phase 2 Openhouse, March 26, 2026",
+    "type": "government_record",
+    "publisher": "Minneapolis Park & Recreation Board",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2026/04/260326_MPRB-Openhouse_.pdf",
+    "locators": {
+      "current": {
+        "label": "Existing Condition, p. 8",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2026/04/260326_MPRB-Openhouse_.pdf#page=8"
+      },
+      "west": {
+        "label": "Oblique aerial of the west bank, p. 20",
+        "url": "https://www.minneapolisparks.org/wp-content/uploads/2026/04/260326_MPRB-Openhouse_.pdf#page=20"
+      }
+    }
+  },
+  {
+    "id": "earth-explorer",
+    "title": "EarthExplorer data search",
+    "url": "https://earthexplorer.usgs.gov/",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "landsat-access",
+    "title": "Landsat Data Access",
+    "url": "https://www.usgs.gov/landsat-missions/landsat-data-access",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "mn-naip",
+    "title": "Minnesota growing-season imagery comparison",
+    "url": "https://mn.gov/mngeo/gis-data-and-maps/info-by-topic/air-photos/compare.jsp",
+    "publisher": "Minnesota Geospatial Information Office",
+    "type": "documentation"
+  },
+  {
+    "id": "mn-wms",
+    "title": "MnGeo WMS aerial photography, fsa2023",
+    "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetCapabilities",
+    "publisher": "USDA Farm Service Agency via MnGeo",
+    "type": "geospatial_dataset",
+    "locators": {
+      "island": {
+        "label": "2.048 km around the Grain Belt sign, 2023 natural color",
+        "url": "https://imageserver.gisdata.mn.gov/cgi-bin/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=fsa2023&STYLES=&FORMAT=image/jpeg&CRS=EPSG:26915&BBOX=478207.57,4980420.33,480255.57,4982468.33&WIDTH=1024&HEIGHT=1024"
+      }
+    }
+  },
+  {
+    "id": "mn-poster",
+    "title": "Minnesota Landsat 8 state mosaic",
+    "url": "https://eros.usgs.gov/media-gallery/state-mosaics/minnesota",
+    "publisher": "USGS EROS",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "landsat-august",
+    "title": "Landsat 9 Collection 2 Level 2, path 027 row 029, 19 August 2023",
+    "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_027029_20230819_02_T1",
+    "publisher": "USGS via Microsoft Planetary Computer",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "landsat-scale",
+    "title": "Collection 2 surface reflectance scale and offset",
+    "url": "https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "blue-marble",
+    "title": "Blue Marble Next Generation with Topography, August",
+    "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/",
+    "publisher": "NASA Earth Observatory",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "black-marble",
+    "title": "Earth at Night, Black Marble 2016 color and grayscale",
+    "url": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+    "publisher": "NASA Earth Observatory",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "blue-clouds",
+    "title": "Blue Marble 2002 global cloud mosaic",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/",
+    "publisher": "NASA Earth Observatory",
+    "type": "geospatial_dataset"
+  },
+  {
+    "id": "upper-lock",
+    "title": "Upper St. Anthony Falls Lock & Dam",
+    "url": "https://www.mvp.usace.army.mil/Missions/Navigation/Locks-Dams/Upper-St-Anthony-Falls/",
+    "publisher": "U.S. Army Corps of Engineers, St. Paul District",
+    "type": "government_record"
+  },
+  {
+    "id": "falls-summer",
+    "title": "Aerial view of Upper St. Anthony Falls, July 11, 2020",
+    "url": "https://commons.wikimedia.org/wiki/File:Upper_St._Anthony_Falls_2020-07-11.jpg",
+    "publisher": "August Schwerdfeger via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "epic-hlod",
+    "title": "World Partition - Hierarchical Level of Detail",
+    "url": "https://dev.epicgames.com/documentation/unreal-engine/world-partition-hierarchical-level-of-detail-in-unreal-engine",
+    "publisher": "Epic Games",
+    "type": "other"
+  },
+  {
+    "id": "nasa-tiles",
+    "title": "3DTilesRendererJS",
+    "url": "https://github.com/NASA-AMMOS/3DTilesRendererJS",
+    "publisher": "NASA-AMMOS",
+    "type": "other"
+  },
+  {
+    "id": "three-compile",
+    "title": "WebGLRenderer",
+    "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+    "publisher": "Three.js",
+    "type": "other"
+  },
+  {
+    "id": "jg-guard",
+    "title": "SP-12 large oval LED bulkhead with cage · dimensions and fixings",
+    "url": "https://jgcoughtrie.com/app/uploads/2024/07/20241003_JG_COUGHTRIE_BROCHURE-SP-12-LARGE-OVAL-LED-BULKHEAD-WITH-CAGE_lowres.pdf",
+    "publisher": "J&G Coughtrie",
+    "type": "other"
+  },
+  {
+    "id": "bistro-socket",
+    "title": "Bistro lights · strand and socket drawings",
+    "url": "https://cdn2.toro.com/en/-/media/Files/Unique/spec_sheets_new/Bistro_Spec_Rev2.ashx",
+    "publisher": "Unique Lighting Systems",
+    "type": "other"
+  },
+  {
+    "id": "s14-string",
+    "title": "ADAPT Commercial String Light · S14 assembly",
+    "url": "https://tivolilighting.com/wp-content/uploads/Tivoli_Assets/Product_SpecSheet_Files/3077-ADAPT%20Commercial%20String%20Light_SS_10-16-25%20v2.pdf",
+    "publisher": "Tivoli Lighting",
+    "type": "other"
+  },
+  {
+    "id": "lidar-classes",
+    "title": "Lidar Base Specification, table 5",
+    "url": "https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-tables",
+    "publisher": "USGS",
+    "type": "documentation"
+  },
+  {
+    "id": "ids-tower",
+    "title": "IDS Tower façade access case study",
+    "url": "https://www.manntech.com/wp-content/uploads/2021/09/Manntech-Case-Study-IDS-Tower.pdf#page=1",
+    "publisher": "Manntech",
+    "type": "engineering_document"
+  },
+  {
+    "id": "wells-sah",
+    "title": "Wells Fargo Center, Minneapolis",
+    "url": "https://sah-archipedia.org/buildings/MN-01-053-0039",
+    "publisher": "Society of Architectural Historians",
+    "type": "documentation"
+  },
+  {
+    "id": "wells-night",
+    "title": "Wells Fargo Center at night",
+    "url": "https://commons.wikimedia.org/wiki/File:Wells_Fargo_Center_Minneapolis_night_1.jpg",
+    "publisher": "AlexiusHoratius via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "wells-foshay",
+    "title": "Wells Fargo Center from Foshay",
+    "url": "https://commons.wikimedia.org/wiki/File:Wells_Fargo_Center_from_Foshay.jpg",
+    "publisher": "Mulad via Wikimedia Commons",
+    "type": "photograph"
+  },
+  {
+    "id": "ids-height",
+    "title": "IDS Center heights",
+    "url": "https://www.skyscrapercenter.com/building/ids-center/968",
+    "publisher": "Council on Vertical Urbanism",
+    "type": "documentation"
+  },
+  {
+    "id": "highest-roof",
+    "title": "Is the IDS Center Minnesota’s tallest building?",
+    "url": "https://www.startribune.com/ids-center-capella-tower-minneapolis-skyline-tallest/601235917",
+    "publisher": "Minnesota Star Tribune",
+    "type": "documentation"
+  },
+  {
+    "id": "ids-top",
+    "title": "Antennas on top of the IDS Center",
+    "url": "https://chaddavis.photography/antennas-on-top-of-the-ids-center-in-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "night-crowns",
+    "title": "Capella, IDS and Wells Fargo in Minneapolis",
+    "url": "https://chaddavis.photography/capella-ids-and-wells-fargo-center-in-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "twin-crowns",
+    "title": "Wells Fargo Center and IDS Center rooftops",
+    "url": "https://chaddavis.photography/ids-center-and-wells-fargo-tower-downtown-minneapolis/",
+    "publisher": "Chad Davis Photography",
+    "type": "photograph"
+  },
+  {
+    "id": "capella-wall",
+    "title": "Capella Tower facade construction",
+    "url": "https://enclos.com/project/capella-tower/",
+    "publisher": "Enclos",
+    "type": "engineering_document"
+  },
+  {
+    "id": "capella-top",
+    "title": "Aerial view of the Capella Tower fan deck and crown",
+    "url": "https://www.banksphotos.com/work",
+    "publisher": "BanksPhotos",
+    "type": "photograph"
+  },
+  {
+    "id": "capella-lights",
+    "title": "Tower crown lights, including the green crown photograph",
+    "url": "https://www.capellatowerat225.com/amenities",
+    "publisher": "Capella Tower",
+    "type": "documentation"
+  },
+  {
+    "id": "carlyle-opus",
+    "title": "The Carlyle and its limestone-colored precast facade",
+    "url": "https://www.opus-group.com/Projects/The-Carlyle",
+    "publisher": "Opus",
+    "type": "documentation"
+  },
+  {
+    "id": "rudbeckia",
+    "title": "Rudbeckia hirta (Black-eyed Susan)",
+    "url": "https://www.minnesotawildflowers.info/flower/black-eyed-susan",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "heliopsis",
+    "title": "Heliopsis helianthoides (Smooth Oxeye)",
+    "url": "https://www.minnesotawildflowers.info/flower/smooth-oxeye",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "susan-53010624",
+    "title": "Black-eyed Susan · St. Anthony West, July 13 2020",
+    "url": "https://www.inaturalist.org/observations/53010624",
+    "publisher": "nolankerr via iNaturalist",
+    "type": "other"
+  },
+  {
+    "id": "amur-maple",
+    "title": "Acer ginnala (Amur Maple)",
+    "url": "https://www.minnesotawildflowers.info/tree/amur-maple",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "silver-maple",
+    "title": "Acer saccharinum (Silver Maple)",
+    "url": "https://www.minnesotawildflowers.info/tree/silver-maple",
+    "publisher": "Minnesota Wildflowers",
+    "type": "other"
+  },
+  {
+    "id": "maple-130433730",
+    "title": "Amur maple · St. Anthony West, July 31 2022",
+    "url": "https://www.inaturalist.org/observations/130433730",
+    "publisher": "liren via iNaturalist",
+    "type": "other"
+  },
+  {
+    "id": "plymouth-mndot",
+    "title": "Plymouth Avenue Bridge (Bridge 27611)",
+    "type": "government_record",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.dot.state.mn.us/historicbridges/27611.html"
+  },
+  {
+    "id": "graco-trail",
+    "title": "Graco Park and East Bank Trail Improvements",
+    "type": "government_record",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/park-care-improvements/park-projects/current_projects/scherer_bros_site_-_parcel_d_development/"
+  },
+  {
+    "id": "boom-mndot",
+    "title": "Bridge 93835",
+    "type": "government_record",
+    "publisher": "MnDOT",
+    "url": "https://www.dot.state.mn.us/historicbridges/93835.html"
+  },
+  {
+    "id": "merriam-mndot",
+    "title": "Merriam Bridge",
+    "type": "government_record",
+    "publisher": "MnDOT",
+    "url": "https://www.dot.state.mn.us/historicbridges/27664.html"
+  },
+  {
+    "id": "merriam-iron",
+    "title": "Merriam Street Bridge (Broadway Bridge Span)",
+    "type": "other",
+    "publisher": "HistoricBridges.org",
+    "url": "https://historicbridges.org/bridges/browser/?bridgebrowser=minnesota%2Fmerriamstreet%2F"
+  },
+  {
+    "id": "island-nps",
+    "title": "Nicollet Island Historic Residential District",
+    "type": "government_record",
+    "publisher": "National Park Service",
+    "url": "https://npgallery.nps.gov/GetAsset/658002c0-96ef-449a-a0a5-4e3ef6f77668/"
+  },
+  {
+    "id": "nine-rider",
+    "title": "Northern Pacific Bridge Number 9",
+    "type": "blog_post",
+    "publisher": "Tom Wilson",
+    "url": "https://tomwilson.com/2018/11/northern-pacific-bridge-number-9.html/"
+  },
+  {
+    "id": "nine-railroad",
+    "title": "Northern Pacific Railway Bridge #9",
+    "type": "photograph",
+    "publisher": "John Marvig Railroad Bridge Photography",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=240"
+  },
+  {
+    "id": "tenth-mndot",
+    "title": "Tenth Avenue Bridge 2796, history and rehabilitation",
+    "type": "government_record",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.dot.state.mn.us/historicbridges/2796.html"
+  },
+  {
+    "id": "tenth-history",
+    "title": "10th Avenue Bridge (Cedar Avenue Bridge), span dimensions",
+    "type": "other",
+    "publisher": "HistoricBridges.org",
+    "url": "https://historicbridges.org/bridges/browser/?bridgebrowser=minnesota%2F10thavenue%2F"
+  },
+  {
+    "id": "tenth-section",
+    "title": "10th Ave Bridge Rehab & Water Main Project, update 10, page 3: proposed deck section",
+    "type": "government_record",
+    "publisher": "City of Minneapolis",
+    "url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/10th-Ave-Bridge-Email-Update_10.pdf#page=3"
+  },
+  {
+    "id": "tenth-engineer",
+    "title": "10th Avenue Bridge Rehabilitation",
+    "type": "other",
+    "publisher": "Short Elliott Hendrickson Inc.",
+    "url": "https://www.sehinc.com/portfolio/10th-avenue-bridge-rehabilitation"
+  },
+  {
+    "id": "tenth-award",
+    "title": "10th Avenue SE Bridge, Project of the Year nomination, pages 2–5",
+    "type": "other",
+    "publisher": "Short Elliott Hendrickson Inc. / APWA Minnesota",
+    "url": "https://www.apwa-mn.org/userfiles/files/POY_10th_Ave_Bridge%285050%29.pdf"
+  },
+  {
+    "id": "umn-river-view",
+    "title": "East side of Washington Avenue Bridge 1",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:East_side_of_Washington_Avenue_Bridge_1.jpg"
+  },
+  {
+    "id": "umn-bridge-bike",
+    "title": "North Side of Washington Avenue Bridge Designated Bike and Scooter Only",
+    "type": "government_record",
+    "publisher": "University of Minnesota Parking & Transportation Services",
+    "url": "https://pts.umn.edu/news-and-alerts/alerts/north-side-washington-avenue-bridge-designated-bike-and-scooter-only"
+  },
+  {
+    "id": "umn-bridge-scope",
+    "title": "Washington Ave Pedestrian Bridge Improvements",
+    "type": "government_record",
+    "publisher": "University of Minnesota Capital Project Management",
+    "url": "https://cpm.umn.edu/washington-ave-pedestrian-bridge-improvements"
+  },
+  {
+    "id": "umn-bridge-panels",
+    "title": "Libraries Makerspace helps us Paint the Bridge",
+    "type": "photograph",
+    "publisher": "University of Minnesota Libraries",
+    "url": "https://libnews.umn.edu/2018/11/libraries-makerspace-helps-us-paint-the-bridge/"
+  },
+  {
+    "id": "umn-hall",
+    "title": "Washington Avenue Bridge pedestrian enclosure",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Washington_Avenue_Bridge_pedestrian_enclosure.jpg"
+  },
+  {
+    "id": "umn-globes",
+    "title": "WashAveBridgeWestEnd.jpg",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:WashAveBridgeWestEnd.jpg"
+  },
+  {
+    "id": "umn-river-east",
+    "title": "Entrance to Washington Street Bridge, east side",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Entrance_to_Washington_Street_Bridge,_east_side.jpg"
+  },
+  {
+    "id": "umn-bridge-walk",
+    "title": "My new favorite bridge: with an enclosed walkway",
+    "type": "photograph",
+    "publisher": "Critical Transit",
+    "url": "https://criticaltransit.com/blog/2013/04/11/my-new-favorite-bridge-with-an-enclosed-walkway"
+  },
+  {
+    "id": "umn-drive",
+    "title": "Washington Avenue Bridge east end",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Washington_Avenue_Bridge_east_end.jpg"
+  },
+  {
+    "id": "frank-span",
+    "title": "MnDOT Bridge 2441, Franklin Avenue",
+    "url": "https://www.dot.state.mn.us/historicbridges/2441.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "frank-arch",
+    "title": "Minneapolis historic preservation, Franklin Avenue landmark",
+    "url": "https://www.minneapolismn.gov/resident-services/property-housing/preservation/landmarks-districts/landmarks/franklin-avenue-bridge/",
+    "type": "engineering_document"
+  },
+  {
+    "id": "frank-pier",
+    "title": "HistoricBridges.org 2013, Franklin Avenue pier and side arch",
+    "url": "https://historicbridges.org/minnesota/franklinave/franklinave0924.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "lake-info",
+    "title": "MnDOT Bridge 62082 and site photographs",
+    "url": "https://www.dot.state.mn.us/historicbridges/62082.html",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lake-new",
+    "title": "Lake Street-Marshall Bridge, dimensions after replacement",
+    "url": "https://en.wikipedia.org/wiki/Lake_Street-Marshall_Bridge",
+    "type": "other"
+  },
+  {
+    "id": "ford-span",
+    "title": "National Register nomination, Intercity Bridge, section 7",
+    "url": "https://npgallery.nps.gov/GetAsset/3bc0207f-b9ee-4748-a92b-0fb4ec9573f7#page=6",
+    "type": "engineering_document"
+  },
+  {
+    "id": "ford-pier",
+    "title": "ASPIRE, summer 2007, Intercity rehabilitation",
+    "url": "https://aspirebridge.com/magazine/2007Summer/ASPIRE_Summer_2007.pdf#page=15",
+    "type": "engineering_document"
+  },
+  {
+    "id": "ford-arches",
+    "title": "Open Rivers, USACE view through Ford arch",
+    "url": "https://i0.wp.com/openrivers.lib.umn.edu/wp-content/uploads/2018/07/USAC_Ford_Bridge.jpg?fit=1050%2C788&ssl=1",
+    "type": "photograph"
+  },
+  {
+    "id": "frank-under",
+    "title": "Minnesota Daily, Franklin Avenue looking along underside in winter",
+    "url": "https://mndaily.com/wp-content/uploads/2014/01/012314FRANKLINBRIDGE-p1.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "ford-under",
+    "title": "HistoricBridges, Intercity from the bank",
+    "url": "https://historicbridges.org/minnesota/fordparkway/little_fordparkway1026.jpg",
+    "type": "photograph"
+  },
+  {
+    "id": "lengyel",
+    "title": "Eric Lengyel, Oblique View Frustum Depth Projection and Clipping",
+    "url": "https://terathon.com/lengyel/Lengyel-Oblique.pdf#page=1",
+    "type": "documentation"
+  },
+  {
+    "id": "stone-plan",
+    "title": "Bridge 27004 · Historic Bridge Management Plan, pp. II-1 to III-7",
+    "url": "https://edocs-public.dot.state.mn.us/edocs_public/DMResultSet/download?docId=22699296",
+    "publisher": "Minnesota Department of Transportation",
+    "type": "engineering_document"
+  },
+  {
+    "id": "lock-sections",
+    "title": "Water Control Manual, Upper and Lower St. Anthony Falls Locks and Dams · plates 2-2 to 2-4",
+    "url": "https://water.usace.army.mil/cda/documents/wc/3013/ULSAF%20Manual%202021_PII%20Removed.pdf#page=140",
+    "publisher": "US Army Corps of Engineers, St. Paul District",
+    "type": "engineering_document"
+  },
+  {
+    "id": "stone-restoration",
+    "title": "Stone Arch Bridge in Minneapolis",
+    "type": "government_record",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.dot.state.mn.us/metro/projects/stonearchbridge/"
+  },
+  {
+    "id": "stone-marvig",
+    "title": "Stone Arch Bridge",
+    "type": "photograph",
+    "publisher": "John Marvig Railroad Bridge Photography",
+    "url": "https://johnmarvigbridges.org/new/bridge.php?id=133"
+  },
+  {
+    "id": "stone-park",
+    "title": "Stone Arch Bridge",
+    "type": "photograph",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/parks-destinations/historical_sites/stone_arch_bridge/"
+  },
+  {
+    "id": "stone-landmark",
+    "title": "Historical marker on Stone Arch Bridge",
+    "type": "photograph",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Historical_Marker,_Stone_Arch_Bridge,_Mill_District,_Minneapolis,_MN_-_51780904728.jpg"
+  },
+  {
+    "id": "bluff-plan",
+    "title": "Father Hennepin Bluff Park design development plan and bandshell concept images",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/01/fhbpubi_design_development_drawings_2.pdf",
+    "type": "government_record"
+  },
+  {
+    "id": "stone-hill",
+    "type": "government_record",
+    "title": "James J. Hill Stone Arch Bridge (Bridge 27004)",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.mndot.net/historicbridges/27004.html"
+  },
+  {
+    "id": "county-2024",
+    "title": "Local Government 2024 Final Capital Budget Requests and Governor’s Recommendations",
+    "type": "government_record",
+    "publisher": "State of Minnesota",
+    "url": "https://mn.gov/mmb-stat/documents/budget/capital-budget/final-capital-budget/2024/local-government.pdf",
+    "locators": {
+      "crossing": {
+        "label": "Hennepin Avenue Suspension Bridge, Hennepin County project narrative, project rationale, printed p. 670",
+        "url": "https://mn.gov/mmb-stat/documents/budget/capital-budget/final-capital-budget/2024/local-government.pdf#page=682"
+      }
+    }
+  },
+  {
+    "id": "hennepin-preservation",
+    "title": "Hennepin Avenue bridge preservation",
+    "type": "government_record",
+    "publisher": "Hennepin County",
+    "url": "https://www.hennepincounty.gov/services/roads-bridges/construction-projects/hennepin-avenue-bridge-preservation",
+    "locators": {
+      "aerial": {
+        "label": "Aerial looking across the island toward Main Street",
+        "url": "https://www.hennepincounty.gov/-/media/Hennepin-Headless/Hennepin-Gov/services/roads-bridges/construction-projects/hennepin-avenue-bridge-preservation/hennepin-avenue-bridge.jpg"
+      },
+      "work": {
+        "label": "Project information, 2026–28"
+      }
+    }
+  },
+  {
+    "id": "crossing-photo-1",
+    "title": "Crossing Hennepin Avenue Bridge 1",
+    "type": "photograph",
+    "attribution": "Innotata, 29 August 2010",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_1.jpg"
+  },
+  {
+    "id": "crossing-photo-2",
+    "title": "Crossing Hennepin Avenue Bridge 2",
+    "type": "photograph",
+    "attribution": "Innotata, 29 August 2010",
+    "publisher": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Crossing_Hennepin_Avenue_Bridge_2.jpg"
+  },
+  {
+    "id": "metro-fleet",
+    "title": "Metro Transit System Statistics",
+    "type": "government_record",
+    "publisher": "Metro Transit",
+    "url": "https://www.lrl.mn.gov/docs/2024/other/240707.pdf",
+    "locators": {
+      "bus": {
+        "label": "Bus Fleet, 40-foot diesel buses, second page",
+        "url": "https://www.lrl.mn.gov/docs/2024/other/240707.pdf#page=2"
+      }
+    }
+  }
+]
