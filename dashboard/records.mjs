@@ -31,7 +31,6 @@ export function runForBranch(path, branch) {
 }
 
 export function describe({ id, path, dir, archived }, { info, decisions, research, log, state = {}, usage = {}, changed = '', viewers = [] }) {
-  const followUps = json(join(dir, 'inputs/follow-ups.json'), [])
   const captioned = new Map(decisions.flatMap(d => d.frames ?? []).map(f => [f.file, f]))
   for (const f of state.pending?.frames ?? []) captioned.set(f.file, f)
   const usedAt = new Map(archived ? decisions.flatMap(d => (d.frames ?? []).map(f => [f.file, Date.parse(d.timestamp)])) : [])
@@ -48,7 +47,6 @@ export function describe({ id, path, dir, archived }, { info, decisions, researc
     documents: inputs.filter(file => inputPath({ id, path, dir }, file)),
     id, title: id, model: info?.model, startedAt: info?.startedAt,
     endedAt: info?.endedAt, active: usage.active || null,
-    budget: followUps.findLast(f => f.tokenBudget)?.tokenBudget ?? info?.tokenBudget ?? null,
     tokens: c && { spent: c.inputTokens - c.cachedInputTokens + c.outputTokens,
       fresh: c.inputTokens - c.cachedInputTokens, cached: c.cachedInputTokens, output: c.outputTokens },
     now: state.pending && { title: state.pending.title, research: state.pending.research, startedAt: state.pending.startedAt },

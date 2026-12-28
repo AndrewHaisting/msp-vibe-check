@@ -21,14 +21,17 @@
       <ul id="run-list" role="list"></ul>
     </section>
     <section id="run" hidden aria-labelledby="run-heading">
-      <div class="run-title">
-        <a class="back" id="back" href="#/" aria-label="All runs"></a>
-        <h1 id="run-heading" tabindex="-1"></h1>
-        <span id="live" role="status"></span>
-      </div>
-      <nav id="documents" aria-label="Run documents"></nav>
+      <header class="run-header">
+        <div class="run-title">
+          <a class="back" id="back" href="#/" aria-label="All runs"></a>
+          <h1 id="run-heading" tabindex="-1"></h1>
+          <span id="live" role="status"></span>
+        </div>
+        <div id="run-counts"></div>
+        <nav id="documents" aria-label="Run documents"></nav>
+        <dl id="totals" aria-label="Run cost and duration" hidden></dl>
+      </header>
       <div id="spotlight" role="group" aria-label="Current work" hidden></div>
-      <div id="totals" role="group" aria-label="Run totals" hidden></div>
       <form id="filters" aria-label="Filter activity">
         <div class="filter-grid" id="primary">
           <div id="history-picker">

@@ -5,6 +5,7 @@ const paths = {
   chevron: '<path d="m9 5 7 7-7 7"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   tokens: '<path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pulse: '<path d="M2 12h5l3-9 4 18 3-9h5"/>',
   decision: '<path d="m12 2 10 10-10 10L2 12Z"/><path d="M9 15v-3a2 2 0 0 1 2-2h5m-3-3 3 3-3 3"/>',
   study: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
@@ -96,13 +97,25 @@ function runRow(r) {
 
 export const runList = runs => startedRuns(runs).map(runRow).join('')
 
-export function usageTotal(r) {
-  const spent = r.tokens?.spent
-  if (spent == null) return '—'
-  if (!(r.budget > 0)) return quantity(spent)
-  const share = spent * 100 / r.budget
-  const used = Math.min(100, Math.max(0, share)) + '%'
-  const total = `${spent.toLocaleString()} of ${r.budget.toLocaleString()} tokens`
-  return `<span class="token-pie" aria-hidden="true" style="--used:${used}"></span>
-    <span title="${esc(total)}"><span class="sr-only">Token budget </span>${Math.round(share)}%</span>`
+function costSummary({ tokens, model }) {
+  if (!tokens) return ['—', 'cost']
+  const used = quantity(tokens.spent)
+  const cost = estimateCost(tokens, model)
+  return cost == null ? [used, 'tokens'] : [dollars(cost), `${used} tokens`]
+}
+
+function runDuration({ startedAt, endedAt }, now) {
+  return startedAt ? duration((endedAt ? Date.parse(endedAt) : now) - Date.parse(startedAt)) : '—'
+}
+
+export function runSummary(r, now = Date.now()) {
+  return [['clock', runDuration(r, now), 'duration'], ['tokens', ...costSummary(r)]]
+    .map(([symbol, value, label]) => `<div><dt class="mono">${icon(symbol)}${label}</dt><dd>${value}</dd></div>`).join('')
+}
+
+export function runCounts({ decisions, research, commits }) {
+  const count = (kind, { length }, one, many) =>
+    `<span class="kind ${kind}">${icon(kind)}${length} ${length === 1 ? one : many}</span>`
+  return count('decision', decisions, 'decision', 'decisions') + count('study', research, 'study', 'studies') +
+    count('commit', commits, 'commit', 'commits')
 }
