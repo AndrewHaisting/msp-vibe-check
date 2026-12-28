@@ -7,7 +7,7 @@ export function contributions({ tiles, packets, distant = [] }, sites) {
   const ids = new Set(sites.map(site => site.id))
   const packetsUsed = new Map(), result = []
   const resource = page => {
-    if (page && page.slot === undefined) packetsUsed.set(page.url, packets.get(page.url.slice(2)).length)
+    if (page?.url && page.slot === undefined) packetsUsed.set(page.url, packets.get(page.url.slice(2)).length)
   }
   const read = page => gunzipSync(packets.get(page.url.slice(2)))
   let manifest = 0, baseMemory = 0
@@ -25,8 +25,13 @@ export function contributions({ tiles, packets, distant = [] }, sites) {
       resource(tile.sheets)
       baseMemory += tile.sheets.memory
     }
+    if (!tile.url) continue
     for (const part of readTile(read(tile))) {
-      part.pages.forEach(resource)
+      for (const page of part.pages) {
+        resource(page)
+        resource(page.pattern)
+        resource(page.ink)
+      }
       resource(part.survey)
       resource(part.atlas)
       if (ids.has(part.id)) result.push({ tile, part })

@@ -8,7 +8,9 @@ The controls become available as soon as the camera can move. For a still in the
 
 ## Adding scenery
 
-Add a named builder to an existing recipe or create `scene/places/<name>/recipe.mjs`. The [file list](../scene/places/files.mjs) discovers it automatically. This is the shape of the [Graco recipe](../scene/places/graco/recipe.mjs).
+A place groups the work a person wants to edit. A tile groups what the engine can load, draw and light together. Use the [size guide](#choosing-the-size-of-a-place) to name the place. Let the compiler find the tiles. Put shared models, profiles and finishes in [the library](../scene/library). Keep common surveys and dimensions in [geography](../scene/geography) so a path, a bridge and navigation can use the same coordinates.
+
+Add a named builder to an existing recipe or create `scene/places/<name>/recipe.mjs`. The [file list](../scene/places/files.mjs) discovers it automatically. To try it, save this example as `scene/places/garden/recipe.mjs`. It adds two plants on the [Graco](../scene/places/graco/recipe.mjs) island.
 
 ```js
 import { definePlace } from '../define.mjs'
@@ -22,6 +24,8 @@ export const site = definePlace({
   id: 'garden', origin: [-1137, 60], floor: 1,
 }, { foliage: [border] })
 ```
+
+Reload the local viewer after adding a folder. Open `/?view=-1135,2.9,60,0,-.4196,56` on its printed origin. Press **I** and pick the shrub in the center. Look for `garden`, `shrub`, `border` and line 5. Change its height from 1.5 to 1.49 and save. The compiler should rebuild only this place and tile `-9,0`. The [guide test](../viewer/cache.test.mjs) checks both the edit and reuse of the original when you undo it. Remove the example folder when finished.
 
 - [Species](../scene/library/species.mjs) can share a [model](../scene/library/models.mjs). Both calls take an ID, local position, height in metres and seed. Use a generic model when unsure. Pass `{ observation: { credit, url } }` to `plant` for a local record. Otherwise it’s an artistic choice.
 - Draw a shared model once. The viewer reserves room for nearby details and compares their distance across tiles when draw calls run short. Group small features with `make.detail(size, draw)` using their size in metres. [Cage lights](../scene/library/bulkhead.mjs) include mounts and spill.
@@ -104,6 +108,21 @@ To repeat the test on any selection of places, give [the edit benchmark](places.
 ```sh
 node performance/places.mjs .overnight-viewer/places.json graco bluff-park miller stone-arch tyler/front.js mills mill-ruins guthrie
 ```
+
+### Checking tile cost
+
+Run `node performance/grid.mjs .overnight-viewer/grid.json` with a fresh filename. Optional numbers after the filename select widths in metres. The command times each recipe with its real origin and heading. It compares the surface cuts, verifies that instances survive, compiles the whole city at each width and checks a second build for cache misses. Compare individual cuts separately from whole-city build times, which depend on the existing cache.
+
+| Width | Occupied tiles | Extra surface triangles | Candidate tiles p95 | Candidate bodies p95 | Base draws p95 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 64 m | 3,789 | 178,862 | 201 | 3.43 MB | 850 |
+| **128 m** | **1,653** | **85,357** | **71** | **2.97 MB** | **433** |
+| 192 m | 940 | 58,918 | 40 | 3.40 MB | 390 |
+| 256 m | 616 | 39,276 | 28 | 3.31 MB | 350 |
+
+These are the 245 places in 011. All four widths preserve 251,408 placements. The last three columns use 7,200 poses, counting the standard ride once and each of the three focus extensions once. They describe demand before the engine selects tiles. A body is a compressed tile packet. Shared assets, pavement and later details have separate costs. Each percentile is independent. At 128 m the camera asks for the fewest bytes at p95. A larger tile can bring a whole block along for one corner. A smaller tile splits more surfaces and costs more draws.
+
+For a long span follow the [Hennepin survey](../scene/places/hennepin-avenue-bridge/recipe.mjs) across tile edges. Keep an assembly together if it projects a single light or shadow map, like the [Grain Belt sign](../scene/places/grain-belt-sign/recipe.mjs). Its anchor keeps the folded sheet, tubes, trestle and distant model in one tile even when the grid moves. Its cost still counts. Use a separate [focus route](#focus-route) for close views, the [paired walks and flights](REFERENCE.md) for appearance, and [phone measurements](MOBILE.md) before promotion.
 
 ### Placing a location
 

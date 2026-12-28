@@ -44,7 +44,7 @@ async function open(t, options) {
   })
   page.on('request', request => {
     const url = new URL(request.url())
-    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:gravel|leafy_grass|wood_chip_path|concrete_floor_03|red_brick_03_diff)\.webp|(?:mesh|pattern|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:gravel|leafy_grass|wood_chip_path|concrete_floor_03|red_brick_03_diff|sprays|rusty_metal_02_diff|concrete_wall_007_diff)\.webp|(?:mesh|pattern|tile|distant|ground|survey|room|ink|opening)\.bin))?$/.test(url.pathname))
       errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
@@ -489,7 +489,7 @@ test('material mips keep the camera usable and retry restores the gravel', async
   await settled(page)
   assert.equal(attempts, 4)
   const uploads = await page.evaluate(() => window.materials)
-  assert.equal(uploads.length, 5)
+  assert.equal(uploads.length, 8)
   assert.ok(uploads.some(([width, height]) => width === 768 && height === 768))
 })
 
@@ -503,10 +503,24 @@ test('global imagery waits for ascent, survives a brief landing and leaves after
     const gl = WebGL2RenderingContext.prototype
     const upload = gl.texSubImage2D
     const seen = new WeakSet()
+    const flight = new WeakSet(), textures = new Set()
+    const decode = window.createImageBitmap
+    window.createImageBitmap = async (...args) => {
+      const image = await decode(...args)
+      if (args[0]?.type === 'image/avif') flight.add(image)
+      return image
+    }
+    const remove = gl.deleteTexture
+    window.droppedMaps = 0
+    gl.deleteTexture = function (texture) {
+      if (textures.delete(texture)) window.droppedMaps++
+      return remove.call(this, texture)
+    }
     window.reuploads = []
     window.strips = []
     gl.texSubImage2D = function (...args) {
       const image = args.at(-1)
+      if (flight.has(image)) textures.add(this.getParameter(this.TEXTURE_BINDING_2D))
       if (image instanceof ImageBitmap && image.width === 4096 && image.height === 4096)
         window.strips.push(args.slice(2, 6))
       if (image instanceof HTMLImageElement && image.src.startsWith('data:image/avif;')) {
@@ -542,8 +556,8 @@ test('global imagery waits for ascent, survives a brief landing and leaves after
   await shoot(20000)
   assert.deepEqual(requests.sort(), ['clouds', 'earth', 'lamps', 'meridian', 'night'])
   await shoot(1.85)
-  const count = await page.evaluate(() => window.riverBench.renderer.info.memory.textures)
-  await page.waitForFunction(n => window.riverBench.renderer.info.memory.textures <= n - 5, count, { timeout: 8000 })
+  assert.equal(await page.evaluate(() => window.droppedMaps), 0)
+  await page.waitForFunction(() => window.droppedMaps === 5, null, { timeout: 8000 })
   assert.ok(await shoot(1.85) > 1000)
   assert.equal(requests.length, 5)
   assert.deepEqual(await page.evaluate(() => window.reuploads), [])
@@ -788,7 +802,7 @@ test('unloading the park leaves the same shared cap on the west end of Stone Arc
       camera.lookAt(...target)
       await world.districts.prepare(camera.position)
       world.render(camera, true)
-      const sites = window.riverInspect.snapshot().sites.filter(site => site.mounted)
+      const sites = window.riverInspect.snapshot().sites.filter(site => site.admitted)
       return Object.fromEntries(sites.map(site => [site.id, site.resources.find(r => r.model === 'postCap' && !r.tier)?.url]))
     }
     const shared = await visit([981, 2.5, -609], [968, 2, -614])

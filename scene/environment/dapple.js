@@ -87,6 +87,7 @@ export function canopyLight(scene, renderer, time, night, materials) {
     }
   }
   projectLeaves()
+  opacity.uniforms.atlas.value?.addEventListener('detail', projectLeaves)
   renderer.domElement.addEventListener('webglcontextrestored', projectLeaves)
   for (const material of receivers) {
     const previous = material.onBeforeCompile

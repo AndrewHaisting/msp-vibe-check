@@ -178,7 +178,7 @@ and [the designer’s dusk view](https://www.hntb.com/projects/3rd-avenue-bridge
 
 ### Paths on both banks
 
-The route and pavement extracts in `scene/trails` contain data from
+The route and pavement extracts in [geography](geography/) contain data from
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 Run `python scene/data-tools/loop.py --extract` after the street and terrain

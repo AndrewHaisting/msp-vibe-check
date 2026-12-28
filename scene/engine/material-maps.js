@@ -38,6 +38,7 @@ export function surfaceMaps(renderer) {
     map.image = image
     map.needsUpdate = true
     if (!renderer.getContext().isContextLost()) renderer.initTexture(map)
+    map.dispatchEvent({ type: 'detail' })
     return true
   }
 

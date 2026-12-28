@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { resolve } from 'node:path'
 
-test('fresh compiler processes reuse districts and invalidate transitive inputs', async t => {
+test('fresh compiler processes reuse places and invalidate transitive inputs', async t => {
   await mkdir('.overnight-viewer', { recursive: true })
   const cwd = await mkdtemp(resolve('.overnight-viewer/cache-'))
   t.after(() => rm(cwd, { recursive: true, force: true }))
@@ -62,4 +62,39 @@ test('fresh compiler processes reuse districts and invalidate transitive inputs'
   assert.deepEqual((await run(1)).compiled, [])
   await appendFile(resolve(cwd, 'scene/library/mason.js'), '\n')
   assert.deepEqual((await run(1)).compiled, first.compiled)
+})
+
+test('the guide builds a new place and one live compiler sees its edits', async t => {
+  await mkdir('.overnight-viewer', { recursive: true })
+  const cwd = await mkdtemp(resolve('.overnight-viewer/recipe-'))
+  t.after(() => rm(cwd, { recursive: true, force: true }))
+  for (const name of ['scene', 'package.json', 'package-lock.json'])
+    await cp(name, resolve(cwd, name), { recursive: true, filter: path => !path.endsWith('/recipe.mjs') })
+  const guide = await readFile('performance/README.md', 'utf8')
+  const source = guide.split('## Adding scenery')[1].split('```js')[1].split('```')[0].trimStart()
+  const code = [
+    "import { cachedCity } from './scene/engine/cache.mjs'",
+    "import { writeFile, mkdir } from 'node:fs/promises'",
+    "const build = async () => {",
+    "  const { compiled, rebuilt, tiles } = await cachedCity(() => {})",
+    "  return { compiled, rebuilt, bodies: tiles.filter(tile => tile.url).map(t => t.url) }",
+    "}",
+    "const source = " + JSON.stringify(source),
+    "const file = 'scene/places/garden/recipe.mjs'",
+    "await mkdir('scene/places/garden')",
+    "await writeFile(file, source)",
+    "const first = await build()",
+    "await writeFile(file, source.replace('1.5, 22', '1.49, 22'))",
+    "const edited = await build()",
+    "await writeFile(file, source)",
+    "console.log(JSON.stringify([first, edited, await build()]))",
+  ].join('\n')
+  const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '-e', code], { cwd })
+  const [first, edited, restored] = JSON.parse(stdout)
+  assert.deepEqual(first.compiled, ['garden'])
+  assert.deepEqual(first.rebuilt, ['-9,0'])
+  assert.deepEqual(edited.compiled, first.compiled)
+  assert.deepEqual(edited.rebuilt, first.rebuilt)
+  assert.notDeepEqual(first.bodies, edited.bodies)
+  assert.deepEqual(restored, { compiled: [], rebuilt: [], bodies: first.bodies })
 })

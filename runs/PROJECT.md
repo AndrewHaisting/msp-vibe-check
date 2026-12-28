@@ -99,7 +99,7 @@ flying at full speed, panning, switching lighting or loading new scenery.
 ### Performance record
 
 Use the [scenery helpers](../performance/README.md#adding-scenery) for close detail.
-For detailed neighborhoods, use a [district module](../performance/README.md#adding-a-district)
+For detailed neighborhoods, use a [place](../performance/README.md#choosing-the-size-of-a-place)
 and its focus route, as in [Tyler Street](../performance/README.md#tyler-street).
 Keep the skyline clear. Never buy speed with extra fog, shorter sightlines
 or lower resolution.

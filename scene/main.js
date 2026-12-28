@@ -77,6 +77,8 @@ export async function createWorld(renderer) {
   stableShadows(root, Object.values(finishes))
   draw.compile(root, lens, scene)
   const foliage = treeMaps(texture)
+  let freshLeaves = false
+  foliage.atlas.addEventListener('detail', () => { freshLeaves = true })
   await survey
   const records = openingAssets(opening, embedded)
   const resident = residentTiles(tiles, sites)
@@ -136,6 +138,10 @@ export async function createWorld(renderer) {
       sky.update(seconds, night)
     },
     render(eye, settle = false) {
+      if (freshLeaves) {
+        sun.reset()
+        freshLeaves = false
+      }
       scene.userData.trim()
       pavement.bake()
       shadows.bake()

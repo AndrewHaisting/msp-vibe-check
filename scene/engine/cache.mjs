@@ -9,7 +9,7 @@ import { tileWidth } from './grid.mjs'
 import { digest, preparePlace, planTiles, buildTile, collect } from './tiles.mjs'
 import { models } from '../library/models.mjs'
 import { mason } from '../library/mason.js'
-import { recipes } from '../places/files.mjs'
+import { discover } from '../places/files.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const cache = resolve(root, 'node_modules/.cache/river')
@@ -40,6 +40,13 @@ async function signatures(key) {
   const file = resolve(cache, 'models-' + key)
   const hit = await read(file)
   if (hit) return hit
+  await parallel({ modelFile: file })
+  const hashes = await read(file)
+  if (!hashes) throw Error('Missing model signatures')
+  return hashes
+}
+
+export async function writeSignatures(file) {
   const hashes = {}
   for (const [id, { draw, ...spec }] of Object.entries(models)) {
     const make = mason()
@@ -47,10 +54,9 @@ async function signatures(key) {
     hashes[id] = createHash('sha256').update(serialize([spec, make.finish()])).digest('hex')
   }
   await save(file, hashes)
-  return hashes
 }
 
-async function fingerprints(paths = recipes) {
+async function fingerprints(paths) {
   const entries = paths.map(path => fileURLToPath(path).slice(root.length))
   const { metafile: { inputs } } = await build({
     absWorkingDir: root, entryPoints: [compiler, ...entries], bundle: true, platform: 'node',
@@ -119,14 +125,15 @@ function parallel(jobs) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./worker.mjs', import.meta.url), { workerData: jobs, execArgv: [] })
     worker.once('error', reject)
-    worker.once('exit', code => code ? reject(Error('District worker failed')) : resolve())
+    worker.once('exit', code => code ? reject(Error('Scenery compiler worker failed')) : resolve())
   })
 }
 
 async function buildRecords(workers, width) {
   if (!Number.isInteger(workers) || workers < 1 || workers > 8) throw Error('Expected 1–8 workers')
   await mkdir(cache, { recursive: true })
-  const { keys, hashes, version } = await fingerprints()
+  const recipes = discover()
+  const { keys, hashes, version } = await fingerprints(recipes)
   const prefix = 'place-' + width + '-'
   const jobs = recipes.map((path, i) => ({ path: path.href, file: resolve(cache, prefix + keys[i]), hashes, width }))
   async function load(job) {
@@ -135,8 +142,7 @@ async function buildRecords(workers, width) {
   }
   await Promise.all(jobs.map(load))
   const misses = jobs.filter(job => !job.data)
-  if (workers === 1 || misses.length < 2) await compileBatch(misses)
-  else {
+  if (misses.length) {
     const batches = Array.from({length: Math.min(workers, misses.length)}, () => [])
     misses.forEach((job, i) => batches[i % batches.length].push(job))
     await Promise.all(batches.map(parallel))
@@ -155,7 +161,7 @@ async function input(hash, job) {
     if (error.code !== 'ENOENT') throw error
   }
   if (!bytes || digest(bytes) !== hash) {
-    await compileBatch([{ ...job, force: true }])
+    await parallel([{ ...job, force: true }])
     bytes = await read()
     if (digest(bytes) !== hash) throw Error('Invalid geometry cache')
   }

@@ -155,10 +155,15 @@ test('a distant Gold Medal sign still has luminous returns with traceable builde
   const close = tiles.flatMap(tile => read(tile)[0].pages)
   assert.ok(close.some(p => p.tier === 1))
   assert.ok(close.every(p => p.sources.every(s => /^scene\/places\/mills\/recipe.mjs:\d+ · mills$/.test(s))))
-  let high = 0
+  let high = 0, structural = 0, trim = 0
   for (const page of distant) {
-    assert.equal(page.shadows, page.triangles)
     const mesh = readDistant(page, load(page))
+    const cast = page.shadows ?? 0
+    const ranges = mesh.userData.ranges
+    assert.equal(page.triangles, mesh.index.count / 3)
+    assert.ok(cast === page.triangles || ranges.some(range => range.first === cast))
+    structural += cast
+    trim += page.triangles - cast
     for (const range of mesh.userData.ranges) {
       assert.equal(range.explicit, true)
       assert.ok(range.sources.every(s => /recipe.mjs:\d+ · skyline$/.test(s)))
@@ -168,5 +173,6 @@ test('a distant Gold Medal sign still has luminous returns with traceable builde
       if (position.getY(i) > 60 && pigment.getW(i) > 0) high++
     }
   }
+  assert.ok(structural > 0 && trim > 0)
   assert.ok(high > 100)
 })

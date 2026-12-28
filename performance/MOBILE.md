@@ -36,16 +36,20 @@ Each visit replays the standard ride, all three focus routes including their sta
 Keep the same route, resolution, field of view, haze and far plane. The visitor should be moving within ten seconds and have a new frame every 16.7 ms. Apply the [performance targets](targets.mjs) for input, frame outliers and CPU submission to the physical results as well as the compact browser. Keep measured failures visible in the journal.
 
 1. Limit the opening transfer and work before first motion. Track the HTML and sky separately. Prefer preparing geometry and lighting once in the compiler. Measure a cold program variant before attributing a gain to the code.
-   The server embeds lossless copies of the second or third mip level of five surface textures. The GPU samples these first. The full foliage texture is available for the first shadow pass. The other full sources enter the same download queue as the tiles. A journal shot waits for both. For a changed source, regenerate the [opening levels](../scene/data-tools/material-mips.mjs) with Chrome and cwebp. Without a matching level, or in a standalone export, the build embeds the full source.
+   The browser starts compiling shaders while the survey rows arrive. The compiler packs held scenery in the opening camera into one indexed file. If it fails to arrive, the normal tile queue takes over. A standalone export reads the same resources from its embedded packets. Include the opening file, HTML, sky and requests that start before movement when comparing transfer size.
+
+   The server embeds lossless copies of the second or third mip level for eight surface textures. The other levels arrive through the tile queue. When the full leaf image arrives, refresh the canopy light and redraw the sun map with its active tile casters. A journal shot waits for full detail. After changing a source, regenerate the [opening levels](../scene/data-tools/material-mips.mjs) with Chrome and cwebp. Without a matching level, or in a standalone export, the build embeds the full source.
 2. Use one tile catalog. Choose work by distance, screen error and remaining costs, including the shadow passes. Keep the same limits in partial test worlds.
 
    | Allowance | Compact | Desktop |
    | --- | ---: | ---: |
-   | Resident and streamed data | 90 MiB | 133 MiB |
-   | Draws | 392 | 576 |
-   | Shadow triangles | 1,322,000 | 3,022,000 |
+   | Resident and streamed data | 132 MiB | 175 MiB |
+   | Draws | 662 | 846 |
+   | Shadow triangles | 2,050,000 | 3,750,000 |
    | Share used to calculate streaming priorities | 40 MiB | 80 MiB |
    | Extra space for reusable print textures | 20 MiB | 20 MiB |
+
+   These totals include the bridges and the sign. The latter alone accounts for about 42 MiB, 35 draws and 313,184 shadow triangles in two passes. Until 011 these resources were outside the queue. A tile with costly baked lighting can keep its maps during an absence. It remains charged and can be evicted under pressure. Release those maps on context loss. Check a return after more than five seconds away as well as one after eviction.
 
    Charge resident costs first. The compact total includes 9 MiB for the surveyed promenade canopy. Subtract the actual size of its tile buffers and light field before admitting pages. The tree tiles also count against the draw and shadow budgets, including reflections and both passes of a blend. Printed sheets reused across tiles can use extra space only for the mipmapped textures in use. Other pages cannot spend unused print space.
 
