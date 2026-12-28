@@ -11,6 +11,7 @@ Start from Codex 008 (`1ce4f24`). Study Claude 008 (`4b46243`) for ideas. Use re
 | Incremental compilation | Essential |
 | Object inspection and source tracing | Essential |
 | Authoring ergonomics | Essential |
+| Architecture documentation | Essential |
 | Comparative performance measurement | Essential |
 | Adjacent neighborhood scalability | Essential |
 | Shared environmental systems | High |
@@ -83,6 +84,18 @@ Start with the essentials. Treat each checkbox as a question to resolve. Evidenc
 - [ ] Automate comparisons of matched views up close and in flight, by day and night.
 - [ ] Protect distinctive landmark effects, including the Grain Belt sign’s spill light and the bridge’s painted steel.
 - [ ] Make performance regressions easy to trace to individual changes.
-- [ ] Keep documentation concise, accurate and easy to find.
+
+## 8. Architecture documentation
+
+A new contributor should be able to start at the repository README, understand how the engine works and know where to make a change without reading past run journals.
+
+- [ ] Audit the existing docs. Give each fact one home, fix stale links and remove conflicting guidance.
+- [ ] Link one short architecture overview from the README. Include a diagram showing what happens at build time, on load and each frame.
+- [ ] Trace the Livefront cage light from source to screen and back out of memory. Link to the code that handles placement, compilation, sharing, detail selection, lighting and release.
+- [ ] Explain what belongs in a place, the shared library, the engine and the viewer. Show how specialized landmarks and streamed neighborhoods fit together.
+- [ ] Document the assumptions future changes must preserve, who owns shared resources and where to verify limits. Link to tests and benchmarks for changing numbers.
+- [ ] Explain how the design can grow as more authors add adjacent neighborhoods. Separate current behavior from open questions and name the evidence that would justify revisiting a decision.
+- [ ] Keep the overview short by linking to task guides and working examples. Update the relevant docs alongside changes to the engine.
+- [ ] Test the docs from a fresh checkout. Use them to find the lamp, change it, identify other affected places and verify the result. Fix anything that required guesswork.
 
 Before wrapping up, repeat the authoring tasks and check 008’s desktop and mobile performance targets. Show what improved, what stayed the same and where tradeoffs remain.
