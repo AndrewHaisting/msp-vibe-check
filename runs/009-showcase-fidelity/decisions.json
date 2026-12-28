@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "components": [
+      "sky",
+      "atmosphere",
+      "environment",
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "The 008 sun already stood within a quarter of a degree of the showcase sun, yet every view looked colder and flatter. The loss was in the sky, light colour and film response.",
+    "evidence": "Matched frames of the opening and bridge deck, plus nine other hours, seasons and heights from sunrise to 5 km up.",
+    "approach": "I brought back the showcase cloud photograph, film curve, three-size glow and valley haze. The old world was fixed at one hour, so I measured its light as a ratio against the physical sky at that hour and apply the same ratio all day. The photograph turns to keep its bright patch near the sun. A small copy of the picture loads first and the full one follows after the first view.",
+    "result": "The opening sky now matches both benchmarks and other hours stay believable. The first trial turned the whole sunrise sky orange, so only clouds near the sun take its colour. Glare taken from neighbouring pixels put white specks on the horizon at 400 m until I moved it outside the branch. The clouds no longer drift with the wind as separate shapes, and mornings show the thick western cloud bank in the east.",
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "nextIdeas": [
+      "Give the ground its street light at night, which is now the largest difference from both benchmarks."
+    ],
+    "startedAt": "2026-12-28T00:08:06.391Z",
+    "timestamp": "2026-12-28T00:13:02.793Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 1929612,
+      "cachedInputTokens": 1793960,
+      "outputTokens": 18632
+    },
+    "nestedStudyIds": [],
+    "title": "Bring back the showcase evening light and clouds",
+    "commits": [
+      "840ba52ba8cfa2a8dd45c12524847c8dbe753a14"
+    ],
+    "frames": [
+      {
+        "file": "sky-hours.webp",
+        "role": "after",
+        "caption": "One cloud photograph relit for nine hours, seasons and heights. Dawn and dusk turn gold, winter noon stays blue."
+      },
+      {
+        "file": "opening-sky.webp",
+        "role": "after",
+        "caption": "The opening in 008, Codex 008 and this change, left to right. The sky and warm light now agree. Trees, sign paint and water still differ."
+      }
+    ],
+    "id": "bring-back-the-showcase-evening-light-and-clouds",
+    "researchRefs": []
+  }
+]
