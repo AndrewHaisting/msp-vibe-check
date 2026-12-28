@@ -1,5 +1,5 @@
-import { esc, frameUrl, icon, route, runList, runName, startedRuns, usageTotal, words } from './ui.js'
-import { tokenDetail, detail, entriesFor, item, pager } from './journal.js'
+import { esc, frameUrl, icon, isLive, route, runList, runName, startedRuns, usageTotal, words } from './ui.js'
+import { tokenDetail, detail, entriesFor, item, pager, spotlight } from './journal.js'
 
 const by = id => document.getElementById(id)
 const $run = by('run'), $entries = by('entries'), $reader = by('reader')
@@ -417,6 +417,7 @@ function renderRun(r, { kind, key, entry, params }) {
   $run.classList.toggle('reading', reading)
   $entries.hidden = by('totals').hidden = filters.hidden = by('results').hidden = reading
   $reader.hidden = !reading
+  by('spotlight').hidden = reading || !isLive(r)
   setBackLink(key ? listUrl(r.id, params) : null)
   if (kind === 'tokens') return put($reader, tokenDetail(r))
 
@@ -425,6 +426,7 @@ function renderRun(r, { kind, key, entry, params }) {
   const suffix = params.size ? '?' + esc(params.toString()) : ''
   if (!reading) {
     renderTotals(r)
+    put(by('spotlight'), isLive(r) ? spotlight(r) : '')
     const empty = params.size ? 'No entries match these filters.' : 'No activity yet.'
     put($entries, shown.map(e => item(e, read, suffix, data.components)).join('') || `<p class="message">${empty}</p>`)
     return

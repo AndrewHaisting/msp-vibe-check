@@ -40,7 +40,7 @@ export function sourceFor(run, cite) {
   return { id, title, url }
 }
 
-const isLive = r => !!r.startedAt && !r.endedAt
+export const isLive = r => !!r.startedAt && !r.endedAt
 export const startedRuns = runs => runs.filter(r => r.startedAt || r.error)
 
 const relativeTime = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' })
