@@ -1,13 +1,12 @@
 import { finishMaterial } from './finishes.js'
 
-export function jacket(m, night) {
+export function jacket(m) {
   return finishMaterial(m.rail, 0x78aba9, {
     scale: 1.44,
     strength: 0.156,
     metalness: 0.145,
     roughness: 0.466,
     pipe: true,
-    uniforms: { isDark: night },
     coating: `
     vec3 p=stationP;
     vec3 grain=texture2D(map,vMapUv).rgb;
@@ -41,13 +40,12 @@ export function jacket(m, night) {
   `,
   })
 }
-export function galvanised(m, night) {
+export function galvanised(m) {
   return finishMaterial(m.girder, 0x8c9596, {
     scale: 0.66,
     metalness: 0.57,
     strength: 0.22,
     roughness: 0.38,
-    uniforms: { isDark: night },
     coating: `
       vec3 p=stationP;
       float t=(p.y+p.z*1.18+p.x*1.04)*91.;
@@ -70,13 +68,12 @@ export function galvanised(m, night) {
   })
 }
 
-export function banding(m, night) {
+export function banding(m) {
   return finishMaterial(m.girder, 0x689692, {
     scale: 0.51,
     roughness: 0.437,
     metalness: 0.28,
     strength: 0.33,
-    uniforms: { isDark: night },
     coating: `
     vec3 p=stationP;
     float t=p.z-74.38;

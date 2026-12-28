@@ -18,7 +18,21 @@ function masonry(course) {
   return c <= 2.5 ? [F.STONE, Math.round(c * 100)] : [F.CONCRETE, 0]
 }
 
-function painter(mesh) {
+const byte = v => Math.round((v - Math.floor(v)) * 255)
+
+function crafted(mesh, craftFor) {
+  const { material, geometry: { attributes: { uv } } } = mesh, { folds, space, mask, ...craft } = material.userData.craft
+  const variants = (mask ? ['float finishMask=0.;', 'float finishMask=1.;'] : ['']).map(prefix => craftFor({ ...craft, coat: prefix + craft.coat }, (space ?? mesh).matrixWorld))
+  const colors = material.vertexColors && mesh.geometry.attributes.color, base = material.color, place = new T.Matrix4()
+  return (i, instance, tint) => {
+    if (mesh.isInstancedMesh) mesh.getMatrixAt(instance, place)
+    const shade = colors ? [colors.getX(i), colors.getY(i), colors.getZ(i)] : [1, 1, 1], at = place.elements
+    const [a, b] = folds ? [Math.round(255 * Math.abs(2 * (uv.getX(i) - Math.floor(uv.getX(i))) - 1)), Math.round(255 * (1 - uv.getY(i)))] : [byte(at[14] * .143), byte(at[12] * .143)]
+    return { rgb: [base.r * tint.r * shade[0], base.g * tint.g * shade[1], base.b * tint.b * shade[2]], ...variants[mask?.({ x: at[12], y: at[13], z: at[14] }) ? 1 : 0], a, b }
+  }
+}
+
+function painter(mesh, craftFor) {
   const { material, geometry } = mesh
   const at = geometry.attributes
   const seed = Math.abs(Math.round(mesh.matrixWorld.elements[12] * 7 + mesh.geometry.attributes.position.count * 13)) & 255
@@ -52,6 +66,8 @@ function painter(mesh) {
     if (/lamp light/.test(name)) return
     return () => ({ rgb: [.4, .37, .32], finish: F.CONCRETE, seed, a: 25, b: 0 })
   }
+  const lit = material.emissive && material.emissiveIntensity * Math.max(material.emissive.r, material.emissive.g, material.emissive.b) > .35
+  if ((material.userData.craft?.coat || material.userData.craft?.glow) && !lit) return crafted(mesh, craftFor)
   const emissive = material.emissive ? Math.max(material.emissive.r, material.emissive.g, material.emissive.b) * material.emissiveIntensity : 0
   const [swatch, textured] = swatches[material.map?.name] ?? [[1, 1, 1]]
   if (material.map && !swatches[material.map.name] && !material.map.isCanvasTexture && !material.map.isDataTexture) return
@@ -64,7 +80,7 @@ function painter(mesh) {
     const rgb = [base.r * color[0] * tint.r * swatch[0], base.g * color[1] * tint.g * swatch[1], base.b * color[2] * tint.b * swatch[2]]
     if (emissive > .35 && !material.emissiveMap) {
       const e = material.emissive, peak = Math.max(e.r, e.g, e.b)
-      return { rgb: [e.r / peak * tint.r, e.g / peak * tint.g, e.b / peak * tint.b], finish: F.GLOW, seed: 1, a: 45, b: Math.min(255, emissive * 9) }
+      return { rgb: [e.r / peak * tint.r, e.g / peak * tint.g, e.b / peak * tint.b], finish: F.GLOW, seed: material.userData.look ?? 1, a: 45, b: Math.min(255, emissive * 9) }
     }
     return { rgb, finish, seed, a: worn, b: 0 }
   }
@@ -74,12 +90,33 @@ const dark = [.105, .1, .095], pale = [.42, .39, .345], stone = [.36, .325, .28]
 const tones = { 0: pale, 1: dark, 2: [.10, .095, .09], 3: pale, 4: [.3, .26, .2], 5: dark, 6: dark, 7: [.24, .22, .19], 8: stone, 9: [.30, .19, .13], 10: dark, 11: [.55, .47, .34], 12: stone, 14: [.26, .24, .21], 15: [.10, .16, .045], 17: dark, 18: [.30, .19, .13] }
 export const pathTone = kind => tones[Math.round(kind)] ?? pale
 
-export function harvest(root, soup) {
+function hang(mesh, halo) {
+  const at = new T.Matrix4(), tint = new T.Color()
+  for (let n = 0; n < mesh.count; n++) {
+    mesh.getMatrixAt(n, at)
+    mesh.getColorAt(n, tint)
+    at.premultiply(mesh.matrixWorld)
+    halo(at.elements.slice(12, 15), tint.toArray(), at.getMaxScaleOnAxis())
+  }
+}
+
+function crafter(workshop) {
+  const frames = new Map()
+  return (craft, matrix) => {
+    const e = matrix.elements, frame = { origin: e.slice(12, 15), turn: [0, 1, 2, 4, 5, 6, 8, 9, 10].map(i => e[i]) }, key = JSON.stringify(frame)
+    if (!frames.has(key)) frames.set(key, workshop(frame))
+    return frames.get(key)(craft)
+  }
+}
+
+export function harvest(root, { soup, halo, workshop }) {
+  const craftFor = crafter(workshop)
   const position = new T.Vector3(), normal = new T.Vector3(), matrix = new T.Matrix4(), turn = new T.Matrix3(), tint = new T.Color()
   const skipped = new Map(), standin = root.userData.standins?.tyler
   root.traverse(mesh => {
     if (!mesh.isMesh || mesh === standin || !mesh.geometry.attributes.position?.count) return
-    const paint = ignored(mesh) ? undefined : painter(mesh)
+    if (mesh.material.userData.halo) return hang(mesh, halo)
+    const paint = ignored(mesh) ? undefined : painter(mesh, craftFor)
     if (!paint) return skipped.set(mesh.name || mesh.material.type, (skipped.get(mesh.name || mesh.material.type) ?? 0) + 1)
     const { attributes, index } = mesh.geometry
     soup.source = mesh

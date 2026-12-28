@@ -47,6 +47,7 @@ export function lamps(parent) {
     gl_FragColor=vec4(tint*glow,1.);
    }`,
   })
+  glow.userData.halo = true
   const plane = new T.PlaneGeometry()
   function flare(x, y, z, w, color, intensity = 1) {
     details.place(

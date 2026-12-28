@@ -1,6 +1,6 @@
 vec3 relief=vec3(0.);
 float grit=.9, shine=0.;
-vec3 radiant=vec3(0.);
+vec3 radiant=vec3(0.), eyeLocal=vec3(0.);
 
 vec3 brickwork(vec2 uv, float px, vec3 tint, float seed, float age){
   float course=.0677;
@@ -173,9 +173,14 @@ vec3 clad(float kind, float seed, float age, float extra, vec3 tint, vec3 p, vec
     albedo*=mix(1.,.8+.45*stud,near);
     relief=vec3(cell*stud*2.4,0.)*near;
   }else if(kind==9.){
+    float look=mod(seed,4.);
+    vec3 dim=tint*age*.35;
     albedo=tint*.5;
-    radiant=tint*mix(age*.35,extra*12.,night);
-    grit=.4;
+    float facing=1.;
+    if(look==2.){ albedo=vec3(.9)*(.96+.04*tint); facing=.44+.71*abs(dot(n,normalize(p-eyeLocal))); dim=vec3(.109,.085,.055); }
+    if(look==3.){ albedo=mix(vec3(.72,.7,.62),tint,.42); dim=vec3(0.); }
+    radiant=mix(dim,tint*extra*12.*facing,night);
+    grit=.36;
   }else{
     grit=.55+.3*clouded(uv*9.);
     albedo*=.9+.16*clouded(uv*3.+seed);

@@ -1,71 +1,21 @@
 import { compact } from './quality.js'
 import * as T from 'three'
 import { seedRandom, V } from './model.js'
-import { signFinish } from './enamel.js'
-import { toSun } from './sky.js'
+import { signFinish, weather } from './enamel.js'
+import { looks } from './library/finishes.js'
 
-function socketShade(group, bulbs, ivory, faces, height) {
-  const sun = toSun.clone().applyQuaternion(group.getWorldQuaternion(new T.Quaternion()).invert())
-  const length = Math.hypot(sun.x, sun.y)
-  const ux = -sun.x / length,
-    uy = -sun.y / length
-  const offset = (height * length) / sun.z
-  const scale = 128,
-    w = 16 * scale,
-    h = 6 * scale
-  const bits = new Uint8Array(w * h * 2)
-  const span = Math.ceil((offset + 0.064) * scale)
-  const stem = (0.019 * length) / sun.z
-  const coverage = (r2, lo, hi) => 1 - T.MathUtils.smoothstep(r2, lo * lo, hi * hi)
+function socketRings(bulbs, ivory) {
+  const scale = 96, width = 16 * scale, height = 6 * scale, data = new Uint8Array(width * height)
+  const reach = Math.ceil(.06 * scale)
   for (const [x, y] of bulbs) {
-    const u = x * scale + w / 2 - 0.5,
-      v = y * scale + h / 2 - 0.5
-
-    for (let j = Math.max(0, Math.ceil(v - span)); j <= Math.min(h - 1, v + span); j++) {
-      const dy = (j - v) / scale
-      for (let i = Math.max(0, Math.ceil(u - span)); i <= Math.min(w - 1, u + span); i++) {
-        const dx = (i - u) / scale
-        const along = ux * dx + uy * dy
-        const across = uy * dx - ux * dy
-        const axial = (along - offset) * sun.z
-        const globe = coverage(axial * axial + across * across, 0.018, 0.026)
-        const gap = along - T.MathUtils.clamp(along, 0, stem)
-        const seat = coverage(gap * gap + across * across, 0.019, 0.026)
-        const k = 2 * (j * w + i)
-        bits[k] = Math.max(bits[k], 255 * Math.max(seat, 0.72 * globe))
-        bits[k + 1] = Math.max(bits[k + 1], 255 * coverage(dx * dx + dy * dy, 0.021, 0.054))
-      }
+    const u = x * scale + width / 2 - .5, v = y * scale + height / 2 - .5
+    for (let j = Math.floor(v - reach); j <= v + reach; j++) for (let i = Math.floor(u - reach); i <= u + reach; i++) {
+      if (i < 0 || j < 0 || i >= width || j >= height) continue
+      const ring = 1 - T.MathUtils.smoothstep(Math.hypot(i - u, j - v) / scale, .021, .054)
+      data[j * width + i] = Math.max(data[j * width + i], 255 * ring)
     }
   }
-  const map = new T.DataTexture(bits, w, h, T.RGFormat)
-  map.generateMipmaps = true
-  map.minFilter = T.LinearMipmapLinearFilter
-  map.magFilter = T.LinearFilter
-  map.anisotropy = 4
-  map.needsUpdate = true
-  ivory.map = map
-  const { position, uv } = faces.attributes
-  for (let i = 0; i < position.count; i++)
-    uv.setXY(i, 0.5 + position.getX(i) / 16, 0.5 + position.getY(i) / 6)
-  const covered = ivory.onBeforeCompile
-  ivory.onBeforeCompile = (shader) => {
-    covered(shader)
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <map_fragment>',
-        `
-     vec2 masks=texture2D(map,vMapUv).rg;
-     diffuseColor.rgb*=1.-vec3(.37,.46,.51)*masks.g;`,
-      )
-      .replace(
-        '#include <aomap_fragment>',
-        `
-     #include <aomap_fragment>
-     float visibility=1.-masks.r;
-     reflectedLight.directDiffuse*=visibility;
-     reflectedLight.directSpecular*=visibility;`,
-      )
-  }
+  weather(ivory, { textures: { rings: { width, height, channels: 1, data } }, coat: 'diffuseColor.rgb*=1.-vec3(.37,.46,.51)*texture2D(rings,.5+stationP.xy/vec2(16.,6.)).r;\n' })
 }
 
 function sockets() {
@@ -109,24 +59,7 @@ export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
   }
   const height = 0.0185 - Math.cos(arc) * radius
   const one = V(1, 1, 1)
-  const covered = frost.onBeforeCompile
-  frost.onBeforeCompile = (s) => {
-    covered(s)
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        '#include <color_fragment>',
-        `
-      diffuseColor.rgb*=.96+.04*vColor.rgb;`,
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        `
-      #include <emissivemap_fragment>
-      float forward=saturate(dot(normal,normalize(vViewPosition)));
-      totalEmissiveRadiance*=vColor.rgb*(0.44+0.71*forward);
-      totalEmissiveRadiance+=vec3(.109,.085,.055)*(1.-step(.02,emissive.r));`,
-      )
-  }
+  frost.userData.look = looks.frosted + looks.quiet
   const random = seedRandom(9722),
     colorSample = seedRandom(17250)
   for (const [x, y] of bulbs) {
@@ -141,7 +74,7 @@ export function fitBulbs(group, rig, spill, bulbs, ivory, faces, faceZ) {
     rig.place(dome, frost, V(x, y, faceZ + height), one, undefined, tint)
     spill.dot(x, y, tint)
   }
-  socketShade(group, bulbs, ivory, faces, height)
+  socketRings(bulbs, ivory)
   return (night) => {
     frost.emissive.set(night ? 0xffce80 : 0).multiplyScalar(6.4)
   }

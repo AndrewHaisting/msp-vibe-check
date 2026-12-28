@@ -2,7 +2,7 @@ import { direction } from './sun.js'
 import { skyTable, sunlight } from './sky.js'
 
 const opening = { azimuth: 268, elevation: 25.26 }
-const evening = { sun: [6.46, 4.34, 2.4], ambient: [.25, .29, .36], sky: [.1, .24, .52] }
+const evening = { sun: [6.46, 4.34, 2.4], ambient: [.33, .335, .36], sky: [.1, .24, .52] }
 const photographed = { sunBearing: .607, sunHeight: 13, low: 3, high: 48 }
 
 const divide = (a, b) => a.map((v, k) => v / Math.max(1e-6, b[k]))
@@ -25,7 +25,8 @@ export function graded(position, towardSun, ambient) {
 
 export function cloudFrame(towardSun, elevation, night) {
   const bearing = Math.atan2(towardSun[0], -towardSun[2]) / (2 * Math.PI), height = Math.min(photographed.high, Math.max(photographed.low, elevation))
-  return [photographed.sunBearing - bearing, (height / photographed.sunHeight - 1) / (1 - height / 90) * (1 - night)]
+  const offset = photographed.sunBearing - bearing
+  return [(offset - Math.round(offset)) * (1 - night), (height / photographed.sunHeight - 1) / (1 - height / 90) * (1 - night)]
 }
 
 const valley = { day: .00096, night: .00119, top: 62 }, upper = { density: .00006, top: 2500 }

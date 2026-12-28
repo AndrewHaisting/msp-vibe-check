@@ -1,4 +1,4 @@
-import { GLOW } from '../library/finishes.js'
+import { GLOW, looks } from '../library/finishes.js'
 import { stride } from './soup.js'
 
 const facingShare = .3
@@ -12,7 +12,7 @@ function eachGlow({ position, traits, index, corners = index.length }, visit) {
     const u = [0, 1, 2].map(k => position[b + k] - position[a + k]), v = [0, 1, 2].map(k => position[c + k] - position[a + k])
     const area = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2
     const power = area * facingShare * traits[t + 11] / 100 * 12
-    visit([0, 1, 2].map(k => (position[a + k] + position[b + k] + position[c + k]) / 3), [4, 5, 6].map(k => linear(traits[t + k]) * power), area, i)
+    visit([0, 1, 2].map(k => (position[a + k] + position[b + k] + position[c + k]) / 3), [4, 5, 6].map(k => linear(traits[t + k]) * power), area, i, traits[t + 9] >= looks.quiet)
   }
 }
 
@@ -45,7 +45,7 @@ export function distill(content, cell) {
 
 export function radiate(soup, lamps, { cell = 1.6, faintest = .02 } = {}) {
   const points = []
-  eachGlow(soup, (at, energy, area) => points.push({ at, energy, area }))
+  eachGlow(soup, (at, energy, area, corner, quiet) => { if (!quiet) points.push({ at, energy, area }) })
   for (const { at, energy } of cluster(points, cell)) {
     const light = energy.map(v => v / Math.PI), peak = Math.max(...light)
     if (peak < faintest) continue

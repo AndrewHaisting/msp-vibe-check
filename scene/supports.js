@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { batch, V, surface } from './model.js'
-import { start, end, directions, grade, outer } from './alignment.js'
+import { bend, start, end, directions, grade, outer } from './alignment.js'
 import { westStairs } from './parkway/stairs.js'
 import { cast } from './deck.js'
 import { finishMaterial } from './finishes.js'
@@ -23,25 +23,21 @@ export function arch(span, spring, rise, top, depth, recesses = []) {
   }).translate(0, 0, -depth * 0.5)
 }
 
-function limestone(m, night, time) {
+function carved({ x: across, y, z }) {
+  const x = Math.abs(across), near = (a, b, reach = .01) => Math.abs(a - b) <= reach
+  if (near(z, 169.5) && near(y, 0) && (near(x, 0) || near(x, 21.73))) return true
+  if (near(y, 1.68) && x >= 30) return true
+  if (z <= 210 || !near(y, 8, .42)) return false
+  const reach = Math.abs(across - bend(z))
+  return Math.abs(((reach + .74) % 8.1) - 4.05) <= .1
+}
+
+function limestone(m) {
   return finishMaterial(m.stone, 0xffeac2, {
     scale: 3.4,
     strength: 0.78,
     roughness: 0.84,
-    uniforms: { isDark: night, seconds: time },
-    vertex: `
-      vec3 center=instanceMatrix[3].xyz;
-      float x=abs(center.x);
-      float pier=step(abs(center.z-169.5),.01)*step(min(x,abs(x-21.73)),.01)*step(abs(center.y),.01);
-      float landing=step(abs(center.y-1.68),.01)*step(30.,x);
-      float support=0.;
-      if(center.z>210. && abs(center.y-8.)<.42){
-        float d=max(0.,center.z-208.);
-        float reach=abs(center.x-.00272*d*d);
-        support=step(abs(mod(reach+.74,8.1)-4.05),.1);
-      }
-      finishMask=max(max(pier,landing),support);
-    `,
+    mask: carved,
     coating: `
    vec3 base=texture2D(map,vMapUv).rgb;
    vec3 aggregate=texture2D(map,vMapUv.yx*3.17).rgb;
@@ -94,8 +90,7 @@ function limestone(m, night, time) {
    contact*=mix(1.-under*.634,1.,isDark);
    float movement=texture2D(map,stationP.xy*.22+vec2(-.048*seconds,.024*seconds)).r;
    vec3 bounce=vec3(.104,.074,.041)*(.46+movement*1.86)*(.2+air)*max(.12,n.z);
-   outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+
-    (reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular)*contact;
+   outgoingLight*=mix(contact,1.,isDark);
    outgoingLight+=diffuseColor.rgb*bounce*(1.-isDark);
    float stair=length(vec3(side-25.2,(y-5.8)*1.48,z+37.9));
    float road=length(vec3(side-12.5,(y-3.4)*1.74,z+31.));
@@ -206,7 +201,7 @@ function lookout(parts, stone, side, z, y, trim, ornament) {
 }
 
 export function supports(parent, m, night, time, bulbs) {
-  const stone = limestone(m, night, time)
+  const stone = limestone(m)
   const parts = batch(parent)
   const { place, box, finish } = parts
   const archway = arch(21.7, 5.82, 1.69, 8.72, 3.58)

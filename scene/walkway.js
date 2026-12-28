@@ -8,7 +8,7 @@ import { concrete, railPaint, roadPaint } from './finishes.js'
 
 function pavement(parent, m, castStone, night) {
   const { run, finish } = assembly(parent)
-  const paint = roadPaint(m, night)
+  const paint = roadPaint(m)
   const random = seedRandom(1444)
   for (let j = 32; j < 37; j++)
     run(castStone, 0, -.365, start + (j + .5) * pitch, 4.19, .256, pitch + .008, 0xb3b4ad)
@@ -54,9 +54,9 @@ function pavement(parent, m, castStone, night) {
 }
 
 export function walkway(parent, m, night) {
-  const castStone = concrete(m, night)
+  const castStone = concrete(m)
   castStone.userData.sunCaster = true
-  const enamel = railPaint(m, night)
+  const enamel = railPaint(m)
   const zinc = surface(0x8f8979, { metalness: 0.78, roughness: 0.44 })
   pavement(parent, m, castStone, night)
   const detail = scrollwork(14)

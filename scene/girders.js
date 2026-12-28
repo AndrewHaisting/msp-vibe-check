@@ -126,7 +126,7 @@ function service(parts, paint, side, j) {
 }
 
 export function girders(parent, m, night, time) {
-  const paint = steelFinish(m, night, time)
+  const paint = steelFinish(m)
   const random = seedRandom(1182)
   for (const side of directions) {
     const parts = assembly(parent)

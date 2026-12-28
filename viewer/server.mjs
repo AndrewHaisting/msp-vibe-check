@@ -62,11 +62,11 @@ export async function serve({ port = 0, preview = false, journal = false, city, 
       }
       const asset = site.files.get(pathname.slice(1))
       if (asset) return sendAsset(pathname, asset.body, asset.type, lasting)
-      const tile = /^\/city\/([0-9a-f]+\.(?:tile|json))$/.exec(pathname)
+      const tile = /^\/city\/([0-9a-f]+\.(?:tile|json|png))$/.exec(pathname)
       if (!tile) return send(404, 'Not found')
       const body = await readFile(join(tileStore, tile[1])).catch(() => null)
       if (!body) return send(404, 'Not found')
-      return sendAsset(pathname, body, tile[1].endsWith('json') ? 'application/json' : 'application/octet-stream', lasting)
+      return sendAsset(pathname, body, tile[1].endsWith('json') ? 'application/json' : tile[1].endsWith('png') ? 'image/png' : 'application/octet-stream', lasting)
     } catch (error) {
       send(500, error.message)
     }

@@ -1,163 +1,55 @@
-import * as T from 'three'
-import { seedRandom } from './model.js'
+import { weather } from './enamel.js'
 
-const width = 2048,
-  height = 1600,
-  scale = 100,
-  originY = 940
-function lines(n, first, pitch) {
-  const result = []
-  for (let i = 0; i < n; i++) {
-    const cell = (i + 0.5 - first) / pitch
-    const delta = (cell - Math.round(cell)) * pitch
-    const edge = Math.abs(delta)
-    const phase = 2 * Math.PI * cell
-    result.push({
-      index: Math.floor(cell) + 8,
-      gap: T.MathUtils.clamp(1.33 - edge, 0, 1),
-      occlusion: Math.exp(-0.086 * edge),
-      lip: -Math.sign(delta) * 0.121 * Math.exp(-0.35 * edge),
-      bow: Math.sin(phase),
-      roll: Math.sin(phase * 0.5),
-      mill: Math.cos(phase * 2 + 0.41) + 0.6 * Math.sin(phase * 3.4),
-    })
-  }
-  return result
+const sheetGLSL = `
+vec4 sheetLines(float at, float first, float pitch, out float cell, out vec2 rolls){
+  float w=max(1.,fwidth(at)), c=(at-first)/pitch, delta=(c-floor(c+.5))*pitch, edge=abs(delta);
+  cell=floor(c);
+  float turn=6.28318*c, near=1.-smoothstep(6.,40.,w);
+  rolls=vec2(sin(turn*.5),cos(turn*2.+.41)+.6*sin(turn*3.4))*near;
+  return vec4(clamp(.83+.5*w-edge,0.,1.)*min(1.,1.33/w),exp(-.086*edge),-sign(delta)*.121*exp(-.35*edge)*(1.-smoothstep(1.,6.,w)),sin(turn)*near);
 }
-function runnel(bits, rnd, slope, x, y, dark, reach) {
-  const fall = reach * scale
-  const u = x * scale + width / 2 - 0.5,
-    v = y * scale + originY - 0.5
-  const tail = 0.74 + rnd() * 1.23
-  const age = 0.4 + 0.6 * rnd()
-  for (let j = Math.max(0, Math.ceil(v - fall)); j <= Math.min(height - 1, v + 8); j++) {
-    const dy = v - j
-    const t = Math.max(0, dy / fall)
-    const center = u - dy * slope + Math.sin(0.19 * dy) * 0.34
-    const radius = tail * (1 - 0.35 * t)
-    for (let i = Math.max(0, Math.floor(center - 10)); i <= Math.min(width - 1, center + 10); i++) {
-      const k = (j * width + i) * 4
-      const dx = (i - center) / radius
-      const channel = dy > 0 ? Math.exp(-0.57 * dx * dx) * (1 - t) ** 1.7 : 0
-      const d2 = (i - u) ** 2 + dy ** 2
-      const foot = Math.exp(-d2 / 23)
-      const spot = 0.89 * foot + age * channel * 1.17
-      bits[k] *= 1 - Math.min(0.79, 1.19 * dark * spot * (0.8 + 0.4 * rnd()))
-      bits[k + 1] += 32 * spot
-      if (d2 < 2.6) {
-        bits[k] *= 0.41
-        bits[k + 1] = 132
-        bits[k + 2] += 55 * (i - u)
-        bits[k + 3] -= 55 * dy
-      }
-    }
-  }
+vec3 sheetRun(vec2 px, vec2 bolt, float slope, float reach, float dark, float seed){
+  float dy=bolt.y-px.y, w=max(1.,fwidth(px.x));
+  if(dy<-8.||dy>reach)return vec3(0.);
+  float t=max(0.,dy/reach), tail=(.74+dice(vec2(seed,3.))*1.23)*(1.-.35*t)+.4*w;
+  float dx=(px.x-bolt.x+dy*slope-sin(.19*dy)*.34)/tail;
+  float channel=dy>0.?exp(-.57*dx*dx)*pow(1.-t,1.7)/(1.+.3*w):0.;
+  vec2 away=px-bolt;
+  float d2=dot(away,away), foot=exp(-d2/23.);
+  float spot=.89*foot+(.4+.6*dice(vec2(seed,7.)))*channel*1.17;
+  return vec3(min(.79,1.19*dark*spot),spot,1.-smoothstep(1.2,1.8+w,sqrt(d2)));
 }
-function weather(bits, rnd, slope) {
-  for (let y = -6; y < 6; y++) {
-    const top = -0.35 + 1.165 * y
-    for (let i = -6; i <= 6; i++) {
-      const x = 1.5 * i - 0.02
-      runnel(bits, rnd, slope, x, top - 0.046, 0.26 + 0.37 * rnd(), 0.17 + 0.42 * rnd())
-    }
+void porcelain(vec2 at){
+  vec2 px=at*100., rollU, rollV;
+  float i, j;
+  vec4 u=sheetLines(px.x,-2.,300.,i,rollU), v=sheetLines(px.y,-35.,116.5,j,rollV);
+  vec2 cell=vec2(i,j);
+  float wear=dice(cell+4.)*.164, grain=dice(cell+9.)*.073, bow=.87*(.014+.013*dice(cell+13.));
+  float fine=(haze2(px*.9)-.5)*(1.-smoothstep(.5,3.,fwidth(px.x)));
+  float dirt=max(u.y,v.y), gap=max(u.x,v.x);
+  float clean=(1.-wear-.305*dirt)*(1.-.64*gap)+.048*fine;
+  float rough=.529+grain+.21*gap+.073*dirt+.04*fine;
+  vec2 tip=(vec2(dice(cell+21.),dice(cell+27.))-.5)*.045;
+  vec2 bend=tip+bow*vec2(u.w+.38*rollU.y*rollV.x,v.w+.36*rollV.y*rollU.x);
+  vec2 slot=vec2(floor((px.x+77.)/150.),ceil((px.y+39.6)/116.5)), bolt=vec2(slot.x*150.-2.,slot.y*116.5-39.6);
+  float seed=dice(slot);
+  vec3 run=sheetRun(px,bolt,SLOPE,17.+42.*seed,.26+.37*dice(slot+5.),seed*40.);
+  for(int row=0;row<2;row++){
+    float count=row==0?14.:8., top=row==0?-121.:-300., k=clamp(floor(px.x/64.+count*.5),0.,count-1.);
+    float s=dice(vec2(k,top));
+    run=max(run,sheetRun(px,vec2((k-(count-1.)*.5)*64.,top),SLOPE,24.+21.*s,.45+.33*dice(vec2(k,top+1.)),s*40.));
   }
-  for (const [v, count] of [
-    [-1.21, 14],
-    [-3, 8],
-  ]) {
-    for (let i = 0; i < count; i++)
-      runnel(bits, rnd, slope, (i - (count - 1) / 2) * 0.64, v, 0.45 + 0.33 * rnd(), 0.24 + 0.21 * rnd())
-  }
-}
-
-function sheetTexture(tilt) {
-  const rng = seedRandom(689)
-  const columns = lines(width, width / 2 - 2, 300),
-    rows = lines(height, originY - 35, 116.5)
-  const tiles = Array.from({ length: 256 }, () => ({
-    dx: (rng() - 0.5) * 0.045,
-    dy: (rng() - 0.5) * 0.045,
-    bow: 0.87 * (0.014 + 0.013 * rng()),
-    wear: rng() * 0.164,
-    grain: rng() * 0.073,
-  }))
-  const bits = new Uint8ClampedArray(width * height * 4)
-  for (let j = 0, k = 0; j < height; j++) {
-    const v = rows[j]
-    for (let i = 0; i < width; i++, k += 4) {
-      const u = columns[i],
-        p = tiles[v.index * 16 + u.index]
-      const fine = rng() - 0.5
-      const dirt = Math.max(u.occlusion, v.occlusion)
-      const gap = Math.max(u.gap, v.gap)
-      const a = 1 - p.wear - 0.305 * dirt
-      bits[k] = (a * (1 - 0.64 * gap) + 0.048 * fine) * 232
-      bits[k + 1] = (0.529 + p.grain + 0.21 * gap + 0.073 * dirt + 0.04 * fine) * 255
-      const bendX = p.dx + p.bow * (u.bow + 0.38 * u.mill * v.roll)
-      const bendY = p.dy + p.bow * (v.bow + 0.36 * v.mill * u.roll)
-      bits[k + 2] = 127.5 + 430 * (u.lip + bendX + 0.008 * fine)
-      bits[k + 3] = 127.5 + 430 * (v.lip + bendY + 0.008 * (rng() - 0.5))
-    }
-  }
-  weather(bits, rng, Math.tan(tilt))
-  const texture = new T.DataTexture(new Uint8Array(bits.buffer), width, height)
-  texture.channel = 2
-  texture.generateMipmaps = true
-  texture.minFilter = T.LinearMipmapLinearFilter
-  texture.magFilter = T.LinearFilter
-  texture.anisotropy = 4
-  texture.needsUpdate = true
-  return texture
-}
+  clean*=(1.-run.x)*(1.-.59*run.z);
+  diffuseColor.rgb*=mix(vec3(.86,.78,.74),vec3(1.),clean)*clean*1.078;
+  roughnessFactor=clamp(rough+.125*run.y,.2,1.);
+  dent=1.045*(vec2(u.z,v.z)+bend+.008*fine);
+}`
 
 export function sheets(tilt, centerY) {
-  const c = Math.cos(tilt),
-    s = Math.sin(tilt)
-  const map = sheetTexture(tilt)
-  function apply(mat, geo, diamond) {
-    const position = geo.attributes.position
-    const uv = new T.BufferAttribute(new Float32Array(position.count * 2), 2)
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i),
-        y = position.getY(i)
-      const u = diamond ? x : c * x + s * (y - centerY),
-        v = diamond ? y : c * (y - centerY) - s * x
-      uv.setXY(i, 0.5 + (u * scale) / width, (originY + v * scale) / height)
-    }
-    geo.setAttribute('uv2', uv)
-    mat.normalMap = map
-    const customize = mat.onBeforeCompile
-    mat.onBeforeCompile = (shader) => {
-      customize(shader)
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <roughnessmap_fragment>',
-          `
-       vec4 sheet=texture2D(normalMap, vNormalMapUv);
-       diffuseColor.rgb*=mix(vec3(.86,.78,.74),vec3(1.),sheet.r)*sheet.r*1.078;
-       float roughnessFactor=sheet.g;
-       `,
-        )
-        .replace(
-          '#include <normal_fragment_maps>',
-          `
-       vec2 deflection=(sheet.ba-vec2(.5))*.62;
-       normal=normalize(tbn*vec3(deflection,1.));
-       `,
-        )
-        .replace(
-          '#include <lights_physical_fragment>',
-          `
-       #include <lights_physical_fragment>
-       material.specularColor*=.43;
-       material.specularColorBlended*=.43;
-       material.specularF90*=.5;
-       `,
-        )
-    }
-  }
+  const c = Math.cos(tilt), s = Math.sin(tilt), helpers = sheetGLSL.replaceAll('SLOPE', Math.tan(tilt).toFixed(5))
+  const coat = (mat, at) => weather(mat, { helpers, polish: .43, coat: `porcelain(${at});\n` })
   return {
-    cap: (m, g) => apply(m, g, false),
-    plate: (m, g) => apply(m, g, true),
+    cap: mat => coat(mat, `vec2(${c.toFixed(6)}*stationP.x+${s.toFixed(6)}*(stationP.y-${centerY}),${c.toFixed(6)}*(stationP.y-${centerY})-${s.toFixed(6)}*stationP.x)`),
+    plate: mat => coat(mat, 'stationP.xy'),
   }
 }

@@ -1,66 +1,9 @@
-import * as T from 'three'
 import { deckGLSL } from './alignment.js'
 import { surface } from './model.js'
 
-export function finishMaterial(base, color, options) {
-  const {
-    scale,
-    roughness,
-    metalness = 0,
-    strength = 0.35,
-    vertex = '',
-    coating = '',
-    shading = '',
-    uniforms = {},
-    pipe = false,
-  } = options
-  const extra = vertex ? 'varying float finishMask;\n' : ''
-  const mat = surface(color, {
-    map: base.map,
-    normalMap: base.normalMap,
-    normalScale: new T.Vector2(strength, strength),
-    roughness,
-    metalness,
-  })
-  mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uniforms)
-    s.vertexShader = extra +
-      'varying vec3 stationP;\n' +
-      s.vertexShader.replace(
-        '#include <uv_vertex>',
-        `
-  #include <uv_vertex>
-  stationP=(instanceMatrix*vec4(position,1.)).xyz;
-  vec3 faceN=normalize(mat3(instanceMatrix)*(normal/vec3(
-    dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))));
-  vec3 face=abs(faceN);
-  vec2 sheet=face.x>max(face.y,face.z)?stationP.zy:(face.y>face.z?stationP.xz:stationP.xy);
-  ${pipe ? 'sheet=vec2(stationP.z,stationP.x*.72-stationP.y);' : ''}
-  vMapUv=sheet/${scale.toFixed(4)}+instanceMatrix[3].zx*.143;
-  vNormalMapUv=vMapUv;
-  ${vertex}
-  `,
-      )
-    s.fragmentShader = deckGLSL + extra +
-      'varying vec3 stationP;\n' +
-      Object.keys(uniforms)
-        .map(
-          (name) =>
-            'uniform ' +
-            (uniforms[name].value.isData3DTexture
-              ? 'highp sampler3D '
-              : uniforms[name].value.isTexture
-                ? 'sampler2D '
-                : 'float ') +
-            name +
-            ';\n',
-        )
-        .join('') +
-      s.fragmentShader
-        .replace('#include <map_fragment>', coating)
-        .replace('#include <opaque_fragment>', shading + '\n#include <opaque_fragment>')
-  }
-  mat.customProgramCacheKey = () => [scale, pipe, vertex, coating, shading].join('|')
+export function finishMaterial(base, color, { scale, roughness, metalness = 0, strength = .35, coating = '', shading = '', pipe = false, mask }) {
+  const mat = surface(color, { map: base.map, roughness, metalness })
+  mat.userData.craft = { photo: base.map.name, scale, roughness, metalness, strength, pipe, ownLight: true, helpers: [deckGLSL], coat: coating, glow: shading, mask }
   return mat
 }
 
@@ -97,12 +40,11 @@ const pavingLight = `
   outgoingLight+=isDark*reflected*smoothstep(-.44,-.31,above);
 `
 
-export function roadPaint(m, night) {
+export function roadPaint(m) {
   return finishMaterial(m.stone, 0xddcda9, {
     scale: 1.19,
     roughness: 0.71,
     strength: 0.41,
-    uniforms: { isDark: night },
     coating: `
    float above=-.232;
    vec3 aggregate=texture2D(map,vMapUv*3.18).rgb;
@@ -112,12 +54,11 @@ export function roadPaint(m, night) {
   })
 }
 
-export function concrete(m, night) {
+export function concrete(m) {
   return finishMaterial(m.stone, 0xffedcc, {
     scale: 3.8,
     roughness: 0.9,
     strength: 0.56,
-    uniforms: { isDark: night },
     shading: pavingLight,
     coating: `
    vec3 stone=texture2D(map,vMapUv).rgb;
@@ -155,14 +96,13 @@ export function concrete(m, night) {
   })
 }
 
-export function railPaint(m, night) {
+export function railPaint(m) {
   return finishMaterial(m.rail, 0x57929a, {
     scale: 0.54,
     roughness: 0.375,
     metalness: 0.28,
     strength: 0.26,
     pipe: true,
-    uniforms: { isDark: night },
     coating: `
    vec3 stain=texture2D(map,vMapUv).rgb;
    vec3 grain=texture2D(map,vMapUv.yx*vec2(3.85,2.27)+.23).rgb;

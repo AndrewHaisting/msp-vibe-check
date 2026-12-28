@@ -172,11 +172,11 @@ export function suspension(parent, m, bulbs, night) {
   lantern.emissiveIntensity = 0.081
   const finish = {
     lantern,
-    paint: banding(m, night),
-    zinc: galvanised(m, night),
+    paint: banding(m),
+    zinc: galvanised(m),
     iron: surface(0x958d81, { metalness: 0.73, roughness: 0.427 }),
     oxide: surface(0x6d5338, { metalness: 0.58, roughness: 0.628 }),
-    casing: jacket(m, night),
+    casing: jacket(m),
   }
   const curve = new MainCable()
   const shape = reflectedDetail(

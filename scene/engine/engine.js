@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, Color, DepthTexture, FloatType, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, IntType,
+  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, Color, DataTexture, DepthTexture, FloatType, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, IntType,
   LessEqualCompare, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Plane, Points, RedFormat, RepeatWrapping, Scene, Texture,
   UnsignedIntType, UnsignedShortType, Uint32BufferAttribute, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from 'three'
@@ -13,11 +13,14 @@ import { glowMap, lampGrid } from './lamps.js'
 import { loader } from './loader.js'
 import { materials } from './materials.js'
 import { noiseBook } from './noise.js'
+import { photoShelves } from './photos.js'
+import { bakeName } from './crafts.js'
+import { openingPhotos, photos, weaves } from '../library/photos.js'
 
 const roughShare = .009
 export const profiles = {
-  compact: { shadow: 1024, memory: 96e6, tolerance: 2, samples: 4, concurrency: 6, upload: 1.2e6, lampBudget: .6, glow: [3, 9, 21], clouds: 3072 },
-  desktop: { shadow: 2048, memory: 256e6, tolerance: 1.5, samples: 4, concurrency: 10, upload: 2.5e6, lampBudget: 1, glow: [2, 6, 18], clouds: 6144 },
+  compact: { shadow: 1024, memory: 96e6, tolerance: 2, samples: 4, concurrency: 6, upload: 1.2e6, lampBudget: .6, glow: [3, 9, 21], clouds: 3072, photo: 512 },
+  desktop: { shadow: 2048, memory: 256e6, tolerance: 1.5, samples: 4, concurrency: 10, upload: 2.5e6, lampBudget: 1, glow: [2, 6, 18], clouds: 6144, photo: 1024 },
 }
 const reaches = [3, 15, 75, 360, 1800]
 const lampHour = elevation => Math.min(1, Math.max(0, (1.5 - elevation) / 5))
@@ -71,7 +74,14 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     lookAlong: { value: new Matrix3() }, frameMap: { value: null }, smallGlow: { value: null }, mediumGlow: { value: null }, largeGlow: { value: null }, dusk: { value: 0 },
     murk: { value: 0 }, skyTint: { value: new Vector3() }, sunShift: { value: new Vector3() }, skyShift: { value: new Vector3() }, cloudField: { value: null }, cloudFrame: { value: new Vector2() },
   }
-  const kit = materials(uniforms, reaches.length, deep)
+  const crafts = catalog.crafts ?? []
+  const shadow = new DataTexture(new Uint8Array(4), 1, 1)
+  shadow.needsUpdate = true
+  crafts.forEach(({ textures }, i) => { for (const name of Object.keys(textures)) uniforms[bakeName(i, name)] = { value: shadow } })
+  const { shelves, fill } = photoShelves(renderer, (...request) => loadImage(...request), { photos, weaves, size: settings.photo })
+  uniforms.photoShelf = { value: shelves.photos }
+  uniforms.weaveShelf = { value: shelves.weaves }
+  const kit = materials(uniforms, reaches.length, deep, crafts)
   const lamps = lampGrid(uniforms), glow = glowMap(uniforms)
   const plants = garden(renderer, uniforms, catalog)
   const mainBeds = plants.lists(), sideBeds = plants.lists(), mirrorBeds = plants.lists()
@@ -80,7 +90,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   const nodes = new Map(), pages = new Map()
   const stage = new Scene(), helper = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
   stage.matrixWorldAutoUpdate = false
-  const turns = { solid: 0, glass: 1, decal: 2, plant: 3, mesh: 3, water: 4, sky: 9, spark: 10 }
+  const turns = { solid: 0, craft: 0, glass: 1, decal: 2, plant: 3, mesh: 3, water: 4, sky: 9, spark: 10, halo: 10 }
   const dome = triangle(kit.dome), finish = triangle(kit.post)
   dome.renderOrder = turns.sky
   const clip = new Matrix4(), view = new Frustum(), corner = new Vector3(), white = new Color(0)
@@ -148,13 +158,20 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       caster.matrixWorld.copy(layoutOf(origin, step, center, 0))
     }
     if (sparks.length) {
-      const points = new Points(new BufferGeometry(), kit.layers[5]), count = sparks.length / 12
+      const points = new Points(new BufferGeometry(), kit.spark), count = sparks.length / 12
       points.geometry.setAttribute('lampAt', whole(new InterleavedBufferAttribute(new InterleavedBuffer(new Uint16Array(sparks.buffer), 6), 4, 0)))
       points.geometry.setAttribute('flux', whole(new InterleavedBufferAttribute(new InterleavedBuffer(sparks, 12), 4, 8)))
       points.geometry.setDrawRange(0, count)
       points.matrixWorld.copy(layoutOf(content.glints.origin, content.glints.step, center, 0))
       points.frustumCulled = points.matrixAutoUpdate = points.matrixWorldAutoUpdate = false
-      meshes.push({ mesh: points, layer: 5, triangles: 0 })
+      meshes.push({ mesh: points, after: kit.spark, triangles: 0 })
+    }
+    if (content.lamps.some((v, i) => i % 16 === 15 && v > 0)) {
+      const points = new Points(new BufferGeometry(), kit.halo), buffer = new InterleavedBuffer(content.lamps, 16)
+      for (const [name, at] of [['lampAt', 0], ['lampGlow', 4], ['lampRun', 12]]) points.geometry.setAttribute(name, new InterleavedBufferAttribute(buffer, 4, at))
+      points.geometry.setDrawRange(0, content.lamps.length / 16)
+      points.frustumCulled = points.matrixAutoUpdate = points.matrixWorldAutoUpdate = false
+      meshes.push({ mesh: points, after: kit.halo, triangles: 0 })
     }
     const bytes = vertices.byteLength + indices.byteLength + sparks.byteLength
     node.tile = { caster, meshes, shape, bytes, plants: plants.plant(instances, content.plants), lamps: content.lamps }
@@ -412,10 +429,10 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   function dress(tiles, skip) {
     const meshes = []
     let triangles = 0
-    for (const { tile } of tiles) for (const { mesh, layer, triangles: n } of tile.meshes) {
-      if (layer === skip || layer === 5 && !uniforms.night.value) continue
-      mesh.material = kit.layers[layer]
-      mesh.renderOrder = turns[kit.layers[layer].name]
+    for (const { tile } of tiles) for (const { mesh, layer, after, triangles: n } of tile.meshes) {
+      if (layer !== undefined && layer === skip || after && !uniforms.night.value) continue
+      mesh.material = after ?? kit.layers[layer]
+      mesh.renderOrder = turns[mesh.material.name]
       meshes.push(mesh)
       triangles += n
     }
@@ -546,8 +563,19 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     gl.deleteSync(fence)
   }
 
+  const shelve = names => names.flatMap(name => [fill('photos', name, images['photo ' + name]), ...weaves.includes(name) ? [fill('weaves', name, images['weave ' + name])] : []])
+
+  function bake() {
+    return crafts.flatMap(({ textures }, i) => Object.entries(textures).map(async ([name, file]) => {
+      const map = await loadImage(base + file)
+      map.wrapS = map.wrapT = ClampToEdgeWrapping
+      renderer.initTexture(map)
+      uniforms[bakeName(i, name)].value = map
+    }))
+  }
+
   async function warm() {
-    const [sprays, bark, clouds] = await Promise.all([loadImage(images.leaves), loadImage(images.bark), loadImage(images.clouds)])
+    const [sprays, bark, clouds] = await Promise.all([loadImage(images.leaves), loadImage(images.bark), loadImage(images.clouds), ...shelve(openingPhotos)])
     clouds.wrapT = ClampToEdgeWrapping
     uniforms.cloudField.value = clouds
     uniforms.sprays.value = sprays
@@ -560,6 +588,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const sparkle = new BufferGeometry()
     sparkle.setAttribute('lampAt', whole(new BufferAttribute(new Uint16Array(4), 4)))
     sparkle.setAttribute('flux', whole(new BufferAttribute(new Uint8Array(4), 4)))
+    const aura = new BufferGeometry()
+    for (const name of ['lampAt', 'lampGlow', 'lampRun']) aura.setAttribute(name, new BufferAttribute(new Float32Array(4), 4))
     const onto = async (target, list, geometry, Kind = Mesh) => {
       const scene = new Scene()
       scene.children = list.map(m => Object.assign(new Kind(geometry, m), { frustumCulled: false }))
@@ -580,8 +610,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     }
     const trials = [], small = mirrorOf(4, 4)
     await Promise.all([
-      onto(small, [...kit.layers.slice(0, 5), kit.plant], shape), onto(small, [kit.dome], flat),
-      onto(film, [...kit.layers.slice(0, 5), kit.plant], shape), onto(film, [kit.dome], flat), onto(film, [kit.layers[5]], sparkle, Points), onto(depthTarget, [kit.cast, kit.castPlant], shape),
+      onto(small, [...kit.layers, kit.plant], shape), onto(small, [kit.dome], flat),
+      onto(film, [...kit.layers, kit.plant], shape), onto(film, [kit.dome], flat), onto(film, [kit.spark], sparkle, Points), onto(film, [kit.halo], aura, Points), onto(depthTarget, [kit.cast, kit.castPlant], shape),
       onto(land[0].target, [kit.land, kit.landWater, kit.landPlant], shape), onto(null, [kit.post], flat), onto(glows[0].raw, [blur], flat),
     ])
     inspectShaders()
@@ -612,7 +642,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       uniforms.meridian.value = map
       uniforms.meridianReady.value = 1
     })
-    await Promise.all([show, sharpen])
+    await Promise.all([show, sharpen, ...shelve(photos.filter(name => !openingPhotos.includes(name))), ...bake()])
   }
 
   return {

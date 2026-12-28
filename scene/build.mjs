@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { photoFiles, weaveFiles } from './library/photos.js'
 import { compile, tileStore } from './compile/compile.mjs'
 
 const viewer = new URL('../viewer/', import.meta.url)
@@ -14,6 +15,7 @@ const images = {
   sky: new URL('./assets/sky.avif', import.meta.url),
   meridian: new URL('./assets/flight/meridian.avif', import.meta.url),
 }
+for (const [kind, files] of Object.entries({ photo: photoFiles, weave: weaveFiles })) for (const [name, file] of Object.entries(files)) images[`${kind} ${name}`] = new URL('./assets/' + file, import.meta.url)
 const types = { js: 'text/javascript', webp: 'image/webp', avif: 'image/avif', jpg: 'image/jpeg' }
 
 function bundle(entry, define = {}, format = 'iife') {

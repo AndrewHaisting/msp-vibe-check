@@ -4,13 +4,13 @@ import { batch, mesh, V } from './model.js'
 import { spillMap } from './sign-light.js'
 import { signFinish } from './enamel.js'
 import { centerY, tilt, rim, panel, skirt } from './cap.js'
-import { signShadows } from './sign-shadows.js'
+import { looks } from './library/finishes.js'
 import { sheets } from './porcelain.js'
 import { trestle } from './trestle.js'
 import { lettering } from './lettering.js'
 
 export const signCenter = V(0.36, 25.46, 2.78)
-const signAngle = 0.32
+export const signAngle = 0.32
 
 function contours(parent, rig, spill, m) {
   const shapes = new Map()
@@ -22,6 +22,7 @@ function contours(parent, rig, spill, m) {
     [cream, [0.56, 0.41, 0.148]],
     [red, [0.64, 0.009, 0.003]],
   ])
+  for (const tube of [green, cream, red]) tube.userData.look = looks.coated + looks.quiet
   const socket = new T.CylinderGeometry(0.039, 0.045, 0.085, 6).rotateX(Math.PI / 2)
   function path(pts, mat, radius, canMount) {
     const samples = pts.map(([x, y, z]) => V(x, y, z))
@@ -90,7 +91,6 @@ function contours(parent, rig, spill, m) {
       green.emissive.set(n ? 0x1affca : 0).multiplyScalar(3.9)
       cream.emissive.set(n ? 0xfff68e : 0).multiplyScalar(4.9)
       red.emissive.set(n ? 0xff1407 : 0).multiplyScalar(4.7)
-      spill.setNight(n)
     },
   }
 }
@@ -295,7 +295,6 @@ export function landmark(scene, m, renderer) {
   const label = rhombus(group, m, stock)
   rig.finish()
   circuit.finish()
-  signShadows(renderer, group)
   return (n) => {
     circuit.setNight(n)
     label(n)

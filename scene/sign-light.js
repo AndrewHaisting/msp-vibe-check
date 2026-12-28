@@ -52,39 +52,18 @@ export function spillMap(group) {
       receivers.set(mat, new T.Color(color).multiplyScalar(gain))
     },
     finish() {
-      const data = new Uint8ClampedArray(size * size * 4)
-      for (let p = 0; p < size * size; p++) {
-        data[p * 4] = energy[p * 3] * 255
-        data[p * 4 + 1] = energy[p * 3 + 1] * 255
-        data[p * 4 + 2] = energy[p * 3 + 2] * 255
-        data[p * 4 + 3] = 255
-      }
+      const data = new Uint8Array(size * size * 3)
+      for (let i = 0; i < data.length; i++) data[i] = Math.min(255, 255 * Math.sqrt(energy[i]))
       energy = null
-      const map = new T.DataTexture(new Uint8Array(data.buffer), size, size)
-      map.channel = 1
-      map.generateMipmaps = true
-      map.minFilter = T.LinearMipmapLinearFilter
-      map.magFilter = T.LinearFilter
-      map.anisotropy = 4
-      map.needsUpdate = true
-      group.updateWorldMatrix(true, true)
-      const plane = group.matrixWorld.clone().invert()
-      group.traverse((obj) => {
-        if (!receivers.has(obj.material)) return
-        const local = new T.Matrix4().multiplyMatrices(plane, obj.matrixWorld)
-        const pos = obj.geometry.getAttribute('position')
-        const uv = new T.BufferAttribute(new Float32Array(pos.count * 2), 2)
-        const p = new T.Vector3()
-        for (let i = 0; i < pos.count; i++) {
-          p.fromBufferAttribute(pos, i).applyMatrix4(local)
-          uv.setXY(i, 0.5 + p.x / 20, 0.5 + p.y / 20)
-        }
-        obj.geometry.setAttribute('uv1', uv)
-        obj.material.emissiveMap = map
-      })
-    },
-    setNight(n) {
-      for (const [mat, tint] of receivers) mat.emissive.copy(tint).multiplyScalar(Number(n))
+      const picture = { width: size, height: size, channels: 3, data }
+      for (const [mat, tint] of receivers) {
+        const { craft } = mat.userData
+        craft.space = group
+        craft.textures = { ...craft.textures, spill: picture }
+        craft.glow = `
+          vec3 bulbLight=texture2D(spill,.5+stationP.xy/20.).rgb;
+          outgoingLight+=isDark*vec3(${tint.toArray().map(v => v.toFixed(4))})*bulbLight*bulbLight*smoothstep(-.4,.3,localFace.z);`
+      }
     },
   }
 }

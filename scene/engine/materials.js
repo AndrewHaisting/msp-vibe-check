@@ -12,9 +12,12 @@ import dome from './shaders/dome.glsl'
 import post from './shaders/post.glsl'
 import blur from './shaders/blur.glsl'
 import spark from './shaders/spark.glsl'
+import halo from './shaders/halo.glsl'
+import haloSprite from './shaders/halo-sprite.glsl'
+import { craftShader } from './crafts.js'
 import taproom from '../places/tyler-street/taproom.glsl'
 
-const precise = 'precision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler2DShadow;\n'
+const precise = 'precision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler2DShadow;\nprecision highp sampler2DArray;\n'
 const screen = 'precision highp float;\nin vec3 position;\nout vec2 at;\nvoid main(){ at=position.xy; gl_Position=vec4(position.xy,DEPTH,1.); }\n'
 const nothing = 'precision highp float;\nin vec3 site, face, tint;\nin vec3 along;\nflat in vec4 trait;\nflat in float frame;\n'
 const shape = `${precise}in vec3 site, face, tint;
@@ -36,7 +39,7 @@ void main(){
   color=vec4(tint*COVER,site.y);
 }`
 
-export function materials(uniforms, cascades, deep) {
+export function materials(uniforms, cascades, deep, crafts = []) {
   const make = (name, fragmentShader, { defines = {}, vertexShader = vertex, ...options } = {}) => new RawShaderMaterial({ name, glslVersion: GLSL3, vertexShader, fragmentShader, uniforms, defines, ...options })
   const lit = precise + '#define CASCADES ' + cascades + '\n' + noise + light
   const sheet = lit + survey + fabric + surface
@@ -52,8 +55,10 @@ export function materials(uniforms, cascades, deep) {
       make('glass', siteFirst(glazed), { defines: { GLASS: 1 }, side: FrontSide }),
       make('mesh', plain, { defines: { CUT: 1 }, side: DoubleSide }),
       make('water', lit + water, { side: DoubleSide }),
-      make('spark', precise + 'in vec3 glow;\nlayout(location=0) out vec4 color;\nvoid main(){ vec2 d=gl_PointCoord*2.-1.; color=vec4(glow*exp(-3.*dot(d,d)),0.); }', { vertexShader: precise + spark, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }),
+      ...crafts.map((group, i) => make('craft', lit + craftShader(group, i), { side: DoubleSide })),
     ],
+    halo: make('halo', precise + haloSprite, { vertexShader: precise + halo, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }),
+    spark: make('spark', precise + 'in vec3 glow;\nlayout(location=0) out vec4 color;\nvoid main(){ vec2 d=gl_PointCoord*2.-1.; color=vec4(glow*exp(-3.*dot(d,d)),0.); }', { vertexShader: precise + spark, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }),
     plant: make('plant', lit + plant, plants),
     cast: make('cast', nothing + 'void main(){}', { side: DoubleSide, colorWrite: false }),
     castPlant: make('cast plant', shape, { defines: { PLANT: 1, COVER: '1.' }, side: DoubleSide, colorWrite: false }),

@@ -2,6 +2,7 @@ uniform vec3 cameraPosition, sun, sunColor;
 uniform vec3 ambient[5];
 uniform float night, clock, exposure, murk;
 uniform vec3 skyTint, sunShift, skyShift;
+float lampShare=1., polish=1.;
 uniform sampler2D skyBook;
 uniform highp sampler2DShadow sunDepth;
 uniform vec4 cascades[CASCADES];
@@ -27,8 +28,8 @@ vec3 skyAt(vec3 ray){
 
 vec3 ambientAt(vec3 n){
   vec3 w=n*n;
-  vec3 c=ambient[0]*(n.y>0.?w.y:0.)+ambient[n.x>0.?1:2]*2.*w.x*.8+ambient[n.z>0.?3:4]*2.*w.z*.8;
-  return c+night*(vec3(.016,.026,.05)*(.6+.4*n.y)+vec3(.007,.006,.006));
+  vec3 c=ambient[0]*(n.y>0.?w.y:0.)+(ambient[n.x>0.?1:2]*w.x+ambient[n.z>0.?3:4]*w.z)*1.05;
+  return c+night*(vec3(.036,.052,.088)*(.6+.4*n.y)+vec3(.016,.012,.013));
 }
 
 float shadowed(vec3 p, vec3 n, float turnBy){
@@ -45,8 +46,12 @@ float shadowed(vec3 p, vec3 n, float turnBy){
     vec2 cell=vec2(float(i%3),float(i/3));
     vec2 grid=vec2(3.,2.);
     vec2 uv=(cell+at*.5+.5)/grid;
-    vec2 a=vec2(cos(turnBy),sin(turnBy))*1.15/(sunSpan*grid), b=vec2(-a.y*grid.y/grid.x,a.x*grid.x/grid.y);
-    return .25*(texture(sunDepth,vec3(uv+a,deep))+texture(sunDepth,vec3(uv-a,deep))+texture(sunDepth,vec3(uv+b,deep))+texture(sunDepth,vec3(uv-b,deep)));
+    float soft=clamp(.04/texel,1.15,7.);
+    vec2 a=vec2(cos(turnBy),sin(turnBy))*soft/(sunSpan*grid), b=vec2(-a.y*grid.y/grid.x,a.x*grid.x/grid.y);
+    float sum=texture(sunDepth,vec3(uv+a,deep))+texture(sunDepth,vec3(uv-a,deep))+texture(sunDepth,vec3(uv+b,deep))+texture(sunDepth,vec3(uv-b,deep));
+    if(soft<1.2)return .25*sum;
+    vec2 c=(a+b)*.42, d=(a-b)*.42;
+    return .125*(sum+texture(sunDepth,vec3(uv+c,deep))+texture(sunDepth,vec3(uv-c,deep))+texture(sunDepth,vec3(uv+d,deep))+texture(sunDepth,vec3(uv-d,deep)));
   }
   return 1.;
 }
@@ -125,7 +130,7 @@ vec3 shade(vec3 p, vec3 n, vec3 smoothN, vec3 albedo, float rough, float metal, 
   vec3 diffuse=ambientAt(n)*open+sunE*lit*(max(0.,facing)+through*max(0.,-facing*.7+.3));
   float under=.5-.5*n.y;
   vec3 sunGround=sunE*max(0.,sun.y)*.62+ambient[0]*1.4;
-  diffuse+=bounced*sunGround*(under*(.35+.65*open)+(1.-open)*.85)*(1.-wet*.7);
+  diffuse+=bounced*sunGround*(under*(.2+.35*open)+(1.-open)*.6)*(1.-wet*.7);
   if(wet>0.&&sun.y>0.){
     vec3 mirrored=vec3(sun.x,-sun.y,sun.z);
     vec2 q=p.xz+sun.xz/max(sun.y,.12)*.0+p.y*vec2(.6,.4);
@@ -133,18 +138,18 @@ vec3 shade(vec3 p, vec3 n, vec3 smoothN, vec3 albedo, float rough, float metal, 
     float band=smoothstep(-.12,.2,ripple);
     diffuse+=wet*sunE*(.05+.4*pow(1.-sun.y,4.))*(.35+1.5*band)*max(0.,dot(n,-mirrored)*.8+.2)*under*2.;
   }
-  diffuse+=lampsAt(p,n);
+  if(lampShare>0.)diffuse+=lampShare*lampsAt(p,n);
   vec3 view=normalize(cameraPosition-p);
-  vec3 base=mix(vec3(.04),albedo,metal);
+  vec3 base=mix(vec3(.04*polish),albedo,metal);
   vec3 halfway=normalize(view+sun);
   float a=max(.03,rough*rough), nh=max(0.,dot(n,halfway)), d=nh*nh*(a*a-1.)+1.;
   vec3 fresnel=base+(1.-base)*pow(1.-max(0.,dot(view,halfway)),5.);
   float nv=max(.05,dot(n,view));
   vec3 spec=sunColor*lit*max(0.,facing)*fresnel*a*a/(3.14159*d*d)*.25/max(.1,mix(nv,1.,a*.5));
   vec3 mirror=reflect(-view,n);
-  float glance=pow(1.-nv,5.)*(1.-rough);
+  float glance=pow(1.-nv,5.)*(1.-rough)*polish;
   vec3 seen=mix(bounced*sunGround,skyAt(vec3(mirror.x,max(.02,mirror.y),mirror.z)),smoothstep(-.12,.2,mirror.y));
-  spec+=seen*(base+(1.-base)*glance)*open*(1.-rough*.75);
+  spec+=.6*seen*(base+(1.-base)*glance)*open*(1.-rough*.75);
   return albedo*(1.-metal)*diffuse+spec+glow;
 }
 
@@ -156,7 +161,7 @@ vec3 shadeLeaf(vec3 p, vec3 n, vec3 albedo, float through){
   float facing=dot(n,sun);
   vec3 sunE=sunColor/3.14159;
   vec3 diffuse=ambientAt(n)*open+sunE*lit*(max(0.,facing)+through*max(0.,-facing*.7+.3));
-  diffuse+=abs(around.rgb)*(sunE*max(0.,sun.y)*.62+ambient[0]*1.4)*((.5-.5*n.y)*(.35+.65*open)+(1.-open)*.85);
+  diffuse+=abs(around.rgb)*(sunE*max(0.,sun.y)*.62+ambient[0]*1.4)*((.5-.5*n.y)*(.2+.35*open)+(1.-open)*.6);
   diffuse+=lampsAt(p,n);
   vec3 view=normalize(cameraPosition-p);
   float sheen=pow(1.-max(.05,dot(n,view)),5.);

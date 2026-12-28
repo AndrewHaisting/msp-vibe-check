@@ -6,7 +6,7 @@ import { harvest } from './harvest.js'
 import { crowds, plantSightings } from './sightings.js'
 import { floorHeight } from '../../river/ground.js'
 import { surfaceLevel } from '../../river/course.js'
-import { bend, origin, skew } from '../../alignment.js'
+import { signAngle, signCenter } from '../../sign.js'
 import { onStrip } from '../../trails/lines.js'
 import { replaced } from '../../tyler/masses.js'
 import { ringed } from '../../tyler/ring.js'
@@ -85,11 +85,10 @@ function layStreets({ soup, lamp, make }) {
   })
 }
 
-function floodTowers({ lamp }) {
-  const c = Math.cos(skew), s = Math.sin(skew)
-  for (const along of [-20.76, 169.5]) for (const across of [-21.31, -10.9, 0, 10.9, 21.31]) for (const face of [-1, 1]) {
-    const z = along + face * 4.2, x = across + bend(z)
-    lamp([origin + x * c + z * s, 11.6, z * c - x * s], 0xffc47c, 151, 34, [-face * s * .14, 1, -face * c * .14], .35)
+function washFromSign({ lamp }) {
+  const [nx, nz] = [Math.sin(signAngle), Math.cos(signAngle)]
+  for (const along of [-6, 6]) for (const side of [-1, 1]) {
+    lamp([signCenter.x + along * nz + side * nx * 2.5, signCenter.y - 5, signCenter.z - along * nx + side * nz * 2.5], 0xffa35a, side > 0 ? 75 : 24, 30, [side * nx, -.7, side * nz], -.3)
   }
 }
 
@@ -97,12 +96,12 @@ export default function riverfront(city, { type }) {
   const signs = signPrinter(type)
   const { root, trees, tufts, stones, pools, water } = assembleRiverfront(pretendBrowser(type), signs)
   const place = city.place('riverfront')
-  const skipped = harvest(root, place.soup)
+  const skipped = harvest(root, place)
   if (process.env.VERBOSE) console.log(Object.fromEntries(skipped))
   signs.print(place.soup)
   place.radiate()
   place.emphasize(-6, -8, 16, 10)
-  floodTowers(place)
+  washFromSign(place)
   layStones(place, stones)
   fillRiver(place, water)
   layStreets(place)

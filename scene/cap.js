@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { mesh, canvasMap } from './model.js'
-import { signFinish } from './enamel.js'
+import { mesh } from './model.js'
+import { signFinish, weather } from './enamel.js'
 
 const tau = 2 * Math.PI
 export const centerY = 1.66
@@ -39,44 +39,24 @@ function flutedEdge(a, band) {
   return [...plate(T.MathUtils.lerp(x, endX, band), T.MathUtils.lerp(y, endY, band)), z]
 }
 
-function pleatPaint() {
-  const map = canvasMap(384, 512, (ctx) => {
-    ctx.scale(384, 512)
-    const dark = '#2f3034',
-      gray = '#585960',
-      silver = '#92979a',
-      pearl = '#bdc0be',
-      white = '#e5e6db'
-    const fill = (color, d) => {
-      ctx.fillStyle = color
-      ctx.fill(new Path2D(d))
-    }
-    ctx.fillStyle = dark
-    ctx.fillRect(0, 0, 1, 1)
-    for (let side = 0; side < 2; side++) {
-      ctx.save()
-      if (side) {
-        ctx.translate(1, 0)
-        ctx.scale(-1, 1)
-      }
-      fill(silver, 'M-.01 0 H.34 Q.125 .49 .116 1 H-.01Z')
-      fill(pearl, 'M-.01 0 H.17 C.228 .28 .079 .53 .074 1 H-.01Z')
-      fill(white, 'M.08 .19 C.095 .23 .08 .61 .01 .93 Q.09 .88 .126 .42Z')
-      fill(gray, 'M.14 .96 Q.15 .28 .367 .166 Q.266 .66 .242 1Z')
-      fill(white, 'M.148 .95 Q.133 .45 .304 .225 C.247 .416 .244 .787 .217 .94Z')
-      fill(gray, 'M.24 .5 Q.3 .63 .518 .608 L.51 .686 Q.345 .66 .24 .574Z')
-      ctx.restore()
-    }
-    fill(silver, 'M.266 .401 C.258 .08 .742 .08 .734 .401 Q.723 .602 .5 .597 Q.27 .59 .266 .401Z')
-    fill(pearl, 'M.312 .363 C.32 .108 .644 .121 .68 .348 Q.697 .537 .496 .531 Q.297 .545 .312 .363Z')
-    fill(gray, 'M.226 1 Q.245 .639 .50 .643 Q.755 .639 .774 1Z')
-    fill(silver, 'M.27 1 Q.294 .708 .50 .705 Q.72 .708 .73 1Z')
-    fill(pearl, 'M.29 1 Q.325 .799 .50 .796 Q.683 .788 .71 1Z')
-    fill(dark, 'M0 0 H1 V.128 H0 Z M0 .974 H1 V1 H0 Z')
-  })
-  map.wrapS = T.RepeatWrapping
-  return map
-}
+const pleatGLSL = `
+float within(float d){ float w=max(.004,fwidth(d)); return smoothstep(-w,w,d); }
+vec3 pleat(float across, float y){
+  float x=.5-.5*across, up=1.-y;
+  vec3 dark=vec3(.029,.030,.034), gray=vec3(.099,.099,.117), silver=vec3(.287,.309,.323), pearl=vec3(.509,.527,.515), white=vec3(.783,.791,.708);
+  vec3 c=mix(dark,silver,within(mix(.116,.34,up*up)-x));
+  c=mix(c,pearl,within(mix(.074,.17,up)+.05*sin(3.14*min(1.,up*1.2))-x));
+  c=mix(c,white,within(.02-abs(x-mix(.10,.02,smoothstep(.3,.93,y))))*within(y-.19)*within(.93-y));
+  float strip=mix(.19,.33,smoothstep(.9,.2,y));
+  c=mix(c,gray,within(mix(.05,.035,up)-abs(x-strip))*within(y-.166)*within(.98-y));
+  c=mix(c,white,within(mix(.034,.016,up)-abs(x-strip-.005))*within(y-.225)*within(.94-y));
+  vec2 oval=vec2((x-.5)/.234,(y-.36)/.24);
+  c=mix(c,silver,within(1.-length(oval)));
+  c=mix(c,pearl,within(1.-length(oval/vec2(.79,.86))));
+  float arch=.64+.36*pow(min(1.,abs(x-.5)/.274),2.6);
+  c=mix(c,gray,within(y-arch)); c=mix(c,silver,within(y-arch-.062)); c=mix(c,pearl,within(y-arch-.156));
+  return mix(c,dark,max(within(.128-y),within(y-.974)));
+}`
 
 function contourTubes(light, ink) {
   const hem = Array.from({ length: folds * 32 + 1 }, (_, i) => i / (folds * 32))
@@ -149,13 +129,13 @@ export function skirt(parent, light, ink, stock) {
   geo.setIndex(indices)
   geo.computeVertexNormals()
   const skirt = signFinish(0xffffff, {
-    map: pleatPaint(),
     vertexColors: true,
     roughness: 0.67,
     metalness: 0.09,
     side: T.DoubleSide,
   })
-  stock(skirt, geo)
+  weather(skirt, { helpers: pleatGLSL, folds: true, coat: 'diffuseColor.rgb*=pleat(along.x/255.,along.y/255.);\n' })
+  stock(skirt)
   mesh(parent, geo, skirt)
   contourTubes(light, ink)
   light.coat(skirt, 0xffd885, 0.64)
@@ -171,7 +151,7 @@ export function panel(parent, points, z, depth, color, stock) {
     bevelThickness: 0.012,
   })
   const finish = signFinish(color, { metalness: 0.017, roughness: 0.44 })
-  if (stock) stock(finish, geo)
+  if (stock) stock(finish)
   mesh(parent, geo, finish, 0, 0, z - depth)
   return finish
 }

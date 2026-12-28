@@ -5,6 +5,7 @@ const most = 4095, wide = 128, cell = 4, box = 32, tight = .5, small = 3, poolSi
 export function poolSmall(lamps) {
   const pools = new Map(), kept = []
   for (let i = 0; i < lamps.length; i += 16) {
+    if (!lamps[i + 3]) continue
     if (lamps[i + 3] > small) {
       kept.push(...lamps.subarray(i, i + 16))
       continue
@@ -79,7 +80,7 @@ export function lampGrid(uniforms) {
     for (const { tile, low: from, high: to } of tiles) {
       tile.pooled ??= poolSmall(tile.lamps)
       consider(tile.pooled, () => true)
-      if (from.every((v, k) => v < low[k] + 16 + small && to[k] > low[k] - small)) consider(tile.lamps, reach => reach <= small)
+      if (from.every((v, k) => v < low[k] + 16 + small && to[k] > low[k] - small)) consider(tile.lamps, reach => reach > 0 && reach <= small)
     }
     list.sort((a, b) => a.d - b.d)
     list.length = Math.min(list.length, most)

@@ -75,15 +75,17 @@ export function pack(position, traits, groups, extra = {}, sections = [], finest
   return { bytes: gzipSync(file, { level: 9 }), vertices: used, corners, gpu: used * vertexBytes + corners * (used > 65535 ? 4 : 2) }
 }
 
+const drawnLast = layers.indexOf('water')
+
 export function byLayer(index, traits) {
-  const counts = new Uint32Array(layers.length)
-  const pick = i => layerFor(traits[index[i] * stride + 8])
-  for (let i = 0; i < index.length; i += 3) counts[pick(i)] += 3
-  const lists = [...counts].map(n => new Uint32Array(n)), at = new Uint32Array(layers.length)
+  const pick = i => layerFor(traits[index[i] * stride + 8]), counts = new Map()
+  for (let i = 0; i < index.length; i += 3) counts.set(pick(i), (counts.get(pick(i)) ?? 0) + 3)
+  const order = [...counts.keys()].sort((a, b) => (a === drawnLast) - (b === drawnLast) || a - b)
+  const groups = new Map(order.map(layer => [layer, { layer, index: new Uint32Array(counts.get(layer)), at: 0 }]))
   for (let i = 0; i < index.length; i += 3) {
-    const layer = pick(i)
-    lists[layer].set(index.subarray(i, i + 3), at[layer])
-    at[layer] += 3
+    const group = groups.get(pick(i))
+    group.index.set(index.subarray(i, i + 3), group.at)
+    group.at += 3
   }
-  return lists.map((index, layer) => ({ layer, index })).filter(g => g.index.length)
+  return order.map(layer => ({ layer, index: groups.get(layer).index }))
 }

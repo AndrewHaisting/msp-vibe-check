@@ -1,21 +1,11 @@
 import { finishMaterial } from './finishes.js'
-import { bayLighting } from './bay-lighting.js'
-import { toSun } from './sky.js'
-import { origin, skew } from './alignment.js'
-import { waveMap } from './current.js'
 
-export function steelFinish(m, night, time) {
+export function steelFinish(m) {
   return finishMaterial(m.girder, 0x7e9eaa, {
     scale: 4.42,
     roughness: 0.53,
     metalness: 0.17,
     strength: 0.18,
-    uniforms: {
-      isDark: night,
-      seconds: time,
-      riverWaves: { value: waveMap },
-      visibility: { value: bayLighting() },
-    },
     coating: `
    vec3 stain=texture2D(map,vMapUv).rgb;
    vec3 streak=texture2D(map,vMapUv*vec2(6.62,.58)).rgb;
@@ -39,47 +29,9 @@ export function steelFinish(m, night, time) {
    diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.36,.24),lip*streak.b*.9);
   `,
     shading: `
-   vec3 n=inverseTransformDirection(normal,viewMatrix);
+   vec3 n=normal;
    float fascia=max(1.-smoothstep(.22,.33,depth),smoothstep(21.70,21.74,x));
-   float inward=1.-smoothstep(.51,1.24,x);
-   float outside=max(fascia,inward*.37);
-   vec3 at=vec3(x,z+21.,depth)+.118*vec3(n.x*sign(stationP.x),n.z,-n.y);
-   vec4 exposure=texture(visibility,at/vec3(22.8,7.62,3.));
-   float skylight=exposure.r;
-   float water=exposure.g;
-   float ray=stationP.x>0.?exposure.b:exposure.a;
-   float below=max(.0,-n.y);
-   float open=.028+.244*skylight+.139*water+.105*below+(.014+.088*skylight+.119*water+.153*below)*isDark;
-   open=mix(open*mix(0.600,1.,isDark),1.,outside);
-   outgoingLight=reflectedLight.directDiffuse + reflectedLight.directSpecular +
-    (reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular)*open;
-   const vec3 sun=vec3(${toSun.x.toFixed(6)},${toSun.y.toFixed(6)},${toSun.z.toFixed(6)});
-   vec2 p=stationP.xz+stationP.y*sun.xz/sun.y;
-   vec2 drift=vec2(seconds*.041,-seconds*.009);
-   float ripple=texture2D(map,p*.062-drift).b;
-   float wave=texture2D(map,p.yx*vec2(.138,.077)+drift.yx*.34).b;
-   float band=smoothstep(.22,.68,ripple+wave);
-   vec3 fill=vec3(0.);
-   if(isDark<.5){
-     float brightWater=1.-smoothstep(-11.8,-5.1,p.x);
-     float skyBounce=.039+.961*brightWater;
-     float bounce=max(0.,dot(n,sun*vec3(1.,-1.,1.)));
-     float sheen=(.74+band*.47)*mix(1.080,0.210,below);
-     vec3 reflectedSun=vec3(1.33,1.045,.605)*skyBounce*bounce*sheen*(.011+0.737*pow(ray,2.80));
-     vec3 riverFill=vec3(.021,.039,.042)*(.4+.35*wave+.91*band)*water*0.610;
-     vec2 foot=p+vec2(${origin},0.)+${skew}*vec2(z,-stationP.x);
-     vec2 q=foot-vec2(.45,-.067)*seconds;
-     vec2 uv=q*mat2(.94,-.34,.34,.94);
-     float footprint=max(0.490,max(length(dFdx(uv)),length(dFdy(uv))));
-     float level=log2(footprint*float(textureSize(riverWaves,0).x));
-     float a=textureLod(riverWaves,(uv-vec2(1.51*seconds,0.))/31.7,level-log2(31.7)).b;
-     float b=textureLod(riverWaves,(vec2(-uv.y,uv.x)-vec2(.82*seconds,0.))/12.3,level-log2(12.3)).b;
-     float focus=clamp(1.+1.704*(.502-a+0.480*(.502-b)),0.640,1.720);
-     float bankLine=166.55-.193*foot.x;
-     float reach=1.-0.915*smoothstep(bankLine-17.,bankLine+1.,foot.y);
-     reflectedSun*=reach*focus*(0.760+0.240*smoothstep(.23,.96,ray));
-     fill=reflectedSun+riverFill+vec3(.23,.36,.41)*skylight;
-   }
+   float skylight=max(fascia,outer)*.6, water=max(0.,-n.y), below=water;
    float marker=min(abs(z-9.48),abs(z-139.02));
    float green=1./(1.+.67*(z-74.25)*(z-74.25));
    float red=1./(1.+marker*marker);
@@ -90,23 +42,15 @@ export function steelFinish(m, night, time) {
    float lens=mod(z+24.81,7.62)-3.81;
    vec3 blue=vec3(.081,.118,.163)*exp(-.26*lens*lens-1.52*depth);
    channel+=outer*(blue+vec3(.011,.021,.023)*(.72*below+.37));
-   vec3 deckGlow=vec3(.016,.03,.037)*(.74+band*.68)*water;
-   vec3 nightFill=channel+amber*(.068+skylight)+deckGlow;
-   float island=exp(-.043*abs(z+21.));
-   vec3 bank=vec3(.23,.11,.033)*island*(.21+water);
-   nightFill+=bank;
-   fill*=.76+.26*smoothstep(61.,128.,z);
-   outgoingLight+=diffuseColor.rgb*mix(fill*.697*(1.-fascia),nightFill,isDark);
+   vec3 nightFill=channel+amber*(.068+skylight)+vec3(.016,.03,.037)*water;
+   nightFill+=vec3(.23,.11,.033)*exp(-.043*abs(z+21.))*(.21+water);
    if(z>132.){
-     float wash=smoothstep(132.,154.,z)*(.34+.66*below)*(.51+.49*skylight);
-     vec3 park=vec3(.106,.11,.101);
-     if(isDark>.5){
-       float run=z<171.6?162.4:(z<188.35?180.8:(z<201.6?195.9:(z<219.?207.3:230.7)));
-       vec2 delta=vec2(min(abs(x-6.46),abs(x-15.77)),z-run);
-       park=vec3(.41,.63,.594)*14./(5.+dot(delta,delta));
-     }
-     outgoingLight+=wash*diffuseColor.rgb*park;
+     float run=z<171.6?162.4:(z<188.35?180.8:(z<201.6?195.9:(z<219.?207.3:230.7)));
+     vec2 delta=vec2(min(abs(x-6.46),abs(x-15.77)),z-run);
+     vec3 park=vec3(.41,.63,.594)*14./(5.+dot(delta,delta));
+     nightFill+=smoothstep(132.,154.,z)*(.34+.66*below)*(.51+.49*skylight)*park;
    }
+   outgoingLight+=diffuseColor.rgb*nightFill*isDark;
   `,
   })
 }

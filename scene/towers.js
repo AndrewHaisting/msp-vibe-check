@@ -1,3 +1,4 @@
+import { looks } from './library/finishes.js'
 import * as T from 'three'
 import { batch, V, surface } from './model.js'
 import { start, end, directions, outer, inner } from './alignment.js'
@@ -215,10 +216,11 @@ function plates(parts, stone, bronze, brass, side, z) {
 }
 
 export function towers(parent, m, bulbs, night) {
-  const stone = towerFinish(m, night)
+  const stone = towerFinish(m)
   const bronze = surface(0x5a4130, { metalness: 0.57, roughness: 0.47 })
   const brass = surface(0xb49264, { metalness: 0.69, roughness: 0.39 })
   const glass = surface(0x83eee1, { roughness: 0.16, metalness: 0.18, emissive: 0x10ffde })
+  glass.userData.look = looks.coated
   const parts = batch(parent)
   const panel = new T.BoxGeometry()
   for (const side of [-1, 0, 1]) {

@@ -51,6 +51,42 @@ and whether it was observed there. From a terminal, use
 A shape or material that appears in two places belongs in `library/`. Improve
 it there and every use improves.
 
+## Give a surface its own character
+
+The shared finishes suit most walls and roads. When a landmark needs its own
+stains, seams or night light, describe a **craft**: a short piece of GLSL that
+runs in the landmark's own coordinates. It streams with the tiles and stays
+the same at every distance.
+
+```js
+const craft = workshop({ origin: [60.7, 0, 0], turn })
+const deck = craft({
+  photo: 'cement', scale: 3.8, strength: .56, roughness: .9, ownLight: true,
+  coat: `vec3 stone=texture2D(map,vMapUv).rgb;
+    diffuseColor.rgb*=.4+1.6*stone.r;`,
+  glow: `outgoingLight+=isDark*diffuseColor.rgb*vec3(1.,.6,.3)*exp(-abs(stationP.z));`,
+})
+soup.vertex(point, normal, color, deck.finish, deck.seed)
+```
+
+| Name | Meaning |
+| --- | --- |
+| `photo`, `scale`, `strength` | A picture from [`library/photos.js`](library/photos.js), metres per repeat and depth of its bumps |
+| `coat` | Runs before lighting. Change `diffuseColor`, `roughnessFactor` or the bump `dent` |
+| `glow` | Runs after lighting. Add to `outgoingLight`; `isDark` is 0 by day and 1 at night |
+| `ownLight` | `glow` replaces the nearby lamps, so light is not counted twice |
+| `helpers`, `textures` | Shared GLSL functions, and pictures such as baked bulb light |
+| `stationP`, `map`, `vMapUv` | The point in your coordinates in metres, the photo and where to sample it |
+
+The [bridge finishes](finishes.js), [tower light](tower-light.js) and
+[porcelain sign](porcelain.js) are complete examples. For a dense field of
+bulbs, bake their light into a picture with [`spillMap`](sign-light.js); a
+surface can take light from at most eight separate lamps. Add `halo(spot,
+light, size)` for the visible flare around a lamp.
+
+Each origin and turn becomes one shader, so give a landmark one frame, not one
+per part.
+
 ## Plants
 
 `library/species.js` lists each species with its scientific name, habit, bloom

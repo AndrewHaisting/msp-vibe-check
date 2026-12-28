@@ -95,6 +95,7 @@ void main(){
 #endif
   float c=cos(frame), s=sin(frame);
   vec3 p=vec3(site.x*c-site.z*s,site.y,site.x*s+site.z*c), m=vec3(n.x*c-n.z*s,n.y,n.x*s+n.z*c);
+  eyeLocal=vec3(cameraPosition.x*c-cameraPosition.z*s,cameraPosition.y,cameraPosition.x*s+cameraPosition.z*c);
   bool flat_=abs(m.y)>.7;
   vec2 uv=flat_?p.xz:(abs(m.x)>abs(m.z)?p.zy:p.xy);
   if(!flat_&&max(abs(m.x),abs(m.z))<.97*length(m.xz))uv.x=dot(p.xz,normalize(vec2(-m.z,m.x)));

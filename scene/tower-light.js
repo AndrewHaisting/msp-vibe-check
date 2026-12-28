@@ -1,11 +1,10 @@
 import { finishMaterial } from './finishes.js'
 
-export function towerFinish(m, night) {
+export function towerFinish(m) {
   return finishMaterial(m.stone, 0xffeed2, {
     scale: 5.95,
     strength: 0.54,
     roughness: 0.85,
-    uniforms: { isDark: night },
     coating: `
     vec3 p=stationP;
     float x=abs(p.x);

@@ -123,8 +123,11 @@ function thin(instances, error) {
 
 function gather(lamps, size) {
   if (size < 256) return lamps
+  if (size >= 1024) lamps = lamps.filter(lamp => !lamp.halo)
   const cell = size / 48, groups = new Map()
+  const halos = lamps.filter(lamp => lamp.halo)
   for (const lamp of lamps) {
+    if (lamp.halo) continue
     const key = Math.floor(lamp.spot[0] / cell) + ',' + Math.floor(lamp.spot[2] / cell)
     const total = groups.get(key)
     if (!total) groups.set(key, { ...lamp, spot: [...lamp.spot], light: [...lamp.light], along: [0, 0, 0], weight: 1 })
@@ -137,7 +140,7 @@ function gather(lamps, size) {
       total.reach = Math.max(total.reach, lamp.reach, cell)
     }
   }
-  return [...groups.values()]
+  return [...groups.values(), ...halos]
 }
 
 function instanceBlock(instances, kinds) {
@@ -162,7 +165,7 @@ function instanceBlock(instances, kinds) {
 
 function lampBlock(lamps) {
   const data = new Float32Array(lamps.length * 16)
-  lamps.forEach(({ spot, reach, light, spread, aim, along }, i) => data.set([...spot, reach, ...light, spread, ...aim, 0, ...along, 0], i * 16))
+  lamps.forEach(({ spot, reach, light, spread, aim, along, halo = 0 }, i) => data.set([...spot, reach, ...light, spread, ...aim, 0, ...along, halo], i * 16))
   return data
 }
 
