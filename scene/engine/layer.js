@@ -1,3 +1,4 @@
+import { projectedFinish } from '../library/porcelain/projection.js'
 import * as T from 'three'
 import { retention } from './pool.js'
 import { advanceReveal } from './reveal.js'
@@ -65,6 +66,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   const poses = poseTable(models, manifest.flora)
   if (light) light.uniforms.poses = { value: poses }
   const { materials } = tools
+  const projector = manifest.pages.find(page => page.projector)?.projector
+  const finish = projector && projectedFinish(manifest.pages, projector, frame, tools)
   const pages = manifest.pages.map(page => ({
     page, covered: false, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
   }))
@@ -155,7 +158,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     const key = page.lighting ? 'instance/hardware' : page.model ? 'instance/' + page.surface : page.surface
     row.meshes = []
     for (const items of instances) {
-      const mesh = assemble(page, entry.value, materials[key], items, row.asset?.value)
+      const material = finish && page.circuit != null ? finish.bind(page, materials[key]) : materials[key]
+      const mesh = assemble(page, entry.value, material, items, row.asset?.value)
       mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light?.uniforms
       mesh.userData.source = { page, site: site.id, tile: site.key, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
@@ -206,6 +210,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     if (manifest.walks) removeFloors = tools.walkways.mount(manifest.walks, site)
     parent.add(group)
     group.updateMatrixWorld(true)
+    finish?.project(group)
     mounted = true
     changed = false
   }
@@ -257,6 +262,10 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
         const projected = row.reach / Math.max(.05, row.bounds.distanceToPoint(eye))
         amount = Math.min(amount, row.opacity, T.MathUtils.smoothstep(projected, retention, 1))
       }
+      if (row.page.visibleRange) {
+        const reach = row.page.visibleRange * Math.min(3, density / hold * 1.2 / renderer.domElement.height)
+        amount = Math.min(amount, T.MathUtils.smoothstep(reach / Math.max(.05, row.bounds.distanceToPoint(eye)), retention, 1))
+      }
       if (row.page.attributes && !row.page.reflect && !row.page.motion && view && !view.intersectsBox(row.bounds)) amount = 0
       if (row.page.variant) row.amount = amount
       else for (const mesh of row.meshes) {
@@ -293,6 +302,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   function dispose() {
+    finish?.dispose()
     removeFloors?.()
     release?.()
     group.removeFromParent()
@@ -310,7 +320,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
 
   const halo = box.clone().expandByScalar(32)
   return { select, track, advance, dispose, group, floor, light, casters, solids, frame, box, halo, key: site.key,
-    get shadowBytes() { return light?.bytes ?? 0 },
+    get shadowBytes() { return (light?.bytes ?? 0) + (finish?.bytes ?? 0) },
     get mounted() { return mounted },
     get opacity() { return opacity },
     get fading() { return fading },

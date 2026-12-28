@@ -11,7 +11,7 @@ import { canopyTransmission } from './transmission.js'
 import { gust } from '../environment/wind.js'
 import { V, seedRandom } from '../model.js'
 import { toSun } from '../environment/sky.js'
-import { signCenter } from '../sign.js'
+import { signCenter } from '../geography/grain-belt.js'
 
 export function treeMaps(texture) {
   const [atlas, bark, blades] = [spraysURL, barkURL, bladesURL].map(texture)

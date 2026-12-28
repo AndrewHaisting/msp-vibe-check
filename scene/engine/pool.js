@@ -15,9 +15,9 @@ export function tileBudget(compact, residentBytes, streamedMiB = 0) {
     shadows: compact ? 650000 : 1200000,
   }
   const limits = {
-    memory: (compact ? 90 : 133) * mib,
-    draws: compact ? 627 : 811,
-    shadows: compact ? 1736000 : 3436000,
+    memory: (compact ? 132 : 175) * mib,
+    draws: compact ? 662 : 846,
+    shadows: compact ? 2050000 : 3750000,
   }
   if (streamedMiB) limits.memory = Math.min(limits.memory, residentBytes + pages.memory)
   const capacity = Math.max(0, limits.memory - residentBytes)

@@ -95,7 +95,8 @@ export function riverSun(renderer, toSun, directional) {
       renderer.shadowMap.needsUpdate = refresh
     }
   }
-  const town = [], river = []
+  const town = [], sheets = [], river = []
+  const double = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
   function expose(active) {
     pending = false
     for (const job of active.values()) for (const { block } of job.pieces ?? []) {
@@ -112,7 +113,11 @@ export function riverSun(renderer, toSun, directional) {
         mesh.userData.sunEpoch = epoch
         if (written.has(key)) continue
         written.add(key)
-        if (focused) town.push(mesh)
+        if (focused) {
+          const side = mesh.material.shadowSide ?? mesh.material.side
+          if (side === T.DoubleSide) sheets.push(mesh)
+          else town.push(mesh)
+        }
         if (page.cast !== 'directional') river.push(mesh)
       }
     }
@@ -121,6 +126,7 @@ export function riverSun(renderer, toSun, directional) {
       add(river, buffer, lens)
     }
     if (town.length) add(town, directional.map, directional.camera)
+    if (sheets.length) add(sheets, directional.map, directional.camera, double)
   }
 
   function distantCost(page) {
@@ -146,7 +152,8 @@ export function riverSun(renderer, toSun, directional) {
     }
   }
 
-  function add(meshes, target, eye) {
+  function add(meshes, target, eye, material = solid) {
+    layer.overrideMaterial = material
     layer.children = meshes
     const previous = renderer.getRenderTarget()
     const previousState = layer.children.map(mesh => [mesh.instanceColor, mesh.visible, mesh.count])

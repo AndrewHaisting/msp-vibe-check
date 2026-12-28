@@ -122,7 +122,7 @@ function cut(part, span, world, width, cell) {
   for (const [tile, slice] of pieces) tile.rows.push(slice.row())
 }
 
-export function divide(site, { parts, placements, lettering, walks = [], emitters = [], rowLights = [], imprints = [], trees = [], blocks = [], primitives = [], marks = [], decks = [] }, width = tileWidth) {
+export function divide(site, { parts, placements, lettering, walks = [], emitters = [], rowLights = [], imprints = [], trees = [], blocks = [], primitives = [], marks = [], decks = [] }, width = tileWidth, anchor) {
   if (!(width > 0 && Number.isFinite(width))) throw Error('Invalid tile width')
   const { world, local } = frame(site)
   const cells = new Map()
@@ -150,7 +150,8 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
   for (const part of parts) for (const span of part.spans) {
     const [x, , z, u, , v] = span.bounds
     const [a, b, d, e] = rectangle([x, z, u, v], world).map(column)
-    if (a === d && b === e && span.vertices <= 32000) cell(a, b).rows.push({ part, span })
+    if (anchor) at(anchor).rows.push({ part, span })
+    else if (a === d && b === e && span.vertices <= 32000) cell(a, b).rows.push({ part, span })
     else cut(part, span, world, width, cell)
   }
   for (const { path, survey, ...block } of blocks) {
@@ -167,7 +168,7 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
   for (const item of primitives) {
     if (item.layout.instance) {
       const m = item.data
-      at(item.layout.motion ? [0, 0, 0] : [m[12], m[13], m[14]]).primitives.push(item)
+      at(item.layout.anchor ?? (item.layout.motion ? [0, 0, 0] : [m[12], m[13], m[14]])).primitives.push(item)
       continue
     }
     const [x, , z, u, , v] = item.bounds

@@ -1,10 +1,9 @@
 import * as T from 'three'
 
-export function spillMap(group) {
+export function spillMap() {
   const scale = 40,
     size = scale * 20
   let energy = new Float32Array(size * size * 3)
-  const receivers = new Map()
   function point(x, y, height, light, power) {
     const u = (x + 10) * scale - 0.5,
       v = (y + 10) * scale - 0.5,
@@ -48,9 +47,6 @@ export function spillMap(group) {
         }
       }
     },
-    coat(mat, color, gain = 1) {
-      receivers.set(mat, new T.Color(color).multiplyScalar(gain))
-    },
     finish() {
       const data = new Uint8ClampedArray(size * size * 4)
       for (let p = 0; p < size * size; p++) {
@@ -67,24 +63,7 @@ export function spillMap(group) {
       map.magFilter = T.LinearFilter
       map.anisotropy = 4
       map.needsUpdate = true
-      group.updateWorldMatrix(true, true)
-      const plane = group.matrixWorld.clone().invert()
-      group.traverse((obj) => {
-        if (!receivers.has(obj.material)) return
-        const local = new T.Matrix4().multiplyMatrices(plane, obj.matrixWorld)
-        const pos = obj.geometry.getAttribute('position')
-        const uv = new T.BufferAttribute(new Float32Array(pos.count * 2), 2)
-        const p = new T.Vector3()
-        for (let i = 0; i < pos.count; i++) {
-          p.fromBufferAttribute(pos, i).applyMatrix4(local)
-          uv.setXY(i, 0.5 + p.x / 20, 0.5 + p.y / 20)
-        }
-        obj.geometry.setAttribute('uv1', uv)
-        obj.material.emissiveMap = map
-      })
-    },
-    setNight(n) {
-      for (const [mat, tint] of receivers) mat.emissive.copy(tint).multiplyScalar(Number(n))
+      return map
     },
   }
 }

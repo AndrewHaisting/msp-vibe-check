@@ -13,7 +13,7 @@ export async function geometryCatalog() {
 
 export function structuralGeometry(catalog) {
   const spans = new Set(['section', 'riveted', 'profile', 'wearing', 'lining', 'aluminum', 'ashlar'])
-  return tiledGeometry((page, id) => id === 'west-river-wall' || id === 'hennepin-avenue-bridge' || spans.has(page.surface), catalog)
+  return tiledGeometry((page, id) => id === 'grain-belt-sign' || id === 'west-river-wall' || id === 'hennepin-avenue-bridge' || spans.has(page.surface), catalog)
 }
 
 export async function tiledGeometry(include, catalog) {

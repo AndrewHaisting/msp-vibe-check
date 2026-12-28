@@ -1,10 +1,3 @@
-import { nearDetail } from '../detail.js'
-
-export function trim(site, range = 270) {
-  const mesh = site.finish()
-  nearDetail(mesh.geometry, range)
-}
-
 export function ring(n, rx = 1, rz = rx, rotation = 0) {
   return Array.from({ length: n }, (_, i) => {
     const a = (i * 2 * Math.PI) / n + rotation

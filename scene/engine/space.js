@@ -1,4 +1,4 @@
-import { Box3, Matrix4, Vector3 } from 'three'
+import { Box3, MathUtils, Matrix4, Vector3 } from 'three'
 
 const cell = n => Math.floor(n / 512)
 export function spatialIndex(sites, radius, records) {
@@ -8,6 +8,7 @@ export function spatialIndex(sites, radius, records) {
     const frame = new Matrix4().makeRotationY(site.heading).setPosition(x, 0, z)
     const [u, v, w, h] = site.extent
     const box = new Box3(new Vector3(u, site.floor - 15, v), new Vector3(u + w, site.floor + 60, v + h)).applyMatrix4(frame)
+    if (site.focusHeight) [box.min.y, box.max.y] = site.focusHeight
     const record = { ...site, box, frame, inverse: frame.clone().invert() }
     records?.set(site.id, record)
     for (let i = cell(box.min.x - radius); i <= cell(box.max.x + radius); i++)
@@ -23,12 +24,21 @@ export function spatialIndex(sites, radius, records) {
 export function focusIndex(sites) {
   const regions = []
   for (const site of sites) {
-    if (site.closeArea) {
+    if (site.closeArea?.length === 6) {
+      const [x, y, z, u, v, w] = site.closeArea
+      regions.push({ ...site, extent: [x, z, u - x, w - z], focusHeight: [y, v] })
+    } else if (site.closeArea) {
       const [x, z, u, v] = site.closeArea
       regions.push({ ...site, extent: [x, z, u - x, v - z] })
     } else if (site.closeFocus) regions.push(site)
   }
   return spatialIndex(regions, 128)
+}
+
+export function focusPlane({ box, floor, focusHeight }, position) {
+  const distance = box.distanceToPoint(position)
+  if (focusHeight) return MathUtils.lerp(.085, .64, MathUtils.smoothstep(distance, .6, 2.25))
+  return .085 + Math.max(distance, position.y - floor - 13) * .032
 }
 
 export const approachDistance = 490

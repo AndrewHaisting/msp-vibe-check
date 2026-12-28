@@ -25,7 +25,6 @@ import { programs, tiles, sites } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
 import { stream } from './engine/stream.js'
 import { walkways } from './geography/floors.js'
-import { nearbyController } from './nearby.js'
 import { toSun } from './environment/sky.js'
 import { riverSun } from './environment/sun.js'
 import { haze } from './environment/haze.js'
@@ -33,13 +32,12 @@ import { surveyPatches } from './river/terrain.js'
 import { atlas } from './environment/atlas.js'
 import { cityShadows } from './environment/city-shadows.js'
 import { streets } from './environment/street-map.js'
-import { detailController } from './detail.js'
 import { compact, fittings } from './quality.js'
-import { Group, PerspectiveCamera, Scene } from 'three'
+import { Group, OrthographicCamera, PerspectiveCamera, Scene } from 'three'
 import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
 import { suspensionMaterials } from './library/suspension/materials.js'
-import { landmark } from './sign.js'
+import { signMaterials } from './library/porcelain/finishes.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './environment/atmosphere.js'
 import { film } from './film.js'
@@ -55,7 +53,6 @@ export async function createWorld(renderer) {
   const { texture } = surfaces
   await new Promise(resolve => setTimeout(resolve, 0))
   const m = materials(texture)
-  const sign = landmark(local, m, renderer)
   const shadows = cityShadows(renderer)
   const pavement = streets(renderer)
   maps.streetMap = pavement.map
@@ -74,7 +71,7 @@ export async function createWorld(renderer) {
   const trees = treeCover(local, tiles, foliage, clock, phase)
   const casting = castPanel()
   Object.assign(finishes, trees?.materials, masonry(local, phase), buildingMaterials(m, phase), avenueMaterials(m, phase),
-    promenade(m, phase, clock), lampLight(phase), suspensionMaterials(m, phase, clock), {
+    promenade(m, phase, clock), lampLight(phase), suspensionMaterials(m, phase, clock), signMaterials(m, phase), {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase, casting),
     aluminum: aluminum(local, phase, casting), lining: tunnelLining(local, phase),
@@ -86,10 +83,10 @@ export async function createWorld(renderer) {
   sun.gather(local)
   const reflect = sky.finish(local, shadows, finishes)
   const cover = surveyPatches(local, maps, shadows, phase)
-  const nearby = nearbyController(scene)
   const floors = walkways(local.userData.ground)
   const districts = stream(local, { renderer, trees, resident, sun, cover, maps: surfaces, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
-  const close = detailController(scene, renderer)
+  const bake = new OrthographicCamera()
+  bake.layers.set(3)
   const detail = fittings(scene, renderer, local)
   draw.compile(scene, lens)
   await skyReady
@@ -124,10 +121,7 @@ export async function createWorld(renderer) {
     metersPerUnit: 1,
     constrain: (point, previous) => constrain(point, previous, floors),
     update(seconds, nextNight) {
-      if (night !== nextNight) {
-        night = nextNight
-        sign(night)
-      }
+      night = nextNight
       clock.value = seconds
       land(seconds, night)
       sky.update(seconds, night)
@@ -149,18 +143,17 @@ export async function createWorld(renderer) {
       cover(height)
       const globalMaps = approach(eye.position)
       const visible = sky.focus(eye)
-      let view, planting
+      let planting
       if (visible || renderer.shadowMap.needsUpdate) {
         local.visible = true
         const baking = renderer.shadowMap.needsUpdate
         planting = detail(eye, settle)
-        view = close(eye)
+        if (baking) renderer.render(scene, bake)
         if (baking && !renderer.shadowMap.needsUpdate) planting = detail(eye, settle) || planting
       }
       const loading = districts.update(eye)
-      const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, view, settle)
       local.visible = visible
-      const pending = Boolean(loading || pendingDetail || globalMaps || planting)
+      const pending = Boolean(loading || globalMaps || planting)
       if (visible) reflect(scene, eye, settle || (refreshing && !pending))
       refreshing = pending
       draw(scene, eye, night)

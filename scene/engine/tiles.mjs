@@ -39,6 +39,11 @@ function validate({ id, origin, heading, floor, coverage, surround, vergeCut, sh
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid place ' + id)
   if (origin?.length !== 2 || ![...origin, heading, floor, hold, plantingOrder].every(Number.isFinite) || hold < 1)
     throw Error('Invalid frame for ' + id)
+  if (closeArea?.length === 6) {
+    if (!closeArea.every(Number.isFinite) || closeArea.slice(0, 3).some((n, i) => n >= closeArea[i + 3]))
+      throw Error('Invalid focus volume for ' + id)
+    closeArea = undefined
+  }
   for (const area of [coverage, surround, vergeCut, shadowArea, closeArea]) {
     if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
         area[0] >= area[2] || area[1] >= area[3])) throw Error('Invalid coverage for ' + id)
@@ -131,7 +136,9 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const version = compose(distant, site)
     if (version.walks.length || version.lettering.length || version.placements.length || version.claims?.length)
       throw Error('Use surfaces and lamps in a distant builder for ' + site.id)
-    alternative = divide(site, version, width)
+    const root = content.primitives?.[0]?.layout.anchor
+    const anchored = root && cells.size === 1 && content.primitives.every(p => p.layout.anchor === root)
+    alternative = divide(site, version, width, anchored ? root : null)
     for (const [key, cell] of alternative) {
       if (!cells.has(key)) cells.set(key, { ...cell, rows: [], primitives: [], silhouette: cell })
     }
@@ -311,6 +318,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     pages.push(...input.pages)
     for (const page of pages) {
       if (!page.attributes) programs.add(page.lighting ? 'instance/hardware' : (page.model ? 'instance/' : '') + page.surface)
+      if (!page.tier && page.selfShadow) shadows += page.triangles
       if (page.tier) extras++
       if (page.tier && !page.cast) continue
       const count = page.model ? input.placements.filter(item => item.model === page.model).length : 1

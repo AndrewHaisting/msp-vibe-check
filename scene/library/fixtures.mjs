@@ -15,8 +15,8 @@ export function fixtures({ make, local }, options = {}) {
   return framedFixtures(make, frame, options)
 }
 
-export function localFixtures({ make }, options = {}) {
-  return framedFixtures(make, new Matrix4(), options)
+export function localFixtures({ make }, options = {}, frame = new Matrix4()) {
+  return framedFixtures(make, frame, options)
 }
 
 function framedFixtures(make, frame, options) {

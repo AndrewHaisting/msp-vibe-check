@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { seedRandom } from './model.js'
+import { seedRandom } from '../random.js'
 
 const width = 2048,
   height = 1600,
@@ -70,7 +70,7 @@ function weather(bits, rnd, slope) {
   }
 }
 
-function sheetTexture(tilt) {
+export function sheetTexture(tilt) {
   const rng = seedRandom(689)
   const columns = lines(width, width / 2 - 2, 300),
     rows = lines(height, originY - 35, 116.5)
@@ -110,54 +110,34 @@ function sheetTexture(tilt) {
   return texture
 }
 
-export function sheets(tilt, centerY) {
-  const c = Math.cos(tilt),
-    s = Math.sin(tilt)
-  const map = sheetTexture(tilt)
-  function apply(mat, geo, diamond) {
-    const position = geo.attributes.position
-    const uv = new T.BufferAttribute(new Float32Array(position.count * 2), 2)
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i),
-        y = position.getY(i)
-      const u = diamond ? x : c * x + s * (y - centerY),
-        v = diamond ? y : c * (y - centerY) - s * x
-      uv.setXY(i, 0.5 + (u * scale) / width, (originY + v * scale) / height)
-    }
-    geo.setAttribute('uv2', uv)
-    mat.normalMap = map
-    const customize = mat.onBeforeCompile
-    mat.onBeforeCompile = (shader) => {
-      customize(shader)
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <roughnessmap_fragment>',
-          `
-       vec4 sheet=texture2D(normalMap, vNormalMapUv);
-       diffuseColor.rgb*=mix(vec3(.86,.78,.74),vec3(1.),sheet.r)*sheet.r*1.078;
-       float roughnessFactor=sheet.g;
-       `,
-        )
-        .replace(
-          '#include <normal_fragment_maps>',
-          `
-       vec2 deflection=(sheet.ba-vec2(.5))*.62;
-       normal=normalize(tbn*vec3(deflection,1.));
-       `,
-        )
-        .replace(
-          '#include <lights_physical_fragment>',
-          `
-       #include <lights_physical_fragment>
-       material.specularColor*=.43;
-       material.specularColorBlended*=.43;
-       material.specularF90*=.5;
-       `,
-        )
-    }
-  }
-  return {
-    cap: (m, g) => apply(m, g, false),
-    plate: (m, g) => apply(m, g, true),
+export function finishSheet(mat) {
+  const customize = mat.onBeforeCompile
+  mat.onBeforeCompile = (shader) => {
+    customize(shader)
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `
+     vec4 sheet=texture2D(normalMap, vNormalMapUv);
+     diffuseColor.rgb*=mix(vec3(.86,.78,.74),vec3(1.),sheet.r)*sheet.r*1.078;
+     float roughnessFactor=sheet.g;
+     `,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `
+     vec2 deflection=(sheet.ba-vec2(.5))*.62;
+     normal=normalize(tbn*vec3(deflection,1.));
+     `,
+      )
+      .replace(
+        '#include <lights_physical_fragment>',
+        `
+     #include <lights_physical_fragment>
+     material.specularColor*=.43;
+     material.specularColorBlended*=.43;
+     material.specularF90*=.5;
+     `,
+      )
   }
 }

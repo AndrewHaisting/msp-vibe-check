@@ -1,3 +1,4 @@
+import { formedShape } from '../library/porcelain/forms.js'
 import * as T from 'three'
 import { sortParts, partCount, smallReflection } from '../footprint.js'
 import { arrange, readIndices } from './arrays.js'
@@ -22,6 +23,7 @@ function attributes(page, data, shape) {
 }
 
 function template(page) {
+  if (page.instance === 'form') return formedShape(page.form, globalThis.matchMedia?.('(pointer: coarse)').matches)
   if (page.instance === 'pattern') return new T.BufferGeometry()
   if (page.instance === 'cylinder') return new T.CylinderGeometry(.5, .5, 1, page.slices)
   if (page.instance === 'plane') return new T.PlaneGeometry()
@@ -33,6 +35,11 @@ function template(page) {
 export function instanceShape(page, data) {
   const shape = template(page)
   attributes(page, data, shape)
+  const { proxy, mirror } = shape.userData
+  if (proxy || mirror) shape.addEventListener('dispose', () => {
+    proxy?.dispose()
+    mirror?.dispose()
+  })
   return shape
 }
 
@@ -108,6 +115,7 @@ export function drawShape(page, shape, material, asset) {
   if (material?.userData.tileFade && !shape.attributes.tileOpacity) {
     const amount = new T.InstancedBufferAttribute(new Float32Array([0, 1]), 2, false, page.instance ? page.count : 1)
     shape.setAttribute('tileOpacity', amount.setUsage(T.DynamicDrawUsage))
+    for (const alt of [shape.userData.proxy, shape.userData.mirror]) alt?.setAttribute('tileOpacity', amount)
   }
   if (material?.steady) mesh.userData.transition = material
   mesh.renderOrder = page.order ?? 0
@@ -118,7 +126,7 @@ export function drawShape(page, shape, material, asset) {
 }
 
 export function scaleReflection(mesh, register, frame) {
-  const data = mesh.geometry.userData
+  const original = mesh.geometry, data = original.userData
   if (!data.fitting) {
     mesh.computeBoundingSphere()
     const mapping = {}
@@ -131,6 +139,8 @@ export function scaleReflection(mesh, register, frame) {
   mesh.userData.retire = register?.(mesh, world, widths)
   mesh.userData.filterReflection = (eye, pixels, height) => {
     const d = sphere.distanceToPoint(eye)
+    if (data.proxy) mesh.geometry = d < data.focus * pixels ? original : data.proxy
+    if (mesh.material.userData.keepLights) return
     const scale = Math.min(6, .84 * pixels / height)
     const threshold = d / pixels
     if (widths) mesh.count = Math.min(count, partCount(widths, threshold * .445 - .023))

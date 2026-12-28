@@ -1,7 +1,5 @@
 import * as T from 'three'
-import { mesh } from './model.js'
-import { signFinish } from './enamel.js'
-import { fitBulbs } from './bulbs.js'
+import { globeHeight, lightColors } from '../../library/porcelain/bulbs.js'
 
 const alphabet = {
   C: ['2,0 0,2 0,18 2,20 12,20 14,18 14,13 9.6,13 9.6,16 4.4,16 4.4,4 9.6,4 9.6,7 14,7 14,2 12,0'],
@@ -141,12 +139,7 @@ function layout(
   let left = offset - width / 2
   for (const [k, g] of letters.entries()) {
     if (g.paths) {
-      const paths = g.paths.map((points) =>
-        points.map(([x, y]) => new T.Vector2(left + x * sx, center + (y - 10) * sy)),
-      )
-      const shape = new T.Shape(paths[0])
-      shape.holes = paths.slice(1).map((points) => new T.Path(points))
-      shapes.push(shape)
+      shapes.push(g.paths.map(path => path.map(([x, y]) => [left + x * sx, center + (y - 10) * sy])))
       const [mid, span] = stems[line[k]] ?? [g.width / 2]
       const step =
         span && height >= 1.8 ? span / Math.max(1, Math.round((span * sx) / pitch)) : pitch / sx
@@ -162,33 +155,28 @@ function layout(
   }
 }
 
-export function lettering(group, rig, spill, depth) {
-  const shapes = [],
-    bulbs = []
-  for (const row of copy) layout(row, shapes, bulbs)
-  const returns = signFinish(0x301e16, { metalness: 0.22, roughness: 0.6 })
-  const ivory = signFinish(0xfff3d7, { roughness: 0.44, metalness: 0.08 })
-  const base = new T.ExtrudeGeometry(shapes, {
-    depth: 0.05,
-    bevelThickness: 0.017,
-    bevelSize: 0.046,
-    bevelSegments: 1,
-  })
-  mesh(group, base, returns, 0, 0, depth)
-  const faces = new T.ExtrudeGeometry(shapes, {
-    depth: 0.021,
-    bevelThickness: 0.006,
-    bevelSize: 0.008,
-    bevelSegments: 1,
-  })
-  mesh(group, faces, ivory, 0, 0, depth + 0.069)
-  const setNight = fitBulbs(group, rig, spill, bulbs, ivory, faces, depth + 0.096)
-  spill.coat(ivory, 0xffdc7a, 2.58)
-  spill.coat(returns, 0xb76f3c, 0.31)
-  return {
-    canMount(x, y) {
-      return !bulbs.some(([u, v]) => (x - u) ** 2 + (y - v) ** 2 < 0.074 ** 2)
-    },
-    setNight,
+export function rows() {
+  const paths = [], bulbs = []
+  for (const row of copy) layout(row, paths, bulbs)
+  return { paths, bulbs }
+}
+
+export function lettering(works, depth) {
+  const { paths, bulbs } = rows()
+  works.punch('letterReturn', paths, {
+    depth: .05, bevelThickness: .017, bevelSize: .046, bevelSegments: 1,
+  }, depth, { circuit: [0, 0] })
+  works.punch('letterIvory', paths, {
+    depth: .021, bevelThickness: .006, bevelSize: .008, bevelSegments: 1,
+  }, depth + .069, { circuit: [0, 0], lamps: bulbs })
+  const rig = works.rig()
+  const collar = works.form({ kind: 'socket' }, 'brassSocket', { range: 52 * .7, reflect: false })
+  const globe = works.form({ kind: 'globe' }, 'frostedGlass', { vertexColors: false, selfShadow: false, reflect: 'scaled' })
+  const tint = lightColors()
+  const one = new T.Vector3(1, 1, 1)
+  for (const [x, y] of bulbs) {
+    rig.place(collar, 'brassSocket', new T.Vector3(x, y, depth + .096), one)
+    rig.place(globe, 'frostedGlass', new T.Vector3(x, y, depth + .096 + globeHeight), one, undefined, tint())
   }
+  return (x, y) => !bulbs.some(([u, v]) => (x - u) ** 2 + (y - v) ** 2 < .074 ** 2)
 }

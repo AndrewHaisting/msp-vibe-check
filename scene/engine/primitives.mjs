@@ -5,6 +5,9 @@ import { arrange, writeIndices } from './arrays.js'
 const layouts = new WeakMap()
 function format(style) {
   if (!layouts.has(style)) {
+    const { anchor } = style
+    if (anchor && (!style.instance || !Array.isArray(anchor) || anchor.length !== 3 || !anchor.every(Number.isFinite)))
+      throw Error('Invalid model anchor in ' + style.surface)
     const stride = Object.values(style.attributes).reduce((a, b) => a + b, 0)
     const [name, size] = Object.entries(style.attributes)[0] ?? []
     if (style.instance ? name !== 'instanceMatrix' || size !== 16 : name !== 'position' || size !== 3)

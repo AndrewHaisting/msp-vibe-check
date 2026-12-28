@@ -1,6 +1,5 @@
 import { seedRandom } from './library/random.js'
 import * as T from 'three'
-import { batchSection } from './detail.js'
 import concrete from './assets/concrete_wall_007_diff.webp'
 import concreteN from './assets/concrete_wall_007_nor_gl.webp'
 import brick from './assets/red_brick_03_diff.webp'
@@ -97,7 +96,7 @@ export function batch(parent) {
   const bulb = new T.SphereGeometry(0.5, 8, 6)
   const up = V(0, 1, 0)
   function place(shape, mat, pos, size, rotation = new T.Quaternion(), tint = 0xffffff, shear = 0) {
-    const key = shape.uuid + mat.uuid + batchSection(shape, pos)
+    const key = shape.uuid + mat.uuid
     if (!batches.has(key)) batches.set(key, { shape, mat, items: [] })
     const matrix = new T.Matrix4().compose(pos, rotation, size)
     if (shear) {

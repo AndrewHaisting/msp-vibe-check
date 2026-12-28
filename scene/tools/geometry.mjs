@@ -1,7 +1,7 @@
 import { geometryCatalog, structuralGeometry } from './compiled.mjs'
 import { residentTiles } from '../engine/resident.js'
 import { build } from 'esbuild'
-import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
+import { Scene, Matrix4, Vector3, Texture } from 'three'
 
 export async function study() {
   const script = await build({
@@ -46,11 +46,6 @@ function model(lib, resident) {
   const m = lib.materials(() => new Texture())
   lib.city(scene, {}, { cast() {}, instances() {} }, resident)
   resident.mount(scene, { ...lib.masonry(scene, { value: 0 }), ...lib.buildingMaterials(m, { value: 0 }) })
-  const sign = new Mesh(new BoxGeometry(19.5, 30, 4))
-  sign.position.set(0.36, 20, 2.78)
-  sign.rotation.y = 0.32
-  sign.name = 'sign'
-  scene.add(sign)
   scene.updateMatrixWorld()
   return scene
 }

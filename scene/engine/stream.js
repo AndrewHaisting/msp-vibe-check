@@ -8,7 +8,7 @@ import { Frustum, Matrix4, Vector3 } from 'three'
 import { horizon } from './horizon.js'
 import { sites, tiles, embedded, distant } from './catalog.js'
 import { pool, unpack, admission, tileBudget } from './pool.js'
-import { anchors, tileIndex, focusIndex, detailDistance, approachDistance, releaseDistance } from './space.js'
+import { anchors, tileIndex, focusIndex, focusPlane, detailDistance, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { projectionBook } from '../library/part-light.js'
 import { broadShadows } from '../library/sunlight.js'
@@ -302,10 +302,7 @@ export function stream(parent, tools) {
     replace: editable ? replace : undefined,
     near(position) {
       let limit = Infinity
-      for (const { box, floor } of clearances(position)) {
-        const distance = Math.max(box.distanceToPoint(position), position.y - floor - 13)
-        limit = Math.min(limit, .085 + distance * .032)
-      }
+      for (const region of clearances(position)) limit = Math.min(limit, focusPlane(region, position))
       return limit
     },
     snapshot(selected) {
