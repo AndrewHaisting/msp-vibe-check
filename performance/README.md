@@ -67,5 +67,5 @@ Run `node performance/<script>.mjs .overnight-viewer/<new-folder>` in isolation.
 | [edit](edit.mjs) | Save to visible night frame at three scales. Omit the folder. An optional argument selects a checkout. |
 | [competition](competition.mjs) | Six contenders under different admission and memory limits |
 | [night](night.mjs) | Dense planting and lights during the Tyler turn |
-| [commute](commute.mjs) | Cold crossing, park arrival, return via Livefront and resource release. Append the profile name. |
+| [commute](commute.mjs) | Cold crossing, park arrival, Five Watt, Livefront and a night return with resource release. Append the profile name. |
 | [uploads](uploads.mjs) | Large texture transfers by frame. Supply a fresh JSON file and optionally a checkout and profile. |
