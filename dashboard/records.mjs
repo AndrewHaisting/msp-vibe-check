@@ -1,5 +1,6 @@
 import { existsSync, realpathSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { delta, sample } from '../journal/telemetry.mjs'
 
 export const json = (path, fallback) => { try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return fallback } }
 const mtime = path => { try { return statSync(path).mtimeMs } catch { return 0 } }
@@ -30,8 +31,12 @@ export function runForBranch(path, branch) {
   }
 }
 
-export function describe({ id, path, dir, archived }, { info, decisions, research, log, state = {}, usage = {}, changed = '', viewers = [] }) {
-  const followUps = json(join(dir, 'inputs/follow-ups.json'), [])
+export function fileUsage(state) {
+  const counts = delta(state.initial, sample(state))
+  return { counts, active: counts ? mtime(state.countersFile) : null }
+}
+
+export function describe({ id, path, dir, archived }, { info, decisions, research, log, state = {}, usage = {}, compactions, changed = '' }) {
   const captioned = new Map(decisions.flatMap(d => d.frames ?? []).map(f => [f.file, f]))
   for (const f of state.pending?.frames ?? []) captioned.set(f.file, f)
   const usedAt = new Map(archived ? decisions.flatMap(d => (d.frames ?? []).map(f => [f.file, Date.parse(d.timestamp)])) : [])
@@ -46,16 +51,16 @@ export function describe({ id, path, dir, archived }, { info, decisions, researc
   return {
     schemaVersion: info?.schemaVersion,
     documents: inputs.filter(file => inputPath({ id, path, dir }, file)),
-    id, title: id, model: info?.model, startedAt: info?.startedAt,
-    endedAt: info?.endedAt, active: usage.active || null,
-    budget: followUps.findLast(f => f.tokenBudget)?.tokenBudget ?? info?.tokenBudget ?? null,
+    id, model: info?.model, startedAt: info?.startedAt,
+    endedAt: info?.endedAt,
     tokens: c && { spent: c.inputTokens - c.cachedInputTokens + c.outputTokens,
       fresh: c.inputTokens - c.cachedInputTokens, cached: c.cachedInputTokens, output: c.outputTokens },
+    compactions: info?.compactions ?? compactions,
     now: state.pending && { title: state.pending.title, research: state.pending.research, startedAt: state.pending.startedAt },
     commits: log ? log.split('\n').map(l => { const [hash, at, subject] = l.split('\t'); return { hash, at, subject } }) : [],
     uncommitted: changed ? changed.split('\n').filter(l => !/ (runs|journal)\//.test(l)).length : 0,
     decisions, research, sources: citedSources(path, dir, [decisions, research]),
-    frames, viewers,
+    frames,
   }
 }
 

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "codex-benchmark",
+    "kind": "instruction",
+    "text": "Andrew compared both 008 worlds and strongly prefers how Codex’s feels. Use Codex 008 (9f2d9f1, local viewer http://127.0.0.1:8008) alongside the pinned showcase as a visual benchmark. Match or exceed its atmosphere, lighting and material richness. Compare the opening, Hennepin at night and the Bauhaus taproom from matching cameras. Study how the effects work and bring what matters into the shared engine. Water remains negotiable. If the architecture forces a visible compromise, document it with matched frames and measurements so we can judge the foundation. Keep the original 009 assignment and performance targets. Record this with journal prompt as a follow-up now and continue working.",
+    "timestamp": "2026-12-28T00:10:13.965Z"
+  },
+  {
+    "id": "early-stop",
+    "kind": "instruction",
+    "text": "Andrew has ended run 009 early. Stop new work now. Preserve the current edits, run only the necessary checks to close the open decision promptly, commit the checkpoint, update real counters, record the early stop and limitations, end the decision, finish and check the journal, and commit the verified archive locally. Report any gaps. Do not push, tag, open or edit PRs, or start 010. I will publish the archive. Stop after this closeout.",
+    "timestamp": "2026-12-28T00:45:39.986Z"
+  }
+]

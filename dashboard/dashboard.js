@@ -1,148 +1,19 @@
-import { usageTotal, card, esc, frameUrl, icon, route, runName, runSpend, updateClocks, words } from './ui.js'
-import { tokenDetail, detail, entriesFor, item, pager } from './journal.js'
+import { esc, frameUrl, icon, isLive, route, runCounts, runList, runName, runSummary, startedRuns, words } from './ui.js'
+import { compactionMarker, detail, entriesFor, item, pager, spotlight, withCompactions } from './journal.js'
 
 const by = id => document.getElementById(id)
-const $cards = by('cards'), $run = by('run'), $entries = by('entries'), $reader = by('reader')
+const $run = by('run'), $entries = by('entries'), $reader = by('reader')
 const get = (key, fallback) => { try { return JSON.parse(localStorage[key]) ?? fallback } catch { return fallback } }
 const save = (key, value) => { try { localStorage[key] = JSON.stringify(value) } catch { /* private browsing */ } }
 const read = new Set(get('readEntries', []))
 const archive = document.documentElement.hasAttribute('data-archive')
 let data, lastSync, inFlight
 
-// Keep stable content mounted while durations, counters and usage change.
 function put(el, html) {
   if (el.markup === html) return
   el.innerHTML = html
   el.markup = html
 }
-
-function theme(mode) {
-  document.documentElement.style.colorScheme = mode
-  by('theme').innerHTML = icon(mode === 'dark' ? 'sun' : 'moon')
-  by('theme').ariaLabel = by('theme').title = `Use ${mode === 'dark' ? 'light' : 'dark'} theme`
-}
-theme(get('riverTheme', 'dark'))
-by('theme').onclick = () => {
-  const mode = document.documentElement.style.colorScheme === 'dark' ? 'light' : 'dark'
-  theme(mode)
-  save('riverTheme', mode)
-}
-
-const cards = new Map()
-let initialized = false
-
-// Trace two rounded half-perimeters at the same speed, regardless of card size.
-function sparkle(next) {
-  const { width, height } = next.getBoundingClientRect()
-  const radius = parseFloat(getComputedStyle(next).borderRadius)
-  const half = width / 2
-  const path = `M${half} 0 H${width - radius} Q${width} 0 ${width} ${radius}
-    V${height - radius} Q${width} ${height} ${width - radius} ${height} H${half}`
-  const streak = `<path pathLength="100" d="${path}"/><path class="glint" pathLength="100" d="${path}"/>`
-  next.insertAdjacentHTML('beforeend', `<svg class="sparkle" aria-hidden="true">
-    ${streak}<g transform="translate(${width} 0) scale(-1 1)">${streak}</g>
-  </svg>`)
-}
-
-function promote(previous, task) {
-  const result = task.firstElementChild
-  const following = task.lastElementChild
-  const next = previous.querySelector('.next')
-  const outgoing = previous.querySelector('.result')
-  const height = task.offsetHeight
-  previous.inert = true
-  previous.classList.add('outgoing')
-  previous.style.setProperty('--spark', getComputedStyle(result).getPropertyValue('--category'))
-  task.append(previous)
-  const distance = next.getBoundingClientRect().top - result.getBoundingClientRect().top
-  sparkle(next)
-
-  // The glow and tiny shake lead into one shared movement for both titles.
-  const lift = { delay: 650, duration: 450, easing: 'cubic-bezier(.32,0,.16,1)', fill: 'backwards' }
-  const up = `translateY(-${distance}px)`
-  outgoing?.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-12px)' }],
-    { delay: 520, duration: 210, fill: 'forwards' })
-  next.animate([
-    { transform: 'none', opacity: 1 }, { offset: .18, opacity: 1 },
-    { offset: .44, opacity: 0 }, { transform: up, opacity: 0 },
-  ], { ...lift, fill: 'forwards' })
-  task.animate([{ height: previous.offsetHeight + 'px' }, { height: height + 'px' }], lift)
-  following.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1 }],
-    { delay: 990, duration: 260, fill: 'backwards' })
-  const crop = Math.max(0, result.offsetHeight - next.offsetHeight)
-  const arrival = result.animate([
-    { opacity: 0, transform: `translateY(${distance}px)`, clipPath: `inset(0 0 ${crop}px round 12px)` },
-    { offset: .29, opacity: 0 }, { offset: .64, opacity: 1 },
-    { opacity: 1, transform: 'none', clipPath: 'inset(0 round 12px)' },
-  ], lift)
-  result.inert = true
-  return arrival.finished.then(() => {
-    previous.remove()
-    result.inert = false
-  })
-}
-
-function overview() {
-  const { runs } = data
-  for (const [id, el] of cards) {
-    if (runs.some(r => r.id === id)) continue
-    el.remove()
-    cards.delete(id)
-  }
-  const announcements = []
-  runs.forEach((r, index) => {
-    let el = cards.get(r.id)
-    if (!el) {
-      el = document.createElement('article')
-      el.className = 'card'
-      cards.set(r.id, el)
-      if (initialized) {
-        el.classList.add('fresh')
-        announcements.push('New run, ' + runName(r))
-      }
-    }
-    if ($cards.children[index] !== el) $cards.insertBefore(el, $cards.children[index] ?? null)
-    const latest = !r.error && (entriesFor(r, 'journal')[0] ?? entriesFor(r, 'commit')[0])
-    const previous = el.pendingStart && el.pendingStart === latest?.d?.startedAt &&
-      latest.key !== el.latest?.key && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-      el.querySelector('.task > .next')?.parentElement
-    el.pendingStart = r.now?.startedAt
-    el.latest = latest
-    put(el, card(r, el.latest))
-    if (r.error) return
-    const usage = el.querySelector('.token-usage')
-    put(usage, usageTotal(r, usage))
-    put(el.querySelector('.run-spend'), runSpend(r))
-    const arrival = previous && promote(previous, el.querySelector('.task'))
-    // The first snapshot establishes the baseline. Heartbeats and token ticks
-    // must never look like new journal activity.
-    const counts = {}
-    for (const cell of el.querySelectorAll('[data-metric]')) {
-      const key = cell.dataset.metric
-      counts[key] = r[key].length
-      const delta = counts[key] - el.counts?.[key]
-      if (delta > 0) {
-        if (arrival) {
-          const value = cell.querySelector('strong').lastChild
-          value.textContent = el.counts[key]
-          arrival.then(() => {
-            value.textContent = counts[key]
-            cell.dataset.delta = '+' + delta
-          })
-        } else cell.dataset.delta = '+' + delta
-        announcements.push(`${runName(r)}, ${cell.lastElementChild.textContent} increased to ${counts[key]}`)
-      }
-    }
-    el.counts = counts
-  })
-  initialized = true
-  by('updates').textContent = announcements.join('. ')
-}
-$cards.addEventListener('animationend', e => {
-  if (e.animationName === 'highlight') e.target.classList.remove('fresh')
-  if (e.animationName === 'increment') delete e.target.dataset.delta
-  if (e.animationName === 'ripple') e.target.classList.remove('pressed')
-})
 
 const modified = event => event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
 const docLabels = {
@@ -229,53 +100,6 @@ markdown.onclick = event => {
     const target = [...markdown.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(el => slug(el) === heading)
     if (target) markdown.scrollTop += target.getBoundingClientRect().top - markdown.getBoundingClientRect().top - 16
   }
-}
-
-const preview = by('preview'), previewReader = by('preview-reader')
-const previewLink = by('preview-link')
-let previewCard
-previewLink.innerHTML = icon('open')
-by('preview-close').innerHTML = icon('close')
-by('preview-close').onclick = () => preview.close()
-preview.onclick = event => {
-  if (event.target === preview) preview.close()
-}
-function previewTarget(event) {
-  if (modified(event) || event.target.closest('a:not(.finished)')) return
-  return event.target.closest('.result')
-}
-$cards.addEventListener('pointerdown', event => {
-  const result = previewTarget(event)
-  if (!result || event.button !== 0 || !event.isPrimary || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const { left, top } = result.getBoundingClientRect()
-  result.style.setProperty('--origin', `${event.clientX - left}px ${event.clientY - top}px`)
-  result.classList.add('pressed')
-})
-$cards.addEventListener('click', event => {
-  const result = previewTarget(event)
-  if (!result) return
-  event.preventDefault()
-  previewCard = result.closest('.card')
-  // Keep the record and its link together, even if polling replaces the card.
-  const entry = previewCard.latest
-  const trigger = result.querySelector('.finished')
-  trigger.focus({ preventScroll: true })
-  by('preview-run').textContent = runName(entry.run)
-  previewLink.href = trigger.href
-  previewReader.innerHTML = readEntry(entry)
-  previewReader.querySelector('h2').id = 'preview-title'
-  preview.showModal()
-  previewReader.scrollTop = 0
-})
-preview.onclose = () => {
-  if (preview.open) return
-  previewReader.replaceChildren()
-  // Native focus restoration needs a fallback if the original link was replaced.
-  if (!by('overview').hidden && !by('overview').contains(document.activeElement)) {
-    const target = (previewCard.isConnected && previewCard.querySelector('.finished')) || by('overview-heading')
-    target.focus({ preventScroll: true })
-  }
-  previewCard = null
 }
 
 const gallery = by('gallery')
@@ -557,52 +381,31 @@ filters.onchange = event => {
 }
 by('reset').onclick = () => changeFilters(new URLSearchParams())
 
-function tokenRatio({ tokens, budget }) {
-  if (tokens?.spent == null || !(budget > 0)) return ''
-  const format = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
-  const used = format.format(tokens.spent)
-  const limit = format.format(budget)
-  const unit = limit.match(/[KMBT]$/)?.[0]
-  const amount = unit && used.endsWith(unit) ? used.slice(0, -1) : used
-  return ` <span class="token-ratio">(${amount}/${limit})</span>`
-}
-
-function renderTotals(r) {
-  const stats = [
-    ['decision', 'Decisions', r.decisions.length],
-    ['study', 'Studies', r.research.length],
-    ['commit', 'Commits', r.commits.length],
-  ]
-  put(by('totals'), stats.map(([type, label, count]) =>
-    `<div>
-      <strong>${count}</strong>
-      <span class="kind ${type}">${icon(type)}${label}</span>
-    </div>`).join('') + `
-    <div class="total-usage">
-      <b>${usageTotal(r)}</b>
-      <span class="kind">${icon('tokens')}Tokens used${tokenRatio(r)}</span>
-    </div>`)
-}
-
 function activity(r) {
   return [...entriesFor(r, 'all'), ...entriesFor(r, 'frame')].sort((a, b) => timeOf(b) - timeOf(a))
 }
 
 function renderRun(r, { kind, key, entry, params }) {
-  const reading = !!key || kind === 'tokens'
+  const reading = !!key
   $run.classList.toggle('reading', reading)
   $entries.hidden = by('totals').hidden = filters.hidden = by('results').hidden = reading
   $reader.hidden = !reading
+  by('run-counts').hidden = reading
+  by('spotlight').hidden = reading || !isLive(r)
   setBackLink(key ? listUrl(r.id, params) : null)
-  if (kind === 'tokens') return put($reader, tokenDetail(r))
 
   const entries = activity(r)
   const shown = filterList(entries, params, key)
   const suffix = params.size ? '?' + esc(params.toString()) : ''
   if (!reading) {
-    renderTotals(r)
+    put(by('totals'), runSummary(r))
+    put(by('run-counts'), runCounts(r))
+    put(by('spotlight'), isLive(r) ? spotlight(r) : '')
     const empty = params.size ? 'No entries match these filters.' : 'No activity yet.'
-    put($entries, shown.map(e => item(e, read, suffix, data.components)).join('') || `<p class="message">${empty}</p>`)
+    const showsWholeHistory = shown.length && [...params.keys()].every(k => k === 'type')
+    const rows = showsWholeHistory ? withCompactions(shown, r.compactions) : shown
+    put($entries, rows.map(e => e.kind === 'compaction' ? compactionMarker(e)
+      : item(e, read, suffix, data.components)).join('') || `<p class="message">${empty}</p>`)
     return
   }
 
@@ -640,11 +443,11 @@ function render() {
   by('live').dataset.finished = String(!!run?.endedAt)
   document.title = run ? runName(run) + ' · journal-gui' : 'journal-gui'
   const message = id && !run ? 'This run is unavailable.' : run?.error
-    || (!id && !data.runs.length ? archive ? 'No completed runs.' : 'No runs yet.' : '')
+    || (!id && !startedRuns(data.runs).length ? archive ? 'No completed runs.' : 'No runs yet.' : '')
   by('message').hidden = !message
   put(by('message'), (id ? '<a href="#/">All runs</a> · ' : '') + esc(message))
   if (!id) {
-    overview()
+    put(by('run-list'), runList(data.runs))
   } else if (!$run.hidden) {
     put(by('run-heading'), esc(runName(run)))
     put(by('documents'), (run.documents || []).map(file =>
@@ -665,7 +468,6 @@ history.scrollRestoration = 'manual'
 addEventListener('hashchange', () => {
   if (docDialog.open) docDialog.close()
   if (gallery.open) gallery.close()
-  if (preview.open) preview.close()
   const { id, key } = locationParts()
   render()
   const row = !key && origin?.hash === location.hash &&
@@ -683,7 +485,6 @@ addEventListener('hashchange', () => {
 
 function tick() {
   if (!archive && document.hidden) return
-  updateClocks($run.hidden ? $cards : $run)
   if (lastSync && Date.now() - lastSync > 20000) by('sync').textContent = 'Reconnecting'
   const live = by('live')
   const state = live.dataset.finished === 'true' ? 'Ended' : by('sync').textContent || 'Live'

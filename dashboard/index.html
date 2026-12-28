@@ -6,6 +6,9 @@
   <meta name="robots" content="noindex,nofollow">
   <title>journal-gui</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 10Q9 3 16 8T30 6M2 18Q9 11 16 16T30 14M2 26Q9 19 16 24T30 22' fill='none' stroke='%23aaaab0' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap">
   <link rel="stylesheet" href="./dashboard.css">
   <script type="module" src="./dashboard.js"></script>
 </head>
@@ -13,20 +16,22 @@
   <main class="shell">
     <span id="sync" role="status"></span>
     <section id="overview" aria-labelledby="overview-heading">
-      <h1 class="sr-only" id="overview-heading" tabindex="-1">Run overview</h1>
-      <div class="tools">
-        <button class="icon-button" id="theme" aria-label="Switch theme"></button>
-      </div>
-      <div id="cards"></div>
+      <h1 id="overview-heading" tabindex="-1">Runs</h1>
+      <p class="mono subtitle">Newest first, costs estimated at API list prices</p>
+      <ul id="run-list" role="list"></ul>
     </section>
     <section id="run" hidden aria-labelledby="run-heading">
-      <div class="run-title">
-        <a class="back" id="back" href="#/" aria-label="All runs"></a>
-        <h1 id="run-heading" tabindex="-1"></h1>
-        <span id="live" role="status"></span>
-      </div>
-      <nav id="documents" aria-label="Run documents"></nav>
-      <div id="totals" role="group" aria-label="Run totals" hidden></div>
+      <header class="run-header">
+        <div class="run-title">
+          <a class="back" id="back" href="#/" aria-label="All runs"></a>
+          <h1 id="run-heading" tabindex="-1"></h1>
+          <span id="live" role="status"></span>
+        </div>
+        <div id="run-counts"></div>
+        <nav id="documents" aria-label="Run documents"></nav>
+        <dl id="totals" aria-label="Run cost and duration" hidden></dl>
+      </header>
+      <div id="spotlight" role="group" aria-label="Current work" hidden></div>
       <form id="filters" aria-label="Filter activity">
         <div class="filter-grid" id="primary">
           <div id="history-picker">
@@ -46,7 +51,6 @@
       <article id="reader" class="reader" tabindex="-1" aria-label="Selected entry" hidden></article>
     </section>
     <p class="message" id="message" role="status">Loading runs…</p>
-    <div class="sr-only" id="updates" role="status"></div>
   </main>
   <dialog id="document" aria-labelledby="doc-name">
     <header>
@@ -57,14 +61,6 @@
       <button id="doc-close" class="icon-button" title="Close reader" aria-label="Close reader"></button>
     </header>
     <article id="markdown" tabindex="-1" autofocus></article>
-  </dialog>
-  <dialog id="preview" aria-labelledby="preview-title">
-    <header>
-      <strong id="preview-run"></strong>
-      <a id="preview-link" class="icon-button" aria-label="Open full record" title="Open full record"></a>
-      <button id="preview-close" class="icon-button" aria-label="Close preview" title="Close preview"></button>
-    </header>
-    <article id="preview-reader" class="reader" tabindex="-1" autofocus></article>
   </dialog>
   <dialog id="gallery" aria-labelledby="gallery-title">
     <div class="gallery-panel">

@@ -1,4 +1,4 @@
-import { clock, duration, esc, frameUrl, galleryAttrs, icon, quantity, route, sourceFor, words } from './ui.js'
+import { ago, clock, duration, esc, frameUrl, galleryAttrs, icon, quantity, route, sourceFor, words } from './ui.js'
 
 const labels = { pending: 'In progress', decision: 'Decision', study: 'Study', frame: 'Frame', commit: 'Commit' }
 const outcome = s => s ? `<span class="outcome ${esc(s)}">${esc(words(s))}</span>` : ''
@@ -43,6 +43,16 @@ export function item(e, read, suffix = '', components = {}) {
     ${icon('chevron')}
   </a>`
 }
+
+const timeOf = e => new Date(e.at).getTime()
+
+export function withCompactions(entries, compactions) {
+  const markers = (compactions ?? []).map((at, index) => ({ kind: 'compaction', at, number: index + 1 }))
+  return [...entries, ...markers].sort((a, b) => timeOf(b) - timeOf(a))
+}
+
+export const compactionMarker = ({ at, number }) =>
+  `<div class="compaction-marker"><span>${icon('compaction')}Context compaction ${number}</span>${when(at)}</div>`
 
 function citation(r, cite, text) {
   const { url, title } = sourceFor(r, cite)
@@ -133,15 +143,43 @@ function study({ run: r, d }, runs) {
     ${block('Also consulted', cites(d.sourcesConsulted?.filter(id => !cited.has(id))))}`
 }
 
-export function tokenDetail(r) {
-  const t = r.tokens
-  if (!t) return '<h2>Token usage</h2><p>No token usage reported.</p>'
-  const rows = [['New input', t.fresh], ['Output', t.output], ['Total used', t.spent],
-    ['Cached input (excluded)', t.cached]]
-  if (r.budget != null) rows.push(['Budget', r.budget], ['Remaining', Math.max(0, r.budget - t.spent)])
-  return `<h2>Token usage</h2><table><tbody>${rows.map(([label, value]) =>
-    `<tr><td>${label}</td><td>${value.toLocaleString()}</td></tr>`).join('')}</tbody></table>`
+const plainText = value => Array.isArray(value)
+  ? value.map(part => typeof part === 'string' ? part : part.text ?? '').join('') : value ?? ''
+
+function resultFrame({ run, d }) {
+  const available = (d.frames ?? []).filter(f => run.frames.some(x => x.file === f.file))
+  const chosen = available.find(f => f.role === 'after') ?? available.find(f => f.role === 'trial') ?? available[0]
+  return chosen && { ...run.frames.find(f => f.file === chosen.file), ...chosen }
 }
+
+function currentWork(r) {
+  if (!r.now) return `<div class="spot current idle">
+    <span class="spot-label">Working on</span>
+    <strong>Choosing what to do next</strong>
+  </div>`
+  const { title, research, startedAt } = r.now
+  const kind = research ? 'study' : 'decision'
+  const body = `<span class="spot-label">Working on</span>
+    <strong>${esc(title)}</strong>
+    <span class="spot-meta"><span class="kind ${kind}">${icon(kind)}${labels[kind]}</span>${startedAt ? `<span>started ${ago(startedAt)}</span>` : ''}</span>`
+  return startedAt ? `<a class="spot current" href="${route(r.id, 'pending', startedAt)}">${body}</a>`
+    : `<div class="spot current">${body}</div>`
+}
+
+function finishedWork(e) {
+  if (!e) return ''
+  const frame = resultFrame(e)
+  const summary = plainText(e.kind === 'study' ? e.d.application : e.d.result)
+  return `<a class="spot" href="${link(e)}">
+    <span class="spot-label">Just finished</span>
+    <strong>${esc(e.title)}</strong>
+    ${summary ? `<span class="spot-summary">${esc(summary)}</span>` : ''}
+    ${frame ? `<img src="${frameUrl(e.run.id, frame)}" alt="${esc(frame.caption || frame.file)}">` : ''}
+    <span class="spot-meta">${kindLabel(e)}${outcome(e.d.outcome)}${e.at ? `<span>${ago(e.at)}</span>` : ''}</span>
+  </a>`
+}
+
+export const spotlight = r => currentWork(r) + finishedWork(entriesFor(r, 'journal')[0])
 
 export function detail(e, { runs, components }) {
   const { run: r, d } = e
