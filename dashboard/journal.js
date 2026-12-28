@@ -176,7 +176,6 @@ export function tokenDetail(r) {
   if (!t) return '<h2>Token usage</h2><p>No token usage reported.</p>'
   const rows = [['New input', t.fresh], ['Output', t.output], ['Total used', t.spent],
     ['Cached input (excluded)', t.cached]]
-  if (r.budget != null) rows.push(['Budget', r.budget], ['Remaining', Math.max(0, r.budget - t.spent)])
   return `<h2>Token usage</h2><table><tbody>${rows.map(([label, value]) =>
     `<tr><td>${label}</td><td>${value.toLocaleString()}</td></tr>`).join('')}</tbody></table>`
 }

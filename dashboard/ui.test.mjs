@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { spotlight } from './journal.js'
-import { ago, estimateCost, runList } from './ui.js'
+import { spotlight, tokenDetail } from './journal.js'
+import { ago, estimateCost, runCounts, runList, runSummary } from './ui.js'
 
 const tokens = { spent: 3e6, fresh: 2e6, cached: 1e8, output: 1e6 }
 const startedAt = '2026-12-27T10:00:00Z', endedAt = '2026-12-27T12:00:00Z'
@@ -38,7 +38,7 @@ test('dates read relative to now', () => {
 })
 
 const liveRun = {
-  id: '002-ride', startedAt, commits: [], research: [], tokens,
+  id: '002-ride', startedAt, commits: [], research: [], budget: 1e7, tokens,
   now: { title: 'Light the <bridge>', startedAt: endedAt },
   frames: [{ file: 'a.png' }, { file: 'b.png' }],
   decisions: [
@@ -59,4 +59,20 @@ test('a live run between tasks or with nothing finished still explains itself', 
   const html = spotlight({ ...liveRun, now: undefined, decisions: [] })
   assert.match(html, /Choosing what to do next/)
   assert.doesNotMatch(html, /Just finished/)
+})
+
+const visibleText = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+const summaryText = (...args) => visibleText(runSummary(...args))
+
+test('the run header shows cost over tokens, duration and counts', () => {
+  const live = { ...liveRun, model: 'gpt-6' }
+  assert.equal(summaryText(live, Date.parse(startedAt) + 90 * 6e4), 'duration 1h 30m 3M tokens $96.00')
+  assert.match(summaryText({ ...live, endedAt }), /duration 2h 0m/)
+  assert.match(summaryText({ ...live, model: 'mystery-1' }), /tokens 3M$/)
+  assert.equal(summaryText({ ...live, tokens: null, startedAt: undefined }), 'duration — cost —')
+  assert.equal(visibleText(runCounts({ ...live, commits: [{}] })), '2 decisions 0 studies 1 commit')
+})
+
+test('token usage ignores the budget', () => {
+  assert.doesNotMatch(tokenDetail(liveRun), /Budget|Remaining/)
 })

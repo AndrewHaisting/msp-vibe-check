@@ -1,4 +1,4 @@
-import { esc, frameUrl, icon, isLive, route, runList, runName, startedRuns, usageTotal, words } from './ui.js'
+import { esc, frameUrl, icon, isLive, route, runCounts, runList, runName, runSummary, startedRuns, words } from './ui.js'
 import { tokenDetail, detail, entriesFor, item, pager, spotlight } from './journal.js'
 
 const by = id => document.getElementById(id)
@@ -381,33 +381,6 @@ filters.onchange = event => {
 }
 by('reset').onclick = () => changeFilters(new URLSearchParams())
 
-function tokenRatio({ tokens, budget }) {
-  if (tokens?.spent == null || !(budget > 0)) return ''
-  const format = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
-  const used = format.format(tokens.spent)
-  const limit = format.format(budget)
-  const unit = limit.match(/[KMBT]$/)?.[0]
-  const amount = unit && used.endsWith(unit) ? used.slice(0, -1) : used
-  return ` <span class="token-ratio">(${amount}/${limit})</span>`
-}
-
-function renderTotals(r) {
-  const stats = [
-    ['decision', 'Decisions', r.decisions.length],
-    ['study', 'Studies', r.research.length],
-    ['commit', 'Commits', r.commits.length],
-  ]
-  put(by('totals'), stats.map(([type, label, count]) =>
-    `<div>
-      <strong>${count}</strong>
-      <span class="kind ${type}">${icon(type)}${label}</span>
-    </div>`).join('') + `
-    <div class="total-usage">
-      <b>${usageTotal(r)}</b>
-      <span class="kind">${icon('tokens')}Tokens used${tokenRatio(r)}</span>
-    </div>`)
-}
-
 function activity(r) {
   return [...entriesFor(r, 'all'), ...entriesFor(r, 'frame')].sort((a, b) => timeOf(b) - timeOf(a))
 }
@@ -417,6 +390,7 @@ function renderRun(r, { kind, key, entry, params }) {
   $run.classList.toggle('reading', reading)
   $entries.hidden = by('totals').hidden = filters.hidden = by('results').hidden = reading
   $reader.hidden = !reading
+  by('run-counts').hidden = reading
   by('spotlight').hidden = reading || !isLive(r)
   setBackLink(key ? listUrl(r.id, params) : null)
   if (kind === 'tokens') return put($reader, tokenDetail(r))
@@ -425,7 +399,8 @@ function renderRun(r, { kind, key, entry, params }) {
   const shown = filterList(entries, params, key)
   const suffix = params.size ? '?' + esc(params.toString()) : ''
   if (!reading) {
-    renderTotals(r)
+    put(by('totals'), runSummary(r))
+    put(by('run-counts'), runCounts(r))
     put(by('spotlight'), isLive(r) ? spotlight(r) : '')
     const empty = params.size ? 'No entries match these filters.' : 'No activity yet.'
     put($entries, shown.map(e => item(e, read, suffix, data.components)).join('') || `<p class="message">${empty}</p>`)
