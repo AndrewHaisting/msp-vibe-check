@@ -20,6 +20,12 @@ function attributes(page, data, shape) {
   if (offset !== stride) throw Error('Invalid tile attribute layout')
 }
 
+function instanceShape(page) {
+  if (page.instance === 'plane') return new T.PlaneGeometry()
+  if (page.instance === 'sphere') return new T.SphereGeometry(.5, page.slices, page.rings)
+  return new T.BoxGeometry()
+}
+
 export function readShape(page, bytes) {
   const { instance, count, stride, triangles } = page
   const length = stride * count, end = length * 4
@@ -27,7 +33,7 @@ export function readShape(page, bytes) {
     throw Error('Truncated tile geometry')
   const data = new Float32Array(length)
   arrange(bytes, data, 0, length, stride, true)
-  const shape = instance ? new T.BoxGeometry() : new T.BufferGeometry()
+  const shape = instance ? instanceShape(page) : new T.BufferGeometry()
   attributes(page, data, shape)
   if (!instance) {
     const index = readIndices(bytes, end, 3 * triangles, count)
@@ -54,6 +60,7 @@ export function drawShape(page, shape, material) {
       ink.dispose()
     }
   }
+  if (material?.isMeshStandardMaterial || material?.lights) mesh.receiveShadow = true
   if (!page.reflect) mesh.layers.set(1)
   return mesh
 }

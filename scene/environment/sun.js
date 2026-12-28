@@ -29,7 +29,7 @@ export function solarView(toSun) {
   return view
 }
 
-export function riverSun(renderer, toSun) {
+export function riverSun(renderer, toSun, directional) {
   const width = Math.min(renderer.capabilities.maxTextureSize, compact ? 3584 : 6144)
   const height = Math.ceil(width / 3)
   const buffer = shadowTarget(width, height)
@@ -54,9 +54,11 @@ export function riverSun(renderer, toSun) {
   layer.matrixWorldAutoUpdate = false
   layer.overrideMaterial = solid
   lens.layers.enable(1)
-  let dirty = true, epoch = 0
+  let dirty = true, pending = false, epoch = 0
   function reset() {
     epoch++
+    pending = true
+    if (directional) renderer.shadowMap.needsUpdate = true
     written.clear()
     dirty = true
   }
@@ -93,29 +95,43 @@ export function riverSun(renderer, toSun) {
       renderer.shadowMap.needsUpdate = refresh
     }
   }
+  const town = [], river = []
   function expose(active) {
+    pending = false
     for (const job of active.values()) for (const { block } of job.pieces ?? []) {
       if (!block?.mounted) continue
       for (const mesh of block.group.children) {
         const page = mesh.userData.source?.page
         if (!page?.cast || mesh.userData.sunEpoch === epoch) continue
+        if (page.cast === 'directional' && renderer.shadowMap.needsUpdate) {
+          pending = true
+          continue
+        }
         const key = mesh.userData.source.site + ':' + page.url
         mesh.userData.sunEpoch = epoch
         if (written.has(key)) continue
         written.add(key)
-        layer.children.push(mesh)
+        if (page.cast === 'directional') town.push(mesh)
+        else river.push(mesh)
       }
     }
-    if (!layer.children.length) return
-    bake()
+    if (river.length) {
+      bake()
+      add(river, buffer, lens)
+    }
+    if (town.length) add(town, directional.map, directional.camera)
+  }
+
+  function add(meshes, target, eye) {
+    layer.children = meshes
     const previous = renderer.getRenderTarget()
     const colors = layer.children.map(mesh => mesh.instanceColor)
     const refresh = renderer.shadowMap.needsUpdate, original = renderer.autoClear
     try {
       for (const mesh of layer.children) if (mesh.isInstancedMesh) mesh.instanceColor = null
       renderer.shadowMap.needsUpdate = renderer.autoClear = false
-      renderer.setRenderTarget(buffer)
-      renderer.render(layer, lens)
+      renderer.setRenderTarget(target)
+      renderer.render(layer, eye)
     } finally {
       for (let i = 0; i < colors.length; i++) if (colors[i]) layer.children[i].instanceColor = colors[i]
       layer.children.length = 0
@@ -124,5 +140,5 @@ export function riverSun(renderer, toSun) {
       renderer.shadowMap.needsUpdate = refresh
     }
   }
-  return { uniforms, gather, bake, expose, reset }
+  return { uniforms, gather, bake, expose, reset, get pending() { return pending } }
 }

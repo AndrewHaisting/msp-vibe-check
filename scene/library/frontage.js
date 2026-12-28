@@ -1,55 +1,31 @@
+import { bindReveal, revealTest } from '../engine/reveal.js'
 import { hazeGLSL } from '../environment/haze.js'
-import * as T from 'three'
-import { V, batch } from '../model.js'
+import { ShaderMaterial } from 'three'
 import { toSun } from '../environment/sky.js'
 
-export function construction(parent) {
-  const parts = batch(parent)
-  function frame(x0, z0, angle) {
-    const c = Math.cos(angle), s = Math.sin(angle)
-    const point = (x, y, z) => V(x0 + c*x + s*z, y, z0 - s*x + c*z)
-    const rotation = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), angle)
-    function block(mat, left, right, low, high, front, back, color) {
-      const p = point((left + right)/2, (low + high)/2, (front + back)/2)
-      parts.box(mat, p.x, p.y, p.z, right - left, high - low, back - front, color, angle)
-    }
-    function place(shape, mat, x, y, z, color, size = V(1, 1, 1)) {
-      parts.place(shape, mat, point(x, y, z), size, rotation, color)
-    }
-    function footprint(mat, points, bottom, top, color) {
-      const plan = new T.Shape(points.map(([u, d]) => new T.Vector2(u, -d)))
-      const volume = new T.ExtrudeGeometry(plan, {
-        depth: top - bottom, bevelEnabled: false,
-      }).rotateX(-Math.PI / 2)
-      place(volume, mat, 0, bottom, 0, color)
-    }
-    return { point, block, place, footprint }
-  }
-  function line([x, z], [x1, z1]) {
-    return { ...frame(x, z, Math.atan2(z - z1, x1 - x)), length: Math.hypot(x1 - x, z1 - z) }
-  }
-  return { line, frame, finish: parts.finish }
-}
-
 const vertex = `
+  attribute vec3 coating, finish;
+  attribute vec2 panelAt, panelSize, anchor;
   varying vec3 at, tint, face;
   varying vec2 meters, size, origin;
+  flat varying float surface;
   void main(){
-    at=(instanceMatrix*vec4(position,1.)).xyz;
-    tint=instanceColor;
-    origin=instanceMatrix[3].xz;
-    mat3 basis=mat3(instanceMatrix);
-    face=normalize(basis*normal);
-    vec3 span=vec3(length(basis[0]),length(basis[1]),length(basis[2]));
-    size=abs(normal.x)>.9 ? span.zy : (abs(normal.y)>.9 ? span.xz : span.xy);
-    meters=uv*size;
+    at=(modelMatrix*vec4(position,1.)).xyz;
+    tint=coating;
+    origin=anchor;
+    face=normal;
+    size=panelSize;
+    meters=panelAt;
+    surface=finish.z;
     gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
   }
 `
+
 const fragment = `
   varying vec3 at, tint, face;
   varying vec2 meters, size, origin;
-  uniform float night;
+  uniform float night, presence;
+  flat varying float surface;
   uniform vec3 sun;
   uniform sampler2D stoneMap;
 
@@ -64,6 +40,7 @@ const fragment = `
   }
 
   void main(){
+    ${revealTest}
     vec3 view=at-cameraPosition;
     float distanceToEye=length(view);
     float sunward=max(0.,dot(face,sun));
@@ -79,7 +56,7 @@ const fragment = `
     vec3 light=mix(daylight,vec3(.032,.044,.083)*(.67+.63*level),night);
     vec3 color=tint*light;
     vec2 edge=min(meters,size-meters);
-    #if defined(FACING)
+    if(surface==1.||surface==2.){
       vec2 p=vec2(dot(at.xz,vec2(-face.z,face.x)),at.y);
       if(abs(face.y)>.7) p=at.xz;
       float grain=texture2D(stoneMap,p*vec2(.164,.375)).g;
@@ -95,14 +72,14 @@ const fragment = `
       color*=1.-.49*smoothstep(.92,.99,face.y);
       color*=1.-.243*exp(-abs(meters.y)*2.);
       color*=1.-.25*exp(-max(at.y-3.4,0.)*.61);
-      #ifdef BASE
+      if(surface==2.){
         float dx=10.16*(fract((station-3.32)/10.16+.5)-.5);
         vec2 delta=vec2(dx,at.y-7.02);
         float glow=exp(-1.6*length(delta*vec2(1.,.81)));
         if(station>-9. && station<123. && at.y<10.)
           color+=night*vec3(.412,.232,.101)*glow;
-      #endif
-    #elif defined(GLAZING)
+      }
+    }else if(surface==3.){
       vec2 panes=max(vec2(1.),floor(size/vec2(.51,.777)+.5));
       vec2 p=meters/size*panes;
       vec2 grid=rule(p,vec2(.035,.026),max(vec2(.0001),fwidth(p)));
@@ -121,7 +98,7 @@ const fragment = `
       float slat=1.-smoothstep(.065,.11,abs(fract(meters.y/4.)-.8));
       color+=night*tint*lit*vec3(.245,.189,.135)*(.3+.74*pane+.63*slat)*(.81+.91*noise2(id+4.1));
       color=mix(color,light*vec3(.039,.034,.031),bar);
-    #elif defined(MEDALLION)
+    }else if(surface==4.){
       vec2 p=(meters/size-.5)*vec2(1.,.79);
       float r=length(p+vec2(0.,.45));
       float angle=atan(abs(p.x),p.y+.451);
@@ -129,7 +106,7 @@ const fragment = `
       float detail=1.-smoothstep(.041,.133,fwidth(p.x));
       float band=step(.05,min(edge.x,edge.y))*step(r,.738);
       color*=.83+detail*(band*(.124*ray+.083*cos(53.*r))+.065*cos(p.x*78.));
-    #endif
+    }
     float fog=distanceToEye*${hazeGLSL};
     gl_FragColor=vec4(mix(air,color,exp(-fog*fog)),1.);
     #include <tonemapping_fragment>
@@ -137,13 +114,9 @@ const fragment = `
   }
 `
 
-export function cladding(map) {
-  const night = { value: 0 }
-  const uniforms = { night, sun: { value: toSun }, stoneMap: { value: map } }
-  const type = defines => new T.ShaderMaterial({ defines, uniforms, vertexShader: vertex, fragmentShader: fragment })
-  return {
-    stone: type({ FACING: 1 }), base: type({ FACING: 1, BASE: 1 }),
-    pane: type({ GLAZING: 1 }), carving: type({ MEDALLION: 1 }),
-    solid: type({}), set: active => { night.value = Number(active) },
-  }
+export function frontageMaterial(map, night) {
+  const uniforms = { night, presence: { value: 1 }, sun: { value: toSun }, stoneMap: { value: map } }
+  const material = new ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment })
+  material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => bindReveal(material, mesh)
+  return material
 }

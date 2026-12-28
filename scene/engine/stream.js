@@ -84,8 +84,8 @@ export function stream(parent, tools) {
     if (tiles.some(tile => tile.land) || replacements.some(tile => tile.land)) {
       const marks = list => JSON.stringify(list.flatMap(tile => tile.land ?? []))
       if (marks(tiles) !== marks(replacements)) return false
-      tools.sun?.reset()
     }
+    tools.sun?.reset()
     stable = null
     const fresh = new Map(replacements.map(tile => [tile.key, tile]))
     const changed = new Set(next.filter((site, i) =>
@@ -112,7 +112,8 @@ export function stream(parent, tools) {
     for (const tile of search(position)) {
       const distance = tile.box.distanceToPoint(position)
       if (tile.sheets && distance < 3 * tile.sheets.range + 96) surfaces.push({ tile, distance })
-      if (!tile.onlyGround && distance < (active.has(tile.key) ? releaseDistance : approachDistance)) candidates.push({ tile, distance })
+      const range = active.has(tile.key) ? releaseDistance : approachDistance
+      if (!tile.onlyGround && distance < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
     }
     const far = skyline.select(cache, position, camera, limits, preparing)
     const sheets = ground.select(surfaces, cache, camera, pixels, limits)
@@ -207,7 +208,7 @@ export function stream(parent, tools) {
       }
       if (job.light) job.light(job.pieces.reduce((v, piece) => Math.max(v, piece.block?.opacity ?? 0), 0))
     }
-    if (!reuse) tools.sun?.expose(active)
+    if (!reuse || tools.sun?.pending) tools.sun?.expose(active)
     stats.distant = { ...distant, ...skyline.update(active, covered, preparing) }
     stats.fading += stats.distant.fading
     const draped = ground.update(position, work)
@@ -276,7 +277,7 @@ export function stream(parent, tools) {
     },
     snapshot(selected) {
       const nearby = search(lastEye).filter(t => ground.active.has(t.key) || active.has(t.key) ||
-        t.box.distanceToPoint(lastEye) <= releaseDistance)
+        t.box.distanceToPoint(lastEye) <= releaseDistance * (t.hold ?? 1))
       if (selected && !nearby.some(tile => tile.key === selected)) {
         const target = tiles.find(tile => tile.key === selected)
         if (target) nearby.push(target)
@@ -339,7 +340,7 @@ export function stream(parent, tools) {
       for (const job of active.values()) for (const { block } of job.pieces ?? []) {
         if (!block?.mounted) continue
         for (const mesh of block.group.children) {
-          if (mesh.visible && mesh.userData.source) mesh.raycast(ray, hits)
+          if (mesh.visible && mesh.userData.opacity && mesh.userData.source) mesh.raycast(ray, hits)
         }
       }
       ground.inspect(ray, hits)

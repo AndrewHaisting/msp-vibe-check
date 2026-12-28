@@ -25,10 +25,10 @@ export function atmosphere(scene, renderer, maps, night, illumination) {
   renderer.shadowMap.needsUpdate = true
   const time = { value: 0 }
   const { focus, light } = skyDome(scene, renderer, night, time, maps, illumination)
-  function finish(local, shadows) {
+  function finish(local, shadows, finishes) {
     canopyLight(local, renderer, time, night)
     const reflect = river(local, renderer, night, time, shadows)
-    stableShadows(scene)
+    stableShadows(scene, Object.values(finishes))
     return reflect
   }
   let lighting
@@ -48,5 +48,5 @@ export function atmosphere(scene, renderer, maps, night, illumination) {
     ambient.color.set(n ? 0x96bfff : 0xb5d4ff)
     scene.fog = new T.FogExp2(n ? 0x414965 : 0xa7b1bb, n ? 0.00119 : 0.00096)
   }
-  return { update, focus, finish }
+  return { update, focus, finish, shadow: sun.shadow }
 }

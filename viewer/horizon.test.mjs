@@ -18,7 +18,7 @@ function lamp({ make }) {
   make.box(GLOW, -15, 15, 170, 210, -5, 5, 0xff7221, 1, 10, 45)
 }
 
-const a = definePlace({ id: 'brick-yard', floor: 170, origin: [-4000, -3000], distant: lamp, hold: 4 }, { skin: beacon })
+const a = definePlace({ id: 'brick-yard', floor: 170, origin: [-4000, -3000], distant: lamp, hold: 1.65 }, { skin: beacon })
 const b = definePlace({ id: 'factory', floor: 170, origin: [-3940, -3000] }, { skin: beacon })
 
 function catalog(sources = [a, b]) {
@@ -30,6 +30,8 @@ test('a distant page merges generated and hand-drawn shapes with separate visibi
   const { distant, packets, tiles } = catalog()
   assert.equal(distant.length, 1)
   assert.equal(tiles.length, 2)
+  assert.equal(tiles.find(tile => tile.layers.includes(a.id)).hold, 1.65)
+  assert.equal(tiles.find(tile => tile.layers.includes(b.id)).hold, undefined)
   const page = distant[0], body = gunzipSync(packets.get(page.url.slice(2)))
   const shape = readDistant(page, body)
   const ranges = shape.userData.ranges
@@ -97,10 +99,11 @@ async function tour() {
       refined: sites.filter(s => s.resources.some(p => p.tier)).map(s => s.id) }
   }
   const away = await look(-4000, 720, Math.PI, false)
-  const day = await look(-4000, 720, 0, false)
-  const night = await look(-4000, 720, 0, true)
+  const day = await look(-4000, 1000, 0, false)
+  const night = await look(-4000, 1000, 0, true)
   const other = await look(-3940, 720, 0, true)
-  const near = await look(-4000, 72, 0, false)
+  const held = await look(-4000, 720, 0, true)
+  const near = await look(-4000, 44, 0, false)
   const reuse = []
   function shift(step, yaw, fov) {
     camera.position.x += step
@@ -112,8 +115,8 @@ async function tour() {
   shift(0, 0, 45)
   shift(0, Math.PI, 45)
   shift(3, Math.PI, 45)
-  const leave = await look(-4000, 720, 0, false)
-  return { away, day, night, other, near, leave, reuse, error: gl.getError() }
+  const leave = await look(-4000, 1000, 0, false)
+  return { away, day, night, other, held, near, leave, reuse, error: gl.getError() }
 }
 
 test('turning reveals the skyline, hold keeps only the chosen trim and leaving restores the original distant source', async t => {
@@ -127,7 +130,7 @@ test('turning reveals the skyline, hold keeps only the chosen trim and leaving r
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   await page.goto(server.url)
   await page.waitForFunction(() => Boolean(window.riverBench))
-  const { away, day, night, other, near, leave, reuse, error } = await page.evaluate(tour)
+  const { away, day, night, other, held, near, leave, reuse, error } = await page.evaluate(tour)
   assert.deepEqual(reuse, [true, false, false, false])
   assert.deepEqual(errors, [])
   assert.equal(error, 0)
@@ -141,6 +144,8 @@ test('turning reveals the skyline, hold keeps only the chosen trim and leaving r
   assert.notDeepEqual(night.sample, day.sample)
   assert.equal(other.site, b.id)
   assert.equal(other.finish, 'simplified')
+  assert.equal(held.source, 'beacon')
+  assert.equal(held.site, a.id)
   assert.equal(near.distant.draws, 0)
   assert.equal(near.source, 'beacon')
   assert.ok(near.tile)

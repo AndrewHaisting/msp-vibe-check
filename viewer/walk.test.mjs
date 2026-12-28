@@ -3,6 +3,7 @@ import test from 'node:test'
 import { chromium } from 'playwright-core'
 import { serve } from './server.mjs'
 import { stairs } from './fixtures/stairwell.mjs'
+import { viewpoints } from '../performance/views.mjs'
 import { scenario } from '../performance/scenarios.mjs'
 import { heading, origin } from '../scene/places/tyler/frame.js'
 import { streetHeight } from '../scene/places/tyler/ground.js'
@@ -24,12 +25,12 @@ function sample(path, stride) {
   return points
 }
 
-async function open(t, catalog) {
+async function open(t, catalog, viewport) {
   const server = await serve({ preview: true, journal: true, catalog })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   t.after(() => browser.close())
-  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport })
   const faults = []
   page.on('pageerror', e => faults.push(e.message))
   page.on('console', msg => { if (msg.type() === 'error') faults.push(msg.text()) })
@@ -95,4 +96,75 @@ test('the compiled stairwell supports a walk up, below ground, back out and away
   })
   assert.deepEqual(result.visits.map(row => row.map(v => +v.toFixed(5))), [[14.84, 11.64], [8.44, 11.64]])
   assert.equal(result.active, false)
+})
+
+test('walk from the parkway up both Post Office flights and back down to the same ground', async t => {
+  const page = await open(t)
+  const result = await page.evaluate(async () => {
+    const { renderer, world, view } = window.riverBench
+    renderer.setAnimationLoop(null)
+    const eye = view.camera.position, previous = eye.clone()
+    const c = Math.cos(.478), s = Math.sin(.478)
+    function move(x, z) {
+      previous.copy(eye)
+      eye.set(144.48 + c * x + s * z, eye.y, 185.39 - s * x + c * z)
+      world.constrain(eye, previous)
+      return eye.y
+    }
+    eye.y = 0
+    move(-7, -12)
+    await world.districts.prepare(eye)
+    const start = move(-7, -12)
+    const heights = []
+    for (let i = -240; i <= -100; i++) heights.push(move(-7, i / 20))
+    const steps = []
+    for (let i = -140; i <= 205; i++) {
+      const y = move(i / 20, -5)
+      if (y > heights.at(-1) + .1) steps.push(y)
+      heights.push(y)
+    }
+    const top = eye.y
+    for (let i = 205; i >= -140; i--) heights.push(move(i / 20, -5))
+    for (let i = -100; i >= -240; i--) heights.push(move(-7, i / 20))
+    const highest = Math.max(...heights.map((y, i) => Math.abs(y - (heights[i - 1] ?? start))))
+    return { start, top, back: eye.y, steps, highest }
+  })
+  assert.ok(result.highest < .22, JSON.stringify(result))
+  assert.ok(Math.abs(result.top - 10.27) < .002, JSON.stringify(result))
+  assert.ok(Math.abs(result.start - result.back) < .002, JSON.stringify(result))
+  assert.ok(result.steps.some(y => Math.abs(y - 8.29) < .002))
+})
+
+test('probing hidden scenery preserves the Post Office windows on the first frame', async t => {
+  const page = await open(t, undefined, { width: 1600, height: 900 })
+  const result = await page.evaluate(async ([x, y, z, yaw, pitch]) => {
+    const { renderer, world, view } = window.riverBench
+    renderer.setAnimationLoop(null)
+    const gl = renderer.getContext()
+    let queries = 0
+    const start = gl.beginQuery.bind(gl)
+    gl.beginQuery = (kind, query) => {
+      if (kind === gl.ANY_SAMPLES_PASSED) queries++
+      return start(kind, query)
+    }
+    world.update(0, false)
+    world.render(view.camera, true)
+    await world.prepareMaps({ x, y, z })
+    view.look(yaw, pitch, 56)
+    const shot = { position: [x, y, z], rotation: view.camera.quaternion.toArray(), fov: 56, night: false }
+    const crop = new OffscreenCanvas(209, 85).getContext('2d', { willReadFrequently: true })
+    async function facade() {
+      await window.journalShot(shot)
+      crop.drawImage(renderer.domElement, -698, -392)
+      return crop.getImageData(0, 0, 209, 85).data
+    }
+    const before = await facade(), after = await facade()
+    let changes = 0
+    for (let i = 0; i < before.length; i += 4) {
+      if ([0, 1, 2].some(k => Math.abs(before[i + k] - after[i + k]) > 20)) changes++
+    }
+    return { changes, queries }
+  }, viewpoints['mail-skyline'])
+  assert.ok(result.queries > 0, JSON.stringify(result))
+  assert.ok(result.changes < 89, JSON.stringify(result))
 })

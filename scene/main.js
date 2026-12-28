@@ -1,3 +1,5 @@
+import { lampLight } from './library/lamp-light.js'
+import { frontageMaterial } from './library/frontage.js'
 import { pathMaterial } from './library/paths.js'
 import { curtain } from './library/curtain.js'
 import { stainless } from './library/stainless.js'
@@ -57,23 +59,24 @@ export async function createWorld(renderer) {
   const pavement = streets(renderer)
   maps.streetMap = pavement.map
   const phase = { value: 0 }, clock = { value: 0 }
-  const sun = riverSun(renderer, toSun)
-  local.userData.sun = sun.uniforms
   const sky = atmosphere(scene, renderer, maps, phase, await imagery.illumination)
+  const sun = riverSun(renderer, toSun, sky.shadow)
+  local.userData.sun = sun.uniforms
   const lens = new PerspectiveCamera()
   lens.layers.enable(1)
   sky.update(0, true)
   const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
-  Object.assign(finishes, local.userData.sections, {
+  Object.assign(finishes, local.userData.sections, lampLight(phase), {
+    frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase),
     print: local.userData.print, netting: netting(local, phase),
     curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })
   sun.gather(local)
   const textures = Promise.all(pending)
-  const reflect = sky.finish(local, shadows)
+  const reflect = sky.finish(local, shadows, finishes)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
   const floors = walkways(local.userData.ground)
@@ -141,8 +144,10 @@ export async function createWorld(renderer) {
       let view, planting
       if (visible || renderer.shadowMap.needsUpdate) {
         local.visible = true
+        const baking = renderer.shadowMap.needsUpdate
         planting = detail(eye, settle)
         view = close(eye)
+        if (baking && !renderer.shadowMap.needsUpdate) planting = detail(eye, settle) || planting
       }
       const loading = districts.update(eye)
       const pendingDetail = nearby(eye.position, visible ? eye.projectionMatrix.elements[5] * 0.6 : 0, view, settle)

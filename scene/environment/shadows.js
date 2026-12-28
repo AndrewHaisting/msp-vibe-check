@@ -24,8 +24,8 @@ const filter = `
   #endif
 `
 
-export function stableShadows(scene) {
-  const receivers = new Set()
+export function stableShadows(scene, materials = []) {
+  const receivers = new Set(materials.filter(m => m?.isMeshStandardMaterial || m?.lights))
   scene.traverse((obj) => {
     if (!obj.receiveShadow) return
     const m = obj.material

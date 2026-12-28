@@ -75,3 +75,58 @@ test('the one-time depth pass keeps full instance rows when working detail chang
   assert.equal(target, original)
   assert.ok(renderer.shadowMap.needsUpdate)
 })
+
+test('tiles extend the directional depth buffer once per page and repopulate it after edits and context restoration', () => {
+  const canvas = new EventTarget(), original = {}, shadow = { camera: {}, map: {} }
+  const rows = []
+  let target = original
+  const renderer = {
+    domElement: canvas, autoClear: true, capabilities: { maxTextureSize: 4096 },
+    getRenderTarget: () => target,
+    setRenderTarget(t) { target = t },
+    shadowMap: { needsUpdate: true },
+    render(world, camera) {
+      assert.equal(target, shadow.map)
+      assert.equal(camera, shadow.camera)
+      assert.equal(this.autoClear, false)
+      assert.equal(this.shadowMap.needsUpdate, false)
+      assert.ok(world.children.every(mesh => !mesh.instanceColor))
+      rows.push(world.children.map(mesh => mesh.userData.source.page.url))
+    },
+  }
+  const lighting = riverSun(renderer, direction, shadow)
+  const group = new Group()
+  const active = new Map([['5,6', { pieces: [{ block: { mounted: true, group } }] }]])
+  const add = url => {
+    const part = new InstancedMesh(new BoxGeometry(), new MeshBasicMaterial(), 1)
+    part.userData.source = { site: 'pier', page: { cast: 'directional', url } }
+    part.instanceColor = {}
+    group.add(part)
+    return part
+  }
+  const first = add('column')
+  lighting.expose(active)
+  assert.deepEqual(rows, [])
+  assert.ok(lighting.pending)
+  renderer.shadowMap.needsUpdate = false
+  lighting.expose(active)
+  assert.ok(!lighting.pending)
+  lighting.expose(active)
+  add('arch')
+  lighting.expose(active)
+  first.removeFromParent()
+  add('column')
+  lighting.expose(active)
+  assert.deepEqual(rows, [['column'], ['arch']])
+  for (const reset of [lighting.reset, () => canvas.dispatchEvent(new Event('webglcontextrestored'))]) {
+    reset()
+    assert.ok(renderer.shadowMap.needsUpdate)
+    renderer.shadowMap.needsUpdate = false
+    lighting.expose(active)
+    assert.deepEqual(rows.at(-1), ['arch', 'column'])
+  }
+  assert.equal(rows.length, 4)
+  assert.ok(group.children.every(mesh => mesh.instanceColor))
+  assert.equal(target, original)
+  assert.equal(renderer.autoClear, true)
+})

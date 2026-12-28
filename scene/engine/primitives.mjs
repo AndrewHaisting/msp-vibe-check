@@ -158,8 +158,8 @@ export function meshPages(groups, store) {
     arrange(bytes, data, 0, data.length, stride, false)
     writeIndices(bytes, data.byteLength, index)
     const triangles = instance ? count * (layout.faces ?? 12) : index.length / 3
-    const url = store(bytes)
+    const url = store(bytes, layout)
     return { ...layout, bounds, attributes, surface, count, triangles, sources, ends, url,
-      tier: range ? 1 : 0, memory: bytes.length + (instance ? 1024 : 0) + (layout.textureBytes ?? 0) }
+      tier: range ? 1 : 0, memory: bytes.length + (instance ? layout.modelBytes ?? 1024 : 0) + (layout.textureBytes ?? 0) }
   })
 }

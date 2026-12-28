@@ -1,52 +1,11 @@
+import { lampMaterials } from './library/lamp-light.js'
 import * as T from 'three'
 import { batch, V } from './model.js'
 import { directions, grade, outer, station } from './geography/hennepin.js'
 
 export function lamps(parent) {
   const details = batch(parent)
-  const lens = new T.MeshStandardMaterial({ color: 0xbfc3c2, roughness: 0.2, metalness: 0.16 })
-  lens.userData.keepLights = true
-  const plate = lens.clone()
-  plate.emissive = lens.emissive
-  plate.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>
-        float facing=abs(dot(normal,normalize(vViewPosition)));
-        float down=max(0.,-inverseTransformDirection(normal,viewMatrix).y);
-        totalEmissiveRadiance*=vColor.rgb*(.048+down*smoothstep(.04,.53,facing));`,
-    )
-  }
-  const glow = new T.ShaderMaterial({
-    transparent: true,
-    blending: T.AdditiveBlending,
-    depthWrite: false,
-    vertexShader: `
-   varying vec3 tint;
-   varying vec2 offset;
-   void main(){
-
-     offset=position.xy*2.;
-     vec4 eye=modelViewMatrix*instanceMatrix[3];
-     float w=length(instanceMatrix[0].xyz);
-     float angle=w*projectionMatrix[1][1]/max(.1,-eye.z);
-     tint=instanceColor*mix(1.,.053,smoothstep(.192,.74,angle));
-     eye.xy+=position.xy*max(w,-.006*eye.z);
-     eye.xyz*=max(.25,1.-min(.6,.158*w)/max(.1,-eye.z));
-     gl_Position=projectionMatrix*eye;
-   }`,
-    fragmentShader: `
-   varying vec3 tint;
-   varying vec2 offset;
-   void main(){
-    float r=length(offset);
-    float air=pow(max(.0,1.-r),3.);
-    float glow=.22*air+1.21*exp(-12.*r);
-    float axis=min(abs(offset.x),abs(offset.y));
-    glow+=.079*exp(-.12*axis*axis/(.00006+fwidth(r)*.004)-4.*r)*air;
-    gl_FragColor=vec4(tint*glow,1.);
-   }`,
-  })
+  const { lens, plate, glow } = lampMaterials()
   const plane = new T.PlaneGeometry()
   function flare(x, y, z, w, color, intensity = 1) {
     details.place(
@@ -66,13 +25,6 @@ export function lamps(parent) {
       for (const obj of auras) obj.visible = dark
       lens.emissive.setScalar(dark ? 19 : 0)
     }
-  }
-  lens.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>
-       totalEmissiveRadiance*=vColor.rgb;`,
-    )
   }
   return { details, lens, plate, flare, finish }
 }

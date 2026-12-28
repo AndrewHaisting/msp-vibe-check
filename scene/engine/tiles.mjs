@@ -237,9 +237,10 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       included.set(url, { raw, data })
       return url
     })
-    pages.push(...meshPages(meshes, raw => {
+    pages.push(...meshPages(meshes, (raw, layout) => {
       const data = gzipSync(raw)
-      const url = './' + digest(data).slice(0, 16) + '-mesh.bin'
+      const key = createHash('sha256').update(JSON.stringify(layout)).update(data).digest('hex')
+      const url = './' + key.slice(0, 16) + '-mesh.bin'
       included.set(url, { raw, data })
       return url
     }))
@@ -274,7 +275,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   if (buffers.length) memory += raw.length
   const data = gzipSync(raw)
   const url = save(packets, 'tile', data)
-  const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, url, bytes: data.length,
+  const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
+  const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, url, bytes: data.length,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }

@@ -5,7 +5,6 @@ import { guthrieBlock, westMills } from './geography/mill-blocks.js'
 import { station, offset } from './geography/raceway.js'
 import * as T from 'three'
 import { batch, seedRandom, surface, mesh } from './model.js'
-import { postOffice } from './parkway/post-office.js'
 import buildings from './assets/flight/city.bin'
 import { district } from './district.js'
 import { energyBlock } from './geography/energy-site.js'
@@ -278,7 +277,6 @@ export function city(scene, m, maps, shadows) {
   }
   district(buildings, neighborhood, occluders.block)
   occluders.finish(true)
-  const mail = postOffice(scene, m.stone.map)
   const wing = school(scene, m)
   const crowns = highRises(scene, m, city.block, details)
   details.finish()
@@ -289,6 +287,5 @@ export function city(scene, m, maps, shadows) {
     distant(n)
     crowns(n)
     wing(n)
-    mail(n)
   }
 }

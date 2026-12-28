@@ -29,7 +29,8 @@ export function tileIndex(tiles) {
   for (const tile of tiles) {
     const { bounds } = tile
     tile.box = new Box3(new Vector3().fromArray(bounds), new Vector3().fromArray(bounds, 3))
-    const reach = tile.sheets ? Math.max(searchDistance, 3 * tile.sheets.range + 96) : searchDistance
+    const radius = searchDistance * (tile.hold ?? 1)
+    const reach = tile.sheets ? Math.max(radius, 3 * tile.sheets.range + 96) : radius
     if (tile.sheets) {
       tile.entry = tile.box.clone().expandByScalar(66)
       tile.exit = tile.box.clone().expandByScalar(165)

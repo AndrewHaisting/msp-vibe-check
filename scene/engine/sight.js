@@ -1,9 +1,12 @@
-import { BoxGeometry, MeshBasicMaterial, Mesh, DoubleSide, Vector3, Quaternion } from 'three'
+import { AdditiveBlending, BoxGeometry, MeshBasicMaterial, Mesh, DoubleSide, Vector3, Quaternion } from 'three'
 
 export function visibility(parent, renderer) {
   const gl = renderer.getContext()
   const shape = new BoxGeometry()
-  const material = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide })
+  const material = new MeshBasicMaterial({
+    color: 0, opacity: 0, fog: false, blending: AdditiveBlending, transparent: true,
+    depthWrite: false, side: DoubleSide, forceSinglePass: true,
+  })
   const measuring = new Set()
   let budget = 0, waiting = 0
 

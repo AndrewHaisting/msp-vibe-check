@@ -190,7 +190,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     }
     if (light) light.contact(eye)
     fading = advanceReveal(reveal, work.preparing)
-    const strength = Math.min(reveal.opacity, 1 - T.MathUtils.smoothstep(distance, approachDistance, releaseDistance))
+    const strength = Math.min(reveal.opacity, 1 - T.MathUtils.smoothstep(distance / hold, approachDistance, releaseDistance))
     if (strength !== opacity) {
       opacity = strength
       release?.show?.(opacity)

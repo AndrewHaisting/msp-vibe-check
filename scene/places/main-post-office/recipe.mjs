@@ -1,7 +1,8 @@
 import * as T from 'three'
-import { V } from '../model.js'
-import { lamps } from '../lamps.js'
-import { construction, cladding } from './facade.js'
+import { definePlace } from '../define.mjs'
+import { facades, finishes } from '../../library/frontage.mjs'
+import { roadY } from '../../geography/parkway.js'
+import { lampGlass } from '../../library/lamp-glass.mjs'
 
 const pitch = 5.08
 const limestone = 0xe3bf90, trim = 0xd0ac7e, crest = 0xb89160
@@ -46,7 +47,7 @@ function elevation(road, m) {
 function arcade(road, m, bulbs) {
   const { solid, base: gray, pane } = m
   const { block, place, point } = road
-  const { details, lens, flare } = bulbs
+  const { lens, flare } = bulbs
   const spacing = 2*pitch
   const width = 6.12
   const curve = new T.Shape()
@@ -56,7 +57,6 @@ function arcade(road, m, bulbs) {
   curve.lineTo(-width/2, 1.64)
   curve.closePath()
   const arch = new T.ExtrudeGeometry(curve, { bevelEnabled: false, depth: 1.06, curveSegments: 9 })
-  const lamp = new T.SphereGeometry(.271, 10, 7)
   const housing = new T.CylinderGeometry(.35, .35, .138, 12).rotateX(Math.PI/2)
   block(gray, -9.05, 128, 8.04, 8.61, -2.646, 2.33, granite)
   block(solid, -9.06, 128, 8.72, 9.97, -2.12, -1.97, iron)
@@ -72,7 +72,7 @@ function arcade(road, m, bulbs) {
     block(gray, x - 1.325, x + 1.325, 1, 4.19, -3.021, -2.493, 0x535458)
     const light = point(x, 7.02, -3.057)
     place(housing, solid, x, 7.02, -2.987, iron)
-    details.place(lamp, lens, light, V(1, 1, 1), undefined, 0xfce1a7)
+    lens(light, .271, 0xfce1a7)
     flare(light.x, light.y, light.z - .2, 2.42, 0xffcc7a, .58)
     block(solid, x - .36, x + .36, 6.99, 7.05, -3.34, -2.97, iron)
     block(solid, x - .027, x + .027, 6.691, 7.358, -3.34, -2.97, iron)
@@ -89,10 +89,13 @@ function arcade(road, m, bulbs) {
   block(gray, 126.91, 140.49, .53, 8.56, -2.68, 14, granite)
 }
 
-
-function cornerStair(city, m) {
+function cornerStair(city, m, make) {
   const { base: gray, solid } = m
   const { block, place } = city
+  const apron = [-8.5, -9, -4.36, -2.91]
+  const height = (x, z) => roadY(city.point(x, 0, z).x) + .22
+  make.floor(apron, [height(apron[0], apron[1]), height(apron[2], apron[1]),
+    height(apron[0], apron[3]), height(apron[2], apron[3])])
   block(gray, -4.07, 20.6, 1, 8.63, -2.91, 10.2, granite)
   block(gray, -4.11, 2.12, 8.62, 10.18, -2.91, -2.39, granite)
   block(gray, -3.06, 1.12, 1, 10.21, 9.31, 41.39, 0x767475)
@@ -100,6 +103,7 @@ function cornerStair(city, m) {
   for (const [a, b, y, z, steps] of [[-4.36, 2.06, 3.31, 6.65, 20], [4.94, 8.81, 6.65, 8.63, 12]]) {
     for (let i = 0; i < steps; i++) {
       const dx = (b-a)/steps, top = y + (z-y)*(i+1)/steps
+      make.floor([a + dx*i, -6.63, a + dx*(i+1), -3.1], top)
       block(gray, a + dx*i, a + dx*(i+1), 1, top, -6.91, -2.895, 0x979594)
     }
     const profile = new T.Shape()
@@ -114,6 +118,8 @@ function cornerStair(city, m) {
       block(gray, b - .21, b + .22, 1, z + 1.52, -7.28 + h, -6.63 + h, granite)
     }
   }
+  make.floor([2.06, -6.63, 4.94, -3.1], 6.65)
+  make.floor([8.81, -6.63, 20, -3.1], 8.63)
   block(gray, 2.06, 4.94, 1, 6.65, -7.04, -2.9, granite)
   block(gray, 2, 4.95, 6.64, 8.16, -7.22, -6.724, granite)
   block(gray, 8.79, 11.07, 8.59, 10.17, -7.26, -6.8, granite)
@@ -238,22 +244,30 @@ function serviceWing(site, road, m) {
     [240,10.8], [254,21.32], [236.76,35.87], [144,57]], .18, 8.13, granite)
 }
 
-export function postOffice(parent, map) {
-  const m = cladding(map)
-  const site = construction(parent)
-  const bulbs = lamps(parent)
+const origin = [144.48, 185.39]
+const heading = .478
+
+function riverFront(builder) {
+  const site = facades(builder)
   const road = site.frame(167, 170, Math.atan(.202))
-  const city = site.frame(144.48, 185.39, .478)
-  elevation(road, m)
-  arcade(road, m, bulbs)
-  olderBlock(road, city, m)
-  cornerStair(city, m)
-  endWalls(site, city, m)
-  serviceWing(site, road, m)
-  site.finish(mat => mat !== m.carving)
-  const switchLights = bulbs.finish()
-  return dark => {
-    switchLights(dark)
-    m.set(dark)
-  }
+  elevation(road, finishes)
+  arcade(road, finishes, lampGlass(builder, heading))
 }
+
+function firstStreet(builder) {
+  const site = facades(builder)
+  const road = site.frame(167, 170, Math.atan(.202))
+  const city = site.frame(...origin, heading)
+  olderBlock(road, city, finishes)
+  cornerStair(city, finishes, builder.make)
+  endWalls(site, city, finishes)
+}
+
+function delivery(builder) {
+  const site = facades(builder)
+  serviceWing(site, site.frame(167, 170, Math.atan(.202)), finishes)
+}
+
+export const site = definePlace({ id: 'main-post-office', origin, heading, floor: 3.31, hold: 1.8 }, {
+  skin: [riverFront, firstStreet, delivery],
+})
