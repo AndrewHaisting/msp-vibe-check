@@ -7,7 +7,7 @@ import { onCampus, walk, approachLevel, transitLane, trainAt, eastEnd, westEnd, 
 import { atStone } from '../geography/stone-track.js'
 import { streetGrade } from '../geography/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../geography/pitch.js'
-import { geometryCatalog, tiledGeometry } from './compiled.mjs'
+import { geometryCatalog, structuralGeometry } from './compiled.mjs'
 import { build } from 'esbuild'
 import { Raycaster, Scene, Vector3 } from 'three'
 import { edgeZ, eyeHeight, inlandZ, walkY, junction } from '../geography/parkway.js'
@@ -17,7 +17,6 @@ const bundle = await build({
     contents: `
     export { surveyDecks } from './geography/floors.js'
     export { terrain } from './river/terrain.js'
-    export { crossings } from './reach.js'
     export { slope } from './bank.js'
     export { flightFloor,constrain } from './navigation.js'
   `,
@@ -31,15 +30,13 @@ const bundle = await build({
   write: false,
   minify: true,
 })
-const { surveyDecks, terrain, crossings, flightFloor, constrain, slope } = await import(
+const { surveyDecks, terrain, flightFloor, constrain, slope } = await import(
   'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
 )
 const scene = new Scene()
 const { geo: land } = terrain(scene)
 const catalog = await geometryCatalog()
 surveyDecks(catalog.tiles)
-const basic = { uuid: 'test' }
-crossings(scene, { stone: basic, mortar: basic, dark: basic })
 const p = new Vector3(),
   q = new Vector3()
 const grids = new Scene()
@@ -217,7 +214,7 @@ for(const [t,s,h] of [[tenthEast,-1,3.177],[tenthWest,1,6.546]]){
  }
 }
 scene.updateMatrixWorld(true)
-const bridges = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining', 'aluminum', 'ashlar'].includes(page.surface), catalog)
+const bridges = await structuralGeometry(catalog)
 const plymouthWorks = bridges.children.filter(mesh => mesh.userData.owners.includes('plymouth-avenue-bridge'))
 assert.ok(plymouthWorks.length>=2)
 for(let j=0;j<=725;j++){

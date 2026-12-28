@@ -5,7 +5,7 @@ import { terrainHeight } from './heights.mjs'
 import { pavedGround } from './paving.js'
 import { bed, canopy, shore } from '../river/shore.js'
 import { seedRandom } from '../library/random.js'
-import plan from '../plan.json' with { type: 'json' }
+import plan from './plan.json' with { type: 'json' }
 import fitted from './grove.json' with { type: 'json' }
 
 function plant(add) {

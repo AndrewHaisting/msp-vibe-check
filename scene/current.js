@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { shore } from './river/shore.js'
-import { wall } from './reach.js'
+import { wall } from './geography/west-bank.js'
 import { seedRandom } from './model.js'
 
 export const waveMap = spectrum()

@@ -1,8 +1,8 @@
 import { definePlace } from '../define.mjs'
 import { islandHouse } from '../../geography/island-yards.js'
 import { pavedGround } from '../../geography/paving.js'
-import plan from '../../plan.json' with { type: 'json' }
-import heights from '../../roofs.json' with { type: 'json' }
+import plan from '../../geography/plan.json' with { type: 'json' }
+import heights from '../../geography/roofs.json' with { type: 'json' }
 import { terrainHeight as ground } from '../../geography/heights.mjs'
 import { seedRandom } from '../../library/random.js'
 import { ring, edges } from '../../library/craft.js'

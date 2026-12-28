@@ -12,7 +12,7 @@ from pyproj import Transformer
 from scipy.spatial import cKDTree
 
 URL = "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MN_CentralMissRiver_4_B22/"
-PLAN = Path(__file__).resolve().parents[1] / "plan.json"
+PLAN = Path(__file__).resolve().parents[1] / "geography" / "plan.json"
 WATER = 244.53
 LAT = 44.9861386
 REF = Transformer.from_crs(4326, 3857, always_xy=True).transform(-93.2634441, LAT)

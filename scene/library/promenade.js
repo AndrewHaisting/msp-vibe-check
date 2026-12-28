@@ -1,3 +1,5 @@
+import { afterDark } from './building.js'
+import { surface } from '../model.js'
 import { anchorMaterials } from './anchors.js'
 import { railingMaterials } from './quay-iron.js'
 import { patina, seatMap } from './bronze.js'
@@ -56,6 +58,8 @@ export function promenade(m, night, clock) {
   seatShade(riverWalk)
   riverWalk.lampRow = update
   const materials = {
+    wallPost: surface(0x364540),
+    wallLantern: afterDark(surface(0xbaad87, { emissive: 0xffdc98, emissiveIntensity: 3.6 }), night),
     seatBronze: lit(patina(m.rail.map)),
     sward: vergeMaterial(lit, clock),
     riverWalk: floor(riverWalk),

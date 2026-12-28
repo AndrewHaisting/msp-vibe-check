@@ -42,7 +42,7 @@ def polygon(p):
 
 
 def plans(folder):
-    original = json.loads((Path(__file__).parents[1]/"plan.json").read_text())
+    original = json.loads((Path(__file__).parents[1] / "geography" / "plan.json").read_text())
     kept = [p for p in original["buildings"] if min(z for _, z in p["outline"]) <= 80]
     ids = {p["id"] for p in kept}
     existing = shp.STRtree([polygon(p["outline"]) for p in kept])

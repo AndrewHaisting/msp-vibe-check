@@ -1,4 +1,4 @@
-import { geometryCatalog, tiledGeometry } from './compiled.mjs'
+import { geometryCatalog, structuralGeometry } from './compiled.mjs'
 import { residentTiles } from '../engine/resident.js'
 import { build } from 'esbuild'
 import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
@@ -13,7 +13,6 @@ export async function study() {
   export { bridge } from './bridge.js'
   export { buildingMaterials } from './library/building.js'
   export { city } from './engine/city.js'
-  export { crossings } from './reach.js'
   export { materials } from './model.js'
   export { terrain } from './river/terrain.js'
   export { floorHeight } from './geography/ground.js'
@@ -35,7 +34,7 @@ export async function study() {
   const catalog = await geometryCatalog()
   const { tiles, sites } = catalog
   const scene = model(lib, residentTiles(tiles, sites))
-  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining', 'aluminum', 'ashlar'].includes(page.surface), catalog)
+  const structures = await structuralGeometry(catalog)
   scene.add(structures)
   return { lib, scene, catalog }
 }
@@ -48,9 +47,7 @@ function model(lib, resident) {
   const m = lib.materials(() => new Texture())
   lib.city(scene, {}, { cast() {}, instances() {} }, resident)
   resident.mount(scene, { ...lib.masonry(scene, { value: 0 }), ...lib.buildingMaterials(m, { value: 0 }) })
-  for (const name of ['bridge', 'crossings']) {
-    lib[name](scene, m)
-  }
+  lib.bridge(scene, m)
   const sign = new Mesh(new BoxGeometry(19.5, 30, 4))
   sign.position.set(0.36, 20, 2.78)
   sign.rotation.y = 0.32

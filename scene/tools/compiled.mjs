@@ -11,6 +11,11 @@ export async function geometryCatalog() {
   return { tiles, sites, assets, frames }
 }
 
+export function structuralGeometry(catalog) {
+  const spans = new Set(['section', 'riveted', 'profile', 'wearing', 'lining', 'aluminum', 'ashlar'])
+  return tiledGeometry((page, id) => id === 'west-river-wall' || spans.has(page.surface), catalog)
+}
+
 export async function tiledGeometry(include, catalog) {
   const { tiles, assets, frames } = catalog ?? await geometryCatalog()
   const scene = new Scene()

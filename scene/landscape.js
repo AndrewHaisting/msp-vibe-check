@@ -7,7 +7,6 @@ import { talus } from './river/talus.js'
 import { eastApproach } from './east-approach.js'
 import { terrain } from './river/terrain.js'
 import { banks } from './bank.js'
-import { crossings } from './reach.js'
 import { riparianForest } from './engine/island-trees.js'
 import { city } from './engine/city.js'
 
@@ -20,7 +19,6 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   const plan = plantingPlan(resident, markStrip)
   scene.userData.spans = plan.bridges
   city(scene, maps, shadows, resident, night)
-  const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
   const animate = riparianForest(scene, foliage, plan, resident)
   banks(scene, m, texture)
@@ -35,7 +33,6 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
     resident.update(t)
     if (phase === n) return
     stones(n)
-    lanterns(n)
     inland(n)
     phase = n
   }

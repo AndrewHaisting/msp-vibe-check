@@ -6,8 +6,8 @@ import { seedRandom } from '../library/random.js'
 import { energyBlock } from './energy-site.js'
 import { bruininksBlock } from './campus.js'
 import { museumBlock } from './museum-site.js'
-import plan from '../plan.json' with { type: 'json' }
-import heights from '../roofs.json' with { type: 'json' }
+import plan from './plan.json' with { type: 'json' }
+import heights from './roofs.json' with { type: 'json' }
 import { outlines } from './building-plans.mjs'
 
 export const neighborhoods = {

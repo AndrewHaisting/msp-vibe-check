@@ -74,12 +74,12 @@ function clearSurvey() {
 export function surveyDecks(tiles) {
   clearSurvey()
   for (const { decks } of tiles) for (const deck of decks ?? []) {
-    if (deck.walkOnly) trails.add(deck.rows)
-    else if (deck.solid) solid.add(deck.rows)
+    if (deck.walkOnly) trails.add(deck.rows, false, deck.clip)
+    else if (deck.solid) solid.add(deck.rows, false, deck.clip)
     else if (deck.above !== undefined) {
       if (!passages.has(deck.above)) passages.set(deck.above, floorGrid(1e-11))
-      passages.get(deck.above).add(deck.rows)
-    } else survey.add(deck)
+      passages.get(deck.above).add(deck.rows, false, deck.clip)
+    } else survey.add(deck.rows ?? deck, false, deck.clip)
   }
 }
 export const closeDeck = (x, z, y) => survey.height(x, z, y + .68)

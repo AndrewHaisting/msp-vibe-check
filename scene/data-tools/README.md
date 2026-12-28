@@ -12,8 +12,8 @@ OpenStreetMap (OSM) extract, named `mn.osm.pbf` in `.overnight-viewer/` and
 
 | Script | Purpose | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `map.py` | Project the island, bank, bridge and buildings into local coordinates | OSM XML file | Plan JSON on stdout for comparison with `scene/plan.json` |
-| `survey.py` | Sample USGS 3DEP lidar and fit island ground, canopy and roofs | 3DEP tiles and `scene/plan.json` | Review copies of `island.json` and `roofs.json` |
+| `map.py` | Project the island, bank, bridge and buildings into local coordinates | OSM XML file | Plan JSON on stdout for comparison with `scene/geography/plan.json` |
+| `survey.py` | Sample USGS 3DEP lidar and fit island ground, canopy and roofs | 3DEP tiles and `scene/geography/plan.json` | Review copies of `island.json` and `roofs.json` |
 | `grove.py` | Fit near-bank trees | 3DEP tiles and `scene/bank.js` | Review copy of `geography/grove.json` |
 | `parkway.py` | Fit trees along West River Parkway | 3DEP tiles, planting positions and `scene/geography/parkway.js` via Node | Review copy of `allee.json` |
 | `features.py` | Select nearby ways and sample city lidar | Minnesota PBF and 3DEP tiles | `ways.json` and `city.npy` |
@@ -22,7 +22,7 @@ OpenStreetMap (OSM) extract, named `mn.osm.pbf` in `.overnight-viewer/` and
 | `material-mips.mjs` | Generate the opening material levels using Chrome WebGL 2 and cwebp | Original gravel, grass, chips, aggregate and brick WebPs | Content-addressed WebPs in `scene/assets/opening/` |
 | `mips.mjs` | Build the opening maps and sky lighting with FFmpeg and libsvtav1 after publishing the atlas | `meridian.avif`, `lamps.avif`, `sky.avif` | `meridian-overview.avif`, `lamps-overview.avif`, `skylight.avif` |
 | `atlas.py` | Project and encode day, night and cloud textures | Imagery from `fetch.py`, `ways.json` and `metro.npy` | Cached `color.npy` and `glow.npy`, plus `meridian.avif`, `lamps.avif`, `earth.avif`, `night.avif` and `clouds.avif` |
-| `buildings.py` | Fit building heights and footprints | `scene/plan.json`, `ways.json` and `city.npy` | `city.bin` and `height-report.json` |
+| `buildings.py` | Fit building heights and footprints | `scene/geography/plan.json`, `ways.json` and `city.npy` | `city.bin` and `height-report.json` |
 | `streets.py` | Join street and trail centerlines | `ways.json` | `streets.bin` |
 | `river-map.py` | Extract river corridor geometry and tags | Minnesota PBF | `features.json` |
 | `river-scan.py` | Sample the river corridor | 3DEP tiles | `survey.npy` |
