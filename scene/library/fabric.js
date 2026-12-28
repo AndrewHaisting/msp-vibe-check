@@ -37,17 +37,41 @@ const boundary = `
   #endif
 `
 
-export function fabric(light, { leaves = false, plant = false, placed = false, cutout = false, hardware, ...options } = {}) {
-  const material = new T.MeshStandardMaterial({ color: 0xffffff, ...options })
+function fabric(light, { leaves = false, plant = false, placed = false, cutout = false, hardware, map, ...options } = {}) {
+  const { uniforms, vertexShader, fragmentShader } = T.ShaderLib.standard
+  const defaults = { ...light.uniforms, ...hardware }
+  if (map) defaults.map = { value: map }
+  const material = new T.ShaderMaterial({
+    vertexShader, fragmentShader, fog: true, lights: true,
+    uniforms: { ...T.UniformsUtils.clone(uniforms), ...defaults },
+    ...options,
+  })
+  if (map) material.map = map
+  let bound
+  function bind(inputs) {
+    Object.assign(material.uniforms, inputs ?? defaults)
+    material.uniformsNeedUpdate = true
+    bound = inputs
+  }
+  material.onBeforeRender = (renderer, scene, camera, shape, mesh) => {
+    if (material.envMap !== scene.environment || material.uniforms.envMapIntensity.value !== scene.environmentIntensity) {
+      material.envMap = material.uniforms.envMap.value = scene.environment
+      material.uniforms.envMapIntensity.value = scene.environmentIntensity
+      material.uniformsNeedUpdate = true
+    }
+    if (bound !== mesh.userData.inputs) bind(mesh.userData.inputs)
+  }
+  material.unbind = inputs => {
+    if (inputs === bound) bind()
+  }
   if (hardware || placed) material.defines.PLACED = 1
   if (hardware) material.defines.HARDWARE = 1
   if (plant) material.defines.PLANT = 1
   if (leaves) material.defines.AUTUMN = environment.autumn.toFixed(4)
   if (leaves && environment.bare) material.defines.DORMANT = 1
   if (cutout) material.defines.CUTOUT = 1
-  const inked = Boolean(options.map)
+  const inked = Boolean(map)
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, light.uniforms, hardware)
     shader.vertexShader = `
       #undef USE_SHADOWMAP
       #ifdef PLACED
@@ -176,11 +200,11 @@ export function fabric(light, { leaves = false, plant = false, placed = false, c
   return material
 }
 
-export function letteringMaterial(light, map) {
+function letteringMaterial(light, map) {
   return fabric(light, { map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })
 }
 
-export function surfaces(light) {
+function surfaces(light) {
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, depthWrite: false }
   return {
     skin: fabric(light),
@@ -221,6 +245,10 @@ export function primer(scene, renderer, programs) {
   const root = new T.Group()
   root.position.y = -1e7
   materials['instance/hardware'] = fabric({ uniforms }, { hardware: partUniforms(depth) })
+  for (const [name, material] of Object.entries(materials)) {
+    material.name = name
+    if (material.lights) material.envMap = material.uniforms.envMap.value = scene.environment
+  }
   for (const program of programs) {
     const material = materials[program]
     const mesh = program.startsWith('instance/') ?
@@ -239,5 +267,5 @@ export function primer(scene, renderer, programs) {
     lamps.dispose()
     target.dispose()
   }
-  return { root, release }
+  return { root, release, materials }
 }

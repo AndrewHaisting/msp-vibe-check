@@ -4,6 +4,7 @@ import { pool, unpack, admission } from './pool.js'
 import { maximumPlaces } from './grade.js'
 import { spatialIndex, searchDistance, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
+import { projectionBook } from '../library/part-light.js'
 import { focusShadows } from '../library/focus.js'
 import { place } from './place.js'
 import { noiseBook, fillNoise } from '../library/noise.js'
@@ -22,6 +23,7 @@ export function stream(parent, tools, catalog = sites) {
   const grain = noiseBook()
   if (parent.userData.ground) parent.userData.ground.uniforms.vergeGrain.value = grain
   const focus = focusShadows(tools)
+  const projections = projectionBook(renderer, compact)
   let noiseReady = false, preparing = false, stats = {}, failed = false
   let start = 0, pending = false
   const idle = { state: 'ready' }
@@ -80,7 +82,7 @@ export function stream(parent, tools, catalog = sites) {
         active.set(site, { apron, grade })
       }
       const job = active.get(site)
-      if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain })
+      if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain, projections })
       job.place?.select(cache, position, pixels, camera)
     }
     return { admitted, deferred }
@@ -118,7 +120,7 @@ export function stream(parent, tools, catalog = sites) {
       }
     }
     focus.update(position, blocks)
-    stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes)
+    stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes + projections.bytes)
     failed = Boolean(stats.failed)
     const waiting = Boolean(stats.waiting || stats.uploads || unfinished)
     if (waiting && !pending) start = performance.now()

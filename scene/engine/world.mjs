@@ -31,7 +31,7 @@ export function publish(write, sources, compose = author, shared = new Map()) {
     validate(site, ids)
     const content = compose(recipe, site)
     const { roofs, ...manifest } = pack(content, data => store('mesh.bin', data), site.coverage, shared)
-    for (const page of manifest.pages) programs.add((page.model ? 'instance/' : '') + page.surface)
+    for (const page of manifest.pages) programs.add(page.lighting ? 'instance/hardware' : (page.model ? 'instance/' : '') + page.surface)
     if (manifest.lettering.length) programs.add('glyphs')
     if (ground) manifest.grade = sampleGrade(ground, site)
     const { body, memory } = encodeManifest(manifest)

@@ -69,9 +69,25 @@ function skyProbe(encoded, index) {
   return map
 }
 
+function environmentMaps(renderer, image) {
+  if (!renderer.extensions.has('EXT_color_buffer_float')) return [null, null]
+  const filter = new T.PMREMGenerator(renderer)
+  const maps = probesFor(image).map(source => {
+    const target = filter.fromEquirectangular(source)
+    source.dispose()
+    return target.texture
+  })
+  filter.dispose()
+  return maps
+}
+
 export function skyDome(scene, renderer, night, time, maps, illumination) {
   const sky = maps.cloudField.value
-  const probes = renderer.extensions.has('EXT_color_buffer_float') ? probesFor(illumination) : [null, null]
+  let probes = environmentMaps(renderer, illumination)
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    probes = environmentMaps(renderer, illumination)
+    light(night.value)
+  })
   const uniforms = {
     ...maps,
     geographyFrame: { value: new T.Matrix4() },

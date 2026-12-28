@@ -4,6 +4,11 @@ import reflection from './reflection.glsl'
 export function windowGlass(light) {
   const material = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide })
   material.forceSinglePass = true
+  material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => {
+    const inputs = mesh.userData.inputs
+    if (!inputs) return
+    for (const name of ['noiseBook', 'night', 'skySun']) light.uniforms[name].value = inputs[name].value
+  }
   material.onBeforeCompile = shader => {
     const { noiseBook, night, skySun } = light.uniforms
     Object.assign(shader.uniforms, { noiseBook, night, skySun })

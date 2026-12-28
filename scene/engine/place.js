@@ -1,6 +1,4 @@
 import * as T from 'three'
-import { partLight } from '../library/part-light.js'
-import { fabric, letteringMaterial, surfaces } from '../library/fabric.js'
 import { blockLight } from '../library/light.js'
 import { lettering } from '../library/letters.js'
 import { poseTable } from './poses.js'
@@ -26,7 +24,7 @@ export function place(parent, site, manifest, tools) {
   const models = manifest.groups
   const poses = poseTable(models, manifest.flora)
   light.uniforms.poses = { value: poses }
-  const materials = surfaces(light)
+  const { materials } = tools
   const pages = manifest.pages.map(page => ({
     page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
   }))
@@ -35,9 +33,8 @@ export function place(parent, site, manifest, tools) {
     const { model, lighting: profile } = row.page
     if (!profile) continue
     if (!lighting.has(model)) {
-      const shading = partLight(light, profile, renderer, compact)
-      lighting.set(model, { shading, rows: [] })
-      materials[model] = fabric(light, { hardware: shading.uniforms })
+      const { shading, release } = tools.projections.acquire(site.heading, profile, manifest.pages.filter(p => p.model === model))
+      lighting.set(model, { shading, release, inputs: { ...light.uniforms, ...shading.uniforms }, rows: [] })
     }
     if (row.page.role !== 'shell' && row.page.role !== 'proxy') lighting.get(model).rows.push(row)
   }
@@ -58,6 +55,7 @@ export function place(parent, site, manifest, tools) {
 
   function detach(row) {
     for (const mesh of row.meshes ?? []) {
+      mesh.material.unbind?.(mesh.userData.inputs)
       mesh.removeFromParent()
       mesh.dispose?.()
     }
@@ -87,10 +85,11 @@ export function place(parent, site, manifest, tools) {
   function attach(row, cast) {
     const { page, entry } = row
     const instances = page.model ? models.get(page.model).cells.values() : [null]
-    const key = page.lighting ? page.model : page.model ? 'instance/' + page.surface : page.surface
+    const key = page.lighting ? 'instance/hardware' : page.model ? 'instance/' + page.surface : page.surface
     row.meshes = []
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[key], items)
+      mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light.uniforms
       mesh.userData.source = { page, site: site.id, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, flora: manifest.flora, finishes: manifest.finishes }
@@ -117,7 +116,8 @@ export function place(parent, site, manifest, tools) {
     yield
     while (light.sortLamps()) yield
     yield* lettering(manifest.lettering, ({ shape, map, sources, ends }) => {
-      const mesh = new T.Mesh(shape, letteringMaterial(light, map))
+      const mesh = new T.Mesh(shape, materials.glyphs)
+      mesh.userData.inputs = { ...light.uniforms, map: { value: map } }
       mesh.layers.set(1)
       mesh.userData.source = { site: site.id, surface: 'lettering', sources, ends, finishes: manifest.finishes }
       labels.push(mesh)
@@ -163,7 +163,7 @@ export function place(parent, site, manifest, tools) {
     }
     if (changed) {
       for (const { rows, shading } of lighting.values()) {
-        if (rows.every(row => row.meshes && row.entry?.value)) shading.project(rows.map(row => row.entry.value))
+        if (rows.every(row => row.meshes && row.entry?.value)) shading.project(rows.map(row => row.entry.value), light)
       }
       group.updateMatrixWorld(true)
     }
@@ -192,22 +192,17 @@ export function place(parent, site, manifest, tools) {
     for (const shadow of shadows) shadow.dispose()
     for (const mesh of labels) {
       mesh.geometry.dispose()
-      mesh.material.map.dispose()
-      mesh.material.dispose()
+      mesh.material.unbind(mesh.userData.inputs)
+      mesh.userData.inputs.map.value.dispose()
     }
-    for (const material of Object.values(materials)) material.dispose()
-    for (const { shading } of lighting.values()) shading.dispose()
+    for (const { release } of lighting.values()) release()
     poses?.dispose()
     light.dispose()
   }
 
   return { select, advance, dispose, group, floor, light, casters, grade: manifest.grade,
     bottom: manifest.walks?.reduce((h, w) => w.opening ? Math.min(h, ...w.levels) : h, Infinity),
-    get shadowBytes() {
-      let bytes = light.bytes
-      for (const { shading } of lighting.values()) bytes += shading.shadowBytes
-      return bytes
-    },
+    get shadowBytes() { return light.bytes },
     get mounted() { return mounted },
   }
 }
