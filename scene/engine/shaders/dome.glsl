@@ -56,8 +56,7 @@ void main(){
     vec3 land=surveyed(p.xz);
     if(land.r<0.)land=vec3(.085,.09,.06);
     vec3 light=sunColor/3.14*max(0.,sun.y)+ambient[0]*1.7;
-    float town=smoothstep(26000.,3000.,length(p.xz));
-    vec3 shine=land*light+night*vec3(1.,.55,.25)*.05*town*smoothstep(.05,.3,dot(land,vec3(.4)))*step(.7,dice(floor(p.xz/45.)));
+    vec3 shine=land*light+streetGlow(p.xz,-ray.y);
     result=hazed(shine,p);
     if(eye>20000.)result=mix(result,shine,smoothstep(20000.,200000.,eye));
   }else{

@@ -71,7 +71,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     ripples: { value: rippleMap() }, mirrorMap: { value: null }, mirrorView: { value: new Matrix4() }, mirrorLevel: { value: new Vector2() },
     nearLand: { value: land[0].target.texture }, farLand: { value: land[1].target.texture },
     landFrame: { value: new Vector4(0, 0, land[0].span, land[0].span / 512) }, farFrame: { value: new Vector4(0, 0, land[1].span, land[1].span / 512) },
-    meridian: { value: null }, meridianReady: { value: 0 }, sprays: { value: null }, bark: { value: null },
+    streetChart: { value: null }, streetReady: { value: 0 }, meridian: { value: null }, meridianReady: { value: 0 }, sprays: { value: null }, bark: { value: null },
     lookAlong: { value: new Matrix3() }, frameMap: { value: null }, smallGlow: { value: null }, mediumGlow: { value: null }, largeGlow: { value: null }, dusk: { value: 0 },
     murk: { value: 0 }, skyTint: { value: new Vector3() }, sunShift: { value: new Vector3() }, skyShift: { value: new Vector3() }, cloudField: { value: null }, cloudFrame: { value: new Vector2() },
   }
@@ -638,12 +638,17 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       uniforms.cloudField.value.dispose()
       uniforms.cloudField.value = map
     })
+    const kindle = loadImage(images.streetlight, { size: profile === 'compact' ? 1024 : 2048 }).then(map => {
+      renderer.initTexture(map)
+      uniforms.streetChart.value = map
+      uniforms.streetReady.value = 1
+    })
     await loadImage(images.meridian, { size: profile === 'compact' ? 2048 : 4096 }).then(map => {
       renderer.initTexture(map)
       uniforms.meridian.value = map
       uniforms.meridianReady.value = 1
     })
-    await Promise.all([show, sharpen, ...shelve(photos.filter(name => !openingPhotos.includes(name))), ...bake()])
+    await Promise.all([show, sharpen, kindle, ...shelve(photos.filter(name => !openingPhotos.includes(name))), ...bake()])
   }
 
   return {

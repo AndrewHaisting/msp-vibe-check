@@ -29,8 +29,8 @@ export function cloudFrame(towardSun, elevation, night) {
   return [(offset - Math.round(offset)) * (1 - night), (height / photographed.sunHeight - 1) / (1 - height / 90) * (1 - night)]
 }
 
-const valley = { day: .00096, night: .00119, top: 62 }, upper = { density: .00006, top: 2500 }
+const valley = { day: .00084, night: .00107, top: 62 }, upper = { density: .00014, top: 800 }
 export function hazeAt(height, night) {
   const y = Math.max(0, height)
-  return (valley.day + (valley.night - valley.day) * night) / (1 + (y / valley.top) ** 2) + upper.density / (1 + (y / upper.top) ** 2)
+  return (valley.day + (valley.night - valley.day) * night) / (1 + (y / valley.top) ** 2) + upper.density * (1 - .45 * night) / (1 + (y / upper.top) ** 2)
 }

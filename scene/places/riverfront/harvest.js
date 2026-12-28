@@ -32,6 +32,16 @@ function crafted(mesh, craftFor) {
   }
 }
 
+function roofHeading({ position, uv }, i) {
+  for (const j of [i + 1, i - 1]) {
+    if (j < 0 || j >= position.count) continue
+    const x = position.getX(j) - position.getX(i), z = position.getZ(j) - position.getZ(i), u = uv.getX(j) - uv.getX(i), v = uv.getY(j) - uv.getY(i)
+    const span = x * x + z * z, across = (x * u + z * v) / span, along = (z * u - x * v) / span
+    if (Math.abs(Math.hypot(across, along) - 1) < .02) return Math.round((Math.atan2(-along, across) / (Math.PI / 2) % 1 + 1) % 1 * 255)
+  }
+  return 0
+}
+
 function painter(mesh, craftFor) {
   const { material, geometry } = mesh
   const at = geometry.attributes
@@ -40,7 +50,7 @@ function painter(mesh, craftFor) {
   if (has(mesh, 'front', 'paint')) return i => {
     const kind = Math.round(at.front.getX(i))
     const rgb = [at.paint.getX(i), at.paint.getY(i), at.paint.getZ(i)]
-    if (kind === -2) return { rgb: rgb.map(c => c * 1.4), finish: F.MEMBRANE, seed: at.front.getY(i) & 255, a: 0, b: 0 }
+    if (kind === -2) return { rgb, finish: F.MEMBRANE, seed: at.front.getY(i) & 255, a: 0, b: 100, heading: roofHeading(at, i) }
     if (kind === 11) return { rgb, finish: F.GLOW, seed: 1, a: 90, b: 40 }
     if (kind < 0 || kind === 5) return { rgb, finish: F.PLAIN, seed: at.front.getY(i) & 255, a: 0, b: 0 }
     return { rgb, finish: F.FACADE, facade: kind, seed: at.front.getY(i) & 15 }
@@ -151,6 +161,7 @@ export function harvest(root, { soup, halo, workshop }) {
           continue
         }
         soup.vertex([position.x, position.y, position.z], [normal.x, normal.y, normal.z], encodeTone(...p.rgb), p.finish, seed, a, b)
+        if (p.heading !== undefined) soup.traits[(soup.vertices - 1) * 12 + 3] = p.heading
       }
       for (let i = range.start; i + 2 < corners; i += 3) {
         const [a, b, c] = index ? [index.getX(i), index.getX(i + 1), index.getX(i + 2)] : [i, i + 1, i + 2]

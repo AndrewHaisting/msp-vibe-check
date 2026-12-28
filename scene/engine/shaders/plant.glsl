@@ -24,7 +24,8 @@ void main(){
     cover=smoothstep(.22,.67,leaf.a);
     albedo*=mix(vec3(leaf.g*leaf.g),leaf.rgb*leaf.rgb,.24)*vec3(2.05,2.38,2.1)*(.78+.36*smoothstep(.54,.88,leaf.g));
     float deep=along.y/255.;
-    color=vec4(hazed(shadeCrown(site,n,albedo,deep*deep),site)*exposure,cover);
+    vec3 street=streetGlow(site.xz,.7)*albedo*(1.6-1.1*n.y)*(.3+.7*deep);
+    color=vec4(hazed(shadeCrown(site,n,albedo,deep*deep)+street*2.2,site)*exposure,cover);
     return;
   }else if(trait.x==20.){
     vec2 uv=vec2((site.x+site.z)*.7,site.y*.42);

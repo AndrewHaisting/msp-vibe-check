@@ -13,6 +13,7 @@ const images = {
   bark: new URL('./assets/bark.webp', import.meta.url),
   clouds: new URL('./assets/sky.jpg', import.meta.url),
   sky: new URL('./assets/sky.avif', import.meta.url),
+  streetlight: new URL('./assets/flight/lamps.avif', import.meta.url),
   meridian: new URL('./assets/flight/meridian.avif', import.meta.url),
 }
 for (const [kind, files] of Object.entries({ photo: photoFiles, weave: weaveFiles })) for (const [name, file] of Object.entries(files)) images[`${kind} ${name}`] = new URL('./assets/' + file, import.meta.url)

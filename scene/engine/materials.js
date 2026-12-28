@@ -59,7 +59,7 @@ export function materials(uniforms, cascades, deep, crafts = []) {
     ],
     halo: make('halo', precise + haloSprite, { vertexShader: precise + halo, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }),
     spark: make('spark', precise + 'in vec3 glow;\nlayout(location=0) out vec4 color;\nvoid main(){ vec2 d=gl_PointCoord*2.-1.; color=vec4(glow*exp(-3.*dot(d,d)),0.); }', { vertexShader: precise + spark, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }),
-    plant: make('plant', lit + plant, { ...plants, alphaToCoverage: true }),
+    plant: make('plant', lit + survey + plant, { ...plants, alphaToCoverage: true }),
     cast: make('cast', nothing + 'void main(){}', { side: DoubleSide, colorWrite: false }),
     castPlant: make('cast plant', shape, { defines: { PLANT: 1, COVER: '1.' }, side: DoubleSide, colorWrite: false }),
     land: make('land', shape, { defines: { COVER: '1.' }, side: DoubleSide }),

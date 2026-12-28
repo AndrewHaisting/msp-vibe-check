@@ -15,32 +15,73 @@ vec3 lookIn(vec3 p, vec3 n, vec3 ray, vec2 uv, float px, float age, float extra,
   return inside;
 }
 
-vec3 frontage(float kind, float seed, vec2 room, vec3 base, vec3 n, out vec3 pane, out float clear){
-  vec2 aa=max(vec2(.003),fwidth(room));
-  vec2 id=floor(room), p=fract(room)-.5;
-  float close=1.-smoothstep(.5,1.6,max(aa.x,aa.y));
-  bool curtain=kind==3.||kind==7.||kind==8.;
-  vec2 radius=curtain?vec2(.468,.412):(kind==2.?vec2(.344,.322):vec2(.285,.321));
-  if(kind==6.)radius=vec2(.309,.462);
-  if(kind==9.)radius=vec2(.438,.29);
-  if(kind==10.)radius=vec2(.376,.407);
-  if(kind==4.)radius=vec2(.462,.284);
-  if(kind==1.)radius.x=.384;
-  vec2 edge=smoothstep(radius+aa*.6,radius-aa*.6,abs(p));
-  float area=4.*radius.x*radius.y;
-  float window=mix(area,edge.x*edge.y,close);
-  float sash=(1.-smoothstep(.012,.012+aa.x,abs(p.x)))*close;
-  float ledge=(1.-smoothstep(.03,.03+aa.y,.5-abs(p.y)))*close;
-  float band=mix(.5,dice(vec2(id.x,seed)),close);
-  vec3 wall=base*(.9+.14*band)*(1.-.3*ledge);
-  if(curtain)wall*=.5;
-  float n1=mix(.5,dice(id+seed*3.1),close);
-  float on=mix(.36,step(n1,kind==4.?.9:.36),close);
-  vec3 warm=mix(vec3(1.,.63,.3),vec3(.9,.95,1.),curtain?.55*dice(vec2(id.y,seed)):.1*band);
-  pane=warm*on*(.25+.6*fract(n1*7.3))*night+vec3(.018,.02,.022)*(1.-night)*(1.+3.*fract(n1*5.1)*close);
-  clear=window*(1.-.8*sash)*(kind==4.?.15:1.);
-  if(kind==4.)pane*=1.6;
-  return wall;
+struct Front { vec3 wall, lit, room, mirror; float clear; };
+
+float stripe(float p, float r, float aa){
+  float a=clamp((p+r)/aa+.5,0.,1.), b=clamp((p-r)/aa+.5,0.,1.);
+  return mix(a-b,2.*r,smoothstep(.55,1.,aa));
+}
+float opening(vec2 p, vec2 r, vec2 aa){ return stripe(p.x,r.x,aa.x)*stripe(p.y,r.y,aa.y); }
+
+vec2 openingSize(float kind, bool curtain){
+  if(kind==1.)return vec2(.384,.321);
+  if(kind==2.)return vec2(.344,.322);
+  if(kind==4.)return vec2(.462,.284);
+  if(kind==6.)return vec2(.309,.462);
+  if(kind==7.)return vec2(.476,.469);
+  if(kind==8.)return vec2(.48,.427);
+  if(kind==9.)return vec2(.438,.29);
+  if(kind==10.)return vec2(.376,.407);
+  return curtain?vec2(.468,.412):vec2(.285,.321);
+}
+
+vec3 occupiedRoom(vec2 id, vec2 p, vec2 aa, float seed, float n, bool office, float variation){
+  float rowNoise=dice(vec2(id.y+.5,seed+.37)), suite=dice(vec2(floor(id.x/(office?5.:2.)),id.y)+seed);
+  float occupied=office?step(.665,rowNoise*.62+suite*.29+.09*n):step(.741,.77*suite+.23*n);
+  vec3 tone=office?mix(vec3(1.,.806,.53),vec3(.61,.76,1.),smoothstep(.45,1.,rowNoise)):mix(vec3(1.,.505,.157),vec3(.65,.80,1.),smoothstep(.47,.94,suite));
+  float blinds=stripe(p.y+.016,.34-.19*step(.59,n),aa.y);
+  vec3 bulb=tone*(.047+.84*pow(n,2.9))*occupied;
+  if(office){
+    bulb=tone*occupied*(.119+.74*n*n)*mix(.43,.95,suite)*(.41+.59*blinds);
+    bulb+=tone*stripe(p.y-.217,.051,aa.y)*occupied*.8*step(.53,n)+tone*step(.921,n)*(.1+.16*suite);
+  }
+  bulb*=(.92-.52*stripe(p.x+.197,.045,aa.x))*(1.-.76*stripe(p.x-.079,.019,aa.x));
+  return mix(vec3(.057,.039,.024),bulb,variation);
+}
+
+Front frontage(float kind, float seed, vec2 room, vec3 base, vec3 n0, vec3 ray){
+  vec2 aa=max(vec2(.003),fwidth(room)), id=floor(room), p=fract(room)-.5;
+  float variation=1.-smoothstep(.55,1.95,max(aa.x,aa.y));
+  float n=mix(.46,dice(id+seed*3.1),variation), band=mix(.5,dice(vec2(id.x,seed)),1.-smoothstep(.6,1.9,aa.x));
+  bool curtain=kind==3.||kind==7.||kind==8., office=curtain||kind==9.||kind==6.||kind==1.;
+  Front f=Front(base,vec3(0.),vec3(0.),vec3(0.),0.);
+  if(kind>=12.){
+    if(kind==13.)f.wall*=.5+.32*stripe(p.x,.41,aa.x);
+    else f.lit=night*vec3(.83,.858,1.38)*opening(p,vec2(.107,.156),aa)*10.6;
+    return f;
+  }
+  vec2 size=openingSize(kind,curtain);
+  float glazed=opening(p,size,aa), lintel=opening(p-vec2(0.,.019),size+vec2(.03,.028),aa);
+  float line=stripe(.5-abs(p.x),.027,aa.x), ledge=stripe(.5-abs(p.y),.048,aa.y), mullion=stripe(p.x,.011,aa.x);
+  f.wall*=(.91+.12*band)*(1.-.39*ledge)*(1.-.59*lintel);
+  if(curtain)f.wall*=.32+.09*band+.53*line;
+  if(kind==6.){
+    float shoulder=smoothstep(142.,169.,site.y)*abs(dot(n0.xz,vec2(.47,.8826))), upper=smoothstep(207.,218.,site.y);
+    f.lit=night*vec3(2.1,1.04,.257)*clamp(shoulder+.9*upper,0.,1.)*.95*(.52+.75*line);
+  }
+  float rim=pow(1.-clamp(-dot(ray,n0),0.,1.),3.);
+  f.mirror=vec3(curtain?.46+.39*rim:.2+.3*rim)*(.8+.26*n)*(.855+.19*band);
+  if(curtain)f.mirror*=(.32+mix(vec3(dot(base,vec3(.33))),base,.75)*2.)*.55;
+  f.mirror*=1.-.7*night;
+  if(kind==8.)f.mirror*=vec3(.56,.94,1.07);
+  f.room=step(.79,n)*(curtain?.17:1.)*variation*vec3(.092,.077,.059)*(1.-night);
+  if(night>0.)f.room+=night*occupiedRoom(id,p,aa,seed,n,office,variation)*(kind==6.?.25:kind==4.?.21:1.);
+  if(kind==4.)f.mirror*=.18;
+  float dim=(1.-(curtain?.18:.48)*mullion)*(1.-.21*smoothstep(.05,.38,p.y)*step(.46,dice(id+seed+4.9))*variation);
+  f.room*=dim;
+  f.mirror*=dim;
+  f.clear=glazed;
+  return f;
 }
 
 vec4 laneMarks(vec2 at, float half_, float kind, vec3 base, vec2 uv, float px, out float cover){
@@ -82,6 +123,7 @@ vec4 laneMarks(vec2 at, float half_, float kind, vec3 base, vec2 uv, float px, o
 void main(){
   float kind=trait.x, seed=trait.y, age=trait.z/100., extra=trait.w/100.;
   site=ahead+cameraPosition;
+  groundSpot=site.xz;
   vec3 ray=ahead;
   vec3 facet=cross(dFdx(ahead),dFdy(ahead));
   float breadth=length(facet);
@@ -103,25 +145,33 @@ void main(){
   vec3 albedo=tint, look=normalize(ray);
   float through=0., metal=0.;
 #ifdef GLASS
-  vec3 inside; float clear=1.; vec3 wall=vec3(0.);
-  if(kind==23.)wall=frontage(floor(seed/16.),mod(seed,16.),along.xy,tint,n,inside,clear);
+  vec3 inside; Front front;
+  if(kind==23.)front=frontage(floor(seed/16.),mod(seed,16.),along.xy,tint,n,look);
   else inside=lookIn(p,m,vec3(look.x*c-look.z*s,look.y,look.x*s+look.z*c),uv,px,age,extra,seed,tint);
   vec2 wave=(vec2(haze2(uv*1.3+seed*5.),haze2(uv*1.3+seed*5.+31.))-.5)*(1.-smoothstep(.1,.6,px));
   vec3 mirror=reflect(look,normalize(n+.018*vec3(wave.x,wave.y,wave.x)));
   float fresnel=.055+.945*pow(1.-clamp(-dot(look,n),0.,1.),5.);
-  if(kind==23.)fresnel=fresnel*.45+(floor(seed/16.)==3.||floor(seed/16.)>=7.?.16:.03);
   vec3 bounced; float wet;
   float open=openSky(site,n,bounced,wet);
   vec3 above=skyAt(vec3(mirror.x,max(.01,mirror.y),mirror.z));
   vec3 below=bounced*(sunColor/3.14*max(0.,sun.y)*.6+ambient[0]*1.4);
-  vec2 far=site.xz+mirror.xz/max(.05,length(mirror.xz))*26.;
-  vec4 across=landAt(far,12.);
-  float skyline=smoothstep(-.1,.12,mirror.y-(across.a-site.y)/30.);
-  vec3 seen=mix(mix(below,abs(across.rgb)*(sunColor/3.14*.3+ambient[0]),.6),above,skyline);
+  vec2 toward=mirror.xz/max(.05,length(mirror.xz));
+  vec4 across=landAt(site.xz+toward*26.,12.);
+  float rise=mirror.y/max(.05,length(mirror.xz)), skyline=smoothstep(-.1,.12,rise-(across.a-site.y)/28.);
+  if(kind==23.)for(float reach=60.;reach<330.;reach*=2.1){
+    vec4 beyond=landAt(site.xz+toward*reach,reach*.16);
+    float clearance=smoothstep(-.05,.05,rise-(beyond.a-site.y)/reach);
+    across.rgb=mix(across.rgb,beyond.rgb,skyline*(1.-clearance));
+    skyline=min(skyline,clearance);
+  }
+  vec3 seen=mix(mix(below,abs(across.rgb)*(sunColor/3.14*.3+ambient[0])*(kind==23.?1.9*(.72+.5*step(.68,fract((site.y+mirror.y*60.)/3.77))):1.),kind==23.?.85:.6),above,skyline);
   float glint=pow(max(0.,dot(mirror,sun)),900.)*step(.0,sun.y);
   seen+=sunColor*glint*4.*shadowed(site,n,0.);
   vec3 result=mix(inside*mix(1.,.55,night),seen,min(1.,fresnel*1.7));
-  if(kind==23.)result=mix(shade(site,n,n,wall,.85,0.,vec3(0.),0.),result,clear);
+  if(kind==23.){
+    vec3 street=streetGlow(site.xz+n.xz*7.,.5)*exp(-along.y*.55);
+    result=mix(shade(site,n,n,front.wall,.85,0.,front.lit+front.wall*street*5.,0.),front.room+seen*front.mirror,front.clear);
+  }
 #else
   #ifdef DECAL
   if(kind==25.){
@@ -164,6 +214,7 @@ void main(){
   else{u=abs(m.x)>abs(m.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);v=vec3(0.,1.,0.);}
   vec3 lifted=u*relief.x+v*relief.y;
   vec3 bumped=normalize(n+vec3(lifted.x*c+lifted.z*s,lifted.y,lifted.z*c-lifted.x*s));
+  if(kind==25.||kind==22.||kind==6.||kind==16.)radiant+=streetGlow(site.xz,-look.y)*max(0.,n.y)*(.35+3.4*dot(albedo,vec3(.3,.5,.2)));
   vec3 result=shade(site,bumped,n,albedo,grit,metal,radiant,through);
 #endif
   color=vec4(hazed(result,site)*exposure,1.);

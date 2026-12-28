@@ -1,6 +1,7 @@
 vec3 relief=vec3(0.);
 float grit=.9, shine=0.;
 vec3 radiant=vec3(0.), eyeLocal=vec3(0.);
+vec2 groundSpot=vec2(0.);
 
 vec3 brickwork(vec2 uv, float px, vec3 tint, float seed, float age){
   float course=.0677;
@@ -83,6 +84,27 @@ vec3 groundCover(vec2 uv, float px, vec3 tint, float seed, float age, float extr
 }
 
 
+float strip(float p, float r, float aa){
+  float a=clamp((p+r)/aa+.5,0.,1.), b=clamp((p-r)/aa+.5,0.,1.);
+  return mix(a-b,2.*r,smoothstep(.55,1.,aa));
+}
+float bar(vec2 p, vec2 r, vec2 aa){ return strip(p.x,r.x,aa.x)*strip(p.y,r.y,aa.y); }
+
+vec3 rooftop(vec3 p, vec2 room, float seed){
+  float n=dice(vec2(seed,1.)), light=n*n;
+  vec3 membrane=mix(vec3(.10,.099,.095),vec3(.48,.46,.42),light);
+  vec3 aerial=surveyed(groundSpot);
+  if(aerial.r>=0.)membrane=mix(membrane,vec3(dot(aerial,vec3(.23,.66,.11)))*vec3(.99,.985,.955),.39);
+  vec2 aa=max(vec2(.01),fwidth(room));
+  membrane*=1.04-.17*strip(fract(room.x/2.1)-.5,.018,aa.x/2.1)-.108*dice(floor(room*vec2(.48,.081))+seed);
+  vec2 pitch=vec2(12.5,9.3), area=room/pitch+seed, tile=fract(area)-.5;
+  float unit=dice(floor(area)+seed), bank=smoothstep(.57,.61,unit)*(1.-smoothstep(.09,.86,max(aa.x,aa.y)/pitch.y));
+  membrane*=1.-.74*bank*bar(tile-vec2(.056,-.073),vec2(.131,.118),aa/pitch);
+  float hood=bar(tile,vec2(.109,.084),aa/pitch);
+  membrane=mix(membrane,vec3(.127+.32*hood)*(.86+.3*unit),bank*bar(tile,vec2(.127,.106),aa/pitch));
+  return membrane*vec3(1.12,1.18,1.26);
+}
+
 vec3 clad(float kind, float seed, float age, float extra, vec3 tint, vec3 p, vec3 n, vec2 uv, float px, bool flat_){
   vec3 albedo=tint;
   if(kind==1.){
@@ -135,6 +157,9 @@ vec3 clad(float kind, float seed, float age, float extra, vec3 tint, vec3 p, vec
     grit=.8;
   }else if(kind==6.){
     albedo=groundCover(uv,px,tint,seed,age,extra);
+  }else if(kind==10.&&extra>.9){
+    albedo=rooftop(p,uv,seed);
+    grit=.95;
   }else if(kind==10.){
     float seams=line(fract(uv.x/1.95)-.5,.012,max(.004,px*.4));
     albedo=tint*(.76+.4*clouded(uv*.33+seed))*(1.-.2*seams);
