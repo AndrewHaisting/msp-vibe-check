@@ -403,8 +403,11 @@ test('global imagery waits for ascent, survives a brief landing and leaves after
     const upload = gl.texSubImage2D
     const seen = new WeakSet()
     window.reuploads = []
+    window.strips = []
     gl.texSubImage2D = function (...args) {
       const image = args.at(-1)
+      if (image instanceof ImageBitmap && image.width === 4096 && image.height === 4096)
+        window.strips.push(args.slice(2, 6))
       if (image instanceof HTMLImageElement && image.src.startsWith('data:image/avif;')) {
         if (seen.has(image)) window.reuploads.push(image.width)
         seen.add(image)
@@ -424,6 +427,15 @@ test('global imagery waits for ascent, survives a brief landing and leaves after
   assert.equal(requests.length, 0)
   await shoot(400)
   assert.deepEqual(requests.sort(), ['lamps', 'meridian'])
+  const strips = await page.evaluate(() => window.strips)
+  assert.ok(strips.length > 1)
+  let next = 0
+  for (const [x, y, width, height] of strips) {
+    assert.deepEqual([x, y, width], [0, next, 4096])
+    assert.ok(width * height <= 1048576)
+    next += height
+  }
+  assert.equal(next, 4096)
   assert.ok(await shoot(1000000) > 1000)
   await shoot(1.85)
   await shoot(20000)

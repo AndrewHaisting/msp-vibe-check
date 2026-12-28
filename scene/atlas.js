@@ -1,4 +1,4 @@
-import { RepeatWrapping, Texture } from 'three'
+import { Box2, RepeatWrapping, Texture, Vector2 } from 'three'
 import { charts, overview, skylight } from './charts.js'
 import smallSkyURL from './assets/sky.jpg'
 
@@ -74,16 +74,48 @@ export function atlas(renderer) {
     layer.active = false
   }
 
+  async function uploadFlight(texture, image, signal) {
+    const { width, height } = image
+    const rows = Math.max(1, Math.floor(1048576 / width))
+    if (height <= rows || width > renderer.capabilities.maxTextureSize) {
+      upload(texture, image)
+      return
+    }
+    texture.image = image
+    texture.source.dataReady = false
+    texture.mipmapsAutoUpdate = false
+    texture.needsUpdate = true
+    const source = new Texture(image)
+    const area = new Box2(new Vector2(), new Vector2(width, 0))
+    for (let y = 0; y < height; y += rows) {
+      await new Promise(requestAnimationFrame)
+      signal.throwIfAborted()
+      if (renderer.getContext().isContextLost()) throw Error('Map transfer interrupted')
+      area.min.y = y
+      area.max.y = Math.min(height, y + rows)
+      texture.mipmapsAutoUpdate = area.max.y === height
+      renderer.copyTextureToTexture(source, texture, area, area.min)
+    }
+    texture.source.dataReady = true
+  }
+
   function request(entry) {
     if (entry.ready || entry.loading || entry.attempts >= 3 || performance.now() < entry.retryAt) return
     const { name } = entry
     const transfer = new AbortController()
     const timeout = setTimeout(() => transfer.abort(), 12000)
     entry.loading = transfer
-    flightImage(charts[name], transfer.signal).then(image => {
+    flightImage(charts[name], transfer.signal).then(async image => {
       if (entry.loading !== transfer) return image.close?.()
       const texture = layer(name)
-      upload(texture, image)
+      try {
+        await uploadFlight(texture, image, transfer.signal)
+        transfer.signal.throwIfAborted()
+      } catch (error) {
+        texture.dispose()
+        image.close?.()
+        throw error
+      }
       maps[name].value = texture
       entry.ready = true
     }).catch(() => {

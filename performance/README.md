@@ -68,3 +68,4 @@ Run `node performance/<script>.mjs .overnight-viewer/<new-folder>` in isolation.
 | [competition](competition.mjs) | Six contenders under different admission and memory limits |
 | [night](night.mjs) | Dense planting and lights during the Tyler turn |
 | [commute](commute.mjs) | Cold crossing, park arrival, return via Livefront and resource release. Append the profile name. |
+| [uploads](uploads.mjs) | Large texture transfers by frame. Supply a fresh JSON file and optionally a checkout and profile. |
