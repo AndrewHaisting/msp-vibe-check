@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { spotlight } from './journal.js'
 import { ago, estimateCost, runList } from './ui.js'
 
 const tokens = { spent: 3e6, fresh: 2e6, cached: 1e8, output: 1e6 }
@@ -34,4 +35,28 @@ test('dates read relative to now', () => {
   assert.equal(after(3 * 36e5), '3 hours ago')
   assert.equal(after(864e5), 'yesterday')
   assert.equal(after(9 * 864e5), 'last week')
+})
+
+const liveRun = {
+  id: '002-ride', startedAt, commits: [], research: [], tokens,
+  now: { title: 'Light the <bridge>', startedAt: endedAt },
+  frames: [{ file: 'a.png' }, { file: 'b.png' }],
+  decisions: [
+    { id: 'old', title: 'Older work', timestamp: startedAt, result: 'Old' },
+    { id: 'new', title: 'Newest work', timestamp: endedAt, outcome: 'kept', result: ['Matches ', { text: 'the map', cite: 'x' }],
+      frames: [{ file: 'a.png', role: 'before' }, { file: 'b.png', role: 'after' }] },
+  ],
+}
+
+test('a live run highlights its current task and the entry it finished last', () => {
+  const html = spotlight(liveRun)
+  assert.match(html, /Working on[\s\S]+Light the &#60;bridge&#62;[\s\S]+Just finished[\s\S]+Newest work[\s\S]+Matches the map/)
+  assert.match(html, /b\.png/)
+  assert.doesNotMatch(html, /a\.png|Older work/)
+})
+
+test('a live run between tasks or with nothing finished still explains itself', () => {
+  const html = spotlight({ ...liveRun, now: undefined, decisions: [] })
+  assert.match(html, /Choosing what to do next/)
+  assert.doesNotMatch(html, /Just finished/)
 })

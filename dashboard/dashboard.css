@@ -84,6 +84,24 @@ h1 { font-size:28px; line-height:1.25; letter-spacing:-.025em; font-weight:600 }
 .item:hover { background:var(--hover) }
 #run { max-width:1080px; margin-inline:auto; overflow-wrap:anywhere }
 #run.reading { max-width:78ch }
+#spotlight { display:grid; gap:12px; margin-bottom:20px }
+.spot { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--surface) }
+.spot strong { font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.02em }
+a.spot:hover { background:var(--hover) }
+.spot.current { --tone:var(--green); border-color:color-mix(in srgb, var(--tone) 45%, var(--line)); background:color-mix(in srgb, var(--tone) 7%, var(--surface)) }
+a.spot.current:hover { background:color-mix(in srgb, var(--tone) 12%, var(--surface)) }
+.spot.idle strong { color:var(--muted) }
+.spot-label { display:flex; align-items:center; gap:8px; font:500 12px/18px var(--mono); color:var(--tone, var(--muted)) }
+.current .spot-label::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; animation:live-pulse 1.6s ease-in-out infinite }
+.spot-summary { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; color:var(--copy); font-size:15px }
+.spot img { aspect-ratio:16/9; object-fit:cover; border-radius:8px }
+.spot-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin-top:auto; padding-top:4px; color:var(--muted); font-size:13px }
+.spot-meta .icon { width:16px; height:16px }
+.spot-meta .outcome::before { content:none }
+@media(min-width:761px) {
+  .spot:has(img) { display:grid; grid-template-columns:minmax(0,1fr) 260px; grid-template-rows:auto auto 1fr auto; column-gap:28px }
+  .spot img { grid-column:2; grid-row:1/-1 }
+}
 #totals { display:grid; grid-template-columns:repeat(3,1fr) 1.45fr; margin:clamp(24px,4vw,52px) 0 clamp(20px,3vw,36px) }
 #totals > * { display:grid; grid-template-rows:1fr auto; align-items:center; justify-items:center; gap:12px; position:relative; padding-block:4px }
 #totals > * + *::before { content:""; position:absolute; left:0; inset-block:12%; width:1px; background:var(--line) }
@@ -160,7 +178,7 @@ td:last-child { text-align:right }
   .shell { width:calc(100% - 32px) }
 }
 @media(prefers-reduced-motion:reduce){
- .live-tag::before { animation:none }
+ .live-tag::before,.current .spot-label::before { animation:none }
  *,*::before,*::after { transition:none!important }
 }
 

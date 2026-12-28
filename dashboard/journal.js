@@ -1,4 +1,4 @@
-import { clock, duration, esc, frameUrl, galleryAttrs, icon, quantity, route, sourceFor, words } from './ui.js'
+import { ago, clock, duration, esc, frameUrl, galleryAttrs, icon, quantity, route, sourceFor, words } from './ui.js'
 
 const labels = { pending: 'In progress', decision: 'Decision', study: 'Study', frame: 'Frame', commit: 'Commit' }
 const outcome = s => s ? `<span class="outcome ${esc(s)}">${esc(words(s))}</span>` : ''
@@ -132,6 +132,44 @@ function study({ run: r, d }, runs) {
     ${block('Decisions that used it', related(used))}
     ${block('Also consulted', cites(d.sourcesConsulted?.filter(id => !cited.has(id))))}`
 }
+
+const plainText = value => Array.isArray(value)
+  ? value.map(part => typeof part === 'string' ? part : part.text ?? '').join('') : value ?? ''
+
+function resultFrame({ run, d }) {
+  const available = (d.frames ?? []).filter(f => run.frames.some(x => x.file === f.file))
+  const chosen = available.find(f => f.role === 'after') ?? available.find(f => f.role === 'trial') ?? available[0]
+  return chosen && { ...run.frames.find(f => f.file === chosen.file), ...chosen }
+}
+
+function currentWork(r) {
+  if (!r.now) return `<div class="spot current idle">
+    <span class="spot-label">Working on</span>
+    <strong>Choosing what to do next</strong>
+  </div>`
+  const { title, research, startedAt } = r.now
+  const kind = research ? 'study' : 'decision'
+  const body = `<span class="spot-label">Working on</span>
+    <strong>${esc(title)}</strong>
+    <span class="spot-meta"><span class="kind ${kind}">${icon(kind)}${labels[kind]}</span>${startedAt ? `<span>started ${ago(startedAt)}</span>` : ''}</span>`
+  return startedAt ? `<a class="spot current" href="${route(r.id, 'pending', startedAt)}">${body}</a>`
+    : `<div class="spot current">${body}</div>`
+}
+
+function finishedWork(e) {
+  if (!e) return ''
+  const frame = resultFrame(e)
+  const summary = plainText(e.kind === 'study' ? e.d.application : e.d.result)
+  return `<a class="spot" href="${link(e)}">
+    <span class="spot-label">Just finished</span>
+    <strong>${esc(e.title)}</strong>
+    ${summary ? `<span class="spot-summary">${esc(summary)}</span>` : ''}
+    ${frame ? `<img src="${frameUrl(e.run.id, frame)}" alt="${esc(frame.caption || frame.file)}">` : ''}
+    <span class="spot-meta">${kindLabel(e)}${outcome(e.d.outcome)}${e.at ? `<span>${ago(e.at)}</span>` : ''}</span>
+  </a>`
+}
+
+export const spotlight = r => currentWork(r) + finishedWork(entriesFor(r, 'journal')[0])
 
 export function tokenDetail(r) {
   const t = r.tokens
