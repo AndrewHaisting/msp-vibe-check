@@ -46,6 +46,7 @@ export async function fly({ poses, fenceEvery, untilReady }) {
       interval: next - now, submit: submitted - begin, calls, triangles, ...info.memory, programs: info.programs.length,
       density: world.fogDensity, far: camera.far, districts, pending, elapsed: next - first,
       deferred: residency?.deferred, memory: residency?.memory, received: residency?.received, evicted: residency?.evicted, skipped: residency?.skipped,
+      skippedRequired: residency?.skippedRequired,
     })
     while (syncs.length) {
       const { mark, frame, submitted } = syncs[0]

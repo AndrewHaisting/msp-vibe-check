@@ -7,7 +7,7 @@ import { shapeSource } from './shapes.js'
 import { Frustum, Matrix4, Vector3 } from 'three'
 import { horizon } from './horizon.js'
 import { sites, tiles, embedded, distant } from './catalog.js'
-import { pool, unpack, admission } from './pool.js'
+import { pool, unpack, admission, tileBudget } from './pool.js'
 import { anchors, tileIndex, focusIndex, detailDistance, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { projectionBook } from '../library/part-light.js'
@@ -18,28 +18,13 @@ import { layer } from './layer.js'
 import { drawingFrames, foundations } from './foundation.js'
 import { noiseBook, fillNoise } from '../library/noise.js'
 
-function costs(compact) {
-  const override = typeof BENCH_MIB === 'number' && BENCH_MIB
-  return {
-    memory: (override || (compact ? 40 : 80)) * 1024 ** 2,
-    draws: compact ? 260 : 420,
-    shadows: compact ? 650000 : 1200000,
-  }
-}
-
 export function stream(parent, tools) {
   const { compact, renderer, maps, trees, resident } = tools
-  const inkBudget = 20 * 1024 ** 2
   const fixed = resident?.cost ?? { memory: 0, draws: 0, shadows: 0 }
   const forest = resident?.forest
-  const pages = costs(compact)
-  const limits = {
-    memory: pages.memory + (trees ? 9 * 1024 ** 2 : 0) + (12 + (forest ? compact ? 29 : 32 : 0)) * 1024 ** 2,
-    draws: pages.draws + (trees ? 56 : 0) + 16 + (forest ? compact ? 60 : 84 : 0),
-    shadows: pages.shadows + (trees ? 260000 : 0) + 112000 + (forest ? compact ? 300000 : 1450000 : 0),
-  }
-  const capacity = limits.memory - (trees?.memory ?? 0) - fixed.memory
-  const detailReserve = compact ? pages.memory / 16 : 0
+  const residentBytes = fixed.memory + (trees?.memory ?? 0)
+  const override = typeof BENCH_MIB === 'number' ? BENCH_MIB : 0
+  const { pages, limits, capacity, inkBudget, detailReserve } = tileBudget(compact, residentBytes, override)
   const active = new Map()
   let stable
   let frames = drawingFrames(sites)
@@ -444,8 +429,8 @@ export function stream(parent, tools) {
     },
     get stats() {
       const usage = cache.stats()
-      usage.memory += fixed.memory + (trees?.memory ?? 0)
-      usage.peak += fixed.memory + (trees?.memory ?? 0)
+      usage.memory += residentBytes
+      usage.peak += residentBytes
       return { ...stats, ...usage, resident: fixed }
     },
   }

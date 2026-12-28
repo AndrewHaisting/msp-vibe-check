@@ -90,7 +90,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   function request(row, pool, priority) {
     row.entry = pool.want(row.page, priority)
     const asset = row.page.pattern ?? row.page.ink
-    if (asset) row.asset = pool.want(asset, priority)
+    if (asset) row.asset = pool.want(asset, priority, row.page.tier)
   }
 
   function available(row) {

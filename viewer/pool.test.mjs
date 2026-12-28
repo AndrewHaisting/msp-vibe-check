@@ -3,8 +3,44 @@ import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
 import { publish } from '../scene/engine/world.mjs'
 import { geometry } from '../scene/engine/mesh.js'
-import { pool } from '../scene/engine/pool.js'
+import { pool, tileBudget } from '../scene/engine/pool.js'
 import { STEEL } from '../scene/library/mason.js'
+
+test('the device tier sets one budget for resident and streamed tiles', () => {
+  const mib = 1024 ** 2
+  for (const [compact, memory, draws, shadows] of [[true, 90, 392, 1322000], [false, 133, 576, 3022000]]) {
+    const vacant = tileBudget(compact, 0)
+    const full = tileBudget(compact, 41 * mib)
+    assert.deepEqual(full.limits, { memory: memory * mib, draws, shadows })
+    assert.deepEqual(vacant.limits, full.limits)
+    assert.equal(full.capacity, (memory - 41) * mib)
+    assert.equal(vacant.capacity, memory * mib)
+    const constrained = tileBudget(compact, 41 * mib, 18)
+    assert.equal(constrained.capacity, 18 * mib)
+    assert.equal(constrained.limits.memory - constrained.capacity, 41 * mib)
+    assert.equal(constrained.pages.memory, 18 * mib)
+    assert.equal(constrained.inkBudget, full.inkBudget)
+    assert.equal(tileBudget(compact, 41 * mib, 200).capacity, full.capacity)
+    assert.equal(tileBudget(compact, memory * mib + 1).capacity, 0)
+  }
+})
+
+test('only count a skipped resource as optional when every request is optional', () => {
+  const cache = pool({ capacity: 10 })
+  const shared = { url: 'pattern', memory: 15 }
+  cache.begin()
+  cache.want(shared, 2, 1)
+  cache.want(shared, 3, 2)
+  const detail = cache.advance()
+  assert.equal(detail.skipped, 1)
+  assert.equal(detail.skippedRequired, 0)
+  cache.want(shared, 1)
+  cache.want(shared, 2, 1)
+  assert.equal(cache.advance().skippedRequired, 1)
+  cache.begin()
+  cache.want(shared, 1, 1)
+  assert.equal(cache.advance().skippedRequired, 0)
+})
 
 const tile = { type: 'tile', memory: 60, url: 'first', bytes: 28 }
 const chamber = { ...tile, url: 'next' }

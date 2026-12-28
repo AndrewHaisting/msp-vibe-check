@@ -7,12 +7,29 @@ export async function unpack(url, embedded, signal) {
   return new Uint8Array(await new Response(body).arrayBuffer())
 }
 
+export function tileBudget(compact, residentBytes, streamedMiB = 0) {
+  const mib = 1024 ** 2
+  const pages = {
+    memory: (streamedMiB || (compact ? 40 : 80)) * mib,
+    draws: compact ? 260 : 420,
+    shadows: compact ? 650000 : 1200000,
+  }
+  const limits = {
+    memory: (compact ? 90 : 133) * mib,
+    draws: compact ? 392 : 576,
+    shadows: compact ? 1322000 : 3022000,
+  }
+  if (streamedMiB) limits.memory = Math.min(limits.memory, residentBytes + pages.memory)
+  const capacity = Math.max(0, limits.memory - residentBytes)
+  return { pages, limits, capacity, inkBudget: 20 * mib, detailReserve: compact ? pages.memory / 16 : 0 }
+}
+
 export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, timeout = 6500, idle = 5000 }) {
   const entries = new Map(), included = new WeakMap()
   const queued = []
   let pending = 0, memory = 0, peak = 0, received = 0, evicted = 0, epoch = 0
 
-  function want(page, priority) {
+  function want(page, priority, tier = page.tier) {
     let entry = page.slot != null && included.get(page)
     if (entry) {
       if (!entry.value && entry.epoch !== epoch) queued.push(entry)
@@ -27,6 +44,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
       entry.expiry = null
     }
     entry.priority = entry.epoch === epoch ? Math.min(priority, entry.priority) : priority
+    entry.required = !tier || entry.epoch === epoch && entry.required
     entry.epoch = epoch
     return entry
   }
@@ -109,7 +127,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     }
     if (wanted.some(e => !e.value)) wanted.sort((a, b) => a.priority - b.priority)
     if (spare.length && (memory > capacity * .65 || wanted.some(e => e.data))) spare.sort((a, b) => b.epoch - a.epoch)
-    let ink = 0, reserved = 0, waiting = 0, failed = 0, skipped = 0, uploads = 0
+    let ink = 0, reserved = 0, waiting = 0, failed = 0, skipped = 0, skippedRequired = 0, uploads = 0
     for (const entry of wanted) {
       if (entry.tile) continue
       const size = entry.page.memory
@@ -117,6 +135,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
       if (reserved + size - covered > capacity) {
         entry.blocked = true
         skipped++
+        if (entry.required) skippedRequired++
         continue
       }
       entry.blocked = false
@@ -160,7 +179,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     }
     while (spare.length && memory > capacity * .65) free(spare.pop())
     for (const entry of spare) entry.expiry ??= setTimeout(() => free(entry), idle)
-    return { waiting, failed, skipped, uploads, ink, ...stats() }
+    return { waiting, failed, skipped, skippedRequired, uploads, ink, ...stats() }
   }
 
   function stats() {

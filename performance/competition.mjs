@@ -40,11 +40,16 @@ for (const [name, limits] of [['normal', {}], ['pressure', { mib: tight }]]) {
       if (last.pending || !last.districts.tyler) throw Error('Incomplete initial settlement')
       const route = await page.evaluate(fly, { poses, fenceEvery: 10 })
       const snapshot = await page.evaluate(() => window.riverInspect.snapshot())
-      return { ...route, ...analyze(route, poses), snapshot, arrival: arrival.total, required, limits }
+      const skippedRequired = Math.max(...arrival.frames.map(f => f.skippedRequired), ...route.frames.map(f => f.skippedRequired))
+      return { ...route, ...analyze(route, poses), snapshot, arrival: arrival.total, skippedRequired, required, limits }
     }, { cold: false })
     await save(folder + '/' + name + '.json', result)
     const { snapshot, summary } = result
     const mounted = snapshot.sites.filter(site => site.mounted).length
+    if (result.skippedRequired !== 0 || snapshot.tiles.some(t => t.admitted && !t.mounted))
+      throw Error('Missing required geometry in ' + name)
+    if (limits.mib && snapshot.limits.memory - snapshot.resident.memory > limits.mib * 1024 ** 2)
+      throw Error('Streaming limit did not take effect')
     if (snapshot.peak > snapshot.capacity || !mounted || !limits.mib && mounted < 5 || result.frames.at(-1).pending)
       throw Error('Incomplete return or pool overflow in ' + name)
     console.log(name, result.arrival, mounted, snapshot.tiles.filter(t => t.mounted).length, snapshot.deferred,
