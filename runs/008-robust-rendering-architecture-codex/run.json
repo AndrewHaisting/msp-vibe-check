@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "id": "008-robust-rendering-architecture",
+  "id": "008-robust-rendering-architecture-codex",
   "model": "GPT-6",
   "purpose": "Build a browser engine that streams Minneapolis from the sidewalk to the skyline and lets authors share detail across neighborhoods.",
   "startedAt": "2026-12-27T18:16:28.033Z",
