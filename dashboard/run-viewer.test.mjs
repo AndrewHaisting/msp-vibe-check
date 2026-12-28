@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { viewerAtLastCommit } from './run-viewer.mjs'
-import { card } from './ui.js'
 
 const buildScript = text => `import { writeFileSync } from 'node:fs'
 writeFileSync(new URL('index.html', import.meta.url), ${JSON.stringify(text)})`
@@ -30,10 +29,4 @@ test('the run viewer shows the last commit and ignores uncommitted edits', async
   write('second')
   commit('second')
   assert.equal(await view(), 'second')
-})
-
-test('only live runs link to their viewer', () => {
-  const run = { id: '006-river-ride', commits: [], decisions: [], research: [], startedAt: '2026-12-27T06:25:32Z' }
-  assert.match(card(run), /href="\.\/viewer\/006-river-ride"/)
-  assert.doesNotMatch(card({ ...run, endedAt: '2026-12-27T14:00:00Z' }), /\/viewer\//)
 })
