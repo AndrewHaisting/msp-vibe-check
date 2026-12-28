@@ -26,6 +26,8 @@ test('the text atlas keys exact styles, splits long lists, and retains the sourc
     series.push(row('Building 0', 700, 'garage'), row('Building 0', 500, 'rear'))
     const tasks = [...lettering(series, entry => pages.push(entry))]
     assert.ok(pages.length > 1)
+    assert.equal(pages[0].map.image.height, 512)
+    assert.equal(pages.at(-1).map.image.height, 256)
     assert.equal(written.length, 22)
     assert.ok(written.at(-1)[1].includes('700'))
     assert.equal(tasks.length, pages.length + written.length)

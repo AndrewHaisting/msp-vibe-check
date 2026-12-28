@@ -47,12 +47,8 @@ function table() {
 function cluster(placements) {
   const groups = new Map()
   for (const item of placements) {
-    const { model, at: [x, , z] } = item
-    if (!groups.has(model)) groups.set(model, new Map())
-    const cells = groups.get(model)
-    const key = Math.floor(x / 128) + ':' + Math.floor(z / 128)
-    if (!cells.has(key)) cells.set(key, [])
-    cells.get(key).push(item)
+    if (!groups.has(item.model)) groups.set(item.model, [])
+    groups.get(item.model).push(item)
   }
   return groups
 }
@@ -68,22 +64,17 @@ export function encodeManifest({ placements, fixtures, reflections = [], floors 
   const models = []
   const data = new Float32Array(placements.length * columns + fixtures.length * 4)
   let cursor = 0, resident = 0
-  for (const [id, batches] of cluster(placements)) {
+  for (const [id, items] of cluster(placements)) {
     const pages = manifest.pages.filter(page => page.model === id)
     const start = cursor
-    const cells = []
-    for (const items of batches.values()) {
-      const offset = cursor
-      for (const { model, at, height, width, yaw, seed, ...source } of items) {
-        const angle = yaw ?? seed * 2.399963
-        if (seed !== Math.fround(seed)) source.seed = seed
-        data.set([...at, height, width * Math.cos(angle), width * Math.sin(angle), seed, meta.intern(source)], cursor)
-        cursor += columns
-      }
-      cells.push([offset, items.length])
+    const cells = [[start, items.length]]
+    for (const { model, at, height, width, yaw, seed, ...source } of items) {
+      const angle = yaw ?? seed * 2.399963
+      if (seed !== Math.fround(seed)) source.seed = seed
+      data.set([...at, height, width * Math.cos(angle), width * Math.sin(angle), seed, meta.intern(source)], cursor)
+      cursor += columns
     }
-    const largestBatch = cells.reduce((n, [, length]) => Math.max(n, length), 0)
-    resident += reserve(pages, (cursor - start) / columns) + largestBatch * pages.length * 4
+    resident += reserve(pages, items.length) + items.length * pages.length * 4
     const { reach, size } = pages[0]
     models.push({ id, cells, reach, size })
   }

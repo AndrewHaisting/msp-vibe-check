@@ -69,8 +69,10 @@ export function stream(parent, tools) {
       JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid])
     if (next.some((site, i) => layout(site) !== layout(sites[i]))) return false
     const fresh = new Map(replacements.map(tile => [tile.key, tile]))
+    const changed = new Set(next.filter((site, i) =>
+      String(site.lampHeights) !== String(sites[i].lampHeights)).map(s => s.id))
     for (const [key, job] of active)
-      if (fresh.get(key)?.url !== job.tile.url) retire(key)
+      if (fresh.get(key)?.url !== job.tile.url || job.tile.layers.some(id => changed.has(id))) retire(key)
     sites.splice(0, sites.length, ...next)
     tiles.splice(0, tiles.length, ...replacements)
     frames = drawingFrames(sites)
@@ -80,7 +82,7 @@ export function stream(parent, tools) {
   }
 
   const lastEye = new Vector3()
-  function select(position, pixels, camera) {
+  function select(position, pixels, camera, work) {
     lastEye.copy(position)
     cache.begin()
     const candidates = []
@@ -89,27 +91,28 @@ export function stream(parent, tools) {
       if (distance < (active.has(tile.key) ? releaseDistance : approachDistance)) candidates.push({ tile, distance })
     }
     const selection = admission(candidates, limits)
-    const budget = { extra: limits.draws - selection.draws }
+    const budget = { extra: limits.draws - selection.draws, distance: 0 }
     const keep = new Set(selection.admitted.map(item => item.tile.key))
     for (const key of active.keys()) if (!keep.has(key)) retire(key)
     for (const { tile, distance } of selection.admitted) {
-      const entry = cache.want(tile, distance - 30000)
+      const entry = cache.want(tile, distance)
       if (!active.has(tile.key)) active.set(tile.key, { tile })
       const job = active.get(tile.key)
       if (!entry.value) continue
       job.pieces ??= entry.value.map(part => ({ part }))
       for (const piece of job.pieces) {
         const { part } = piece
-        const atlas = part.atlas && cache.want(part.atlas, distance - 20000)
-        const survey = part.survey && cache.want(part.survey, distance - 20000)
+        const atlas = part.atlas && cache.want(part.atlas, distance - 12)
+        const survey = part.survey && cache.want(part.survey, distance - 12)
         if (!piece.block) {
-          if (!noiseReady || atlas && !atlas.value || survey && !survey.value) {
+          if (!noiseReady || atlas && !atlas.value || survey && !survey.value || !work.begin()) {
             for (const page of part.pages) if (!page.tier) cache.want(page, distance)
             continue
           }
           const frame = { ...frames.get(part.id), clip: tile.clip, box: tile.box }
           piece.block = layer(parent, frame, part, shared, atlas?.value, survey?.value)
         }
+        budget.distance = distance
         piece.block.select(cache, position, pixels, camera, budget)
       }
     }
@@ -119,7 +122,15 @@ export function stream(parent, tools) {
 
   function tick(position, pixels, camera) {
     const deadline = performance.now() + (preparing ? 5 : 1.8)
-    const { admitted, deferred, draws, shadows } = select(position, pixels, camera)
+    const work = {
+      steps: 0,
+      begin() {
+        if (this.steps && (this.steps >= (preparing ? 64 : 18) || performance.now() >= deadline)) return false
+        this.steps++
+        return true
+      },
+    }
+    const { admitted, deferred, draws, shadows } = select(position, pixels, camera, work)
     let unfinished = !noiseReady && admitted.length > 0
     if (unfinished) {
       do {
@@ -141,13 +152,14 @@ export function stream(parent, tools) {
           continue
         }
         const block = piece.block
-        if (!block.advance(deadline)) unfinished = true
+        if (!block.advance(work)) unfinished = true
         if (block.mounted) {
           block.distance = distance
           blocks.push(block)
         }
       }
     }
+    stats.buildSteps = work.steps
     broad.update(position, blocks)
     focus.update(position, blocks)
     if (exposure.update(blocks, deadline, preparing)) unfinished = true

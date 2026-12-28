@@ -12,7 +12,25 @@ export function drawingFrames(sites) {
 
 export function foundations(parent) {
   const users = new Map()
-  function mount(site, grade) {
+  const patches = new WeakMap()
+
+  function* prepare(site, grade) {
+    if (!grade) return
+    if (!patches.has(grade)) patches.set(grade, new WeakMap())
+    const cached = patches.get(grade)
+    if (!cached.has(site.frame)) cached.set(site.frame, { job: parent.userData.ground.prepare(site, grade) })
+    const entry = cached.get(site.frame)
+    while (!entry.patch) {
+      const step = entry.job.next()
+      if (step.done) {
+        entry.patch = step.value
+        entry.job = null
+      } else yield
+    }
+    return entry.patch
+  }
+
+  function mount(site, patch) {
     const { id, clip } = site
     const mass = parent.userData.standins?.[id]
     if (!users.has(id)) users.set(id, { count: 0, surveys: 0 })
@@ -20,9 +38,9 @@ export function foundations(parent) {
     entry.count++
     if (mass) mass.visible = false
     let uncover
-    if (grade) {
+    if (patch) {
       if (!entry.surveys++) {
-        entry.patch = parent.userData.ground.survey(site, grade)
+        entry.patch = patch
         if (entry.patch.mesh) parent.add(entry.patch.mesh)
         const apron = mass?.userData.apron?.(site)
         if (apron) {
@@ -35,7 +53,7 @@ export function foundations(parent) {
     }
     return () => {
       uncover?.()
-      if (grade && !--entry.surveys) {
+      if (patch && !--entry.surveys) {
         for (const mesh of [entry.patch.mesh, entry.apron]) {
           mesh?.removeFromParent()
           mesh?.geometry.dispose()
@@ -47,5 +65,5 @@ export function foundations(parent) {
       users.delete(id)
     }
   }
-  return { mount }
+  return { prepare, mount }
 }

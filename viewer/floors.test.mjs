@@ -54,6 +54,25 @@ test('the terrain uses a growing cut table with independent releases and half-op
   assert.equal(surfaceCount.value, 0)
 })
 
+test('a shared survey coalesces full rows without cutting a released tile', () => {
+  const ground = districtGround(() => 12, new MeshBasicMaterial())
+  const { surfaceCuts, surfaceCount } = ground.uniforms
+  const patch = ground.survey({ ...block, extent: [-100, -100, 200, 200], floor: 10 }, [2, 2, 'AAAAAAAAAAA='])
+  const releases = []
+  for (let z = -2; z < 3; z++) for (let x = -3; x < 4; x++)
+    releases.push(patch.claim([x, z, x + 1, z + 1]))
+  assert.equal(surfaceCount.value, 1)
+  assert.deepEqual([...surfaceCuts.value.image.data.slice(0, 4)], [-3, -2, 4, 3])
+  releases[17]()
+  assert.equal(surfaceCount.value, 4)
+  for (let i = 0; i < 4; i++) {
+    const [x, z, u, v] = surfaceCuts.value.image.data.slice(i * 12, i * 12 + 4)
+    assert.ok(u <= 0 || v <= 0 || x > 0 || z > 0)
+  }
+  for (const release of releases) release()
+  assert.equal(surfaceCount.value, 0)
+})
+
 test('a rotated sloping landing shared across tile edges releases only its own half', () => {
   const walks = walkways()
   const ramp = walkSurface([-10, -1, 10, 1], [10, 14, 10, 14])

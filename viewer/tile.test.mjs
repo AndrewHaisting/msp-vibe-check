@@ -60,6 +60,23 @@ test('one tile loads two builders and rotates the neighbouring beam into the rec
   assert.equal(models, 1)
 })
 
+test('different nearby fixtures share the receiver height bands across a wall', () => {
+  const wall = definePlace({ id: 'bay', origin: [128, 0], floor: 8 }, {
+    skin({ make, light }) {
+      make.box(BRICK, -72, 72, 8, 22, 8, 8.4, 0xa86644)
+      for (const [x, y] of [[-60, 9], [-2, 14], [60, 19]]) light.lamp([x, y, 10], 0xffffbb, 15, 10)
+    },
+  })
+  const { read, tiles, sites } = compile([wall])
+  assert.equal(tiles.length, 2)
+  assert.deepEqual(sites[0].lampHeights, [9, 19])
+  const fixtures = tiles.map(tile => read(tile)[0].fixtures)
+  assert.equal(fixtures[0].length, 2)
+  assert.equal(fixtures[1].length, 2)
+  assert.deepEqual(fixtures[0].at(1), fixtures[1].at(0))
+  assert.notEqual(fixtures[0].low, fixtures[1].low)
+})
+
 test('room, grade and lamp inputs agree across four tiles at a rotated two-storey building', () => {
   const { tiles, read, load, files } = compile([stairs])
   const members = tiles.map(tile => read(tile)[0])

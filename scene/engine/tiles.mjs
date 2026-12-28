@@ -230,5 +230,17 @@ export function collect(write, records, results) {
     }
   }
   for (const result of results) for (const name of result.programs) programs.add(name)
-  return { finishes, sites: records.map(r => r.site), tiles: results.map(r => r.tile), programs: [...programs] }
+  const lamps = lampsInWorld(records)
+  const sites = records.map(({ site }) => {
+    if (!site.bounds) return site
+    const lit = receivers(site, site.bounds, lamps)
+    if (!lit.length) return site
+    let low = Infinity, high = -Infinity
+    for (const [[, y]] of lit) {
+      low = Math.min(low, Math.fround(y))
+      high = Math.max(high, Math.fround(y))
+    }
+    return { ...site, lampHeights: [low, high] }
+  })
+  return { finishes, sites, tiles: results.map(r => r.tile), programs: [...programs] }
 }

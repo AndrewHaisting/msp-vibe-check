@@ -22,9 +22,11 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
   const span = shadowSpan(lens)
   const center = new T.Vector3()
   const projection = new T.Matrix4()
+  const frustum = new T.Frustum()
   let target, previous = []
 
   function expose(position, floor, blocks, fresh) {
+    const { light } = blocks[0]
     if (fresh) {
       center.set(position.x, floor + 6, position.z)
       lens.position.copy(center).addScaledVector(toSun, range + 1)
@@ -36,6 +38,12 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
       lens.projectionMatrix.elements[13] = (Math.round(v) - v) * 2 / height
       lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert()
       projection.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
+      frustum.setFromProjectionMatrix(projection)
+    }
+    blocks = blocks.filter(b => b.casters.length && (!b.box || frustum.intersectsBox(b.box)))
+    if (!fresh) {
+      fresh = previous.some(block => !blocks.includes(block))
+      if (!fresh && previous.length === blocks.length) return
     }
     if (!target) {
       target = shadowTarget(width, height)
@@ -45,7 +53,7 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
     }
     for (const block of blocks) if (fresh || !previous.includes(block)) scene.children.push(...block.casters)
     try {
-      blocks[0].light.offscreen(() => {
+      light.offscreen(() => {
         renderer.setRenderTarget(target)
         if (fresh) renderer.clear()
         renderer.render(scene, lens)
@@ -71,9 +79,9 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
     } else {
       const contributors = blocks.filter(block => block.distance <= (wide ? 620 : 300))
       if (!contributors.length) contributors.push(first)
-      const fresh = !target || previous.some(block => !contributors.includes(block)) ||
+      const fresh = !target ||
         Math.hypot(center.x - position.x, center.z - position.z) > (wide ? 72 : 20) || Math.abs(center.y - first.floor - 6) > 8
-      if (fresh || contributors.length !== previous.length) expose(position, first.floor, contributors, fresh)
+      expose(position, first.floor, contributors, fresh)
     }
     for (const { light: { uniforms }, frame } of blocks) {
       if (wide) {

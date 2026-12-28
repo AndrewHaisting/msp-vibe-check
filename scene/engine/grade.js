@@ -2,7 +2,18 @@ import { DataTexture, FloatType, Matrix3, RGBAFormat } from 'three'
 import { bilinear } from '../library/heights.mjs'
 import { slope } from './slope.js'
 
-export function elevation([cols, rows, code], floor, surveyed = false) {
+function complete(steps) {
+  let state
+  do state = steps.next()
+  while (!state.done)
+  return state.value
+}
+
+export function elevation(grid, floor, surveyed = false) {
+  return complete(decode(grid, floor, surveyed))
+}
+
+function* decode([cols, rows, code], floor, surveyed) {
   if (!Number.isSafeInteger(cols) || !Number.isSafeInteger(rows) || cols < 2 || rows < 2)
     throw Error('Invalid surface resolution')
   const bytes = atob(code)
@@ -10,6 +21,7 @@ export function elevation([cols, rows, code], floor, surveyed = false) {
   const height = new Float32Array(cols * rows)
   let cm = 0
   for (let i = 0; i < height.length; i++) {
+    if (i && !(i % 4096)) yield
     if (surveyed) {
       if (!(i % cols)) cm = 0
       cm += (bytes.charCodeAt(i * 2) | bytes.charCodeAt(i * 2 + 1) << 8) << 16 >> 16
@@ -52,34 +64,62 @@ export function surveyFloor({ extent, surround, floor }, grid) {
   return { bounds: surround ?? interval(extent), at: elevation(grid, floor, true) }
 }
 
+function join(clips, along) {
+  const across = 1 - along
+  clips.sort((a, b) => a[across] - b[across] || a[across + 2] - b[across + 2] || a[along] - b[along])
+  const merged = []
+  for (const box of clips) {
+    const end = merged.at(-1)
+    if (end && end[across] === box[across] && end[across + 2] === box[across + 2] && end[along + 2] === box[along])
+      end[along + 2] = box[along + 2]
+    else merged.push(box)
+  }
+  return merged
+}
+
+function combine(surfaces) {
+  const groups = new Map()
+  for (const { matrix, clip } of surfaces) {
+    if (!groups.has(matrix)) groups.set(matrix, [])
+    groups.get(matrix).push(clip?.slice() ?? [-1e10, -1e10, 1e10, 1e10])
+  }
+  const rows = []
+  for (const [matrix, boxes] of groups)
+    for (const clip of join(join(boxes, 0), 1)) rows.push({ matrix, clip })
+  return rows
+}
+
 export function districtGround(land, material) {
   const surfaces = new Set()
-  const surfaceCount = { value: 0 }
   const texture = rows => new DataTexture(new Float32Array(rows * 12), 3, rows, RGBAFormat, FloatType)
-  const surfaceCuts = { value: texture(1) }
-  surfaceCuts.value.needsUpdate = true
+  let map = texture(1), count = 0, dirty = true
+  const surfaceCount = { get value() { flush(); return count } }
+  const surfaceCuts = { get value() { flush(); return map } }
 
-  function refresh() {
-    if (surfaces.size > surfaceCuts.value.image.height) {
-      surfaceCuts.value.dispose()
-      surfaceCuts.value = texture(2 ** Math.ceil(Math.log2(surfaces.size)))
+  function flush() {
+    if (!dirty) return
+    dirty = false
+    const rows = combine(surfaces)
+    if (rows.length > map.image.height) {
+      map.dispose()
+      map = texture(2 ** Math.ceil(Math.log2(rows.length)))
     }
-    const data = surfaceCuts.value.image.data
+    const data = map.image.data
     let offset = 0
-    for (const { matrix: { elements: m }, clip } of surfaces) {
-      data.set(clip ?? [-1e10, -1e10, 1e10, 1e10], offset)
+    for (const { matrix: { elements: m }, clip } of rows) {
+      data.set(clip, offset)
       data.set([m[0], m[3], m[6], 0, m[1], m[4], m[7], 0], offset + 4)
       offset += 12
     }
-    surfaceCuts.value.needsUpdate = true
-    surfaceCount.value = surfaces.size
+    map.needsUpdate = true
+    count = rows.length
   }
 
   function register(surface) {
     surfaces.add(surface)
-    refresh()
+    dirty = true
     return () => {
-      if (surfaces.delete(surface)) refresh()
+      if (surfaces.delete(surface)) dirty = true
     }
   }
 
@@ -87,11 +127,16 @@ export function districtGround(land, material) {
     return register({ matrix: rectangle(bounds, inverse.elements), clip })
   }
 
-  function survey(site, fields) {
-    const floor = surveyFloor(site, fields)
-    const patch = site.surround ? slope(floor, site.frame, land, material) : floor
+  function* prepare(site, fields) {
+    const at = yield* decode(fields, site.floor, true)
+    const floor = { at, bounds: site.surround ?? interval(site.extent) }
+    const patch = site.surround ? yield* slope(floor, site.frame, land, material) : floor
     const matrix = rectangle(patch.bounds, site.inverse.elements)
     return { ...patch, claim: clip => register({ matrix, at: patch.at, clip }) }
+  }
+
+  function survey(site, fields) {
+    return complete(prepare(site, fields))
   }
 
   function add(site) {
@@ -100,11 +145,10 @@ export function districtGround(land, material) {
     const release = register(surface)
     return {
       survey(fields) {
-        const floor = surveyFloor(site, fields)
-        const patch = site.surround ? slope(floor, site.frame, land, material) : floor
+        const patch = survey(site, fields)
         surface.matrix = rectangle(patch.bounds, inverse.elements)
         surface.at = patch.at
-        refresh()
+        dirty = true
         return patch
       },
       release,
@@ -119,5 +163,5 @@ export function districtGround(land, material) {
       if (u >= 0 && u < 1 && v >= 0 && v < 1) return at(u, v)
     }
   }
-  return { add, survey, height, cut, uniforms: { surfaceCount, surfaceCuts, vergeGrain: { value: null } } }
+  return { add, survey, prepare, height, cut, uniforms: { surfaceCount, surfaceCuts, vergeGrain: { value: null } } }
 }

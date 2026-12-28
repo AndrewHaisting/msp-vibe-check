@@ -49,7 +49,7 @@ export function skyExposure(renderer) {
           return sum/total;
         }
         void main(){
-          vec2 p=at*area;
+          vec2 p=floor(at*area)+.5;
           gl_FragColor=vec4(open(p,limits.z+1.),open(p,limits.z+4.),open(p,limits.z+8.),open(p,limits.z+14.));
         }`,
   })
@@ -59,6 +59,26 @@ export function skyExposure(renderer) {
   quad.layers.set(1)
   sheet.add(quad)
 
+  function prepare() {
+    if (renderer.getContext().isContextLost()) return
+    const shape = quad.geometry
+    const batch = new T.InstancedMesh(shape, depth, 1)
+    const scene = new T.Scene()
+    scene.add(batch, new T.Mesh(shape, depth))
+    const lens = new T.OrthographicCamera()
+    lens.layers.enable(1)
+    const previous = renderer.getRenderTarget()
+    renderer.setRenderTarget(scratch[0])
+    try {
+      renderer.compile(scene, lens)
+      renderer.compile(sheet, lens)
+    } finally {
+      renderer.setRenderTarget(previous)
+      batch.dispose()
+    }
+  }
+  prepare()
+  renderer.domElement.addEventListener('webglcontextrestored', prepare)
 
   let active
 

@@ -15,7 +15,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   group.matrix.copy(site.frame)
   const turn = new T.Matrix4().makeRotationY(site.heading)
   const { fixtures, extent } = manifest
-  const light = receiver({ renderer, toSun, night, turn, floor, extent, grain, fixtures, atlas, depth: tools.depth })
+  const lamps = site.lampHeights ? { ...fixtures, low: site.lampHeights[0], high: site.lampHeights[1] } : fixtures
+  const light = receiver({ renderer, toSun, night, turn, floor, extent, grain, fixtures: lamps, atlas, depth: tools.depth })
   Object.assign(light.uniforms, tools.survey, {
     surveyMargin: { value: borderWidth(site) },
     surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
@@ -71,7 +72,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       const { page } = row
       const model = models.get(page.model)
       const depth = (model?.bounds ?? row.bounds).distanceToPoint(eye)
-      const priority = page.tier * 10000 + depth
+      const priority = page.tier ? page.tier * 10000 + depth : budget.distance
       const projected = page.error * density * (model ? model.scale / page.size : 1) / Math.max(.05, depth)
       const cost = model?.cells.length ?? 1
       if (!page.tier || projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
@@ -115,6 +116,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   function* build() {
+    const patch = yield* tools.ground.prepare(site, survey?.grade)
     while (light.sortLamps()) yield
     yield* lettering(manifest.lettering, ({ shape, map, sources, ends }) => {
       const mesh = new T.Mesh(shape, materials.glyphs)
@@ -135,7 +137,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       }
       if (required.size) yield [...required].some(row => row.entry?.value && !row.entry.blocked)
     }
-    release = tools.ground.mount(site, survey?.grade)
+    release = tools.ground.mount(site, patch)
     if (manifest.walks) removeFloors = tools.walkways.mount(manifest.walks, site)
     parent.add(group)
     group.updateMatrixWorld(true)
@@ -144,14 +146,17 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   const builder = build()
-  function advance(deadline) {
+  function advance(work) {
     let count = 0
     function available() {
-      return count === 0 || count < 4 && performance.now() < deadline
+      return count < 4 && work.begin()
     }
     while (!mounted && available()) {
       count++
-      if (builder.next().value === false) return true
+      if (builder.next().value === false) {
+        work.steps--
+        return true
+      }
     }
     if (!mounted) return
     for (const row of pages) {

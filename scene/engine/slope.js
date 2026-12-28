@@ -3,7 +3,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three'
 const margin = 12
 const bands = 3
 
-export function slope({ bounds, at }, frame, land, material) {
+export function* slope({ bounds, at }, frame, land, material) {
   const [left, top, right, bottom] = bounds
   const w = right - left, h = bottom - top
   const width = w + margin * 2, depth = h + margin * 2
@@ -23,9 +23,10 @@ export function slope({ bounds, at }, frame, land, material) {
     return blend(x, z, gap / margin)
   }
   const vertices = [], indices = [], strata = []
-  function side(u, v, du, dv, steps) {
+  function* side(u, v, du, dv, steps) {
     const start = vertices.length / 3
     for (let i = 0; i <= steps; i++) {
+      if (!(i % 32)) yield
       const a = u + du * i / steps, b = v + dv * i / steps
       for (let j = 0; j <= bands; j++) {
         const t = j / bands, extra = margin * t
@@ -40,15 +41,17 @@ export function slope({ bounds, at }, frame, land, material) {
     }
   }
   const nx = Math.ceil(w / 4), nz = Math.ceil(h / 4)
-  side(0, 0, 1, 0, nx)
-  side(1, 0, 0, 1, nz)
-  side(1, 1, -1, 0, nx)
-  side(0, 1, 0, -1, nz)
+  yield* side(0, 0, 1, 0, nx)
+  yield* side(1, 0, 0, 1, nz)
+  yield* side(1, 1, -1, 0, nx)
+  yield* side(0, 1, 0, -1, nz)
+  yield
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3))
   geometry.setAttribute('strata', new Float32BufferAttribute(strata, 4))
   geometry.setIndex(indices)
   geometry.applyMatrix4(frame)
+  yield
   geometry.computeVertexNormals()
   const mesh = new Mesh(geometry, material)
   mesh.layers.set(1)

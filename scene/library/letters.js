@@ -33,7 +33,7 @@ function sheet() {
   const pen = canvas.getContext('2d', { willReadFrequently: true })
   pen.fillStyle = '#fff'
   pen.textBaseline = 'alphabetic'
-  let left = 2, top = 2, row = 0
+  let left = 2, top = 2, row = 0, right = 0, bottom = 0
   const position = [], normal = [], paint = [], trait = [], uv = [], index = []
   const ends = [], sources = []
 
@@ -57,7 +57,9 @@ function sheet() {
     if (icon) drawAccess(pen, line, line)
     else pen.fillText(text, metrics.actualBoundingBoxLeft, rise)
     pen.resetTransform()
-    const box = [left / width, (top + h) / height, (left + w) / width, top / height]
+    right = Math.max(right, left + w + 2)
+    bottom = Math.max(bottom, top + h + 2)
+    const box = [left, top + h, left + w, top]
     left += w + 6
     return box
   }
@@ -84,11 +86,16 @@ function sheet() {
   }
 
   function finish() {
-    const pixels = pen.getImageData(0, 0, width, height).data
-    const mask = new Uint8Array(width * height)
+    const w = 2 ** Math.ceil(Math.log2(right)), h = 2 ** Math.ceil(Math.log2(bottom))
+    for (let i = 0; i < uv.length; i += 2) {
+      uv[i] /= w
+      uv[i + 1] /= h
+    }
+    const pixels = pen.getImageData(0, 0, w, h).data
+    const mask = new Uint8Array(w * h)
     for (let i = 0; i < mask.length; i++) mask[i] = pixels[i * 4 + 3]
     canvas.width = 0
-    const map = new T.DataTexture(mask, width, height, T.RedFormat)
+    const map = new T.DataTexture(mask, w, h, T.RedFormat)
     map.anisotropy = 8
     map.magFilter = T.LinearFilter
     map.minFilter = T.LinearMipmapLinearFilter
