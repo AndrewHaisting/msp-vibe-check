@@ -1,7 +1,6 @@
-import { deckFloor } from '../geography/floors.js'
-import { mainFrame, mainPoint } from '../geography/main-street.js'
-import { trim } from '../library/craft.js'
-import { drum } from '../library/profiles.js'
+import { definePlace } from '../define.mjs'
+import { mainFrame, mainPoint } from '../../geography/main-street.js'
+import { drum } from '../../library/profiles.js'
 
 const black = 0x303231,
   cream = 0xeaddbd,
@@ -126,7 +125,7 @@ function retaining(site, fine) {
     for (let j = 0; j < 5; j++) fine.box(0x7b7265, u + 0.243, 5.28 + 1.2 * j, -0.711, 0.052, 0.057, 0.026)
   }
 }
-function stairLevels() {
+function stairLevels(deck) {
   const section = (u, y, a, b) =>
     [a, b].map((v) => {
       const p = mainPoint(u, v)
@@ -135,7 +134,7 @@ function stairLevels() {
   for (let k = 0; k < 4; k++) {
     const [a, b] = k % 2 ? [l, r] : [r, l]
     const v = mid + (k % 2 ? -1 : 1) * radius * 0.5
-    deckFloor([
+    deck([
       section(a, landing(k) + 0.054, v - 0.85, v + 0.85),
       section(b, landing(k + 1) + 0.054, v - 0.85, v + 0.85),
     ])
@@ -147,15 +146,15 @@ function stairLevels() {
       const z = radius * Math.cos(t)
       return section(a + (i % 2 ? -1 : 1) * radius * Math.sin(t), landing(i), mid - z, mid + z)
     })
-    deckFloor(arc)
+    deck(arc)
   }
-  deckFloor([section(r, top, -0.046, mid), section(-276.431, 14.001, -1.134, 1.929)])
+  deck([section(r, top, -0.046, mid), section(-276.431, 14.001, -1.134, 1.929)])
 }
 
-export function mainStairs(works, field) {
-  stairLevels()
-  const site = works.site('Third Avenue · Main Street stair', ...mainFrame)
-  const fine = works.site('Third Avenue · fluted concrete and handrail', ...mainFrame)
+function mainStairs({ make, landscape }) {
+  stairLevels(make.deck)
+  const site = make.sections({ survey: mainFrame })
+  const fine = make.sections({ survey: mainFrame, range: 147 })
   retaining(site, fine)
   site.box(cream, (l + r) / 2, 8.73, mid, r - l, 9.12, 0.398, 0.973)
   for (const x of [l, r]) drum(site, x, mid, 0.2, 4.03, 13.289, cream)
@@ -201,7 +200,7 @@ export function mainStairs(works, field) {
     const v = 7.542,
       y = 4.071
     const p = mainPoint(u, v)
-    field.pool(p.x, p.z, 0.93)
+    landscape.pool(p.x, p.z, 0.93)
     fine.box(black, u, y + 2.262, v, 0.147, 4.75, 0.147)
     for (const [a, w, h] of [
       [0.31, 0.32, 0.88],
@@ -222,8 +221,11 @@ export function mainStairs(works, field) {
     fine.box(black, u, h, v, 0.492, 0.152, 0.364)
     fine.box(0xffe3b4, u, h - 0.06, v + 0.096, 0.43, 0.073, 0.298, 1, 3.18)
     const p = mainPoint(u, Math.max(2.23, v + 1))
-    field.pool(p.x, p.z, 0.823)
+    landscape.pool(p.x, p.z, 0.823)
   }
-  site.finish()
-  trim(fine, 147)
 }
+
+const foot = mainPoint(r, mid)
+export const site = definePlace({
+  id: 'main-stairs', origin: [foot.x, foot.z], heading: Math.atan2(mainFrame[2], mainFrame[3]), floor: bottom,
+}, { skin: mainStairs })

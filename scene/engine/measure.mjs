@@ -46,7 +46,7 @@ export function modelBounds(pages) {
   return result
 }
 
-export function measure(site, { rows, primitives, marks, levels, placements, lettering, clip, walks, emitters, graded }, sizes) {
+export function measure(site, { rows, primitives, marks, levels, placements, lettering, clip, walks, emitters, graded, decks }, sizes) {
   const { world, local } = frame(site)
   const box = emptyBox(), bounds = emptyBox()
   function point(x, y, z) {
@@ -68,6 +68,10 @@ export function measure(site, { rows, primitives, marks, levels, placements, let
     })
     for (const u of [-.5, .5]) for (const v of [-.5, .5]) for (const h of [0, depth])
       point(...center.map((x, i) => x + u * along[i] * width + v * up[i] * height + h * normal[i]))
+  }
+  for (const strip of decks ?? []) for (const edge of strip) for (const [u, y, v] of edge) {
+    const [x, z] = local(u, v)
+    point(x, y, z)
   }
   for (const walk of walks) {
     const low = Math.min(...walk.levels), high = Math.max(...walk.levels)

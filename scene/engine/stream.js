@@ -1,3 +1,4 @@
+import { surveyDecks } from '../geography/floors.js'
 import { groundLight } from './ground-light.js'
 import { shapeSource } from './shapes.js'
 import { Vector3 } from 'three'
@@ -44,6 +45,7 @@ export function stream(parent, tools) {
   const active = new Map()
   let stable
   let frames = drawingFrames(sites)
+  surveyDecks(tiles)
   let search = tileIndex(tiles)
   let clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
   let homes = anchors(sites, tiles)
@@ -92,6 +94,7 @@ export function stream(parent, tools) {
     tiles.splice(0, tiles.length, ...replacements)
     frames = drawingFrames(sites)
     skyline.replace(ranges)
+    surveyDecks(tiles)
     search = tileIndex(tiles)
     clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
     homes = anchors(sites, tiles)

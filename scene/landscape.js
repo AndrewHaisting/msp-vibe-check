@@ -6,10 +6,6 @@ import { powerPlant } from './trails/plant.js'
 import { flats } from './trails/flats.js'
 import { bruininks } from './trails/bruininks.js'
 import { weisman } from './trails/weisman.js'
-import { firstStreet } from './trails/first.js'
-import { mainStairs } from './trails/main-stairs.js'
-import { stAnthony } from './trails/st-anthony.js'
-import { pillsbury } from './trails/pillsbury.js'
 import { schoolGrounds } from './trails/delasalle.js'
 import { stadium } from './trails/stadium.js'
 import { netting } from './trails/netting.js'
@@ -51,10 +47,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   village(works, field)
   islandTip(works,field,signs)
   seedLandscape(field, 'mill-ruins', 'mills', 'guthrie', 'water-works')
-  pillsbury(works, field)
-  mainStairs(works, field)
-  firstStreet(works,field,signs)
-  stAnthony(works, field, signs)
+  seedLandscape(field, 'pillsbury', 'main-stairs', 'first-street', 'st-anthony-main')
   seedLandscape(field, 'remembrance-garden', 'gold-medal-park')
   weisman(scene, works, maps, signs, field)
   bruininks(scene, works, maps, signs, field)

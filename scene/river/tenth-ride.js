@@ -11,7 +11,7 @@ import {
 } from '../geography/tenth.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
-import { stencil, trackMark } from '../trails/lanes.js'
+import { stencil, trackMark } from '../library/lanes.js'
 import { trim } from '../library/craft.js'
 import { markStrip } from '../geography/lines.js'
 import { toSun } from '../environment/sky.js'

@@ -59,9 +59,17 @@ export function floorGrid() {
 }
 
 const decks = floorGrid()
+const survey = floorGrid()
+export function surveyDecks(tiles) {
+  survey.clear()
+  for (const { decks } of tiles) for (const rows of decks ?? []) survey.add(rows)
+}
 export const deckFloor = rows => decks.add(rows)
-export const clearFloors = decks.clear
-export const crossingHeight = (x, z, y) => decks.height(x, z, y + .68)
+export function clearFloors() {
+  decks.clear()
+  survey.clear()
+}
+export const crossingHeight = (x, z, y) => Math.max(decks.height(x, z, y + .68), survey.height(x, z, y + .68))
 
 export function walkways(ground) {
   const grid = floorGrid()

@@ -122,7 +122,7 @@ function cut(part, span, world, width, cell) {
   for (const [tile, slice] of pieces) tile.rows.push(slice.row())
 }
 
-export function divide(site, { parts, placements, lettering, walks = [], emitters = [], primitives = [], marks = [] }, width = tileWidth) {
+export function divide(site, { parts, placements, lettering, walks = [], emitters = [], primitives = [], marks = [], decks = [] }, width = tileWidth) {
   if (!(width > 0 && Number.isFinite(width))) throw Error('Invalid tile width')
   const { world, local } = frame(site)
   const cells = new Map()
@@ -161,8 +161,23 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
     }
     const [x, , z, u, , v] = item.bounds
     const [a, b, d, e] = rectangle([x, z, u, v], world).map(column)
-    if (a === d && b === e) cell(a, b).primitives.push(item)
+    if (item.layout.whole) at([(x + u) / 2, 0, (z + v) / 2]).primitives.push(item)
+    else if (a === d && b === e) cell(a, b).primitives.push(item)
     else cutPrimitive(item, world, width, cell, strips)
+  }
+  for (const rows of decks) {
+    let owner
+    for (let k = 1; k < rows.length; k++) {
+      const [a, b] = rows[k - 1], [c, d] = rows[k]
+      const midpoint = i => column((a[i] + b[i] + c[i] + d[i]) / 4)
+      const tile = cell(midpoint(0), midpoint(2))
+      if (tile !== owner) {
+        tile.decks ??= []
+        tile.decks.push([rows[k - 1]])
+        owner = tile
+      }
+      tile.decks.at(-1).push(rows[k])
+    }
   }
   paintPaths(marks, width, cell)
   for (const item of placements) at(item.at).placements.push(item)

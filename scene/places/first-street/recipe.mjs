@@ -1,8 +1,8 @@
-import { firstPoint, westFrame } from '../geography/third-grades.js'
-import { ground } from '../geography/ground.js'
-import { signFrame } from './markers.js'
-import { streetPlate, stencil, trackMark } from './lanes.js'
-import { trim } from '../library/craft.js'
+import { definePlace } from '../define.mjs'
+import { firstPoint, westFrame } from '../../geography/third-grades.js'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { signFrame } from '../../library/ink.js'
+import { streetPlate, stencil, trackMark } from '../../library/lanes.js'
 
 const green = 0x253b35,
   base = 0x46403b,
@@ -13,8 +13,8 @@ const y = (u, v) => {
   return ground(p.x, p.z)
 }
 const face = signFrame(...westFrame)
-export function firstStreet(works, field, signs) {
-  const fine = works.site('First Street · bike crossing', ...westFrame)
+function firstStreet({ make, landscape, signs }) {
+  const fine = make.sections({ range: 211 })
   const pole = (x, z, h, y0, w = 0.186, tint = green) => fine.box(tint, x, y0 + 0.5 * h, z, w, h, w)
   const blade = streetPlate(signs, 'S 1st St', 0.797)
   const cross = streetPlate(signs, '3rd Ave S')
@@ -26,7 +26,7 @@ export function firstStreet(works, field, signs) {
     const p = (along, h, front = 0) => [x + dx * along + nx * front, h, z + dz * along + nz * front]
     const point = firstPoint(x, z)
     const floor = ground(point.x, point.z)
-    field.dab(point.x, point.z, 1.06, 0.53)
+    landscape.shade(point.x, point.z, 1.06, 0.53)
     pole(x, z, height + 0.85, floor - 0.37, 0.187)
     pole(x, z, 1.4, floor - 0.25, 0.31)
     for (const [rise, w] of [
@@ -45,7 +45,7 @@ export function firstStreet(works, field, signs) {
       fine.beam(green, p(0.44, h + 2.094), p(1.807, h + 2.09), 0.092)
       fine.beam(steel, p(1.65, h + 2.03), p(2.381, h + 2.03), 0.44, 0.146)
       fine.beam(0xffe6c2, p(1.674, h + 1.953), p(2.354, h + 1.953), 0.364, 0.068, 1, 4.6)
-      field.pool(point.x + dx * 2, point.z + dz * 2, 1.44)
+      landscape.pool(point.x + dx * 2, point.z + dz * 2, 1.44)
       fine.beam(green, p(at * 0.43 - 1.152, h), p(at * 0.43 + 1.152, h), 0.12, 0.508)
       face(sign, p(at * 0.43, h, 0.073), 2.24, 0.481, nx, nz, 0.18)
     }
@@ -139,6 +139,9 @@ export function firstStreet(works, field, signs) {
     fine.box(0xafa594, x, y(x, v) - 0.189, v, dx, 0.629, dz, 1, 0, 0.211)
   }
   const p = firstPoint(17.9, 3.82)
-  field.plantings.push([p.x, y(17.9, 3.82) - 0.24, p.z, 11.43, 0.874, false])
-  trim(fine, 211)
+  landscape.tree(p.x, y(17.9, 3.82) - 0.24, p.z, 11.43, 0.874, false)
 }
+
+export const site = definePlace({
+  id: 'first-street', origin: westFrame.slice(0, 2), heading: Math.atan2(westFrame[2], westFrame[3]), floor: 13.2,
+}, { skin: firstStreet })

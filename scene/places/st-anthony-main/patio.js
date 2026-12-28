@@ -1,8 +1,8 @@
-import { shade, looseFurniture } from '../library/patio.js'
-import { seedRandom } from '../model.js'
-import { iron, steel } from '../library/architecture.js'
-import { signFrame, lettering as ink } from './markers.js'
-import { mainFrame, mainPoint } from '../geography/main-street.js'
+import { shade, looseFurniture } from '../../library/patio.js'
+import { seedRandom } from '../../library/random.js'
+import { iron, steel } from '../../library/architecture.js'
+import { signFrame, lettering as ink } from '../../library/ink.js'
+import { mainFrame, mainPoint } from '../../geography/main-street.js'
 
 const linen = 0xe8d3ac,
   wine = 0x9f2e28,
@@ -24,7 +24,7 @@ function rope(fine, x, z, u, v, y, n) {
   }
 }
 
-export function terraces(site, fine, detail, field, signs, height) {
+export function terraces(site, fine, detail, landscape, signs, height) {
   const random = seedRandom(1166)
   function lanterns(x, z, u, v, y, low, n = 16) {
     function bulb(i) {
@@ -83,8 +83,8 @@ export function terraces(site, fine, detail, field, signs, height) {
       looseFurniture(fine, detail, x, v, h, random() * 0.62 - 0.31)
       if (x < -154 || x > -88 || j % 2 === 1) shade(site, fine, x, h, v, r, j % 4 === 2 ? linen : cloth)
       const p = mainPoint(x, v)
-      field.dab(p.x, p.z, 1.82, 0.58)
-      if (!j) field.pool(p.x, p.z, 0.58)
+      landscape.shade(p.x, p.z, 1.82, 0.58)
+      if (!j) landscape.pool(p.x, p.z, 0.58)
     }
     if (!z)
       rope(fine, x0 - 0.97, v + 1.57, x0 + count * step - 1.23, v + 1.57, height(x0, v + 1.57), count + 1)
@@ -97,7 +97,7 @@ export function terraces(site, fine, detail, field, signs, height) {
     }
     lanterns(-151.08, -5.4 - i * 6, -125.81, -3.5 - i * 6, 8.75, 0.93, 34)
     const p = mainPoint(x, -8)
-    field.pool(p.x, p.z, 0.92)
+    landscape.pool(p.x, p.z, 0.92)
   }
   for (const [a, b, h] of [
     [-125, -109, 8.24],

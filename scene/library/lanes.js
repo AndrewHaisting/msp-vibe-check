@@ -1,4 +1,4 @@
-import { lettering } from './markers.js'
+import { lettering } from './ink.js'
 
 export function streetPlate(signs, name, aspect = 1) {
   return signs.stamp('plate-' + name, 296, 69, (ctx, w, h) => {

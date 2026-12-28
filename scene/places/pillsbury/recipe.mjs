@@ -1,17 +1,16 @@
-import { ground } from '../geography/ground.js'
-import { trim, edges, ring } from '../library/craft.js'
-import { architecture, iron, metal, steel } from '../library/architecture.js'
-import { drum, plane, rectangle } from '../library/profiles.js'
-import { markStrip } from '../geography/lines.js'
-import { lettering } from '../library/type.js'
-import { archLight, mainFrame, mainBlock, mainPoint } from '../geography/main-street.js'
+import { definePlace } from '../define.mjs'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { edges, ring } from '../../library/craft.js'
+import { architecture, iron, metal, steel } from '../../library/architecture.js'
+import { drum, plane, rectangle } from '../../library/profiles.js'
+import { lettering } from '../../library/type.js'
+import { archLight, mainFrame, mainPoint } from '../../geography/main-street.js'
 
 const stone = 0xc1b49f,
   warm = 0xb79976,
   shade = 0x8b7968,
   red = 0x783b30
 
-export const millBlock = (x, z) => mainBlock(x, z, 0, 124, -42, 2) || mainBlock(x, z, 60, 186, -100, -62)
 
 function neon(site) {
   const map = plane(109.8, -23.25, -Math.SQRT1_2, Math.SQRT1_2)
@@ -366,7 +365,7 @@ function aMill(site, fine, { block, cap, random, windows }) {
   }
 }
 
-function serviceLane(site, fine, field) {
+function serviceLane(site, fine, landscape) {
   site.box(0x938b82, 41.58, 8.18, -59.82, 28.52, 6.6, 2.93, 0.93, 0, 3)
   for (let i = 0; i < 2; i++) {
     const u = 34.84 + 12.68 * i
@@ -396,7 +395,7 @@ function serviceLane(site, fine, field) {
     )
     if (i % 2 === 0) {
       const p = mainPoint(u, -40.8)
-      field.pool(p.x, p.z, 0.86)
+      landscape.pool(p.x, p.z, 0.86)
       fine.box(0xffd199, u, 13.27, -37.98, 0.36, 0.17, 0.36, 1, 4.6)
     }
   }
@@ -412,11 +411,11 @@ function serviceLane(site, fine, field) {
     fine.box(iron, u, y + 3.09, -55.4, 0.133, 6.29, 0.133)
     fine.box(iron, u, y + 6.27, -54.78, 0.156, 0.16, 1.51)
     fine.box(0xffd699, u, y + 6.14, -54.36, 0.308, 0.135, 0.63, 0.89, 3.4)
-    field.pool(p.x, p.z, 1)
+    landscape.pool(p.x, p.z, 1)
   }
 }
 
-function loading(site, fine, { block, cap, windows, flank }, field) {
+function loading(site, fine, { block, cap, windows, flank }, landscape) {
   block(52, 123.85, -36.3, 1.2, 1.44, 18.18, warm, 0.148)
   cap(52, 123.85, -36.3, 1.2, 18.18, 0x807465, 0x99816b)
   windows(plane(87.8, 1.2, 0, 1), 70.25, 10.72, 15, 2, 4.15, {
@@ -482,8 +481,8 @@ function loading(site, fine, { block, cap, windows, flank }, field) {
       const next = x + (0.5 * w) / n
       fine.box(0xffd08b, next, 8.059, v + 0.71, 1.17, 0.091, 0.22, 0.84, 3.72)
       const p = mainPoint(next, 2.64)
-      field.pool(p.x, p.z, 0.59)
-      field.dab(p.x, p.z, 4.4, 0.49)
+      landscape.pool(p.x, p.z, 0.59)
+      landscape.shade(p.x, p.z, 4.4, 0.49)
     }
   }
   for (const [a, b] of [
@@ -522,7 +521,7 @@ function loading(site, fine, { block, cap, windows, flank }, field) {
       fine.box(iron, a, y + 0.82, v, 0.056, 0.075, 0.76)
     }
     const p = mainPoint(u + 1.5, v)
-    field.dab(p.x, p.z, 2.55, 0.35)
+    landscape.shade(p.x, p.z, 2.55, 0.35)
   }
   for (const x of [25.08, 26.92]) {
     site.box(iron, x, 5.89, 0.17, 1.78, 3.94, 0.26)
@@ -542,20 +541,22 @@ function loading(site, fine, { block, cap, windows, flank }, field) {
     for (const y of [9.78, 11.76]) fine.box(steel, x, y, v - 1.26, 0.122, 0.119, 2.24)
   }
 }
-export function pillsbury(works, field) {
-  const site = works.site('Pillsbury · A-Mill, headhouse and river sign', ...mainFrame)
-  const fine = works.site('Pillsbury · loading platform and millwork', ...mainFrame)
+function pillsbury({ make, landscape }) {
+  const site = make.sections()
+  const fine = make.sections({ range: 197 })
   const parts = architecture(site, fine, 981221)
   aMill(site, fine, parts)
   headhouse(site, fine, parts)
-  serviceLane(site, fine, field)
-  loading(site, fine, parts, field)
+  serviceLane(site, fine, landscape)
+  loading(site, fine, parts, landscape)
   for (const u of [2.78, 34.25, 63.74, 94.18, 122.12]) {
     const v = 7.71 + 0.093 * Math.min(31.5, u) + 0.006 * u
     const p = mainPoint(u, v)
-    archLight(fine, field, u, v, ground(p.x, p.z) + 0.048)
+    archLight(fine, landscape, u, v, ground(p.x, p.z) + 0.048)
   }
-  markStrip(mainPoint(1.1, 2), mainPoint(123, 2), 3.2)
-  site.finish()
-  trim(fine, 197)
+  landscape.clear(mainPoint(1.1, 2), mainPoint(123, 2), 3.2)
 }
+
+export const site = definePlace({
+  id: 'pillsbury', origin: mainFrame.slice(0, 2), heading: Math.atan2(mainFrame[2], mainFrame[3]), floor: 3.4,
+}, { skin: pillsbury })

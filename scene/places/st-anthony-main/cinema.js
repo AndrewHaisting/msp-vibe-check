@@ -1,7 +1,7 @@
-import { lettering as ink, signFrame } from './markers.js'
-import { mainFrame, mainPoint } from '../geography/main-street.js'
-import { plane, rectangle } from '../library/profiles.js'
-import { lettering } from '../library/type.js'
+import { lettering as ink, signFrame } from '../../library/ink.js'
+import { mainFrame, mainPoint } from '../../geography/main-street.js'
+import { plane, rectangle } from '../../library/profiles.js'
+import { lettering } from '../../library/type.js'
 
 const silver = 0xada298,
   black = 0x241f1e,
@@ -38,7 +38,7 @@ function poster(signs, i) {
   })
 }
 
-function marquee(site, fine, signs, field) {
+function marquee(site, fine, signs, landscape) {
   const strips = signs.stamp('cinema-bill', 440, 280, (ctx, w, h) => {
     ctx.fillStyle = '#f9f0dc'
     ctx.fillRect(0, 0, w, h)
@@ -132,11 +132,11 @@ function marquee(site, fine, signs, field) {
     for (const y of [10.55, 13.28]) site.box(black, bay + d * 0.1, y, -0.28, 0.12, 0.156, 2.13)
   }
   const p = mainPoint(bay, 4.29)
-  field.pool(p.x, p.z, 1.06)
-  field.dab(p.x, p.z, 3.08, 0.57)
+  landscape.pool(p.x, p.z, 1.06)
+  landscape.shade(p.x, p.z, 3.08, 0.57)
 }
 
-export function cinema(site, fine, signs, field, { block, cap, windows, flank }) {
+export function cinema(site, fine, signs, landscape, { block, cap, windows, flank }) {
   const brick = 0x964431
   block(-250.71, -196.4, -16.6, -0.81, 1.4, 13.67, brick, 0.117)
   cap(-250.71, -196.4, -16.6, -0.81, 13.67, 0x566849, 0x543831)
@@ -175,5 +175,5 @@ export function cinema(site, fine, signs, field, { block, cap, windows, flank })
         (i + j) % 3 === 0 ? 0.12 : 0.07,
       )
     }
-  marquee(site, fine, signs, field)
+  marquee(site, fine, signs, landscape)
 }

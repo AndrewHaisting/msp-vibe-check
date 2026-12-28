@@ -46,6 +46,14 @@ export function drawShape(page, shape, material) {
   }
   bounds.boundingBox = new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3))
   bounds.boundingSphere = bounds.boundingBox.getBoundingSphere(new T.Sphere())
+  if (page.book) {
+    mesh.userData.ink = material.paint(page.book)
+    mesh.dispose = () => {
+      const ink = mesh.userData.ink
+      if (material.uniforms.ink.value === ink) material.uniforms.ink.value = null
+      ink.dispose()
+    }
+  }
   if (!page.reflect) mesh.layers.set(1)
   return mesh
 }

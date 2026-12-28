@@ -1,3 +1,4 @@
+import { packSigns } from './signs.mjs'
 import { emptyBox, extend, union } from './measure.mjs'
 import { arrange } from './arrays.js'
 
@@ -88,6 +89,7 @@ function group(layout, items, count, corners) {
 
 export function batches(items) {
   if (!items?.length) return
+  items = packSigns(items)
   const grouped = new Map(), result = []
   const keys = new Map()
   for (const item of items) {
@@ -125,6 +127,6 @@ export function meshPages(groups, store) {
     const triangles = instance ? count * (layout.faces ?? 12) : index.length / 3
     const url = store(bytes)
     return { ...layout, bounds, attributes, surface, count, triangles, sources, ends, url,
-      tier: range ? 1 : 0, memory: bytes.length + (instance ? 1024 : 0) }
+      tier: range ? 1 : 0, memory: bytes.length + (instance ? 1024 : 0) + (layout.textureBytes ?? 0) }
   })
 }

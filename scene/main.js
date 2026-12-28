@@ -62,7 +62,7 @@ export async function createWorld(renderer) {
   const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
-  Object.assign(finishes, local.userData.sections)
+  Object.assign(finishes, local.userData.sections, { print: local.userData.print })
   sun.gather(local)
   const textures = Promise.all(pending)
   const reflect = sky.finish(local, shadows)

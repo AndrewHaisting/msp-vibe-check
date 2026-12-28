@@ -1,12 +1,12 @@
-import { ground } from '../geography/ground.js'
-import { architecture, iron, steel } from '../library/architecture.js'
-import { mainPoint, mainFrame, mainBlock } from '../geography/main-street.js'
-import { trim } from '../library/craft.js'
-import { plane, rectangle } from '../library/profiles.js'
+import { definePlace } from '../define.mjs'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { architecture, iron, steel } from '../../library/architecture.js'
+import { mainPoint, mainFrame } from '../../geography/main-street.js'
+import { plane, rectangle } from '../../library/profiles.js'
 import { cinema } from './cinema.js'
 import { terraces } from './patio.js'
-import { signFrame, lettering as ink } from './markers.js'
-import { lettering } from '../library/type.js'
+import { signFrame, lettering as ink } from '../../library/ink.js'
+import { lettering } from '../../library/type.js'
 
 const height = (u, v) => {
   const p = mainPoint(u, v)
@@ -19,7 +19,6 @@ const buff = 0xc7ae85,
   teal = 0x16554e,
   smoke = 0x3c4846
 const face = signFrame(...mainFrame)
-export const shopsBlock = (x, z) => mainBlock(x, z, -130, -57, -38, 1) || mainBlock(x, z, -49, -43, -55, -49)
 
 function board(site, signs, word, x, y, v, w, h, fill = '#373635', color = '#efcf92', glow = 0.39) {
   site.box(0x382823, x, y, v, w + 0.087, h + 0.084, 0.138)
@@ -346,7 +345,7 @@ function upperRoofs(site, fine, { random }) {
   }
 }
 
-function garden(site, fine, field) {
+function garden(site, fine, landscape) {
   for (const d of [-1, 1]) {
     const x = -138.54 + 7.83 * d
     site.box(0x956743, x, 4.966, -30.45, 8.62, 3.193, 6.3, 1, 0, 2.141)
@@ -354,10 +353,10 @@ function garden(site, fine, field) {
     site.box(0x483328, x, 6.701, -30.53, 8.23, 0.049, 5.95)
     for (let j = 0; j < 6; j++) {
       const p = mainPoint(x - 3.33 + j * 1.37, -29.56 + (j % 2) * 0.93)
-      field.plantings.push([p.x, 6.54, p.z, 1.63, 1.59, true])
+      landscape.tree(p.x, 6.54, p.z, 1.63, 1.59, true)
     }
     const p = mainPoint(x, -29.65)
-    field.plantings.push([p.x, 6.71, p.z, 10.24, 0.913, false])
+    landscape.tree(p.x, 6.71, p.z, 10.24, 0.913, false)
     fine.beam(iron, [-138.54 + 3.32 * d, 5.21, -23.5], [-138.54 + 3.32 * d, 8.12, -33.87], 0.092)
     for (let i = 0; i <= 4; i++)
       fine.box(iron, -138.54 + 3.32 * d, 4.49 + 0.719 * i, -23.5 - 2.592 * i, 0.063, 1.44, 0.069)
@@ -377,7 +376,7 @@ function garden(site, fine, field) {
     )
 }
 
-function edging(fine, detail, field) {
+function edging(fine, detail, landscape) {
   const lines = [
     [-251.4, 8.63],
     [-128, 9.04],
@@ -433,10 +432,10 @@ function edging(fine, detail, field) {
     const y = height(x, v)
     fine.box(0x6f4936, x, y + 0.28, v, 1.25, 0.681, 0.733, 0.964, 0, 2.136)
     fine.box(0x342b21, x, y + 0.63, v, 1.3, 0.088, 0.81)
-    field.dab(p.x, p.z, 1.63, 0.54)
+    landscape.shade(p.x, p.z, 1.63, 0.54)
     for (let i = -1; i <= 1; i++) {
       const q = mainPoint(x + 0.377 * i, v)
-      field.plantings.push([q.x, y + 0.5, q.z, 0.91 + 0.16 * i, 1.26, true])
+      landscape.tree(q.x, y + 0.5, q.z, 0.91 + 0.16 * i, 1.26, true)
       for (let k = 0; k < 5; k++) {
         const a = x + 0.375 * i + 0.153 * Math.sin(k * 3.42)
         const t = v + 0.239 * Math.cos(k * 2.27)
@@ -448,7 +447,7 @@ function edging(fine, detail, field) {
   }
 }
 
-function avenue(site, fine, field) {
+function avenue(site, fine, landscape) {
   for (const [u, v, h] of [
     [-242, 6.98, 12.3],
     [-230, 6.29, 9.8],
@@ -468,8 +467,8 @@ function avenue(site, fine, field) {
   ]) {
     const p = mainPoint(u, v),
       y = height(u, v)
-    field.plantings.push([p.x, y - 0.217, p.z, h, 0.943, false])
-    field.dab(p.x, p.z, 2.64, 0.72)
+    landscape.tree(p.x, y - 0.217, p.z, h, 0.943, false)
+    landscape.shade(p.x, p.z, 2.64, 0.72)
     site.box(0x463327, u, y - 0.001, v, 1.41, 0.091, 1.39)
     for (const d of [-0.74, 0.74]) {
       fine.box(steel, u, y + 0.053, v + d, 1.54, 0.139, 0.082)
@@ -480,8 +479,8 @@ function avenue(site, fine, field) {
     const v = u > -80 ? 7.54 : 7.98,
       y = height(u, v)
     const p = mainPoint(u, v)
-    field.pool(p.x, p.z, 0.82)
-    field.dab(p.x, p.z, 1, 0.57)
+    landscape.pool(p.x, p.z, 0.82)
+    landscape.shade(p.x, p.z, 1, 0.57)
     fine.box(iron, u, y + 2.207, v, 0.132, 4.54, 0.132)
     for (const [dh, w, h] of [
       [0.349, 0.33, 0.8],
@@ -499,21 +498,23 @@ function avenue(site, fine, field) {
   }
 }
 
-export function stAnthony(works, field, signs) {
-  const site = works.site('St. Anthony Main · theater and shops', ...mainFrame)
-  const fine = works.site('St. Anthony Main · pedestrian fixtures', ...mainFrame)
-  const detail = works.site('St. Anthony Main · café furniture', ...mainFrame)
+function stAnthony({ make, landscape, signs }) {
+  const site = make.sections({ survey: mainFrame })
+  const fine = make.sections({ survey: mainFrame, range: 147 })
+  const detail = make.sections({ survey: mainFrame, range: 61 })
   const facade = architecture(site, fine, 1367)
-  cinema(site, fine, signs, field, facade)
+  cinema(site, fine, signs, landscape, facade)
   historic(site, fine, signs, facade)
   eastern(site, fine, signs, facade)
   residences(site, fine, facade)
   upperRoofs(site, fine, facade)
-  garden(site, fine, field)
-  terraces(site, fine, detail, field, signs, height)
-  avenue(site, fine, field)
-  edging(fine, detail, field)
-  site.finish()
-  trim(fine, 147)
-  trim(detail, 61)
+  garden(site, fine, landscape)
+  terraces(site, fine, detail, landscape, signs, height)
+  avenue(site, fine, landscape)
+  edging(fine, detail, landscape)
 }
+
+const court = mainPoint(-147, -6)
+export const site = definePlace({
+  id: 'st-anthony-main', origin: [court.x, court.z], heading: Math.atan2(mainFrame[2], mainFrame[3]), floor: 4.1,
+}, { skin: stAnthony })

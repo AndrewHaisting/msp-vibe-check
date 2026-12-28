@@ -129,3 +129,6 @@ export function mainBlock(x, z, left, right, back, front) {
     v = (x - x0) * b + (z - z0) * a
   return u > left && u < right && v > back && v < front
 }
+
+export const millBlock = (x, z) => mainBlock(x, z, 0, 124, -42, 2) || mainBlock(x, z, 60, 186, -100, -62)
+export const shopsBlock = (x, z) => mainBlock(x, z, -130, -57, -38, 1) || mainBlock(x, z, -49, -43, -55, -49)

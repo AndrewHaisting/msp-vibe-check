@@ -1,3 +1,4 @@
+import { signWriter } from './signs.mjs'
 import { sections } from '../library/sections.mjs'
 import { primitive } from './primitives.mjs'
 import { plots } from './plots.mjs'
@@ -8,7 +9,8 @@ import { mason } from '../library/mason.js'
 import { species } from '../library/species.mjs'
 
 export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
-  const landscape = plots(), primitives = []
+  const write = signWriter(recipe.local)
+  const landscape = plots(), primitives = [], decks = []
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = []
@@ -38,6 +40,12 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
       make.geometry = (style, data, index) => primitives.push(primitive(style, data, index, trace()))
       make.sections = options => sections(make.geometry, origin, heading, options)
       make.floor = (...args) => walks.push(walkSurface(...args))
+      make.deck = rows => {
+        const valid = p => p.length === 3 && p.every(Number.isFinite)
+        if (rows.length < 2 || !rows.every(row => row.length === 2 && row.every(valid)))
+          throw Error('Invalid deck in ' + trace())
+        decks.push(rows)
+      }
       make.place = place
       make.plant = (id, at, height, seed, { width, yaw, observation } = {}) => {
         if (!Object.hasOwn(species, id)) throw Error('Unknown species ' + id)
@@ -48,11 +56,11 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         item.observation = observation
         item.disk = account.disk
       }
-      const steps = build({ make, light, letters, landscape, local: recipe.local }, shapes)
+      const steps = build({ make, light, letters, signs: write(make.geometry), landscape, local: recipe.local }, shapes)
       if (steps?.next) while (!steps.next().done) {}
       parts.push({ surface, source, ...make.finish() })
     }
   }
   recipe(group)
-  return { fixtures, emitters, lettering, parts, primitives, marks: landscape.marks, placements, flora, rooms, walks }
+  return { fixtures, emitters, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks }
 }

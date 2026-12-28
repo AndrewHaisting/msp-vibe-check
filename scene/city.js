@@ -1,6 +1,5 @@
-import { shopsBlock } from './trails/st-anthony.js'
+import { shopsBlock, millBlock } from './geography/main-street.js'
 import { cinemaBlock } from './geography/main-street.js'
-import { millBlock } from './trails/pillsbury.js'
 import { campusBlock } from './trails/delasalle.js'
 import { guthrieBlock, westMills } from './geography/mill-blocks.js'
 import { station, offset } from './geography/raceway.js'

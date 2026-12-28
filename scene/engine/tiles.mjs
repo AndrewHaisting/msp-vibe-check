@@ -115,7 +115,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const local = [box[0], box[2], box[3], box[5]]
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
-      meshes: batches(cell.primitives), marks: cell.marks, levels: cell.levels,
+      meshes: batches(cell.primitives), marks: cell.marks, levels: cell.levels, decks: cell.decks,
       placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
@@ -203,7 +203,7 @@ export function planTiles(records) {
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
-  const land = []
+  const land = [], walks = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   const exposure = patch(inputs)
@@ -218,7 +218,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const [i, { fixtures }] of layers.entries()) {
-    const { surfaces, meshes, marks, levels, distant, ...input } = inputs[i]
+    const { surfaces, meshes, marks, levels, distant, decks, ...input } = inputs[i]
+    if (decks) walks.push(...decks)
     if (!i && exposure) input.pathLight = exposure.area
     if (marks) land.push([input.id, marks])
     if (distant) shapes.push(distant)
@@ -264,7 +265,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const data = gzipSync(raw)
   const url = save(packets, 'tile', data)
   const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', url, bytes: data.length,
-    memory, baseMemory: memory + base, draws, shadows, land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
+    memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
+    land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }
 }
 
