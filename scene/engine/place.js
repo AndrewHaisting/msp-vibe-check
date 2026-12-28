@@ -19,6 +19,7 @@ export function place(parent, site, manifest, tools) {
   const { fixtures, rooms, reflections, floors } = manifest
   const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain, fixtures, rooms, reflections, floors })
   Object.assign(light.uniforms, tools.survey, {
+    surveyMargin: { value: borderWidth(site) },
     surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
   })
   const labels = []
@@ -205,4 +206,10 @@ export function place(parent, site, manifest, tools) {
     },
     get mounted() { return mounted },
   }
+}
+
+function borderWidth({ coverage, surround }) {
+  if (!surround || !coverage) return 148
+  const [x, z, u, v] = coverage
+  return Math.max(2, Math.min(x - surround[0], z - surround[1], surround[2] - u, surround[3] - v))
 }

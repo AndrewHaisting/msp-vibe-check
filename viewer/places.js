@@ -13,6 +13,8 @@ export const stops = [
   [
     'Islands and east bank',
     [
+      ['Five Watt · East Hennepin', 287.33967, 11.27, -1637.56591, -.56681, .19],
+      ['HeadFlyer · terrace', 278.5621, 11.43, -1628.85073, -.58681, .19],
       ['Livefront', -677.38, 15.11, -2005.62, 0.239, 0.07],
       ['Tyler Street · cage light', -695.31835, 19.3, -2039.14185, .53881, 0],
       ['Bauhaus · taproom', -647.59918, 16.85, -2123.25307, 2.00881, .058],

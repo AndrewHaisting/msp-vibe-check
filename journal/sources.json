@@ -1208,5 +1208,29 @@
     "type": "government_record",
     "publisher": "Minneapolis Park and Recreation Board",
     "url": "https://www.minneapolisparks.org/_asset/899tbj/Central-Riverfront-Masterplan---FHP.pdf"
+  },
+  {
+    "id": "miller-ackerberg",
+    "title": "100 Years and Counting, A Look Inside the Miller Textile Building",
+    "type": "photograph",
+    "publisher": "The Ackerberg Group",
+    "url": "https://ackerberg.com/100-years-and-counting-a-look-inside-the-miller-textile-building/",
+    "locators": {
+      "cafe": {
+        "label": "Five Watt stair and blade sign",
+        "url": "https://ackerberg.com/wp-content/uploads/2018/07/fivewatt.jpg"
+      },
+      "terrace": {
+        "label": "HeadFlyer terrace and fire escape",
+        "url": "https://ackerberg.com/wp-content/uploads/2018/07/headflyer.jpg"
+      }
+    }
+  },
+  {
+    "id": "miller-footprint",
+    "title": "Miller Textile footprint, way 363977436",
+    "type": "geospatial_dataset",
+    "publisher": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/363977436"
   }
 ]

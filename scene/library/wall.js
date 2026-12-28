@@ -75,3 +75,16 @@ export function sash(make, site, o, deep) {
   if (o.sill) slab(make, site, o.sill, u - .08, u + w + .08, y - (o.sillHeight ?? .11), y, -deep, o.sillOut ?? .06, o.sillTint ?? 0xb7b0a2, seed, 30)
   if (o.lintel) slab(make, site, o.lintel, u - .12, u + w + .12, y + h, y + h + (o.lintelHeight ?? .2), -.02, .012, o.lintelTint ?? 0xb7b0a2, seed, 20)
 }
+
+export function segmentalArch(make, site, { u, y, w, h, seed, depth = .22 }, kind, tint, rise = .14, band = .21) {
+  const count = 11
+  const point = (t, lift, d) => site.point(u + w * t, y + h + lift - rise * (2 * t - 1) ** 2, d)
+  const face = (points, color, index) =>
+    make.face(kind, site.sign > 0 ? points : points.reverse(), color, index, 42, 0, site.normal)
+  for (let i = 0; i < count; i++) {
+    const a = i / count, b = (i + 1) / count
+    face([point(a, 0, .005), point(b, 0, .005), point(b, band, .005), point(a, band, .005)], tint, seed + i)
+    make.face(kind, [point(a, 0, .005), point(a, 0, -depth), point(b, 0, -depth), point(b, 0, .005)],
+      tint, seed, 55, 0, [0, -1, 0])
+  }
+}

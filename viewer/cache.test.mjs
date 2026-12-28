@@ -29,6 +29,8 @@ test('fresh compiler processes reuse districts and invalidate transitive inputs'
   }
   const tank = await recolor('fermenter.mjs', '0xc7cdd1')
   assert.deepEqual(tank.compiled, ['tyler'])
+  const bulbs = await recolor('bistro.mjs', '0xbb8f50')
+  assert.deepEqual(bulbs.compiled.sort(), ['miller', 'tyler'])
   const flower = await recolor('rays.mjs', '0x638533')
   assert.deepEqual(flower.compiled.sort(), ['graco', 'tyler'])
   for (const site of flower.sites.filter(s => flower.compiled.includes(s.id)))

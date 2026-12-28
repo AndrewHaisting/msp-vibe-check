@@ -37,7 +37,7 @@ Set Minneapolis time in Help or append `&when=2026-10-10T16:00` to a view. The f
 
 ### Tyler Street
 
-[Tyler](../scene/places/tyler/recipe.mjs) replaces city buildings within `coverage` [left, top, right, bottom]. Its `ground(x, z)` supplies walking elevations. The optional `surround` extends the survey and blends the edge. Match neighboring grades. Use a local rectangle `vergeCut` in the same format as `coverage` to keep trail grass out of paving, as at [Bluff Park](../scene/places/bluff-park/recipe.mjs). The [compiler](../scene/engine/compile.mjs) derives cheaper views. [Streaming](../scene/engine/stream.js) loads whole foundations, selects refinements by projected size and releases unused pages.
+[Tyler](../scene/places/tyler/recipe.mjs) replaces city buildings within `coverage` [left, top, right, bottom]. Its `ground(x, z)` supplies walking elevations. The optional `surround` extends the survey and blends the edge. Setting it equal to coverage as at [Miller Textile](../scene/places/miller/recipe.mjs) keeps a two-meter material transition and joins the street grade to the terrain. Match neighboring grades. Use a local rectangle `vergeCut` in the same format as `coverage` to keep trail grass out of paving, as at [Bluff Park](../scene/places/bluff-park/recipe.mjs). The [compiler](../scene/engine/compile.mjs) derives cheaper views. [Streaming](../scene/engine/stream.js) loads whole foundations, selects refinements by projected size and releases unused pages.
 
 ## Benchmarking
 
@@ -49,7 +49,7 @@ The [comparison](compare.mjs) alternates builds twice in one browser. First arri
 
 ### Focus route
 
-Append `--focus performance/tyler-street.json` to both benchmarks or use [the crossing](crossing.json) in place of [Tyler Street](tyler-street.json). Each segment interpolates 180 frames between world poses [x, y, z, yaw, pitch]. Zero yaw faces −Z. `districts` checks mount or release at the end.
+Append `--focus performance/tyler-street.json` to both benchmarks or use [the crossing](crossing.json) or [East Hennepin](miller.json) in place of [Tyler Street](tyler-street.json). Each segment interpolates 180 frames between world poses [x, y, z, yaw, pitch]. Zero yaw faces −Z. `districts` checks mount or release at the end.
 
 ### Reading a report
 
