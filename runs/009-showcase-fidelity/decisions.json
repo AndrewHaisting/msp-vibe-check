@@ -106,5 +106,83 @@
     "timestamp": "2026-12-28T00:26:44.773Z",
     "usage": null,
     "researchRefs": []
+  },
+  {
+    "title": "Stop stretching leaves, and give the river finer ripples",
+    "components": [
+      "canopy",
+      "leaves",
+      "water-surface",
+      "renderer"
+    ],
+    "disciplines": [
+      "materials",
+      "rendering",
+      "performance"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "Crowns looked like flat fir boughs beside both benchmarks. The river showed broad wobbling reflections where the benchmarks show short wind ripples.",
+    "evidence": "One engine flaw explained most of the foliage gap. Each tree's spread scaled its leaf pictures sideways as well as its branches. On the water, broad noise bent the reflection instead of roughening it.",
+    "approach": "A leaf vertex now stores the middle of its spray and a separate offset in four bytes that were unused, so spread moves sprays without stretching them. Crowns are lit from the sky, sun and depth inside the crown, with soft edges from multisampling. The river reads small waves from a 256-pixel slope map and smears the reflection by the waves too small to draw. I followed the showcase's wave sizes.",
+    "result": "The bank and opening sit close to both benchmarks. Within three metres leaves are still larger than the showcase's individual sprigs. Drifting foam flecks and the calmer strip along each bank are not back.",
+    "measurements": [
+      {
+        "metric": "desktop river frame cost",
+        "value": 8.3,
+        "unit": "ms",
+        "context": "start of 009"
+      },
+      {
+        "metric": "desktop river frame cost",
+        "value": 5.7,
+        "unit": "ms",
+        "context": "with this change"
+      },
+      {
+        "metric": "phone-size river frame cost",
+        "value": 2,
+        "unit": "ms",
+        "context": "with this change, on the desktop GPU"
+      },
+      {
+        "metric": "desktop startup download",
+        "value": 3.08,
+        "unit": "MB",
+        "context": "with this change"
+      }
+    ],
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "startedAt": "2026-12-28T00:28:54.245Z",
+    "timestamp": "2026-12-28T00:37:20.470Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2702124,
+      "cachedInputTokens": 2531075,
+      "outputTokens": 17727
+    },
+    "nestedStudyIds": [],
+    "commits": [
+      "e88ed2258a5447410d9c1c5497d7da829aa2a2b3"
+    ],
+    "frames": [
+      {
+        "file": "bank-foliage.webp",
+        "role": "diagnostic",
+        "caption": "The east bank from 110 m: 008, Codex 008 and this change. Crowns lose the flat fir-bough shape, and the sign reflection stands upright."
+      },
+      {
+        "file": "opening-water.webp",
+        "role": "diagnostic",
+        "caption": "The opening: 008, Codex 008 and this change. Wind ripples are finer and the river is brown under blue sky."
+      }
+    ],
+    "id": "stop-stretching-leaves-and-give-the-river-finer-ripples",
+    "researchRefs": []
   }
 ]
