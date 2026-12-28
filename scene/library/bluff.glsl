@@ -9,7 +9,9 @@ float line(float x,float w,float aa){
 float cycle(float x,float spacing){
  return (fract(x/spacing+.5)-.5)*spacing;
 }
+uniform float presence;
 void main(){
+ #include <reveal_test>
  float s=p.x,z=p.y,h=p.z;
  float where=min(s,80.718-s);
  float lip=clamp(where,0.,12.);

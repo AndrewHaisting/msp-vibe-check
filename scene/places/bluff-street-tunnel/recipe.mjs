@@ -1,16 +1,20 @@
-import * as T from 'three'
-import { waveMap } from '../current.js'
-import { nearDetail } from '../detail.js'
-import { markStrip } from '../geography/lines.js'
-import { deckFloor } from '../geography/floors.js'
-import { bluffWest, bluffEast, bluffAt, bluffPoint, fallsFrame, freeway, roadAt } from '../geography/interstate-35w.js'
-import coating from './bluff.glsl'
+import { definePlace } from '../define.mjs'
+import { MathUtils } from 'three'
+import { bluffWest, bluffEast, bluffAt, bluffPoint, fallsFrame, fallsGrid, bluffLane, bluffLevel, freeway, roadAt } from '../../geography/interstate-35w.js'
+import { sides } from '../../library/spans.js'
+
 const concrete = 0xaca390,
   white = 0xcdc7bb,
   iron = 0x464342
-const sides = [-1, 1]
 const inner = 2.931
-function lining(scene, night) {
+
+const panels = {
+  surface: 'lining', drape: true, range: 197, reflect: false, cast: false,
+  attributes: { position: 3, profile: 3 },
+  shader: 'scene/library/bluff.glsl', texture: 'scene/current.js · waveMap and aggregate',
+}
+
+function lining({ make, local }) {
   const x = [
     [-inner, 0],
     [inner, 0],
@@ -20,7 +24,6 @@ function lining(scene, night) {
     [-inner, 3.049],
   ]
   const points = [],
-    params = [],
     indices = []
   const tops = [],
     floors = []
@@ -30,39 +33,18 @@ function lining(scene, night) {
     tops.push([bluffPoint(u, -3.459, 3.89), bluffPoint(u, 3.459, 3.89)])
     for (let k = 0; k < x.length; k++) {
       const [d, h] = x[k]
-      points.push(...bluffPoint(u, d, h))
-      params.push(u - bluffWest, d, h)
+      points.push(...local(bluffPoint(u, d, h)), u - bluffWest, d, h)
       if (i === 32) continue
       const a = i * 6 + k,
         b = i * 6 + ((k + 1) % 6)
       indices.push(a, a + 6, b, a + 6, b + 6, b)
     }
   }
-  deckFloor(floors)
-  deckFloor(tops)
-  const geometry = new T.BufferGeometry()
-  geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3))
-  geometry.setAttribute('profile', new T.Float32BufferAttribute(params, 3))
-  geometry.setIndex(indices)
-  const material = new T.ShaderMaterial({
-    uniforms: { night, grit: { value: waveMap }, aggregate: { value: scene.userData.gravel } },
-    vertexShader: `
-      attribute vec3 profile;
-      varying vec3 p;
-      varying vec3 site;
-      void main(){
-        site=position;
-        p=profile;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }
-    `,
-    fragmentShader: coating,
-    side: T.DoubleSide,
-  })
-  const mesh = new T.Mesh(nearDetail(geometry, 197), material)
-  mesh.name = 'Bluff Street · lamp light on cast panels'
-  scene.add(mesh)
+  make.deck(floors)
+  make.deck(tops)
+  make.geometry(panels, new Float32Array(points), indices)
 }
+
 function fixtures(site) {
   const p = bluffAt
   for (const [offset, y] of [
@@ -158,8 +140,8 @@ function portals(site) {
       site.beam(iron, post(-3.462, h, 0.011), post(3.462, h, 0.011), 0.062)
   }
 }
-export function bluffStreet(scene, works) {
-  const site = works.site('Bluff Street · flared portals and conduit', ...fallsFrame)
+function bluffStreet(context) {
+  const site = context.make.sections({ survey: fallsFrame })
   const p = bluffAt
   site.beam(concrete, p(bluffWest, 0, 3.648), p(bluffEast, 0, 3.648), 7.675, 0.469, 1, 0.049, 3)
   for (const side of sides) {
@@ -176,10 +158,10 @@ export function bluffStreet(scene, works) {
   }
   const [x, , z] = bluffPoint(bluffWest - 5.21),
     [u, , v] = bluffPoint(bluffEast + 5.21)
-  markStrip({ x, z }, { x: u, z: v }, 4.663)
+  context.landscape.clear({ x, z }, { x: u, z: v }, 4.663)
   const cover = Array.from({ length: 49 }, (_, i) => {
     const u = bluffWest + 0.279 + ((bluffEast - bluffWest - 0.552) * i) / 48
-    const lift = T.MathUtils.smoothstep(Math.min(u - bluffWest, bluffEast - u), 0.5, 11.02)
+    const lift = MathUtils.smoothstep(Math.min(u - bluffWest, bluffEast - u), 0.5, 11.02)
     const crown = (d) => {
       const [x, y, z] = bluffPoint(u, d)
       const [w, t] = freeway.local(x, z)
@@ -192,8 +174,12 @@ export function bluffStreet(scene, works) {
     return [p(u, -foot, 3.71), p(u, foot, 3.71), crown(3.893), crown(-3.893)]
   })
   site.loft(0x767252, cover, 0.853)
-  lining(scene, works.night)
+  lining(context)
   fixtures(site)
   portals(site)
-  site.finish()
 }
+
+export const site = definePlace({
+  id: 'bluff-street-tunnel', origin: fallsGrid.forward(0, bluffLane(0)),
+  heading: Math.atan2(fallsFrame[2], fallsFrame[3]), floor: bluffLevel(0),
+}, { skin: bluffStreet })

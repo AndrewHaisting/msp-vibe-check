@@ -35,7 +35,7 @@ export async function study() {
   const catalog = await geometryCatalog()
   const { tiles, sites } = catalog
   const scene = model(lib, residentTiles(tiles, sites))
-  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing'].includes(page.surface), catalog)
+  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining'].includes(page.surface), catalog)
   scene.add(structures)
   return { lib, scene, catalog }
 }

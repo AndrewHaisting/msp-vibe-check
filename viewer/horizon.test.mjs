@@ -54,6 +54,27 @@ test('a distant page merges generated and hand-drawn shapes with separate visibi
   assert.throws(() => catalog([{ ...b, hold: .7 }]), /Invalid frame/)
 })
 
+test('distant concrete keeps blue uplighting separate from bright lamps and painted walls', () => {
+  const pier = definePlace({ id: 'floodlights', origin: [-4000, -3000], floor: 170 }, {
+    skin({ make }) {
+      const site = make.sections()
+      site.box(0xeeeeee, -10, 175, 0, 3, 9, 4, 1, -.6)
+      site.box(0xffffff, -6, 175, 0, 3, 9, 4, 1, -3)
+      site.box(0xeeeeee, -2, 175, 0, 3, 9, 4, 1, 25)
+      site.box(0xeeeeee, 2, 175, 0, 3, 9, 4, 1, 1, 6)
+    },
+  })
+  const { distant, packets } = catalog([pier])
+  const codes = new Set()
+  for (const page of distant) {
+    const shape = readDistant(page, gunzipSync(packets.get(page.url.slice(2))))
+    const tint = shape.attributes.pigment.array
+    for (let i = 3; i < tint.length; i += 4) codes.add(tint[i])
+    shape.dispose()
+  }
+  assert.deepEqual(codes, new Set([180, 197, 173, 210]))
+})
+
 test('a page partitions screen samples between an arriving tile, its distant model and the roof survey', () => {
   const { distant, packets } = catalog([a, b].map(site => ({ ...site, coverage: [-20, -20, 20, 20] })))
   const page = distant[0]
@@ -88,7 +109,7 @@ test('a page partitions screen samples between an arriving tile, its distant mod
 })
 
 test('distant shadow casters keep small offsets across a tile boundary and a long span still fits', () => {
-  for (const [width, scale] of [[4, 128], [635, 64], [1147, 32]]) {
+  for (const [width, scale] of [[4, 500], [100, 256], [160, 128], [635, 64], [1147, 32]]) {
     const source = definePlace({ id: 'abutment', floor: 0, origin: [125, 62] }, {
       skin({ make }) {
         make.sections().box(0x936d4e, .008, 7.008, 0, width, 5, 4)
@@ -105,6 +126,20 @@ test('distant shadow casters keep small offsets across a tile boundary and a lon
     assert.ok(Math.abs(Math.min(...x) - 125.008 + width / 2) < .5 / scale)
     assert.equal(Math.max(...x) - Math.min(...x), width)
   }
+})
+
+test('thin rails keep their distant outline without casting a second coarse shadow', () => {
+  const crossing = definePlace({ id: 'handrail', floor: 0, origin: [62, 62] }, {
+    skin({ make }) {
+      const sections = make.sections()
+      sections.beam(0x888877, [-6, 4, 4], [6, 4, -4], .09, .08)
+      sections.box(0x333366, 0, 2, 0, 24, 2, 8)
+    },
+  })
+  const { distant, tiles } = catalog([crossing])
+  assert.equal(distant[0].triangles, 24)
+  assert.equal(distant[0].shadows, 12)
+  assert.equal(tiles[0].shadows, 24)
 })
 
 test('a glass panel cannot suppress shadows from the walls in its tile', () => {

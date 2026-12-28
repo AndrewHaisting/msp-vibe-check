@@ -1,19 +1,15 @@
-import { bluffStreet } from '../trails/bluff.js'
 import { tenth } from './tenth.js'
 import { numberNine } from './nine-steel.js'
 import { washington } from './washington.js'
 import { universityFrame, westEnd, transitEnd, approachLevel, trainAt, transitLane, onCampus } from '../geography/campus.js'
 import { letters } from './type.js'
 import { sides } from '../library/spans.js'
-import { saintAnthony } from './freeway.js'
 
 export function university(works,scene,signs) {
   numberNine(scene,works,signs,fender)
   washington(scene,works,signs)
   greenLine(works)
-  saintAnthony(scene, works)
   tenth(scene, works, signs)
-  bluffStreet(scene, works)
 }
 
 function fender(site, t) {

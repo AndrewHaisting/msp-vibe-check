@@ -57,7 +57,10 @@ function skyline(survey) {
           rgb=tint*mix(stone,vec3(.032,.044,.083)*(.67+.63*level),night);
           if(glow==199.)rgb*=1.-.49*smoothstep(.92,.99,n.y);
           air=mix(vec3(.49,.54,.63),vec3(.037,.046,.082),night);
-        }else if(glow>1.)rgb+=tint*(glow-2.)*.12*night;
+        }else if(glow>=174.){
+          float grazing=mix(1.,.082,abs(n.y));
+          rgb+=vec3(.022,.152,1.)*tint*(glow-173.5)*.1*night*grazing;
+        }else if(glow>1.)rgb+=tint*(glow+max(0.,glow-149.)-2.)*.12*night;
         float fog=depth*${hazeGLSL};
         gl_FragColor=vec4(mix(air,rgb,exp(-fog*fog)),1.);
         #include <tonemapping_fragment>

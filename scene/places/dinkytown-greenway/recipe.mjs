@@ -15,8 +15,13 @@ function alongPath(context) {
 }
 
 const id = 'dinkytown-greenway'
+function paintOrder({ start }) {
+  const universityApproach = start.x === 1145.5 && start.z === -1098.5
+  return universityApproach ? -1 : 0
+}
+
 function street(context) {
-  pave(context, id)
+  pave(context, id, { paintOrder })
 }
 
 export const site = definePlace({

@@ -4,6 +4,8 @@ import { gunzipSync } from 'node:zlib'
 import { publish } from '../scene/engine/world.mjs'
 import { readSheets } from '../scene/engine/surfaces.js'
 import { crossingHeight, surveyDecks } from '../scene/geography/floors.js'
+import { bluffWest, bluffEast, bluffPoint } from '../scene/geography/interstate-35w.js'
+import { site as tunnel } from '../scene/places/bluff-street-tunnel/recipe.mjs'
 import { graco, passage, plymouth, rice } from '../scene/geography/plymouth.js'
 import { site } from '../scene/places/plymouth-avenue-bridge/recipe.mjs'
 
@@ -49,5 +51,49 @@ test('Plymouth carries the lamp field, lane coordinates and walkable deck across
       bed.dispose()
     }
     assert.ok(shared >= 3)
+  }
+})
+
+test('Bluff Street keeps its roof above the floor and carries the lining through the tile edge', () => {
+  for (const width of [64, 128, 192]) {
+    const packets = new Map()
+    const { tiles } = publish((name, data) => packets.set('./' + name, data), [tunnel], undefined, undefined, width)
+    surveyDecks(tiles)
+    for (let i = 1; i < 800; i++) {
+      const station = bluffWest + (bluffEast - bluffWest) * i / 800
+      for (const offset of [-2.88, 0, 2.88]) {
+        for (const level of [0, 3.89]) {
+          const [x, y, z] = bluffPoint(station, offset, level)
+          assert.ok(Math.abs(crossingHeight(x, z, y) - y) < .003)
+        }
+      }
+    }
+    surveyDecks([])
+
+    const edges = new Map()
+    let shared = 0
+    for (const { key, sheets } of tiles) {
+      if (!sheets) continue
+      const bed = readSheets(sheets, gunzipSync(packets.get(sheets.url)))
+      for (const { page, shape } of bed.rows) {
+        assert.equal(page.surface, 'lining')
+        assert.ok(page.owners.length && page.owners.every(id => id === tunnel.id))
+        const { position, profile } = shape.attributes
+        for (let i = 0; i < position.count; i++) {
+          const x = position.getX(i), z = position.getZ(i)
+          if (x % width && z % width) continue
+          const at = [x, position.getY(i), z].join()
+          const values = [profile.getX(i), profile.getY(i), profile.getZ(i)]
+          const neighbor = edges.get(at)
+          if (neighbor && neighbor.key !== key) {
+            for (const [j, value] of values.entries()) assert.ok(Math.abs(value - neighbor.values[j]) < .0001)
+            shared++
+          }
+          edges.set(at, { key, values })
+        }
+      }
+      bed.dispose()
+    }
+    if (width !== 192) assert.ok(shared >= 6)
   }
 })

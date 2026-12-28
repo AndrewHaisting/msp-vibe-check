@@ -1,5 +1,7 @@
 import * as T from 'three'
 
+export const distanceScales = [500, 256, 128, 64, 32]
+
 export function readDistant(page, bytes) {
   if (bytes.length < 6 || bytes.length % 2 || bytes.byteOffset % 2) throw Error('Truncated distant page')
   const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true)
@@ -14,7 +16,7 @@ export function readDistant(page, bytes) {
   let start = 0, cursor = 0
   for (const row of ranges) {
     const { size, count, left, top, scale = 32 } = row
-    if ((scale !== 32 && scale !== 64 && scale !== 128) ||
+    if (!distanceScales.includes(scale) ||
         !Number.isInteger(size) || !Number.isInteger(count) || size < 1 || size > 65535 || count < 3 || count % 3 ||
         start + size > vertices || cursor + count > index.length || row.sources?.length !== row.ends?.length ||
         row.ends?.at(-1) !== count / 3 || !Number.isFinite(left) || !Number.isFinite(top))

@@ -21,7 +21,7 @@ export function plantWalk({ landscape }, path) {
   for (const margin of walkMargins(path)) landscape.margin(...margin)
 }
 
-export function pave(context, path, buildBridge = trailCrossing) {
+export function pave(context, path, { buildBridge = trailCrossing, paintOrder } = {}) {
   const { make, local } = context
   prepareTerrain()
   plantWalk(context, path)
@@ -42,7 +42,9 @@ export function pave(context, path, buildBridge = trailCrossing) {
       if (i >= 6) indices.push(start, start + i / 3 - 1, start + i / 3)
     }
   })
-  for (run of walkSurvey(path)) {
+  const strips = walkSurvey(path)
+  const ordered = paintOrder ? strips.toSorted((a, b) => paintOrder(a) - paintOrder(b)) : strips
+  for (run of ordered) {
     const projection = run.bridge && !run.start.station && buildBridge(context, run.bridge)
     const surface = projection ? { ...layout, projection } : layout
     vertices = []

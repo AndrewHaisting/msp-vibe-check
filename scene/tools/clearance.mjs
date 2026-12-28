@@ -219,7 +219,7 @@ for(const [t,s,h] of [[tenthEast,-1,3.177],[tenthWest,1,6.546]]){
  }
 }
 scene.updateMatrixWorld(true)
-const bridges = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing'].includes(page.surface), catalog)
+const bridges = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining'].includes(page.surface), catalog)
 const plymouthWorks = bridges.children.filter(mesh => mesh.userData.owners.includes('plymouth-avenue-bridge'))
 assert.ok(plymouthWorks.length>=2)
 for(let j=0;j<=725;j++){
@@ -251,7 +251,8 @@ for(const d of [-1.22,0,1.22])for(const y of [.52,1.63,2.5]){
  const hit=new Raycaster(p,q.normalize(),0,distance).intersectObjects(plymouthWorks,false)[0]
  assert.ok(!hit,'Rice trail at '+d+', '+y+' obstructed by '+hit?.object.name+' at '+hit?.distance)
 }
-const bluffWorks=scene.children.filter(child=>/^(Bluff Street|I-35W)/.test(child.name))
+const bluffWorks = bridges.children.filter(mesh => mesh.userData.owners.some(id =>
+  ['st-anthony-falls-bridge', 'bluff-street-tunnel', 'university-avenue-overpass'].includes(id)))
 assert.ok(bluffWorks.length>=4)
 for(const d of [-2.43,-1.28,0,1.295,2.467])for(const y of [.38,1.66,2.671,3.016]){
  p.fromArray(bluffPoint(bluffWest,d,y))

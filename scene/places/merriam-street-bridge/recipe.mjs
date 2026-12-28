@@ -8,7 +8,7 @@ const [{ bridge }] = walkSurvey(id)
 const [start] = bridge.line
 
 function truss(context) {
-  pave(context, id, islandSpan)
+  pave(context, id, { buildBridge: islandSpan })
 }
 
 export const site = definePlace({
