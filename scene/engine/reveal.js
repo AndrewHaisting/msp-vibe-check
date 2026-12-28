@@ -27,3 +27,18 @@ export const revealTest = `
     if(presence<1.&&${screenSample}>=presence)discard;
   #endif
 `
+
+export function fadeMaterial(material) {
+  const compile = material.onBeforeCompile
+  const key = material.customProgramCacheKey()
+  material.customProgramCacheKey = () => key + '|fade'
+  material.onBeforeCompile = function (shader, renderer) {
+    compile.call(this, shader, renderer)
+    shader.vertexShader = 'attribute float tileOpacity; varying float presence;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n presence=tileOpacity;')
+    shader.fragmentShader = 'varying float presence;\n' +
+      shader.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + revealTest)
+  }
+  material.userData.tileFade = true
+  return material
+}

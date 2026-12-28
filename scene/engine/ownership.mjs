@@ -20,7 +20,9 @@ export function checkGround(sites) {
   for (const site of sites) {
     const survey = site.surround ?? site.coverage
     const areas = site.graded ? [survey] : []
-    for (const rect of areas.concat(site.openings ?? [])) {
+    for (const rect of areas.concat(site.openings ?? [], site.claims ?? [])) {
+      if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isFinite) ||
+          rect[0] >= rect[2] || rect[1] >= rect[3]) throw Error('Invalid ground parcel in ' + site.id)
       const shape = parcel(site, rect)
       for (const other of owners) {
         if (other.id === site.id || separate(shape, other) || separate(other, shape)) continue

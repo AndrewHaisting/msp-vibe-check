@@ -1,4 +1,6 @@
+import { revealTest, bindReveal } from '../engine/reveal.js'
 import { relief } from './relief.js'
+import { parkFloor } from '../geography/parkway-grade.js'
 import { avenueFloor } from '../geography/hennepin-approaches.js'
 import { cutUniforms, districtGround, replaceSurface } from '../engine/grade.js'
 import { sunGLSL } from '../environment/sun.js'
@@ -17,7 +19,7 @@ export function surveyPatches(scene, maps, shadows, night) {
   const material = new T.ShaderMaterial({
     uniforms: {
       ...T.UniformsUtils.clone(T.UniformsLib.lights),
-      ...district(maps, shadows, night), amount,
+      ...district(maps, shadows, night), amount, presence: { value: 1 },
     },
     lights: true, depthWrite: false, transparent: true,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
@@ -37,7 +39,7 @@ export function surveyPatches(scene, maps, shadows, night) {
       }`,
     fragmentShader: `
       varying vec3 site, slope;
-      uniform float amount;
+      uniform float amount, presence;
       #include <common>
       #include <packing>
       #include <bsdfs>
@@ -46,6 +48,7 @@ export function surveyPatches(scene, maps, shadows, night) {
       #include <shadowmask_pars_fragment>
       ${projection}
       void main(){
+        ${revealTest}
         vec3 c=plateau(site,normalize(slope),getShadowMask());
         gl_FragColor=vec4(c,amount);
         #include <tonemapping_fragment>
@@ -56,25 +59,29 @@ export function surveyPatches(scene, maps, shadows, night) {
   scene.traverse(obj => {
     if (obj.material?.userData.survey) patches.push(obj)
   })
-  const copies = patches.map(source => {
+  material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => bindReveal(material, mesh.parent)
+  function project(source) {
     const drape = new T.Mesh(source.geometry, material)
     drape.renderOrder = 20
     drape.receiveShadow = true
     drape.layers.set(1)
     source.add(drape)
     return drape
-  })
-  return height => {
+  }
+  const copies = patches.map(project)
+  function cover(height) {
     amount.value = T.MathUtils.smoothstep(height, 86, 260)
     for (const obj of copies) obj.visible = amount.value > 0
   }
+  cover.project = project
+  return cover
 }
 
 export function terrain(scene, maps, shadows, night) {
   const { xyz, strata, index, surface, dist } = relief()
   const geo = new T.BufferGeometry()
   overlays.length = 0
-  overlays.push(avenueFloor)
+  overlays.push(avenueFloor, parkFloor)
   const mat = new T.MeshLambertMaterial()
   const replacement = scene.userData.ground = districtGround((x, z) => ground(x, z), mat)
   indexGround(xyz, index, replacement.height)

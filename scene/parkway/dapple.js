@@ -35,7 +35,7 @@ const shade = `
   }
 `
 
-export function canopyLight(scene, renderer, time, night) {
+export function canopyLight(scene, renderer, time, night, materials) {
   if (renderer.capabilities.maxTextureSize < 4096) return
   const map = new T.WebGLRenderTarget(4096, 1024, {
     format: T.RedFormat, depthBuffer: false, generateMipmaps: true,
@@ -64,7 +64,7 @@ export function canopyLight(scene, renderer, time, night) {
         gl_FragColor=vec4(1.,0.,0.,smoothstep(.18,.74,alpha)*.86);
       }`,
   })
-  const receivers = new Set()
+  const receivers = new Set(materials.filter(material => material?.userData?.dappled))
   scene.traverse(obj => {
     if (obj.userData.walkCanopy) {
       obj.castShadow = false

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
 import test from 'node:test'
-import { MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three'
+import { PerspectiveCamera, MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three'
 import { definePlace } from '../scene/places/define.mjs'
 import { tileIndex } from '../scene/engine/space.js'
 import { readSheets, surfaceLayer } from '../scene/engine/surfaces.js'
 import { shapeSource } from '../scene/engine/shapes.js'
+import { pavingStrips } from '../scene/library/strips.mjs'
+import { fadeMaterial } from '../scene/engine/reveal.js'
 import { publish } from '../scene/engine/world.mjs'
 
 const layout = {
@@ -82,5 +84,65 @@ test('at 700 m the surface uses the tile budget and keeps both source hits throu
   assert.equal(layer.select(candidates, cache, null, 900, { draws: 4, memory: 1000000 }).draws, 1)
   assert.equal(scene.children.length, 1)
   assert.equal(layer.select(candidates, cache, null, 900, { draws: 4, memory: 1 }).draws, 0)
+  assert.equal(scene.children.length, 0)
+})
+
+function slopedWalk(id, claim, heading = Math.PI / 2) {
+  function walkway(builder) {
+    builder.make.reserveGround(claim)
+    const path = pavingStrips(builder, 'slabs', { survey: true })
+    path.add([[-4, -1, 2], [0, 0, 6], [4, 1, 10]].map(([x, y, s]) =>
+      [[x, y, 1, s, 0, 0, 2], [x, y, 3, s, 2, 2, 0]]))
+    path.finish()
+  }
+  return definePlace({ id, origin: [1, 2], heading, floor: 0 }, { skin: walkway })
+}
+
+test('a graded strip reserves its rotated parcels even without replacing the survey mesh', () => {
+  const park = slopedWalk('promenade', [-1, -5, 1, 3])
+  const build = bounds => publish(() => {}, [park, slopedWalk('ramp', bounds)])
+  assert.doesNotThrow(() => build([1, -5, 3, 3]))
+  assert.throws(() => build([.99, -5, 3, 3]), /promenade and ramp/)
+  assert.throws(() => build([1, 1, 2, 1]), /Invalid ground parcel/)
+})
+
+test('the survey overlay follows the pavement, slope and fade on both sides of a tile cut', () => {
+  const assets = new Map()
+  const walk = slopedWalk('landing', [-1, -5, 1, 3], .28)
+  const { tiles } = publish((name, bytes) => assets.set('./' + name, bytes), [walk])
+  assert.equal(tiles.length, 2)
+  tileIndex(tiles)
+  const cache = { want: page => ({ value: readSheets(page, gunzipSync(assets.get(page.url))) }) }
+  const materials = { slabs: fadeMaterial(new MeshBasicMaterial()) }
+  const scene = new Scene()
+  const cover = { project(mesh) { return { source: mesh.geometry } } }
+  const layer = surfaceLayer(scene, { materials, renderer: { domElement: { height: 900 } }, cover })
+  const lens = new PerspectiveCamera(60, 1, .1, 5000)
+  lens.position.set(0, 160, 2)
+  lens.lookAt(0, 0, 2)
+  lens.updateMatrixWorld()
+  const work = { preparing: false, begin: () => true }
+  const candidates = tiles.map(tile => ({ tile, distance: tile.box.distanceToPoint(lens.position) }))
+  assert.equal(layer.select(candidates, cache, lens, 900, { draws: 20, memory: 1000000 }).draws, 4)
+  layer.update(lens.position, work)
+  for (const mesh of scene.children) {
+    const { normal, uv, position, tileOpacity } = mesh.geometry.attributes
+    assert.ok(tileOpacity.getX(0) > 0 && tileOpacity.getX(0) < 1)
+    assert.equal(mesh.userData.overlay.source, mesh.geometry)
+    assert.ok(mesh.userData.overlay.visible)
+    assert.equal(mesh.material, materials.slabs)
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i)
+      assert.ok(Math.abs(uv.getX(i) - x - 6) < 1e-5)
+      assert.ok(Math.abs(position.getY(i) - x * .25) < 1e-5)
+      assert.ok(Math.abs(normal.getX(i) + 1 / Math.sqrt(17)) < 1e-5)
+      assert.ok(Math.abs(normal.getY(i) - 4 / Math.sqrt(17)) < 1e-5)
+      assert.ok(Math.abs(normal.getZ(i)) < 1e-5)
+    }
+  }
+  assert.equal(scene.children.length, 2)
+  layer.update(new Vector3(0, 2, 2), { ...work, preparing: true })
+  assert.ok(scene.children.every(mesh => mesh.geometry.attributes.tileOpacity.getX(0) === 1 && !mesh.userData.overlay.visible))
+  layer.reset()
   assert.equal(scene.children.length, 0)
 })

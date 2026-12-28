@@ -1,5 +1,4 @@
 import { first, last, edgeZ } from './geography/parkway.js'
-import { parkFloor } from './geography/parkway-grade.js'
 import { overlays } from './geography/ground.js'
 import * as T from 'three'
 import plan from './plan.json'
@@ -42,7 +41,6 @@ export function wall(x) {
 }
 
 function riverwalk(scene, m, lamps) {
-  overlays.push(parkFloor)
   overlays.push((x, z) => {
     if (x < -169.4 || x >= first || z < 50 || z > 238) return -Infinity
     const d = z - wall(x)

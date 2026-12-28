@@ -61,8 +61,20 @@ export function drawShape(page, shape, material) {
     }
   }
   if (material?.isMeshStandardMaterial || material?.lights) mesh.receiveShadow = true
+  if (material?.userData.tileFade && !shape.attributes.tileOpacity) {
+    const amount = new T.InstancedBufferAttribute(new Float32Array([1]), 1, false, page.instance ? page.count : 1)
+    shape.setAttribute('tileOpacity', amount.setUsage(T.DynamicDrawUsage))
+  }
   if (!page.reflect) mesh.layers.set(1)
   return mesh
+}
+
+export function showShape(mesh, amount) {
+  mesh.userData.opacity = amount
+  const buffer = mesh.geometry.attributes.tileOpacity
+  if (!buffer || buffer.array[0] === Math.fround(amount)) return
+  buffer.array[0] = amount
+  buffer.needsUpdate = true
 }
 
 export function shapeSource(page, hit, target) {

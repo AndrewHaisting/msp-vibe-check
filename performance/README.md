@@ -36,6 +36,10 @@ For a lamp or bench on a mapped street, take the builder context and call `const
 
 Mapped [street reaches](../scene/geography/walks.mjs) join the survey before it is divided among places. [Pave](../scene/library/pave.mjs) follows the measured triangles. It carries the width, surface and distance along the original path through a tile cut. A click on the shared draw still resolves to the contributing builder. The paving can stay in view after nearby street furniture has faded.
 
+The [West River promenade](../scene/places/west-river-promenade/recipe.mjs) spans 694 m along one grade, from the upper park to the Water Works junction. The curb, lawn, bike lane and seat use the same stations and crossing cuts. Keep them together so that a bend cannot separate the edges. Use [pavingStrips](../scene/library/strips.mjs) with surveyed rows of positions, distances along and across the path, and margins. The compiler interpolates the original normals and distances at each cut. Set `survey: true` for the aerial overlay.
+
+If the river terrain already accounts for the grade, call `make.reserveGround([left, front, right, back])` in local coordinates for the occupied area. A winding strip can reserve several rectangles. They may meet a neighboring survey edge. An overlap with another place’s ground or underground opening fails compilation. This reserves the area without changing the river’s elevations.
+
 ### Choosing the size of a place
 
 Start with a name someone could use to arrange a meeting. A garden, a theater and a bridge can each have one recipe. **About 30–230 m on the long side** covers six of the first eight places. Use that range as a starting point. The compiler owns the grid. Moving a joint or changing the tile width should never change the list of places.

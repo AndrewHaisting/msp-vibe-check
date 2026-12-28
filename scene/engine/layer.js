@@ -7,6 +7,7 @@ import { lettering } from '../library/letters.js'
 import { poseTable } from './poses.js'
 import { writeTransforms } from './instances.js'
 import { assemble } from './mesh.js'
+import { showShape } from './shapes.js'
 
 export function layer(parent, site, manifest, tools, atlas, survey) {
   const { renderer, night, compact, toSun, grain } = tools
@@ -205,7 +206,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
         const projected = row.reach / Math.max(.05, row.bounds.distanceToPoint(eye))
         amount = Math.min(amount, row.opacity, T.MathUtils.smoothstep(projected, .7, 1))
       }
-      for (const mesh of row.meshes) mesh.userData.opacity = amount
+      for (const mesh of row.meshes) showShape(mesh, amount)
     }
     const frame = { blend: !work.preparing }
     for (const rows of layers.values()) {

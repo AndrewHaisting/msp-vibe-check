@@ -26,7 +26,7 @@ export function atmosphere(scene, renderer, maps, night, illumination) {
   const time = { value: 0 }
   const { focus, light } = skyDome(scene, renderer, night, time, maps, illumination)
   function finish(local, shadows, finishes) {
-    canopyLight(local, renderer, time, night)
+    canopyLight(local, renderer, time, night, Object.values(finishes))
     const reflect = river(local, renderer, night, time, shadows)
     stableShadows(scene, Object.values(finishes))
     return reflect

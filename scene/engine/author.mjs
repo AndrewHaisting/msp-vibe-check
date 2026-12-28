@@ -13,7 +13,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   const landscape = plots(), primitives = [], decks = []
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
-  const rooms = [], walks = []
+  const rooms = [], walks = [], claims = []
   const emitters = []
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
@@ -39,6 +39,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
       }
       make.geometry = (style, data, index) => primitives.push(primitive(style, data, index, trace()))
       make.sections = options => sections(make.geometry, origin, heading, options)
+      make.reserveGround = bounds => claims.push(bounds)
       make.floor = (...args) => walks.push(walkSurface(...args))
       make.deck = rows => {
         const valid = p => p.length === 3 && p.every(Number.isFinite)
@@ -63,5 +64,5 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   }
   recipe(group)
   print.finish()
-  return { fixtures, emitters, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks }
+  return { fixtures, emitters, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
 }

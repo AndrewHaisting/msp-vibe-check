@@ -1,7 +1,7 @@
 import { Frustum, Matrix4, MathUtils } from 'three'
 import { advanceReveal } from './reveal.js'
 import { readTile } from './packet.js'
-import { readShape, drawShape } from './shapes.js'
+import { readShape, drawShape, showShape } from './shapes.js'
 
 export function readSheets(directory, bytes) {
   const [{ pages }] = readTile(bytes)
@@ -12,7 +12,7 @@ export function readSheets(directory, bytes) {
   return { rows, dispose() { for (const { shape } of rows) shape.dispose() } }
 }
 
-export function surfaceLayer(parent, { materials, renderer }) {
+export function surfaceLayer(parent, { materials, renderer, cover }) {
   const active = new Map()
   const view = new Frustum(), screen = new Matrix4()
 
@@ -40,14 +40,15 @@ export function surfaceLayer(parent, { materials, renderer }) {
     const keep = new Set()
     for (const { tile, distance, range } of choices) {
       const page = tile.sheets
-      if (draws + page.draws > limits.draws * .28 || memory + page.memory > limits.memory * .25) continue
-      draws += page.draws
+      const cost = page.draws + (camera?.position.y > 86 ? page.overlays ?? 0 : 0)
+      if (draws + cost > limits.draws * .48 || memory + page.memory > limits.memory * .3) continue
+      draws += cost
       memory += page.memory
       keep.add(tile.key)
       if (!active.has(tile.key)) active.set(tile.key, { tile })
       const job = active.get(tile.key)
       job.entry = cache.want(page, distance)
-      job.range = range
+      job.scale = scale
     }
     for (const key of active.keys()) if (!keep.has(key)) retire(key)
     return { draws, memory }
@@ -69,14 +70,21 @@ export function surfaceLayer(parent, { materials, renderer }) {
         job.meshes = unit.rows.map(({ page, shape }) => {
           const mesh = drawShape(page, shape, materials[page.surface])
           mesh.userData.source = { page, tile: key }
+          if (page.survey) mesh.userData.overlay = cover.project(mesh)
           parent.add(mesh)
           return mesh
         })
       }
       if (advanceReveal(job, work.preparing)) fading++
       const depth = job.tile.box.distanceToPoint(eye)
-      const opacity = Math.min(job.opacity, 1 - MathUtils.smoothstep(depth, job.range, job.range + 96))
-      for (const mesh of job.meshes) mesh.userData.opacity = opacity
+      for (const mesh of job.meshes) {
+        const range = mesh.userData.source.page.range * job.scale
+        const opacity = Math.min(job.opacity, 1 - MathUtils.smoothstep(depth, range, range + 96))
+        mesh.visible = opacity > 0
+        showShape(mesh, opacity)
+        const overlay = mesh.userData.overlay
+        if (overlay) overlay.visible = eye.y > 86
+      }
     }
     return { fading, waiting }
   }

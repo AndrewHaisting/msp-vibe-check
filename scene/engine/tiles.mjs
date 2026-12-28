@@ -98,7 +98,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   let alternative
   if (distant) {
     const version = compose(distant, site)
-    if (version.walks.length || version.lettering.length || version.placements.length)
+    if (version.walks.length || version.lettering.length || version.placements.length || version.claims?.length)
       throw Error('Use surfaces and lamps in a distant builder for ' + site.id)
     alternative = divide(site, version, width)
     for (const [key, cell] of alternative) {
@@ -139,7 +139,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     pavingGrid: sampleGround(parts, site, ground),
   }
   const lamps = content.fixtures.concat(pools(placements))
-  return { record: { site: descriptor, packets, fragments, lamps }, body }
+  return { record: { site: descriptor, packets, fragments, lamps, claims: content.claims }, body }
 }
 
 function lampsInWorld(records) {
@@ -183,7 +183,7 @@ export function planTiles(records) {
     if (ids.has(id)) throw Error('Invalid or duplicate place ' + id)
     ids.add(id)
   }
-  checkGround(sites)
+  checkGround(records.map(({ site, claims }) => ({ ...site, claims })))
   const lamps = lampsInWorld(records)
   const tiles = new Map()
   for (const { site, fragments } of records) for (const [key, { clip, hash, content, bounds }] of fragments) {

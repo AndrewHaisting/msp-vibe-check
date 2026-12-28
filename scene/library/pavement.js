@@ -1,4 +1,4 @@
-import { rootMap } from './basins.js'
+import { rootMap } from '../parkway/basins.js'
 import { surface } from '../model.js'
 
 const grain = `

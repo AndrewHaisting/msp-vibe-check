@@ -68,7 +68,7 @@ export async function createWorld(renderer) {
   const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
-  Object.assign(finishes, local.userData.sections, lampLight(phase), {
+  Object.assign(finishes, local.userData.sections, local.userData.promenade, lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase),
     print: local.userData.print, netting: netting(local, phase),
@@ -80,7 +80,7 @@ export async function createWorld(renderer) {
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
   const floors = walkways(local.userData.ground)
-  const districts = stream(local, { renderer, sun, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
+  const districts = stream(local, { renderer, sun, cover, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   draw.compile(scene, lens)

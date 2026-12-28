@@ -5,12 +5,20 @@ import { encodeManifest } from './manifest.js'
 import { packet } from './packet.js'
 
 function project({ layout, data, index, sources, ends }, site) {
-  const { world } = frame(site)
+  const { c, s, world } = frame(site)
+  const normal = layout.attributes.normal
+  if (normal && (normal !== 3 || Object.keys(layout.attributes)[1] !== 'normal'))
+    throw Error('Expected surface normals after positions')
   const bounds = emptyBox()
   for (let i = 0; i < data.length; i += layout.stride) {
     const [x, z] = world(data[i], data[i + 2])
     data[i] = x
     data[i + 2] = z
+    if (normal && s) {
+      const x = data[i + 3], z = data[i + 5]
+      data[i + 3] = c * x + s * z
+      data[i + 5] = c * z - s * x
+    }
     extend(bounds, data[i], data[i + 1], data[i + 2])
   }
   return { layout, data, index, bounds, source: { id: site.id, sources, ends } }
@@ -37,7 +45,7 @@ export function groundSheets(inputs, layers, save) {
     if (!input.meshes?.some(row => row.layout.drape)) continue
     input.meshes = input.meshes.filter(row => {
       if (!row.layout.drape) return true
-      if (row.layout.cast || row.layout.instance || row.layout.attributes.normal)
+      if (row.layout.cast || row.layout.instance)
         throw Error('A draped surface needs positions and ground attributes')
       rows.push(project(row, layers[i]))
       return false
@@ -55,5 +63,6 @@ export function groundSheets(inputs, layers, save) {
   const raw = packet([header.body], buffers)
   const memory = pages.reduce((size, page) => size + page.memory, header.memory)
   const range = Math.max(...pages.map(page => page.range))
-  return { type: 'drape', ...save(raw), memory, range, draws: pages.length }
+  const overlays = pages.filter(page => page.survey).length || undefined
+  return { type: 'drape', ...save(raw), memory, range, draws: pages.length, overlays }
 }
