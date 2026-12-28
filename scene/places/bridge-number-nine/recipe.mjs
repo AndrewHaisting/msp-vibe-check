@@ -1,8 +1,10 @@
-import { nineAt, nineEast, nineWest, nineFrame, nineLevel as y } from '../geography/nine.js'
-import { greenway } from './nine-deck.js'
-import { shaft, sections } from '../library/webs.js'
-import { trim, orient } from '../library/craft.js'
-import { sides, signals } from '../library/spans.js'
+import { definePlace } from '../define.mjs'
+import { fender } from './fender.mjs'
+import { nineAt, nineEast, nineWest, nineFrame, nineLevel as y } from '../../geography/nine.js'
+import { greenway } from './greenway.mjs'
+import { shaft, sections } from '../../library/webs.js'
+import { orient } from '../../library/craft.js'
+import { sides, signals } from '../../library/spans.js'
 
 const iron = 0x4c3b31,
   cap = 0x795645,
@@ -231,10 +233,10 @@ function pipes(site, fine) {
   site.box(0x727271, u, -7.172, z, 2.267, 0.152, 2.743)
   site.box(0x544c47, u, -8.611, z - 1.311, 1.281, 1.935, 0.106)
 }
-export function numberNine(scene, works, signs, fender) {
-  const site = works.site('Bridge No. 9', ...nineFrame),
-    fine = works.site('Bridge No. 9 · lacing', ...nineFrame)
-  greenway(scene, works, site, signs)
+function numberNine(context) {
+  const site = context.make.sections({ riveted: true })
+  const fine = context.make.sections({ riveted: true, range: 221 })
+  greenway(context, site)
   for (const [i, t] of axes.entries()) {
     foot(site, i)
     if (i === 3) fender(site, t)
@@ -257,6 +259,9 @@ export function numberNine(scene, works, signs, fender) {
   pipes(site, fine)
   signals(site, y - 8.25, 7.81, -44.16, 34.9)
   site.shadow(8.11, y)
-  site.finish()
-  trim(fine, 221)
 }
+
+export const site = definePlace({
+  id: 'bridge-number-nine', origin: nineFrame.slice(0, 2),
+  heading: Math.atan2(nineFrame[2], nineFrame[3]), floor: y,
+}, { skin: numberNine })

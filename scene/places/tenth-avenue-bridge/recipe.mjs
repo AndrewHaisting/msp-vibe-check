@@ -1,7 +1,8 @@
-import { tenthFrame, tenthEast, tenthWest, tenthBents, tenthPath } from '../geography/tenth.js'
-import { arcade, sections, web } from '../library/webs.js'
-import { tenthRide } from './tenth-ride.js'
-import { sides } from '../library/spans.js'
+import { definePlace } from '../define.mjs'
+import { tenthFrame, tenthEast, tenthWest, tenthBents, tenthPath } from '../../geography/tenth.js'
+import { arcade, sections, web } from '../../library/webs.js'
+import { tenthRide } from './bikeway.mjs'
+import { sides } from '../../library/spans.js'
 
 const arches = [-162.31, -128.72, -93.81, -5.276, 83.442, 116.807, 149.546, 181.401]
 const limestone = 0xb4a998,
@@ -131,8 +132,8 @@ function landings(site) {
     }
   }
 }
-export function tenth(scene, works, signs) {
-  const site = works.site('Tenth Avenue', ...tenthFrame)
+function tenth(context) {
+  const site = context.make.sections()
   ribs(site)
   girders(site, [tenthEast, -227.847, -202.37, -180.11, arches[0]])
   girders(site, [arches.at(-1), ...tenthBents, tenthWest])
@@ -143,7 +144,11 @@ export function tenth(scene, works, signs) {
       site.box(0x383337, ...point(s * 10.407, -0.971), 0.56, 0.747, 0.739)
       site.lamp(...point(s * 10.687, -0.934), t === -49.543 ? 0x1aff8d : 0xff1e11, 0.399, 13.3)
     }
-  tenthRide(scene, works, site, signs, arches)
+  tenthRide(context, site, arches)
   site.shadow(21.02, riverDatum)
-  site.finish()
 }
+
+export const site = definePlace({
+  id: 'tenth-avenue-bridge', origin: tenthFrame.slice(0, 2),
+  heading: Math.atan2(tenthFrame[2], tenthFrame[3]), floor: row(0).y,
+}, { skin: tenth })

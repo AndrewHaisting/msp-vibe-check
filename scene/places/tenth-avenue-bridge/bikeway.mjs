@@ -4,18 +4,13 @@ import {
   tenthEast,
   tenthWest,
   tenthPath,
-  tenthFrame,
   median,
   track,
   trackCenter,
-} from '../geography/tenth.js'
-import { surfacing } from '../trails/deck.js'
-import { deckFloor } from '../geography/floors.js'
-import { stencil, trackMark } from '../library/lanes.js'
-import { trim } from '../library/craft.js'
-import { markStrip } from '../geography/lines.js'
-import { toSun } from '../environment/sky.js'
-import { sides } from '../library/spans.js'
+} from '../../geography/tenth.js'
+import { deckSurface } from '../../library/deck-surface.mjs'
+import { stencil, trackMark } from '../../library/lanes.js'
+import { sides } from '../../library/spans.js'
 
 const outer = 10.491,
   edge = 10.185
@@ -106,9 +101,10 @@ function arrows(signs) {
     }
   }
 }
-export function tenthRide(scene, works, site, signs, arches) {
-  const fine = works.site('Tenth Avenue · concrete balusters', ...tenthFrame)
-  const surface = surfacing(scene, works.night, 'Southeast 10th Avenue Bikeway')
+export function tenthRide(context, site, arches) {
+  const { make, landscape, signs } = context
+  const fine = make.sections({ range: 317 })
+  const surface = deckSurface(context)
   const stations = [
     tenthEast,
     -236.366,
@@ -149,8 +145,7 @@ export function tenthRide(scene, works, site, signs, arches) {
       const t = a + ((b - a) * j) / n
       const row = tenthPath.at(t)
       const { point, world, dx, dz } = row
-      const across = toSun.x * dz - toSun.z * dx,
-        along = toSun.x * dx + toSun.z * dz
+      const across = [dz, -dx], along = [dx, dz]
       const slice = { ...row, first: [] }
       for (let k = 0; k < strips.length; k++) {
         const [l, r, y] = strips[k]
@@ -161,7 +156,7 @@ export function tenthRide(scene, works, site, signs, arches) {
       }
       if (prev) {
         parapet(site, fine, prev, row, phase)
-        markStrip(prev, row, 10.361)
+        landscape.clear(prev, row, 10.361)
       }
       if (j === n || !j) {
         if (t !== tenthWest) for (const s of sides) standard(site, fine, point, s)
@@ -187,8 +182,6 @@ export function tenthRide(scene, works, site, signs, arches) {
     ribbon(u - 0.404, u + 0.404, -0.542, -0.362, 0xb8a893, 0.896, 0.024)
     ribbon(u - 0.281, u + 0.281, 1.321, 1.352, 0x756a5c, 0.74)
   }
-  for (const floor of floors) deckFloor(floor)
-  if (signs) arrows(signs)
-  trim(fine, 317)
-  surface.finish()
+  for (const floor of floors) make.deck(floor)
+  arrows(signs)
 }

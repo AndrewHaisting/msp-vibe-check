@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
+import { author } from '../scene/engine/author.mjs'
+import { nineAt } from '../scene/geography/nine.js'
+import { tenthPath } from '../scene/geography/tenth.js'
+import { site as nine } from '../scene/places/bridge-number-nine/recipe.mjs'
+import { site as tenth } from '../scene/places/tenth-avenue-bridge/recipe.mjs'
 import { publish } from '../scene/engine/world.mjs'
 import { readSheets } from '../scene/engine/surfaces.js'
 import { crossingHeight, surveyDecks } from '../scene/geography/floors.js'
@@ -95,5 +100,31 @@ test('Bluff Street keeps its roof above the floor and carries the lining through
       bed.dispose()
     }
     if (width !== 192) assert.ok(shared >= 6)
+  }
+})
+
+test('downstream bicycle and walking lanes keep the local sun basis, paint and placing line at every bend', () => {
+  for (const [site, at, deck, stamps] of [[tenth, tenthPath.at, 'bikeway', 16], [nine, nineAt, 'greenway', 14]]) {
+    const { primitives } = author(site.recipe, site)
+    const bands = primitives.filter(item => item.layout.surface === 'wearing')
+    assert.ok(bands.length > 100)
+    for (const { data, layout, source } of bands) {
+      assert.ok(source.includes('/' + deck + '.mjs:'))
+      for (let i = 0; i < data.length; i += layout.stride) {
+        const { dx, dz } = at(data[i + 4])
+        for (const [index, v] of [dz, -dx, dx, dz].entries())
+          assert.ok(Math.abs(data[i + 11 + index] - v) < 1e-6)
+      }
+    }
+    const panels = primitives.filter(item => item.layout.surface === 'print')
+    assert.equal(panels.length, stamps)
+    for (const { layout, source } of panels) {
+      assert.ok(layout.whole)
+      assert.ok(source.includes('/' + deck + '.mjs:'))
+      if (layout.image.key !== 'no9-walk') continue
+      const { commands } = layout.image
+      assert.deepEqual(commands.find(([name]) => name === 'strokeStyle'), ['strokeStyle', '#e7dccc'])
+    }
+    if (site === nine) assert.equal(panels.filter(item => item.layout.image.key === 'no9-walk').length, 6)
   }
 })

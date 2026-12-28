@@ -10,10 +10,33 @@ function record(draw, width, height) {
     paints.set(gradient, { type, points, stops })
     return gradient
   }
-  for (const method of [...methods, 'lettering', 'fitText'])
-    pen[method] = (...args) => commands.push([method, ...args])
-  for (const property of styles)
-    Object.defineProperty(pen, property, { set(value) { commands.push([property, paints.get(value) ?? value]) } })
+  let state = {
+    fillStyle: '#000000', strokeStyle: '#000000', lineCap: 'butt', lineJoin: 'miter', lineWidth: 1,
+    miterLimit: 10, font: '10px sans-serif', textAlign: 'start', textBaseline: 'alphabetic',
+    shadowColor: 'rgba(0, 0, 0, 0)', shadowOffsetX: 0, shadowOffsetY: 0, shadowBlur: 0,
+    globalAlpha: 1, globalCompositeOperation: 'source-over',
+  }
+  const saved = []
+  for (const method of [...methods, 'lettering', 'fitText']) {
+    pen[method] = (...args) => {
+      if (method === 'save') saved.push({ ...state })
+      if (method === 'restore') {
+        if (!saved.length) return
+        state = saved.pop()
+      }
+      commands.push([method, ...args])
+    }
+  }
+  for (const property of styles) {
+    Object.defineProperty(pen, property, {
+      get: () => state[property],
+      set(value) {
+        if (value == null) throw Error('Missing sign style for ' + property)
+        state[property] = value
+        commands.push([property, paints.get(value) ?? value])
+      },
+    })
+  }
   draw(pen, width, height)
   return commands
 }

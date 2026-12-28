@@ -27,6 +27,27 @@ test('a later drawing cannot change geometry or gardens and a gradient survives 
   assert.deepEqual(paints[0].stops.map(([x]) => x), [0, .63, 1])
 })
 
+test('the pedestrian stencil copies the fill into its strokes across canvas save and restore', () => {
+  function sample({ signs }) {
+    const panel = signs.stamp('walker', 108, 206, ctx => {
+      ctx.fillStyle = '#e7dccc'
+      ctx.save()
+      const fade = ctx.createLinearGradient(0, 0, 10, 0)
+      ctx.fillStyle = fade
+      ctx.strokeStyle = ctx.fillStyle
+      fade.addColorStop(0, '#332811')
+      ctx.restore()
+      ctx.strokeStyle = ctx.fillStyle
+    })
+    panel([0, 0, 0], [1, 0, 0], [0, 1, 0])
+  }
+  const { primitives } = author(group => group('skin', sample))
+  const commands = JSON.parse(JSON.stringify(primitives[0].layout.image.commands))
+  const strokes = commands.filter(([name]) => name === 'strokeStyle')
+  assert.deepEqual(strokes[0][1].stops, [[0, '#332811']])
+  assert.deepEqual(strokes[1], ['strokeStyle', '#e7dccc'])
+})
+
 test('goal net, fence and west entrance keep their own builders, heights and sections', () => {
   const panels = author(stadium.recipe, stadium).primitives.filter(p => p.layout.surface === 'netting')
   assert.equal(panels.length, 97)

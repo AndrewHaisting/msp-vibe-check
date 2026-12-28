@@ -1,12 +1,8 @@
-import { nineFrame, nineAt, nineWest, nineEast } from '../geography/nine.js'
-import { markStrip } from '../geography/lines.js'
-import { surfacing } from '../trails/deck.js'
-import { deckFloor } from '../geography/floors.js'
-import { stencil, trackMark } from '../library/lanes.js'
-import { lettering } from '../trails/markers.js'
-import { swan } from './stone-path.js'
-import { toSun } from '../environment/sky.js'
-import { trim } from '../library/craft.js'
+import { nineAt, nineWest, nineEast } from '../../geography/nine.js'
+import { deckSurface } from '../../library/deck-surface.mjs'
+import { stencil, trackMark } from '../../library/lanes.js'
+import { lettering } from '../../library/ink.js'
+import { swan } from '../../library/swan.mjs'
 
 const rose = 0xb9879d,
   milk = 0xd6b0bf,
@@ -97,9 +93,10 @@ function painted(signs) {
     }
   }
 }
-export function greenway(scene, works, site, signs) {
-  const fine = works.site('Number 9 · pickets', ...nineFrame)
-  const skin = surfacing(scene, works.night, 'Dinkytown Greenway')
+export function greenway(context, site) {
+  const { make, landscape, signs } = context
+  const fine = make.sections({ range: 176 })
+  const skin = deckSurface(context)
   const beds = [],
     foundation = []
   const outer = 3.984,
@@ -116,15 +113,14 @@ export function greenway(scene, works, site, signs) {
       const row = nineAt(t),
         p = row.point
       const { world, dx, dz } = row
-      const across = dz * toSun.x - dx * toSun.z,
-        along = dx * toSun.x + dz * toSun.z
+      const across = [dz, -dx], along = [dx, dz]
       const next = skin.row((u) => world(u), -outer, outer, t, 9, i - 1 + j / m, across, along, phase)
       if (last != null) skin.connect(last, next)
       last = next
       beds.push([world(-outer), world(outer)])
       foundation.push([p(-outer, -0.547), p(outer, -0.547), p(outer, -0.018), p(-outer, -0.018)])
       if (prev) {
-        markStrip(prev, row, 5.92)
+        landscape.clear(prev, row, 5.92)
         for (const side of sides) {
           const u = width * side
           function bar(site, tint, h, w, d, g = 1, l = 0.085) {
@@ -167,8 +163,6 @@ export function greenway(scene, works, site, signs) {
         ] })
   for (const side of sides) bollards(site, nineAt(side > 0 ? nineWest : nineEast), side)
   site.loft(0xada599, foundation, 0.883, 0.037, 3)
-  deckFloor(beds)
-  if (signs) painted(signs)
-  trim(fine, 176)
-  skin.finish()
+  make.deck(beds)
+  painted(signs)
 }
