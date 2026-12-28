@@ -125,11 +125,14 @@ export function riverSun(renderer, toSun, directional) {
   function add(meshes, target, eye) {
     layer.children = meshes
     const previous = renderer.getRenderTarget()
-    const previousState = layer.children.map(mesh => [mesh.instanceColor, mesh.visible])
+    const previousState = layer.children.map(mesh => [mesh.instanceColor, mesh.visible, mesh.count])
     const refresh = renderer.shadowMap.needsUpdate, original = renderer.autoClear
     try {
       for (const mesh of layer.children) {
-        if (mesh.isInstancedMesh) mesh.instanceColor = null
+        if (mesh.isInstancedMesh) {
+          mesh.instanceColor = null
+          if (mesh.userData.filterReflection) mesh.count = mesh.userData.source.page.count
+        }
         mesh.visible = true
       }
       renderer.shadowMap.needsUpdate = renderer.autoClear = false
@@ -138,8 +141,11 @@ export function riverSun(renderer, toSun, directional) {
     } finally {
       for (let i = 0; i < previousState.length; i++) {
         const mesh = layer.children[i]
-        const [color, visible] = previousState[i]
-        if (mesh.isInstancedMesh) mesh.instanceColor = color
+        const [color, visible, count] = previousState[i]
+        if (mesh.isInstancedMesh) {
+          mesh.instanceColor = color
+          mesh.count = count
+        }
         mesh.visible = visible
       }
       layer.children.length = 0

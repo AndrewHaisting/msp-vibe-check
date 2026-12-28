@@ -7,7 +7,7 @@ import { lettering } from '../library/letters.js'
 import { poseTable } from './poses.js'
 import { writeTransforms } from './instances.js'
 import { assemble } from './mesh.js'
-import { showShape } from './shapes.js'
+import { showShape, scaleReflection } from './shapes.js'
 
 export function layer(parent, site, manifest, tools, atlas, survey) {
   const { renderer, night, compact, toSun, grain } = tools
@@ -71,6 +71,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   function detach(row) {
     for (const mesh of row.meshes ?? []) {
       mesh.material.unbind?.(mesh.userData.inputs)
+      mesh.userData.retire?.()
       mesh.removeFromParent()
       mesh.dispose?.()
     }
@@ -132,6 +133,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       mesh.userData.source = { page, site: site.id, tile: site.key, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, flora: manifest.flora, finishes }
+      if (page.reflect === 'scaled') scaleReflection(mesh, parent.userData.registerMirror, site.frame)
       row.meshes.push(mesh)
       if (!page.attributes && cast && page.surface !== 'paint' && page.surface !== 'window') {
         let caster = mesh
@@ -220,6 +222,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     }
     for (const row of pages) {
       if (!row.meshes) continue
+      if (row.page.reflect === 'scaled') for (const mesh of row.meshes)
+        mesh.userData.filterReflection(eye, density / hold, renderer.domElement.height)
       let amount = opacity
       if (row.page.tier && !row.page.model) {
         if (advanceReveal(row, work.preparing)) fading = true

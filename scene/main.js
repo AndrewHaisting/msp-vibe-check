@@ -1,3 +1,4 @@
+import { buildingMaterials } from './library/building.js'
 import { promenade } from './library/promenade.js'
 import { surfaceMaps } from './engine/material-maps.js'
 import { lampLight } from './library/lamp-light.js'
@@ -62,7 +63,7 @@ export async function createWorld(renderer) {
   const foliage = treeMaps(texture)
   const land = landscape(local, m, texture, maps, shadows, phase, foliage)
   const trees = treeCover(local, tiles, foliage, clock, phase)
-  Object.assign(finishes, trees?.materials, local.userData.sections, promenade(m, phase, clock), lampLight(phase), {
+  Object.assign(finishes, trees?.materials, local.userData.sections, buildingMaterials(m, phase), promenade(m, phase, clock), lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase),
     print: local.userData.print, netting: netting(local, phase),

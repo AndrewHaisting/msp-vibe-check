@@ -8,7 +8,7 @@ function branchCount(ends, size) {
 }
 
 export function mirrorDetail(scene) {
-  const instances = [],
+  const instances = new Set(),
     profiles = [],
     stands = []
   scene.userData.coarseWater = (eye, density) => {
@@ -38,6 +38,10 @@ export function mirrorDetail(scene) {
     if (mirror) profiles.push({ obj, proxy: mirror, previous: geometry, sphere, focus: geometry.userData.mirrorFocus })
     if (mirrorRange) stands.push({ geometry, count: geometry.drawRange.count, limit: mirrorRange })
     const { branchEnds: ends, sprays } = obj.userData
-    if (ends || sprays || widths) instances.push({ obj, sphere, ends, widths, count: obj.count })
+    if (ends || sprays || widths) {
+      const row = { obj, sphere, ends, widths, count: obj.count }
+      instances.add(row)
+      return () => instances.delete(row)
+    }
   }
 }

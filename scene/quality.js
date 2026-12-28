@@ -1,6 +1,6 @@
 import { sections } from './trails/sections.js'
 import { mirrorDetail } from './trails/mirror.js'
-import { sortParts, partCount } from './footprint.js'
+import { sortParts, partCount, smallReflection } from './footprint.js'
 import { MathUtils, Frustum, Matrix4 } from 'three'
 
 function bounds(scene) {
@@ -78,6 +78,7 @@ export function fittings(scene, renderer, local = scene) {
   scene.matrixWorldAutoUpdate = false
   const register = bounds(scene)
   const mirror = mirrorDetail(scene)
+  local.userData.registerMirror = mirror
   scene.traverse((obj) => {
     if (obj.userData.moving) moving.push(obj)
     if (!obj.isMesh) return
@@ -153,7 +154,7 @@ export function fittings(scene, renderer, local = scene) {
           continue
         }
       }
-      const minor = fitting && d > 174 * scale && sphere.radius < threshold * 184
+      const minor = fitting && smallReflection(d, sphere.radius, scale, pixels)
       obj.layers.set(minor || d > camera.far || (widths && widths[0] < threshold * 1.28 - 0.046) ? 1 : 0)
     }
     for (const { obj, sphere, count } of sprays) {

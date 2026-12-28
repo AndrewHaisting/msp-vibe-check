@@ -1,3 +1,4 @@
+import { schoolWing } from './wing.mjs'
 import { definePlace } from '../define.mjs'
 import { terrainHeight as ground } from '../../geography/heights.mjs'
 import { sides } from '../../river/spans.js'
@@ -507,4 +508,4 @@ function yard(site, fine, landscape) {
 
 export const site = definePlace({
   id: 'delasalle', origin: [-84, -55], floor: 8.2,
-}, { skin: schoolGrounds })
+}, { skin: [schoolGrounds, schoolWing] })

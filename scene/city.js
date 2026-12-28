@@ -13,7 +13,6 @@ import { museumBlock } from './geography/museum-site.js'
 import { sites } from './engine/catalog.js'
 import { parcels, silhouettes } from './engine/coverage.js'
 import { cityBlocks } from './blocks.js'
-import { school } from './school.js'
 import plan from './plan.json'
 import heights from './roofs.json'
 
@@ -277,7 +276,6 @@ export function city(scene, m, maps, shadows) {
   }
   district(buildings, neighborhood, occluders.block)
   occluders.finish(true)
-  const wing = school(scene, m)
   const crowns = highRises(scene, m, city.block, details)
   details.finish()
   const lights = city.finish()
@@ -286,6 +284,5 @@ export function city(scene, m, maps, shadows) {
     lights(n)
     distant(n)
     crowns(n)
-    wing(n)
   }
 }

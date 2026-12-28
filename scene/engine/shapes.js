@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { sortParts, partCount, smallReflection } from '../footprint.js'
 import { arrange, readIndices } from './arrays.js'
 
 function attributes(page, data, shape) {
@@ -107,6 +108,29 @@ export function drawShape(page, shape, material, pattern) {
   return mesh
 }
 
+export function scaleReflection(mesh, register, frame) {
+  const data = mesh.geometry.userData
+  if (!data.fitting) {
+    mesh.computeBoundingSphere()
+    const mapping = {}
+    const widths = sortParts(mesh, mapping)
+    data.fitting = { sphere: mesh.boundingSphere.clone(), widths, order: mapping.order }
+  }
+  const { sphere, widths } = data.fitting
+  const count = mesh.count
+  const world = sphere.clone().applyMatrix4(frame)
+  mesh.userData.retire = register?.(mesh, world, widths)
+  mesh.userData.filterReflection = (eye, pixels, height) => {
+    const d = sphere.distanceToPoint(eye)
+    const scale = Math.min(6, .84 * pixels / height)
+    const threshold = d / pixels
+    if (widths) mesh.count = Math.min(count, partCount(widths, threshold * .445 - .023))
+    const minor = smallReflection(d, sphere.radius, scale, pixels)
+    if (minor || widths && widths[0] < threshold * 1.28 - .046) mesh.layers.disable(0)
+    else mesh.layers.enable(0)
+  }
+}
+
 export function showShape(mesh, amount, lower = 0) {
   mesh.userData.opacity = Math.max(0, amount - lower)
   const buffer = mesh.geometry.attributes.tileOpacity
@@ -116,7 +140,7 @@ export function showShape(mesh, amount, lower = 0) {
 }
 
 export function shapeSource(page, hit, target) {
-  const index = page.instance ? hit.instanceId : hit.faceIndex
+  const index = page.instance ? hit.object?.geometry.userData.fitting?.order?.[hit.instanceId] ?? hit.instanceId : hit.faceIndex
   const row = page.ends.findIndex(end => index < end)
   const source = page.sources[row]
   const amber = page.surface === 'amber'

@@ -1,3 +1,4 @@
+import { worldMaterial } from './building.js'
 import { surface, canvasMap } from '../model.js'
 import { fadeMaterial } from '../engine/reveal.js'
 import { seedRandom } from './random.js'
@@ -169,13 +170,7 @@ function casting(map) {
 }
 
 export function anchorMaterials(m, floor) {
-  const stone = m.stone.clone()
-  const key = m.stone.customProgramCacheKey(), compile = m.stone.onBeforeCompile
-  stone.customProgramCacheKey = () => key + '|world'
-  stone.onBeforeCompile = shader => {
-    compile.call(stone, shader)
-    shader.vertexShader = shader.vertexShader.replace('instanceMatrix[3].xy', '(modelMatrix*instanceMatrix[3]).xy')
-  }
+  const stone = worldMaterial(m.stone)
   const prepare = paint => floor(paving(m.stone.map, paint, 0xffffff, { gravelMap: m.gravel }))
   const materials = {
     anchorStone: stone,
