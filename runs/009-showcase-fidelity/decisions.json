@@ -184,5 +184,154 @@
     ],
     "id": "stop-stretching-leaves-and-give-the-river-finer-ripples",
     "researchRefs": []
+  },
+  {
+    "components": [
+      "skyline",
+      "buildings",
+      "environment",
+      "atmosphere",
+      "renderer"
+    ],
+    "disciplines": [
+      "lighting",
+      "materials",
+      "rendering"
+    ],
+    "magnitude": "large",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "From the air, 008 had brown roofs, flat glass and streets that went black at night. Both benchmarks show pale roofs, reflective towers and a lit street grid.",
+    "evidence": "Six matched views from street level to 400 m, by day and night, against 008 and Codex 008. The showcase's roof patterns, office lighting and street-light map were still in the repository but unused by the engine.",
+    "approach": "I brought the showcase's roof and façade rules into the shared shaders. Its street-light map now lights roads, open ground, trees and the lowest floors. Glass checks the height map for neighbors to reflect. I also thickened high-altitude haze to match the benchmark's atmosphere, not to save rendering time. My first pass was about four times too bright on the streets, so I reduced it by eye.",
+    "result": "I kept it because the city now reads much like Codex 008 in all six views, and the performance run still passes. Lower floors of glass towers are too dark, distant highways are dimmer, the river is bluer from above, and grass near the streets is darker at night. The desktop roof view rose to 9.4 ms, close to the 10 ms limit.",
+    "measurements": [
+      {
+        "metric": "desktop roof view frame cost",
+        "value": 8.7,
+        "unit": "ms",
+        "context": "before this change, 2190×1369, day"
+      },
+      {
+        "metric": "desktop roof view frame cost",
+        "value": 9.4,
+        "unit": "ms",
+        "context": "with this change, 2190×1369, day"
+      },
+      {
+        "metric": "phone-size flight frame cost",
+        "value": 4,
+        "unit": "ms",
+        "context": "with this change, 560×1113 on the desktop GPU, day"
+      },
+      {
+        "metric": "desktop p99 frame time",
+        "value": 16.8,
+        "unit": "ms",
+        "context": "with this change, full route"
+      },
+      {
+        "metric": "desktop startup download",
+        "value": 3.03,
+        "unit": "MB",
+        "context": "with this change"
+      },
+      {
+        "metric": "phone-size startup download",
+        "value": 2.4,
+        "unit": "MB",
+        "context": "with this change"
+      }
+    ],
+    "viewpoints": [
+      "custom"
+    ],
+    "conditions": [
+      "afternoon",
+      "night",
+      "still"
+    ],
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "startedAt": "2026-12-28T00:37:20.995Z",
+    "timestamp": "2026-12-28T00:45:42.968Z",
+    "timeBasis": "measured",
+    "usage": {
+      "basis": "measured",
+      "inputTokens": 2908681,
+      "cachedInputTokens": 2824638,
+      "outputTokens": 15828
+    },
+    "nestedStudyIds": [],
+    "title": "Restore the city from the air: roofs, façades and road light",
+    "commits": [
+      "a48091e06d030bd83655e0d58aaf8dedaeacfa9e"
+    ],
+    "frames": [
+      {
+        "file": "city-400-day.webp",
+        "role": "diagnostic",
+        "caption": "From 400 m by day: 008, Codex 008 and this change. Roofs turn from brown to pale membrane. The river is still bluer than in Codex 008."
+      },
+      {
+        "file": "city-400-night.webp",
+        "role": "diagnostic",
+        "caption": "From 400 m at night: 008, Codex 008 and this change. The street grid is lit again. Highways on the horizon remain dimmer than in Codex 008."
+      },
+      {
+        "file": "downtown-day.webp",
+        "role": "diagnostic",
+        "caption": "Downtown from 120 m by day: 008, Codex 008 and this change. Curtain walls reflect the sky and neighbors, but their lower floors are too dark."
+      },
+      {
+        "file": "downtown-night.webp",
+        "role": "diagnostic",
+        "caption": "Downtown from 120 m at night: 008, Codex 008 and this change. Offices light by floor, and the Wells Fargo crown glows again."
+      }
+    ],
+    "id": "restore-the-city-from-the-air-roofs-fa-ades-and-road-light",
+    "researchRefs": []
+  },
+  {
+    "title": "Stop early with the taproom and the rest of the river unfinished",
+    "reconstructed": true,
+    "components": [
+      "every-bridge",
+      "tyler-street",
+      "parkway",
+      "buildings"
+    ],
+    "disciplines": [
+      "composition",
+      "materials"
+    ],
+    "magnitude": "tiny",
+    "outcome": "inconclusive",
+    "origin": "prompt",
+    "opportunity": "The run was ended early, before the assignment was complete. This entry lists what was not done, so the result is not mistaken for full parity.",
+    "evidence": "Matched views cover the opening, the sign, Hennepin, the east bank and downtown. The taproom was compared twice but not worked on. The matched survey of the remaining river stops was never started.",
+    "approach": "I stopped new work, kept the open city change, and ran the tests and performance route once on the final scene.",
+    "result": "The final scene passes 119 tests and the desktop and phone-size performance route. The assignment is not complete. At the taproom, bulbs are still oversized balls, the crane lettering is badly spaced and the steel lacks Codex 008's light. Many custom finishes outside the sign and Hennepin are still replaced by generic ones. Brick, steel and ground do not use the new photo library yet. Tower caps look dark by day, tree leaves are too large within three metres, and drifting foam is missing. I did not run the capacity comparison, compare images before and after flying away, or test on a real phone. I found no visible gap that the architecture itself forced, but the taproom and river survey could still show one.",
+    "measurements": [
+      {
+        "metric": "tests passed",
+        "value": 119,
+        "unit": "tests",
+        "context": "final scene"
+      }
+    ],
+    "nextIdeas": [
+      "Compare the taproom from the matched camera first, then every viewer stop along the river."
+    ],
+    "promptRefs": [
+      "early-stop"
+    ],
+    "id": "stop-early-with-the-taproom-and-the-rest-of-the-river-unfinished",
+    "timestamp": "2026-12-28T00:45:43.480Z",
+    "usage": null,
+    "commits": [],
+    "researchRefs": []
   }
 ]
