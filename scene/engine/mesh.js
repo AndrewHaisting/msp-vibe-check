@@ -1,3 +1,4 @@
+import { readTile } from './packet.js'
 import { environment } from './sun.js'
 import { InstanceBatch } from './poses.js'
 import { placeInstances } from './instances.js'
@@ -6,6 +7,7 @@ import { decode } from './codec.js'
 import { decodeManifest } from './manifest.js'
 
 export function geometry(page, data) {
+  if (page.type === 'tile') return readTile(data, environment.month)
   if (!page.surface) return decodeManifest(data, environment.month)
   const { position, normal, traits, index } = decode(data)
   if (environment.bare && ['foliage', 'plant', 'stems'].includes(page.surface)) {

@@ -28,3 +28,21 @@ export function probeMap(rooms, bytes) {
   map.needsUpdate = true
   return map
 }
+
+const maps = new WeakMap()
+
+export function roomMaps(atlas) {
+  if (!atlas) return { rooms: [], probes: null, shade: null, release() {} }
+  if (!maps.has(atlas)) {
+    const { rooms, reflections, floors } = atlas
+    maps.set(atlas, { rooms, probes: probeMap(rooms, reflections), shade: shadeMap(rooms, floors), count: 0 })
+  }
+  const entry = maps.get(atlas)
+  entry.count++
+  return { ...entry, release() {
+    if (--entry.count) return
+    maps.delete(atlas)
+    entry.probes.dispose()
+    entry.shade.dispose()
+  } }
+}

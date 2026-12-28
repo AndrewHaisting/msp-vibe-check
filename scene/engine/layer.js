@@ -1,21 +1,21 @@
 import * as T from 'three'
-import { blockLight } from '../library/light.js'
+import { finishes } from './catalog.js'
+import { receiver } from '../library/light.js'
 import { lettering } from '../library/letters.js'
 import { poseTable } from './poses.js'
 import { writeTransforms } from './instances.js'
 import { assemble } from './mesh.js'
 
-export function place(parent, site, manifest, tools) {
+export function layer(parent, site, manifest, tools, atlas, survey) {
   const { renderer, night, compact, toSun, grain } = tools
-  const { floor, extent } = site
+  const { floor, frame, box, hold = 1 } = site
   const group = new T.Group()
   group.name = site.id
   group.matrixAutoUpdate = false
   group.matrix.copy(site.frame)
-  const standin = parent.userData.standins?.[site.id]
   const turn = new T.Matrix4().makeRotationY(site.heading)
-  const { fixtures, rooms, reflections, floors } = manifest
-  const light = blockLight({ renderer, toSun, night, turn, compact, floor, extent, grain, fixtures, rooms, reflections, floors })
+  const { fixtures, extent } = manifest
+  const light = receiver({ renderer, toSun, night, turn, floor, extent, grain, fixtures, atlas, depth: tools.depth })
   Object.assign(light.uniforms, tools.survey, {
     surveyMargin: { value: borderWidth(site) },
     surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
@@ -39,7 +39,7 @@ export function place(parent, site, manifest, tools) {
     if (row.page.role !== 'shell' && row.page.role !== 'proxy') lighting.get(model).rows.push(row)
   }
   const eye = new T.Vector3()
-  const casters = [], shadows = []
+  const casters = [], solids = [], shadows = []
   const frustum = new T.Frustum(), clip = new T.Matrix4()
   const layers = new Map()
   for (const row of pages) {
@@ -50,7 +50,7 @@ export function place(parent, site, manifest, tools) {
     layers.get(id).push(row)
   }
   for (const rows of layers.values()) rows.sort((a, b) => (a.page.error || Infinity) - (b.page.error || Infinity))
-  let removeFloors
+  let release, removeFloors
   let mounted = false, changed = false
 
   function detach(row) {
@@ -63,17 +63,19 @@ export function place(parent, site, manifest, tools) {
   }
 
   let density, view
-  function select(pool, position, pixels, camera) {
+  function select(pool, position, pixels, camera, budget) {
     view = camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
-    density = pixels
+    density = pixels * hold
     eye.copy(position).applyMatrix4(site.inverse)
     for (const row of pages) {
       const { page } = row
       const model = models.get(page.model)
       const depth = (model?.bounds ?? row.bounds).distanceToPoint(eye)
       const priority = page.tier * 10000 + depth
-      const projected = page.error * pixels * (model ? model.scale / page.size : 1) / Math.max(.05, depth)
-      if (!page.tier || projected >= (row.meshes ? .7 : 1)) {
+      const projected = page.error * density * (model ? model.scale / page.size : 1) / Math.max(.05, depth)
+      const cost = model?.cells.length ?? 1
+      if (!page.tier || projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
+        if (page.tier) budget.extra -= cost
         row.entry = pool.want(page, priority)
       } else {
         row.entry = null
@@ -92,7 +94,7 @@ export function place(parent, site, manifest, tools) {
       mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light.uniforms
       mesh.userData.source = { page, site: site.id, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
-        ends: page.ends, flora: manifest.flora, finishes: manifest.finishes }
+        ends: page.ends, flora: manifest.flora, finishes }
       row.meshes.push(mesh)
       if (cast && page.surface !== 'paint' && page.surface !== 'window') {
         let caster = mesh
@@ -102,9 +104,10 @@ export function place(parent, site, manifest, tools) {
           caster.boundingSphere = mesh.boundingSphere
           shadows.push(caster)
         }
-        light.cast(caster, !['foliage', 'plant', 'stems'].includes(page.surface))
+        caster.layers.set(1)
         if (page.model) caster.matrixWorld.copy(site.frame)
         casters.push(caster)
+        if (!['foliage', 'plant', 'stems'].includes(page.surface)) solids.push(caster)
       }
       group.add(mesh)
     }
@@ -112,14 +115,12 @@ export function place(parent, site, manifest, tools) {
   }
 
   function* build() {
-    light.open()
-    yield
     while (light.sortLamps()) yield
     yield* lettering(manifest.lettering, ({ shape, map, sources, ends }) => {
       const mesh = new T.Mesh(shape, materials.glyphs)
       mesh.userData.inputs = { ...light.uniforms, map: { value: map } }
       mesh.layers.set(1)
-      mesh.userData.source = { site: site.id, surface: 'lettering', sources, ends, finishes: manifest.finishes }
+      mesh.userData.source = { site: site.id, surface: 'lettering', sources, ends, finishes }
       labels.push(mesh)
       group.add(mesh)
       renderer.initTexture(map)
@@ -134,11 +135,10 @@ export function place(parent, site, manifest, tools) {
       }
       if (required.size) yield [...required].some(row => row.entry?.value && !row.entry.blocked)
     }
-    while (light.bake()) yield
+    release = tools.ground.mount(site, survey?.grade)
     if (manifest.walks) removeFloors = tools.walkways.mount(manifest.walks, site)
     parent.add(group)
     group.updateMatrixWorld(true)
-    if (standin) standin.visible = false
     mounted = true
     changed = false
   }
@@ -186,7 +186,7 @@ export function place(parent, site, manifest, tools) {
 
   function dispose() {
     removeFloors?.()
-    if (standin) standin.visible = true
+    release?.()
     group.removeFromParent()
     for (const row of pages) detach(row)
     for (const shadow of shadows) shadow.dispose()
@@ -200,8 +200,8 @@ export function place(parent, site, manifest, tools) {
     light.dispose()
   }
 
-  return { select, advance, dispose, group, floor, light, casters, grade: manifest.grade,
-    bottom: manifest.walks?.reduce((h, w) => w.opening ? Math.min(h, ...w.levels) : h, Infinity),
+  const halo = box.clone().expandByScalar(32)
+  return { select, advance, dispose, group, floor, light, casters, solids, frame, box, halo,
     get shadowBytes() { return light.bytes },
     get mounted() { return mounted },
   }

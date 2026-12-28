@@ -6,13 +6,13 @@ export function districtReload(districts, camera, canvas, redraw) {
   const notice = document.querySelector('#notice')
   let pending
   async function refresh() {
-    notice.textContent = 'Rebuilding districts…'
+    notice.textContent = 'Rebuilding tiles…'
     notice.hidden = false
     try {
       const response = await fetch('/districts.json')
       if (!response.ok) throw Error(await response.text())
-      const { sites, compiled } = await response.json()
-      if (!districts.replace(sites)) {
+      const { sites, tiles, compiled } = await response.json()
+      if (!districts.replace(sites, tiles)) {
         location.reload()
         return
       }

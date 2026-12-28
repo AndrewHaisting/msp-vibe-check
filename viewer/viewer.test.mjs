@@ -340,7 +340,7 @@ test('the controls and both sheets fit narrow and landscape phones', async t => 
   }
 })
 
-test('Livefront requests its manifest once on demand and direct journal shots wait for it', async t => {
+test('Livefront requests each tile once on demand and direct journal shots wait for it', async t => {
   const server = await serve({ preview: true, journal: true })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
@@ -348,7 +348,7 @@ test('Livefront requests its manifest once on demand and direct journal shots wa
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
   const modules = []
   page.on('request', request => {
-    if (request.url().includes('-tyler.bin')) modules.push(request.url())
+    if (request.url().includes('-tile.bin')) modules.push(request.url())
   })
   await page.goto(server.url)
   await page.waitForFunction(() => window.journalShot !== undefined)
@@ -363,7 +363,8 @@ test('Livefront requests its manifest once on demand and direct journal shots wa
   await page.click('#altitude')
   await page.getByRole('button', { name: 'Livefront' }).click()
   await page.waitForFunction(() => window.riverBench.world.districts.mounted.tyler)
-  assert.equal(modules.length, 1)
+  assert.ok(modules.length > 4)
+  assert.equal(modules.length, new Set(modules).size)
 })
 
 test('a failed manifest keeps the view usable, supports retry at rest and releases on Home', async t => {
@@ -373,7 +374,7 @@ test('a failed manifest keeps the view usable, supports retry at rest and releas
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
   let offline = true
-  await page.route('**/*-tyler.bin', route => offline ? route.abort() : route.continue())
+  await page.route('**/*-tile.bin', route => offline ? route.abort() : route.continue())
   await page.goto(server.url)
   await page.waitForFunction(() => window.riverBench)
   await page.click('#altitude')
@@ -568,7 +569,7 @@ test('restoring a streamed place relights its geometry without downloading the b
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 800, height: 540 } })
   let requests = 0
-  page.on('request', request => { if (/-tyler\.bin$/.test(request.url())) requests++ })
+  page.on('request', request => { if (/-tile\.bin$/.test(request.url())) requests++ })
   await page.goto(server.url)
   await page.waitForFunction(() => window.journalShot)
   await page.click('#altitude')
@@ -578,6 +579,8 @@ test('restoring a streamed place relights its geometry without downloading the b
     return world.districts.mounted.tyler && world.status.state === 'ready' && world.districts.stats.shadowBytes > 0
   })
   await mounted()
+  const before = requests
+  assert.ok(before > 4)
   const compare = () => page.evaluate(async () => {
     const { image } = await window.journalShot()
     if (!window.previousImage) window.previousImage = image
@@ -596,7 +599,7 @@ test('restoring a streamed place relights its geometry without downloading the b
   await page.locator('#notice').waitFor({ state: 'hidden' })
   await mounted()
   assert.ok(await compare())
-  assert.equal(requests, 1)
+  assert.equal(requests, before)
 })
 
 test('a corrupt root page keeps the whole fallback until a retry can replace it', async t => {
@@ -606,7 +609,7 @@ test('a corrupt root page keeps the whole fallback until a retry can replace it'
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 960, height: 640 } })
   let broken, attempts = 0, good = 0
-  await page.route('**/*-mesh.bin', route => {
+  await page.route('**/*-tile.bin', route => {
     const url = route.request().url()
     broken ??= url
     if (url === broken && ++attempts <= 3)

@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { places } from '../scene/places/index.mjs'
+import { contributions } from './contributions.mjs'
 import { quarters, localGrid } from './scenarios.mjs'
 import { save, visit, withServer } from './lab.mjs'
 import { fly, analyze } from './motion.mjs'
@@ -29,9 +30,9 @@ segment('wait', 100, far, far)
 segment('return', 180, far, high)
 segment('settle', 180, high, high)
 await save(folder + '/poses.json', poses)
-const required = catalog.sites.reduce((sum, site) => sum + site.baseMemory, 0)
-const tight = Math.ceil(required / 1048576)
-for (const [name, limits] of [['four', { places: 4 }], ['six', { places: 6 }], ['pressure', { places: 6, mib: tight }]]) {
+const { baseMemory: required } = contributions(catalog, catalog.sites)
+const tight = Math.ceil(required / 1048576 * .55)
+for (const [name, limits] of [['normal', {}], ['pressure', { mib: tight }]]) {
   await withServer(async server => {
     const result = await visit(server, profile, async page => {
       const arrival = await page.evaluate(fly, { poses: Array(900).fill(poses[0]), untilReady: 'tyler' })
@@ -44,9 +45,9 @@ for (const [name, limits] of [['four', { places: 4 }], ['six', { places: 6 }], [
     await save(folder + '/' + name + '.json', result)
     const { snapshot, summary } = result
     const mounted = snapshot.sites.filter(site => site.mounted).length
-    if (snapshot.peak > snapshot.capacity || mounted !== limits.places || result.frames.at(-1).pending)
+    if (snapshot.peak > snapshot.capacity || !mounted || !limits.mib && mounted < 5 || result.frames.at(-1).pending)
       throw Error('Incomplete return or pool overflow in ' + name)
-    console.log(name, result.arrival, mounted, snapshot.deferred,
+    console.log(name, result.arrival, mounted, snapshot.tiles.filter(t => t.mounted).length, snapshot.deferred,
       snapshot.memory, snapshot.skipped, summary.peakTriangles, summary.submitP95, summary.lateFrames, result.issues)
   }, { catalog: { ...catalog, limits } })
 }

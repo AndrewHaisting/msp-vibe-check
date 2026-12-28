@@ -144,7 +144,7 @@ for (const count of values.length ? values.map(Number) : [1, 10, 100]) {
   const steps = route(catalog.sites)
   const city = {
     count, assetBytes: packets.reduce((sum, packet) => sum + packet.length, 0), files: packets.length,
-    indexBytes: gzipSync(JSON.stringify(catalog.sites)).length, steps,
+    indexBytes: gzipSync(JSON.stringify([catalog.sites, catalog.tiles])).length, steps,
   }
   await withServer(async server => {
     console.log('city', count, city.assetBytes, city.files, server.sizes)

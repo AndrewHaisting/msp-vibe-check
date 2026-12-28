@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { serialize } from 'node:v8'
 import { gzipSync } from 'node:zlib'
 import { author } from './author.mjs'
-import { modelPages, pools, roofBoxes, surfacePages } from './compile.mjs'
+import { finishes, modelPages, pools, roofBoxes, surfacePages } from './compile.mjs'
 import { bake } from './bake.mjs'
 import { floorShading } from './occlusion.mjs'
 import { sampleGrade, sampleGround } from './paving.mjs'
@@ -106,6 +106,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   if (!fragments.size) throw Error('No geometry or floors in ' + site.id)
   const descriptor = {
     ...site, extent: extent(whole), bounds, models, graded: ground ? true : undefined,
+    bottom: walks?.filter(w => w.opening).reduce((h, w) => Math.min(h ?? Infinity, ...w.levels), undefined),
     openings: openings(walks, site, ground), roofs: roofBoxes(parts, site.coverage),
     pavingGrid: sampleGround(parts, site, ground),
   }
@@ -171,11 +172,12 @@ export function planTiles(records) {
 
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
-  const loaded = new Map(), buffers = [], parts = []
+  const loaded = new Map(), shared = [], buffers = [], parts = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   function reserve(page) {
     if (!page || loaded.has(page.url)) return
     loaded.set(page.url, page.memory)
+    if (page.model || !page.surface) shared.push([page.url.slice(2, 18), page.memory])
     base += page.memory
   }
   for (const { hash, fixtures } of layers) {
@@ -215,7 +217,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const data = gzipSync(raw)
   const url = save(packets, 'tile', data)
   const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', url, bytes: data.length,
-    memory, baseMemory: memory + base, draws, shadows }
+    memory, baseMemory: memory + base, draws, shadows, shared: shared.length ? shared : undefined }
   return { tile, packets, programs: [...programs] }
 }
 
@@ -228,5 +230,5 @@ export function collect(write, records, results) {
     }
   }
   for (const result of results) for (const name of result.programs) programs.add(name)
-  return { sites: records.map(r => r.site), tiles: results.map(r => r.tile), programs: [...programs] }
+  return { finishes, sites: records.map(r => r.site), tiles: results.map(r => r.tile), programs: [...programs] }
 }

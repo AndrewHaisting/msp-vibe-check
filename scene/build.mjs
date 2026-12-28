@@ -45,9 +45,10 @@ function textureStream(assets, catalog) {
           if (assets) assets.set(name, { body, type: 'application/octet-stream' })
           else embedded['./' + name] = body.toString('base64')
         }
-        const { sites, programs } = catalog ?? await compileCity(receive)
+        const { sites, tiles, programs, finishes } = catalog ?? await compileCity(receive)
         if (catalog) for (const [name, body] of catalog.packets) receive(name, body)
-        return { contents: 'export const sites=' + JSON.stringify(sites) + ', programs=' + JSON.stringify(programs) +
+        return { contents: 'export const sites=' + JSON.stringify(sites) + ', tiles=' + JSON.stringify(tiles) +
+          ', programs=' + JSON.stringify(programs) + ', finishes=' + JSON.stringify(finishes) +
           ', embedded=' + JSON.stringify(embedded) }
       })
       builder.onLoad({ filter: /\.(jpg|webp|avif)$/ }, async ({ path }) => {
@@ -100,7 +101,6 @@ export async function buildScene({ journal = false, assets, catalog, development
       define: {
         JOURNAL_CAPTURE: JSON.stringify(journal),
         DISTRICT_RELOAD: JSON.stringify(development),
-        BENCH_PLACES: JSON.stringify(journal && catalog?.limits?.places || null),
         BENCH_MIB: JSON.stringify(journal && catalog?.limits?.mib || 0),
       },
       target: 'es2022',

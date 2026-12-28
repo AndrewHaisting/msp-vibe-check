@@ -21,9 +21,20 @@ export function spatialIndex(sites, radius, records) {
 }
 
 export const approachDistance = 490
-const maxMargin = 180
-export const searchDistance = approachDistance + maxMargin
+export const releaseDistance = 580
+export const searchDistance = releaseDistance
 
-export function releaseDistance({ extent: [, , width, depth] }) {
-  return approachDistance + Math.min(maxMargin, Math.max(90, Math.max(width, depth) / 3))
+export function tileIndex(tiles) {
+  const grid = new Map()
+  for (const tile of tiles) {
+    const { bounds } = tile
+    tile.box = new Box3(new Vector3().fromArray(bounds), new Vector3().fromArray(bounds, 3))
+    for (let i = cell(bounds[0] - searchDistance); i <= cell(bounds[3] + searchDistance); i++)
+      for (let j = cell(bounds[2] - searchDistance); j <= cell(bounds[5] + searchDistance); j++) {
+        const key = i + ',' + j
+        if (!grid.has(key)) grid.set(key, [])
+        grid.get(key).push(tile)
+      }
+  }
+  return position => grid.get(cell(position.x) + ',' + cell(position.z)) ?? []
 }

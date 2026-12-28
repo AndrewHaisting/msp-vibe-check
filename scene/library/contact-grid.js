@@ -7,12 +7,18 @@ const key = (x, y, z) => x + '/' + y + '/' + z
 
 export function contactGrid() {
   const bins = new Map()
-  const ids = new Float32Array(side ** 3 * 4), distance = new Float32Array(ids.length)
-  const map = new DataTexture(ids, side, side * side, RGBAFormat, FloatType)
+  let ids, distance
+  const map = new DataTexture(new Float32Array(4), 1, 1, RGBAFormat, FloatType)
+  map.needsUpdate = true
   const corner = new Vector4(0, 0, 0, 0)
   let anchor
 
   function add(index, position, normal, offset) {
+    if (!ids) {
+      ids = new Float32Array(side ** 3 * 4)
+      distance = new Float32Array(ids.length)
+      map.image = { data: ids, width: side, height: side * side }
+    }
     const x = position[0] - normal.x * offset
     const y = position[1] - normal.y * offset
     const z = position[2] - normal.z * offset

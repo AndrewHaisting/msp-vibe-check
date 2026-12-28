@@ -1,5 +1,4 @@
-import { gunzipSync } from 'node:zlib'
-import { decodeManifest } from '../scene/engine/manifest.js'
+import { contributions } from './contributions.mjs'
 import { mountBulkhead } from '../scene/library/bulkhead.mjs'
 import { strand } from '../scene/library/bistro.mjs'
 import { STEEL, GALVANIZED, WOOD } from '../scene/library/mason.js'
@@ -86,12 +85,11 @@ export function block(steps, { adjacent = false, planting = false } = {}) {
   const catalog = adjacent ? quarters(places.find(site => site.id === 'tyler'), [], decorate) : scenario(sites)
   const test = catalog.sites.filter(site => site.id === 'tyler' || site.id.startsWith('sample-'))
   const counts = {}, packets = new Map()
-  let baseMemory = 0, manifest = 0, fullTriangles = 0, staticTriangles = 0, lights = 0
-  for (const site of test) {
-    const { pages, groups, fixtures } = decodeManifest(gunzipSync(catalog.packets.get(site.url.slice(2))))
-    baseMemory += site.baseMemory
-    manifest += site.bytes
-    lights += fixtures.length
+  const { result, baseMemory, manifest, compressed } = contributions(catalog, test)
+  let fullTriangles = 0, staticTriangles = 0
+  const lights = new Set()
+  for (const { part: { id, pages, groups, fixtures } } of result) {
+    for (let i = 0; i < fixtures.length; i++) lights.add(id + JSON.stringify(fixtures.at(i)))
     const local = new Map()
     for (const [model, { cells }] of groups) {
       const n = cells.reduce((sum, cell) => sum + cell.length, 0)
@@ -106,8 +104,8 @@ export function block(steps, { adjacent = false, planting = false } = {}) {
   }
   const workload = {
     steps, planting, bays: bays * test.length, counts, placements: Object.values(counts).reduce((a, b) => a + b, 0),
-    lights, pages: packets.size, baseMemory, manifest, staticTriangles, fullTriangles,
-    compressed: [...packets.values()].reduce((sum, n) => sum + n, manifest),
+    lights: lights.size, pages: packets.size, baseMemory, manifest, staticTriangles, fullTriangles,
+    compressed,
   }
   return { catalog, workload }
 }

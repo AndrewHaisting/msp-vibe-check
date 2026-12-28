@@ -17,7 +17,7 @@ test('fresh compiler processes reuse districts and invalidate transitive inputs'
   }
   const first = await run(2)
   assert.ok(first.compiled.includes('tyler') && first.compiled.includes('graco'))
-  assert.deepEqual(await run(1), { ...first, compiled: [] })
+  assert.deepEqual(await run(1), { ...first, compiled: [], rebuilt: [] })
   await appendFile(resolve(cwd, 'scene/places/tyler/yard.js'), '\n')
   assert.deepEqual((await run(1)).compiled, ['tyler'])
   async function recolor(file, original) {
@@ -33,8 +33,8 @@ test('fresh compiler processes reuse districts and invalidate transitive inputs'
   assert.deepEqual(bulbs.compiled.sort(), ['miller', 'tyler'])
   const flower = await recolor('rays.mjs', '0x638533')
   assert.deepEqual(flower.compiled.sort(), ['graco', 'tyler'])
-  for (const site of flower.sites.filter(s => flower.compiled.includes(s.id)))
-    assert.notEqual(site.url, tank.sites.find(s => s.id === site.id).url)
+  for (const id of flower.compiled)
+    assert.ok(flower.tiles.some(tile => tile.layers.includes(id) && tile.url !== tank.tiles.find(t => t.key === tile.key).url))
   assert.deepEqual((await run(1)).compiled, [])
   await appendFile(resolve(cwd, 'scene/library/mason.js'), '\n')
   assert.deepEqual((await run(1)).compiled, first.compiled)

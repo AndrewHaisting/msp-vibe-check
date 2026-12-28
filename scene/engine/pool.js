@@ -14,7 +14,8 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
   function want(page, priority) {
     let entry = entries.get(page.url)
     if (!entry) {
-      entry = { page, attempts: 0, priority, retry: 0 }
+      const { data, ...descriptor } = page
+      entry = { page: descriptor, data, attempts: 0, priority, retry: 0 }
       entries.set(page.url, entry)
     }
     if (entry.expiry != null) {
@@ -98,7 +99,7 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
         failed++
         continue
       }
-      if (entry.data && (uploads === 0 || performance.now() - start < budget) && uploads < 3) {
+      if (entry.data && (uploads === 0 || performance.now() - start < budget) && uploads < 12) {
         while (memory + entry.page.memory > capacity && spare.length) free(spare.pop())
         try {
           entry.value = decode(entry.page, entry.data)
@@ -137,17 +138,23 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
   return { begin, want, advance, retry, stats, releaseGraphics, clear: () => entries.forEach(free) }
 }
 
-export function admission(candidates, limit, capacity) {
+export function admission(candidates, limits) {
   candidates.sort((a, b) => a.distance - b.distance)
-  const admitted = []
-  let bytes = 0, deferred = 0
+  const admitted = [], shared = new Set()
+  let memory = 0, draws = 0, shadows = 0, deferred = 0
   for (const item of candidates) {
-    if (admitted.length >= limit || bytes + item.site.baseMemory > capacity) {
+    const { tile } = item
+    let bytes = tile.baseMemory
+    for (const [key, size] of tile.shared ?? []) if (shared.has(key)) bytes -= size
+    if (memory + bytes > limits.memory || draws + tile.draws > limits.draws || shadows + tile.shadows > limits.shadows) {
       deferred++
       continue
     }
-    bytes += item.site.baseMemory
+    for (const [key] of tile.shared ?? []) shared.add(key)
+    memory += bytes
+    draws += tile.draws
+    shadows += tile.shadows
     admitted.push(item)
   }
-  return { admitted, deferred }
+  return { admitted, deferred, memory, draws, shadows }
 }

@@ -12,9 +12,9 @@ export async function incremental(test) {
       await cp(name, resolve(cwd, name), { recursive: true, filter: file => !file.endsWith('index.html') })
     async function run(workers = 1) {
       const program = `
-        import { tiledCity } from './scene/engine/cache.mjs'
+        import { cachedCity } from './scene/engine/cache.mjs'
         const before = performance.now()
-        const result = await tiledCity(()=>{}, ${workers})
+        const result = await cachedCity(()=>{}, ${workers})
         console.log(JSON.stringify({ ...result, ms: performance.now() - before }))`
       const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '-e', program],
         { cwd, maxBuffer: 32 * 1024 ** 2 })

@@ -5,8 +5,6 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { serialize, deserialize } from 'node:v8'
 import { Worker } from 'node:worker_threads'
-import { checkGround } from './ownership.mjs'
-import { publish } from './world.mjs'
 import { tileWidth } from './grid.mjs'
 import { digest, preparePlace, planTiles, buildTile, collect } from './tiles.mjs'
 import { models } from '../library/models.mjs'
@@ -105,17 +103,10 @@ export async function compileBatch(jobs) {
   const shared = new Map()
   for (const { path, file, hashes, width, force } of jobs) {
     const { site } = await import(path)
-    if (width) {
-      const { record, body } = preparePlace(site, shared, width)
-      const used = Object.fromEntries(record.site.models.map(id => [id, hashes[id]]))
-      await Promise.all([...body].map(([hash, bytes]) => saveInput(hash, bytes, force)))
-      await save(file, { record, used })
-      continue
-    }
-    const packets = new Map()
-    const result = publish((name, bytes) => packets.set(name, bytes), [site], undefined, shared)
-    const used = Object.fromEntries(result.sites[0].models.map(id => [id, hashes[id]]))
-    await save(file, { ...result, packets, used })
+    const { record, body } = preparePlace(site, shared, width)
+    const used = Object.fromEntries(record.site.models.map(id => [id, hashes[id]]))
+    await Promise.all([...body].map(([hash, bytes]) => saveInput(hash, bytes, force)))
+    await save(file, { record, used })
   }
 }
 
@@ -131,7 +122,7 @@ async function buildRecords(workers, width) {
   if (!Number.isInteger(workers) || workers < 1 || workers > 8) throw Error('Expected 1–8 workers')
   await mkdir(cache, { recursive: true })
   const { keys, hashes, version } = await fingerprints()
-  const prefix = width ? 'place-' + width + '-' : ''
+  const prefix = 'place-' + width + '-'
   const jobs = recipes.map((path, i) => ({ path: path.href, file: resolve(cache, prefix + keys[i]), hashes, width }))
   async function load(job) {
     const data = await read(job.file)
@@ -166,7 +157,7 @@ async function input(hash, job) {
   return deserialize(bytes)
 }
 
-export async function tiledCity(write, workers = Number(process.env.RIVER_WORKERS ?? 1), width = tileWidth) {
+export async function cachedCity(write, workers = Number(process.env.RIVER_WORKERS ?? 1), width = tileWidth) {
   if (!(width > 0 && Number.isFinite(width))) throw Error('Invalid tile width')
   const { jobs, misses, version } = await buildRecords(workers, width)
   const records = jobs.map(job => job.data.record)
@@ -186,21 +177,4 @@ export async function tiledCity(write, workers = Number(process.env.RIVER_WORKER
     rebuilt.push(plan.key)
   }
   return { ...collect(write, records, results), compiled: misses.map(job => job.data.record.site.id), rebuilt }
-}
-
-export async function cachedCity(write, workers = Number(process.env.RIVER_WORKERS ?? 1)) {
-  const { jobs, misses } = await buildRecords(workers)
-  const sites = [], programs = new Set(), sent = new Set()
-  for (const { data } of jobs) {
-    const [site] = data.sites
-    if (sites.some(other => other.id === site.id)) throw Error('Duplicate place ' + site.id)
-    sites.push(site)
-    for (const program of data.programs) programs.add(program)
-    for (const [name, bytes] of data.packets) {
-      if (!sent.has(name)) write(name, bytes)
-      sent.add(name)
-    }
-  }
-  checkGround(sites)
-  return { sites, programs: [...programs], compiled: misses.map(job => job.data.sites[0].id) }
 }

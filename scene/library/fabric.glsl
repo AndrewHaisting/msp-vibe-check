@@ -4,7 +4,7 @@ uniform sampler2D noiseBook;
 uniform highp sampler2DShadow blockDepth;
 uniform mat4 blockSun;
 uniform highp sampler2DShadow focusDepth;
-uniform float focusMix;
+uniform float focusMix, skyMix;
 varying vec3 vFocus;
 uniform sampler2D blockSky;
 uniform vec4 skyExtent;
@@ -58,6 +58,10 @@ float sunThrough(vec3 p, vec3 n){
 }
 
 float skyOpen(vec3 p, vec3 n){
+  float strength=1.-smoothstep(120.,215.,length(vRay.xz));
+  if(skyMix<0.)return mix(.85,1.,strength);
+  strength*=skyMix;
+  if(strength==0.)return .85;
   vec3 q=p+n*1.05;
   vec2 spot=(q.xz-skyExtent.xy)/skyExtent.zw;
   if(any(lessThan(spot,vec2(0.)))||any(greaterThan(spot,vec2(1.))))return .85;
@@ -65,7 +69,7 @@ float skyOpen(vec3 p, vec3 n){
   float y=q.y-localFloor;
   float a=mix(layers.r,layers.g,clamp((y-1.)/3.,0.,1.));
   a=mix(a,layers.b,clamp((y-4.)/4.,0.,1.));
-  return mix(a,layers.a,clamp((y-8.)/6.,0.,1.));
+  return mix(.85,mix(a,layers.a,clamp((y-8.)/6.,0.,1.)),strength);
 }
 
 ivec2 lampAddress(int i){
@@ -74,6 +78,7 @@ ivec2 lampAddress(int i){
 
 vec3 lampsAt(vec3 p, vec3 n){
   vec3 sum=vec3(0.);
+  if(lampLevels.z==0.)return sum;
   vec2 cell=(p.xz-skyExtent.xy)/4.;
   if(any(lessThan(cell,vec2(0.)))||any(greaterThanEqual(cell,skyExtent.zw/4.)))return sum;
   float layer=clamp(floor((p.y-lampLevels.x)/lampLevels.y),0.,lampLevels.z-1.);

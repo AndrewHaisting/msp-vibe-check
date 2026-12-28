@@ -1,62 +1,81 @@
 import { Vector3 } from 'three'
-import { sites, embedded } from './catalog.js'
+import { sites, tiles, embedded } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
-import { maximumPlaces } from './grade.js'
-import { spatialIndex, searchDistance, approachDistance, releaseDistance } from './space.js'
+import { tileIndex, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { projectionBook } from '../library/part-light.js'
 import { focusShadows } from '../library/focus.js'
-import { place } from './place.js'
+import { skyExposure } from '../library/exposure.js'
+import { layer } from './layer.js'
+import { drawingFrames, foundations } from './foundation.js'
 import { noiseBook, fillNoise } from '../library/noise.js'
 
-export function stream(parent, tools, catalog = sites) {
-  const { compact, renderer } = tools
-  const records = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD ? new Map() : null
-  const search = spatialIndex(catalog, searchDistance, records)
-  const active = new Map()
+function costs(compact) {
   const override = typeof BENCH_MIB === 'number' && BENCH_MIB
-  const capacity = (override || (compact ? 40 : 80)) * 1024 ** 2
+  return {
+    memory: (override || (compact ? 40 : 80)) * 1024 ** 2,
+    draws: compact ? 260 : 420,
+    shadows: compact ? 650000 : 1200000,
+  }
+}
+
+function anchors(sites, tiles) {
+  const homes = new Map(), point = new Vector3()
+  for (const { origin, id, floor } of sites) {
+    point.set(origin[0], floor, origin[1])
+    let best = Infinity
+    for (const tile of tiles) {
+      if (!tile.layers.includes(id)) continue
+      const distance = tile.box.distanceToPoint(point)
+      if (distance >= best) continue
+      best = distance
+      homes.set(id, tile.key)
+    }
+  }
+  return homes
+}
+
+export function stream(parent, tools) {
+  const { compact, renderer } = tools
+  const limits = costs(compact), capacity = limits.memory
+  const active = new Map()
+  let frames = drawingFrames(sites)
+  let search = tileIndex(tiles)
+  let homes = anchors(sites, tiles)
   const cache = pool({
-    fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry,
-    capacity,
+    fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry, capacity,
   })
   const grain = noiseBook()
   if (parent.userData.ground) parent.userData.ground.uniforms.vergeGrain.value = grain
   const focus = focusShadows(tools)
+  const broad = focusShadows(tools, true)
   const projections = projectionBook(renderer, compact)
+  const exposure = skyExposure(renderer)
+  const shared = { ...tools, grain, projections, depth: exposure.depth, ground: foundations(parent) }
   let noiseReady = false, preparing = false, stats = {}, failed = false
   let start = 0, pending = false
   const idle = { state: 'ready' }
 
-  function release(job) {
-    job.grade?.release()
-    job.edge?.removeFromParent()
-    job.edge?.geometry.dispose()
-    if (!job.apron) return
-    job.apron.removeFromParent()
-    job.apron.geometry.dispose()
-    job.apron = null
-  }
-
-  function retire(site) {
-    const job = active.get(site)
+  function retire(key) {
+    const job = active.get(key)
     if (!job) return
-    release(job)
-    job.place?.dispose()
-    active.delete(site)
+    for (const piece of job.pieces ?? []) piece.block?.dispose()
+    active.delete(key)
   }
 
-  function replace(sites) {
-    if (!records || preparing || sites.length !== catalog.length) return false
-    const frame = ({ url, memory, bytes, baseMemory, models, ...rest }) => JSON.stringify(rest)
-    if (sites.some((site, i) => frame(site) !== frame(catalog[i]))) return false
-    for (const [i, site] of sites.entries()) {
-      if (catalog[i].url === site.url) continue
-      const record = records.get(site.id)
-      retire(record)
-      Object.assign(record, site)
-      Object.assign(catalog[i], site)
-    }
+  function replace(next, replacements) {
+    if (preparing || next.length !== sites.length) return false
+    const layout = ({ id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid }) =>
+      JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid])
+    if (next.some((site, i) => layout(site) !== layout(sites[i]))) return false
+    const fresh = new Map(replacements.map(tile => [tile.key, tile]))
+    for (const [key, job] of active)
+      if (fresh.get(key)?.url !== job.tile.url) retire(key)
+    sites.splice(0, sites.length, ...next)
+    tiles.splice(0, tiles.length, ...replacements)
+    frames = drawingFrames(sites)
+    search = tileIndex(tiles)
+    homes = anchors(sites, tiles)
     return true
   }
 
@@ -65,32 +84,42 @@ export function stream(parent, tools, catalog = sites) {
     lastEye.copy(position)
     cache.begin()
     const candidates = []
-    for (const site of search(position)) {
-      const distance = site.box.distanceToPoint(position)
-      if (distance < (active.has(site) ? releaseDistance(site) : approachDistance)) candidates.push({ site, distance })
+    for (const tile of search(position)) {
+      const distance = tile.box.distanceToPoint(position)
+      if (distance < (active.has(tile.key) ? releaseDistance : approachDistance)) candidates.push({ tile, distance })
     }
-    const { admitted, deferred } = admission(candidates, maximumPlaces, capacity)
-    for (const site of active.keys()) if (!admitted.some(item => site === item.site)) retire(site)
-    for (const { site, distance } of admitted) {
-      const entry = cache.want(site, distance - 10000)
-      if (!active.has(site)) {
-        const mass = parent.userData.standins?.[site.id]
-        const apron = mass?.userData.apron?.(site)
-        const grade = site.graded && apron && parent.userData.ground?.add(site)
-        if (grade) parent.add(apron)
-        else if (apron) mass.add(apron)
-        active.set(site, { apron, grade })
+    const selection = admission(candidates, limits)
+    const budget = { extra: limits.draws - selection.draws }
+    const keep = new Set(selection.admitted.map(item => item.tile.key))
+    for (const key of active.keys()) if (!keep.has(key)) retire(key)
+    for (const { tile, distance } of selection.admitted) {
+      const entry = cache.want(tile, distance - 30000)
+      if (!active.has(tile.key)) active.set(tile.key, { tile })
+      const job = active.get(tile.key)
+      if (!entry.value) continue
+      job.pieces ??= entry.value.map(part => ({ part }))
+      for (const piece of job.pieces) {
+        const { part } = piece
+        const atlas = part.atlas && cache.want(part.atlas, distance - 20000)
+        const survey = part.survey && cache.want(part.survey, distance - 20000)
+        if (!piece.block) {
+          if (!noiseReady || atlas && !atlas.value || survey && !survey.value) {
+            for (const page of part.pages) if (!page.tier) cache.want(page, distance)
+            continue
+          }
+          const frame = { ...frames.get(part.id), clip: tile.clip, box: tile.box }
+          piece.block = layer(parent, frame, part, shared, atlas?.value, survey?.value)
+        }
+        piece.block.select(cache, position, pixels, camera, budget)
       }
-      const job = active.get(site)
-      if (!job.place && entry.value && noiseReady) job.place = place(parent, site, entry.value, { ...tools, grain, projections })
-      job.place?.select(cache, position, pixels, camera)
     }
-    return { admitted, deferred }
+    selection.draws = limits.draws - budget.extra
+    return selection
   }
 
   function tick(position, pixels, camera) {
-    const deadline = performance.now() + 1.8
-    const { admitted, deferred } = select(position, pixels, camera)
+    const deadline = performance.now() + (preparing ? 5 : 1.8)
+    const { admitted, deferred, draws, shadows } = select(position, pixels, camera)
     let unfinished = !noiseReady && admitted.length > 0
     if (unfinished) {
       do {
@@ -98,31 +127,33 @@ export function stream(parent, tools, catalog = sites) {
       } while (!noiseReady && performance.now() < deadline)
     }
     stats = cache.advance(Math.max(0, deadline - performance.now()))
-    stats.deferred = deferred
+    Object.assign(stats, { deferred, draws, shadows, tiles: admitted.length })
     const blocks = []
-    for (const { site, distance } of admitted) {
-      const job = active.get(site)
-      if (job.place && !job.place.advance(deadline)) unfinished = true
-      if (job.place?.mounted) {
-        if (job.grade) {
-          if (!job.surveyed) {
-            const floor = job.grade.survey(job.place.grade)
-            job.apron.userData.lower(floor, job.place.bottom)
-            if (floor.mesh) {
-              job.edge = floor.mesh
-              parent.add(job.edge)
-            }
-            job.surveyed = true
-          }
-        } else release(job)
-        job.place.distance = distance
-        blocks.push(job.place)
+    for (const { tile, distance } of admitted) {
+      const job = active.get(tile.key)
+      if (!job.pieces) {
+        unfinished = true
+        continue
+      }
+      for (const piece of job.pieces) {
+        if (!piece.block) {
+          unfinished = true
+          continue
+        }
+        const block = piece.block
+        if (!block.advance(deadline)) unfinished = true
+        if (block.mounted) {
+          block.distance = distance
+          blocks.push(block)
+        }
       }
     }
+    broad.update(position, blocks)
     focus.update(position, blocks)
-    stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes + projections.bytes)
+    if (exposure.update(blocks, deadline, preparing)) unfinished = true
+    stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes + broad.bytes + projections.bytes)
     failed = Boolean(stats.failed)
-    const waiting = Boolean(stats.waiting || stats.uploads || unfinished)
+    const waiting = Boolean(stats.waiting || stats.uploads || unfinished && !failed)
     if (waiting && !pending) start = performance.now()
     pending = waiting
     return pending
@@ -144,48 +175,62 @@ export function stream(parent, tools, catalog = sites) {
 
   renderer.domElement.addEventListener('webglcontextlost', () => {
     focus.reset()
-    for (const job of active.values()) {
-      release(job)
-      job.place?.dispose()
-    }
-    active.clear()
+    broad.reset()
+    exposure.reset()
+    for (const key of active.keys()) retire(key)
     cache.releaseGraphics()
     pending = failed = false
   })
 
+  function ready(id) {
+    return Boolean(active.get(homes.get(id))?.pieces?.some(p => p.part.id === id && p.block?.mounted))
+  }
+
   return {
     prepare, retry: cache.retry,
-    replace: records ? replace : undefined,
+    replace: typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD ? replace : undefined,
     near(position) {
       let limit = Infinity
-      for (const site of search(position)) {
-        const distance = Math.max(site.box.distanceToPoint(position), position.y - site.floor - 13)
-        limit = Math.min(limit, .085 + Math.max(0, distance) * .032)
+      for (const tile of search(position)) {
+        const distance = tile.box.distanceToPoint(position)
+        limit = Math.min(limit, .085 + distance * .032)
       }
       return limit
     },
     snapshot() {
-      return { ...this.stats, capacity, sites: search(lastEye).map(site => {
-        const job = active.get(site)
+      const nearby = search(lastEye)
+      const summaries = nearby.map(tile => {
+        const job = active.get(tile.key)
+        const mounted = Boolean(job?.pieces?.every(p => p.block?.mounted))
+        return { key: tile.key, min: tile.box.min.toArray(), max: tile.box.max.toArray(), layers: tile.layers,
+          mounted, admitted: Boolean(job), draws: tile.draws, shadows: tile.shadows, memory: tile.baseMemory }
+      })
+      const owners = new Set(nearby.flatMap(tile => tile.layers))
+      return { ...this.stats, capacity, limits, tiles: summaries, sites: [...owners].map(id => {
         const pages = new Map()
-        let triangles = 0
-        for (const mesh of job?.place?.group.children ?? []) {
-          const page = mesh.userData.source?.page
-          if (!page) continue
-          pages.set(page.url, { url: page.url, model: page.model, tier: page.tier, bytes: page.memory })
-          if (mesh.visible) triangles += page.triangles * (page.model ? mesh.count : 1)
+        let triangles = 0, admitted = false
+        for (const job of active.values()) {
+          if (!job.tile.layers.includes(id)) continue
+          admitted = true
+          const block = job.pieces?.find(p => p.part.id === id)?.block
+          for (const mesh of block?.group.children ?? []) {
+            const page = mesh.userData.source?.page
+            if (!page) continue
+            pages.set(page.url, { url: page.url, model: page.model, tier: page.tier, bytes: page.memory })
+            if (mesh.visible) triangles += page.triangles * (page.model ? mesh.count : 1)
+          }
         }
-        return { id: site.id, min: site.box.min.toArray(), max: site.box.max.toArray(),
-          mounted: Boolean(job?.place?.mounted), admitted: Boolean(job), triangles,
+        const { bounds } = frames.get(id)
+        return { id, min: bounds.slice(0, 3), max: bounds.slice(3), mounted: ready(id), admitted, triangles,
           pages: pages.size, resources: [...pages.values()], meshBytes: [...pages.values()].reduce((a, b) => a + b.bytes, 0) }
       }), eye: lastEye.toArray() }
     },
     inspect(ray) {
       const hits = []
       ray.layers.set(1)
-      for (const { place } of active.values()) {
-        if (!place?.mounted) continue
-        for (const mesh of place.group.children) {
+      for (const job of active.values()) for (const { block } of job.pieces ?? []) {
+        if (!block?.mounted) continue
+        for (const mesh of block.group.children) {
           if (mesh.visible && mesh.userData.source) mesh.raycast(ray, hits)
         }
       }
@@ -198,7 +243,7 @@ export function stream(parent, tools, catalog = sites) {
       const { page } = hit.object.userData.source
       const cost = page && { tier: page.tier, role: page.role, triangles: page.triangles,
         meshBytes: page.memory, poseBytes: model ? 32 : 0, indexBytes: model ? 4 : 0, url: page.url }
-      const users = model && catalog.filter(site => site.models?.includes(model)).map(site => site.id)
+      const users = model && sites.filter(site => site.models?.includes(model)).map(site => site.id)
       const shader = 'scene/library/' + (shadow ? 'hardware.glsl' : surface === 'window' ? 'window.js' :
         finish === 'stainless' ? 'probe.glsl' : finish === 'painted_steel' ? 'painted-steel.glsl' : 'fabric.glsl')
       const texture = surface === 'lettering' ? 'scene/library/letters.js' : 'scene/library/noise.js'
@@ -210,8 +255,7 @@ export function stream(parent, tools, catalog = sites) {
       return tick(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, camera)
     },
     get mounted() {
-      return Object.fromEntries(catalog.map(site => [site.id, false]).concat(
-        [...active].map(([site, job]) => [site.id, Boolean(job.place?.mounted)])))
+      return Object.fromEntries(sites.map(site => [site.id, ready(site.id)]))
     },
     get status() {
       if (failed) return { state: 'failed' }

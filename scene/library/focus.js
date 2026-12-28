@@ -10,40 +10,44 @@ export function focusUniforms(depth) {
   }
 }
 
-export function focusShadows({ renderer, compact, toSun }) {
-  const width = Math.min(renderer.capabilities.maxTextureSize, compact ? 1792 : 3584)
-  const height = Math.round(width * 5 / 7)
+export function focusShadows({ renderer, compact, toSun }, wide = false) {
+  const w = wide ? 512 : 140, h = wide ? 288 : 100, range = wide ? 512 : 256
+  const pixels = wide ? 3072 : 3584
+  const width = Math.min(renderer.capabilities.maxTextureSize, compact ? pixels / 2 : pixels)
+  const height = Math.round(width * (wide ? .375 : 5 / 7))
   const depth = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
   let scene
-  const lens = new T.OrthographicCamera(-70, 70, 50, -50, 1, 513)
+  const lens = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 1, range * 2 + 1)
   lens.layers.set(1)
   const span = shadowSpan(lens)
   const center = new T.Vector3()
   const projection = new T.Matrix4()
   let target, previous = []
 
-  function expose(position, floor, blocks) {
-    center.set(position.x, floor + 6, position.z)
-    lens.position.copy(center).addScaledVector(toSun, 257)
-    lens.lookAt(center)
-    lens.updateMatrixWorld()
-    const e = lens.matrixWorldInverse.elements
-    const u = e[12] * width / 140, v = e[13] * height / 100
-    lens.projectionMatrix.elements[12] = (Math.round(u) - u) * 2 / width
-    lens.projectionMatrix.elements[13] = (Math.round(v) - v) * 2 / height
-    lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert()
-    projection.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
+  function expose(position, floor, blocks, fresh) {
+    if (fresh) {
+      center.set(position.x, floor + 6, position.z)
+      lens.position.copy(center).addScaledVector(toSun, range + 1)
+      lens.lookAt(center)
+      lens.updateMatrixWorld()
+      const e = lens.matrixWorldInverse.elements
+      const u = e[12] * width / w, v = e[13] * height / h
+      lens.projectionMatrix.elements[12] = (Math.round(u) - u) * 2 / width
+      lens.projectionMatrix.elements[13] = (Math.round(v) - v) * 2 / height
+      lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert()
+      projection.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
+    }
     if (!target) {
       target = shadowTarget(width, height)
       scene = new T.Scene()
       scene.matrixWorldAutoUpdate = false
       scene.overrideMaterial = depth
     }
-    for (const block of blocks) scene.children.push(...block.casters)
+    for (const block of blocks) if (fresh || !previous.includes(block)) scene.children.push(...block.casters)
     try {
       blocks[0].light.offscreen(() => {
         renderer.setRenderTarget(target)
-        renderer.clear()
+        if (fresh) renderer.clear()
         renderer.render(scene, lens)
       })
     } finally {
@@ -61,14 +65,23 @@ export function focusShadows({ renderer, compact, toSun }) {
   function update(position, blocks) {
     const first = blocks[0]
     const distance = first ? Math.max(position.y - first.floor, first.distance) : Infinity
-    const mix = 1 - T.MathUtils.smoothstep(distance, 75, 125)
+    const mix = wide ? Number(Boolean(first)) : 1 - T.MathUtils.smoothstep(distance, 75, 125)
     if (!mix) {
       if (target) reset()
-    } else if (!target || blocks.length !== previous.length || blocks.some(block => !previous.includes(block)) ||
-        Math.hypot(center.x - position.x, center.z - position.z) > 20 || Math.abs(center.y - first.floor - 6) > 8) {
-      expose(position, first.floor, blocks)
+    } else {
+      const contributors = blocks.filter(block => block.distance <= (wide ? 620 : 300))
+      if (!contributors.length) contributors.push(first)
+      const fresh = !target || previous.some(block => !contributors.includes(block)) ||
+        Math.hypot(center.x - position.x, center.z - position.z) > (wide ? 72 : 20) || Math.abs(center.y - first.floor - 6) > 8
+      if (fresh || contributors.length !== previous.length) expose(position, first.floor, contributors, fresh)
     }
-    for (const { light: { uniforms } } of blocks) {
+    for (const { light: { uniforms }, frame } of blocks) {
+      if (wide) {
+        uniforms.blockDepth.value = target.depthTexture
+        uniforms.blockSun.value.multiplyMatrices(projection, frame)
+        uniforms.blockSpan.value.copy(span)
+        continue
+      }
       uniforms.focusDepth.value = target?.depthTexture ?? uniforms.blockDepth.value
       uniforms.focusSun.value.copy(projection)
       uniforms.focusSpan.value.copy(span)

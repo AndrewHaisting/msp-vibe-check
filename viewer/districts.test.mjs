@@ -1,3 +1,4 @@
+import { readTile } from '../scene/engine/packet.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
@@ -158,12 +159,14 @@ test('the page cache expires on a stationary screen and cancels release on a war
 })
 
 test('admit complete foundations before refinement and leave oversize shells in place', () => {
-  const lots = [17, 15, 11, 2].map((baseMemory, i) => ({ distance: 10 * i, site: { baseMemory } }))
-  const { admitted, deferred } = admission(lots.slice().reverse(), 4, 30)
+  const lots = [17, 15, 11, 2].map((baseMemory, i) => ({ distance: 10 * i, tile: { baseMemory, draws: 2, shadows: 300 } }))
+  const limits = { memory: 30, draws: 12, shadows: 3000 }
+  const { admitted, deferred } = admission(lots.slice().reverse(), limits)
   assert.deepEqual(admitted, [lots[0], lots[2], lots[3]])
   assert.equal(deferred, 1)
-  assert.deepEqual(admission(lots, 1, 10).admitted, [lots[3]])
-  assert.equal(admission(lots, 2, 80).admitted.length, 2)
+  assert.deepEqual(admission(lots, { ...limits, memory: 10 }).admitted, [lots[3]])
+  assert.equal(admission(lots, { ...limits, memory: 80, draws: 4 }).admitted.length, 2)
+  assert.equal(admission(lots, { ...limits, memory: 80, shadows: 899 }).admitted.length, 2)
 })
 
 test('departing aborts downloads and a late response cannot populate a new visit', async () => {
@@ -242,14 +245,17 @@ test('publishing validates place frames, emits a shared mesh once and retains pe
     assert.ok(!store.has(key))
     store.set(key, data)
   }
-  const { sites, programs } = publish(sink, [square, { ...square, id: 'triangle', origin: [-4, 2] }])
-  assert.equal(store.size, 3)
+  const { tiles, sites, programs } = publish(sink, [square, { ...square, id: 'triangle', origin: [-24, 24] }])
+  assert.equal(store.size, 2)
+  assert.equal(tiles.length, 2)
+  assert.ok(sites.every(site => !site.url && site.bounds.length === 6))
   assert.deepEqual(programs, ['skin'])
-  const roots = sites.map(site => {
-    const bytes = gunzipSync(store.get(site.url.slice(2)))
-    const { pages } = decodeManifest(bytes)
-    assert.ok(site.memory >= bytes.length)
-    assert.equal(site.baseMemory, site.memory + pages[0].memory)
+  const roots = tiles.map(tile => {
+    const bytes = gunzipSync(store.get(tile.url.slice(2)))
+    const [{ pages }] = readTile(bytes)
+    assert.ok(tile.memory >= bytes.length)
+    assert.equal(tile.baseMemory, tile.memory + pages[0].memory)
+    assert.ok(pages[0].data.length)
     return pages[0].url
   })
   assert.equal(roots[0], roots[1])
@@ -326,15 +332,22 @@ test('differencing retains every Float32 bit across sign changes, rotations and 
   for (let i = 0; i < fixtures.length; i++) assert.deepEqual(fixtures.at(i)[0], source.fixtures[i][0].map(Math.fround))
 })
 
-test('a turn just beyond the approach holds a large block only while there is room', () => {
-  const small = { extent: [-20, -20, 60, 64], baseMemory: 10 }
-  const large = { extent: [-232, -160, 384, 296], baseMemory: 10 }
-  assert.ok(approachDistance < 580)
-  assert.equal(releaseDistance(small), 580)
-  assert.ok(releaseDistance(large) > 601)
-  assert.equal(releaseDistance({ extent: [0, 0, 4096, 512] }), searchDistance)
-  const nearby = { site: small, distance: approachDistance - 1 }
-  const held = { site: large, distance: 601 }
-  assert.deepEqual(admission([held, nearby], 1, 20).admitted, [nearby])
-  assert.deepEqual(admission([held, nearby], 2, 10).admitted, [nearby])
+test('a turn holds tiles only within the release band and resource budgets', () => {
+  assert.ok(approachDistance < releaseDistance && releaseDistance <= searchDistance)
+  const tile = { baseMemory: 10, draws: 1, shadows: 10 }
+  const nearby = { tile, distance: approachDistance - 1 }
+  const held = { tile, distance: releaseDistance - 1 }
+  const limits = { memory: 20, draws: 1, shadows: 100 }
+  assert.deepEqual(admission([held, nearby], limits).admitted, [nearby])
+  assert.deepEqual(admission([held, nearby], { ...limits, draws: 4, memory: 10 }).admitted, [nearby])
+})
+
+test('more than four tiles can share a resource with one charge against the memory budget', () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({
+    distance: i, tile: { draws: 1, shadows: 1, baseMemory: 111, shared: [['fixture', 100]] },
+  }))
+  const result = admission(rows, { memory: 209, draws: 10, shadows: 20 })
+  assert.equal(result.admitted.length, 9)
+  assert.equal(result.memory, 199)
+  assert.equal(result.deferred, 1)
 })

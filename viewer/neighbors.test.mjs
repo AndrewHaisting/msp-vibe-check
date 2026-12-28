@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { gunzipSync } from 'node:zlib'
-import { decodeManifest } from '../scene/engine/manifest.js'
+import { contributions } from '../performance/contributions.mjs'
 import { adjacentRoute } from '../performance/block-route.mjs'
 import { block } from '../performance/block.mjs'
 
@@ -11,7 +10,9 @@ test('the neighboring blocks share models but send distinct streets', () => {
   assert.equal(sites.length, 4)
   assert.equal(workload.bays, 128)
   assert.ok(workload.compressed > 0)
-  const manifests = sites.map(site => decodeManifest(gunzipSync(packets.get(site.url.slice(2)))))
+  const { result } = contributions(catalog, sites)
+  assert.ok(catalog.tiles.some(tile => tile.layers.length > 1))
+  const manifests = sites.map(site => ({ pages: result.filter(r => r.part.id === site.id).flatMap(r => r.part.pages) }))
   assert.equal(new Set(manifests.map(({ pages }) => pages.find(p => p.model === 'bulkhead').url)).size, 1)
   assert.equal(new Set(manifests.map(({ pages }) => pages.find(p => !p.model && !p.tier).url)).size, 4)
   assert.equal(workload.compressed, [...packets.values()].reduce((sum, data) => sum + data.length, 0))

@@ -2,8 +2,6 @@ import { DataTexture, FloatType, Matrix3, RGBAFormat } from 'three'
 import { bilinear } from '../library/heights.mjs'
 import { slope } from './slope.js'
 
-export const maximumPlaces = typeof BENCH_PLACES === 'number' ? BENCH_PLACES : 4
-
 export function elevation([cols, rows, code], floor, surveyed = false) {
   if (!Number.isSafeInteger(cols) || !Number.isSafeInteger(rows) || cols < 2 || rows < 2)
     throw Error('Invalid surface resolution')
@@ -89,6 +87,13 @@ export function districtGround(land, material) {
     return register({ matrix: rectangle(bounds, inverse.elements), clip })
   }
 
+  function survey(site, fields) {
+    const floor = surveyFloor(site, fields)
+    const patch = site.surround ? slope(floor, site.frame, land, material) : floor
+    const matrix = rectangle(patch.bounds, site.inverse.elements)
+    return { ...patch, claim: clip => register({ matrix, at: patch.at, clip }) }
+  }
+
   function add(site) {
     const { coverage, inverse, pavingGrid, floor, clip } = site
     const surface = { matrix: rectangle(coverage, inverse.elements), at: elevation(pavingGrid, floor), clip }
@@ -114,5 +119,5 @@ export function districtGround(land, material) {
       if (u >= 0 && u < 1 && v >= 0 && v < 1) return at(u, v)
     }
   }
-  return { add, height, cut, uniforms: { surfaceCount, surfaceCuts, vergeGrain: { value: null } } }
+  return { add, survey, height, cut, uniforms: { surfaceCount, surfaceCuts, vergeGrain: { value: null } } }
 }
