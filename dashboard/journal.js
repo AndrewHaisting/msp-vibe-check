@@ -171,15 +171,6 @@ function finishedWork(e) {
 
 export const spotlight = r => currentWork(r) + finishedWork(entriesFor(r, 'journal')[0])
 
-export function tokenDetail(r) {
-  const t = r.tokens
-  if (!t) return '<h2>Token usage</h2><p>No token usage reported.</p>'
-  const rows = [['New input', t.fresh], ['Output', t.output], ['Total used', t.spent],
-    ['Cached input (excluded)', t.cached]]
-  return `<h2>Token usage</h2><table><tbody>${rows.map(([label, value]) =>
-    `<tr><td>${label}</td><td>${value.toLocaleString()}</td></tr>`).join('')}</tbody></table>`
-}
-
 export function detail(e, { runs, components }) {
   const { run: r, d } = e
   const title = e.kind === 'frame' ? d.file : e.title
