@@ -1,0 +1,17 @@
+[
+  {
+    "id": "renderer",
+    "name": "Renderer",
+    "kind": "system"
+  },
+  {
+    "id": "every-bridge",
+    "name": "Every Bridge Loop",
+    "kind": "subject"
+  },
+  {
+    "id": "viewer",
+    "name": "Viewer",
+    "kind": "system"
+  }
+]
