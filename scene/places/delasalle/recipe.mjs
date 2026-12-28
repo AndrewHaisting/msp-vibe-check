@@ -1,11 +1,10 @@
-import { overlays } from '../geography/ground.js'
-import { ground } from '../geography/ground.js'
-import { sides } from '../river/spans.js'
-import { plane, rectangle, drum } from '../library/profiles.js'
-import { lettering, signFrame } from './markers.js'
-import { architecture } from '../library/architecture.js'
-import { trim, orient } from '../library/craft.js'
-import { markStrip } from '../geography/lines.js'
+import { definePlace } from '../define.mjs'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { sides } from '../../river/spans.js'
+import { plane, rectangle, drum } from '../../library/profiles.js'
+import { lettering, signFrame } from '../../library/ink.js'
+import { architecture } from '../../library/architecture.js'
+import { orient } from '../../library/craft.js'
 
 const stone = 0xcdb99a,
   white = 0xd6cfc2,
@@ -15,7 +14,6 @@ const stone = 0xcdb99a,
   steel = 0x53575a
 const classic = -66.2
 const east = [-36.8, -60.3, -0.086, 0.9963]
-export const campusBlock = (id) => [65863336, 65863411, 157652941, 1588948426, 482302013].includes(id)
 
 function bronze({ stamp }, text) {
   return stamp(text, 384, 53, (ctx, w, h) => {
@@ -48,7 +46,7 @@ function pane(site, front, u, h, w, height, offset, lit = 0) {
     -2,
   )
 }
-function sconce(site, x, y, z, field) {
+function sconce(site, x, y, z, landscape) {
   const metal = 0x463225
   drum(site, x, z, 0.077, y - 2.43, y - 0.146, metal, 0.81, 8)
   drum(site, x, z, 0.144, y - 0.265, y - 0.175, metal, 0.79, 8)
@@ -57,9 +55,9 @@ function sconce(site, x, y, z, field) {
     const r = 0.191 * Math.sqrt(1 - (j * j) / 6.25)
     drum(site, x, z, r, u - 0.037, u + 0.037, 0xfee2bb, 1, 10, 0xfee2bb, 0, 3.6)
   }
-  field.pool(x, z, 0.59)
+  landscape.pool(x, z, 0.59)
 }
-function entrance(site, fine, field, signs) {
+function entrance(site, fine, landscape, signs, deck) {
   const x = classic
   const { box, beam } = fine
   const facing = signFrame()
@@ -74,11 +72,8 @@ function entrance(site, fine, field, signs) {
   site.box(stone, x, y - 0.207, -7.16, width, 0.416, 1.633)
   const count = 13
   site.box(0xb8a386, x, 7.42, -7.13, width + 0.23, 2.48, 1.598)
-  overlays.push((u, v) =>
-    Math.abs(u - x) < width * 0.5 && v > -7.81 && v < edge(count)
-      ? top(Math.max(0, (v - z) / step))
-      : -Infinity,
-  )
+  const row = (v, h) => [[x - width / 2, h, v], [x + width / 2, h, v]]
+  deck([row(-7.81, y), row(z, y), row(edge(count), top(count))])
   for (let i = 1; i <= count; i++) {
     const h = top(i)
     site.box(0xa6927b, x, (h + 5.59) / 2, edge(i - 0.5), width + 0.173, h - 6.01, 0.323, 1, 0, 0.219)
@@ -93,8 +88,8 @@ function entrance(site, fine, field, signs) {
       v = a + ((b - a) * (i + 1)) / 6
     beam(0xbab49f, [x, ground(x, u) - 0.041, u], [x, ground(x, v) - 0.041, v], 3.2, 0.179)
   }
-  markStrip({ x, z: -8 }, { x, z: 2.4 }, 2.89)
-  field.dab(x, -6.41, 4.9, 0.78)
+  landscape.clear({ x, z: -8 }, { x, z: 2.4 }, 2.89)
+  landscape.shade(x, -6.41, 4.9, 0.78)
   for (const s of sides) {
     const u = x + 2.15 * s
     const landing = 8.87
@@ -110,7 +105,7 @@ function entrance(site, fine, field, signs) {
       beam(soot, [u, landing + height, z], [u, landing + height - count * rise, a], 0.052, 0.064)
     }
     for (let i = 0; i <= count; i += 0.5) box(soot, u, top(i) + 0.743, edge(i), 0.025, 0.67, 0.022)
-    sconce(site, x + 2.45 * s, 11.294, -6.63, field)
+    sconce(site, x + 2.45 * s, 11.294, -6.63, landscape)
     box(stone, x + s * 2.44, 7.642, -6.616, 0.62, 2.41, 0.648)
     const center = x + s * 0.59
     site.box(0x473029, center, 10.278, -7.582, 1.181, 2.993, 0.18)
@@ -133,8 +128,8 @@ function entrance(site, fine, field, signs) {
     for (const h of [8.81, 11.91, 12.06, 13.55, 13.72])
       box(stone, x + 1.55 * s, h, -7.406, 0.638, 0.109, 0.372)
     for (let i = 0; i < 4; i++) {
-      field.gardens.push([x + s * (4.69 + i * 4.77), -6.69, 1.38, 2.48])
-      field.dab(x + s * (4.69 + i * 4.77), -6.69, 2.35, 0.55)
+      landscape.garden(x + s * (4.69 + i * 4.77), -6.69, 1.38, 2.48)
+      landscape.shade(x + s * (4.69 + i * 4.77), -6.69, 2.35, 0.55)
     }
   }
   for (const u of [-4.24, 4.24]) {
@@ -232,7 +227,7 @@ function clock(signs) {
   })
 }
 
-function clockTower(site, fine, field, signs) {
+function clockTower(site, fine, landscape, signs) {
   const front = plane(1.94, 4.126, 1, 0)
   const face = signFrame(...east)
   const { box } = site
@@ -265,10 +260,10 @@ function clockTower(site, fine, field, signs) {
     fine.box(soot, 3.14, 6.981, v, 0.121, 1.134, 0.121)
     fine.box(0xe7a439, 3.14, 7.298, v, 0.131, 0.071, 0.131)
     const [x, , z] = site.turn([2.6, 0, v])
-    field.pool(x, z, 0.72)
+    landscape.pool(x, z, 0.72)
   }
 }
-function auditorium(base, detail, field, signs) {
+function auditorium(base, detail, landscape, signs) {
   const site = orient(base, ...east),
     fine = orient(detail, ...east)
   const { block, cap, random, flank, front } = architecture(site, fine, 4862)
@@ -311,8 +306,8 @@ function auditorium(base, detail, field, signs) {
       }
       if (v < -43 || (v > -37 && v < -6)) {
         const [x, , z] = site.turn([u + 1.64, 0, v + span * 0.49])
-        field.gardens.push([x, z, 0.71 + random() * 0.43, 1.27])
-        field.dab(x, z, 1.71, 0.55)
+        landscape.garden(x, z, 0.71 + random() * 0.43, 1.27)
+        landscape.shade(x, z, 1.71, 0.55)
       }
     }
   }
@@ -358,11 +353,11 @@ function auditorium(base, detail, field, signs) {
     site.box(steel, x - 1.05, 12.42, v, 2.326, 0.168, 4.693)
     for (const s of sides) site.box(steel, x - 1.859, 10.62, v + 2.142 * s, 0.152, 3.63, 0.147)
     const [u, , t] = site.turn([x - 0.88, 0, v])
-    field.pool(u, t, 0.79)
+    landscape.pool(u, t, 0.79)
   }
-  clockTower(site, fine, field, signs)
+  clockTower(site, fine, landscape, signs)
 }
-function chapel(site, fine, field) {
+function chapel(site, fine, landscape) {
   const { block, cap, windows, flank, front } = architecture(site, fine, 2853)
   const brick2 = 0x8e4e38
   for (const [x, b, z, d, h] of [
@@ -401,9 +396,9 @@ function chapel(site, fine, field) {
   front(-69.79, -57.23, -173.81, 10.19, 6, 1, 2.66, opts)
   site.box(0x504336, -70.22, 9.74, -171, 0.192, 2.618, 3.32)
   site.box(0x40343a, -70.7, 11.179, -171, 1.49, 0.139, 4.187)
-  for (const z of [-171, -169]) field.dab(-70.34, z, 2.36, 0.626)
+  for (const z of [-171, -169]) landscape.shade(-70.34, z, 2.36, 0.626)
 }
-function arcade(site, fine, field) {
+function arcade(site, fine, landscape) {
   function run([x, z], [u, v], n) {
     const length = Math.hypot(u - x, v - z)
     const pitch = length / n
@@ -435,33 +430,31 @@ function arcade(site, fine, field) {
       }
     }
     side.box(0xbdaa92, length * 0.5, y - 2.421, 0, length + 0.374, 0.568, 3.02)
-    field.dab(mx, mz, 4.62, 0.74)
-    markStrip({ x, z }, { x: u, z: v }, 2.66)
+    landscape.shade(mx, mz, 4.62, 0.74)
+    landscape.clear({ x, z }, { x: u, z: v }, 2.66)
   }
   run([-107.27, -31.19], [-107.27, -23.46], 3)
   run([-107.27, -23.46], [-102.49, -23.46], 2)
   run([-102.49, -23.46], [-93.94, -17.78], 4)
   run([-93.94, -17.78], [-88.84, -17.78], 2)
 }
-export function schoolGrounds(works, field, signs) {
-  const site = works.site('DeLaSalle · campus', 0, 0)
-  const fine = works.site('DeLaSalle · stonework and lamps', 0, 0)
-  entrance(site, fine, field, signs)
-  auditorium(site, fine, field, signs)
-  chapel(site, fine, field)
-  arcade(site, fine, field)
-  yard(site, fine, field)
+function schoolGrounds({ make, landscape, signs }) {
+  const site = make.sections({ survey: [0, 0] })
+  const fine = make.sections({ survey: [0, 0], range: 246 })
+  entrance(site, fine, landscape, signs, make.deck)
+  auditorium(site, fine, landscape, signs)
+  chapel(site, fine, landscape)
+  arcade(site, fine, landscape)
+  yard(site, fine, landscape)
   site.box(0x70665c, -65.09, 19.027, -35.05, 39.987, 0.095, 30.677, 0.741)
   site.box(0x64605c, -66.18, 18.923, -14.264, 45.122, 0.12, 10.91, 0.806)
   for (const x of [-85.046, -45.06]) site.box(0xa57c5e, x, 19.091, -34.981, 0.241, 0.398, 30.943)
   for (const z of [-50.453, -20.357]) site.box(0x968471, -65.061, 19.088, z, 40.16, 0.413, 0.282)
   for (let i = 0; i < 16; i++)
     fine.box(0x857d72, -84.21 + i * 2.54, 19.089, -35.04, 0.05, 0.026, 30.654, 0.793)
-  site.finish()
-  trim(fine, 246)
 }
 
-function yard(site, fine, field) {
+function yard(site, fine, landscape) {
   for (const [x, z, angle] of [
     [-126.1, -105.21, -0.12],
     [-128.27, -103.24, 0.62],
@@ -478,10 +471,10 @@ function yard(site, fine, field) {
     }
     for (const v of [-0.81, 0, 0.81]) {
       const [a, , b] = bed.turn([0, 0, v])
-      field.gardens.push([a, b, 1.25, 0.902])
-      field.grasses.push([a, b, 0.906, angle])
+      landscape.garden(a, b, 1.25, 0.902)
+      landscape.grass(a, b, 0.906, angle)
     }
-    field.dab(x, z, 2.16, 0.88)
+    landscape.shade(x, z, 2.16, 0.88)
   }
   const step = orient(site, -136, -109.9, -0.04872, 0.9988)
   for (let i = 0; i < 10; i++) {
@@ -496,7 +489,7 @@ function yard(site, fine, field) {
     }
   }
   for (const s of sides) step.beam(steel, [s * 1.059, 11.088, 0], [s * 1.059, 12.389, -8.239], 0.096, 0.091)
-  markStrip({ x: -136, z: -109.9 }, { x: -135.6, z: -118.1 }, 2.2)
+  landscape.clear({ x: -136, z: -109.9 }, { x: -135.6, z: -118.1 }, 2.2)
   for (const s of sides) {
     site.box(soot, -136 + s * 1.1, 10.61, -110.2, 0.069, 1.032, 0.069)
   }
@@ -511,3 +504,7 @@ function yard(site, fine, field) {
   booth.box(steel, 2.18, 14.159, 39.484, 2.972, 0.119, 1.138)
   booth.box(stone, 2.18, 11.372, 40.319, 2.093, 0.317, 2.531)
 }
+
+export const site = definePlace({
+  id: 'delasalle', origin: [-84, -55], floor: 8.2,
+}, { skin: schoolGrounds })

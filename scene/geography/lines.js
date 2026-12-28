@@ -66,8 +66,7 @@ export function strips(visit) {
 
 const key = (i, j) => i * 1024 + j
 const bin = (x) => Math.floor(x / 24)
-const cells = new Map()
-export function markStrip(a, b, radius) {
+function record(cells, a, b, radius) {
   const dx = b.x - a.x,
     dz = b.z - a.z
   const segment = { x: a.x, z: a.z, dx, dz, inv: 1 / (dx * dx + dz * dz), radius }
@@ -90,7 +89,7 @@ for (const polygon of [...features.parking, ...features.sand]) {
     }
 }
 
-export function onStrip(x, z, inset = 0) {
+function touches(cells, x, z, inset = 0) {
   const k = key(bin(x), bin(z))
   const areas = lots.get(k)
   if (areas)
@@ -116,6 +115,9 @@ export function onStrip(x, z, inset = 0) {
   return false
 }
 
-export function clearStrips() {
-  cells.clear()
+export function stripIndex() {
+  const cells = new Map()
+  return { markStrip: record.bind(null, cells), onStrip: touches.bind(null, cells), clearStrips: () => cells.clear() }
 }
+
+export const { markStrip, onStrip, clearStrips } = stripIndex()

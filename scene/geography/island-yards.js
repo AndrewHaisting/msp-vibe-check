@@ -112,3 +112,9 @@ export function islandStoops(visit) {
     [37.221, -14.37],
   ])
 }
+
+export const campusBlock = (id) => [65863336, 65863411, 157652941, 1588948426, 482302013].includes(id)
+
+export function islandHouse([[x, z]]) {
+  return x < -275 && x > -470 && z < 60 && z > -200
+}

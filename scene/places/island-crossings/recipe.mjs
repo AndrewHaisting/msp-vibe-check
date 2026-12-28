@@ -1,39 +1,14 @@
-import { markStrip } from '../geography/lines.js'
-import { seedRandom } from '../model.js'
-import { railHeight, islandRail, islandCrossings } from '../geography/rail-bed.js'
-import { sides } from '../river/spans.js'
-import { drum } from '../library/profiles.js'
-import { lettering, signFrame } from './markers.js'
+import { definePlace } from '../define.mjs'
+import { seedRandom } from '../../library/random.js'
+import { railPoint as world, railHeight, islandRail, islandCrossings } from '../../geography/rail-bed.js'
+import { sides } from '../../river/spans.js'
+import { drum } from '../../library/profiles.js'
+import { lettering, signFrame } from '../../library/ink.js'
 
 const nickel = 0xaaaead,
   tar = 0x242328,
   plate = 0xdad7cb
 const facing = signFrame(...islandRail)
-const length = Math.hypot(islandRail[2], islandRail[3])
-function world(u, t) {
-  return [-246.02 + (u * 0.979 - t * 0.204) / length, 42.2 + (u * 0.204 + t * 0.979) / length]
-}
-
-export function shoulders(add) {
-  for (const { center, skew, low, high } of islandCrossings) {
-    const point = (u, t) => world(u, center + u * skew + t)
-    const mid = (u) => {
-      const [x, z] = point(u, (high + low) * 0.5)
-      return { x, z }
-    }
-    markStrip(mid(-6.1), mid(6.1), (high - low) * 0.5 + 2.19)
-    for (const s of sides) {
-      add([
-        point(4.34 * s, low - 1.03),
-        point(7.64 * s, low - 1.76),
-        point(10.9 * s, low + 1.13),
-        point(10.52 * s, high - 0.61),
-        point(8.18 * s, high + 1.76),
-        point(4.34 * s, high + 1.23),
-      ])
-    }
-  }
-}
 
 function signs({ stamp }) {
   const blade = (id, words) =>
@@ -120,14 +95,14 @@ function meeting({ box, beam }, { center, skew, low, high, half }) {
   }
 }
 
-function signal(site, field, tiles, { center, skew, half }, s) {
+function signal(site, landscape, tiles, { center, skew, half }, s) {
   const { box, beam, panel } = site
   const u = 7.22 * s
   const t = center + u * skew - s * (half + 0.65)
   const y = railHeight(t) + 0.036
   const p = (d, h, v = 0) => [u + s * d, y + h, t - s * v]
   const [x, z] = world(u, t)
-  field.dab(x, z, 1.45, 1.1)
+  landscape.shade(x, z, 1.45, 1.1)
   box(0x999180, ...p(0, -0.026), 0.77, 0.186, 0.73)
   box(0x54565a, ...p(0, 0.086), 0.412, 0.048, 0.433)
   drum(site, u, t, 0.094, y + 0.09, y + 5.37, nickel, 1, 10)
@@ -185,13 +160,13 @@ function signal(site, field, tiles, { center, skew, half }, s) {
   box(nickel, ...p(-0.067, 5.462), 0.293, 0.191, 0.319)
 }
 
-export function crossings(works, field, markers) {
-  const site = works.site('Island Avenue · BNSF crossings', ...islandRail)
+function crossings({ make, landscape, signs: markers }) {
+  const site = make.sections({ survey: islandRail })
   const tiles = signs(markers)
-  paintedCut(markers, field)
+  paintedCut(markers, landscape)
   for (const lane of islandCrossings) {
     meeting(site, lane)
-    for (const s of sides) signal(site, field, tiles, lane, s)
+    for (const s of sides) signal(site, landscape, tiles, lane, s)
   }
   const { box } = site
   const u = 9.65,
@@ -205,11 +180,10 @@ export function crossings(works, field, markers) {
     for (let j = 0; j < 5; j++) box(0x646565, u + s * 0.398, 8.52 + j * 0.05, t + 1.09, 0.42, 0.019, 0.02)
     box(0x484345, u + s * 0.092, 7.75, t + 1.115, 0.063, 0.17, 0.043)
   }
-  field.dab(-178.65, -233.73, 2.18, 0.93)
-  site.finish()
+  landscape.shade(-178.65, -233.73, 2.18, 0.93)
 }
 
-function paintedCut({ stamp }, field) {
+function paintedCut({ stamp }, landscape) {
   const random = seedRandom(14729)
   const dark = ['#272125', '#382934', '#212227', '#172524', '#291d24']
   const paint = ['#bac2c1', '#a8a2b1', '#f2ebd9', '#858585', '#936155', '#d0a58e', '#ccc7bc']
@@ -219,10 +193,10 @@ function paintedCut({ stamp }, field) {
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       for (let x = 12; x < w - 26; x += 10 + random() * 27) {
-        const tag = new Path2D()
+        ctx.beginPath()
         const k = 0.37 + random() * 0.71
-        tag.moveTo(x, 45)
-        for (let j = 0; j < 8; j++) tag.lineTo(x + random() * 49, 48 - k * random() * 39)
+        ctx.moveTo(x, 45)
+        for (let j = 0; j < 8; j++) ctx.lineTo(x + random() * 49, 48 - k * random() * 39)
         for (const [color, weight] of [
           [dark[i % 5], 9.6],
           [paint[Math.floor(random() * 7)], 6],
@@ -231,7 +205,7 @@ function paintedCut({ stamp }, field) {
           ctx.strokeStyle = color
           ctx.lineWidth = weight
           ctx.globalAlpha = 0.78
-          ctx.stroke(tag)
+          ctx.stroke()
         }
       }
     })
@@ -239,8 +213,13 @@ function paintedCut({ stamp }, field) {
     facing(tile, [6.551, railHeight(t) + h * 0.56, t], 11.226, 1.05 + h, -1, 0)
     for (let j = -1; j <= 1; j++) {
       const [x, z] = world(7.81 + random() * 0.91, t + 3.72 * j)
-      field.gardens.push([x, z, 2.34 + random() * 1.57, 2.86])
-      field.dab(x, z, 2.78, 0.61)
+      landscape.garden(x, z, 2.34 + random() * 1.57, 2.86)
+      landscape.shade(x, z, 2.78, 0.61)
     }
   }
 }
+
+const [x, z] = world(0, -145)
+export const site = definePlace({
+  id: 'island-crossings', origin: [x, z], heading: Math.atan2(islandRail[2], islandRail[3]), floor: railHeight(-145),
+}, { skin: crossings })

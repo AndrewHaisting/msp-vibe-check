@@ -1,9 +1,9 @@
-import { fieldPoint, fieldElevation, fieldFrame } from '../geography/pitch.js'
-import { ground } from '../geography/ground.js'
-import { sides } from '../river/spans.js'
-import { plane, rectangle, drum } from '../library/profiles.js'
-import { markStrip } from '../geography/lines.js'
-import { trim } from '../library/craft.js'
+import { definePlace } from '../define.mjs'
+import { fencePanels } from '../../library/fence.mjs'
+import { fieldPoint, fieldElevation, fieldFrame } from '../../geography/pitch.js'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { sides } from '../../river/spans.js'
+import { plane, rectangle, drum } from '../../library/profiles.js'
 
 const white = 0xdcdedc,
   steel = 0x898c89,
@@ -192,9 +192,10 @@ function fence(fine, wire, a, b, h) {
     last = { p, q }
   }
 }
-export function stadium(works, field, wire) {
-  const site = works.site('DeLaSalle · athletic field', ...fieldFrame)
-  const fine = works.site('DeLaSalle · stands', ...fieldFrame)
+function stadium({ make, landscape, local }) {
+  const wire = fencePanels(make, local)
+  const site = make.sections()
+  const fine = make.sections({ range: 245 })
   for (const s of sides) goal(site, wire, s)
   stand(site, fine)
   for (const [u, v, h] of [
@@ -205,18 +206,20 @@ export function stadium(works, field, wire) {
   ]) {
     standard(site, fine, u, v, h)
     const { x, z } = fieldPoint(u, v)
-    field.dab(x, z, 1.86)
+    landscape.shade(x, z, 1.86)
   }
   for (let j = -26; j <= 36; j += 3) {
     const { x, z } = fieldPoint(j, 32.98)
-    field.dab(x, z, 4.19, 1.13)
+    landscape.shade(x, z, 4.19, 1.13)
   }
-  for (let i = -4; i <= 4; i++) markStrip(fieldPoint(-52, i * 7), fieldPoint(53, i * 7), 5.52)
-  markStrip(fieldPoint(-25, 35), fieldPoint(37, 35), 4.17)
+  for (let i = -4; i <= 4; i++) landscape.clear(fieldPoint(-52, i * 7), fieldPoint(53, i * 7), 5.52)
+  landscape.clear(fieldPoint(-25, 35), fieldPoint(37, 35), 4.17)
   fence(fine, wire, [-56.21, -31.13], [55.06, -31.13], 1.52)
   fence(fine, wire, [-56.21, -31.13], [-56.21, 27], 2.46)
   fence(fine, wire, [-56.21, 27], [-32.4, 31.56], 1.43)
   fence(fine, wire, [55.06, -31.13], [55.06, 27], 1.97)
-  site.finish()
-  trim(fine, 245)
 }
+
+export const site = definePlace({
+  id: 'delasalle-stadium', origin: fieldFrame.slice(0, 2), heading: Math.atan2(fieldFrame[2], fieldFrame[3]), floor: fieldElevation(0, 0),
+}, { skin: stadium })

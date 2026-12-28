@@ -41,6 +41,15 @@ const fragmentShader =
     #include <colorspace_fragment>
   }`
 
+function paint(ctx, style) {
+  if (typeof style !== 'object') return style
+  const { type, points, stops } = style
+  if (type !== 'createRadialGradient' && type !== 'createLinearGradient') throw Error('Invalid print style')
+  const gradient = ctx[type](...points)
+  for (const stop of stops) gradient.addColorStop(...stop)
+  return gradient
+}
+
 export function paintBook({ width, height, blocks }) {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -53,7 +62,7 @@ export function paintBook({ width, height, blocks }) {
     ctx.rect(0, 0, block.width, block.height)
     ctx.clip()
     for (const [name, ...args] of block.commands) {
-      if (styles.has(name)) ctx[name] = args[0]
+      if (styles.has(name)) ctx[name] = paint(ctx, args[0])
       else if (methods.has(name)) ctx[name](...args)
       else if (name === 'lettering') lettering(ctx, ...args)
       else throw Error('Unknown drawing command ' + name)

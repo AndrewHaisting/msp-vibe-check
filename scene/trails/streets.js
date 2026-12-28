@@ -1,8 +1,7 @@
 import { fieldTurf } from '../geography/pitch.js'
 import pitch from './pitch.glsl'
-import { shoulders } from './rail-crossing.js'
+import { shoulders, pavement } from '../geography/paving.js'
 import { sunGLSL } from '../environment/sun.js'
-import { islandDeck } from './island-trusses.js'
 import features from '../geography/features.json' with { type: 'json' }
 import { poolsGLSL } from '../environment/path-light.js'
 import * as T from 'three'
@@ -12,8 +11,8 @@ import { hazeGLSL } from '../environment/haze.js'
 import { inPark } from '../geography/parkway-grade.js'
 import { FloatRows } from '../records.js'
 import { shadeGLSL } from '../environment/woodland-shade.js'
-import { strips, markStrip, clearStrips } from '../geography/lines.js'
-import { drape, join } from './ribbon.js'
+import { markStrip, clearStrips } from '../geography/lines.js'
+import { drape } from '../geography/ribbon.js'
 import paving from './paving.glsl'
 
 function heightOffset(kind) {
@@ -54,7 +53,7 @@ export function streets(scene, night) {
     batch = groups.get(cell)
   }
   const ballast = []
-  shoulders((loop) => ballast.push([...loop, loop[0]]))
+  shoulders((loop) => ballast.push([...loop, loop[0]]), markStrip)
   for (const polygon of [...features.parking, ...features.sand, ...ballast, fieldTurf]) {
     kind = polygon === fieldTurf ? 15 : ballast.includes(polygon) ? 14 : features.sand.includes(polygon) ? 11 : 10
     const points = polygon.slice(0, -1).map(([x, z]) => new T.Vector2(x, z))
@@ -85,52 +84,16 @@ export function streets(scene, night) {
       )
     }
   }
-  strips((type, half, line, span) => {
-    if (type === 5 && line[0].x === 1210.1 && line[0].z === -310.8) return
-    kind =
-      type === 1 &&
-      half === 3.6 &&
-      line[0].x >= 197 &&
-      line[0].x < 978 &&
-      Math.abs(line[0].z + 317 + (line[0].x - 200) * 0.49) < 30
-        ? 9
-        : type
-    if (span && (type === 8 || type === 0)) {
-      const boom = type === 8
-      const { offset: shift, half: width, startLift, endLift } = islandDeck(boom)
-      const a = line[0],
-        b = line.at(-1)
-      const u = (shift * (b.x - a.x)) / b.station,
-        v = (shift * (b.z - a.z)) / b.station
-      for (const p of line) {
-        p.x -= v
-        p.z += u
-      }
-      a.y += startLift
-      b.y += endLift
-      half = width
-      kind = boom ? 12 : 13
-    }
-    if (type === 8 && !span && line[0].x === 785.8) half = 2.39
-    const surface = kind
-    join(line, half)
-    for (let j = 1; j < line.length; j++) {
-      const a = line[j - 1],
-        b = line[j]
-      const x = (a.x + b.x) * 0.5,
-        z = (a.z + b.z) * 0.5
-      if (inPark(x, z, 0.5)) continue
-      kind = a.surface ?? surface
-      radius = a.half ?? half
-      const endRadius = b.half ?? half
-      taper = (endRadius - radius) / (b.station - a.station)
-      markStrip(a, b, Math.max(radius, endRadius) + 0.94)
-      select(x, z)
-      origin = a
-      dx = (b.x - a.x) / (b.station - a.station)
-      dz = (b.z - a.z) / (b.station - a.station)
-      draw(a, b, dx, dz)
-    }
+  pavement((a, b, surface, start, endRadius, x, z) => {
+    kind = surface
+    radius = start
+    taper = (endRadius - radius) / (b.station - a.station)
+    markStrip(a, b, Math.max(radius, endRadius) + 0.94)
+    select(x, z)
+    origin = a
+    dx = (b.x - a.x) / (b.station - a.station)
+    dz = (b.z - a.z) / (b.station - a.station)
+    draw(a, b, dx, dz)
   })
   return () => {
     clearStrips()

@@ -1,12 +1,7 @@
+import { islandDeck } from '../geography/paving.js'
 import { trim } from '../library/craft.js'
 
 const sides = [-1, 1]
-
-export function islandDeck(boom) {
-  return boom
-    ? { offset: -0.59, half: 1.85, startLift: 0.109, endLift: 0 }
-    : { offset: 0.32, half: 4.46, startLift: 0, endLift: 0.182 }
-}
 
 export function islandSpan(works, start, end, boom, shade) {
   const name = boom ? 'Boom Island · Wisconsin Central' : 'Merriam Street · Broadway iron'

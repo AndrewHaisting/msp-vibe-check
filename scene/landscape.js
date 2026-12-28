@@ -6,13 +6,9 @@ import { powerPlant } from './trails/plant.js'
 import { flats } from './trails/flats.js'
 import { bruininks } from './trails/bruininks.js'
 import { weisman } from './trails/weisman.js'
-import { schoolGrounds } from './trails/delasalle.js'
-import { stadium } from './trails/stadium.js'
 import { netting } from './trails/netting.js'
-import { crossings as railCrossings } from './trails/rail-crossing.js'
 import { markers } from './trails/markers.js'
 import { trussShade } from './trails/truss-shade.js'
-import { village } from './trails/houses.js'
 import { boom } from './trails/boom.js'
 import { lightField } from './environment/path-light.js'
 import { furniture } from './trails/furniture.js'
@@ -36,15 +32,13 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const signs = markers(scene, night)
   const works = structures(scene, trussShade(scene), signs)
   const wire = netting(scene, night)
-  railCrossings(works, field, signs)
-  stadium(works, field, wire)
-  schoolGrounds(works, field, signs)
+  seedLandscape(field, 'island-crossings', 'delasalle-stadium', 'delasalle')
   furniture(works, field)
   boom(works, field)
   lightPassage(field)
   northLoop(works,field,signs)
   flats(works, field, wire, signs)
-  village(works, field)
+  seedLandscape(field, 'island-homes')
   islandTip(works,field,signs)
   seedLandscape(field, 'mill-ruins', 'mills', 'guthrie', 'water-works')
   seedLandscape(field, 'pillsbury', 'main-stairs', 'first-street', 'st-anthony-main')

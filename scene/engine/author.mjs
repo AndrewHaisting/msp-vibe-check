@@ -9,7 +9,7 @@ import { mason } from '../library/mason.js'
 import { species } from '../library/species.mjs'
 
 export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
-  const write = signWriter(recipe.local)
+  const print = signWriter(recipe.local)
   const landscape = plots(), primitives = [], decks = []
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
@@ -56,11 +56,12 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         item.observation = observation
         item.disk = account.disk
       }
-      const steps = build({ make, light, letters, signs: write(make.geometry), landscape, local: recipe.local }, shapes)
+      const steps = build({ make, light, letters, signs: print.signs(make.geometry), landscape, local: recipe.local }, shapes)
       if (steps?.next) while (!steps.next().done) {}
       parts.push({ surface, source, ...make.finish() })
     }
   }
   recipe(group)
+  print.finish()
   return { fixtures, emitters, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks }
 }

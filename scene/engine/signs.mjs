@@ -3,10 +3,17 @@ import { methods, styles } from '../library/ink.js'
 function record(draw, width, height) {
   const commands = []
   const pen = Object.create(null)
+  const paints = new WeakMap()
+  for (const type of ['createLinearGradient', 'createRadialGradient']) pen[type] = (...points) => {
+    const stops = []
+    const gradient = { addColorStop(offset, color) { stops.push([offset, color]) } }
+    paints.set(gradient, { type, points, stops })
+    return gradient
+  }
   for (const method of [...methods, 'lettering'])
     pen[method] = (...args) => commands.push([method, ...args])
   for (const property of styles)
-    Object.defineProperty(pen, property, { set(value) { commands.push([property, value]) } })
+    Object.defineProperty(pen, property, { set(value) { commands.push([property, paints.get(value) ?? value]) } })
   draw(pen, width, height)
   return commands
 }
@@ -18,17 +25,16 @@ const corners = [[0, 0], [1, 0], [1, 1], [0, 1]]
 
 export function signWriter(local = point => point) {
   const panels = new Map()
-  return function signs(geometry) {
+  function signs(geometry) {
     function stamp(key, width, height, draw) {
       if (!key || ![width, height].every(n => Number.isInteger(n) && n > 0 && n + 2 * margin <= side))
         throw Error('Invalid sign dimensions for ' + key)
-      if (!panels.has(key)) {
-        const commands = record(draw, width, height)
-        panels.set(key, { key, width, height, commands })
-      }
-      const image = panels.get(key)
+      if (!panels.has(key)) panels.set(key, { image: { key, width, height }, draw })
+      const panel = panels.get(key)
+      const { image } = panel
       if (width !== image.width || height !== image.height) throw Error('Conflicting sign definitions for ' + key)
       return (center, right, up, glow = 0) => {
+        panel.used = true
         const vertices = new Float32Array(24)
         for (const [i, [u, v]] of corners.entries()) {
           const position = center.map((value, j) => value + (u - .5) * right[j] + (v - .5) * up[j])
@@ -39,6 +45,11 @@ export function signWriter(local = point => point) {
     }
     return { stamp }
   }
+  function finish() {
+    const queue = [...panels.values()].filter(p => p.used).sort((a, b) => b.image.height - a.image.height)
+    for (const { image, draw } of queue) image.commands = record(draw, image.width, image.height)
+  }
+  return { signs, finish }
 }
 
 export function packSigns(items) {

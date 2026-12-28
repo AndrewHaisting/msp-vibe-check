@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { indexGround, nearbyFaces } from '../scene/geography/ground.js'
-import { drape, join } from '../scene/trails/ribbon.js'
+import { drape, join } from '../scene/geography/ribbon.js'
 import { strips, onStrip, clearStrips, markStrip } from '../scene/geography/lines.js'
 import network from '../scene/geography/network.json' with { type: 'json' }
 

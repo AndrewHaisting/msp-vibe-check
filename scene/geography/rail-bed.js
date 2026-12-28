@@ -90,3 +90,8 @@ export function railGround(x, z) {
     height = Math.max(height, streetGrade(dx) + (d > 4.29 ? 0.163 : 0.026))
   return height
 }
+
+const length = Math.hypot(islandRail[2], islandRail[3])
+export function railPoint(u, t) {
+  return [-246.02 + (u * 0.979 - t * 0.204) / length, 42.2 + (u * 0.204 + t * 0.979) / length]
+}

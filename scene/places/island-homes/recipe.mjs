@@ -1,9 +1,11 @@
-import { onStrip } from '../geography/lines.js'
-import plan from '../plan.json' with { type: 'json' }
-import heights from '../roofs.json' with { type: 'json' }
-import { ground } from '../geography/ground.js'
-import { seedRandom } from '../model.js'
-import { ring, trim, edges } from '../library/craft.js'
+import { definePlace } from '../define.mjs'
+import { islandHouse } from '../../geography/island-yards.js'
+import { pavedGround } from '../../geography/paving.js'
+import plan from '../../plan.json' with { type: 'json' }
+import heights from '../../roofs.json' with { type: 'json' }
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { seedRandom } from '../../library/random.js'
+import { ring, edges } from '../../library/craft.js'
 
 const west = new Set([81047099, 81047136, 81047137, 81047160, 81047164, 494550353])
 const garages = new Set([
@@ -13,13 +15,9 @@ const boards = [0x917051, 0x7b9184, 0x8b5141, 0xcaac7e, 0xbfc2b1, 0x627582, 0x99
 const slate = [0x4a4341, 0x6c655d, 0x4d5454, 0x594e43]
 const sides = [-1, 1]
 
-export function islandHouse([[x, z]]) {
-  return x < -275 && x > -470 && z < 60 && z > -200
-}
-
-export function village(works, field) {
-  const base = works.site('Nicollet Island · houses', 0, 0)
-  const fine = works.site('Nicollet Island · porches and gardens', 0, 0)
+function village({ make, landscape }) {
+  const base = make.sections({ survey: [0, 0] })
+  const fine = make.sections({ survey: [0, 0], range: 155 })
   for (const { id, outline } of plan.buildings) {
     if (!islandHouse(outline)) continue
     const garage = garages.has(id)
@@ -181,12 +179,12 @@ export function village(works, field) {
       block(0xffd489, sign * 0.866, 2.44, d + 0.385, 0.154, 0.263, 0.18, 0.86, 2.37)
     }
     const [porchX, , porchZ] = p(0, 0, d + reach)
-    field.pool(porchX, porchZ, 0.34)
+    landscape.pool(porchX, porchZ, 0.34)
     const start = d + reach
     let run = 0
     for (let j = 0; j < 43; j++) {
       const [X, , Z] = p(0, 0, start + run)
-      if (j > 0 && onStrip(X, Z, 0.946)) break
+      if (j > 0 && pavedGround(X, Z, 0.946)) break
       run += 0.27
     }
     const n = Math.min(Math.round(run / 0.27), Math.max(1, Math.round((0.66 - land(0, start + run)) / 0.161)))
@@ -215,10 +213,10 @@ export function village(works, field) {
       if (Math.abs(a) < 1.26) continue
       const t = start + 0.47 + random() * 0.78
       const [X, , Z] = p(a, 0, t)
-      if (onStrip(X, Z, 0.66)) continue
+      if (pavedGround(X, Z, 0.66)) continue
       const b = land(a, t)
-      field.gardens.push([X, Z, 0.86 + random() * 0.85, 1.08 + random() * 0.63])
-      field.dab(X, Z, 1, 0.69)
+      landscape.garden(X, Z, 0.86 + random() * 0.85, 1.08 + random() * 0.63)
+      landscape.shade(X, Z, 1, 0.69)
     }
     if (id === 81047164) {
       const tower = ring(8, 2.29, 2.29, 0.393)
@@ -253,8 +251,10 @@ export function village(works, field) {
         }
       }
     }
-    field.dab(x + 4, z - 7, Math.max(w, d) * 1.74, 0.92)
+    landscape.shade(x + 4, z - 7, Math.max(w, d) * 1.74, 0.92)
   }
-  base.finish()
-  trim(fine, 155)
 }
+
+export const site = definePlace({
+  id: 'island-homes', origin: [-365, -72], floor: 10.3,
+}, { skin: village })
