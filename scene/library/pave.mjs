@@ -1,3 +1,4 @@
+import { trailCrossing } from './trail-crossing.mjs'
 import { walkSurvey, walkMargins, walkCrowns } from '../geography/walks.mjs'
 import { drape } from '../geography/ribbon.js'
 import { prepareTerrain } from '../geography/heights.mjs'
@@ -20,7 +21,7 @@ export function plantWalk({ landscape }, path) {
   for (const margin of walkMargins(path)) landscape.margin(...margin)
 }
 
-export function pave(context, path) {
+export function pave(context, path, buildBridge = trailCrossing) {
   const { make, local } = context
   prepareTerrain()
   plantWalk(context, path)
@@ -37,9 +38,11 @@ export function pave(context, path) {
     }
   })
   for (run of walkSurvey(path)) {
+    const projection = run.bridge && buildBridge(context, run.bridge)
+    const surface = projection ? { ...layout, projection } : layout
     vertices = []
     indices = []
     draw(run.start, run.end, run.area ? 0 : run.dx, run.area ? 0 : run.dz)
-    if (indices.length) make.geometry(layout, new Float32Array(vertices), indices)
+    if (indices.length) make.geometry(surface, new Float32Array(vertices), indices)
   }
 }

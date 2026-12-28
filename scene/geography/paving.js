@@ -41,6 +41,7 @@ export function pavement(visit) {
       Math.abs(line[0].z + 317 + (line[0].x - 200) * 0.49) < 30
         ? 9
         : type
+    const bridge = span ? { type, half, line: line.map(p => ({ ...p })) } : undefined
     if (span && (type === 8 || type === 0)) {
       const boom = type === 8
       const { offset: shift, half: width, startLift, endLift } = islandDeck(boom)
@@ -69,7 +70,7 @@ export function pavement(visit) {
       kind = a.surface ?? surface
       const radius = a.half ?? half
       const endRadius = b.half ?? half
-      visit(a, b, kind, radius, endRadius, x, z)
+      visit(a, b, kind, radius, endRadius, x, z, j === 1 ? bridge : undefined)
     }
   })
 }

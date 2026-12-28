@@ -157,11 +157,11 @@ function network() {
     reaches.get(name).push(row)
   }
   areas(add)
-  pavement((start, end, kind, radius, width, x, z) => {
+  pavement((start, end, kind, radius, width, x, z, bridge) => {
     const length = end.station - start.station
     const dx = (end.x - start.x) / length, dz = (end.z - start.z) / length
-    const place = nearestWalk(x, z)
-    add(place, { start, end, kind, origin: start, dx, dz, radius, taper: (width - radius) / length })
+    const place = kind === 12 ? 'boom-island-bridge' : kind === 13 ? 'merriam-street-bridge' : nearestWalk(x, z)
+    add(place, { start, end, kind, bridge, origin: start, dx, dz, radius, taper: (width - radius) / length })
   })
   return reaches
 }

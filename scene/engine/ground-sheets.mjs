@@ -40,14 +40,20 @@ function owners(page) {
 }
 
 export function groundSheets(inputs, layers, save) {
-  const rows = []
+  const rows = [], projections = []
   for (const [i, input] of inputs.entries()) {
     if (!input.meshes?.some(row => row.layout.drape)) continue
     input.meshes = input.meshes.filter(row => {
       if (!row.layout.drape) return true
       if (row.layout.cast || row.layout.instance)
         throw Error('A draped surface needs positions and ground attributes')
-      rows.push(project(row, layers[i]))
+      const { projection, ...layout } = row.layout
+      if (projection) {
+        const previous = projections.find(p => p.surface === layout.surface && p.row === projection.row)
+        if (previous && previous.data !== projection.data) throw Error('Conflicting pavement projection')
+        if (!previous) projections.push({ surface: layout.surface, ...projection })
+      }
+      rows.push(project({ ...row, layout }, layers[i]))
       return false
     })
   }
@@ -59,7 +65,7 @@ export function groundSheets(inputs, layers, save) {
     page.slot = page.url
     delete page.url
   }
-  const header = encodeManifest({ pages, placements: [], fixtures: [] })
+  const header = encodeManifest({ pages, projections: projections.length ? projections : undefined, placements: [], fixtures: [] })
   const raw = packet([header.body], buffers)
   const memory = pages.reduce((size, page) => size + page.memory, header.memory)
   const range = Math.max(...pages.map(page => page.range))

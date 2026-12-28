@@ -1,5 +1,8 @@
 import { islandDeck } from '../scene/geography/paving.js'
-import { islandSpan } from '../scene/trails/island-trusses.js'
+import { site as timberBridge } from '../scene/places/boom-island-bridge/recipe.mjs'
+import { site as ironBridge } from '../scene/places/merriam-street-bridge/recipe.mjs'
+import { readSheets } from '../scene/engine/surfaces.js'
+import { gunzipSync } from 'node:zlib'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { publish } from '../scene/engine/world.mjs'
@@ -9,51 +12,6 @@ import { floorGrid } from '../scene/geography/floors.js'
 import { author } from '../scene/engine/author.mjs'
 import { strips } from '../scene/geography/lines.js'
 import crowns from '../scene/geography/crowns.json' with { type: 'json' }
-
-function recordStructures(build) {
-  const names = new Set()
-  let beams = 0,
-    boxes = 0,
-    profiles = 0
-  const point = (p) => assert.ok(p.length === 3 && p.every(Number.isFinite))
-  const size = (dimensions) => assert.ok(dimensions.every((v) => Number.isFinite(v) && v > 0))
-  const works = {
-    site(name, x, z) {
-      names.add(name)
-      point([x, 0, z])
-      return {
-        beam(color, a, b, w, h = w) {
-          point(a)
-          point(b)
-          size([w, h])
-          beams++
-        },
-        box(color, x, y, z, w, h, d) {
-          point([x, y, z])
-          size([w, h, d])
-          boxes++
-        },
-        loft(color, sections) {
-          for (const row of sections) {
-            assert.equal(row.length, 4)
-            row.forEach(point)
-          }
-          profiles++
-        },
-        finish() {
-          return { geometry: {} }
-        },
-      }
-    },
-  }
-  build(works, {
-    dab(x, z, r) {
-      point([x, 0, z])
-      size([r])
-    },
-  })
-  return { names, beams, boxes, profiles }
-}
 
 test('park structures have finite profiles, including the lantern and pier', async () => {
   for (const id of ['halls-lighthouse', 'boom-marina', 'boom-playground', 'boom-shelters']) {
@@ -130,20 +88,53 @@ test('both island decks stay inside the bridge shadow atlas', () => {
     assert.equal(line.length, 2)
     const [a, b] = line
     assert.ok(b.station < 80 && b.station > 50)
+    const site = boom ? timberBridge : ironBridge
+    assert.deepEqual(site.origin, [a.x, a.z])
+    const { primitives } = author(site.recipe, site)
+    assert.ok(primitives.filter(p => p.layout.range === 145).length > 500)
+    const projection = primitives.find(p => p.layout.surface === 'paving').layout.projection
+    assert.equal(projection.row, boom ? 0 : 1)
+    const [dx, dz, strokes] = JSON.parse(projection.data)
+    assert.ok(Math.abs(Math.hypot(dx, dz) - 1) < 1e-6)
+    assert.equal(strokes.length / 7, boom ? 642 : 1300)
     let top = 0
-    const { beams } = recordStructures((works) =>
-      islandSpan(works, a, b, boom, (timber, dx, dz) => {
-        assert.equal(timber, boom)
-        assert.ok(Math.abs(Math.hypot(dx, dz) - 1) < 1e-6)
-        return (t, u, h, d, v, k, w) => {
-          assert.ok([t, u, h, d, v, k, w].every(Number.isFinite))
-          top = Math.max(top, h, k)
-          assert.ok(Math.abs(u) < 8 && Math.abs(v) < 8 && Math.max(h, k) < 12)
-        }
-      }),
-    )
-    assert.ok(top >= 9 && beams > 500)
+    for (let i = 0; i < strokes.length; i += 7) {
+      const [t, u, h, d, v, k, w] = strokes.slice(i, i + 7)
+      assert.ok([t, u, h, d, v, k, w].every(Number.isFinite) && w > 0)
+      top = Math.max(top, h, k)
+      assert.ok(Math.abs(u) < 8 && Math.abs(v) < 8 && Math.max(h, k) < 12)
+    }
+    assert.ok(top >= 9)
     trusses.push(boom)
   })
   assert.deepEqual(trusses.sort(), [false, true])
+})
+
+test('each cut of the truss decks receives the complete outline without needing a neighbor', () => {
+  const sources = [timberBridge, ironBridge]
+  const shadows = new Map()
+  for (const width of [64, 128, 192]) {
+    const assets = new Map()
+    const pieces = [0, 0]
+    const { tiles } = publish((key, data) => assets.set('./' + key, data), sources, undefined, undefined, width)
+    for (const tile of tiles.toReversed()) {
+      assert.equal(tile.land, undefined)
+      if (!tile.sheets) continue
+      const bed = readSheets(tile.sheets, gunzipSync(assets.get(tile.sheets.url)))
+      for (const { page } of bed.rows) {
+        assert.equal(page.surface, 'paving')
+        for (const owner of new Set(page.owners)) {
+          const row = sources.findIndex(site => site.id === owner)
+          const projection = bed.projections.find(p => p.row === row && p.surface === page.surface)
+          assert.ok(projection)
+          if (shadows.has(row)) assert.equal(projection.data, shadows.get(row))
+          else shadows.set(row, projection.data)
+          pieces[row]++
+        }
+      }
+      bed.dispose()
+    }
+    assert.ok(pieces.every(count => count > 0))
+    if (width <= 128) assert.ok(pieces.every(count => count > 1))
+  }
 })

@@ -1,5 +1,4 @@
 import { clearFloors } from '../geography/floors.js'
-import { trailBridges } from '../trails/crossings.js'
 import { gorge } from './gorge.js'
 import { university } from './university.js'
 import { third } from './third.js'
@@ -7,7 +6,7 @@ import { stone } from './stone.js'
 import { locks } from './locks.js'
 import { workshop } from './works.js'
 
-export function structures(scene, cast = () => () => {}, signs) {
+export function structures(scene, signs) {
   clearFloors()
   const works = workshop(scene)
   third(works,scene)
@@ -15,7 +14,6 @@ export function structures(scene, cast = () => () => {}, signs) {
   stone(scene, works, signs)
   university(works,scene,signs)
   gorge(works)
-  trailBridges(works, cast)
   scene.userData.spans = works.shadows
   return works
 }

@@ -1,12 +1,11 @@
 import { islandDeck } from '../geography/paving.js'
-import { trim } from '../library/craft.js'
 
 const sides = [-1, 1]
 
-export function islandSpan(works, start, end, boom, shade) {
-  const name = boom ? 'Boom Island · Wisconsin Central' : 'Merriam Street · Broadway iron'
-  const site = works.site(name, start.x, start.z)
-  const fine = works.site(name + ' · lacing', start.x, start.z)
+export function islandSpan(context, { line: [start, end], type }) {
+  const boom = type === 8
+  const site = context.make.sections()
+  const fine = context.make.sections({ range: 145 })
   const len = end.station,
     dx = (end.x - start.x) / len,
     dz = (end.z - start.z) / len
@@ -25,7 +24,10 @@ export function islandSpan(works, start, end, boom, shade) {
     start.y + startLift + (t * (end.y + endLift - start.y - startLift)) / len + h,
     dz * t + dx * (u + offset),
   ]
-  const cast = shade(boom, dx, dz)
+  const strokes = []
+  const cast = (t, u, h, d, v, k, w) => {
+    if (Math.max(h, k) >= .1) strokes.push(t, u, h, d, v, k, w)
+  }
   const line = (t, u, h, d, v, k, color, w, b = w, shade = 1, plate = 0) => {
     cast(t, u, h, d, v, k, w)
     site.beam(color, p(t, u, h), p(d, v, k), w, b, shade, 0, plate)
@@ -198,6 +200,5 @@ export function islandSpan(works, start, end, boom, shade) {
         wire(t - 0.107, -0.45, H + h, t - 0.107, 0.45, H + h, 0xb9a17e, 0.036, 0.039)
     }
   }
-  site.finish()
-  trim(fine, 145)
+  return { row: boom ? 0 : 1, data: JSON.stringify([dx, dz, strokes]) }
 }

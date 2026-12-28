@@ -4,12 +4,12 @@ import { readTile } from './packet.js'
 import { readShape, drawShape, showShape } from './shapes.js'
 
 export function readSheets(directory, bytes) {
-  const [{ pages }] = readTile(bytes)
+  const [{ pages, projections }] = readTile(bytes)
   const rows = pages.map(({ data, ...page }) => {
     page.url = directory.url
     return { page, shape: readShape(page, data) }
   })
-  return { rows, dispose() { for (const { shape } of rows) shape.dispose() } }
+  return { rows, projections, dispose() { for (const { shape } of rows) shape.dispose() } }
 }
 
 export function surfaceLayer(parent, { materials, renderer, cover }, sight) {
@@ -84,6 +84,7 @@ export function surfaceLayer(parent, { materials, renderer, cover }, sight) {
           waiting = true
           continue
         }
+        for (const { surface, row, data } of unit.projections ?? []) materials[surface].project(row, data)
         job.meshes = unit.rows.map(({ page, shape }) => {
           const mesh = drawShape(page, shape, materials[page.surface])
           mesh.userData.source = { page, tile: key }

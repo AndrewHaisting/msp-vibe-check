@@ -1,6 +1,5 @@
 import { plantingPlan } from './engine/landscape.js'
 import { markers } from './trails/markers.js'
-import { trussShade } from './trails/truss-shade.js'
 import { lightField } from './environment/path-light.js'
 import { meadow } from './library/meadow.js'
 import { reservePavement } from './geography/paving.js'
@@ -21,7 +20,7 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   reservePavement(markStrip)
   lightField(scene)
   const signs = markers(scene, night)
-  const works = structures(scene, trussShade(scene), signs)
+  const works = structures(scene, signs)
   const plan = plantingPlan(resident, markStrip)
   scene.userData.spans.push(...plan.bridges)
   city(scene, maps, shadows, resident, night)
