@@ -69,7 +69,8 @@ function report(label, parts, longitudinal) {
           const [u, lo] = profile[index-1], [v, hi] = profile[index]
           modeled = lo + (station-u)/(v-u)*(hi-lo)
         }
-        const y = longitudinal ? Math.max(ground, walk, bridge ? modeled : -Infinity) : modeled
+        const deck = lib.walkingDeck(x, z, modeled + .1)
+        const y = longitudinal ? Math.max(ground, walk, deck, bridge ? modeled : -Infinity) : modeled
         const reach = longitudinal ? .18 : .45
         ray.origin.set(x,y+reach,z)
         const paved = paths.hit(ray, 2*reach)

@@ -60,12 +60,14 @@ export function floorGrid(tolerance = .00002) {
 
 const decks = floorGrid()
 const survey = floorGrid()
+const trails = floorGrid()
 const solid = floorGrid(1e-11)
 const passages = new Map()
 export const embankment = (x, z) => solid.height(x, z, Infinity)
 
 function clearSurvey() {
   survey.clear()
+  trails.clear()
   solid.clear()
   passages.clear()
 }
@@ -73,7 +75,8 @@ function clearSurvey() {
 export function surveyDecks(tiles) {
   clearSurvey()
   for (const { decks } of tiles) for (const deck of decks ?? []) {
-    if (deck.solid) solid.add(deck.rows)
+    if (deck.walkOnly) trails.add(deck.rows)
+    else if (deck.solid) solid.add(deck.rows)
     else if (deck.above !== undefined) {
       if (!passages.has(deck.above)) passages.set(deck.above, floorGrid(1e-11))
       passages.get(deck.above).add(deck.rows)
@@ -87,8 +90,10 @@ export function clearFloors() {
 }
 export const closeDeck = (x, z, y) => Math.max(decks.height(x, z, y + .68), survey.height(x, z, y + .68))
 
+export const walkingDeck = (x, z, y) => Math.max(closeDeck(x, z, y), trails.height(x, z, y + .68))
+
 export function crossingHeight(x, z, y) {
-  let height = closeDeck(x, z, y)
+  let height = walkingDeck(x, z, y)
   for (const [above, grid] of passages) if (y >= above) height = Math.max(height, grid.height(x, z, Infinity))
   return height
 }
@@ -118,7 +123,8 @@ export function walkways(ground) {
     return Math.max(floor, outdoor)
   }
   function near(x, z) {
-    return grid.size > 0 && (grid.near(x, z) || ground?.height(x, z) !== undefined)
+    return survey.near(x, z) || trails.near(x, z) || decks.near(x, z) ||
+      (grid.size > 0 && (grid.near(x, z) || ground?.height(x, z) !== undefined))
   }
   return { mount, near, support }
 }

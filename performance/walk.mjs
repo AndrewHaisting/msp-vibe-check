@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
+import grades from './trail-grades.json' with { type: 'json' }
 import network from '../scene/geography/network.json' with { type: 'json' }
 
-function samples(parts) {
+export function sampleRoute(parts) {
   const points = []
   for (const { nodes, profile } of parts) {
     let s = 0, k = 1
@@ -36,7 +37,7 @@ export async function walks(page) {
   }
   const data = {}
   for (const [label, parts] of Object.entries(routes)) {
-    const points = samples(parts)
+    const points = sampleRoute(parts)
     const heights = await page.evaluate(points => {
       const { view, world } = window.riverBench
       const p = view.camera.position.clone(), last = p.clone()
@@ -62,4 +63,20 @@ export function compareWalks(base, next) {
     if (differences.length) changes.push({ label, count: differences.length, min: Math.min(...differences), max: Math.max(...differences) })
   }
   return changes
+}
+
+export function withTrailDecks(routes) {
+  const updated = { ...routes }
+  for (const [name, stretches] of Object.entries(grades)) {
+    const heights = routes[name].heights.slice()
+    for (const [start, values] of stretches) {
+      for (const [i, height] of values.entries()) {
+        const k = start + i
+        if (!Number.isInteger(height) || !(height > heights[k])) throw Error('Invalid trail elevation ' + name + ' ' + k)
+        heights[k] = height
+      }
+    }
+    updated[name] = { ...routes[name], heights }
+  }
+  return updated
 }

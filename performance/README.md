@@ -112,6 +112,8 @@ Use `make.floor([left, top, right, bottom], elevation)` for the walking surface 
 
 For curved walks or bridges, call `make.deck(rows)` with pairs of left and right edge points [x, y, z] in River coordinates, in walking order. Each pair connects to the next. The elevation lookup sees the strip before its mesh arrives. The [Main Street stairs](../scene/places/main-stairs/recipe.mjs) use separate strips for four flights, three turns and the upper exit. Use `make.floor` for indoor levels and ground openings.
 
+Use `make.deck(rows, { walkOnly: true })` for a trail that carries walkers across a cut but keeps the normal trail camera. This registers the walking surface without changing the near clipping plane as the visitor steps onto it. The [island trusses](../scene/library/island-trusses.mjs) use this setting on the planks, adjoining sidewalks and concrete approaches.
+
 Where a cut passes under a street, keep the path below open. The [Nicollet Street overpass](../scene/places/nicollet-street-bridge/recipe.mjs) uses `make.deck(rows, { above: 11.85 })` so the street supports visitors only once their eye elevation reaches 11.85 m. The [rail embankments](../scene/library/island-rail.mjs) use `{ solid: true }` to support visitors all the way down to the terrain. Use ordinary decks elsewhere. They allow passage underneath and accept a step up to a nearby surface.
 
 End a wall at the underside of its roof. Coincident top faces can show alternating materials when the compiler splits triangles. Levels can stack. Keep individual risers below 36 cm. A level camera follows the surface down again. Vertical flight stays available. The [stairwell](../viewer/fixtures/stairwell.mjs) crosses two grid lines and includes a basement. [Walking checks](../viewer/walk.test.mjs) also replay the path from Tyler Street under the Crown sign and through the patio door to the bar.
@@ -134,7 +136,7 @@ Append `--focus performance/tyler-street.json` to both benchmarks or use [the cr
 
 ### Comparing the same detail across builds
 
-Use [reference.mjs](reference.mjs) for stills and route elevations. Set `RIVER_SUN=june`, `august` or `september` on both captures to test the same deck with a different sun angle. [stride.mjs](stride.mjs) walks sideways at 1.5 m/s for 64 frames per pose by day and night. Add an eye position, yaw and pitch to [views.mjs](views.mjs). Use fresh output folders and the same selector on both sides. The baseline working tree needs its dependencies installed.
+Use [reference.mjs](reference.mjs) for stills and route elevations. Set `RIVER_SUN=june`, `august` or `september` on both captures to test the same deck with a different sun angle. [stride.mjs](stride.mjs) walks sideways at 1.5 m/s for 64 frames per pose by day and night. Add an eye position, yaw and pitch to [views.mjs](views.mjs). Use fresh output folders and the same selector on both sides. Set `RIVER_TRAIL_DECKS=1` for the candidate to check the [surveyed trail deck heights](REFERENCE.md) as well as reporting any changes from 010. The baseline working tree needs its dependencies installed.
 
 ```sh
 RIVER_BASE=../baseline node performance/reference.mjs .overnight-viewer/old '' '^queen-'

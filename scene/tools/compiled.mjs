@@ -26,6 +26,7 @@ export async function tiledGeometry(include, catalog) {
         const shape = readShape(page, page.data ?? gunzipSync(assets.get(page.url)))
         const pattern = page.pattern && readShape(page.pattern, gunzipSync(assets.get(page.pattern.url)))
         const mesh = drawShape({ ...page, book: undefined }, shape, page.drape ? surface : solid, pattern)
+        mesh.layers.enableAll()
         mesh.userData.owners = page.owners ?? [id]
         mesh.name = (id ?? tile.key) + ' · ' + page.surface
         mesh.position.set(origin[0], 0, origin[1])

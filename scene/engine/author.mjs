@@ -66,13 +66,16 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
       make.sections = options => sections(make.geometry, origin, heading, options, landscape.span)
       make.reserveGround = bounds => claims.push(bounds)
       make.floor = (...args) => walks.push(walkSurface(...args))
-      make.deck = (rows, { solid = false, above } = {}) => {
+      make.deck = (rows, { solid = false, above, walkOnly = false } = {}) => {
         const valid = p => p.length === 3 && p.every(Number.isFinite)
         if (rows.length < 2 || !rows.every(row => row.length === 2 && row.every(valid)))
           throw Error('Invalid deck in ' + trace())
         if (typeof solid !== 'boolean' || above !== undefined && (!Number.isFinite(above) || solid))
           throw Error('Invalid deck threshold in ' + trace())
-        decks.push(solid || above !== undefined ? { rows, solid, above } : rows)
+        if (typeof walkOnly !== 'boolean' || walkOnly && (solid || above !== undefined))
+          throw Error('Invalid walking deck in ' + trace())
+        if (walkOnly) decks.push({ rows, walkOnly })
+        else decks.push(solid || above !== undefined ? { rows, solid, above } : rows)
       }
       make.place = place
       make.plant = (id, at, height, seed, { width, yaw, observation } = {}) => {

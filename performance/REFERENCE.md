@@ -6,7 +6,7 @@ Use a checkout of the [archived city](https://github.com/AndrewHaisting/msp-vibe
 mkdir -p .overnight-viewer
 original=../river-010
 RIVER_BASE="$original" node performance/reference.mjs .overnight-viewer/original
-node performance/reference.mjs .overnight-viewer/current .overnight-viewer/original
+RIVER_TRAIL_DECKS=1 node performance/reference.mjs .overnight-viewer/current .overnight-viewer/original
 RIVER_BASE="$original" node performance/mill.mjs .overnight-viewer/flight-010
 node performance/mill.mjs .overnight-viewer/flight-current both .overnight-viewer/flight-010
 ```
@@ -24,7 +24,9 @@ RIVER_BASE="$original" node performance/stride.mjs .overnight-viewer/stride-010 
 node performance/stride.mjs .overnight-viewer/stride .overnight-viewer/stride-010 'memorial-cascade|owamni-entry'
 ```
 
-The [walk sampler](walk.mjs) also replays both banks, crossing decks and their approaches from the path network. It takes the middle of equal subsegments no longer than a metre. A digest records the route coordinates and nominal elevation. Each height is the constrained camera Y in millimetres when descending from normal eye height toward the route. The [recorded heights](010-routes.json) came from 010 on Chrome. Use `node scene/tools/trails.mjs --check` to test mesh support separately. The original east bank has a 2.7 m gap near Nicollet and 12.2 m of obstructions in that check.
+The [walk sampler](walk.mjs) also replays both banks, crossing decks and their approaches from the path network. It takes the middle of equal subsegments no longer than a metre. A digest records the route coordinates and nominal elevation. Each height is the constrained camera Y in millimetres when descending from normal eye height toward the route. The [recorded heights](010-routes.json) came from 010 on Chrome. Use `node scene/tools/trails.mjs --check` to test mesh support separately. In 010 the east bank had a 2.7 m gap near Nicollet and 12.2 m of obstructions in that check.
+
+The 010 camera could descend through nine elevated trail crossings. The [trail deck survey](trail-grades.json) records 490 corrected camera heights in millimetres. Each stretch gives the first sample index on a bank followed by its new heights. Use `RIVER_TRAIL_DECKS=1` when checking the current scene. The report still prints every group of changes against the supplied reference, then checks all 57,957 heights against the corrected survey to the millimetre. Leave the variable unset to require the original heights. The [walking test](../viewer/trail-deck.test.mjs) checks the corrections against the compiled surfaces and walks every deck in both directions.
 
 [Mill District](mill.mjs) replays a continuous 1,624-frame approach at 60 Hz in the compact and desktop benchmark profiles. The path looks down into Mill Ruins Park, tracks past the mills at about 12 m/s and climbs toward the Guthrie before turning back. The `timing` pass checks full-resolution frame intervals and submission cost without readback. The separate `frames` pass draws each pose at the profile resolution and saves reduced PNGs, four frames per row, up to 16 per sheet. The filename gives the first frame, starting at zero. Use `both` for the full check.
 

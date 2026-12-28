@@ -28,17 +28,22 @@ export function pave(context, path, buildBridge = trailCrossing) {
   let run, vertices, indices
   const draw = drape((p, n) => {
     const { origin, dx, dz, kind, radius, taper } = run
+    const lift = heightOffset(kind)
+    if (run.bridge) {
+      const edge = i => [p[i], p[i + 1] + lift, p[i + 2]]
+      make.deck([[edge(0), edge(3)], [edge(9), edge(6)]], { walkOnly: true })
+    }
     const start = vertices.length / 7
     for (let i = 0; i < n; i += 3) {
       const u = p[i] - origin.x, v = p[i + 2] - origin.z
       const station = u * dx + v * dz
-      const point = local([Math.fround(p[i]), p[i + 1] + heightOffset(kind), Math.fround(p[i + 2])])
+      const point = local([Math.fround(p[i]), p[i + 1] + lift, Math.fround(p[i + 2])])
       vertices.push(...point, v * dx - u * dz, origin.station + u * dx + v * dz, radius + taper * station, kind)
       if (i >= 6) indices.push(start, start + i / 3 - 1, start + i / 3)
     }
   })
   for (run of walkSurvey(path)) {
-    const projection = run.bridge && buildBridge(context, run.bridge)
+    const projection = run.bridge && !run.start.station && buildBridge(context, run.bridge)
     const surface = projection ? { ...layout, projection } : layout
     vertices = []
     indices = []

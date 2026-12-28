@@ -70,7 +70,7 @@ export function pavement(visit) {
       kind = a.surface ?? surface
       const radius = a.half ?? half
       const endRadius = b.half ?? half
-      visit(a, b, kind, radius, endRadius, x, z, j === 1 ? bridge : undefined)
+      visit(a, b, kind, radius, endRadius, x, z, bridge)
     }
   })
 }

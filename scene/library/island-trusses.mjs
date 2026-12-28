@@ -24,6 +24,15 @@ export function islandSpan(context, { line: [start, end], type }) {
     start.y + startLift + (t * (end.y + endLift - start.y - startLift)) / len + h,
     dz * t + dx * (u + offset),
   ]
+  function edge(t, u, h, w) {
+    return sides.map(side => {
+      const [x, y, z] = p(t, u + side * w / 2, h)
+      return [x + start.x, y, z + start.z]
+    })
+  }
+  function support(a, u, h, b, v, k, width) {
+    context.make.deck([edge(a, u, h, width), edge(b, v, k, width)], { walkOnly: true })
+  }
   const strokes = []
   const cast = (t, u, h, d, v, k, w) => {
     if (Math.max(h, k) >= .1) strokes.push(t, u, h, d, v, k, w)
@@ -45,6 +54,7 @@ export function islandSpan(context, { line: [start, end], type }) {
     const rise = side === -1 ? (boom ? 0 : 0.037) : boom ? 0.105 : -0.184
     const breadth = boom ? 3.52 : 8.92
     const shift = boom ? 0.24 : 0
+    support(a - side * .26, 0, .03, b, shift, rise + .012, breadth)
     line(a - side * 0.26, 0, -0.112, b, shift, rise - 0.13, 0xa79885, breadth, 0.284, 0.91)
     line(a - side * 0.32, -breadth * 0.5, 0.03, a - side * 0.32, breadth * 0.5, 0.03, deep, 0.19, 0.064, 0.81)
     for (const k of sides) {
@@ -52,6 +62,7 @@ export function islandSpan(context, { line: [start, end], type }) {
         line(a, k * 1.69, -0.31, b, k * 1.69 + shift, rise - 0.32, 0x796956, 0.27, 0.83, 0.8, 0.27)
         continue
       }
+      support(a, k * 5.98, .1615, b, k * 5.68, rise + .0355, 3.04)
       line(a, k * 5.98, 0.056, b, k * 5.68, rise - 0.07, 0xb7a896, 3.04, 0.211)
       line(a, k * 4.473, 0.074, b, k * 4.2, rise + 0.03, 0xcac2b4, 0.2, 0.224)
       line(a, k * 7.36, -0.41, b, k * 7.12, rise - 0.55, 0x92826d, 0.31, 1.21, 0.87, 0.32)
@@ -153,6 +164,7 @@ export function islandSpan(context, { line: [start, end], type }) {
     } else {
       const r = sign * 4.38,
         outside = sign * 7.36
+      support(0, sign * 5.98, .159, len, sign * 5.98, .159, 3.03)
       lengthwise(sign * 5.98, 0.064, 3.03, 0.19, 0xb9aa96)
       for (const h of [0.35, 0.67, 0.98]) lengthwise(r, h, 0.092, 0.084, steel)
       for (const h of [0.22, 1.21]) lengthwise(outside, h, 0.096, 0.091, steel)

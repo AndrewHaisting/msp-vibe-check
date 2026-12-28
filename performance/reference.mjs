@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { walks, compareWalks } from './walk.mjs'
+import { walks, compareWalks, withTrailDecks } from './walk.mjs'
 import { viewpoints } from './views.mjs'
 import { difference } from './difference.mjs'
 import { profiles } from './lab.mjs'
@@ -59,9 +59,18 @@ try {
   console.log(Object.keys(data).length, 'routes,', measures, 'samples')
   {
     const control = against ? against + '/walks.json' : new URL('./010-routes.json', import.meta.url)
-    const delta = compareWalks(JSON.parse(await readFile(control)), data)
+    const original = JSON.parse(await readFile(control))
+    const delta = compareWalks(original, data)
     console.log('Changed constrained eye heights in millimetres', delta)
-    if (delta.length) process.exitCode = 1
+    if (process.env.RIVER_TRAIL_DECKS === '1') {
+      const archived = JSON.parse(await readFile(new URL('./010-routes.json', import.meta.url)))
+      const expected = withTrailDecks(archived)
+      if (compareWalks(archived, original).length && compareWalks(expected, original).length)
+        throw Error('Unrecognized reference route heights')
+      const residual = compareWalks(expected, data)
+      console.log('Differences from the trail deck survey in millimetres', residual)
+      if (residual.length) process.exitCode = 1
+    } else if (delta.length) process.exitCode = 1
   }
   const flight = process.env.RIVER_MAPS !== 'auto'
   const results = {}

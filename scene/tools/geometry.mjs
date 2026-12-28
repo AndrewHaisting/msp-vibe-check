@@ -8,7 +8,7 @@ export async function study() {
     stdin: {
       resolveDir: import.meta.dirname + '/..',
       contents: `
-  export { surveyDecks } from './geography/floors.js'
+  export { surveyDecks, walkingDeck } from './geography/floors.js'
   export { structures } from './river/structures.js'
   export { bridge } from './bridge.js'
   export { buildingMaterials } from './library/building.js'
