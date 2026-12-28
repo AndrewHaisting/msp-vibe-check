@@ -1,12 +1,11 @@
-import { ground } from '../geography/ground.js'
-import { deckFloor } from '../geography/floors.js'
+import { definePlace } from '../define.mjs'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
 import { CatmullRomCurve3, ShapeUtils, Vector2, Vector3 } from 'three'
-import { universityFrame, towardCampus } from '../geography/campus.js'
-import { drum, plane, rectangle } from '../library/profiles.js'
-import { orient, ring, trim } from '../library/craft.js'
-import { lettering, signFrame } from './markers.js'
-import { markStrip } from '../geography/lines.js'
-import { curtain } from './curtain.js'
+import { universityFrame, towardCampus } from '../../geography/campus.js'
+import { drum, plane, rectangle } from '../../library/profiles.js'
+import { orient, ring } from '../../library/craft.js'
+import { lettering, signFrame } from '../../library/ink.js'
+import { curtain } from '../../library/cladding.mjs'
 const silver = 0xbcbab5,
   iron = 0x43484b
 const cream = 0xd9cebb,
@@ -234,7 +233,7 @@ function rotunda(site, fine, glass, signs) {
   }
   for (const [x, z] of [start, end]) site.box(iron, x, 12.627, z, 0.405, 3.706, 0.42, 1, 0.071)
 }
-function terrace(site, fine, field) {
+function terrace(site, fine, landscape, deckFloor) {
   const deck = [
     [-54, -152],
     [-52.3, -149],
@@ -275,17 +274,17 @@ function terrace(site, fine, field) {
       fine.box(0xffda95, u, 6.53, v - 0.234, 0.247, 0.102, 0.102, 1, 1.32)
       if (i < m) {
         const [x, z] = towardCampus(u + 0.39, v + 2.61 + 0.637 * Math.sin(u))
-        field.plantings.push([
+        landscape.tree(
           x,
           ground(x, z) - 0.154,
           z,
           1.951 + 0.7 * Math.cos(v * 2.679),
           1.27 + 0.35 * Math.cos(u + 0.496),
           true,
-        ])
+        )
       }
     }
-    markStrip(p(x), p(q), 4.841)
+    landscape.clear(p(x), p(q), 4.841)
   }
   for (let i = 1; i < deck.length - 1; i++) {
     const path = [deck[0], deck[i], deck[i + 1]].map((e) => {
@@ -332,18 +331,19 @@ function terrace(site, fine, field) {
   }
   for (let i = 0; i < 7; i++) {
     const [x, z] = towardCampus(-78.14 + i * 4.1, -158.32 + 0.27 * (i * 4.1))
-    field.gardens.push([x, z, 1.32, 1.57])
+    landscape.garden(x, z, 1.32, 1.57)
   }
-  markStrip(p([-83, -184]), p([-34, -173.31]), 19.4)
+  landscape.clear(p([-83, -184]), p([-34, -173.31]), 19.4)
 }
-export function bruininks(scene, works, maps, signs, field) {
-  const site = works.site('Bruininks Hall · study floors', ...universityFrame)
-  const fine = works.site('Bruininks Hall · terrace and stair', ...universityFrame)
-  const glass = curtain(scene, maps, works.night, universityFrame)
+function bruininks({ make, landscape, signs }) {
+  const site = make.sections({ survey: universityFrame })
+  const fine = make.sections({ survey: universityFrame, range: 183 })
+  const glass = curtain(make, a, b)
   atrium(site, fine)
   rotunda(site, fine, glass, signs)
-  terrace(site, fine, field)
-  site.finish()
-  trim(fine, 183)
-  glass.finish()
+  terrace(site, fine, landscape, make.deck)
 }
+
+export const site = definePlace({
+  id: 'bruininks', origin: towardCampus(a, b), heading: Math.atan2(universityFrame[2], universityFrame[3]), floor: 6.015,
+}, { skin: bruininks })

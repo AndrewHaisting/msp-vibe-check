@@ -1,3 +1,5 @@
+import { curtain } from './library/curtain.js'
+import { stainless } from './library/stainless.js'
 import { netting } from './library/netting.js'
 import { cascade } from './library/cascade.js'
 import { amber } from './library/amber.js'
@@ -63,7 +65,10 @@ export async function createWorld(renderer) {
   const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
-  Object.assign(finishes, local.userData.sections, { print: local.userData.print, netting: netting(local, phase) })
+  Object.assign(finishes, local.userData.sections, {
+    print: local.userData.print, netting: netting(local, phase),
+    curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
+  })
   sun.gather(local)
   const textures = Promise.all(pending)
   const reflect = sky.finish(local, shadows)

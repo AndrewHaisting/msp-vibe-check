@@ -1,7 +1,5 @@
 import { seedLandscape } from './engine/landscape.js'
 import { lightPassage } from './geography/plymouth.js'
-import { bruininks } from './trails/bruininks.js'
-import { weisman } from './trails/weisman.js'
 import { markers } from './trails/markers.js'
 import { trussShade } from './trails/truss-shade.js'
 import { lightField } from './environment/path-light.js'
@@ -36,8 +34,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   seedLandscape(field, 'mill-ruins', 'mills', 'guthrie', 'water-works')
   seedLandscape(field, 'pillsbury', 'main-stairs', 'first-street', 'st-anthony-main')
   seedLandscape(field, 'remembrance-garden', 'gold-medal-park')
-  weisman(scene, works, maps, signs, field)
-  bruininks(scene, works, maps, signs, field)
+  seedLandscape(field, 'weisman', 'bruininks')
   seedLandscape(field, 'education-sciences', 'main-energy-plant')
   const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)

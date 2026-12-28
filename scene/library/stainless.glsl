@@ -1,6 +1,6 @@
 uniform vec3 sun;
 uniform sampler2D sky,grain;
-uniform float night;
+uniform float night, presence;
 varying vec3 p,n,sheet;
 float randomPlate(vec2 cell){
   vec3 v=fract(cell.xyx*vec3(.1173,.1257,.2017));
@@ -29,6 +29,7 @@ vec3 surroundings(vec3 ray,float blur){
   return mix(land,skyColor,smoothstep(bank-.068,bank+.074,ray.y))+edge*horizon;
 }
 void main(){
+  #include <reveal_test>
   vec2 uv=sheet.xy/vec2(.645,1.346);
   vec2 seam=fract(uv+.019)-.5;
   vec2 edge=.5-abs(seam);

@@ -1,3 +1,4 @@
+import { bindReveal, revealTest } from '../engine/reveal.js'
 import * as T from 'three'
 import { hazeGLSL } from '../environment/haze.js'
 import { cloudProjection, toSun } from '../environment/sky.js'
@@ -14,10 +15,11 @@ const vertexShader = `
 const fragmentShader = `
   uniform sampler2D sky;
   uniform vec3 sun;
-  uniform float night;
+  uniform float night, presence;
   varying vec3 p,n;
   varying vec2 bay;
   void main(){
+    ${revealTest}
     vec3 v=normalize(p-cameraPosition);
     vec3 normal=normalize(n);
     float edge=clamp(1.-abs(dot(normal,v)),0.,1.);
@@ -50,37 +52,18 @@ const fragmentShader = `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
-export function curtain(scene, maps, night, frame) {
-  const verts = [],
-    uvs = [],
-    indices = []
-  function pane(a, b, low, high, k) {
-    const i = verts.length / 3
-    verts.push(a[0], low, a[1], b[0], low, b[1], b[0], high, b[1], a[0], high, a[1])
-    uvs.push(k, low, k + 1, low, k + 1, high, k, high)
-    indices.push(i, i + 1, i + 2, i, i + 2, i + 3)
-  }
-  function finish() {
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
-    g.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
-    g.setIndex(indices)
-    g.computeVertexNormals()
-    const material = new T.ShaderMaterial({
-      vertexShader,
-      fragmentShader,
-      defines: cloudProjection,
-      uniforms: { sky: maps.cloudField, night, sun: { value: toSun } },
-      transparent: true,
-      side: T.DoubleSide,
-      forceSinglePass: true,
-      depthWrite: false,
-    })
-    const mesh = new T.Mesh(g, material)
-    mesh.name = 'Bruininks · curved curtain wall'
-    mesh.position.set(frame[0], 0, frame[1])
-    mesh.rotation.y = Math.atan2(frame[2], frame[3])
-    scene.add(mesh)
-  }
-  return { pane, finish }
+
+export function curtain(maps, night) {
+  const material = new T.ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    defines: cloudProjection,
+    uniforms: { sky: maps.cloudField, night, presence: { value: 1 }, sun: { value: toSun } },
+    transparent: true,
+    side: T.DoubleSide,
+    forceSinglePass: true,
+    depthWrite: false,
+  })
+  material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => bindReveal(material, mesh)
+  return material
 }

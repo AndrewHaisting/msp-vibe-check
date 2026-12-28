@@ -5,6 +5,8 @@ import { author } from '../scene/engine/author.mjs'
 import { divide, frame } from '../scene/engine/grid.mjs'
 import { definePlace } from '../scene/places/define.mjs'
 import { site as waterWorks } from '../scene/places/water-works/recipe.mjs'
+import { site as museum } from '../scene/places/weisman/recipe.mjs'
+import { site as hall } from '../scene/places/bruininks/recipe.mjs'
 import { site as garden } from '../scene/places/remembrance-garden/recipe.mjs'
 import { site as park } from '../scene/places/gold-medal-park/recipe.mjs'
 
@@ -28,6 +30,31 @@ test('a separate survey frame preserves a rotated plate, its normal, water level
   const normal = new Vector3().fromArray(face.data, 3).transformDirection(new Matrix4().makeRotationY(site.heading))
   assert.ok(normal.distanceTo(new Vector3(1, 0, 0)) < .00001)
   assert.equal(face.data[12], -13)
+})
+
+test('steel and curtain wall cuts duplicate identical normals and bay coordinates across tile edges', () => {
+  for (const [site, kind, cast] of [[museum, 'folded', true], [hall, 'curtain', false]]) {
+    const design = author(site.recipe, site)
+    const span = 16
+    const { world } = frame(site)
+    const seam = new Map()
+    for (const [key, cell] of divide(site, design, span)) {
+      for (const { layout, data, source } of cell.primitives) {
+        if (layout.surface !== kind) continue
+        assert.equal(layout.cast, cast)
+        assert.ok(source.startsWith('scene/places/' + site.id + '/'))
+        for (let i = 0; i < data.length; i += layout.stride) {
+          const at = world(data[i], data[i + 2])
+          if (!at.some(a => Math.abs(a / span - Math.round(a / span)) < 1e-6)) continue
+          const corner = data.subarray(i, i + layout.stride).join()
+          if (!seam.has(corner)) seam.set(corner, new Set())
+          seam.get(corner).add(key)
+        }
+      }
+    }
+    assert.ok(seam.size > 25)
+    assert.ok([...seam.values()].every(owners => owners.size > 1))
+  }
 })
 
 test('the park beds, terrace trees, lit slats and animated water sheet have a unique owner at each grid size', () => {

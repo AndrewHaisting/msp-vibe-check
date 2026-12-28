@@ -1,13 +1,13 @@
-import { ground } from '../geography/ground.js'
-import { museumFrame, toBluff, plazaPoint, fromPlaza } from '../geography/museum-site.js'
-import { terraceGrade } from '../geography/campus.js'
-import { stainless } from './stainless.js'
-import { folds } from './museum-folds.js'
-import { orient, trim } from '../library/craft.js'
-import { plane, rectangle } from '../library/profiles.js'
-import { architecture } from '../library/architecture.js'
-import { signFrame, lettering } from './markers.js'
-import { markStrip } from '../geography/lines.js'
+import { definePlace } from '../define.mjs'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { museumFrame, toBluff, plazaPoint, fromPlaza } from '../../geography/museum-site.js'
+import { terraceGrade } from '../../geography/campus.js'
+import { stainless } from '../../library/cladding.mjs'
+import { folds } from './folds.js'
+import { orient } from '../../library/craft.js'
+import { plane, rectangle } from '../../library/profiles.js'
+import { architecture } from '../../library/architecture.js'
+import { signFrame, lettering } from '../../library/ink.js'
 
 const brick = 0xaa5032,
   steel = 0x999992,
@@ -228,7 +228,7 @@ function entry(site, fine, skin, signs) {
     0.16,
   )
 }
-function garage(site, fine, signs, field) {
+function garage(site, fine, signs, landscape) {
   const place = signFrame(...museumFrame)
   site.box(0xaeaa9f, 0.381, 2.66, -1.877, 14.746, 10.731, 3.63, 0.754, 0, 3)
   site.box(0xb9afa1, 3.92, 6.585, -1.125, 21.783, 2.62, 3, 0.72, 0, 3)
@@ -276,30 +276,31 @@ function garage(site, fine, signs, field) {
     [40.019, -33.79, 7.1, 4.83],
   ]) {
     const [x, z] = toBluff(u, v)
-    field.plantings.push([x, ground(x, z) - 0.16, z, h, w / h, false])
-    field.dab(x, z, w * 0.761, 0.735)
+    landscape.tree(x, ground(x, z) - 0.16, z, h, w / h, false)
+    landscape.shade(x, z, w * 0.761, 0.735)
   }
   const p = (u, v) => {
     const [x, z] = toBluff(u, v)
     return { x, z }
   }
-  markStrip(p(11, -43), p(18, 2), 18.8)
+  landscape.clear(p(11, -43), p(18, 2), 18.8)
   for (let j = 0; j < 4; j++) {
     const [x, z] = toBluff(12, 2 + j * 2.973)
-    field.dab(x, z, 7.47, 0.525)
+    landscape.shade(x, z, 7.47, 0.525)
   }
-  field.pool(...toBluff(-1, 1))
+  landscape.pool(...toBluff(-1, 1))
 }
-export function weisman(scene, works, maps, signs, field) {
-  const site = works.site('Weisman · galleries and parking', ...museumFrame)
-  const fine = works.site('Weisman · door and window trim', ...museumFrame)
-  const skin = stainless(scene, maps, works.night, museumFrame)
+function weisman({ make, landscape, signs }) {
+  const site = make.sections()
+  const fine = make.sections({ range: 189 })
+  const skin = stainless(make)
   campusWalls(site, fine)
   folds(site, fine, skin)
   canopies(site, fine, skin)
   entry(site, fine, skin, signs)
-  garage(site, fine, signs, field)
-  site.finish()
-  skin.finish()
-  trim(fine, 189)
+  garage(site, fine, signs, landscape)
 }
+
+export const site = definePlace({
+  id: 'weisman', origin: museumFrame.slice(0, 2), heading: Math.atan2(museumFrame[2], museumFrame[3]), floor: 10.86,
+}, { skin: weisman })

@@ -11,10 +11,11 @@ const crowns = new Set(['canopy', 'broadleaf', 'clump', 'birch'])
 const cube = [0, 2, 1, 2, 3, 1, 4, 5, 6, 6, 5, 7, 0, 4, 2, 4, 6, 2,
   1, 3, 5, 3, 7, 5, 0, 1, 4, 4, 1, 5, 2, 6, 3, 6, 7, 3]
 
-function horizonColor({ data, layout: { instance, surface, attributes }, bounds }, explicit) {
+function horizonColor({ data, layout: { instance, surface, attributes, distant }, bounds }, explicit) {
   const sizes = [0, 1, 2].map(i => bounds[i + 3] - bounds[i]).sort((a, b) => b - a)
   const start = instance ? 16 : 6
   if (!attributes.finish || (!instance && !attributes.coating)) {
+    if (distant) return distant
     if (surface === 'amber') return [255, 156, 36, 8]
     return
   }
