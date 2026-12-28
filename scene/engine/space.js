@@ -19,3 +19,11 @@ export function spatialIndex(sites, radius, records) {
   }
   return position => grid.get(cell(position.x) + ',' + cell(position.z)) ?? []
 }
+
+export const approachDistance = 490
+const maxMargin = 180
+export const searchDistance = approachDistance + maxMargin
+
+export function releaseDistance({ extent: [, , width, depth] }) {
+  return approachDistance + Math.min(maxMargin, Math.max(90, Math.max(width, depth) / 3))
+}

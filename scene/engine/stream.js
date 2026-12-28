@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { sites, embedded } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
 import { maximumPlaces } from './grade.js'
-import { spatialIndex } from './space.js'
+import { spatialIndex, searchDistance, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { focusShadows } from '../library/focus.js'
 import { place } from './place.js'
@@ -11,7 +11,7 @@ import { noiseBook, fillNoise } from '../library/noise.js'
 export function stream(parent, tools, catalog = sites) {
   const { compact, renderer } = tools
   const records = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD ? new Map() : null
-  const search = spatialIndex(catalog, 580, records)
+  const search = spatialIndex(catalog, searchDistance, records)
   const active = new Map()
   const override = typeof BENCH_MIB === 'number' && BENCH_MIB
   const capacity = (override || (compact ? 40 : 80)) * 1024 ** 2
@@ -65,7 +65,7 @@ export function stream(parent, tools, catalog = sites) {
     const candidates = []
     for (const site of search(position)) {
       const distance = site.box.distanceToPoint(position)
-      if (distance < (active.has(site) ? 580 : 490)) candidates.push({ site, distance })
+      if (distance < (active.has(site) ? releaseDistance(site) : approachDistance)) candidates.push({ site, distance })
     }
     const { admitted, deferred } = admission(candidates, maximumPlaces, capacity)
     for (const site of active.keys()) if (!admitted.some(item => site === item.site)) retire(site)

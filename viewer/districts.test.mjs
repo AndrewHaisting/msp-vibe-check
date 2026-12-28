@@ -8,7 +8,7 @@ import { geometry } from '../scene/engine/mesh.js'
 import { decode } from '../scene/engine/codec.js'
 import { decodeManifest, encodeManifest } from '../scene/engine/manifest.js'
 import { admission, pool } from '../scene/engine/pool.js'
-import { spatialIndex } from '../scene/engine/space.js'
+import { spatialIndex, searchDistance, approachDistance, releaseDistance } from '../scene/engine/space.js'
 import { STEEL, GLASS, MESH, PAINT } from '../scene/library/mason.js'
 
 const next = () => new Promise(resolve => setImmediate(resolve))
@@ -324,4 +324,17 @@ test('differencing retains every Float32 bit across sign changes, rotations and 
     [...at, height, width * Math.cos(yaw), width * Math.sin(yaw), seed, 0]))
   assert.deepEqual(new Uint32Array(data.buffer, data.byteOffset, data.length), new Uint32Array(expected.buffer))
   for (let i = 0; i < fixtures.length; i++) assert.deepEqual(fixtures.at(i)[0], source.fixtures[i][0].map(Math.fround))
+})
+
+test('a turn just beyond the approach holds a large block only while there is room', () => {
+  const small = { extent: [-20, -20, 60, 64], baseMemory: 10 }
+  const large = { extent: [-232, -160, 384, 296], baseMemory: 10 }
+  assert.ok(approachDistance < 580)
+  assert.equal(releaseDistance(small), 580)
+  assert.ok(releaseDistance(large) > 601)
+  assert.equal(releaseDistance({ extent: [0, 0, 4096, 512] }), searchDistance)
+  const nearby = { site: small, distance: approachDistance - 1 }
+  const held = { site: large, distance: 601 }
+  assert.deepEqual(admission([held, nearby], 1, 20).admitted, [nearby])
+  assert.deepEqual(admission([held, nearby], 2, 10).admitted, [nearby])
 })
