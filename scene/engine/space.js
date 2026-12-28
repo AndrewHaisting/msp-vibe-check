@@ -50,6 +50,7 @@ export function tileIndex(tiles) {
     tile.exit = pavement.expandByScalar(165)
   }
   for (const tile of tiles) {
+    if (tile.type === 'tile' && !tile.url && !tile.sheets) continue
     const radius = searchDistance * (tile.hold ?? 1) + altitudeAllowance
     const bounds = tile.box.clone().expandByScalar(radius)
     if (tile.sheets) bounds.union(tile.approach.clone().expandByScalar(3 * tile.sheets.range + 96))

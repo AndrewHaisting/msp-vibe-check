@@ -21,13 +21,19 @@ function attributes(page, data, shape) {
   if (offset !== stride) throw Error('Invalid tile attribute layout')
 }
 
-function instanceShape(page) {
+function template(page) {
   if (page.instance === 'pattern') return new T.BufferGeometry()
   if (page.instance === 'cylinder') return new T.CylinderGeometry(.5, .5, 1, page.slices)
   if (page.instance === 'plane') return new T.PlaneGeometry()
   if (page.instance === 'sphere') return new T.SphereGeometry(.5, page.slices, page.rings)
   if (page.instance === 'box') return new T.BoxGeometry()
   throw Error('Unknown model type ' + page.instance)
+}
+
+export function instanceShape(page, data) {
+  const shape = template(page)
+  attributes(page, data, shape)
+  return shape
 }
 
 export function readShape(page, bytes) {
@@ -39,7 +45,8 @@ export function readShape(page, bytes) {
     throw Error('Truncated tile geometry')
   const data = new Float32Array(length)
   arrange(bytes, data, 0, length, stride, true)
-  const shape = instance ? instanceShape(page) : new T.BufferGeometry()
+  if (instance) return instanceShape(page, data)
+  const shape = new T.BufferGeometry()
   attributes(page, data, shape)
   if (width === 2) shape.setIndex(new T.BufferAttribute(readIndices(bytes, end, 3 * triangles, count), 1))
   if (width === 4) {
@@ -147,6 +154,8 @@ export function shapeSource(page, hit, target) {
   const shader = page.shader ?? (amber ? 'scene/library/amber.js' : 'scene/library/masonry.js')
   const texture = page.texture ?? (amber ? 'Tinted glass' : 'scene/current.js · waveMap')
   const finish = page.surface
-  const cost = { tier: page.tier, role: page.instance ?? page.surface, triangles: page.triangles, meshBytes: page.memory + (page.pattern?.memory ?? 0), url: page.url }
-  return { site: page.owners?.[row] ?? target.site, tile: target.tile, point: hit.point.toArray(), source, shader, texture, finish, surface: page.surface, cost }
+  const part = page.parts?.[row] ?? page
+  const cost = { tier: part.tier, role: part.instance ?? part.surface, triangles: part.triangles,
+    meshBytes: part.memory + (part.resident ? 0 : part.pattern?.memory ?? 0), url: part.url }
+  return { site: page.owners?.[row] ?? target.site, tile: page.tiles?.[row] ?? target.tile, point: hit.point.toArray(), source, shader, texture, finish, surface: page.surface, cost }
 }

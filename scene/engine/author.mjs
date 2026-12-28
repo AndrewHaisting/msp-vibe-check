@@ -16,7 +16,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = [], claims = []
-  const emitters = [], rowLights = [], imprints = [], trees = []
+  const emitters = [], rowLights = [], imprints = [], trees = [], blocks = []
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
     const file = typeof builders[0] === 'string' ? builders.shift() : ''
@@ -44,6 +44,13 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         return item
       }
       make.model = model
+      make.block = (path, base, top, floors, tint, kind = 0, raised = false, shadowOnly = false) => {
+        if (path.length < 3 || !path.every(p => p.length === 2 && p.every(Number.isFinite)) ||
+            ![base, top, floors, tint, kind].every(Number.isFinite) || top <= base ||
+            !Number.isInteger(kind) || kind < 0 || kind > 13 || !Number.isInteger(tint) || tint < 0 || tint > 0xffffff)
+          throw Error('Invalid building at ' + trace())
+        blocks.push({ path, base, top, floors, tint, kind, raised, shadowOnly, source: trace() })
+      }
       make.tree = (at, tree) => {
         if (at.length !== 3 || !at.every(Number.isFinite) || !Number.isInteger(tree.seed) || !tree.form || !tree.data)
           throw Error('Invalid surveyed tree in ' + trace())
@@ -81,5 +88,5 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   }
   recipe(group)
   print.finish()
-  return { packets, fixtures, emitters, rowLights, imprints, trees, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
+  return { packets, fixtures, emitters, rowLights, imprints, trees, blocks, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
 }

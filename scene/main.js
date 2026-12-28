@@ -1,3 +1,4 @@
+import { residentTiles } from './engine/resident.js'
 import { buildingMaterials } from './library/building.js'
 import { promenade } from './library/promenade.js'
 import { surfaceMaps } from './engine/material-maps.js'
@@ -12,7 +13,7 @@ import { amber } from './library/amber.js'
 import { district } from './river/survey.js'
 import { treeMaps } from './library/leaves.js'
 import { treeCover } from './engine/groves.js'
-import { programs, tiles } from './engine/catalog.js'
+import { programs, tiles, sites } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
 import { stream } from './engine/stream.js'
 import { walkways } from './geography/floors.js'
@@ -61,7 +62,8 @@ export async function createWorld(renderer) {
   const { root, release, primeShapes, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const foliage = treeMaps(texture)
-  const land = landscape(local, m, texture, maps, shadows, phase, foliage)
+  const resident = residentTiles(tiles, sites)
+  const land = landscape(local, m, texture, maps, shadows, phase, foliage, resident)
   const trees = treeCover(local, tiles, foliage, clock, phase)
   Object.assign(finishes, trees?.materials, local.userData.sections, buildingMaterials(m, phase), promenade(m, phase, clock), lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
@@ -69,13 +71,14 @@ export async function createWorld(renderer) {
     print: local.userData.print, netting: netting(local, phase),
     curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })
+  resident.mount(local, finishes)
   primeShapes()
   sun.gather(local)
   const reflect = sky.finish(local, shadows, finishes)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
   const floors = walkways(local.userData.ground)
-  const districts = stream(local, { renderer, trees, sun, cover, maps: surfaces, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
+  const districts = stream(local, { renderer, trees, resident, sun, cover, maps: surfaces, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   draw.compile(scene, lens)

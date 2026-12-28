@@ -43,12 +43,15 @@ function anchors(sites, tiles) {
 }
 
 export function stream(parent, tools) {
-  const { compact, renderer, maps, trees } = tools
+  const { compact, renderer, maps, trees, resident } = tools
+  const fixed = resident?.cost ?? { memory: 0, draws: 0, shadows: 0 }
   const pages = costs(compact)
-  const limits = trees ? {
-    memory: pages.memory + 9 * 1024 ** 2, draws: pages.draws + 56, shadows: pages.shadows + 260000,
-  } : pages
-  const capacity = limits.memory - (trees?.memory ?? 0)
+  const limits = {
+    memory: pages.memory + (trees ? 9 * 1024 ** 2 : 0) + 256 * 1024,
+    draws: pages.draws + (trees ? 56 : 0) + 32,
+    shadows: pages.shadows + (trees ? 260000 : 0) + 16000,
+  }
+  const capacity = limits.memory - (trees?.memory ?? 0) - fixed.memory
   const active = new Map()
   let stable
   let frames = drawingFrames(sites)
@@ -92,6 +95,8 @@ export function stream(parent, tools) {
     const layout = ({ id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid }) =>
       JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid])
     if (next.some((site, i) => layout(site) !== layout(sites[i]))) return false
+    const outlines = list => JSON.stringify(list.filter(t => t.resident || t.blocks).map(t => [t.key, t.resident, t.blocks]))
+    if (outlines(tiles) !== outlines(replacements)) return false
     if (trees || replacements.some(tile => tile.trees)) {
       const foliage = list => JSON.stringify(list.filter(t => t.trees).map(t => [t.key, t.trees]))
       if (foliage(tiles) !== foliage(replacements)) return false
@@ -135,7 +140,7 @@ export function stream(parent, tools) {
       const distance = tile.box.distanceToPoint(position)
       if (tile.sheets) surfaces.push({ tile, distance, depth: tile.approach.distanceToPoint(position) })
       const range = active.has(tile.key) ? releaseDistance : approachDistance
-      if (!tile.onlyGround && detailDistance(distance, position.y, tile.box.min.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
+      if (tile.url && !tile.onlyGround && detailDistance(distance, position.y, tile.box.min.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
     }
     const far = skyline.select(cache, position, camera, pages, preparing, coverage)
     const sheets = ground.select(surfaces, cache, camera, pixels, pages, preparing)
@@ -143,11 +148,11 @@ export function stream(parent, tools) {
       { memory: 0, draws: 0, shadows: 0 }
     const selection = admission(candidates, {
       memory: capacity - far.memory - sheets.memory,
-      draws: limits.draws - far.draws - sheets.draws - grove.draws,
-      shadows: limits.shadows - far.shadows - grove.shadows,
+      draws: limits.draws - fixed.draws - far.draws - sheets.draws - grove.draws,
+      shadows: limits.shadows - fixed.shadows - far.shadows - grove.shadows,
     })
-    selection.draws += far.draws + sheets.draws + grove.draws
-    selection.shadows += far.shadows + grove.shadows
+    selection.draws += fixed.draws + far.draws + sheets.draws + grove.draws
+    selection.shadows += fixed.shadows + far.shadows + grove.shadows
     selection.grove = grove
     selection.distant = far
     const budget = { extra: limits.draws - selection.draws, distance: 0 }
@@ -300,6 +305,7 @@ export function stream(parent, tools) {
   function ready(id) {
     const key = homes.get(id)
     const job = active.get(key)
+    if (resident?.active.get(key)?.owners.has(id)) return true
     if (trees?.active.get(key)?.meshes.some(mesh => mesh.userData.source.page.owners.includes(id))) return true
     if (job) return Boolean(job.pieces?.some(p => p.part.id === id && p.block?.mounted))
     return Boolean(ground.active.get(key)?.meshes?.some(m => m.userData.source.page.owners.includes(id)))
@@ -328,10 +334,11 @@ export function stream(parent, tools) {
         const job = active.get(tile.key)
         const sheets = ground.active.get(tile.key)
         const grove = trees?.active.get(tile.key)
+        const fixed = resident?.active.get(tile.key)
         const visible = [...(sheets?.meshes ?? []), ...(grove?.meshes.filter(mesh => mesh.visible) ?? [])]
-        const mounted = Boolean(job ? job.pieces?.every(p => p.block?.mounted) : visible.length)
-        let triangles = visible.reduce((n, m) => n + m.userData.source.page.triangles, 0)
-        let enabled = visible.length
+        const mounted = Boolean(job ? job.pieces?.every(p => p.block?.mounted) : visible.length || fixed)
+        let triangles = (fixed?.triangles ?? 0) + visible.reduce((n, m) => n + m.userData.source.page.triangles, 0)
+        let enabled = visible.length + (fixed?.draws ?? 0)
         for (const { block } of job?.pieces ?? []) {
           if (!block?.mounted) continue
           for (const mesh of block.group.children) {
@@ -343,8 +350,8 @@ export function stream(parent, tools) {
           }
         }
         return { key: tile.key, clip: tile.clip, min: tile.box.min.toArray(), max: tile.box.max.toArray(), layers: tile.layers,
-          mounted, admitted: Boolean(job || sheets || grove), enabled, triangles, draws: tile.draws + (tile.sheets?.draws ?? 0) + (grove?.levels.length ?? 0),
-          shadows: tile.shadows + (grove?.shadows ?? 0), memory: tile.baseMemory + (tile.sheets?.memory ?? 0) + (grove?.memory ?? 0) }
+          mounted, admitted: Boolean(job || sheets || grove || fixed), enabled, triangles, draws: tile.draws + (fixed?.draws ?? 0) + (tile.sheets?.draws ?? 0) + (grove?.levels.length ?? 0),
+          shadows: tile.shadows + (fixed?.shadows ?? 0) + (grove?.shadows ?? 0), memory: tile.baseMemory + (fixed?.memory ?? 0) + (tile.sheets?.memory ?? 0) + (grove?.memory ?? 0) }
       })
       const owners = new Set(nearby.flatMap(tile => tile.layers))
       return { ...this.stats, capacity: limits.memory, limits, tiles: summaries, sites: [...owners].map(id => {
@@ -379,6 +386,11 @@ export function stream(parent, tools) {
           pages.set(page.url, { url: page.url, tier: page.tier, bytes: page.memory })
           if (mesh.visible) triangles += page.triangles
         }
+        for (const { page, mesh } of resident?.owners.get(id) ?? []) {
+          admitted = true
+          pages.set(page.url, { url: page.url, tier: 0, bytes: page.memory })
+          if (mesh?.visible) triangles += page.triangles
+        }
         const { bounds } = frames.get(id)
         return { id, min: bounds.slice(0, 3), max: bounds.slice(3), mounted: ready(id), admitted, triangles,
           pages: pages.size, resources: [...pages.values()], meshBytes: [...pages.values()].reduce((a, b) => a + b.bytes, 0) }
@@ -393,6 +405,7 @@ export function stream(parent, tools) {
           if (mesh.visible && mesh.userData.opacity && mesh.userData.source) mesh.raycast(ray, hits)
         }
       }
+      resident?.inspect(ray, hits)
       trees?.inspect(ray, hits)
       ground.inspect(ray, hits)
       skyline.inspect(ray, hits)
@@ -429,9 +442,9 @@ export function stream(parent, tools) {
     },
     get stats() {
       const usage = cache.stats()
-      usage.memory += trees?.memory ?? 0
-      usage.peak += trees?.memory ?? 0
-      return { ...stats, ...usage }
+      usage.memory += fixed.memory + (trees?.memory ?? 0)
+      usage.peak += fixed.memory + (trees?.memory ?? 0)
+      return { ...stats, ...usage, resident: fixed }
     },
   }
 }

@@ -88,6 +88,7 @@ function lozenge([x, y, z], radius, height, emit) {
 export function distanceShapes(site, cell, selected) {
   const casts = [], rest = []
   for (const item of cell.primitives ?? []) {
+    if (item.layout.resident) continue
     if (item.layout.cast === true) casts.push(item)
     else rest.push(item)
   }

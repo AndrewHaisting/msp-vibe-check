@@ -56,7 +56,7 @@ function bounds(scene) {
     }
   }
   return (obj) => {
-    if (obj.userData.sectioned) cropping.push(sections(obj.geometry, obj.matrixWorld))
+    if (obj.userData.sectioned) cropping.push(obj.userData.crop ?? sections(obj.geometry, obj.matrixWorld))
     if (obj.material.transparent || obj.userData.moving) return
     const shape = obj.isInstancedMesh ? obj : obj.geometry
     if (!shape.boundingBox) shape.computeBoundingBox()
@@ -112,7 +112,8 @@ export function fittings(scene, renderer, local = scene) {
       obj.layers.set(1)
       details.push({ obj, sphere, reach: inspectionRange })
     } else {
-      const widths = obj.userData.changingView ? undefined : sortParts(obj)
+      const mapping = obj.userData.source && (obj.geometry.userData.fitting ??= {})
+      const widths = obj.userData.changingView ? undefined : sortParts(obj, mapping)
       if (!obj.userData.changingView) reflected.push({ obj, sphere, widths })
       mirror(obj, sphere, widths)
     }

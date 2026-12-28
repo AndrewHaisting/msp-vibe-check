@@ -1,11 +1,11 @@
 import * as T from 'three'
-import { screenSample, bindReveal } from './engine/reveal.js'
-import { compact } from './quality.js'
-import { toSun, cloudProjection } from './environment/sky.js'
-import { mapShader } from './environment/earth.js'
-import cityDepth from './environment/city-depth.glsl'
-import { finishes } from './skyline.js'
-import facade from './facade.glsl'
+import { screenSample, bindReveal } from './reveal.js'
+import { compact } from '../quality.js'
+import { toSun, cloudProjection } from '../environment/sky.js'
+import { mapShader } from '../environment/earth.js'
+import cityDepth from '../environment/city-depth.glsl'
+import { finishes } from '../skyline.js'
+import facade from '../library/facade.glsl'
 
 const vertex = `
   attribute vec3 front;
@@ -125,7 +125,8 @@ export function cityBlocks(scene, maps, shadows) {
     }
   }
   const night = { value: 0 }
-  function finish(shadowOnly = false) {
+  let indexWidth
+  function finish(shadowOnly = false, shared) {
     const geo = new T.BufferGeometry()
     for (const [name, data, n] of [
       ['position', pos, 3],
@@ -137,9 +138,10 @@ export function cityBlocks(scene, maps, shadows) {
       geo.setAttribute(name, new T.Float32BufferAttribute(data, n))
     }
     geo.setIndex(index)
+    indexWidth = geo.index.array.BYTES_PER_ELEMENT
     shadows.cast(geo)
     if (shadowOnly) return
-    const mat = new T.ShaderMaterial({
+    const mat = shared ?? new T.ShaderMaterial({
       defines: {
         ...Object.fromEntries(Object.entries(finishes).map(([k, v]) => [k, v.toFixed(1)])),
         ...cloudProjection,
@@ -168,5 +170,10 @@ export function cityBlocks(scene, maps, shadows) {
     illuminate.mesh = blocks
     return illuminate
   }
-  return { block, finish }
+  return {
+    block, finish,
+    get count() { return index.length },
+    get vertices() { return pos.length / 3 },
+    get indexWidth() { return indexWidth },
+  }
 }

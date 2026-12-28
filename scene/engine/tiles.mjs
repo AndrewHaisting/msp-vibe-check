@@ -2,7 +2,7 @@ import { groundSheets } from './ground-sheets.mjs'
 import { patch } from './patches.mjs'
 import { createHash } from 'node:crypto'
 import { serialize } from 'node:v8'
-import { gzipSync } from 'node:zlib'
+import { gunzipSync, gzipSync } from 'node:zlib'
 import { batches, meshPages } from './primitives.mjs'
 import { author } from './author.mjs'
 import { finishes, modelPages, pools, roofBoxes, surfacePages } from './compile.mjs'
@@ -76,6 +76,22 @@ function resource(packets, name, fields) {
   return { url: save(packets, name, data), memory, bytes: data.length }
 }
 
+function residentPages(items, packets) {
+  const groups = batches(items)
+  if (!groups) return
+  const storage = new Map()
+  return meshPages(groups, bytes => {
+    const key = digest(bytes).slice(0, 16)
+    storage.set(key, Buffer.from(bytes).toString('base64'))
+    return key
+  }).map(page => {
+    if (page.range) throw Error('A resident surface cannot have a detail range')
+    const pattern = page.pattern
+    const model = pattern && gunzipSync(packets.get(pattern.url.slice(2))).toString('base64')
+    return { ...page, modelData: model, data: storage.get(page.url) }
+  })
+}
+
 export function preparePlace(source, shared = new Map(), width = tileWidth, compose = author) {
   const { recipe, ground, distant, ...site } = source
   validate(site)
@@ -116,7 +132,10 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const local = [box[0], box[2], box[3], box[5]]
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
-      meshes: batches(cell.primitives), marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
+      blocks: cell.blocks,
+      resident: residentPages(cell.primitives.filter(item => item.layout.resident), packets),
+      meshes: batches(cell.primitives.filter(item => !item.layout.resident)),
+      marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
       trees: cell.trees, imprints: cell.imprints, placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
@@ -204,7 +223,7 @@ export function planTiles(records) {
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
-  const land = [], walks = [], rowLights = [], trees = []
+  const land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   for (const input of inputs) for (const { layout } of input.meshes ?? []) {
@@ -227,7 +246,11 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const [i, { fixtures }] of layers.entries()) {
-    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, trees: grove, ...input } = inputs[i]
+    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, trees: grove, blocks: plans, resident: fixed, ...input } = inputs[i]
+    if (plans) blocks.push(...plans)
+    if (fixed) resident.push([input.id, fixed])
+    if ((plans || fixed) && !surfaces.spans.length && !meshes && !marks && !input.survey && !input.lettering.length &&
+        !input.placements.length && !input.walks && !input.imprints && !distant && !decks && !lamps && !grove && !light) continue
     if (decks) walks.push(...decks)
     if (lamps) rowLights.push(...lamps)
     if (grove) {
@@ -280,10 +303,11 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   }
   const raw = packet(parts, buffers)
   if (buffers.length) memory += raw.length
-  const data = gzipSync(raw)
-  const url = save(packets, 'tile', data)
+  const data = parts.length ? gzipSync(raw) : null
+  const url = data ? save(packets, 'tile', data) : undefined
   const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
-  const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, light, url, bytes: data.length,
+  const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, light, url, bytes: data?.length ?? 0,
+    resident: resident.length ? resident : undefined, blocks: blocks.length ? blocks : undefined,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     rowLights: rowLights.length ? rowLights : undefined, trees: trees.length ? trees : undefined,
     land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
