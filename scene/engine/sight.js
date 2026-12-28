@@ -70,7 +70,7 @@ export function visibility(parent, renderer) {
   }
 
   function check(region, camera) {
-    if (!camera || region.distance < 520) return true
+    if (!camera) return true
     const keep = Boolean(region.entry)
     const state = region.sight ??= create(region)
     if (measuring.has(state)) {

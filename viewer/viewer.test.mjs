@@ -44,7 +44,7 @@ async function open(t, options) {
   })
   page.on('request', request => {
     const url = new URL(request.url())
-    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:mesh|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:sprays|gravel|leafy_grass|wood_chip_path|concrete_floor_03|red_brick_03_diff)\.webp|(?:mesh|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
       errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
@@ -187,7 +187,7 @@ test('a small texture limit fetches only the fallback sky', async t => {
   })
   const images = []
   page.on('request', request => {
-    if (request.resourceType() === 'image') images.push(request.url())
+    if (request.resourceType() === 'image' && !request.url().endsWith('.webp')) images.push(request.url())
   })
   await page.goto(server.url)
   await page.locator('#altitude').waitFor()
@@ -410,6 +410,45 @@ test('a failed manifest keeps the view usable, supports retry at rest and releas
   await page.keyboard.press('Home')
   await page.waitForFunction(() => !window.riverBench.world.districts.mounted.tyler)
   assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
+})
+
+test('material mips keep the camera usable and retry restores the full foliage atlas', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
+  await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const upload = gl.texSubImage2D
+    window.materials = []
+    gl.texSubImage2D = function (...args) {
+      const image = args.at(-1)
+      if (image instanceof HTMLImageElement && image.src.endsWith('.webp'))
+        window.materials.push([image.src.split('/').at(-1), image.width, image.height])
+      return upload.apply(this, args)
+    }
+  })
+  let attempts = 0
+  await page.route('**/*-sprays.webp', route => ++attempts <= 3
+    ? route.fulfill({ contentType: 'image/webp', body: 'invalid' }) : route.continue())
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  const retry = page.getByRole('button', { name: 'Retry' })
+  await retry.waitFor()
+  assert.equal(attempts, 3)
+  assert.ok(await page.locator('#controls:not([hidden]) #altitude').isVisible())
+  assert.equal(await page.locator('canvas[data-settled]').count(), 0)
+  const before = await height(page)
+  await hold(page, 'e', level => document.querySelector('#altitude span').textContent !== level, before)
+  await retry.click()
+  await settled(page)
+  assert.equal(attempts, 4)
+  const uploads = await page.evaluate(() => window.materials)
+  assert.equal(uploads.length, 6)
+  assert.deepEqual(uploads.find(([name]) => name.endsWith('-sprays.webp')).slice(1), [1280, 1280])
+  assert.deepEqual(uploads.find(([name]) => name.endsWith('-gravel.webp')).slice(1), [768, 768])
+  assert.ok(uploads.every(([name]) => /^[a-f0-9]{16}-/.test(name)))
 })
 
 test('global imagery waits for ascent, survives a brief landing and leaves after a long stop', async t => {

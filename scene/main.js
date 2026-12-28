@@ -1,3 +1,4 @@
+import { surfaceMaps } from './engine/material-maps.js'
 import { lampLight } from './library/lamp-light.js'
 import { frontageMaterial } from './library/frontage.js'
 import { pathMaterial } from './library/paths.js'
@@ -21,7 +22,7 @@ import { cityShadows } from './environment/city-shadows.js'
 import { streets } from './environment/street-map.js'
 import { detailController } from './detail.js'
 import { compact, fittings } from './quality.js'
-import { Group, ImageLoader, PerspectiveCamera, Scene, Texture } from 'three'
+import { Group, PerspectiveCamera, Scene } from 'three'
 import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
 import { bridge } from './bridge.js'
@@ -37,20 +38,8 @@ export async function createWorld(renderer) {
   const { maps, skyReady, ready, approach, settle: prepareMaps } = imagery
   const local = new Group()
   scene.add(local)
-  const loader = new ImageLoader()
-  const pending = []
-  function texture(source) {
-    const map = new Texture()
-    pending.push(
-      Promise.resolve(source)
-        .then((url) => loader.loadAsync(url))
-        .then((image) => {
-          map.image = image
-          map.needsUpdate = true
-        }),
-    )
-    return map
-  }
+  const surfaces = surfaceMaps(renderer)
+  const { texture } = surfaces
   await new Promise(resolve => setTimeout(resolve, 0))
   const m = materials(texture)
   const structure = bridge(local, m)
@@ -75,12 +64,11 @@ export async function createWorld(renderer) {
     curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })
   sun.gather(local)
-  const textures = Promise.all(pending)
   const reflect = sky.finish(local, shadows, finishes)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
   const floors = walkways(local.userData.ground)
-  const districts = stream(local, { renderer, sun, cover, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
+  const districts = stream(local, { renderer, sun, cover, maps: surfaces, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   draw.compile(scene, lens)
@@ -94,7 +82,7 @@ export async function createWorld(renderer) {
     local.visible = true
   }
   release()
-  await textures
+  await surfaces.ready()
   let night, refreshing = false
   return {
     ready,
@@ -125,6 +113,7 @@ export async function createWorld(renderer) {
       sky.update(seconds, night)
     },
     render(eye, settle = false) {
+      surfaces.refresh(sun)
       scene.userData.trim()
       pavement.bake()
       shadows.bake()

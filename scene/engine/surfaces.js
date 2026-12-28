@@ -12,8 +12,8 @@ export function readSheets(directory, bytes) {
   return { rows, dispose() { for (const { shape } of rows) shape.dispose() } }
 }
 
-export function surfaceLayer(parent, { materials, renderer, cover }) {
-  const active = new Map()
+export function surfaceLayer(parent, { materials, renderer, cover }, sight) {
+  const active = new Map(), checks = new Map()
   const view = new Frustum(), screen = new Matrix4()
 
   function retire(key) {
@@ -23,7 +23,19 @@ export function surfaceLayer(parent, { materials, renderer, cover }) {
     active.delete(key)
   }
 
-  function select(candidates, cache, camera, pixels, limits) {
+  function exposed(tile, camera) {
+    let check = checks.get(tile.key)
+    if (!check) {
+      check = { box: tile.pavement, page: tile.sheets }
+      checks.set(tile.key, check)
+    }
+    check.used = true
+    return sight.check(check, camera)
+  }
+
+  function select(candidates, cache, camera, pixels, limits, preparing) {
+    for (const check of checks.values()) check.used = false
+    sight?.begin(6)
     if (camera) view.setFromProjectionMatrix(screen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const scale = Math.min(3, pixels * 1.2 / renderer.domElement.height)
     const choices = []
@@ -42,20 +54,25 @@ export function surfaceLayer(parent, { materials, renderer, cover }) {
       const page = tile.sheets
       const cost = page.draws + (camera?.position.y > 86 ? page.overlays ?? 0 : 0)
       if (draws + cost > limits.draws * .48 || memory + page.memory > limits.memory * .3) continue
+      if (sight && camera && !preparing && camera.position.y < 86 && !active.has(tile.key) && !exposed(tile, camera)) continue
       draws += cost
       memory += page.memory
       keep.add(tile.key)
       if (!active.has(tile.key)) active.set(tile.key, { tile })
       const job = active.get(tile.key)
-      job.entry = cache.want(page, distance)
+      job.entry = cache.want(page, distance + page.bytes / 1000)
       job.scale = scale
     }
     for (const key of active.keys()) if (!keep.has(key)) retire(key)
+    for (const [key, check] of checks) if (!check.used) {
+      sight.stop(check)
+      checks.delete(key)
+    }
     return { draws, memory }
   }
 
   function update(eye, work) {
-    let fading = 0, waiting = false
+    let fading = 0, waiting = Boolean(sight?.waiting)
     for (const [key, job] of active) {
       const unit = job.entry.value
       if (!unit || job.entry.blocked) {
@@ -94,10 +111,19 @@ export function surfaceLayer(parent, { materials, renderer, cover }) {
       if (mesh.visible && mesh.userData.opacity) mesh.raycast(ray, hits)
   }
 
+  function resetChecks() {
+    for (const check of checks.values()) sight.stop(check)
+    checks.clear()
+  }
+
   return {
     active, select, update, inspect,
-    reset() { for (const key of active.keys()) retire(key) },
+    reset() {
+      resetChecks()
+      for (const key of active.keys()) retire(key)
+    },
     replace(tiles) {
+      resetChecks()
       for (const [key, job] of active) {
         const tile = tiles.get(key)
         if (job.tile.sheets.url === tile?.sheets?.url) job.tile = tile

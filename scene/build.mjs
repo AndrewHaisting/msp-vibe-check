@@ -1,4 +1,5 @@
 import { compressSurvey } from './river/fans.js'
+import { existsSync } from 'node:fs'
 import { fork } from 'node:child_process'
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
@@ -26,9 +27,12 @@ export function compileCity(write) {
 
 function textureStream(assets, catalog) {
   const images = new Map()
-  function asset(id, body, type) {
+  function assetName(id, body) {
     const hash = createHash('sha256').update(body).digest('hex').slice(0, 16)
-    const name = hash + '-' + id
+    return hash + '-' + id
+  }
+  function asset(id, body, type) {
+    const name = assetName(id, body)
     assets.set(name, { body, type })
     return './' + name
   }
@@ -59,11 +63,18 @@ function textureStream(assets, catalog) {
           const url = asset(id, body, id === 'sky.jpg' ? 'image/jpeg' : 'image/avif')
           return { loader: 'js', contents: `export default "${url}"` }
         }
-        images.set(id, path)
-        return {
-          loader: 'js',
-          contents: `export default new Promise(resolve=>riverImages.set("${id}",resolve))`,
+        const image = 'new Promise(resolve=>riverImages.set("' + id + '",resolve))'
+        if (assets && id.endsWith('.webp')) {
+          const data = await readFile(path)
+          const mip = new URL('assets/opening/' + assetName(id, data), import.meta.url)
+          if (existsSync(mip)) {
+            const detail = { url: asset(id, data, 'image/webp'), bytes: data.length, alpha: id === 'sprays.webp' }
+            images.set(id, mip)
+            return { loader: 'js', contents: 'export default Object.assign(' + image + ',{detail:' + JSON.stringify(detail) + '})' }
+          }
         }
+        images.set(id, path)
+        return { loader: 'js', contents: 'export default ' + image }
       })
     },
   }

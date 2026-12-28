@@ -1,8 +1,9 @@
+import { visibility } from './sight.js'
 import { surfaceLayer } from './surfaces.js'
 import { surveyDecks } from '../geography/floors.js'
 import { groundLight } from './ground-light.js'
 import { shapeSource } from './shapes.js'
-import { Vector3 } from 'three'
+import { Frustum, Matrix4, Vector3 } from 'three'
 import { horizon } from './horizon.js'
 import { sites, tiles, embedded, distant } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
@@ -41,7 +42,7 @@ function anchors(sites, tiles) {
 }
 
 export function stream(parent, tools) {
-  const { compact, renderer } = tools
+  const { compact, renderer, maps } = tools
   const limits = costs(compact), capacity = limits.memory
   const active = new Map()
   let stable
@@ -51,10 +52,12 @@ export function stream(parent, tools) {
   let clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
   let homes = anchors(sites, tiles)
   const cache = pool({
-    fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry, capacity,
+    fetch: (page, signal) => page.type === 'material' ? maps.request(page, signal) : unpack(page.url, embedded, signal),
+    decode: (page, data) => page.type === 'material' ? maps.install(page, data) : geometry(page, data),
+    capacity,
   })
   const skyline = horizon(parent, tools, distant)
-  const ground = surfaceLayer(parent, tools)
+  const ground = surfaceLayer(parent, tools, visibility(parent, renderer))
   const covered = new Set()
   const editable = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD
   const replaceLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight, tiles, editable)
@@ -105,10 +108,12 @@ export function stream(parent, tools) {
     return true
   }
 
-  const lastEye = new Vector3()
+  const lastEye = new Vector3(), view = new Frustum(), screen = new Matrix4()
   function select(position, pixels, camera, work) {
     lastEye.copy(position)
     cache.begin()
+    maps.select(cache)
+    if (camera) view.setFromProjectionMatrix(screen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const candidates = [], surfaces = []
     for (const tile of search(position)) {
       const distance = tile.box.distanceToPoint(position)
@@ -117,7 +122,7 @@ export function stream(parent, tools) {
       if (!tile.onlyGround && detailDistance(distance, position.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
     }
     const far = skyline.select(cache, position, camera, limits, preparing)
-    const sheets = ground.select(surfaces, cache, camera, pixels, limits)
+    const sheets = ground.select(surfaces, cache, camera, pixels, limits, preparing)
     const selection = admission(candidates, {
       memory: capacity - far.memory - sheets.memory,
       draws: limits.draws - far.draws - sheets.draws,
@@ -129,7 +134,8 @@ export function stream(parent, tools) {
     const keep = new Set(selection.admitted.map(item => item.tile.key))
     for (const key of active.keys()) if (!keep.has(key)) retire(key)
     for (const { tile, distance } of selection.admitted) {
-      const entry = cache.want(tile, distance)
+      const priority = camera && !view.intersectsBox(tile.box) ? distance + 140 : distance
+      const entry = cache.want(tile, priority)
       if (!active.has(tile.key)) active.set(tile.key, { tile })
       const job = active.get(tile.key)
       if (!entry.value) continue

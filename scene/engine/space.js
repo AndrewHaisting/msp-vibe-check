@@ -44,6 +44,7 @@ export function tileIndex(tiles) {
     const region = Math.floor((x + u) * .5 / pavingSpan) + ',' + Math.floor((z + v) * .5 / pavingSpan)
     if (!approaches.has(region)) approaches.set(region, new Box3())
     const pavement = volume(tile.sheets.bounds)
+    tile.pavement = pavement.clone()
     tile.approach = approaches.get(region).union(pavement)
     tile.entry = pavement.clone().expandByScalar(66)
     tile.exit = pavement.expandByScalar(165)

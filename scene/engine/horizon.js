@@ -100,7 +100,7 @@ export function horizon(parent, { renderer, survey }, pages) {
     visible.sort((a, b) => a.distance - b.distance)
     for (const region of visible) {
       const { page } = region
-      if ((!preparing && !sight.check(region, camera)) ||
+      if ((!preparing && region.distance >= 520 && !sight.check(region, camera)) ||
           memory + page.memory > limits.memory * .25 || draws + 1 > limits.draws * .15) {
         detach(region)
         continue
