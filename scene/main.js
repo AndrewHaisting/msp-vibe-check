@@ -54,7 +54,7 @@ export async function createWorld(renderer) {
   const lens = new PerspectiveCamera()
   lens.layers.enable(1)
   sky.update(0, true)
-  const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
+  const { root, release, primeShapes, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
   Object.assign(finishes, local.userData.sections, local.userData.promenade, lampLight(phase), {
@@ -63,6 +63,7 @@ export async function createWorld(renderer) {
     print: local.userData.print, netting: netting(local, phase),
     curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })
+  primeShapes()
   sun.gather(local)
   const reflect = sky.finish(local, shadows, finishes)
   const cover = surveyPatches(local, maps, shadows, phase)
@@ -74,6 +75,8 @@ export async function createWorld(renderer) {
   draw.compile(scene, lens)
   await skyReady
   if (!renderer.getContext().isContextLost()) {
+    shadows.bake()
+    sun.bake()
     local.visible = false
     renderer.setRenderTarget(draw.target ?? null)
     renderer.render(scene, lens)
@@ -113,7 +116,6 @@ export async function createWorld(renderer) {
       sky.update(seconds, night)
     },
     render(eye, settle = false) {
-      surfaces.refresh(sun)
       scene.userData.trim()
       pavement.bake()
       shadows.bake()

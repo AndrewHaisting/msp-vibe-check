@@ -261,6 +261,7 @@ export function primer(scene, renderer, programs, extra = {}) {
     if (material.lights) material.envMap = material.uniforms.envMap.value = scene.environment
   }
   for (const program of [...programs, ...Object.keys(extra)]) {
+    if (program.startsWith('shape/')) continue
     const material = materials[program]
     const mesh = program.startsWith('instance/') ?
       new InstanceBatch(geometry, material, { first: 0, length: 1 }, 1) : new T.Mesh(geometry, material)
@@ -268,15 +269,35 @@ export function primer(scene, renderer, programs, extra = {}) {
     mesh.layers.set(1)
     root.add(mesh)
   }
+  const meshShape = new T.PlaneGeometry(1, 1)
+  const flatShape = meshShape.clone().deleteAttribute('normal')
+  for (const shape of [meshShape, flatShape]) shape.setDrawRange(0, 0)
+  function primeShapes() {
+    for (const program of programs) {
+      if (!program.startsWith('shape/')) continue
+      const [, mode, surface] = program.split('/')
+      const material = materials[surface]
+      if (!material) throw Error('No tile material for ' + surface)
+      material.name ||= surface
+      const mesh = mode === 'mesh' || mode === 'flat' ?
+        new T.Mesh(mode === 'flat' ? flatShape : meshShape, material) : new T.InstancedMesh(meshShape, material, 1)
+      if (mode === 'color') mesh.setColorAt(0, new T.Color())
+      mesh.frustumCulled = false
+      mesh.layers.set(1)
+      root.add(mesh)
+    }
+  }
   scene.add(root)
   function release() {
     root.removeFromParent()
     for (const mesh of root.children) mesh.dispose?.()
     geometry.dispose()
+    meshShape.dispose()
+    flatShape.dispose()
     map.dispose()
     depth.dispose()
     lamps.dispose()
     target.dispose()
   }
-  return { root, release, materials }
+  return { root, release, primeShapes, materials }
 }

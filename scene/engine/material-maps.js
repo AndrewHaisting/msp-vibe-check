@@ -14,6 +14,11 @@ export function surfaceMaps(renderer) {
   }
 
   async function request(page, signal) {
+    if (typeof createImageBitmap === 'function') {
+      const response = await fetch(page.url, { priority: 'low', signal })
+      if (!response.ok) throw Error('Material download failed ' + response.status)
+      return createImageBitmap(await response.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none' })
+    }
     const image = new Image()
     image.fetchPriority = 'low'
     const cancel = () => image.removeAttribute('src')
@@ -28,13 +33,11 @@ export function surfaceMaps(renderer) {
     }
   }
 
-  let relight = false
-  function install({ map, alpha }, image) {
+  function install({ map }, image) {
     map.dispose()
     map.image = image
     map.needsUpdate = true
     if (!renderer.getContext().isContextLost()) renderer.initTexture(map)
-    if (alpha) relight = true
     return true
   }
 
@@ -42,10 +45,5 @@ export function surfaceMaps(renderer) {
     for (const page of details) cache.want(page, 200 + page.bytes / 3000)
   }
 
-  function refresh(sun) {
-    if (relight) sun.reset()
-    relight = false
-  }
-
-  return { texture, select, request, install, refresh, ready: () => Promise.all(pending) }
+  return { texture, select, request, install, ready: () => Promise.all(pending) }
 }

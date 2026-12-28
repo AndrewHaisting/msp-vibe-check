@@ -207,6 +207,11 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const land = [], walks = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
+  for (const input of inputs) for (const { layout } of input.meshes ?? []) {
+    const mode = layout.instance ? (layout.attributes.instanceColor ? 'color' : 'matrix') :
+      (layout.attributes.normal ? 'mesh' : 'flat')
+    programs.add('shape/' + mode + '/' + layout.surface)
+  }
   const sheets = groundSheets(inputs, layers, raw => {
     const data = gzipSync(raw)
     return { url: save(packets, 'ground', data), bytes: data.length }

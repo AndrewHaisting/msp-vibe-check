@@ -68,7 +68,7 @@ function textureStream(assets, catalog) {
           const data = await readFile(path)
           const mip = new URL('assets/opening/' + assetName(id, data), import.meta.url)
           if (existsSync(mip)) {
-            const detail = { url: asset(id, data, 'image/webp'), bytes: data.length, alpha: id === 'sprays.webp' }
+            const detail = { url: asset(id, data, 'image/webp'), bytes: data.length }
             images.set(id, mip)
             return { loader: 'js', contents: 'export default Object.assign(' + image + ',{detail:' + JSON.stringify(detail) + '})' }
           }

@@ -44,7 +44,7 @@ async function open(t, options) {
   })
   page.on('request', request => {
     const url = new URL(request.url())
-    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:sprays|gravel|leafy_grass|wood_chip_path|concrete_floor_03|red_brick_03_diff)\.webp|(?:mesh|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:gravel|leafy_grass|wood_chip_path|concrete_floor_03|red_brick_03_diff)\.webp|(?:mesh|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
       errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))
@@ -412,7 +412,45 @@ test('a failed manifest keeps the view usable, supports retry at rest and releas
   assert.equal(await page.getAttribute('[data-light=night]', 'aria-pressed'), 'true')
 })
 
-test('material mips keep the camera usable and retry restores the full foliage atlas', async t => {
+test('the first turn toward the promenade uses prepared pavement and fence programs', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 640, height: 360 } })
+  const messages = []
+  page.on('console', message => {
+    if (/GL_INVALID|WebGL:|Shader Error/.test(message.text())) messages.push(message.text())
+  })
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  const result = await page.evaluate(async () => {
+    const { renderer, world, view } = window.riverBench
+    renderer.setAnimationLoop(null)
+    const gl = renderer.getContext()
+    const before = renderer.info.programs.slice()
+    const errors = [gl.getError()]
+    const { camera } = view
+    for (const [x, y, z, yaw] of [[13.2, 1.85, 141, .094], [210, 3.6, 135, -1.5], [79, 14.4, 155, 1]]) {
+      camera.position.set(x, y, z)
+      view.look(yaw, 0, 56)
+      await world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2,
+        undefined, camera)
+      world.update(0, x === 79)
+      world.render(camera, true)
+      errors.push(gl.getError())
+    }
+    const names = ['netting', 'paving', 'parkRoad', 'riverWalk']
+    return {
+      errors, missing: names.filter(name => !before.some(p => p.name === name)),
+      late: renderer.info.programs.filter(p => !before.includes(p) && names.includes(p.name)).map(p => p.name),
+    }
+  })
+  assert.deepEqual(messages, [])
+  assert.deepEqual(result, { errors: [0, 0, 0, 0], missing: [], late: [] })
+})
+
+test('material mips keep the camera usable and retry restores the gravel', async t => {
   const server = await serve({ preview: true, journal: true })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
@@ -422,15 +460,21 @@ test('material mips keep the camera usable and retry restores the full foliage a
     const gl = WebGL2RenderingContext.prototype
     const upload = gl.texSubImage2D
     window.materials = []
+    const decode = window.createImageBitmap
+    const images = new WeakSet()
+    window.createImageBitmap = async (...args) => {
+      const image = await decode(...args)
+      if (args[0]?.type === 'image/webp') images.add(image)
+      return image
+    }
     gl.texSubImage2D = function (...args) {
       const image = args.at(-1)
-      if (image instanceof HTMLImageElement && image.src.endsWith('.webp'))
-        window.materials.push([image.src.split('/').at(-1), image.width, image.height])
+      if (images.has(image)) window.materials.push([image.width, image.height])
       return upload.apply(this, args)
     }
   })
   let attempts = 0
-  await page.route('**/*-sprays.webp', route => ++attempts <= 3
+  await page.route('**/*-gravel.webp', route => ++attempts <= 3
     ? route.fulfill({ contentType: 'image/webp', body: 'invalid' }) : route.continue())
   await page.goto(server.url)
   await page.waitForFunction(() => window.riverBench)
@@ -445,10 +489,8 @@ test('material mips keep the camera usable and retry restores the full foliage a
   await settled(page)
   assert.equal(attempts, 4)
   const uploads = await page.evaluate(() => window.materials)
-  assert.equal(uploads.length, 6)
-  assert.deepEqual(uploads.find(([name]) => name.endsWith('-sprays.webp')).slice(1), [1280, 1280])
-  assert.deepEqual(uploads.find(([name]) => name.endsWith('-gravel.webp')).slice(1), [768, 768])
-  assert.ok(uploads.every(([name]) => /^[a-f0-9]{16}-/.test(name)))
+  assert.equal(uploads.length, 5)
+  assert.ok(uploads.some(([width, height]) => width === 768 && height === 768))
 })
 
 test('global imagery waits for ascent, survives a brief landing and leaves after a long stop', async t => {

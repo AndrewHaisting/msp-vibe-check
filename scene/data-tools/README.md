@@ -19,7 +19,7 @@ OpenStreetMap (OSM) extract, named `mn.osm.pbf` in `.overnight-viewer/` and
 | `features.py` | Select nearby ways and sample city lidar | Minnesota PBF and 3DEP tiles | `ways.json` and `city.npy` |
 | `fetch.py` | Download flight imagery | Minnesota WMS, Landsat and NASA imagery | JPEGs, GeoTIFFs and neighboring scene arrays (`.npz`) |
 | `metro.py` | Rasterize roads for night lighting | Minnesota PBF | `metro.npy` |
-| `material-mips.mjs` | Generate the opening material levels using Chrome WebGL 2 and cwebp | Original foliage, gravel, grass, chips, aggregate and brick WebPs | Content-addressed WebPs in `scene/assets/opening/` |
+| `material-mips.mjs` | Generate the opening material levels using Chrome WebGL 2 and cwebp | Original gravel, grass, chips, aggregate and brick WebPs | Content-addressed WebPs in `scene/assets/opening/` |
 | `mips.mjs` | Build the opening maps and sky lighting with FFmpeg and libsvtav1 after publishing the atlas | `meridian.avif`, `lamps.avif`, `sky.avif` | `meridian-overview.avif`, `lamps-overview.avif`, `skylight.avif` |
 | `atlas.py` | Project and encode day, night and cloud textures | Imagery from `fetch.py`, `ways.json` and `metro.npy` | Cached `color.npy` and `glow.npy`, plus `meridian.avif`, `lamps.avif`, `earth.avif`, `night.avif` and `clouds.avif` |
 | `buildings.py` | Fit building heights and footprints | `scene/plan.json`, `ways.json` and `city.npy` | `city.bin` and `height-report.json` |
