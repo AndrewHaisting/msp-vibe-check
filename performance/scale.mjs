@@ -4,9 +4,11 @@ import { profiles, save, visit, withServer } from './lab.mjs'
 import { motionIssues, targets } from './targets.mjs'
 import { assess, frameStats } from './score.mjs'
 import { distributed, sampleSize } from './scenarios.mjs'
+import { packBuildings } from '../scene/engine/pack-buildings.mjs'
 import { monitorStorage } from './storage.mjs'
 
 function route(sites) {
+  const empty = [0, 1.85, 2630, Math.PI, .08]
   const home = [13.2, 1.85, 141, .09, .05]
   const tyler = sites.find(s => s.id === 'tyler')
   function street({ id, origin, floor }, phase, night = false) {
@@ -23,11 +25,11 @@ function route(sites) {
     street(tyler, 'warm', true),
     ...tour.map(s => street(s, s.id)),
     ...(tour.length ? [street(tyler, 'after tour')] : []),
-    { phase: 'return pan', at: home, hold: 320 },
-    { phase: 'release', at: home, still: true, hold: 320 },
+    { phase: 'return pan', at: home, hold: 582 },
+    { phase: 'release', at: empty, still: true, hold: 320 },
     street(tyler, 'after eviction'),
-    { phase: 'second return pan', at: home, hold: 320 },
-    { phase: 'release again', at: home, still: true, hold: 320 },
+    { phase: 'second return pan', at: home, hold: 582 },
+    { phase: 'release again', at: empty, still: true, hold: 320 },
   ]
 }
 
@@ -49,7 +51,8 @@ async function repeat(route) {
     while (ready == null || now - ready < (hold - .5) * 1000 / 60) {
       if (now - start > 20000 || renderer.getContext().isContextLost()) throw Error('Unfinished ' + phase)
       const begin = performance.now()
-      const yaw = still ? turn : turn + .42 * Math.sin(frames.length * .024)
+      const settled = phase.endsWith('return pan') && frames.length >= 262
+      const yaw = still || settled ? turn : turn + .42 * Math.sin(frames.length * .024)
       info.reset()
       aim.yaw = yaw
       view.look(yaw, pitch, fov)
@@ -71,9 +74,10 @@ async function repeat(route) {
     const storage = window.storageSample?.()
     if (storage?.unknown.length) throw Error('Unknown allocation formats')
     const { stats, mounted } = world.districts
+    const { inventory, residentBytes, capacity, limits } = world.districts.snapshot()
     const active = Object.keys(mounted).filter(key => mounted[key])
     results.push({
-      phase, visible, ready: ready - start, count: frames.length, active, stats, frames,
+      phase, inventory, residentBytes, capacity, limits, visible, ready: ready - start, count: frames.length, active, stats, frames,
       heap: performance.memory.usedJSHeapSize, storage,
     })
   }
@@ -100,10 +104,16 @@ function score(report, name, instrumented) {
       row.slow = row.late.map(i => ({ frame: i, ...frames[i] }))
       if (row.visible && row.ready > targets.arrivalMs) issues.push(phase + ' took ' + Math.round(row.ready) + ' ms')
     }
-    if (stats.peak > targets.geometryMiB[name] * 1024 ** 2 || stats.skipped || stats.deferred) issues.push(phase + ' page budget')
-    if (phase.endsWith('return pan') && (stats.memory > stats.distant.memory || stats.pending || row.active.length))
+    const { limits, capacity, residentBytes, inventory } = row
+    if (stats.peak > capacity || stats.memory > limits.memory + stats.ink || stats.skippedRequired ||
+      stats.draws > limits.draws || stats.shadows > limits.shadows) issues.push(phase + ' page budget')
+    if (phase.endsWith('return pan') && (stats.pending || inventory.idle || row.active.includes('tyler')))
       issues.push(phase + ' retained idle pages')
-    if (phase.startsWith('release') && (stats.memory || stats.pending || stats.entries || row.active.length)) issues.push(phase + ' retained pages')
+    if (phase.startsWith('release')) {
+      if (stats.memory !== residentBytes + inventory.retainedBytes || stats.pending ||
+          stats.entries !== inventory.retained + inventory.materials || stats.tiles || stats.groundTiles)
+        issues.push(phase + ' retained pages')
+    }
     if (instrumented && phase.startsWith('release')) {
       const { storage } = row
       if (released) for (const kind of Object.keys(storage.count)) {
@@ -113,8 +123,10 @@ function score(report, name, instrumented) {
       }
       released = storage
     }
-    if (phase === 'opening' && row.download) issues.push('distant download at startup')
+    if (phase === 'opening' && row.active.some(id => id === 'tyler' || id.startsWith('sample-')))
+      issues.push('loaded remote copy at startup')
     if (phase === 'warm' && row.download) issues.push('missed warm cache')
+    if (phase === 'after eviction' && !row.download) issues.push('no eviction before return')
     delete row.frames
   }
   return { ...report, summary, issues }
@@ -149,7 +161,7 @@ for (const count of values.length ? values.map(Number) : [1, 10, 100]) {
   const steps = route(catalog.sites)
   const city = {
     count, assetBytes: packets.reduce((sum, packet) => sum + packet.length, 0), files: packets.length,
-    indexBytes: gzipSync(JSON.stringify([catalog.sites, catalog.tiles])).length, steps,
+    indexBytes: gzipSync(JSON.stringify([catalog.sites, packBuildings(catalog.tiles), catalog.distant])).length, steps,
   }
   await withServer(async server => {
     console.log('city', count, city.assetBytes, city.files, server.sizes)

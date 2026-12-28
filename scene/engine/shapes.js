@@ -74,12 +74,22 @@ function instanceGeometry(pattern, transforms) {
   return shape
 }
 
+const drawn = new WeakMap()
+
 function releaseInstance(pattern, shape) {
-  if (--pattern.userData.references > 0) {
-    shape.setIndex(null)
-    for (const name of Object.keys(pattern.attributes)) shape.deleteAttribute(name)
+  const owner = drawn.get(pattern)
+  const last = --pattern.userData.references === 0
+  if (owner !== shape) {
+    if (owner || !last) {
+      shape.setIndex(null)
+      for (const name of Object.keys(pattern.attributes)) shape.deleteAttribute(name)
+    }
+    shape.dispose()
   }
-  shape.dispose()
+  if (last && owner) {
+    drawn.delete(pattern)
+    owner.dispose()
+  }
 }
 
 export function drawShape(page, shape, material, asset) {
@@ -89,6 +99,11 @@ export function drawShape(page, shape, material, asset) {
   }
   const mesh = page.instance ? new T.InstancedMesh(shape, material, 0) : new T.Mesh(shape, material)
   if (page.pattern) {
+    const remember = () => {
+      if (!drawn.has(asset)) drawn.set(asset, shape)
+    }
+    mesh.onBeforeRender = remember
+    mesh.onBeforeShadow = remember
     const release = () => {
       mesh.removeEventListener('dispose', release)
       releaseInstance(asset, shape)

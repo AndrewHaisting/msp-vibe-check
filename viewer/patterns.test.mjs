@@ -56,11 +56,18 @@ test('rotated places share model vertices across tiles and retain independent tr
     assert.ok(mesh.layers.isEnabled(1) && mesh.layers.isEnabled(0))
   }
   assert.deepEqual(centers.sort(), [126, 129])
+  const released = []
+  left.geometry.addEventListener('dispose', ({ target }) => released.push(target.getAttribute('position')))
+  left.onBeforeRender()
   left.dispose()
+  assert.equal(released.length, 0)
   assert.ok(right.geometry.getAttribute('position'))
   assert.equal(pattern.userData.references, 1)
   right.dispose()
   assert.equal(pattern.userData.references, 0)
+  assert.deepEqual(released, [pattern.getAttribute('position')])
+  left.dispose()
+  assert.equal(released.length, 1)
 })
 
 test('indexed and flat custom shapes preserve high vertices, color and normals', () => {

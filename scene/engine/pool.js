@@ -130,7 +130,9 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
   function advance(budget = 2, opening) {
     const start = performance.now()
     const wanted = queued.slice(), spare = []
+    let retained = 0
     for (const entry of entries.values()) {
+      if (entry.retained) retained += entry.page.memory
       if (entry.epoch === epoch) wanted.push(entry)
       else if (entry.value) spare.push(entry)
       else free(entry)
@@ -189,9 +191,23 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
           (!pending || pendingBytes + (entry.page.bytes ?? 0) <= windowBytes)) request(entry)
       waiting++
     }
-    while (spare.length && (memory > limit || memory > capacity * .65 && !spare.at(-1).retained)) free(spare.pop())
+    const idleLimit = Math.min(limit, retained + capacity * .65)
+    while (spare.length && memory > idleLimit) free(spare.pop())
     for (const entry of spare) if (!entry.retained) entry.expiry ??= setTimeout(() => free(entry), idle)
     return { waiting, failed, skipped, skippedRequired, uploads, ink, ...stats() }
+  }
+
+  function inventory() {
+    const counts = { retained: 0, retainedBytes: 0, materials: 0, active: 0, idle: 0 }
+    for (const entry of entries.values()) {
+      if (entry.retained) {
+        counts.retained++
+        counts.retainedBytes += entry.page.memory
+      } else if (entry.page.type === 'material') counts.materials++
+      else if (entry.epoch === epoch) counts.active++
+      else counts.idle++
+    }
+    return counts
   }
 
   function stats() {
@@ -210,7 +226,7 @@ export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, 
     for (const entry of entries.values()) release(entry)
   }
 
-  return { begin, want, advance, retry, stats, releaseGraphics, clear: () => entries.forEach(free) }
+  return { begin, want, advance, retry, stats, inventory, releaseGraphics, clear: () => entries.forEach(free) }
 }
 
 export const retention = .7

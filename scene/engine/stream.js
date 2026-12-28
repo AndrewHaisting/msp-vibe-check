@@ -353,7 +353,7 @@ export function stream(parent, tools) {
           shadows: tile.shadows + (fixed?.shadows ?? 0) + (grove?.shadows ?? 0), memory: tile.baseMemory + (fixed?.memory ?? 0) + (tile.sheets?.memory ?? 0) + (grove?.memory ?? 0) }
       })
       const owners = new Set(nearby.flatMap(tile => tile.layers))
-      return { ...this.stats, capacity: limits.memory + inkBudget, limits: { ...limits, inkBudget }, tiles: summaries, sites: [...owners].map(id => {
+      return { ...this.stats, inventory: cache.inventory(), residentBytes, capacity: limits.memory + inkBudget, limits: { ...limits, inkBudget }, tiles: summaries, sites: [...owners].map(id => {
         const pages = new Map()
         let triangles = 0, admitted = false
         for (const job of active.values()) {

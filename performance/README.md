@@ -190,7 +190,7 @@ Run `node performance/<script>.mjs .overnight-viewer/<new-folder>` in isolation.
 | [journey](journey.mjs) and [transit](transit.mjs) | First arrival, flight and return |
 | [interaction](interaction.mjs) | Turn latency. Supply a fresh JSON filename instead of a folder. |
 | [residency](residency.mjs) | WebGL storage requests through release |
-| [scale](scale.mjs) | 1, 10 and 100 distributed copies. Two return pans check the cost of visible distant geometry. Come to rest after each to check eviction. |
+| [scale](scale.mjs) | 1, 10 and 100 distributed copies. Pan through the occupied home view twice and hold each time until idle pages expire. Face away from the city after each visit. Verify that the pool returns to resident assets, retained maps and material handles, and that WebGL storage does not grow on the second release. |
 | [burst](burst.mjs) | Eight arrivals of 25 cached tiles by day and night. Separate passes time frames and check the color handoff. |
 | [headroom](headroom.mjs) | Detail per block. Append lamp counts per bay, e.g. `--capture --garden 120 240`. Use `--adjacent` for four blocks. |
 | [edit](edit.mjs) | Save to visible night frame at three scales. Omit the folder. An optional argument selects a checkout. |
