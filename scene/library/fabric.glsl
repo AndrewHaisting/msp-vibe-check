@@ -427,6 +427,15 @@ void dress(out vec3 albedo){
     float chip=smoothstep(.74,.89,haze2(q*41.)*.53+clouded(q*7.)*.47);
     albedo=mix(albedo,vec3(.19,.121,.074),chip*age*fine);
     albedo*=1.+.27*polish+.14*fine*(fleck.g-.5);
+    if(extra>.5){
+      float grip=smoothstep(.23,.64,stain.g*.78+streak.r*.58);
+      float through=smoothstep(.49,.68,streak.r*.51+fleck.g*.28+stain.r*.43);
+      float bare=through*grip*smoothstep(.68,.96,age)*.57;
+      float scratch=smoothstep(.53,.66,texture2D(noiseBook,uv*vec2(6.,.24)).r);
+      albedo=mix(albedo,vec3(.235,.194,.151),bare);
+      albedo*=1.+fine*scratch*grip*.46+.19*grip;
+      polish=max(polish,grip*.87);
+    }
     relief=(fleck-.5)*.18*fine;
     shine=.22+.29*polish;
     grit=.55-.25*polish;

@@ -670,7 +670,7 @@ test('unloading the park leaves the same shared cap on the west end of Stone Arc
   await page.waitForFunction(() => window.riverBench)
   const { point, width } = atStone(0)
   const { center, h } = railSection(0, bays[1])
-  const west = point(width - center, h + .061)
+  const west = point(width - center, h + .033)
   const result = await page.evaluate(async ([x, y, z]) => {
     const { world, view: { camera }, renderer } = window.riverBench
     renderer.setAnimationLoop(null)

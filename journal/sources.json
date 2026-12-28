@@ -1194,5 +1194,12 @@
     "publisher": "Minneapolis Park and Recreation Board",
     "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/01/fhbpubi_design_development_drawings_2.pdf",
     "type": "government_record"
+  },
+  {
+    "id": "stone-hill",
+    "type": "government_record",
+    "title": "James J. Hill Stone Arch Bridge (Bridge 27004)",
+    "publisher": "Minnesota Department of Transportation",
+    "url": "https://www.mndot.net/historicbridges/27004.html"
   }
 ]

@@ -361,7 +361,7 @@ export function workshop(scene) {
         b = previous
       }
     }
-    function finish(clip) {
+    function finish(clip, castsSun = true) {
       const geo = new T.BoxGeometry()
       geo.setAttribute('finish', new T.InstancedBufferAttribute(finishes.pack(), 4))
       const surface = clip
@@ -382,7 +382,7 @@ export function workshop(scene) {
       const object = new T.InstancedMesh(geo, surface, colors.count)
       matrices.pack(object.instanceMatrix.array)
       object.instanceColor = new T.InstancedBufferAttribute(colors.pack(), 3)
-      object.userData.sunCaster = !clip
+      object.userData.sunCaster = castsSun && !clip
       object.userData.workshop = true
       object.name = name
       object.position.set(x, 0, z)
@@ -409,7 +409,7 @@ export function workshop(scene) {
         geometry.setIndex(new T.BufferAttribute(indices, 1))
         silhouette(geometry, runs)
         const body = new T.Mesh(geometry, material)
-        body.userData.sunCaster = true
+        body.userData.sunCaster = castsSun
         body.userData.workshop = true
         body.name = name + ' · profiles'
         body.position.copy(object.position)

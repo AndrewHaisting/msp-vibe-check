@@ -11,6 +11,28 @@ float ink(float x, float w, float aa) {
 float repeatLine(float x, float spacing) {
   return (fract(x/spacing+.5)-.5)*spacing;
 }
+float distanceToBar(vec2 p, vec2 a, vec2 b) {
+  vec2 v=b-a;
+  return length(p-a-v*clamp(dot(p-a,v)/max(.000001,dot(v,v)),0.,1.));
+}
+float crookShadow(float side,float width,vec2 aa) {
+  vec2 slope=-lamps.yz/sun.y;
+  float phase=lamps.x-step(side,0.);
+  vec2 p=vec2(section.x-side*(width-.719),repeatLine(phase-slope.y*2./13.9,2.)*13.9+slope.y*2.);
+  vec2 top=slope*4.124;
+  float blur=.024+aa.x+aa.y;
+  float pole=ink(distanceToBar(p,vec2(0.),top),.06,blur);
+  vec2 crown=slope*4.732-vec2(side*.521,0.);
+  vec2 socket=top-vec2(side*1.042,0.);
+  vec2 lens=slope*3.89-vec2(side*1.042,0.);
+  vec2 left=slope*4.554-vec2(side*.153,0.);
+  vec2 right=slope*4.554-vec2(side*.889,0.);
+  float stem=min(distanceToBar(p,top,left),distanceToBar(p,left,crown));
+  float hook=min(distanceToBar(p,crown,right),distanceToBar(p,right,socket));
+  float shade=ink(distanceToBar(p,socket,lens),.143,blur+.041);
+  float glass=ink(length(p-lens),.309,blur+.043);
+  return max(max(pole,ink(min(stem,hook),.034,blur+.012)),max(shade,glass));
+}
 float imprint(float u) {
   float across=-min(-.001,lamps.y);
   float along=-sqrt(max(.0001,1.-sun.y*sun.y-across*across));
@@ -241,24 +263,53 @@ void main() {
     float rim=width-d;
     float middle=ink(d,.192,aa.x);
     float divider=ink(d-.171,.032,aa.x);
-    float stone=ink(d-1.965,.062,aa.x);
-    float groove=ink(abs(d-1.965)-.06,.012,aa.x);
+    float transition=30.2-abs(s-251.5);
+    float flare=smoothstep(-6.1,3.4,transition);
+    float lane=d-1.965-.38*flare;
+    float stone=ink(lane,.046,aa.x);
+    float groove=ink(abs(lane)-.048,.009,aa.x);
     float seam=repeatLine(s+.28*dust.y+.13*grain.x,8.27);
     float tar=ink(seam,.013+.057*abs(grain.x),aa.y)*smoothstep(-.18,.042,dust.x);
     float crack=ink(repeatLine(s+u*.4+.52*dust.y+.23*grain.x,14.83),.017,aa.y)*smoothstep(.05,.17,grain.y);
     float near=1.-smoothstep(.041,.354,aa.x);
-    base=mix(vec3(.25,.222,.192),vec3(.316,.297,.258),smoothstep(1.84,2.04,d));
+    base=mix(vec3(.25,.222,.192),vec3(.316,.297,.258),smoothstep(-.042,.048,lane));
     base*=1.+close*(.8*(aggregateLight-.23)-.5*tar-.46*crack);
-    base*=.937+.065*smoothstep(.19,.62,abs(d-1.117));
+    float travel=abs(d-1.056-.18*flare+.13*dust.y);
+    float track=1.-smoothstep(.05,.49,travel);
+    float fleck=aggregateLight-.23;
+    float aged=clamp(.72-.54*grain.x+fleck*1.1,0.,1.);
+    float fracture=repeatLine(s+u*.31+dust.x*.45+.053*grain.y,11.96);
+    float branch=ink(abs(fracture)+.28*grain.x-.51*(u-.34),.009,aa.y);
+    float seal=ink(fracture,.019+.019*grain.x,aa.y);
+    float repairs=max(branch*smoothstep(.05,.3,dust.y),seal*smoothstep(-.16,.07,grain.x));
+    base*=1.-.097*track+close*(.16*fleck-.52*repairs);
+    base*=1.-.071*smoothstep(-.29,.22,transition);
+    base*=1.-.13*smoothstep(.2,.49,abs(grain.y))*(1.-smoothstep(.37,.84,rim));
     base=mix(base,vec3(.082,.084,.097),near*middle);
-    base=mix(base,vec3(.47,.391,.251),near*divider*wear);
+    base=mix(base,vec3(.53,.437,.297),near*divider*wear*aged);
     base=mix(base,vec3(.419,.41,.37),near*stone);
     base*=1.-.67*groove*near;
+    float jointDist=abs(transition);
+    float mastic=ink(jointDist+.026*grain.y+.022*dust.x,.294,aa.y);
+    float edgeBand=ink(jointDist,.097,aa.y);
+    float gasket=ink(jointDist,.022,aa.y);
+    float bevel=ink(abs(jointDist-.084),.005,aa.y);
+    float socket=length(vec2(repeatLine(u,.3048),jointDist-.056));
+    float bolt=ink(socket,.012,max(aa.x,aa.y));
+    float tool=ink(socket,.005,max(aa.x,aa.y));
+    base=mix(base,vec3(.148,.137,.131)*(1.+fleck*1.84+grain.x*.25),mastic*near*.87);
+    vec3 joinery=vec3(.118,.105,.084)*(1.+grain.y*.57+bevel*1.56+bolt*1.31-tool*1.95);
+    base=mix(base,joinery,edgeBand*near);
+    base=mix(base,vec3(.024,.022,.021),gasket*near);
+    float detritus=smoothstep(.11,.34,grain.x+dust.y*.42);
+    base=mix(base,vec3(.228,.141,.065),detritus*(1.-smoothstep(.43,.73,rim))*close*.58);
     ambient=.49+.51*smoothstep(.27,.954,rim+dust.x*.11);
     float across=max(.001,abs(lamps.y));
     float ray=(width-mix(.237,.137,steel)-u*sign(lamps.y))/across;
     float h=ray*sun.y;
     float p=lamps.w+ray*lamps.z*.488;
+    float poles=max(crookShadow(-1.,width,aa),crookShadow(1.,width,aa));
+    light=min(light,1.-.8*poles*(1.-smoothstep(.07,.26,length(aa)))*smoothstep(.11,.24,sun.y));
     float low=mix(.422,.178,steel);
     float high=mix(1.497,1.43,steel);
     float sectionStart=mix(.474,.274,steel);
