@@ -1,5 +1,6 @@
 import { existsSync, realpathSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { delta, sample } from '../journal/telemetry.mjs'
 
 export const json = (path, fallback) => { try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return fallback } }
 const mtime = path => { try { return statSync(path).mtimeMs } catch { return 0 } }
@@ -28,6 +29,11 @@ export function runForBranch(path, branch) {
     const id = parts.slice(0, length).join('-')
     if (existsSync(join(path, 'runs', id, 'inputs/prompt.md'))) return id
   }
+}
+
+export function fileUsage(state) {
+  const counts = delta(state.initial, sample(state))
+  return { counts, active: counts ? mtime(state.countersFile) : null }
 }
 
 export function describe({ id, path, dir, archived }, { info, decisions, research, log, state = {}, usage = {}, changed = '' }) {

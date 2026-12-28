@@ -1,5 +1,5 @@
 import { archiveLog } from './history.mjs'
-import { components, describe, inputPath, json, runForBranch } from './records.mjs'
+import { components, describe, fileUsage, inputPath, json, runForBranch } from './records.mjs'
 import { execFile } from 'node:child_process'
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -80,7 +80,7 @@ async function readRun({ id, path, dir, archived }) {
   const research = json(join(dir, 'research.json'), lastGood.get(id)?.research ?? [])
   lastGood.set(id, { decisions, research })
   const thread = state.pending?.counters?.thread ?? state.initial?.thread
-  const usage = tokens(thread)
+  const usage = state.countersFile ? (info?.endedAt ? {} : fileUsage(state)) : tokens(thread)
   const base = info?.promptCommit
   const [log, changed] = await Promise.all([
     archived ? archiveLog(path, id, info) : base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..HEAD') : '',
