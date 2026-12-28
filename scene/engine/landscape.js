@@ -7,6 +7,7 @@ export function plantingPlan({ tiles, sites }, markStrip) {
   })))
   const order = new Map(sites.map(({ id, plantingOrder = Infinity }) => [id, plantingOrder]))
   const gardens = [], plantings = [], grasses = [], spans = []
+  const stands = [], fitted = [], crowns = []
   for (const tile of tiles) {
     for (const [site, source, ...series] of tile.margins ?? []) {
       const owner = { site, source, tile: tile.key }
@@ -20,12 +21,18 @@ export function plantingPlan({ tiles, sites }, markStrip) {
         continue
       }
       const source = data.pop()
-      const owner = { site, source, tile: tile.key, sequence }
+      const owner = { site, source, tile: tile.key, clip: tile.clip, sequence }
+      if (kind === 'stand') stands.push({ data, owner })
+      if (kind === 'branches') fitted.push({ data, owner })
+      if (kind === 'crown') crowns.push({ data, owner })
       if (kind === 'garden') gardens.push({ data, owner })
       if (kind === 'tree') plantings.push({ data, owner })
       if (kind === 'grass') grasses.push({ data, owner })
     }
   }
+  stands.sort((a, b) => a.data[5] - b.data[5])
+  crowns.sort((a, b) => a.data[3] - b.data[3])
+  fitted.sort((a, b) => a.data[3] - b.data[3])
   for (const group of [gardens, plantings, grasses])
     group.sort(({ owner: a }, { owner: b }) => order.get(a.site) - order.get(b.site) ||
       a.site.localeCompare(b.site) || a.sequence - b.sequence)
@@ -36,5 +43,5 @@ export function plantingPlan({ tiles, sites }, markStrip) {
       if (owner) visit(a, b, half, flowers, owner)
     })
   }
-  return { gardens, plantings, grasses, paved, borders }
+  return { gardens, plantings, grasses, paved, borders, crowns, stands, fitted }
 }

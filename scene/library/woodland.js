@@ -1,5 +1,6 @@
+import { pickWoodland } from './pick-woodland.js'
+import { floodplain } from '../river/floodplain.js'
 import { environment } from '../environment/calendar.js'
-import crowns from '../trails/crowns.json' with { type: 'json' }
 import { onStrip } from '../geography/lines.js'
 import { hazeGLSL } from '../environment/haze.js'
 import { inPark } from '../geography/parkway-grade.js'
@@ -11,11 +12,9 @@ import { toSun } from '../environment/sky.js'
 import { gust } from '../environment/wind.js'
 import { railOffset, roadside } from '../geography/rail-bed.js'
 import { compact } from '../quality.js'
-import { unpack } from '../geography/encoding.js'
 import { ground } from '../geography/ground.js'
-import { surfaceLevel } from './course.js'
+import { surfaceLevel } from '../river/course.js'
 import { shadowField } from '../environment/woodland-shade.js'
-import trees from './wood.json' with { type: 'json' }
 
 const { sin, cos, floor, sqrt } = Math
 function sapling(seed, low) {
@@ -256,14 +255,15 @@ function batches(scene, mat, shape, capacities) {
     const mesh = new T.Mesh(geo, mat)
     mesh.name = 'Floodplain and bluff forest'
     mesh.frustumCulled = false
+    geo.instanceCount = 0
     geo.setDrawRange(0, shape.ranges[i])
     if (i) geo.userData.mirrorRange = shape.ranges[i === 1 ? 0 : 1]
     scene.add(mesh)
-    return { mesh, data, capacity, count: 0 }
+    return { mesh, data, capacity, count: 0, owners: [] }
   })
 }
 
-export function woodland(scene, atlas, bark, time, night, plan) {
+export function woodland(scene, atlas, bark, time, night, plan, resident, bytes) {
   const focus = { value: 1 }
   const mat = new T.ShaderMaterial({
     side: T.DoubleSide,
@@ -277,7 +277,7 @@ export function woodland(scene, atlas, bark, time, night, plan) {
   const cells = new Map(),
     rng = seedRandom(46420),
     tint = new T.Color()
-  function plant(x, y, z, h, w, exposure, low, planted = false) {
+  function plant(x, y, z, h, w, exposure, low, planted = false, owner) {
     if (inPark(x, z, 6) && !(planted && x > 500 && z < 128)) return
     const original = z
     const u = railOffset(x, z)
@@ -295,11 +295,12 @@ export function woodland(scene, atlas, bark, time, night, plan) {
       for (let i = 0; i < (low ? 4 : 5); i++) rng()
       return
     }
-    const key = floor(x / 133) * 64 + floor(z / 133)
+    const key = owner?.tile ?? floor(x / 133) * 64 + floor(z / 133)
     if (!cells.has(key))
       cells.set(key, {
-        x: (floor(x / 133) + 0.5) * 133,
-        z: (floor(z / 133) + 0.5) * 133,
+        x: owner ? (owner.clip[0] + owner.clip[2]) * .5 : (floor(x / 133) + 0.5) * 133,
+        z: owner ? (owner.clip[1] + owner.clip[3]) * .5 : (floor(z / 133) + 0.5) * 133,
+        owners: owner && [],
         items: new FloatRows(stride, 64),
         types: [],
       })
@@ -318,91 +319,31 @@ export function woodland(scene, atlas, bark, time, night, plan) {
     data[i + 7] = sin(a)
     tint.toArray(data, i + 8)
     data[i + 11] = exposure
+    if (owner) cell.owners.push(owner)
     cell.types.push(low ? 3 : floor(3 * rng()))
     shadow.tree(x, z, h, w, environment.bare ? .16 : 1)
   }
-  const [xs, zs, heights, colors] = trees.map((t) => unpack(t))
-  for (let i = 0; i < xs.length; i++) {
-    const x = xs[i] * 0.5,
-      z = zs[i] * 0.5,
-      h = heights[i]
+  const shore = floodplain(plant, rng)
+  for (const { data: [x, z, h], owner } of plan.crowns) {
     const y = ground(x, z)
-    if (y < surfaceLevel(x, z) - 0.23) continue
-    const shore = colors[i] > 7,
-      light = (colors[i] & 7) / 7
-    plant(x, y, z, h, (0.76 + 0.56 * rng()) * (h < 8 ? 1.27 : 1), light, false)
-    const number = shore ? rng() * 3.9 : x > 1300 ? rng() * 1.56 : rng() * 1.11
-    for (let n = 1; n < number; n++) {
-      const a = rng() * 6.28,
-        r = 1 + rng() * 4.5
-      const u = x + r * cos(a),
-        v = z + r * sin(a),
-        g = ground(u, v)
-      if (g < surfaceLevel(u, v) + 0.23 || Math.abs(g - y) > 4.9) continue
-      plant(
-        u,
-        g,
-        v,
-        1.53 + rng() * Math.min(6, h * 0.51),
-        1.36 + rng() * 1.18,
-        light * 0.53 + rng() * 0.13,
-        true,
-      )
-    }
+    if (y > surfaceLevel(x, z) + .16) plant(x, y, z, h, .87 + shore() * .28, .67 + shore() * .33, false, false, owner)
   }
-  const shore = seedRandom(7527)
-  function thicket(ford, n, along, across, du, dt, height, low = true) {
-    for (let i = 0; i < n; i++) {
-      const angle = shore() * 6.28,
-        r = sqrt(shore())
-      const u = along + du * r * cos(angle),
-        t = across + dt * r * sin(angle)
-      const x = ford ? 9263 + 0.915 * u - 0.404 * t : 611.4 + 0.849 * u + 0.529 * t
-      const z = ford ? -126 + 0.404 * u + 0.915 * t : -153.7 - 0.529 * u + 0.849 * t
-      const y = ground(x, z)
-      if (y < surfaceLevel(x, z) + 0.03) continue
-      plant(
-        x,
-        y,
-        z,
-        height * (0.52 + 0.61 * shore()),
-        (low ? 1.44 : 0.87) + 0.74 * shore(),
-        0.46 + 0.52 * shore(),
-        low,
-      )
-    }
-  }
-  for (const [u, t, h] of [
-    [246, 8, 13],
-    [268, 29, 11],
-    [285, 23, 16],
-    [308, 34, 17],
-    [323, 29, 11],
-    [351, 33, 7],
-    [219, 48, 5],
-    [98, 89, 9],
-  ]) {
-    thicket(true, 8, u, t, 9, 7, h, false)
-    thicket(true, 27, u, t, 15, 11, h * 0.34)
-  }
-  thicket(true, 91, 57, -159, 126, 8, 15, false)
-  thicket(true, 158, 70, -152, 127, 12, 5)
-  thicket(true, 52, 168, -131, 103, 6, 5)
-  thicket(false, 143, 87, -87, 68, 15, 5)
-  thicket(false, 61, 109, -107, 45, 8, 4.1)
-  thicket(false, 64, 132, -77, 21, 12, 8.7, false)
-  for (const [x, z, h] of crowns) {
-    const y = ground(x, z)
-    if (y > surfaceLevel(x, z) + .16) plant(x, y, z, h, .87 + shore() * .28, .67 + shore() * .33, false)
-  }
-  for (const { data: [x, z, h, w] } of plan.gardens)
-    plant(x, ground(x, z), z, h, w, .72, true)
-  for (const { data: [x, z, y, h, w, shrub] } of plan.plantings)
-    plant(x, y, z, h, w, .81, shrub, true)
+  for (const { data: [x, z, h, w], owner } of plan.gardens)
+    plant(x, ground(x, z), z, h, w, .72, true, false, owner)
+  for (const { data: [x, z, y, h, w, shrub], owner } of plan.plantings)
+    plant(x, y, z, h, w, .81, shrub, true, owner)
   const groups = Array.from({ length: 4 }, (_, k) =>
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),
   )
   const all = groups.flat()
+  const side = resident.tiles[0]?.clip
+  const radius = side ? Math.max(112, (side[2] - side[0]) * Math.SQRT1_2 + 18) : 112
+  resident.cost.memory += shadow.map.image.data.byteLength
+  for (const { mesh, data, owners } of all) {
+    mesh.raycast = (ray, hits) => pickWoodland(ray, hits, mesh, data, owners, focus.value, time.value)
+    const { index, attributes } = mesh.geometry
+    resident.share(mesh, bytes([index, attributes.position, attributes.anchor, attributes.detail, data]))
+  }
   const stands = Array.from(cells.values())
   for (const c of stands) {
     c.items = c.items.pack()
@@ -420,7 +361,7 @@ export function woodland(scene, atlas, bark, time, night, plan) {
     const r0 = (51 * scale) ** 2,
       r1 = (152 * scale) ** 2,
       r2 = (375 * scale) ** 2
-    const reach = (far + 112) ** 2
+    const reach = (far + radius) ** 2
     for (const b of all) b.count = 0
     for (const cell of stands) {
       if ((cell.x - eye.x) ** 2 + (cell.z - eye.z) ** 2 > reach) continue
@@ -441,6 +382,7 @@ export function woodland(scene, atlas, bark, time, night, plan) {
         while (tier > 0 && group[tier].count >= group[tier].capacity) tier--
         const b = group[tier]
         if (b.count >= b.capacity) continue
+        b.owners[b.count] = cell.owners?.[j / stride]
         const out = b.data.array,
           at = b.count++ * stride
         for (let k = 0; k < stride; k++) out[at + k] = p[j + k]

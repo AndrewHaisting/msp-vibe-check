@@ -416,8 +416,9 @@ export function leafMaterials(stands, atlas, blades, time, night, park = false) 
   return { material, detailed, shadow }
 }
 
-export function foliage(scene, stands, atlas, blades, time, night) {
+export function foliage(scene, stands, atlas, blades, time, night, register, resident) {
   const { material, detailed, shadow } = leafMaterials(stands, atlas, blades, time, night)
+  resident.cost.memory += material.uniforms.shade.value.image.data.byteLength
   function addMesh(shape, surface, items, depth) {
     const mesh = new T.InstancedMesh(shape, surface, items.length)
     items.forEach(({ matrix, pigment }, i) => {
@@ -427,6 +428,7 @@ export function foliage(scene, stands, atlas, blades, time, night) {
     if (depth) mesh.customDepthMaterial = depth
     mesh.castShadow = !!depth
     mesh.computeBoundingSphere()
+    register(mesh, items, depth ? 'spray' : 'sprig')
     scene.add(mesh)
     return mesh
   }
@@ -481,6 +483,7 @@ export function foliage(scene, stands, atlas, blades, time, night) {
       far.customDepthMaterial = shadow
       far.castShadow = true
       near.userData.changingView = far.userData.changingView = true
+      register(far, sprays, 'spray', false)
       scene.add(far)
       groups.push({ near, far, bounds: far.boundingSphere })
     }

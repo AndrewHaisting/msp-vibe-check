@@ -1,3 +1,4 @@
+import crowns from './crowns.json' with { type: 'json' }
 import { ShapeUtils, Vector2 } from 'three'
 import { margins } from './margins.js'
 import { fieldTurf } from './pitch.js'
@@ -163,6 +164,19 @@ function network() {
     add(place, { start, end, kind, origin: start, dx, dz, radius, taper: (width - radius) / length })
   })
   return reaches
+}
+
+let infill
+export function walkCrowns(name) {
+  if (!infill) {
+    infill = new Map()
+    for (const [index, [x, z, height]] of crowns.entries()) {
+      const owner = nearestWalk(x, z)
+      if (!infill.has(owner)) infill.set(owner, [])
+      infill.get(owner).push([x, z, height, index])
+    }
+  }
+  return infill.get(name) ?? []
 }
 
 let borders

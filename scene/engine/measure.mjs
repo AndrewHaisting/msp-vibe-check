@@ -1,4 +1,6 @@
 import { Box3, Vector3 } from 'three'
+import { terrainHeight } from '../geography/heights.mjs'
+import { branches } from '../library/branches.js'
 import { pathTree } from '../library/path-tree.js'
 import { left, top, width } from '../geography/path-light.js'
 import { visitPoints } from './primitives.mjs'
@@ -123,8 +125,18 @@ export function measure(site, { rows, primitives, marks, borders, pixels, placem
   }
   for (const [, kind, u, v, ...data] of marks ?? []) {
     const [x, z] = local(u, v)
-    const y = kind === 'tree' ? data[0] : site.floor
-    const height = kind === 'tree' ? data[1] : kind === 'clear' ? 0 : data[0]
+    if (kind === 'branches') {
+      const origin = [u, data[0], v].map(n => Math.round(n * 100))
+      point(x, data[0], z)
+      for (const { p } of branches(origin, data[3])) {
+        const [a, b] = local(p.x, p.z)
+        point(a, p.y, b)
+      }
+      continue
+    }
+    const absolute = kind === 'tree' || kind === 'stand'
+    const y = absolute ? data[0] : kind === 'crown' ? terrainHeight(u, v) : site.floor
+    const height = absolute ? data[1] : kind === 'clear' ? 0 : data[0]
     point(x, y, z)
     point(x, y + height, z)
   }

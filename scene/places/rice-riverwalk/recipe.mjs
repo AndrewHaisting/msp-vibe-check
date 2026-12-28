@@ -1,5 +1,5 @@
 import { definePlace } from '../define.mjs'
-import { riceEdge, riceProfile } from '../../geography/rice.js'
+import { riceEdge, riceProfile, reserveWharf } from '../../geography/rice.js'
 import features from '../../geography/features.json' with { type: 'json' }
 
 function wharf({ make, landscape }) {
@@ -39,14 +39,13 @@ function wharf({ make, landscape }) {
     0.016,
     3,
   )
+  reserveWharf(landscape.clear)
   for (let i = 1; i < edge.length; i++) {
     const [a, y, v] = edge[i - 1],
       [b, h, w] = edge[i]
     const dist = Math.hypot(b - a, w - v)
     const p = (f, l, d) => [a + f * (b - a), y + f * (h - y) + l, v + f * (w - v) + d]
     const n = Math.ceil(dist / 1.89)
-    landscape.clear({ x: a - 280, z: v + 167.5 }, { x: b - 280, z: w + 167.5 }, 5.313)
-    if (b - 280 < -190) landscape.clear({ x: a - 280, z: v + 174.51 }, { x: b - 280, z: w + 174.51 }, 5.813)
     for (const l of [0.151, 0.819, 1.036])
       beam(iron, p(0, l, 0.244), p(1, l, 0.244), 0.069, l > 1 ? 0.08 : 0.048, 0.928, 0.06)
     for (let j = 0; j < n; j++) {

@@ -148,7 +148,7 @@ export function showShape(mesh, amount, lower = 0) {
 
 export function shapeSource(page, hit, target) {
   const index = page.instance ? hit.object?.geometry.userData.fitting?.order?.[hit.instanceId] ?? hit.instanceId : hit.faceIndex
-  const row = page.ends.findIndex(end => index < end)
+  const row = page.rows?.[index] ?? page.ends.findIndex(end => index < end)
   const source = page.sources[row]
   const amber = page.surface === 'amber'
   const shader = page.shader ?? (amber ? 'scene/library/amber.js' : 'scene/library/masonry.js')

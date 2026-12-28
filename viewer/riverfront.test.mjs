@@ -8,7 +8,7 @@ import { flatsGrid, dockLevel, lip } from '../scene/geography/bohemian-flats.js'
 import { floorGrid } from '../scene/geography/floors.js'
 import { author } from '../scene/engine/author.mjs'
 import { strips } from '../scene/geography/lines.js'
-import crowns from '../scene/trails/crowns.json' with { type: 'json' }
+import crowns from '../scene/geography/crowns.json' with { type: 'json' }
 
 function recordStructures(build) {
   const names = new Set()

@@ -1,7 +1,6 @@
-import { branches } from './library/branches.js'
+import { branches } from './branches.js'
 import * as T from 'three'
-import { seedRandom, V } from './model.js'
-import grove from './grove.json'
+import { seedRandom, V } from '../model.js'
 
 const { sin, cos, PI } = Math
 const up = V(0, 1, 0)
@@ -53,9 +52,9 @@ function twigs(stem, barkTint, p, towards, density, twist, n, random) {
   }
 }
 
-export function fittedForest(stem, newStand) {
-  for (let k = 0; k < grove.length; k++) {
-    const [form, origin, encoded] = grove[k]
+export function fittedForest(stem, newStand, trees) {
+  for (const { data: [x, z, y, k, form, encoded], owner } of trees) {
+    const origin = [x, y, z].map(n => Math.round(n * 100))
     const random = seedRandom(5814 + Math.imul(k, 17012007))
     const between = (a, b) => a + (b - a) * random()
     const palette = colors[form]
@@ -65,7 +64,7 @@ export function fittedForest(stem, newStand) {
     const hue = new T.Color(palette[Math.floor(random() * palette.length)]).multiplyScalar(
       between(0.87, 1.18),
     )
-    const leaves = newStand(origin[0] / 100, origin[2] / 100)
+    const leaves = newStand(x, z, owner)
     const barkTint = bare ? new T.Color(16.3, 24.12, 46.46) : new T.Color(5.9, 7.7, 9.68)
     const limbs = branches(origin, encoded)
     for (let i = 0; i < limbs.length; i++) {
@@ -96,7 +95,7 @@ export function fittedForest(stem, newStand) {
         const base = p.clone().lerp(a, random() * 0.48)
         const matrix = new T.Matrix4().compose(base, axis, V(w, l, l * 0.79))
         const pigment = branch.clone().multiplyScalar(between(0.8, 1.21))
-        leaves.push({ matrix, pigment, tile })
+        leaves.push({ matrix, pigment, tile, owner })
       }
     }
   }

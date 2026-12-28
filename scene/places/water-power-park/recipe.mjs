@@ -1,7 +1,9 @@
+import { plantWalk } from '../../library/pave.mjs'
 import { definePlace } from '../define.mjs'
 import { streetFurniture } from '../../library/street-furniture.mjs'
 
 function alongPath(context) {
+  plantWalk(context, 'water-power-park')
   const path = streetFurniture(context)
   path.wall(769.5, -327.1, 763.2, -328.1)
   path.wall(763.2, -328.1, 759.6, -328.7)

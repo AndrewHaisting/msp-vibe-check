@@ -12,7 +12,7 @@ import { structures } from './river/structures.js'
 import { terrain } from './river/terrain.js'
 import { banks } from './bank.js'
 import { crossings } from './reach.js'
-import { riparianForest } from './trees.js'
+import { riparianForest } from './engine/island-trees.js'
 import { city } from './engine/city.js'
 
 export function landscape(scene, m, texture, maps, shadows, night, foliage, resident) {
@@ -28,7 +28,7 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   city(scene, maps, shadows, resident, night)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
-  const animate = riparianForest(scene, foliage, plan)
+  const animate = riparianForest(scene, foliage, plan, resident)
   works.shade.value = scene.userData.woodlandShade
   banks(scene, m, texture)
   const stones = talus(scene, geo)

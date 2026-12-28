@@ -30,11 +30,12 @@ function costs(compact) {
 export function stream(parent, tools) {
   const { compact, renderer, maps, trees, resident } = tools
   const fixed = resident?.cost ?? { memory: 0, draws: 0, shadows: 0 }
+  const forest = resident?.forest
   const pages = costs(compact)
   const limits = {
-    memory: pages.memory + (trees ? 9 * 1024 ** 2 : 0) + 12 * 1024 ** 2,
-    draws: pages.draws + (trees ? 56 : 0) + 16,
-    shadows: pages.shadows + (trees ? 260000 : 0) + 112000,
+    memory: pages.memory + (trees ? 9 * 1024 ** 2 : 0) + (12 + (forest ? compact ? 29 : 32 : 0)) * 1024 ** 2,
+    draws: pages.draws + (trees ? 56 : 0) + 16 + (forest ? compact ? 60 : 84 : 0),
+    shadows: pages.shadows + (trees ? 260000 : 0) + 112000 + (forest ? compact ? 300000 : 1450000 : 0),
   }
   const capacity = limits.memory - (trees?.memory ?? 0) - fixed.memory
   const active = new Map()
@@ -211,6 +212,7 @@ export function stream(parent, tools) {
     if (!reuse) stats = cache.advance(Math.max(0, deadline - performance.now()))
     Object.assign(stats, { deferred, draws: draws + grove.draws - plan.grove.draws, shadows, tiles: admitted.length, fading: 0, reused: Boolean(reuse) })
     stats.grove = grove
+    stats.forest = forest
     covered.clear()
     const blocks = []
     for (const { tile, distance } of admitted) {

@@ -14,7 +14,7 @@ OpenStreetMap (OSM) extract, named `mn.osm.pbf` in `.overnight-viewer/` and
 | --- | --- | --- | --- |
 | `map.py` | Project the island, bank, bridge and buildings into local coordinates | OSM XML file | Plan JSON on stdout for comparison with `scene/plan.json` |
 | `survey.py` | Sample USGS 3DEP lidar and fit island ground, canopy and roofs | 3DEP tiles and `scene/plan.json` | Review copies of `island.json` and `roofs.json` |
-| `grove.py` | Fit near-bank trees | 3DEP tiles and `scene/bank.js` | Review copy of `grove.json` |
+| `grove.py` | Fit near-bank trees | 3DEP tiles and `scene/bank.js` | Review copy of `geography/grove.json` |
 | `parkway.py` | Fit trees along West River Parkway | 3DEP tiles, planting positions and `scene/geography/parkway.js` via Node | Review copy of `allee.json` |
 | `features.py` | Select nearby ways and sample city lidar | Minnesota PBF and 3DEP tiles | `ways.json` and `city.npy` |
 | `fetch.py` | Download flight imagery | Minnesota WMS, Landsat and NASA imagery | JPEGs, GeoTIFFs and neighboring scene arrays (`.npz`) |

@@ -2,19 +2,11 @@ import { ground } from './geography/ground.js'
 import * as T from 'three'
 import { V, batch, mesh, surface } from './model.js'
 import { lamps } from './lamps.js'
-import island from './island.json'
 
 import { island as road, roadway } from './geography/hennepin-approaches.js'
 import { bluff } from './avenue/bluff.js'
 
 const { lerp } = T.MathUtils
-
-export function interiorTrees(tree) {
-  for (const [x, z, top] of island.wood) {
-    const y = ground(x, z)
-    tree(V(x, y - 0.26, z), Math.max(3, top - y), 2)
-  }
-}
 
 const heads = [
   [58.05, 19.94, -79.4, 60.14, 9.12],

@@ -19,6 +19,14 @@ export const riceEdge = [
   [-185.1, 176.6, 2.862],
   [-169.4, 174.3, 3.245],
 ]
+export function reserveWharf(mark) {
+  for (let i = 1; i < riceEdge.length; i++) {
+    const [a, v] = riceEdge[i - 1], [b, w] = riceEdge[i]
+    mark({ x: a, z: v + 1.5 }, { x: b, z: w + 1.5 }, 5.313)
+    if (b < -190) mark({ x: a, z: v + 8.51 }, { x: b, z: w + 8.51 }, 5.813)
+  }
+}
+
 export function riceProfile(x) {
   let i = 1
   while (i < riceEdge.length - 1 && riceEdge[i][0] < x) i++

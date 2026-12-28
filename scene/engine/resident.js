@@ -115,7 +115,7 @@ export function residentTiles(tiles, sites) {
   }
   function inspect(ray, hits) {
     for (const mesh of objects) {
-      if (mesh.layers.mask && mesh.visible && mesh.parent.visible) mesh.raycast(ray, hits)
+      if (mesh.layers.mask & 3 && mesh.visible && mesh.parent.visible) mesh.raycast(ray, hits)
     }
   }
   return { tiles, sites, add, share, cost, active, owners, mount, inspect }
