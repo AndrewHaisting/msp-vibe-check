@@ -18,8 +18,7 @@ function separate(a, b) {
 export function checkGround(sites) {
   const owners = []
   for (const site of sites) {
-    const [x, z, width, depth] = site.extent ?? []
-    const survey = site.surround ?? (width ? [x, z, x + width, z + depth] : site.coverage)
+    const survey = site.surround ?? site.coverage
     const areas = site.graded ? [survey] : []
     for (const rect of areas.concat(site.openings ?? [])) {
       const shape = parcel(site, rect)

@@ -1,4 +1,6 @@
-import { tylerCore } from '../scene/places/tyler/recipe.mjs'
+import { core } from '../scene/places/tyler/ground.js'
+import { definePlace } from '../scene/places/define.mjs'
+import { center } from '../scene/places/tyler/recipe.mjs'
 import { author } from '../scene/engine/author.mjs'
 import { places } from '../scene/places/index.mjs'
 import { publish } from '../scene/engine/world.mjs'
@@ -11,12 +13,11 @@ export const sampleSize = index => index ? 1 + (saltFor(index) - 128) * .00025 :
 
 function sample(origin, index) {
   const size = sampleSize(index)
-  const { floor, ground, surround, coverage, extent } = tyler
+  const { floor, ground, surround, coverage } = tyler
   const horizontal = value => value * size
   return {
     ...tyler, id: 'sample-' + index, origin,
     coverage: coverage.map(horizontal), surround: surround.map(horizontal),
-    extent: extent.map((value, i) => i < 2 ? horizontal(value) : Math.ceil(horizontal(value))),
     ground: (x, z) => floor + (ground(x / size, z / size) - floor) * size,
   }
 }
@@ -89,12 +90,16 @@ export function distributed(count) {
   return copies(origins.slice(0, count - 1))
 }
 
+export const coreSize = [core.left, core.top, core.right - core.left, core.bottom - core.top]
+
 export function quarters(site, extra = [], decorate) {
+  const base = definePlace(site, center)
   function interior(group) {
-    tylerCore(group)
+    base.recipe(group)
     decorate?.(group)
   }
-  const [x, z, width, depth] = site.extent
+  interior.local = base.recipe.local
+  const [x, z, width, depth] = coreSize
   const origins = [[0, 0], [width, 0], [0, -depth], [width, -depth]]
   origins.push(...extra)
   const blocks = origins.map(([u, v], i) => ({

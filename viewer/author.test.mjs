@@ -1,3 +1,4 @@
+import { preparePlace } from '../scene/engine/tiles.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { author } from '../scene/engine/author.mjs'
@@ -27,8 +28,9 @@ test('the promenade standards and pools stay aligned through the curved approach
     assert.deepEqual(fixtures[i][0], site.recipe.local(point((width - 1.761) * side, 3.76)))
     assert.match(poles[i].source, /stone-arch\/recipe.mjs:\d+/)
   }
+  assert.equal(site.extent, undefined)
+  const [u, v, w, d] = preparePlace(site).record.site.extent
   for (const { at: [x, , z] } of placements) {
-    const [u, v, w, d] = site.extent
     assert.ok(x >= u && x <= u + w && z >= v && z <= v + d)
   }
 })

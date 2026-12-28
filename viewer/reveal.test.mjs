@@ -82,3 +82,20 @@ test('a rising cut follows the floor color while navigation keeps a continuous p
   assert.equal(surfaceCount.value, 0)
   assert.equal(walks.support(2, 2, 1, 10), 10)
 })
+
+test('a resident fixture is ready when the camera turns back to its tile', () => {
+  const items = cell([0, 0, -2, 1, 1, 0, 19, 0], [{}], 'lamp')
+  items.first = 81711
+  const body = assemble({ size: 1, error: .1 }, new BoxGeometry(), new MeshBasicMaterial(), items)
+  const eye = new Vector3()
+  for (let i = 0; i < 14; i++) {
+    body.userData.filter(eye, 100, { intersectsBox: () => false }, undefined, { blend: true })
+    assert.equal(body.count, 0)
+  }
+  const frame = { blend: true }
+  body.userData.filter(eye, 100, null, undefined, frame)
+  assert.equal(body.count, 1)
+  assert.equal(body.geometry.attributes.placement.array[0], items.first)
+  assert.equal(body.userData.active[0], 63)
+  assert.ok(!frame.pending)
+})

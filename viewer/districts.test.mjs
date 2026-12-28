@@ -235,7 +235,7 @@ test('plant identities can share one mesh, keep evidence local and leave generic
 
 test('publishing validates place frames, emits a shared mesh once and retains per-place manifests', () => {
   const square = {
-    id: 'square', origin: [-50, 320], heading: .42, extent: [-2, -4, 16, 22], floor: -1.27,
+    id: 'square', origin: [-50, 320], heading: .42, floor: -1.27,
     recipe: group => group('skin', function paving({ make }) {
       make.box(STEEL, 1, 4, -.41, -.01, -1, 3, 0x555555)
     }),
@@ -262,7 +262,7 @@ test('publishing validates place frames, emits a shared mesh once and retains pe
   })
   assert.equal(roots[0], roots[1])
   assert.throws(() => publish(() => {}, [square, square]), /duplicate/)
-  for (const patch of [{ id: 'a/b' }, { id: undefined }, { floor: NaN }, { extent: [0, 2, -1, 1] },
+  for (const patch of [{ id: 'a/b' }, { id: undefined }, { floor: NaN }, { hold: .5 },
     { coverage: [8, 3, 7, 5] }]) {
     assert.throws(() => publish(() => {}, [{ ...square, ...patch }]), /Invalid/)
   }

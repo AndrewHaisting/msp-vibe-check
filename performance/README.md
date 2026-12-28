@@ -1,8 +1,8 @@
 # Scenery and performance
 
-Run `npm run viewer` and open `/?view=-644,17,-2068,.54,.26,54` on the printed origin. Switch to Night. Change `x = -18` to `x = -16` in [lotLight](../scene/places/tyler/yard.js). Press **R** to rebuild districts in place. Check the light pool and base together, then undo the edit. Reload the page for shaders or viewer code. A local reload restores the camera, light switch and animation clock.
+Run `npm run viewer` and open `/?view=-644,17,-2068,.54,.26,54` on the printed origin. Switch to Night. Change `x = -18` to `x = -16` in [lotLight](../scene/places/tyler/yard.js). Press **R** to rebuild changed places and their affected tiles in place. Check the light pool and base together, then undo the edit. Reload the page for shaders or viewer code. A local reload restores the camera, light switch and animation clock.
 
-Press **I** and tap streamed scenery. The panel shows the placing line, model users and active page. The map shows loaded boundaries and triangle counts. Picking sees triangles through shader cutouts and ignores the permanent city. On the local viewer, `window.riverInspect.pick(x, y)` takes normalized screen coordinates (center 0,0, up positive). Use `window.riverInspect.snapshot()` for nearby sites and pool totals and `await window.riverReload()` for changed district IDs. A changed site layout requires a full reload, which **R** starts automatically. See [browser checks](../viewer/viewer.test.mjs).
+Press **I** and tap streamed scenery. The panel shows the placing line, model users and active page. The map shows the tile grid, enabled triangles and resource use. Picking sees triangles through shader cutouts and ignores the permanent city. On the local viewer, `window.riverInspect.pick(x, y)` takes normalized screen coordinates (center 0,0, up positive). Use `window.riverInspect.snapshot()` for nearby sites and pool totals and `await window.riverReload()` for changed district IDs. A changed site layout requires a full reload, which **R** starts automatically. See [browser checks](../viewer/viewer.test.mjs).
 
 ## Adding scenery
 
@@ -17,17 +17,18 @@ function border({ make }) {
 }
 
 export const site = definePlace({
-  id: 'garden', origin: [-1137, 60], extent: [-36, -32, 72, 64], floor: 1,
+  id: 'garden', origin: [-1137, 60], floor: 1,
 }, { foliage: [border] })
 ```
 
 - [Species](../scene/library/species.mjs) can share a [model](../scene/library/models.mjs). Both calls take an ID, local position, height in metres and seed. Use a generic model when unsure. Pass `{ observation: { credit, url } }` to `plant` for a local record. Otherwise it’s an artistic choice.
 - Draw a shared model once. Group small features with `make.detail(size, draw)` using their size in metres. [Cage lights](../scene/library/bulkhead.mjs) include mounts and spill.
+- Supply `hold: 2` on the place to keep recognizable details at twice the usual distance within the loaded area. Supply `distant: drawProfile` with a named builder for a hand-drawn skyline. Use surfaces and lamps there. Otherwise the compiler keeps broad faces, crowns and lights.
 - Use [mason](../scene/library/mason.js) and [walls](../scene/library/wall.js) for unique shapes. Group solids as `skin`, markings as `paint` and two-sided plants as `foliage`. See [materials](../scene/library/fabric.glsl), [surface noise](../scene/library/noise.js) and the [taproom’s](../scene/places/tyler/taproom.js) steel reflections and floor shadows.
 
-### Adding a district
+### Placing a location
 
-Choose a new location. Give the site a unique lowercase ID, [River](../scene/SURVEY.md) origin [x, z], heading around +Y in radians, typical ground elevation `floor` and local `extent` [left, top, width, depth] with whole metre dimensions. Local Y stays at River elevation. Try a world pose with `?view=x,y,z,yaw,pitch,fov&sun=june`. Only field of view uses degrees.
+Choose a new location. Give the site a unique lowercase ID, [River](../scene/SURVEY.md) origin [x, z], heading around +Y in radians, and typical ground elevation `floor`. The compiler measures the footprint and cuts the surfaces at tile edges. Local Y stays at River elevation. Try a world pose with `?view=x,y,z,yaw,pitch,fov&sun=june`. Only field of view uses degrees.
 
 Use `local([x, y, z])` inside a builder to convert survey coordinates. [Stone Arch](../scene/places/stone-arch/recipe.mjs) shares its station line with the permanent bridge and its [paint coating](../scene/library/painted-steel.glsl) with Hennepin. [Placement tests](../viewer/author.test.mjs) check the transforms.
 

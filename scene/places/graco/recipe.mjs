@@ -3,7 +3,7 @@ import { random } from '../../library/plants.js'
 import { SOIL } from '../../library/mason.js'
 
 export const site = definePlace({
-  id: 'graco', origin: [-1137, 60], extent: [-36, -32, 72, 64], floor: 1,
+  id: 'graco', origin: [-1137, 60], floor: 1,
 }, { foliage: [floodplain, island] })
 
 const maple = {

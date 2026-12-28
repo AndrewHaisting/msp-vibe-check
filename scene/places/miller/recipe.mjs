@@ -146,7 +146,6 @@ export const site = definePlace(
     ground: (x, z) => (z >= 0 && z < 14.4 ? 9.8 : 9.69),
     coverage: lot,
     surround: lot,
-    extent: [-41, -50, 58, 82],
   },
   { skin: [approach, textile, landing, signs, escape, terrace], paint: [lane], foliage: [garden] },
 )

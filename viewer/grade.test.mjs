@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { Matrix4, MeshBasicMaterial, Vector3 } from 'three'
 import { districtGround, elevation, surveyFloor } from '../scene/engine/grade.js'
 import { sampleGrade, sampleGround } from '../scene/engine/paving.mjs'
-import { streetHeight } from '../scene/places/tyler/ground.js'
+import { streetHeight, core } from '../scene/places/tyler/ground.js'
 import { ringHeight } from '../scene/places/tyler/ring.js'
 import { places } from '../scene/places/index.mjs'
 
@@ -18,8 +18,9 @@ const field = sampleGrade(ringHeight, site)
 const point = (x, z) => new Vector3(x, 0, z).applyMatrix4(frame)
 
 test('the street survey stays aligned to the original elevation samples through the full extent', () => {
-  const [x, z, w, h] = site.extent
-  const center = { ...site, surround: undefined }
+  const { left: x, top: z, right, bottom } = core
+  const w = right - x, h = bottom - z
+  const center = { ...site, surround: [x, z, right, bottom] }
   const { at } = surveyFloor(center, sampleGrade(streetHeight, center))
   for (let i = 0; i <= w; i += .75) for (let j = 0; j <= h; j += 1.25) {
     assert.ok(Math.abs(at(i / w, j / h) - streetHeight(x + i, z + j)) < .001)

@@ -1,14 +1,14 @@
 import { mkdir } from 'node:fs/promises'
 import { places } from '../scene/places/index.mjs'
 import { contributions } from './contributions.mjs'
-import { quarters, localGrid } from './scenarios.mjs'
+import { coreSize, quarters, localGrid } from './scenarios.mjs'
 import { save, visit, withServer } from './lab.mjs'
 import { fly, analyze } from './motion.mjs'
 
 const [folder, profile = 'compact'] = process.argv.slice(2)
 await mkdir(folder)
 const tyler = places.find(site => site.id === 'tyler')
-const [x, z, width, depth] = tyler.extent
+const [x, z, width, depth] = coreSize
 const catalog = quarters(tyler, [[0, depth], [width, depth]])
 const center = [x + width, z + depth / 2]
 const poses = []

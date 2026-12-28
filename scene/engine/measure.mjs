@@ -1,4 +1,4 @@
-import { frame } from './grid.mjs'
+import { clippedArea, frame } from './grid.mjs'
 
 export const emptyBox = () => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
 
@@ -44,8 +44,8 @@ export function modelBounds(pages) {
   return result
 }
 
-export function measure(site, { rows, placements, lettering, clip, walks }, sizes) {
-  const { world, local } = frame(site)
+export function measure(site, { rows, placements, lettering, clip, walks, emitters, graded }, sizes) {
+  const { world } = frame(site)
   const box = emptyBox(), bounds = emptyBox()
   function point(x, y, z) {
     const [u, v] = world(x, z)
@@ -66,13 +66,19 @@ export function measure(site, { rows, placements, lettering, clip, walks }, size
     for (const u of [-.5, .5]) for (const v of [-.5, .5]) for (const h of [0, depth])
       point(...center.map((x, i) => x + u * along[i] * width + v * up[i] * height + h * normal[i]))
   }
-  if (!Number.isFinite(box[0]) || walks.length) {
-    const levels = [site.floor, ...walks.flatMap(w => w.levels)]
-    for (const x of [clip[0], clip[2]]) for (const z of [clip[1], clip[3]]) {
-      const [u, v] = local(x, z)
-      point(u, Math.min(...levels), v)
-      point(u, Math.max(...levels), v)
+  for (const walk of walks) {
+    const low = Math.min(...walk.levels), high = Math.max(...walk.levels)
+    for (const [, , x, z] of clippedArea(walk.bounds, clip, world)) {
+      point(x, low, z)
+      point(x, high, z)
     }
+  }
+  if (graded) {
+    for (const [, , x, z] of clippedArea(site.surround ?? site.coverage, clip, world))
+      point(x, site.ground(x, z), z)
+  }
+  if (!Number.isFinite(box[0])) {
+    for (const { entry } of emitters ?? []) point(...entry[0])
   }
   return { bounds, box }
 }

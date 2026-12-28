@@ -45,6 +45,12 @@ function split(poly, axis, plane) {
   return [left, right]
 }
 
+export function clippedArea([x, z, u, v], clip, world) {
+  let poly = [[x, z], [u, z], [u, v], [x, v]].map(([a, b]) => [...world(a, b), a, b])
+  for (let k = 0; k < 4; k++) poly = split(poly, k % 2, clip[k])[k < 2 ? 1 : 0]
+  return poly
+}
+
 function strips(poly, axis, width, visit) {
   let low = Infinity, high = -Infinity
   for (const p of poly) {

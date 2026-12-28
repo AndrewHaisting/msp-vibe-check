@@ -116,11 +116,11 @@ export function stream(parent, tools) {
             for (const page of part.pages) if (!page.tier) cache.want(page, distance)
             continue
           }
-          const frame = { ...frames.get(part.id), clip: tile.clip, box: tile.box }
+          const frame = { ...frames.get(part.id), key: tile.key, clip: tile.clip, box: tile.box }
           piece.block = layer(parent, frame, part, shared, atlas?.value, survey?.value)
         }
         budget.distance = distance
-        piece.block.select(cache, position, pixels, camera, budget)
+        piece.block.select(cache, position, pixels, preparing ? undefined : camera, budget)
       }
     }
     selection.draws = limits.draws - budget.extra
@@ -226,13 +226,28 @@ export function stream(parent, tools) {
       }
       return limit
     },
-    snapshot() {
-      const nearby = search(lastEye)
+    snapshot(selected) {
+      const nearby = search(lastEye).slice()
+      if (selected && !nearby.some(tile => tile.key === selected)) {
+        const target = tiles.find(tile => tile.key === selected)
+        if (target) nearby.push(target)
+      }
       const summaries = nearby.map(tile => {
         const job = active.get(tile.key)
         const mounted = Boolean(job?.pieces?.every(p => p.block?.mounted))
-        return { key: tile.key, min: tile.box.min.toArray(), max: tile.box.max.toArray(), layers: tile.layers,
-          mounted, admitted: Boolean(job), draws: tile.draws, shadows: tile.shadows, memory: tile.baseMemory }
+        let triangles = 0, enabled = 0
+        for (const { block } of job?.pieces ?? []) {
+          if (!block?.mounted) continue
+          for (const mesh of block.group.children) {
+            if (!mesh.visible) continue
+            const page = mesh.userData.source?.page
+            enabled++
+            triangles += page ? page.triangles * (page.model ? mesh.count : 1) :
+              (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3
+          }
+        }
+        return { key: tile.key, clip: tile.clip, min: tile.box.min.toArray(), max: tile.box.max.toArray(), layers: tile.layers,
+          mounted, admitted: Boolean(job), enabled, triangles, draws: tile.draws, shadows: tile.shadows, memory: tile.baseMemory }
       })
       const owners = new Set(nearby.flatMap(tile => tile.layers))
       return { ...this.stats, capacity, limits, tiles: summaries, sites: [...owners].map(id => {
@@ -267,7 +282,7 @@ export function stream(parent, tools) {
       if (!hits.length) return
       const hit = hits.reduce((a, b) => a.distance <= b.distance ? a : b)
       if (hit.distant) return hit.distant
-      const { site, model, file, surface, sources, ends, flora, finishes, shadow } = hit.object.userData.source
+      const { site, tile, model, file, surface, sources, ends, flora, finishes, shadow } = hit.object.userData.source
       const item = hit.object.userData.item?.(hit.instanceId)
       const source = item?.source ?? sources[ends.findIndex(end => hit.faceIndex < end)]
       const finish = finishes[hit.object.geometry.getAttribute('trait').getX(hit.face.a)]
@@ -278,7 +293,7 @@ export function stream(parent, tools) {
       const shader = 'scene/library/' + (shadow ? 'hardware.glsl' : surface === 'window' ? 'window.js' :
         finish === 'stainless' ? 'probe.glsl' : finish === 'painted_steel' ? 'painted-steel.glsl' : 'fabric.glsl')
       const texture = surface === 'lettering' ? 'scene/library/letters.js' : 'scene/library/noise.js'
-      return { cost, users, shader, texture, site, model, file, surface, hardware: Boolean(shadow), source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
+      return { cost, users, shader, texture, site, tile, model, file, surface, hardware: Boolean(shadow), source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
     },
     update(camera) {
       if (preparing) return true

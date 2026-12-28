@@ -165,7 +165,7 @@ export function horizon(parent, { renderer, survey }, pages) {
         if (!row?.exposure) continue
         const source = row.sources[row.ends.findIndex(end => hit.faceIndex - row.first < end)]
         const cost = { tier: 'distant', role: 'merged', triangles: page.triangles, meshBytes: page.memory, url: page.url }
-        hit.distant = { site: row.site, source, surface: 'distant', finish: row.explicit ? 'authored' : 'simplified',
+        hit.distant = { site: row.site, tile: row.key, source, surface: 'distant', finish: row.explicit ? 'authored' : 'simplified',
           point: hit.point.toArray(), shader: 'scene/engine/horizon.js', texture: 'scene/engine/distance.mjs', cost }
         hits.push(hit)
       }

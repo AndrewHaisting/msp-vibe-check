@@ -21,12 +21,10 @@ function save(packets, name, bytes) {
   return './' + key
 }
 
-function validate({ id, origin, heading, floor, extent, coverage, surround, vergeCut, hold = 1 }) {
+function validate({ id, origin, heading, floor, coverage, surround, vergeCut, hold = 1 }) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid place ' + id)
   if (origin?.length !== 2 || ![...origin, heading, floor, hold].every(Number.isFinite) || hold < 1)
     throw Error('Invalid frame for ' + id)
-  if (extent && (extent.length !== 4 || !extent.every(Number.isFinite) || extent[2] <= 0 || extent[3] <= 0))
-    throw Error('Invalid extent for ' + id)
   for (const area of [coverage, surround, vergeCut]) {
     if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
         area[0] >= area[2] || area[1] >= area[3])) throw Error('Invalid coverage for ' + id)
@@ -92,12 +90,13 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
       throw Error('Use surfaces and lamps in a distant builder for ' + site.id)
     alternative = divide(site, version, width)
     for (const [key, cell] of alternative) {
-      if (!cells.has(key)) cells.set(key, { ...cell, rows: [] })
+      if (!cells.has(key)) cells.set(key, { ...cell, rows: [], silhouette: cell })
     }
   }
   for (const cell of cells.values()) {
     const { key, clip, placements, lettering, walks, graded } = cell
-    const { box, bounds: measured } = measure(site, cell, sizes)
+    const { box, bounds: measured } = measure(source, cell.silhouette ?? cell, sizes)
+    if (!box.every(Number.isFinite)) throw Error(`Invalid bounds in ${site.id} at ${key}`)
     union(whole, box)
     union(bounds, measured)
     const used = new Set(placements.map(item => item.model))

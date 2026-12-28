@@ -35,7 +35,7 @@ export function inspector(canvas, camera, districts, close) {
       return
     }
     const { site, source, finish, model, item, species, point, file, surface, shader, texture } = hit
-    write('small', site + ' · ' + finish)
+    write('small', site + ' · ' + finish + ' · Tile ' + hit.tile)
     write('strong', species?.name ?? model ?? source.split(' · ').at(-1))
     if (species) {
       write('em', species.scientific)
@@ -63,7 +63,7 @@ export function inspector(canvas, camera, districts, close) {
         write('small', 'Used in ' + hit.users.join(', '))
       }
     }
-    districtMap(readout, districts.snapshot(), write)
+    districtMap(readout, districts.snapshot(hit.tile), write, hit.tile)
     if (item) write('small', 'Size ' + item.height.toFixed(2) + ' m · seed ' + item.seed)
   }
   function toggle(active) {

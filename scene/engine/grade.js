@@ -50,10 +50,6 @@ export const replaceSurface = `
   }
 `
 
-function interval([x, z, width, depth]) {
-  return [x, z, x + width, z + depth]
-}
-
 function rectangle([x, z, u, v], m) {
   const w = u - x, h = v - z
   return new Matrix3().set(
@@ -63,8 +59,8 @@ function rectangle([x, z, u, v], m) {
   )
 }
 
-export function surveyFloor({ extent, surround, floor }, grid) {
-  return { bounds: surround ?? interval(extent), at: elevation(grid, floor, true) }
+export function surveyFloor({ coverage, surround, floor }, grid) {
+  return { bounds: surround ?? coverage, at: elevation(grid, floor, true) }
 }
 
 function join(clips, along) {
@@ -143,7 +139,7 @@ export function districtGround(land, material) {
 
   function* prepare(site, fields) {
     const at = yield* decode(fields, site.floor, true)
-    const floor = { at, bounds: site.surround ?? interval(site.extent) }
+    const floor = { at, bounds: site.surround ?? site.coverage }
     const patch = site.surround ? yield* slope(floor, site.frame, land, material) : floor
     const matrix = rectangle(patch.bounds, site.inverse.elements)
     return { ...patch, claim: clip => register({ matrix, at: patch.at, clip }) }

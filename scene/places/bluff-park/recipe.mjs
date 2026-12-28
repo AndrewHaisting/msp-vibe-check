@@ -155,5 +155,5 @@ function wing({ make, letters, light }) {
 
 export const site = definePlace({
   id: 'bluff-park', origin: [968, -614], heading: -.165, floor: 1,
-  vergeCut: [-9, -11.5, 15, 21], coverage: [-8.6, -4.45, 10, 15.5], extent: [-20, -20, 60, 64],
+  vergeCut: [-9, -11.5, 15, 21], coverage: [-8.6, -4.45, 10, 15.5],
 }, { skin: [plaza, approaches, shell, wing] })

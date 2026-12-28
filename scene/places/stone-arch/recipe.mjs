@@ -43,5 +43,5 @@ function standards({ make, light, local }) {
 }
 
 export const site = definePlace({
-  id: 'stone-arch', origin: [850, -284], floor: 1.2, extent: [-164, -290, 328, 580],
+  id: 'stone-arch', origin: [850, -284], floor: 1.2,
 }, { skin: [ironwork, standards] })

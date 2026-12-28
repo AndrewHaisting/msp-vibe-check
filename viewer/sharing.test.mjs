@@ -25,7 +25,7 @@ test('fixture projections are shared until the last receiver leaves, with distin
 })
 
 function panel(id, x, color) {
-  return definePlace({ id, origin: [x, -2048], floor: 16, extent: [-3, -4, 6, 8] }, {
+  return definePlace({ id, origin: [x, -2048], floor: 16 }, {
     skin({ make, light }) {
       make.box(PLAIN, -2.7, 2.7, 16, 22, -.2, 0, 0xaaaaaa)
       light.lamp([0, 19, 1], color, 30, 3, [0, 0, -1])

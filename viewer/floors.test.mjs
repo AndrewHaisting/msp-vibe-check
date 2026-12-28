@@ -57,7 +57,7 @@ test('the terrain uses a growing cut table with independent releases and half-op
 test('a shared survey coalesces full rows without cutting a released tile', () => {
   const ground = districtGround(() => 12, new MeshBasicMaterial())
   const { surfaceCuts, surfaceCount } = ground.uniforms
-  const patch = ground.survey({ ...block, extent: [-100, -100, 200, 200], floor: 10 }, [2, 2, 'AAAAAAAAAAA='])
+  const patch = ground.survey({ ...block, coverage: [-100, -100, 100, 100], floor: 10 }, [2, 2, 'AAAAAAAAAAA='])
   const releases = []
   for (let z = -2; z < 3; z++) for (let x = -3; x < 4; x++)
     releases.push(patch.claim([x, z, x + 1, z + 1]))

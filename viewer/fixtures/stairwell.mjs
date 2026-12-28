@@ -26,5 +26,5 @@ function building({ make, light }) {
 
 export const stairs = definePlace({
   id: 'stairwell', origin: [-512, -2048], heading: .32, floor: 10,
-  extent: [-8, -6, 16, 12], coverage: [-8, -6, 8, 6], ground: () => 10,
+  coverage: [-8, -6, 8, 6], ground: () => 10,
 }, { skin: building })

@@ -91,9 +91,9 @@ async function tour() {
     }
     const sample = new Uint8Array(4)
     gl.readPixels(Math.floor(width / 2), Math.floor(height / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, sample)
-    const { site, source, finish, surface } = window.riverInspect.pick() ?? {}
+    const { site, source, finish, surface, tile } = window.riverInspect.pick() ?? {}
     const { distant, sites } = world.districts.snapshot()
-    return { site, source, finish, surface, sample: [...sample], distant,
+    return { site, source, finish, surface, tile, sample: [...sample], distant,
       refined: sites.filter(s => s.resources.some(p => p.tier)).map(s => s.id) }
   }
   const away = await look(-4000, 720, Math.PI, false)
@@ -131,6 +131,8 @@ test('turning reveals the skyline, hold keeps only the chosen trim and leaving r
   assert.equal(other.finish, 'simplified')
   assert.equal(near.distant.draws, 0)
   assert.equal(near.source, 'beacon')
+  assert.ok(near.tile)
+  assert.equal(near.tile, day.tile)
   assert.deepEqual(near.refined, [a.id])
   assert.equal(leave.source, day.source)
   assert.deepEqual(leave.sample, day.sample)

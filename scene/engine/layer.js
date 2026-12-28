@@ -100,7 +100,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[key], items)
       mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light.uniforms
-      mesh.userData.source = { page, site: site.id, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
+      mesh.userData.source = { page, site: site.id, tile: site.key, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, flora: manifest.flora, finishes }
       row.meshes.push(mesh)
@@ -129,7 +129,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       const mesh = new T.Mesh(shape, materials.glyphs)
       mesh.userData.inputs = { ...light.uniforms, map: { value: map } }
       mesh.layers.set(1)
-      mesh.userData.source = { site: site.id, surface: 'lettering', sources, ends, finishes }
+      mesh.userData.source = { site: site.id, tile: site.key, surface: 'lettering', sources, ends, finishes }
       labels.push(mesh)
       group.add(mesh)
       renderer.initTexture(map)

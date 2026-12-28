@@ -142,3 +142,22 @@ test('moving the lot light rebuilds only tiles within range in a fresh compiler'
     assert.deepEqual((await run()).rebuilt, [])
   })
 })
+
+test('rotated ground and floors measure just the owned polygon at every grid width', () => {
+  const heading = .49, origin = [-192, 256], area = [-73, -10, 73, 10]
+  const c = Math.cos(heading), s = Math.sin(heading), dx = c * 73 + s * 10, dz = c * 10 + s * 73
+  const expected = [-192 - dx, 5, 256 - dz, -192 + dx, 5, 256 + dz]
+  const frame = { origin, heading, floor: 5 }
+  const lot = definePlace({ ...frame, id: 'lot', ground: () => 5, coverage: area }, {})
+  const deck = definePlace({ ...frame, id: 'deck' }, { skin({ make }) { make.floor(area, 5) } })
+  for (const site of [lot, deck]) for (const width of [48, 128, 256]) {
+    const { record } = preparePlace(site, new Map(), width)
+    for (const [i, value] of record.site.bounds.entries())
+      assert.ok(Math.abs(value - expected[i]) < 1e-6)
+    assert.ok(record.fragments.size > 1)
+    for (const { bounds: [x, , z, u, , v], clip } of record.fragments.values()) {
+      assert.ok(x >= clip[0] - 1e-6 && u <= clip[2] + 1e-6)
+      assert.ok(z >= clip[1] - 1e-6 && v <= clip[3] + 1e-6)
+    }
+  }
+})
