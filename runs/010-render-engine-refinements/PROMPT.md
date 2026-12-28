@@ -46,7 +46,7 @@ Start with the essentials. Treat each checkbox as a question to resolve. Evidenc
 - [ ] Simplify registering a place and positioning scenery within it.
 - [ ] Reuse a landmark’s distinctive lighting or material effect at another real location.
 - [ ] Remove unnecessary differences between how authors extend existing scenery and how they build new places.
-- [ ] Revise the guide around a working example from this run.
+- [ ] Fix any gaps the task exposed in the author guide.
 
 ## 4. Rendering scalability
 
@@ -89,15 +89,10 @@ As the engine evolves, keep it easy for scenery authors to check what an edit co
 
 ## 8. Architecture documentation
 
-A new contributor should be able to start at the repository README, understand how the engine works and know where to make a change without reading past run journals.
+Keep only what future authors need to make changes safely. Prefer editing or deleting existing docs over adding new ones.
 
-- [ ] Audit the existing docs. Give each fact one home, fix stale links and remove conflicting guidance.
-- [ ] Link one short architecture overview from the README. Include a diagram showing what happens at build time, on load and each frame.
-- [ ] Trace the Livefront cage light from source to screen and back out of memory. Link to the code that handles placement, compilation, sharing, detail selection, lighting and release.
-- [ ] Explain what belongs in a place, the shared library, the engine and the viewer. Show how specialized landmarks and streamed neighborhoods fit together.
-- [ ] Document the assumptions future changes must preserve, who owns shared resources and where to verify limits. Link to tests and benchmarks for changing numbers.
-- [ ] Explain how the design can grow as more authors add adjacent neighborhoods. Separate current behavior from open questions and name the evidence that would justify revisiting a decision.
-- [ ] Keep the overview short by linking to task guides and working examples. Update the relevant docs alongside changes to the engine.
-- [ ] Test the docs from a fresh checkout. Use them to find the lamp, change it, identify other affected places and verify the result. Fix anything that required guesswork.
+- [ ] Remove stale or repeated guidance. Give each fact one home.
+- [ ] Start at the README and try a real edit. Fill only the gaps that forced guesswork about where to make the change or what could break.
+- [ ] Link to working examples and tests. Keep experiments and future ideas in the journal.
 
 Before wrapping up, repeat the authoring tasks and check 008’s desktop and mobile performance targets. Show what improved, what stayed the same and where tradeoffs remain.
