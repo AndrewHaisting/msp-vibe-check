@@ -25,11 +25,11 @@ export function shadowField(sun) {
         pixels[(y * width + x) * 2 + channel] *= 1 - density * weight
       }
   }
-  function tree(x, z, h, w) {
+  function tree(x, z, h, w, density = 1) {
     const i = x * 0.25 + 1540 - 0.5,
       j = z * 0.25 + 746 - 0.5
-    stamp(i, j, Math.max(1.4, (h * 0.158 + 0.41) * w), 1, 0.97, 0)
-    stamp(i - h * sun.x * projection, j - h * sun.z * projection, Math.max(1.34, h * 0.122 * w), stretch, 0.94, 1)
+    stamp(i, j, Math.max(1.4, (h * 0.158 + 0.41) * w), 1, 0.97 * density, 0)
+    stamp(i - h * sun.x * projection, j - h * sun.z * projection, Math.max(1.34, h * 0.122 * w), stretch, 0.94 * density, 1)
   }
   const map = new T.DataTexture(pixels, width, height, T.RGFormat)
   map.magFilter = map.minFilter = T.LinearFilter

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { BoxGeometry, Frustum, PerspectiveCamera, Vector3 } from 'three'
 import { lampGrid } from '../scene/library/lamp-grid.js'
 import { guardClearance } from '../scene/library/bulkhead.mjs'
-import { cell } from '../scene/engine/manifest.js'
+import graco from '../scene/places/graco/recipe.mjs'
+import { cell, decodeManifest, encodeManifest } from '../scene/engine/manifest.js'
 import { assemble } from '../scene/engine/mesh.js'
 import { poseTable } from '../scene/engine/poses.js'
 import { author } from '../scene/engine/author.mjs'
@@ -120,5 +121,19 @@ test('sparse tall lights occupy bounded storage and a dark block still has a val
     assert.ok(grid.cells.image.data.byteLength <= 120000 * 32)
     assert.ok(grid.levels.toArray().every(Number.isFinite))
     assert.ok(grid.cells.image.data.every(id => id <= lamps.length))
+  }
+})
+
+test('Graco retains the July observation and removes spent flowers from picking and shadows', () => {
+  const { placements, flora } = author(graco)
+  const flowers = placements.filter(p => p.model === 'rays')
+  const { body } = encodeManifest({ flora, placements: flowers, fixtures: [], pages: [{ model: 'rays', size: .78, reach: 1 }] })
+  for (const month of [5, 7, 10, 12]) {
+    const { groups, pages } = decodeManifest(body, month)
+    const wanted = flowers.filter(p => month === 7 || month === 10 && p.species === 'susan')
+    const visible = (groups.get('rays')?.cells ?? []).flatMap(c => Array.from({ length: c.length }, (_, i) => c.item(i)))
+    assert.equal(pages.length, Number(wanted.length > 0))
+    assert.deepEqual(visible.map(p => p.seed).sort(), wanted.map(p => p.seed).sort())
+    if (month === 7) assert.ok(visible.some(p => p.observation?.url.endsWith('/53010624')))
   }
 })

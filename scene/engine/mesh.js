@@ -1,3 +1,4 @@
+import { environment } from './sun.js'
 import { InstanceBatch } from './poses.js'
 import { placeInstances } from './instances.js'
 import * as T from 'three'
@@ -5,8 +6,13 @@ import { decode } from './codec.js'
 import { decodeManifest } from './manifest.js'
 
 export function geometry(page, data) {
-  if (!page.surface) return decodeManifest(data)
+  if (!page.surface) return decodeManifest(data, environment.month)
   const { position, normal, traits, index } = decode(data)
+  if (environment.bare && ['foliage', 'plant', 'stems'].includes(page.surface)) {
+    for (let k = 0; k < index.length; k += 3) {
+      if (traits[index[k] * 8 + 4] === 18) index[k + 1] = index[k + 2] = index[k]
+    }
+  }
   const shape = new T.BufferGeometry()
   shape.setAttribute('position', new T.BufferAttribute(position, 3))
   shape.setAttribute('normal', new T.BufferAttribute(normal, 4, true))

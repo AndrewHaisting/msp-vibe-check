@@ -61,6 +61,11 @@
       <label>Daylight · reload this view
         <select id="daylight"><option value="">Summer afternoon</option></select>
       </label>
+      <form id="clock">
+        <label for="when">Minneapolis local time</label>
+        <input id="when" type="datetime-local" min="1900-01-01T00:00" max="2099-12-31T23:59" required>
+        <button>Apply</button>
+      </form>
       <button id="inspect" aria-controls="source" aria-expanded="false">Inspect scenery · I</button>
       <div><button id="hide">Hide controls</button><button id="dismiss">Done</button></div>
     </div>

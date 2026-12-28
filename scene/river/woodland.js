@@ -1,3 +1,4 @@
+import { environment } from '../engine/sun.js'
 import crowns from '../trails/crowns.json' with { type: 'json' }
 import { onStrip } from '../trails/lines.js'
 import { hazeGLSL } from '../haze.js'
@@ -67,6 +68,7 @@ function sapling(seed, low) {
     const b = axis.clone().multiplyScalar(length)
     const tile = floor(pick(4, 16))
     const tint = pick(0.68, 1.26)
+    if (environment.bare) return
     const i = verts.length / 3
     for (let y = 0; y <= 1; y++)
       for (let x = 0; x <= 1; x++) ring(base, a, b, x - 0.5 - 0.05 * y, x, y, base, reach, tile, tint)
@@ -239,6 +241,7 @@ const fragment = `
   }
 `
 
+const fall = [0xb98034, 0x92502a, 0x9b7132, 0xb0903f, 0x8b5426, 0xab6428, 0xae7431, 0x9f4e27].map(hex => new T.Color(hex))
 const greens = [0x6a7d39, 0x546932, 0x526131, 0x697f42, 0x5c7046, 0x506746, 0x758142, 0x536f42]
 const stride = 12
 function batches(scene, mat, shape, capacities) {
@@ -302,7 +305,8 @@ export function woodland(scene, atlas, bark, time, night) {
       })
     const cell = cells.get(key)
     const a = rng() * 6.28
-    tint.set(greens[floor(rng() * greens.length)]).multiplyScalar(0.62 + 0.61 * rng())
+    const shade = floor(rng() * greens.length)
+    tint.set(greens[shade]).lerp(fall[shade], environment.autumn).multiplyScalar(0.62 + 0.61 * rng())
     const i = cell.items.next(), data = cell.items.block
     data[i] = x
     data[i + 1] = y
@@ -315,7 +319,7 @@ export function woodland(scene, atlas, bark, time, night) {
     tint.toArray(data, i + 8)
     data[i + 11] = exposure
     cell.types.push(low ? 3 : floor(3 * rng()))
-    shadow.tree(x, z, h, w)
+    shadow.tree(x, z, h, w, environment.bare ? .16 : 1)
   }
   const [xs, zs, heights, colors] = trees.map((t) => unpack(t))
   for (let i = 0; i < xs.length; i++) {

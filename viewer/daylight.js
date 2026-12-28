@@ -1,4 +1,4 @@
-import { dates } from '../scene/engine/sun.js'
+import { dates, minneapolisTime } from '../scene/engine/sun.js'
 
 export function daylight(camera, aim) {
   const url = new URL(location.href)
@@ -18,9 +18,37 @@ export function daylight(camera, aim) {
     aim.look(view[3], view[4])
   }
   menu.onkeydown = event => event.stopPropagation()
+  const clock = document.querySelector('#clock')
+  const input = document.querySelector('#when')
+  const local = url.searchParams.get('when')
+  if (minneapolisTime(local)) {
+    menu.add(new Option('Custom time', 'custom'))
+    menu.value = 'custom'
+    input.value = local
+  } else input.value = dates[menu.value]?.slice(0, 16) ?? '2026-07-15T17:00'
+  clock.onkeydown = event => {
+    if (event.key !== 'Escape') event.stopPropagation()
+  }
+  input.oninput = () => input.setCustomValidity('')
+  clock.onsubmit = event => {
+    event.preventDefault()
+    if (!minneapolisTime(input.value)) {
+      input.setCustomValidity('Choose a time outside the spring clock change.')
+      input.reportValidity()
+      return
+    }
+    url.searchParams.delete('sun')
+    url.searchParams.set('when', input.value)
+    reload()
+  }
   menu.onchange = () => {
+    if (menu.value === 'custom') return
+    url.searchParams.delete('when')
     if (menu.value) url.searchParams.set('sun', menu.value)
     else url.searchParams.delete('sun')
+    reload()
+  }
+  function reload() {
     url.searchParams.set('view', [...camera.position, aim.yaw, aim.pitch, camera.fov].map(n => n.toFixed(6)).join(','))
     location.assign(url)
   }

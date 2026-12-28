@@ -23,7 +23,7 @@ export function place(parent, site, manifest, tools) {
   })
   const labels = []
   const models = manifest.groups
-  const poses = poseTable(models)
+  const poses = poseTable(models, manifest.flora)
   light.uniforms.poses = { value: poses }
   const materials = surfaces(light)
   const pages = manifest.pages.map(page => ({

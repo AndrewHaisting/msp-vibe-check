@@ -1,3 +1,4 @@
+import { environment } from '../scene/engine/sun.js'
 import { districtReload } from './reload.js'
 import { inspector } from './inspector.js'
 import { daylight } from './daylight.js'
@@ -79,6 +80,7 @@ async function start() {
       canvas.focus()
     }
 
+  if (environment.night) document.querySelector('[data-light="night"]').click()
   if (location.hostname === '127.0.0.1') {
     let saved
     const key = 'river:' + location.href
@@ -91,7 +93,7 @@ async function start() {
       aim.zoom = saved.fov / homeFov
       aim.look(saved.yaw, saved.pitch)
       elapsed = saved.elapsed
-      if (saved.night) document.querySelector('[data-light="night"]').click()
+      document.querySelector(saved.night ? '[data-light="night"]' : '[data-light="afternoon"]').click()
     }
     addEventListener('pagehide', () => {
       const river = { position: camera.position.toArray(), yaw: aim.yaw, pitch: aim.pitch, fov: camera.fov, elapsed, night }

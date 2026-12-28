@@ -134,7 +134,7 @@ export function cell(data, styles, model, reach = 1) {
   return { model, first: 0, length, data, styles, radius, reach, bounds, item }
 }
 
-export function decodeManifest(bytes) {
+export function decodeManifest(bytes, month) {
   if (bytes.byteLength < 8 || bytes.byteLength % 4 || bytes.byteOffset % 4) throw Error('Truncated place')
   const [tag, size] = new Uint32Array(bytes.buffer, bytes.byteOffset, 2)
   const offset = 8 + pad(size)
@@ -160,12 +160,24 @@ export function decodeManifest(bytes) {
     for (const [start, count] of cells) {
       if (start !== cursor || !Number.isSafeInteger(count) || count <= 0) throw Error('Invalid placement batch')
       cursor += count * columns
-      const batch = cell(data.subarray(start, cursor), styles, id, reach)
+      let end = cursor
+      if (month && manifest.flora) {
+        end = start
+        for (let k = start; k < cursor; k += columns) {
+          const range = manifest.flora[styles[data[k + 7]]?.species]?.flowers
+          if (range && (month < range[0] || month > range[1])) continue
+          if (end !== k) data.copyWithin(end, k, k + columns)
+          end += columns
+        }
+        if (end === start) continue
+      }
+      const batch = cell(data.subarray(start, end), styles, id, reach)
       batches.push(batch)
       scale = Math.max(scale, batch.radius)
       bounds.union(batch.bounds)
     }
-    groups.set(id, { scale, size, bounds, cells: batches })
+    if (batches.length) groups.set(id, { scale, size, bounds, cells: batches })
+    else manifest.pages = manifest.pages.filter(page => page.model !== id)
   }
   if (cursor !== lamps) throw Error('Invalid light table')
   let low = Infinity, high = -Infinity

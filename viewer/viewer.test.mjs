@@ -459,6 +459,17 @@ test('changing daylight rebuilds the sky and shadows without moving the eye', as
   await page.waitForFunction(() => window.riverBench?.world.districts.mounted.tyler)
   assert.equal(await page.inputValue('#daylight'), 'june')
   assert.ok((await pose()).every((value, i) => Math.abs(value - before[i]) < .00001))
+  await page.click('#help')
+  await page.fill('#when', '2026-03-08T02:30')
+  await page.click('#clock button')
+  assert.equal(await page.locator('#when').evaluate(input => input.validity.customError), true)
+  await page.fill('#when', '2026-12-21T22:30')
+  await page.click('#clock button')
+  await page.waitForURL(/when=2026-12-21/)
+  await page.waitForFunction(() => window.riverBench?.world.districts.mounted.tyler)
+  assert.equal(await page.getAttribute('[data-light="night"]', 'aria-pressed'), 'true')
+  assert.equal(await page.inputValue('#when'), '2026-12-21T22:30')
+  assert.ok((await pose()).every((value, i) => Math.abs(value - before[i]) < .00001))
 })
 
 test('tap a batched facade, a flower disk and a nearby trunk with the same inspector', async t => {

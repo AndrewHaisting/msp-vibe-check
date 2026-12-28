@@ -1,3 +1,4 @@
+import { environment } from '../engine/sun.js'
 import paintedSteel from './painted-steel.glsl'
 import * as T from 'three'
 import { surface } from '../river/survey.js'
@@ -40,6 +41,8 @@ export function fabric(light, { leaves = false, plant = false, placed = false, c
   if (hardware || placed) material.defines.PLACED = 1
   if (hardware) material.defines.HARDWARE = 1
   if (plant) material.defines.PLANT = 1
+  if (leaves) material.defines.AUTUMN = environment.autumn.toFixed(4)
+  if (leaves && environment.bare) material.defines.DORMANT = 1
   if (cutout) material.defines.CUTOUT = 1
   const inked = Boolean(options.map)
   material.onBeforeCompile = shader => {
@@ -89,6 +92,19 @@ export function fabric(light, { leaves = false, plant = false, placed = false, c
             vec3 rgb=mod(floor(pose.w/vec3(65536.,256.,1.)),256.)/255.;
             vPaint*=sqrt(mix(rgb/12.92,pow((rgb+.055)/1.055,vec3(2.4)),step(.04045,rgb)));
           }
+        #endif
+      #endif
+      #ifdef AUTUMN
+        if(trait.x==18.){
+          vec3 pigment=vec3(.72,.47,.16);
+          #ifdef PLANT
+            if(pose.w!=16777215.)pigment=mod(floor(pose.w/vec3(65536.,256.,1.)),256.)/255.;
+          #endif
+          float tone=.53+paint.g*.72;
+          vPaint=mix(vPaint,pigment*tone,AUTUMN*(.82+.18*fract(trait.y*.317)));
+        }
+        #ifdef DORMANT
+          if(trait.x==19.)vPaint=paint.g*vec3(1.2,1.,.73);
         #endif
       #endif
       vFocus=(focusSun*modelMatrix*vec4(vBlock+vFace*.025,1.)).xyz;

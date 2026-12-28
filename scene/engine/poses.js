@@ -5,7 +5,7 @@ export function layout(length) {
   return [width * 2, Math.ceil(length / width)]
 }
 
-export function poseTable(groups) {
+export function poseTable(groups, flora) {
   let length = 0
   for (const group of groups.values()) for (const cell of group.cells) length += cell.length
   if (!length) return null
@@ -20,7 +20,8 @@ export function poseTable(groups) {
       data[cursor + 3] = scale
       data[cursor + 4] *= scale
       data[cursor + 5] *= scale
-      data[cursor + 7] = cell.styles[data[cursor + 7]].disk ?? 0xffffff
+      const style = cell.styles[data[cursor + 7]]
+      data[cursor + 7] = style.disk ?? flora?.[style.species]?.fall ?? 0xffffff
     }
   }
   const texture = new DataTexture(data, width, height, RGBAFormat, FloatType)
