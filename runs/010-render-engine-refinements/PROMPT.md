@@ -60,6 +60,8 @@ Start with the essentials. Treat each checkbox as a question to resolve. Evidenc
 
 ## 5. Performance engineering
 
+As the engine evolves, keep it easy for scenery authors to check what an edit costs and how much room they have for more detail.
+
 - [ ] Alternate baseline and candidate builds in the same browser on identical journeys.
 - [ ] Measure rendering cost without waiting for display refresh and estimate remaining GPU capacity.
 - [ ] Detect interference from other applications and flag unreliable comparisons.
