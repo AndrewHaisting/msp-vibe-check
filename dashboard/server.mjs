@@ -7,7 +7,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { sample } from '../journal/telemetry.mjs'
+import { runTelemetry, sample } from '../journal/telemetry.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, '..')
@@ -23,6 +23,8 @@ const gitDirs = new Map()
 const logs = new Map()
 const counters = new Map()
 const lastGood = new Map()
+const compactionReads = new Map()
+const compactionReadInterval = 30000
 
 const priority = ({ started, exact }) => 2 * started + exact
 
@@ -72,6 +74,15 @@ function tokens(thread) {
   return next
 }
 
+function liveCompactions(id, state, info) {
+  if (!info?.startedAt || info.compactions) return
+  const cached = compactionReads.get(id)
+  if (cached?.startedAt === info.startedAt && Date.now() - cached.at < compactionReadInterval) return cached.times
+  const times = runTelemetry(state, info).then(result => result.compactions)
+  compactionReads.set(id, { startedAt: info.startedAt, at: Date.now(), times })
+  return times
+}
+
 async function readRun({ id, path, dir, archived }) {
   const info = json(join(dir, 'run.json'), null)
   if (!archived && !gitDirs.has(path)) gitDirs.set(path, await git(path, 'rev-parse', '--absolute-git-dir'))
@@ -82,11 +93,12 @@ async function readRun({ id, path, dir, archived }) {
   const thread = state.pending?.counters?.thread ?? state.initial?.thread
   const usage = state.countersFile ? (info?.endedAt ? {} : fileUsage(state)) : tokens(thread)
   const base = info?.promptCommit
-  const [log, changed] = await Promise.all([
+  const [log, changed, compactions] = await Promise.all([
     archived ? archiveLog(path, id, info) : base ? git(path, 'log', '--format=%h%x09%cI%x09%s', base + '..HEAD') : '',
-    archived ? '' : git(path, 'status', '--porcelain')])
+    archived ? '' : git(path, 'status', '--porcelain'),
+    archived ? undefined : liveCompactions(id, state, info)])
   return describe({ id, path, dir, archived }, {
-    info, decisions, research, state, usage, log, changed,
+    info, decisions, research, state, usage, compactions, log, changed,
   })
 }
 

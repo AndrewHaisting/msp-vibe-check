@@ -36,7 +36,7 @@ export function fileUsage(state) {
   return { counts, active: counts ? mtime(state.countersFile) : null }
 }
 
-export function describe({ id, path, dir, archived }, { info, decisions, research, log, state = {}, usage = {}, changed = '' }) {
+export function describe({ id, path, dir, archived }, { info, decisions, research, log, state = {}, usage = {}, compactions, changed = '' }) {
   const captioned = new Map(decisions.flatMap(d => d.frames ?? []).map(f => [f.file, f]))
   for (const f of state.pending?.frames ?? []) captioned.set(f.file, f)
   const usedAt = new Map(archived ? decisions.flatMap(d => (d.frames ?? []).map(f => [f.file, Date.parse(d.timestamp)])) : [])
@@ -55,6 +55,7 @@ export function describe({ id, path, dir, archived }, { info, decisions, researc
     endedAt: info?.endedAt,
     tokens: c && { spent: c.inputTokens - c.cachedInputTokens + c.outputTokens,
       fresh: c.inputTokens - c.cachedInputTokens, cached: c.cachedInputTokens, output: c.outputTokens },
+    compactions: info?.compactions ?? compactions,
     now: state.pending && { title: state.pending.title, research: state.pending.research, startedAt: state.pending.startedAt },
     commits: log ? log.split('\n').map(l => { const [hash, at, subject] = l.split('\t'); return { hash, at, subject } }) : [],
     uncommitted: changed ? changed.split('\n').filter(l => !/ (runs|journal)\//.test(l)).length : 0,

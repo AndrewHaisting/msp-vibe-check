@@ -6,6 +6,7 @@ const paths = {
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   tokens: '<path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  compaction: '<path d="M12 2v7m-3-3 3 3 3-3M12 22v-7m-3 3 3-3 3 3M4 12h16"/>',
   pulse: '<path d="M2 12h5l3-9 4 18 3-9h5"/>',
   decision: '<path d="m12 2 10 10-10 10L2 12Z"/><path d="M9 15v-3a2 2 0 0 1 2-2h5m-3-3 3 3-3 3"/>',
   study: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
@@ -108,8 +109,14 @@ function runDuration({ startedAt, endedAt }, now) {
   return startedAt ? duration((endedAt ? Date.parse(endedAt) : now) - Date.parse(startedAt)) : '—'
 }
 
+function compactionSummary({ compactions }) {
+  if (!compactions) return []
+  const { length } = compactions
+  return [['compaction', length, length === 1 ? 'compaction' : 'compactions']]
+}
+
 export function runSummary(r, now = Date.now()) {
-  return [['clock', runDuration(r, now), 'duration'], ['tokens', ...costSummary(r)]]
+  return [['clock', runDuration(r, now), 'duration'], ...compactionSummary(r), ['tokens', ...costSummary(r)]]
     .map(([symbol, value, label]) => `<div><dt class="mono">${icon(symbol)}${label}</dt><dd>${value}</dd></div>`).join('')
 }
 

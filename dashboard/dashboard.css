@@ -115,6 +115,11 @@ a.spot.current:hover { background:color-mix(in srgb, var(--tone) 12%, var(--surf
 #totals dd { margin:0; font-size:22px; font-weight:500; line-height:35px; letter-spacing:-.03em }
 .item, #results { display:grid; grid-template-columns:120px minmax(0,1fr) 104px 82px 16px; align-items:center; gap:16px }
 .item { padding:17px 10px; border-bottom:1px solid var(--line); color:var(--muted); font-size:14px }
+.compaction-marker { display:flex; align-items:center; gap:12px; padding:9px 10px; border-bottom:1px solid var(--line); color:var(--muted); font:500 12px/18px var(--mono) }
+.compaction-marker > span { display:flex; align-items:center; gap:7px }
+.compaction-marker .icon { width:14px; height:14px }
+.compaction-marker::after { content:""; order:1; flex:1; border-top:1px dashed var(--line) }
+.compaction-marker time { order:2 }
 .item img { width:100px; aspect-ratio:16/9; object-fit:cover; border-radius:5px }
 .item time { text-align:right }
 .item-meta { display:block; font-size:13px; margin-top:4px }
@@ -169,7 +174,8 @@ td:last-child { text-align:right }
   }
   .run-title { gap:6px }
   #run-counts { margin-left:39px }
-  #totals { flex-direction:row-reverse; justify-content:flex-end; margin:14px 0 0 39px; text-align:left }
+  #totals > :last-child { order:-1 }
+  #totals { flex-wrap:wrap; gap:10px 24px; margin:14px 0 0 39px; text-align:left }
   #totals dt { justify-content:flex-start }
   .run-title h1 { font-size:23px }
 }

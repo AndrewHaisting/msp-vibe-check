@@ -1,5 +1,5 @@
 import { esc, frameUrl, icon, isLive, route, runCounts, runList, runName, runSummary, startedRuns, words } from './ui.js'
-import { detail, entriesFor, item, pager, spotlight } from './journal.js'
+import { compactionMarker, detail, entriesFor, item, pager, spotlight, withCompactions } from './journal.js'
 
 const by = id => document.getElementById(id)
 const $run = by('run'), $entries = by('entries'), $reader = by('reader')
@@ -402,7 +402,10 @@ function renderRun(r, { kind, key, entry, params }) {
     put(by('run-counts'), runCounts(r))
     put(by('spotlight'), isLive(r) ? spotlight(r) : '')
     const empty = params.size ? 'No entries match these filters.' : 'No activity yet.'
-    put($entries, shown.map(e => item(e, read, suffix, data.components)).join('') || `<p class="message">${empty}</p>`)
+    const showsWholeHistory = shown.length && [...params.keys()].every(k => k === 'type')
+    const rows = showsWholeHistory ? withCompactions(shown, r.compactions) : shown
+    put($entries, rows.map(e => e.kind === 'compaction' ? compactionMarker(e)
+      : item(e, read, suffix, data.components)).join('') || `<p class="message">${empty}</p>`)
     return
   }
 
