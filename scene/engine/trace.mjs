@@ -11,8 +11,7 @@ function source(frames, builder) {
     if (!scriptName.startsWith(prefix)) continue
     if (!names.has(scriptName)) names.set(scriptName, fileURLToPath(scriptName).slice(base.length))
     const file = names.get(scriptName)
-    const label = builder.includes(' · ') ? builder : file + ' · ' + builder
-    return label + ' · ' + file + ':' + lineNumber
+    return file + ':' + lineNumber + ' · ' + builder.split(' · ').at(-1)
   }
 }
 

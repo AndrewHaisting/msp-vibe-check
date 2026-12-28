@@ -485,10 +485,10 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
   await page.goto(server.url)
   await page.waitForFunction(() => window.riverBench)
   for (const [eye, target, builder, detail] of [
-    [[-677.38, 15.11, -2005.62], [-675, 16, -2016], /front.js · livefront/, /glass/],
+    [[-677.38, 15.11, -2005.62], [-675, 16, -2016], /front.js:\d+ · livefront/, /glass/],
     [[-695.31835, 19.3, -2039.14185], [-694.80524, 19.3, -2040.00017], /bulkhead.mjs/, /hardware.glsl/],
-    [[-1136.04, 1.99, 59.85], [-1136.04, 1.53, 59.29], /graco\/recipe.mjs · island/, /Rudbeckia hirta/],
-    [[-1122, 2.12, 85], [-1122.61, 1.91, 79.84], /graco\/recipe.mjs · floodplain/, /Acer ginnala/],
+    [[-1136.04, 1.99, 59.85], [-1136.04, 1.53, 59.29], /graco\/recipe.mjs:\d+ · island/, /Rudbeckia hirta/],
+    [[-1122, 2.12, 85], [-1122.61, 1.91, 79.84], /graco\/recipe.mjs:\d+ · floodplain/, /Acer ginnala/],
   ]) {
     await page.evaluate(async ({ eye, target }) => {
       const { world, view: { camera }, renderer } = window.riverBench
@@ -504,6 +504,8 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
     assert.match(source, /scene\/places\/[^\s]+:\d+/)
     const snapshot = await page.evaluate(() => window.riverInspect.snapshot())
     assert.ok(snapshot.sites.some(site => site.mounted && site.meshBytes > 0 && site.triangles > 0))
+    const hit = await page.evaluate(() => window.riverInspect.pick())
+    for (const value of [hit.source, hit.shader, hit.texture]) assert.ok(source.includes(value))
     assert.match(source, builder)
     assert.match(source, detail)
     assert.match(source, /scene\/places\//)

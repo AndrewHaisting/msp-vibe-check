@@ -197,7 +197,10 @@ export function stream(parent, tools, catalog = sites) {
       const cost = page && { tier: page.tier, role: page.role, triangles: page.triangles,
         meshBytes: page.memory, poseBytes: model ? 32 : 0, indexBytes: model ? 4 : 0, url: page.url }
       const users = model && catalog.filter(site => site.models?.includes(model)).map(site => site.id)
-      return { cost, users, site, model, file, surface, hardware: Boolean(shadow), source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
+      const shader = 'scene/library/' + (shadow ? 'hardware.glsl' : surface === 'window' ? 'window.js' :
+        finish === 'stainless' ? 'probe.glsl' : finish === 'painted_steel' ? 'painted-steel.glsl' : 'fabric.glsl')
+      const texture = surface === 'lettering' ? 'scene/library/letters.js' : 'scene/library/noise.js'
+      return { cost, users, shader, texture, site, model, file, surface, hardware: Boolean(shadow), source, item, species: flora?.[item?.species], finish, point: hit.point.toArray() }
     },
     update(camera) {
       if (preparing) return true

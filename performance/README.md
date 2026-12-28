@@ -1,20 +1,24 @@
 # Scenery and performance
 
-Run `npm run viewer`. Press **T** to visit Graco Park or Tyler Street. Press **I** and tap a plant, wall or fitting to find its builder, model, material and texture source. Picking uses triangles and can hit a transparent opening. Reload after edits.
+Run `npm run viewer` and open `/?view=-644,17,-2068,.54,.26,54` on the printed origin. Switch to Night. Change `x = -18` to `x = -16` in [lotLight](../scene/places/tyler/yard.js). Press **R** to rebuild districts in place. Check the light pool and base together, then undo the edit. Reload the page for shaders or viewer code. A local reload restores the camera, light switch and animation clock.
+
+Press **I** and tap streamed scenery. The panel shows the placing line, model users and active page. The map shows loaded boundaries and triangle counts. Picking sees triangles through shader cutouts and ignores the permanent city. On the local viewer, `window.riverInspect.pick(x, y)` takes normalized screen coordinates (center 0,0, up positive). Use `window.riverInspect.snapshot()` for nearby sites and pool totals and `await window.riverReload()` for changed district IDs. A changed site layout requires a full reload, which **R** starts automatically. See [browser checks](../viewer/viewer.test.mjs).
 
 ## Adding scenery
 
-Open the [Graco recipe](../scene/places/graco/recipe.mjs). Register a named builder under its file path so the inspector can find it.
+Add a named builder to an existing recipe or create `scene/places/<name>/recipe.mjs`. The [file list](../scene/places/files.mjs) discovers it automatically. This is the shape of the [Graco recipe](../scene/places/graco/recipe.mjs).
 
 ```js
+import { definePlace } from '../define.mjs'
+
 function border({ make }) {
   make.plant('susan', [1, .7, -2], .66, 14)
   make.place('shrub', [2, .7, -3], 1.5, 22)
 }
 
-export default function garden(group) {
-  group('foliage', 'scene/places/garden/recipe.mjs', border)
-}
+export const site = definePlace({
+  id: 'garden', origin: [-1137, 60], extent: [-36, -32, 72, 64], floor: 1,
+}, { foliage: [border] })
 ```
 
 - [Species](../scene/library/species.mjs) can share a [model](../scene/library/models.mjs). Both calls take an ID, local position, height in metres and seed. Use a generic model when unsure. Pass `{ observation: { credit, url } }` to `plant` for a local record. Otherwise it’s an artistic choice.
@@ -23,7 +27,13 @@ export default function garden(group) {
 
 ### Adding a district
 
-Copy the Graco folder. Register its `site` in [places](../scene/places/index.mjs). Give it a unique lowercase ID, [River](../scene/SURVEY.md) origin [x, z], heading around +Y in radians, typical ground elevation `floor` and local `extent` [left, top, width, depth] with whole metre dimensions. Local Y stays at River elevation. Try a world pose with `?view=x,y,z,yaw,pitch,fov&sun=june`. Only field of view uses degrees.
+Choose a new location. Give the site a unique lowercase ID, [River](../scene/SURVEY.md) origin [x, z], heading around +Y in radians, typical ground elevation `floor` and local `extent` [left, top, width, depth] with whole metre dimensions. Local Y stays at River elevation. Try a world pose with `?view=x,y,z,yaw,pitch,fov&sun=june`. Only field of view uses degrees.
+
+Use `local([x, y, z])` inside a builder to convert survey coordinates. [Stone Arch](../scene/places/stone-arch/recipe.mjs) shares its station line with the permanent bridge and its [paint coating](../scene/library/painted-steel.glsl) with Hennepin. [Placement tests](../viewer/author.test.mjs) check the transforms.
+
+Keep recipes deterministic with static local imports. The [compiler cache](../scene/engine/cache.mjs) checks imported files, compiler inputs and the models each district actually used. Files accumulate in `node_modules/.cache/river` until removed or a fresh `npm ci`. Use `RIVER_WORKERS=2 npm run viewer` to split cold misses. Test shared edits with [cache tests](../viewer/cache.test.mjs).
+
+Set Minneapolis time in Help or append `&when=2026-10-10T16:00` to a view. The first repeated hour wins. Spring gaps are invalid. [Environment](../scene/engine/sun.js) supplies true solar angles, a render light (minimum daylight 3°, fixed night direction), month and approximate canopy state. Use it at load time like [woodland](../scene/river/woodland.js). Species flower windows affect streamed placements. Weather, water and turf stay summery.
 
 ### Tyler Street
 
@@ -32,6 +42,10 @@ Copy the Graco folder. Register its `site` in [places](../scene/places/index.mjs
 ## Benchmarking
 
 Follow the [run workflow](../runs/PROJECT.md#performance-record) and run `npm run viewer:test`. Use hardware Chrome on the same machine. The compact profile uses the host GPU. Calibrate on a phone when available.
+
+For an edit comparison, install dependencies in a baseline checkout. From the candidate run `node performance/compare.mjs BASELINE_PATH .overnight-viewer/pair compact` with a fresh output folder. Use `desktop` for the larger profile. Inspect paired WebPs and `report.json`. A nonzero exit flags views with over 0.5% of pixels changing by more than 20 channel levels or mean maximum channel change above 1. Review intentional changes too.
+
+The [comparison](compare.mjs) alternates builds twice in one browser. First arrivals include loading and district shader cache misses. Synchronized batches estimate total rendering time and spare milliseconds against 60 Hz. Check CPU and repeat drift warnings before trusting deltas. This cannot isolate GPU time, detect all interference or predict phone thermals, memory limits and driver behavior.
 
 ### Focus route
 
@@ -50,3 +64,6 @@ Run `node performance/<script>.mjs .overnight-viewer/<new-folder>` in isolation.
 | [residency](residency.mjs) | WebGL storage requests through release |
 | [scale](scale.mjs) | 1, 10 and 100 distributed copies |
 | [headroom](headroom.mjs) | Detail per block. Append lamp counts per bay, e.g. `--capture --garden 120 240`. Use `--adjacent` for four blocks. |
+| [edit](edit.mjs) | Save to visible night frame at three scales. Omit the folder. An optional argument selects a checkout. |
+| [competition](competition.mjs) | Six contenders under different admission and memory limits |
+| [night](night.mjs) | Dense planting and lights during the Tyler turn |
