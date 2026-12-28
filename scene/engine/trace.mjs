@@ -8,7 +8,7 @@ const names = new Map()
 
 function source(frames, builder) {
   for (const { scriptName, lineNumber } of frames) {
-    if (!scriptName.startsWith(prefix)) continue
+    if (!scriptName.startsWith(prefix) || scriptName === prefix + 'define.mjs') continue
     if (!names.has(scriptName)) names.set(scriptName, fileURLToPath(scriptName).slice(base.length))
     const file = names.get(scriptName)
     return file + ':' + lineNumber + ' · ' + builder.split(' · ').at(-1)

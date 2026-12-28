@@ -50,18 +50,29 @@ export function compile(recipe, store, coverage) {
 }
 
 export function pack({ parts, fixtures, lettering, placements, flora, rooms = [], walks }, store, coverage, shared = new Map()) {
+  const rows = parts.flatMap(part => part.spans.map(span => ({ part, span })))
+  const pages = surfacePages(rows, store, false)
+  pages.push(...modelPages(placements, store, shared))
+  return { pages, rooms, walks: walks?.length ? walks : undefined, reflections: bake(parts, rooms), floors: floorShading(parts, placements, rooms),
+    fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
+}
+
+export function surfacePages(input, store, tiled = true) {
   const bins = new Map()
-  for (const part of parts) for (const span of part.spans) {
+  for (const row of input) {
+    const { part, span, original = span } = row
     const surface = span.kind === M.WINDOW ? 'window' :
       part.surface === 'skin' && cutout.has(span.kind) ? 'cutout' : part.surface
-    const tier = band(span, surface)
-    const cell = k => Math.floor(.5 + (span.bounds[k] + span.bounds[k + 3]) / (2 * widths[tier]))
-    const key = [tier, cell(0), cell(2), surface].join('/')
-    if (!bins.has(key)) bins.set(key, { surface, tier, rows: [] })
-    bins.get(key).rows.push({ part, span })
+    const size = span.tolerance
+    const tier = size == null ? band(original, surface) : !size ? 0 : size > .08 ? 1 : size > .02 ? 2 : 3
+    const error = size ?? errors[tier]
+    const cell = k => tiled ? 0 : Math.floor(.5 + (span.bounds[k] + span.bounds[k + 3]) / (2 * widths[tier]))
+    const key = [tier, error, cell(0), cell(2), surface].join('/')
+    if (!bins.has(key)) bins.set(key, { surface, tier, error, rows: [] })
+    bins.get(key).rows.push(row)
   }
   const pages = []
-  for (const { rows, tier, surface } of bins.values()) {
+  for (const { rows, tier, error, surface } of bins.values()) {
     let batch = [], vertices = 0
     function flush() {
       const bounds = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
@@ -78,10 +89,10 @@ export function pack({ parts, fixtures, lettering, placements, flora, rooms = []
         for (let i = 0; i < 6; i++)
           bounds[i] = (i < 3 ? Math.min : Math.max)(bounds[i], span.bounds[i])
       }
-      const { data: raw, memory } = encode(batch, bounds)
+      const { data: raw, memory } = encode(batch, bounds, tiled)
       const data = gzipSync(raw)
       const url = store(data)
-      pages.push({ url, bounds, surface, tier, error: errors[tier], sources, ends,
+      pages.push({ url, bounds, surface, tier, error, sources, ends,
         bytes: data.length, memory, triangles })
       batch = []
       vertices = 0
@@ -93,12 +104,10 @@ export function pack({ parts, fixtures, lettering, placements, flora, rooms = []
     }
     if (vertices) flush()
   }
-  pages.push(...modelPages(placements, store, shared))
-  return { pages, rooms, walks: walks?.length ? walks : undefined, reflections: bake(parts, rooms), floors: floorShading(parts, placements, rooms),
-    fixtures: fixtures.concat(pools(placements)), lettering, placements, flora, finishes, roofs: roofBoxes(parts, coverage) }
+  return pages
 }
 
-function modelPages(placements, store, shared) {
+export function modelPages(placements, store, shared) {
   const pages = []
   for (const model of new Set(placements.map(item => item.model))) {
     if (!Object.hasOwn(models, model)) throw Error('Unknown model ' + model)
