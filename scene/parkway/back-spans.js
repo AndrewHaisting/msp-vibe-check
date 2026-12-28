@@ -2,7 +2,7 @@ import * as T from 'three'
 import { batch, V } from '../model.js'
 import { cast } from '../deck.js'
 import { arch } from '../supports.js'
-import { bend, directions, drift, end, grade, outer, station } from '../alignment.js'
+import { bend, directions, drift, end, grade, outer, station } from '../geography/hennepin.js'
 
 function cover(width, inset) {
   const shape = new T.Shape()

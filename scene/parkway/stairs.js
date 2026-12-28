@@ -2,7 +2,7 @@ import * as T from 'three'
 import { batch, V } from '../model.js'
 import { nearDetail } from '../detail.js'
 import { cast } from '../deck.js'
-import { end, grade, directions, origin, skew } from '../alignment.js'
+import { end, grade, directions, origin, skew } from '../geography/hennepin.js'
 
 const up = V(0, 1, 0)
 const half = 2.1

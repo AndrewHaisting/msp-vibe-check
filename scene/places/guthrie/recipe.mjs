@@ -1,5 +1,5 @@
 import { definePlace } from '../define.mjs'
-import { cx, cz, across, along, millPoint } from '../../trails/raceway.js'
+import { cx, cz, across, along, millPoint } from '../../geography/raceway.js'
 import { architecture } from '../../library/architecture.js'
 import { plane, drum, rectangle } from '../../library/profiles.js'
 import { lettering } from '../../library/type.js'

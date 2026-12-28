@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { author } from '../scene/engine/author.mjs'
 import { definePlace } from '../scene/places/define.mjs'
 import { site } from '../scene/places/stone-arch/recipe.mjs'
-import { atStone, lamps } from '../scene/river/stone-track.js'
+import { atStone, lamps } from '../scene/geography/stone-track.js'
 
 test('a recipe can position a world survey point in a rotated district without changing elevation', () => {
   function* plant({ local, make }) {

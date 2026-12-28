@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { prepareShadow } from './library/depth.js'
+import { prepareShadow } from '../library/depth.js'
 import { skyDome, toSun } from './sky.js'
-import { river } from './water.js'
+import { river } from '../water.js'
 import { stableShadows } from './shadows.js'
-import { canopyLight } from './parkway/dapple.js'
+import { canopyLight } from '../parkway/dapple.js'
 
 export function atmosphere(scene, renderer, maps, night, illumination) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)

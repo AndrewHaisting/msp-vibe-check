@@ -1,16 +1,16 @@
-import { sunGLSL } from './trails/sun.js'
-import cityDepth from './city-depth.glsl'
-import { mapShader } from './earth.js'
+import { sunGLSL } from './environment/sun.js'
+import cityDepth from './environment/city-depth.glsl'
+import { mapShader } from './environment/earth.js'
 import upstream from './falls.glsl'
-import { shadeGLSL } from './river/shade.js'
+import { shadeGLSL } from './environment/woodland-shade.js'
 import { whitewater, spray } from './river/rapids.js'
 import { compact } from './quality.js'
 import * as T from 'three'
 import { pools } from './river/pools.js'
 import { reflection } from './reflection.js'
 import { waveMap, banks, flecks } from './current.js'
-import { gust } from './wind.js'
-import { toSun } from './sky.js'
+import { gust } from './environment/wind.js'
+import { toSun } from './environment/sky.js'
 
 const surface = `
   varying vec4 worldPosition;

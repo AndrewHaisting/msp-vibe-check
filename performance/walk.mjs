@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import network from '../scene/trails/network.json' with { type: 'json' }
+import network from '../scene/geography/network.json' with { type: 'json' }
 
 function samples(parts) {
   const points = []

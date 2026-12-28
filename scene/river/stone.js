@@ -1,7 +1,7 @@
 import { ashlar } from './ashlar.js'
 import { sides } from './spans.js'
 
-import { axes, trace, chord } from './stone-track.js'
+import { axes, trace, chord } from '../geography/stone-track.js'
 import { archPath } from './stone-path.js'
 
 const y = 1.18,

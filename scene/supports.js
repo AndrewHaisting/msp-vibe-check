@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { batch, V, surface } from './model.js'
-import { start, end, directions, grade, outer } from './alignment.js'
+import { start, end, directions, grade, outer } from './geography/hennepin.js'
 import { westStairs } from './parkway/stairs.js'
 import { cast } from './deck.js'
 import { finishMaterial } from './finishes.js'

@@ -1,5 +1,5 @@
 import { deckFloor } from '../geography/floors.js'
-import { mainFrame, mainPoint } from './main-street.js'
+import { mainFrame, mainPoint } from '../geography/main-street.js'
 import { trim } from './craft.js'
 import { drum } from '../library/profiles.js'
 

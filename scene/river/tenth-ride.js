@@ -8,13 +8,13 @@ import {
   median,
   track,
   trackCenter,
-} from '../trails/tenth.js'
+} from '../geography/tenth.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
 import { stencil, trackMark } from '../trails/lanes.js'
 import { trim } from '../trails/craft.js'
-import { markStrip } from '../trails/lines.js'
-import { toSun } from '../sky.js'
+import { markStrip } from '../geography/lines.js'
+import { toSun } from '../environment/sky.js'
 import { sides } from './spans.js'
 
 const outer = 10.491,

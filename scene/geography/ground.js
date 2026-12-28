@@ -1,4 +1,4 @@
-import { level } from './course.js'
+import { level } from '../river/course.js'
 export const cell = (i, j) => i * 1024 + j
 const belowPool = (x, z) => level(x, z) - 1
 export let ground = belowPool

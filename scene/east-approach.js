@@ -1,10 +1,10 @@
-import { ground } from './river/ground.js'
+import { ground } from './geography/ground.js'
 import * as T from 'three'
 import { V, batch, mesh, surface } from './model.js'
 import { lamps } from './lamps.js'
 import island from './island.json'
 
-import { island as road, roadway } from './avenue/road.js'
+import { island as road, roadway } from './geography/hennepin-approaches.js'
 import { bluff } from './avenue/bluff.js'
 
 const { lerp } = T.MathUtils

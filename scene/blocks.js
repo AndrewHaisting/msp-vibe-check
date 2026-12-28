@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { compact } from './quality.js'
-import { toSun, cloudProjection } from './sky.js'
-import { mapShader } from './earth.js'
-import cityDepth from './city-depth.glsl'
+import { toSun, cloudProjection } from './environment/sky.js'
+import { mapShader } from './environment/earth.js'
+import cityDepth from './environment/city-depth.glsl'
 import { finishes } from './skyline.js'
 import facade from './facade.glsl'
 

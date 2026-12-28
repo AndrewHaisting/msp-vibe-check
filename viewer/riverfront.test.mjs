@@ -2,7 +2,7 @@ import { islandSpan, islandDeck } from '../scene/trails/island-trusses.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { boom } from '../scene/trails/boom.js'
-import { strips } from '../scene/trails/lines.js'
+import { strips } from '../scene/geography/lines.js'
 import crowns from '../scene/trails/crowns.json' with { type: 'json' }
 
 function recordStructures(build) {

@@ -1,5 +1,5 @@
 import { tiles } from './catalog.js'
-import { markStrip } from '../trails/lines.js'
+import { markStrip } from '../geography/lines.js'
 
 export function seedLandscape(field) {
   const marks = new Map()

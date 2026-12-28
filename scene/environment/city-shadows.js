@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { shadowTarget } from './library/depth.js'
-import { compact } from './quality.js'
+import { shadowTarget } from '../library/depth.js'
+import { compact } from '../quality.js'
 import { toSun } from './sky.js'
 
 export function cityShadows(renderer) {

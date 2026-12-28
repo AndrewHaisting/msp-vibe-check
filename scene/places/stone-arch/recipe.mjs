@@ -1,5 +1,5 @@
 import { definePlace } from '../define.mjs'
-import { atStone, bays, lamps, railSection } from '../../river/stone-track.js'
+import { atStone, bays, lamps, railSection } from '../../geography/stone-track.js'
 import { PAINTED_STEEL } from '../../library/mason.js'
 
 function ironwork({ make, local }) {

@@ -1,11 +1,11 @@
-import { graco, rice, passage, plymouthFrame, plymouth } from '../trails/plymouth.js'
+import { graco, rice, passage, plymouthFrame, plymouth } from '../geography/plymouth.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
-import { markStrip } from '../trails/lines.js'
+import { markStrip } from '../geography/lines.js'
 import { trim } from '../trails/craft.js'
 import { stencil, trackMark } from '../trails/lanes.js'
 import { signals, sides } from './spans.js'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 
 const spans = [-159.02, -112.86, -53.51, 25.74, 80.16, 125.673]
 const bone = 0xdad5cc,

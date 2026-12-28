@@ -1,7 +1,7 @@
 import { MathUtils } from 'three'
 import { shore, bed } from '../river/shore.js'
-import { trackBed } from '../river/rail-bed.js'
-import { island as road } from '../avenue/road.js'
+import { trackBed } from './rail-bed.js'
+import { island as road } from './hennepin-approaches.js'
 import island from '../island.json' with { type: 'json' }
 
 const { clamp, lerp, smoothstep } = MathUtils

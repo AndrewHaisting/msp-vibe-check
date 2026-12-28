@@ -1,11 +1,11 @@
-import { nineFrame, nineAt, nineWest, nineEast } from '../trails/nine.js'
-import { markStrip } from '../trails/lines.js'
+import { nineFrame, nineAt, nineWest, nineEast } from '../geography/nine.js'
+import { markStrip } from '../geography/lines.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
 import { stencil, trackMark } from '../trails/lanes.js'
 import { lettering } from '../trails/markers.js'
 import { swan } from './stone-path.js'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 import { trim } from '../trails/craft.js'
 
 const rose = 0xb9879d,

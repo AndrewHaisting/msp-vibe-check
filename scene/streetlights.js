@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { directions, grade, outer, start, end, rail, firstPost, postSpacing } from './alignment.js'
+import { directions, grade, outer, start, end, rail, firstPost, postSpacing } from './geography/hennepin.js'
 import { surface, V } from './model.js'
 
 const stations = [-43.79, 2.08, 50.87, 97.64, 146.36, 192.42]

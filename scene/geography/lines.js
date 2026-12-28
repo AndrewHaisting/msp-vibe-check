@@ -12,7 +12,7 @@ import { streetBridge } from './nicollet-street.js'
 import features from './features.json' with { type: 'json' }
 import paths from './paths.json' with { type: 'json' }
 import packed from './paving.json' with { type: 'json' }
-import { unpack } from '../river/encoding.js'
+import { unpack } from './encoding.js'
 
 export function strips(visit) {
   for (const [kind, width, points] of paths) {

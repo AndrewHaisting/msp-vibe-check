@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { hazeGLSL } from '../haze.js'
-import { cloudProjection, toSun } from '../sky.js'
+import { hazeGLSL } from '../environment/haze.js'
+import { cloudProjection, toSun } from '../environment/sky.js'
 
 const vertexShader = `
   varying vec3 p,n;

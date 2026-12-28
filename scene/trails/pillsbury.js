@@ -1,10 +1,10 @@
-import { ground } from '../river/ground.js'
+import { ground } from '../geography/ground.js'
 import { trim, edges, ring } from './craft.js'
 import { architecture, iron, metal, steel } from '../library/architecture.js'
 import { drum, plane, rectangle } from '../library/profiles.js'
-import { markStrip } from './lines.js'
+import { markStrip } from '../geography/lines.js'
 import { lettering } from '../library/type.js'
-import { archLight, mainFrame, mainBlock, mainPoint } from './main-street.js'
+import { archLight, mainFrame, mainBlock, mainPoint } from '../geography/main-street.js'
 
 const stone = 0xc1b49f,
   warm = 0xb79976,

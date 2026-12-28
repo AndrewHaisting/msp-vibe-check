@@ -1,5 +1,5 @@
 import { relief } from '../river/relief.js'
-import { ground, indexGround, nearbyFaces } from '../river/ground.js'
+import { ground, indexGround, nearbyFaces } from './ground.js'
 
 export function terrainHeight(x, z) {
   if (!nearbyFaces) {

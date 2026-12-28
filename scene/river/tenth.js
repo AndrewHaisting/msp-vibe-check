@@ -1,4 +1,4 @@
-import { tenthFrame, tenthEast, tenthWest, tenthBents, tenthPath } from '../trails/tenth.js'
+import { tenthFrame, tenthEast, tenthWest, tenthBents, tenthPath } from '../geography/tenth.js'
 import { arcade, sections, web } from './profiles.js'
 import { tenthRide } from './tenth-ride.js'
 import { sides } from './spans.js'

@@ -1,4 +1,4 @@
-import { bankZ, walkY, eyeHeight } from '../scene/parkway/profile.js'
+import { bankZ, walkY, eyeHeight } from '../scene/geography/parkway.js'
 
 export const segmentFrames = 180
 

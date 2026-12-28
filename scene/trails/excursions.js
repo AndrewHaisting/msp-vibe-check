@@ -1,7 +1,7 @@
 import { drum, plane, rectangle } from '../library/profiles.js'
 import { orient } from './craft.js'
 import { lettering, signFrame } from './markers.js'
-import { dockLevel, flatsFrame } from './landing.js'
+import { dockLevel, flatsFrame } from '../geography/bohemian-flats.js'
 const white = 0xf5f3e7,
   trim = 0xe1d9c7,
   red = 0xbf2229,

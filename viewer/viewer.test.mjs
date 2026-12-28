@@ -1,4 +1,4 @@
-import { atStone, bays, railSection } from '../scene/river/stone-track.js'
+import { atStone, bays, railSection } from '../scene/geography/stone-track.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'

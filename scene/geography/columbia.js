@@ -1,6 +1,6 @@
 import { MathUtils } from 'three'
-import { backZ } from '../parkway/grade.js'
-import { roadY, last } from '../parkway/profile.js'
+import { backZ } from './parkway-grade.js'
+import { roadY, last } from './parkway.js'
 import { project } from './alignment.js'
 
 export const millFrame = [591.6, 71.5, 0.4896, 0.872]

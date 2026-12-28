@@ -1,7 +1,7 @@
 import * as T from 'three'
-import streetData from './assets/flight/streets.bin'
-import { strokes } from './street-plan.js'
-import { compact } from './quality.js'
+import streetData from '../assets/flight/streets.bin'
+import { strokes } from '../geography/street-plan.js'
+import { compact } from '../quality.js'
 
 export const streetsUV = `
   vec2 streetPosition(vec2 p) {

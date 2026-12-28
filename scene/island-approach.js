@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { batch, seedRandom, V, surface } from './model.js'
-import { directions } from './alignment.js'
+import { directions } from './geography/hennepin.js'
 import { nearDetail } from './detail.js'
 import { cast } from './deck.js'
 

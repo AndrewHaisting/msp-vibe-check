@@ -1,5 +1,5 @@
 import { lettering as ink, signFrame } from './markers.js'
-import { mainFrame, mainPoint } from './main-street.js'
+import { mainFrame, mainPoint } from '../geography/main-street.js'
 import { plane, rectangle } from '../library/profiles.js'
 import { lettering } from '../library/type.js'
 

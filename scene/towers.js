@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { batch, V, surface } from './model.js'
-import { start, end, directions, outer, inner } from './alignment.js'
+import { start, end, directions, outer, inner } from './geography/hennepin.js'
 import { cast, loft } from './deck.js'
 import { arch } from './supports.js'
 import { towerFinish } from './tower-light.js'

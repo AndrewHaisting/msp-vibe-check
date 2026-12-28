@@ -1,5 +1,5 @@
 import { definePlace } from '../define.mjs'
-import { cx, cz, along, across, millPoint } from '../../trails/raceway.js'
+import { cx, cz, along, across, millPoint } from '../../geography/raceway.js'
 import { terrainHeight } from '../../geography/heights.mjs'
 import { seedRandom } from '../../library/random.js'
 

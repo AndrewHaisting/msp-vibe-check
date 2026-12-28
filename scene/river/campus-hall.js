@@ -1,5 +1,5 @@
 import { sides } from './spans.js'
-import { universityFrame, walk, onCampus, eastEnd, westEnd } from '../trails/campus.js'
+import { universityFrame, walk, onCampus, eastEnd, westEnd } from '../geography/campus.js'
 import { glazing } from '../trails/glazing.js'
 import { trim } from '../trails/craft.js'
 import { campusArt } from '../trails/campus-art.js'

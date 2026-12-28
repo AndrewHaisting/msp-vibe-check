@@ -1,7 +1,7 @@
 import { drawShape, readShape } from './shapes.js'
 import { readDistant } from './range.js'
 import { readTile } from './packet.js'
-import { environment } from './sun.js'
+import { environment } from '../environment/calendar.js'
 import { InstanceBatch } from './poses.js'
 import { placeInstances } from './instances.js'
 import * as T from 'three'

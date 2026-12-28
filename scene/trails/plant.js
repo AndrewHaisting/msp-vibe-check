@@ -1,9 +1,9 @@
-import { project } from './alignment.js'
-import { cutLine, cutLevel, plantFrame, schoolFrame } from './energy-site.js'
+import { project } from '../geography/alignment.js'
+import { cutLine, cutLevel, plantFrame, schoolFrame } from '../geography/energy-site.js'
 import { architecture } from '../library/architecture.js'
 import { drum, plane, rectangle } from '../library/profiles.js'
-import { markStrip } from './lines.js'
-import { ground } from '../river/ground.js'
+import { markStrip } from '../geography/lines.js'
+import { ground } from '../geography/ground.js'
 import { orient, trim } from './craft.js'
 import { signFrame, lettering } from './markers.js'
 const red = 0x884832,

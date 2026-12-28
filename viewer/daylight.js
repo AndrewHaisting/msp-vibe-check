@@ -1,4 +1,4 @@
-import { dates, minneapolisTime } from '../scene/engine/sun.js'
+import { dates, minneapolisTime } from '../scene/environment/calendar.js'
 
 export function daylight(camera, aim) {
   const url = new URL(location.href)

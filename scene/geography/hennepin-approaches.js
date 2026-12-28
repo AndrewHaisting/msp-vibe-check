@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from 'three'
-import { bend, grade, origin, skew, station } from '../alignment.js'
+import { bend, grade, origin, skew, station } from './hennepin.js'
 
 const { lerp } = MathUtils
 export const island = [

@@ -1,4 +1,4 @@
-import { atStone } from '../river/stone-track.js'
+import { atStone } from '../geography/stone-track.js'
 import { stencil, trackMark } from './lanes.js'
 import { lettering, signFrame } from './markers.js'
 import { sides } from '../river/spans.js'

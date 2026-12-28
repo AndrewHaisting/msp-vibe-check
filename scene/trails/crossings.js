@@ -1,6 +1,6 @@
 import { islandSpan } from './island-trusses.js'
-import { ground } from '../river/ground.js'
-import { strips } from './lines.js'
+import { ground } from '../geography/ground.js'
+import { strips } from '../geography/lines.js'
 import { nearDetail } from '../detail.js'
 
 export function trailBridges(works, shade) {

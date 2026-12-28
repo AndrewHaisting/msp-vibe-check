@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bend, drift, grade, end, tilt } from '../scene/alignment.js'
-import { paths, cutPaths } from '../scene/parkway/links.js'
+import { bend, drift, grade, end, tilt } from '../scene/geography/hennepin.js'
+import { paths, cutPaths } from '../scene/geography/parkway-paths.js'
 import { constrain, camera, nearPlane } from '../scene/navigation.js'
 import {
   junction, walkY, edgeZ, inlandZ, trailWest, trailEast,
   roadHalf, roadZ, landY, eyeHeight, median, quayEnd, basinZ, shelfY, last,
-} from '../scene/parkway/profile.js'
+} from '../scene/geography/parkway.js'
 
 test('the west approach changes grade continuously and clears the parkway', () => {
   const epsilon = .001

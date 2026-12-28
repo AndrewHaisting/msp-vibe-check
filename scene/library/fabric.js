@@ -1,5 +1,5 @@
 import { bindReveal, revealTest } from '../engine/reveal.js'
-import { environment } from '../engine/sun.js'
+import { environment } from '../environment/calendar.js'
 import paintedSteel from './painted-steel.glsl'
 import * as T from 'three'
 import { surface } from '../river/survey.js'

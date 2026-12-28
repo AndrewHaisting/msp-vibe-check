@@ -12,8 +12,8 @@ export async function study() {
   export { crossings } from './reach.js'
   export { materials } from './model.js'
   export { terrain } from './river/terrain.js'
-  export { floorHeight } from './river/ground.js'
-  export { parkFloor, inPark } from './parkway/grade.js'
+  export { floorHeight } from './geography/ground.js'
+  export { parkFloor, inPark } from './geography/parkway-grade.js'
   export { streets } from './trails/streets.js'
   export { slope } from './bank.js'
 `,

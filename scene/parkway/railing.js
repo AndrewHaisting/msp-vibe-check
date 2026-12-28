@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { nearDetail } from '../detail.js'
 import { lamps } from '../lamps.js'
 import { V, surface } from '../model.js'
-import { first, corners, edgeZ, walkY, bankZ, slopeAt, quayEnd as end } from './profile.js'
+import { first, corners, edgeZ, walkY, bankZ, slopeAt, quayEnd as end } from '../geography/parkway.js'
 import { contacts } from './contact.js'
 import { lights } from './lighting.js'
 

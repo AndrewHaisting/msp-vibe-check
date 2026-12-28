@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dates, solarPosition } from '../scene/engine/sun.js'
+import { dates, solarPosition } from '../scene/environment/calendar.js'
 import { canopyTransmission } from '../scene/library/transmission.js'
-import { shadowField } from '../scene/river/shade.js'
+import { shadowField } from '../scene/environment/woodland-shade.js'
 import { Vector3 } from 'three'
 
 test('a canopy has no false dark voxels for steep light or a reversal along either axis', () => {

@@ -1,8 +1,8 @@
 import { refine } from './refine.js'
-import { grades } from '../trails/grades.js'
-import { subgrade } from '../parkway/grade.js'
-import { avenueCut } from '../avenue/road.js'
-import { trackBed } from './rail-bed.js'
+import { grades } from '../geography/grades.js'
+import { subgrade } from '../geography/parkway-grade.js'
+import { avenueCut } from '../geography/hennepin-approaches.js'
+import { trackBed } from '../geography/rail-bed.js'
 import data from './terrain.json' with { type: 'json' }
 import { level } from './course.js'
 import { shore } from './shore.js'

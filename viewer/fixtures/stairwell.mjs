@@ -16,8 +16,8 @@ function building({ make, light }) {
     slab(x, -1, x + .4, 1, 10 + (i + 1) * .2)
     slab(x, 3, x + .4, 5, 10 - (i + 1) * .2)
   }
-  for (const z of [-3, 2.84]) make.box(BRICK, -6, 8, 10, 16.4, z, z + .16, 0x954934)
-  make.box(BRICK, 7.84, 8, 10, 16.4, -3, 3, 0x954934)
+  for (const z of [-3, 2.84]) make.box(BRICK, -6, 8, 10, 16.3, z, z + .16, 0x954934)
+  make.box(BRICK, 7.84, 8, 10, 16.3, -2.84, 2.84, 0x954934)
   make.box(CONCRETE, -6, 8, 16.3, 16.4, -3, 3, 0x716451)
   make.box(GLOW, -.58, -.08, 15.92, 16.1, -.22, .22, 0xffd67a, 2, 0, 120)
   light.room([-6, 10, -3, 8, 16.3, 3])

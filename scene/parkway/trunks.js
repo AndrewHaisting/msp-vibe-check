@@ -2,7 +2,7 @@ import * as T from 'three'
 import { batch, seedRandom, surface, mesh, V } from '../model.js'
 import { nearDetail } from '../detail.js'
 import { wind } from '../leaves.js'
-import { edgeZ, landY } from './profile.js'
+import { edgeZ, landY } from '../geography/parkway.js'
 
 const { sin, cos, PI, exp } = Math
 const { lerp } = T.MathUtils

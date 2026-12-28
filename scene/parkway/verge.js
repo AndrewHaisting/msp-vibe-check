@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { nearDetail } from '../detail.js'
 import { seedRandom, surface, V } from '../model.js'
-import { gust } from '../wind.js'
+import { gust } from '../environment/wind.js'
 import { basins } from './basins.js'
-import { inlandZ, trailWest, landY, wallStart, wallEnd } from './profile.js'
+import { inlandZ, trailWest, landY, wallStart, wallEnd } from '../geography/parkway.js'
 
 const { cos, sin, PI } = Math
 const { clamp, lerp } = T.MathUtils

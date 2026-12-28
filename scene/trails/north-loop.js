@@ -1,10 +1,10 @@
-import { riceEdge, riceProfile, logFrame } from './rice.js'
+import { riceEdge, riceProfile, logFrame } from '../geography/rice.js'
 import { trim } from './craft.js'
-import { markStrip } from './lines.js'
+import { markStrip } from '../geography/lines.js'
 import { drum } from '../library/profiles.js'
 import { signFrame, lettering } from './markers.js'
-import features from './features.json' with { type: 'json' }
-import { project } from './alignment.js'
+import features from '../geography/features.json' with { type: 'json' }
+import { project } from '../geography/alignment.js'
 
 function wharf(works, field) {
   const { box, beam, loft, finish } = works.site('James I Rice · river parapet', -280, 166)

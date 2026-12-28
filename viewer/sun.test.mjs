@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { conditions, dates, minneapolisTime, solarPosition } from '../scene/engine/sun.js'
+import { conditions, dates, minneapolisTime, solarPosition } from '../scene/environment/calendar.js'
 
 test('Minneapolis sun agrees with pressure-free PyEphem 4.2.1 angles within 0.05 degrees', () => {
   for (const [stamp, bearing, height] of [

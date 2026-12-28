@@ -1,4 +1,4 @@
-import { pack, unpack } from './encoding.js'
+import { pack, unpack } from '../geography/encoding.js'
 
 function frontier(count) {
   const start = new Int32Array(count)

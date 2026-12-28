@@ -1,7 +1,7 @@
 import * as T from 'three'
-import { toSun, cloudProjection } from '../sky.js'
-import { sunGLSL } from './sun.js'
-import { hazeGLSL } from '../haze.js'
+import { toSun, cloudProjection } from '../environment/sky.js'
+import { sunGLSL } from '../environment/sun.js'
+import { hazeGLSL } from '../environment/haze.js'
 import { waveMap } from '../current.js'
 import reflected from './stainless.glsl'
 

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { BoxGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, Vector3 } from 'three'
-import { riverSun, solarView } from '../scene/trails/sun.js'
+import { riverSun, solarView } from '../scene/environment/sun.js'
 
 const direction = new Vector3(-0.44534, 0.43101, 0.78475).normalize()
 

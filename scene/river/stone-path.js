@@ -1,9 +1,9 @@
-import { toSun } from '../sky.js'
-import { markStrip } from '../trails/lines.js'
+import { toSun } from '../environment/sky.js'
+import { markStrip } from '../geography/lines.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
 import { trim } from '../trails/craft.js'
-import { lamps, bays, atStone, railSection } from './stone-track.js'
+import { lamps, bays, atStone, railSection } from '../geography/stone-track.js'
 import { stoneSigns } from '../trails/stone-signs.js'
 import { sides } from './spans.js'
 

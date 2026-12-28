@@ -10,7 +10,7 @@ import { backSpans } from './parkway/back-spans.js'
 import { approach } from './island-approach.js'
 import { girders } from './girders.js'
 import { walkway } from './walkway.js'
-import { origin, skew } from './alignment.js'
+import { origin, skew } from './geography/hennepin.js'
 
 export function bridge(scene, m) {
   const root = new T.Group()

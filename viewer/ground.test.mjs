@@ -1,12 +1,12 @@
 import { gradeLayers, refine } from '../scene/river/refine.js'
-import { millPoint, millReach } from '../scene/trails/raceway.js'
+import { millPoint, millReach } from '../scene/geography/raceway.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Float32BufferAttribute } from 'three'
-import { gridHeight, ground, indexGround } from '../scene/river/ground.js'
+import { gridHeight, ground, indexGround } from '../scene/geography/ground.js'
 import { level } from '../scene/river/course.js'
 import { FloatRows } from '../scene/records.js'
-import { railGround } from '../scene/river/rail-bed.js'
+import { railGround } from '../scene/geography/rail-bed.js'
 
 for (const rowMajor of [false, true]) {
   test('a sloping ground strip follows its triangles in ' + (rowMajor ? 'row' : 'column') + ' order', () => {

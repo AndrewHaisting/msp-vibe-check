@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { downtown, roadway } from './road.js'
+import { downtown, roadway } from '../geography/hennepin-approaches.js'
 
 const first = downtown[0][0] - .18
 const last = downtown.at(-1)[0]

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 import { nearDetail } from '../detail.js'
 import { waveMap } from '../current.js'
 

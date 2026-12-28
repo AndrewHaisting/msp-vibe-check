@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bend, directions, end, grade, origin, outer, skew } from '../alignment.js'
+import { bend, directions, end, grade, origin, outer, skew } from '../geography/hennepin.js'
 
 const fixtures = []
 for (const z of [162.4, 180.8, 195.9, 207.3, 230.7]) {

@@ -1,4 +1,4 @@
-import { nineAt, nineEast, nineWest, nineFrame, nineLevel as y } from '../trails/nine.js'
+import { nineAt, nineEast, nineWest, nineFrame, nineLevel as y } from '../geography/nine.js'
 import { greenway } from './nine-deck.js'
 import { shaft, sections } from './profiles.js'
 import { trim, orient } from '../trails/craft.js'

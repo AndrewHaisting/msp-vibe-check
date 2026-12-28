@@ -1,4 +1,4 @@
-import { inlandZ, trailWest, trailEast, roadZ, roadHalf } from './profile.js'
+import { inlandZ, trailWest, trailEast, roadZ, roadHalf } from './parkway.js'
 
 function split(polygon, distance) {
   const inside = [], outside = []

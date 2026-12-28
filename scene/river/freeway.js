@@ -3,7 +3,7 @@ import { sides } from './spans.js'
 import { web, shaft, sections } from './profiles.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
-import { markStrip } from '../trails/lines.js'
+import { markStrip } from '../geography/lines.js'
 import { trim } from '../trails/craft.js'
 import {
   bluffLevel,
@@ -21,7 +21,7 @@ import {
   universityAt,
   universityStart,
   universityEnd,
-} from '../trails/freeway.js'
+} from '../geography/interstate-35w.js'
 
 const pearl = 0xd9d9d2,
   metal = 0xb7b9b7,

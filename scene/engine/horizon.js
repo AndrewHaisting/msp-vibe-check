@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { advanceReveal, screenSample } from './reveal.js'
 import { visibility } from './sight.js'
-import cityDepth from '../city-depth.glsl'
+import cityDepth from '../environment/city-depth.glsl'
 
 function skyline(survey) {
   return new T.ShaderMaterial({

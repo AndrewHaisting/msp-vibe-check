@@ -1,15 +1,15 @@
-import { onStrip } from '../trails/lines.js'
-import { hazeGLSL } from '../haze.js'
-import { inPark } from '../parkway/grade.js'
+import { onStrip } from '../geography/lines.js'
+import { hazeGLSL } from '../environment/haze.js'
+import { inPark } from '../geography/parkway-grade.js'
 import { rockGLSL } from './strata.js'
 import * as T from 'three'
 import { seedRandom } from '../model.js'
 import { FloatRows } from '../records.js'
 import { compact } from '../quality.js'
-import { toSun } from '../sky.js'
-import { shadeGLSL } from './shade.js'
+import { toSun } from '../environment/sky.js'
+import { shadeGLSL } from '../environment/woodland-shade.js'
 import { level } from './course.js'
-import { cell } from './ground.js'
+import { cell } from '../geography/ground.js'
 
 const { sqrt, floor, min, max, sin, cos } = Math
 const vertexShader = `

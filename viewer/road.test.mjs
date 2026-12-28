@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { roadway, island, downtown, avenueFloor } from '../scene/avenue/road.js'
-import { grade, origin, skew, bend } from '../scene/alignment.js'
+import { roadway, island, downtown, avenueFloor } from '../scene/geography/hennepin-approaches.js'
+import { grade, origin, skew, bend } from '../scene/geography/hennepin.js'
 
 test('each carriageway reaches the crown and both approaches on the paved profile', () => {
   for (const side of [-1, 1]) {

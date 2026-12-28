@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { batch, V } from './model.js'
-import { directions, grade, outer, station } from './alignment.js'
+import { directions, grade, outer, station } from './geography/hennepin.js'
 
 export function lamps(parent) {
   const details = batch(parent)

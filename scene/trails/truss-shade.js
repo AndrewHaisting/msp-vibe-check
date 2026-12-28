@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 
 export function trussShade(scene) {
   const canvas = document.createElement('canvas')

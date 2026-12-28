@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { shadowTarget } from './library/depth.js'
-import { toSun } from './sky.js'
+import { toSun } from './environment/sky.js'
 
 export function signShadows(renderer, group) {
   const size = 1792

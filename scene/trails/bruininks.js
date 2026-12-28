@@ -1,11 +1,11 @@
-import { ground } from '../river/ground.js'
+import { ground } from '../geography/ground.js'
 import { deckFloor } from '../geography/floors.js'
 import { CatmullRomCurve3, ShapeUtils, Vector2, Vector3 } from 'three'
-import { universityFrame, towardCampus } from './campus.js'
+import { universityFrame, towardCampus } from '../geography/campus.js'
 import { drum, plane, rectangle } from '../library/profiles.js'
 import { orient, ring, trim } from './craft.js'
 import { lettering, signFrame } from './markers.js'
-import { markStrip } from './lines.js'
+import { markStrip } from '../geography/lines.js'
 import { curtain } from './curtain.js'
 const silver = 0xbcbab5,
   iron = 0x43484b

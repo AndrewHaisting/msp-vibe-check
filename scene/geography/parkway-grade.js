@@ -1,5 +1,5 @@
 import { MathUtils } from 'three'
-import { first, last, edgeZ, walkY, landY, roadZ, roadY, roadHalf, quayEnd, shelfY } from './profile.js'
+import { first, last, edgeZ, walkY, landY, roadZ, roadY, roadHalf, quayEnd, shelfY } from './parkway.js'
 
 const { lerp, smoothstep } = MathUtils
 export const backZ = x => roadZ(x) + roadHalf(x) + 5.14

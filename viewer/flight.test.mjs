@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { grade, origin, outer, skew } from '../scene/alignment.js'
+import { grade, origin, outer, skew } from '../scene/geography/hennepin.js'
 import { constrain } from '../scene/navigation.js'
 import { level } from '../scene/river/course.js'
 import { createFlight } from './flight.js'

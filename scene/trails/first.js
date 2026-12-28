@@ -1,5 +1,5 @@
-import { firstPoint, westFrame } from './third-grades.js'
-import { ground } from '../river/ground.js'
+import { firstPoint, westFrame } from '../geography/third-grades.js'
+import { ground } from '../geography/ground.js'
 import { signFrame } from './markers.js'
 import { streetPlate, stencil, trackMark } from './lanes.js'
 import { trim } from './craft.js'

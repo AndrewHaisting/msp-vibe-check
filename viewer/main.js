@@ -1,4 +1,4 @@
-import { environment } from '../scene/engine/sun.js'
+import { environment } from '../scene/environment/calendar.js'
 import { districtReload } from './reload.js'
 import { inspector } from './inspector.js'
 import { daylight } from './daylight.js'

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { nearDetail } from '../detail.js'
-import { hazeGLSL } from '../haze.js'
-import { sunGLSL } from './sun.js'
+import { hazeGLSL } from '../environment/haze.js'
+import { sunGLSL } from '../environment/sun.js'
 
 export function castPanel() {
   const width = 512,

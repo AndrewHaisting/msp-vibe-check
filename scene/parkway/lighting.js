@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { edgeZ, shelfY, walkY, corners } from './profile.js'
+import { edgeZ, shelfY, walkY, corners } from '../geography/parkway.js'
 
 const poles = [-27.8, -1.55, 24.6, 100.93, 127.57, corners[0], corners[3],
   197.19, 213.31, 229.58, 245.52, corners[4], corners[7],

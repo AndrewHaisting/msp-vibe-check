@@ -1,4 +1,4 @@
-import { ground } from '../river/ground.js'
+import { ground } from '../geography/ground.js'
 import { edges, guard, ring, shell, trim } from './craft.js'
 
 const cream = 0xede9d8,

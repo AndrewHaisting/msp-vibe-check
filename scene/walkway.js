@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { surface, seedRandom } from './model.js'
-import { directions, rail, start, end, pitch, firstPost, postSpacing } from './alignment.js'
+import { directions, rail, start, end, pitch, firstPost, postSpacing } from './geography/hennepin.js'
 import { assembly, cast } from './deck.js'
 import { nearDetail } from './detail.js'
 import { scrollwork } from './ironwork.js'

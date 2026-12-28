@@ -1,8 +1,8 @@
-import { environment } from './engine/sun.js'
+import { environment } from './calendar.js'
 import * as T from 'three'
 import { earthShader } from './earth.js'
-import { globeView, globeEdge, range } from './globe.js'
-import { V } from './model.js'
+import { globeView, globeEdge, range } from '../globe.js'
+import { V } from '../model.js'
 
 export const toSun = environment.light
 const sunU = Math.atan2(toSun.x, -toSun.z) / (2 * Math.PI)

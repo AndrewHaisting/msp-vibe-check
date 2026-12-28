@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { hazeGLSL } from '../haze.js'
-import { toSun } from '../sky.js'
+import { hazeGLSL } from '../environment/haze.js'
+import { toSun } from '../environment/sky.js'
 import { nearDetail } from '../detail.js'
 import { waveMap } from '../current.js'
-import { sunGLSL } from './sun.js'
+import { sunGLSL } from '../environment/sun.js'
 import paving from './deck.glsl'
 
 const vertexShader = `

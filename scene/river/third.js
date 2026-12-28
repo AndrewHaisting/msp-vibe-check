@@ -1,7 +1,7 @@
 import { surfacing } from '../trails/deck.js'
 import { castPanel, grilles } from '../trails/aluminum.js'
 import { trim as finishTrim } from '../trails/craft.js'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 import { deckFloor } from '../geography/floors.js'
 import { sides } from './spans.js'
 import { sections } from './profiles.js'

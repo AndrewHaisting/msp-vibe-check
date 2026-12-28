@@ -21,7 +21,7 @@ from scipy.spatial import cKDTree
 from paving import paving
 
 cache = Path(".overnight-viewer")
-folder = Path("scene/trails")
+folder = Path("scene/geography")
 
 
 def extract(pbf):

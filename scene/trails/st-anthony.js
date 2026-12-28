@@ -1,6 +1,6 @@
-import { ground } from '../river/ground.js'
+import { ground } from '../geography/ground.js'
 import { architecture, iron, steel } from '../library/architecture.js'
-import { mainPoint, mainFrame, mainBlock } from './main-street.js'
+import { mainPoint, mainFrame, mainBlock } from '../geography/main-street.js'
 import { trim } from './craft.js'
 import { plane, rectangle } from '../library/profiles.js'
 import { cinema } from './cinema.js'

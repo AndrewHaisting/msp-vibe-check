@@ -1,13 +1,13 @@
 import { crossingHeight } from './geography/floors.js'
-import { nicolletStreetFloor } from './river/rail-bed.js'
+import { nicolletStreetFloor } from './geography/rail-bed.js'
 import { climb, fieldOfView } from './ascent.js'
 import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
 import { MathUtils, Vector3 } from 'three'
-import { floorHeight } from './river/ground.js'
+import { floorHeight } from './geography/ground.js'
 import { surfaceLevel } from './river/course.js'
 import data from './river/terrain.json' with { type: 'json' }
-import { edgeZ, inlandZ, walkY, first, last, eyeHeight } from './parkway/profile.js'
-import { bend, grade, origin, outer, skew, start, end } from './alignment.js'
+import { edgeZ, inlandZ, walkY, first, last, eyeHeight } from './geography/parkway.js'
+import { bend, grade, origin, outer, skew, start, end } from './geography/hennepin.js'
 
 const { clamp } = MathUtils
 const cos = Math.cos(skew)

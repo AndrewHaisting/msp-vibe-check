@@ -1,13 +1,13 @@
-import { ground } from '../river/ground.js'
-import { museumFrame, toBluff, plazaPoint, fromPlaza } from './museum-site.js'
-import { terraceGrade } from './campus.js'
+import { ground } from '../geography/ground.js'
+import { museumFrame, toBluff, plazaPoint, fromPlaza } from '../geography/museum-site.js'
+import { terraceGrade } from '../geography/campus.js'
 import { stainless } from './stainless.js'
 import { folds } from './museum-folds.js'
 import { orient, trim } from './craft.js'
 import { plane, rectangle } from '../library/profiles.js'
 import { architecture } from '../library/architecture.js'
 import { signFrame, lettering } from './markers.js'
-import { markStrip } from './lines.js'
+import { markStrip } from '../geography/lines.js'
 
 const brick = 0xaa5032,
   steel = 0x999992,

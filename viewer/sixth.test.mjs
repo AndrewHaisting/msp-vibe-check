@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { strips } from '../scene/trails/lines.js'
-import { indexGround } from '../scene/river/ground.js'
+import { strips } from '../scene/geography/lines.js'
+import { indexGround } from '../scene/geography/ground.js'
 import { nearPlane } from '../scene/navigation.js'
 
 test('the two Sixth Avenue surfaces meet at one grade with their original road width', () => {

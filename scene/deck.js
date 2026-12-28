@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { nearDetail } from './detail.js'
 import { batch, V } from './model.js'
-import { grade, tilt, bend, drift } from './alignment.js'
+import { grade, tilt, bend, drift } from './geography/hennepin.js'
 
 export function assembly(parent, range) {
   const parts = batch(parent)

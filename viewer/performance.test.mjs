@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buildScene } from '../scene/build.mjs'
-import { haze } from '../scene/haze.js'
+import { haze } from '../scene/environment/haze.js'
 import { farPlane } from '../scene/navigation.js'
 import { route } from '../performance/route.mjs'
 import { analyze, replayIssues } from '../performance/motion.mjs'

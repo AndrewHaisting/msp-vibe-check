@@ -1,11 +1,11 @@
-import { ground } from '../river/ground.js'
-import { backZ } from './grade.js'
+import { ground } from '../geography/ground.js'
+import { backZ } from '../geography/parkway-grade.js'
 import { DataTexture, LinearFilter, MathUtils, RedFormat } from 'three'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 import { creatures } from './creatures.js'
 import { ironwork } from './iron.js'
 import { dig, footings } from './footings.js'
-import { paths, cutPaths } from './links.js'
+import { paths, cutPaths } from '../geography/parkway-paths.js'
 import { verge } from './verge.js'
 import { railing } from './railing.js'
 import { underpass } from './underpass.js'
@@ -13,7 +13,7 @@ import { spillLight } from './lighting.js'
 import {
   first, last, edgeZ, bankZ, corners, inlandZ, walkY, wallStart, wallEnd, landY, trailWest,
   trailEast, roadZ, roadHalf, roadY, median, quayEnd, basinZ, shelfY,
-} from './profile.js'
+} from '../geography/parkway.js'
 import { strips, stations } from './strips.js'
 import { paving, sidewalk, seatFinish, asphalt, stone, lawn, revetment, trail } from './pavement.js'
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { study, triangles } from './geometry.mjs'
 import { MeshBVH } from 'three-mesh-bvh'
 import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide, Scene } from 'three'
-import network from '../trails/network.json' with { type: 'json' }
+import network from '../geography/network.json' with { type: 'json' }
 
 const { lib, scene } = await study()
 const paving = new Scene()

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { batch, V, canvasMap, seedRandom, surface } from '../model.js'
 import { nearDetail } from '../detail.js'
-import { landY } from './profile.js'
+import { landY } from '../geography/parkway.js'
 import { paving } from './pavement.js'
 import { strips } from './strips.js'
 

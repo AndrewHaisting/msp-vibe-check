@@ -62,17 +62,19 @@ node performance/places.mjs .overnight-viewer/places.json graco bluff-park mille
 
 Choose a new location. Give the site a unique lowercase ID, [River](../scene/SURVEY.md) origin [x, z], heading around +Y in radians, and typical ground elevation `floor`. The compiler measures the footprint and cuts the surfaces at tile edges. Local Y stays at River elevation. Try a world pose with `?view=x,y,z,yaw,pitch,fov&sun=june`. Only field of view uses degrees.
 
+Use [geography](../scene/geography/) for survey data shared by more than one location or needed to shape terrain. Take heights from the [survey triangles](../scene/geography/heights.mjs) in a builder. Crossings share [floor lookup](../scene/geography/floors.js) with walking. The [path layout](../scene/geography/lines.js) supplies measured centerlines and widths. Keep buildings, fixtures and planting in their own places. [Sky, sunlight and the city maps](../scene/environment/) span the city.
+
 Use `local([x, y, z])` inside a builder to convert survey coordinates. [Stone Arch](../scene/places/stone-arch/recipe.mjs) shares its station line with the permanent bridge and its [paint coating](../scene/library/painted-steel.glsl) with Hennepin. [Placement tests](../viewer/author.test.mjs) check the transforms.
 
 Keep recipes deterministic with static local imports. The [compiler cache](../scene/engine/cache.mjs) checks imported files, compiler inputs and the models each district actually used. Files accumulate in `node_modules/.cache/river` until removed or a fresh `npm ci`. Use `RIVER_WORKERS=2 npm run viewer` to split cold misses. Test shared edits with [cache tests](../viewer/cache.test.mjs).
 
-Set Minneapolis time in Help or append `&when=2026-10-10T16:00` to a view. The first repeated hour wins. Spring gaps are invalid. [Environment](../scene/engine/sun.js) supplies true solar angles, a render light (minimum daylight 3°, fixed night direction), month and approximate canopy state. Use it at load time like [woodland](../scene/river/woodland.js). Species flower windows affect streamed placements. Weather, water and turf stay summery.
+Set Minneapolis time in Help or append `&when=2026-10-10T16:00` to a view. The first repeated hour wins. Spring gaps are invalid. [Environment](../scene/environment/calendar.js) supplies true solar angles, a render light (minimum daylight 3°, fixed night direction), month and approximate canopy state. Use it at load time like [woodland](../scene/river/woodland.js). Species flower windows affect streamed placements. Weather, water and turf stay summery.
 
 ### Walkable floors
 
 Use `make.floor([left, top, right, bottom], elevation)` for the walking surface of a slab or tread. Draw the actual slab as well. For a ramp pass four elevations in the order top left, top right, bottom left, bottom right. Use `{ opening: true }` as the third argument wherever the outdoor grade could protrude through the floor. Leave the opening clear of any paving you draw yourself. Separate places cannot claim overlapping ground or cut into each other’s surveys.
 
-Levels can stack. Keep individual risers below 36 cm. A level camera follows the surface down again. Vertical flight stays available. The [stairwell](../viewer/fixtures/stairwell.mjs) crosses two grid lines and includes a basement. [Walking checks](../viewer/walk.test.mjs) also replay the path from Tyler Street under the Crown sign and through the patio door to the bar.
+End a wall at the underside of its roof. Coincident top faces can show alternating materials when the compiler splits triangles. Levels can stack. Keep individual risers below 36 cm. A level camera follows the surface down again. Vertical flight stays available. The [stairwell](../viewer/fixtures/stairwell.mjs) crosses two grid lines and includes a basement. [Walking checks](../viewer/walk.test.mjs) also replay the path from Tyler Street under the Crown sign and through the patio door to the bar.
 
 ### Tyler Street
 

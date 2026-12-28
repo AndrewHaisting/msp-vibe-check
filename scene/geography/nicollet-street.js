@@ -1,4 +1,4 @@
-import { streetGrade, deckSections } from '../river/rail-bed.js'
+import { streetGrade, deckSections } from './rail-bed.js'
 
 export function streetBridge(visit) {
   for (const u of [0, -5.344, 5.344]) {

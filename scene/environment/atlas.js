@@ -1,6 +1,6 @@
 import { Box2, RepeatWrapping, Texture, Vector2 } from 'three'
 import { charts, overview, skylight } from './charts.js'
-import smallSkyURL from './assets/sky.jpg'
+import smallSkyURL from '../assets/sky.jpg'
 
 function layer(name) {
   const texture = new Texture()

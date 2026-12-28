@@ -1,12 +1,12 @@
-import { hazeGLSL } from './haze.js'
+import { hazeGLSL } from './environment/haze.js'
 import { compact } from './quality.js'
 import * as T from 'three'
 import { nearDetail } from './detail.js'
 import { sprig } from './sprig.js'
 import { canopyTransmission } from './library/transmission.js'
-import { gust } from './wind.js'
+import { gust } from './environment/wind.js'
 import { V, seedRandom } from './model.js'
-import { toSun } from './sky.js'
+import { toSun } from './environment/sky.js'
 import { signCenter } from './sign.js'
 
 function transmittance(stands, park) {

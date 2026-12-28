@@ -1,4 +1,4 @@
-import { trackBed } from './rail-bed.js'
+import { trackBed } from '../geography/rail-bed.js'
 import { MathUtils } from 'three'
 
 const sections = [

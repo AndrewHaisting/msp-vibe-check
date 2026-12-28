@@ -1,8 +1,8 @@
-import { fieldPoint, fieldElevation, fieldFrame } from './pitch.js'
-import { ground } from '../river/ground.js'
+import { fieldPoint, fieldElevation, fieldFrame } from '../geography/pitch.js'
+import { ground } from '../geography/ground.js'
 import { sides } from '../river/spans.js'
 import { plane, rectangle, drum } from '../library/profiles.js'
-import { markStrip } from './lines.js'
+import { markStrip } from '../geography/lines.js'
 import { trim } from './craft.js'
 
 const white = 0xdcdedc,

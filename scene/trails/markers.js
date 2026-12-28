@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 import { nearDetail } from '../detail.js'
-import { poolsGLSL } from './light.js'
-import { sunGLSL } from './sun.js'
-import { hazeGLSL } from '../haze.js'
+import { poolsGLSL } from '../environment/path-light.js'
+import { sunGLSL } from '../environment/sun.js'
+import { hazeGLSL } from '../environment/haze.js'
 
 export function lettering(ctx, text, x, y, width, height, tint, weight = 700) {
   ctx.save()

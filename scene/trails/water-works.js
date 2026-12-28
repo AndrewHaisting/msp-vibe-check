@@ -1,11 +1,11 @@
-import { parkFloor } from '../parkway/grade.js'
-import { ground } from '../river/ground.js'
+import { parkFloor } from '../geography/parkway-grade.js'
+import { ground } from '../geography/ground.js'
 import { seedRandom } from '../model.js'
 import { shade, looseFurniture } from './patio.js'
 import { trim } from './craft.js'
 import { plane, rectangle } from '../library/profiles.js'
 import { lettering } from '../library/type.js'
-import { millFrame, plazaPoint } from './columbia.js'
+import { millFrame, plazaPoint } from '../geography/columbia.js'
 
 const cream = 0xd2b997,
   ashlar = 0xafa692,

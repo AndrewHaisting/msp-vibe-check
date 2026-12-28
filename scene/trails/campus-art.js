@@ -1,6 +1,6 @@
 import { lettering, signFrame } from './markers.js'
 import { seedRandom } from '../model.js'
-import { universityFrame, walk } from './campus.js'
+import { universityFrame, walk } from '../geography/campus.js'
 
 const themes = [
   ['#293049', '#66bdbc', '#ffca7a', '#f6715e', '#f3ebd1'],

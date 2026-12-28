@@ -8,9 +8,9 @@ import {
   crossGrade,
   terraceGrade,
   universityFrame,
-} from './campus.js'
-import { plazaPoint } from './museum-site.js'
-import { markStrip } from './lines.js'
+} from '../geography/campus.js'
+import { plazaPoint } from '../geography/museum-site.js'
+import { markStrip } from '../geography/lines.js'
 import { trim } from './craft.js'
 import { deckFloor } from '../geography/floors.js'
 import { globe } from './campus-rail.js'

@@ -2,8 +2,8 @@ import * as T from 'three'
 import { waveMap } from '../current.js'
 import { seedRandom } from '../model.js'
 import { nearDetail } from '../detail.js'
-import { markStrip } from './lines.js'
-import { gardenX, gardenZ, gu, gv, terrace } from './grades.js'
+import { markStrip } from '../geography/lines.js'
+import { gardenX, gardenZ, gu, gv, terrace } from '../geography/grades.js'
 import { trim } from './craft.js'
 
 const granite = 0x999795,

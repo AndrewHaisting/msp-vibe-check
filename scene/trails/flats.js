@@ -3,8 +3,8 @@ import { trim, orient } from './craft.js'
 import { drum, plane, rectangle } from '../library/profiles.js'
 import { lettering, signFrame } from './markers.js'
 import { deckFloor } from '../geography/floors.js'
-import { ground } from '../river/ground.js'
-import { flatsFrame, flatsGrid, dockLevel, lip, courtGrid, shelterFloors } from './landing.js'
+import { ground } from '../geography/ground.js'
+import { flatsFrame, flatsGrid, dockLevel, lip, courtGrid, shelterFloors } from '../geography/bohemian-flats.js'
 
 const dark = 0x383638,
   silver = 0x969697,

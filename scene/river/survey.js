@@ -1,8 +1,8 @@
-import { mapShader } from '../earth.js'
-import { streetsUV } from '../streets.js'
-import cityDepth from '../city-depth.glsl'
+import { mapShader } from '../environment/earth.js'
+import { streetsUV } from '../environment/street-map.js'
+import cityDepth from '../environment/city-depth.glsl'
 import upland from './upland.glsl'
-import { toSun } from '../sky.js'
+import { toSun } from '../environment/sky.js'
 
 export function district(maps, shadows, night) {
   return {

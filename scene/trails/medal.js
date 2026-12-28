@@ -1,8 +1,8 @@
 import { seedRandom } from '../model.js'
-import { ground } from '../river/ground.js'
+import { ground } from '../geography/ground.js'
 import { drum } from '../library/profiles.js'
 import { trim } from './craft.js'
-import { markStrip } from './lines.js'
+import { markStrip } from '../geography/lines.js'
 
 const seats = [
   [1344.9, -196.3, -0.503],

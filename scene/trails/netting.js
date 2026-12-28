@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { nearDetail } from '../detail.js'
-import { sunGLSL } from './sun.js'
+import { sunGLSL } from '../environment/sun.js'
 
 const vertexShader = `
   attribute vec4 twine;

@@ -1,14 +1,14 @@
-import { underWashington } from './campus.js'
+import { underWashington } from '../geography/campus.js'
 import { litSeat } from './medal.js'
 import { byOverlook } from './garden.js'
-import { station, offset } from './raceway.js'
-import sites from './features.json' with { type: 'json' }
-import { ground } from '../river/ground.js'
+import { station, offset } from '../geography/raceway.js'
+import sites from '../geography/features.json' with { type: 'json' }
+import { ground } from '../geography/ground.js'
 import { surfaceLevel } from '../river/course.js'
 import { nearDetail } from '../detail.js'
-import { inPark } from '../parkway/grade.js'
+import { inPark } from '../geography/parkway-grade.js'
 import { seedRandom } from '../model.js'
-import { strips, onStrip } from './lines.js'
+import { strips, onStrip } from '../geography/lines.js'
 
 const green = 0x21483f,
   iron = 0x363938,

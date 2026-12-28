@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { nearDetail } from './detail.js'
 import { V, seedRandom } from './model.js'
-import { directions, pitch, station, tilt, outer, inner, grade } from './alignment.js'
+import { directions, pitch, station, tilt, outer, inner, grade } from './geography/hennepin.js'
 import { assembly, cast } from './deck.js'
 import { steelFinish } from './steel-light.js'
 

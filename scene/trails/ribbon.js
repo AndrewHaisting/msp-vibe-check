@@ -1,4 +1,4 @@
-import { nearbyFaces } from '../river/ground.js'
+import { nearbyFaces } from '../geography/ground.js'
 
 export function drape(emit) {
   const q = new Float64Array(12)

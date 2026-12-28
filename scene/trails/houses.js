@@ -1,7 +1,7 @@
-import { onStrip } from './lines.js'
+import { onStrip } from '../geography/lines.js'
 import plan from '../plan.json' with { type: 'json' }
 import heights from '../roofs.json' with { type: 'json' }
-import { ground } from '../river/ground.js'
+import { ground } from '../geography/ground.js'
 import { seedRandom } from '../model.js'
 import { ring, trim, edges } from './craft.js'
 

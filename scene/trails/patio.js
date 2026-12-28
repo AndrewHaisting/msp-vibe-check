@@ -3,7 +3,7 @@ import { edges, ring } from './craft.js'
 import { seedRandom } from '../model.js'
 import { iron, steel } from '../library/architecture.js'
 import { signFrame, lettering as ink } from './markers.js'
-import { mainFrame, mainPoint } from './main-street.js'
+import { mainFrame, mainPoint } from '../geography/main-street.js'
 
 const linen = 0xe8d3ac,
   wine = 0x9f2e28,

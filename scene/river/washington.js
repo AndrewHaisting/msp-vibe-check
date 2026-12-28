@@ -1,12 +1,12 @@
 import { web, sections } from './profiles.js'
 import { sides, signals } from './spans.js'
-import { markStrip } from '../trails/lines.js'
+import { markStrip } from '../geography/lines.js'
 import { deckFloor } from '../geography/floors.js'
 import { surfacing } from '../trails/deck.js'
 import { overhead } from './campus-hall.js'
 import { barrier, campusMarkings } from '../trails/campus-rail.js'
 import { doorsteps } from '../trails/campus-ends.js'
-import { universityFrame, eastEnd, westEnd, walk, roadway, onCampus, northEdge } from '../trails/campus.js'
+import { universityFrame, eastEnd, westEnd, walk, roadway, onCampus, northEdge } from '../geography/campus.js'
 
 const maroon = 0x932c3b,
   wine = 0x62202e,

@@ -1,11 +1,11 @@
-import { overlays } from '../river/ground.js'
-import { ground } from '../river/ground.js'
+import { overlays } from '../geography/ground.js'
+import { ground } from '../geography/ground.js'
 import { sides } from '../river/spans.js'
 import { plane, rectangle, drum } from '../library/profiles.js'
 import { lettering, signFrame } from './markers.js'
 import { architecture } from '../library/architecture.js'
 import { trim, orient } from './craft.js'
-import { markStrip } from './lines.js'
+import { markStrip } from '../geography/lines.js'
 
 const stone = 0xcdb99a,
   white = 0xd6cfc2,

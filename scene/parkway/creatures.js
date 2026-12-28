@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { batch, V, surface } from '../model.js'
-import { toSun } from '../sky.js'
-import { inlandZ, slopeAt, walkY } from './profile.js'
+import { toSun } from '../environment/sky.js'
+import { inlandZ, slopeAt, walkY } from '../geography/parkway.js'
 import { castings } from './castings.js'
 
 function patina(map) {

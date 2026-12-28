@@ -69,7 +69,7 @@ PLANTINGS = [
 
 def fit(data):
     program = """
-      import { bankZ, walkY, landY } from './parkway/profile.js'
+      import { bankZ, walkY, landY } from './geography/parkway.js'
       const stems = JSON.parse(process.argv[1])
       const line = []
       for(let i = -500; i <= 3450; i++) line.push([i/10,bankZ(i/10),walkY(i/10)])
