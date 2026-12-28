@@ -209,6 +209,19 @@ const fragmentShader = sunGLSL + `
           float flicker=texture2D(noiseMap,uv*2.517).a;
           color*=mix(vec3(1.),vec3(.188,.421,.136)*(.35+1.174*flicker+.067*chip.y),cover);
         }
+        if(abs(bond-.462)<.0002){
+          vec2 q=uv+chip.xy*.0021;
+          vec3 gravel=texture2D(ballast,q*.68).rgb;
+          vec3 fine=texture2D(ballast,vec2(q.x*.83+q.y*.56,q.y*.83-q.x*.56)*3.06).rgb;
+          float shell=texture2D(ballast,q*vec2(.16,.29)).r;
+          float grit=gravel.r-.23;
+          float pit=1.-smoothstep(.097,.161,gravel.r*.65+fine.r*.35);
+          float calcite=smoothstep(.3,.52,gravel.g*.6+fine.r*.4);
+          float fade=1.-smoothstep(.008,.091,length(fwidth(uv)));
+          float scale=clamp(.985+.86*grit+.82*(fine.r-.23)+.52*(shell-.23)-.22*pit+.106*calcite,.57,1.34);
+          float deposit=smoothstep(.041,.28,.62-wash+grit*.56);
+          color*=mix(vec3(1.),mix(vec3(1.,.982,.945),vec3(.93,.792,.61),deposit*.55)*scale,fade);
+        }
       }else if(courseType>3.2){
         float join=abs(fract(site.y/1.91+.016*grain.x+.5)-.5);
         float run=smoothstep(.541,.809,wash+.168*grain.x+.06*chip.y);

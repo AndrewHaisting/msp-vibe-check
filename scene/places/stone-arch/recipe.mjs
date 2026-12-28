@@ -5,7 +5,7 @@ import { PAINTED_STEEL } from '../../library/mason.js'
 function ironwork({ make, local }) {
   for (let i = 1; i < bays.length; i++) {
     const a = bays[i - 1], b = bays[i]
-    const { center, h, count } = railSection(a, b)
+    const { center, h, count, base } = railSection(a, b)
     for (const side of [-1, 1]) {
       const ends = [a, b].map(atStone).map(row => local(row.point(side * (row.width - center), h)))
       const at = (j, y) => ends[0].map((v, k) => v + (ends[1][k] - v) * j / count + (k === 1 ? y : 0))
@@ -25,8 +25,10 @@ function ironwork({ make, local }) {
       make.beam(PAINTED_STEEL, at(0, -.066), at(count, -.066), .097, .149, 0x95432e, i, undefined, 31)
       make.beam(PAINTED_STEEL, at(0, .007), at(count, .007), .127, .006, 0x773825, i, undefined, 35)
       const posts = count + Number(i === bays.length - 1)
-      for (let j = 0; j < posts; j++)
+      for (let j = 0; j < posts; j++) {
         make.place('postCap', at(j, .033), .038, j, 1, { yaw })
+        make.place('postShoe', at(j, base - h), .084, j, 1, { yaw: 0 })
+      }
     }
   }
 }

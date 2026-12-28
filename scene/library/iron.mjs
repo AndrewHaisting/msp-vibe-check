@@ -15,6 +15,25 @@ export function postCap(make) {
   make.detail(.009, () => make.box(PAINTED_STEEL, -.088, .088, .002, .007, -.088, .088, rim, 48, 35))
 }
 
+export function postShoe(make) {
+  make.box(PAINTED_STEEL, -.114, .114, .002, .008, -.114, .114, 0x402924, 83, 76)
+  make.box(PAINTED_STEEL, -.111, .111, .008, .035, -.111, .111, iron, 13, 53)
+  make.box(PAINTED_STEEL, -.106, .106, .035, .038, -.106, .106, oxide, 54, 84)
+  make.box(PAINTED_STEEL, -.067, .067, .038, .045, -.067, .067, iron, 86, 41)
+  for (const x of [-.081, .081]) for (const z of [-.081, .081]) {
+    const seed = (x > 0 ? 21 : 45) + (z > 0 ? 31 : 19)
+    make.drum(STEEL, x, .038, .043, z, .021, 0x553730, 12, seed, 63)
+    make.drum(GALVANIZED, x, .043, .061, z, .0163, 0x756253, 6, seed, 58)
+    make.drum(STEEL, x, .061, .071, z, .0096, 0x584238, 10, seed, 46)
+    make.detail(.002, () => {
+      for (let j = 0; j < 4; j++) {
+        const y = .062 + j * .0023
+        make.drum(GALVANIZED, x, y, y + .001, z, .0103, 0x978778, 12, seed, 37)
+      }
+    })
+  }
+}
+
 export function lampStandard(make) {
   const profile = (tint, rows, wear = 35) => turned(make, PAINTED_STEEL, [0, 0, 0], rows, tint, 20, 71, wear, true)
   make.box(PAINTED_STEEL, -.132, .132, .004, .081, -.132, .132, iron, 7, 57)

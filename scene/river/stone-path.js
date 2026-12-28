@@ -110,13 +110,8 @@ function railing(fine, frame, a, b, count, sign) {
     const j = k / count
     const light = Math.exp(-9 * ((rhythm(a + (b - a) * j) % 1) - 0.5) ** 2)
     post(frame, oxide, j, base, h + 0.033, 0.121, 0.116 - 0.083 * light)
-    post(fine, iron, j, base, base + 0.037, 0.224)
-    post(fine, lacquer, j, h + 0.031, h + 0.061, 0.16, 0.1)
-    for (const [dy, paint] of [
-      [0.076, iron],
-      [0.098, 0xb19c82],
-    ])
-      post(fine, paint, j, base + 0.019, base + 0.056, 0.032, 0.024, dy)
+    post(fine, iron, j, base, base + 0.029, 0.209)
+    post(fine, lacquer, j, h + 0.022, h + 0.032, 0.117, 0.1)
     if (k < count)
       for (let s = 1; s < 14; s++)
         post(
