@@ -114,5 +114,6 @@ function wharf({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 3,
   id: 'rice-riverwalk', origin: [-280, 166], floor: 1.2,
 }, { skin: wharf })

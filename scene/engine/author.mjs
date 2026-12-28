@@ -12,7 +12,7 @@ import { species } from '../library/species.mjs'
 export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   const { model, packets } = patterns()
   const print = signWriter(recipe.local)
-  const landscape = plots(), primitives = [], decks = []
+  const marks = [], primitives = [], decks = []
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = [], claims = []
@@ -24,6 +24,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
       const source = file ? file + ' · ' + build.name : build.name
       const trace = () => placementSource(source)
       const make = mason(trace)
+      const landscape = plots(marks, trace)
       const light = {
         row(at) {
           if (at.length !== 3 || !at.every(Number.isFinite)) throw Error('Invalid lamp at ' + trace())
@@ -88,5 +89,5 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   }
   recipe(group)
   print.finish()
-  return { packets, fixtures, emitters, rowLights, imprints, trees, blocks, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
+  return { packets, fixtures, emitters, rowLights, imprints, trees, blocks, lettering, parts, primitives, decks, marks, placements, flora, rooms, walks, claims }
 }

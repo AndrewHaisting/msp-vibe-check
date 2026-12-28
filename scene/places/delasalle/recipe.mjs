@@ -507,5 +507,6 @@ function yard(site, fine, landscape) {
 }
 
 export const site = definePlace({
+  plantingOrder: 2,
   id: 'delasalle', origin: [-84, -55], floor: 8.2,
 }, { skin: [schoolGrounds, schoolWing] })

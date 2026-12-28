@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from 'three'
+import { margins } from './margins.js'
 import { fieldTurf } from './pitch.js'
 import features from './features.json' with { type: 'json' }
 import { shoulders, pavement } from './paving.js'
@@ -162,6 +163,19 @@ function network() {
     add(place, { start, end, kind, origin: start, dx, dz, radius, taper: (width - radius) / length })
   })
   return reaches
+}
+
+let borders
+export function walkMargins(name) {
+  if (!borders) {
+    borders = new Map()
+    margins((index, a, b, half) => {
+      const owner = nearestWalk((a.x + b.x) / 2, (a.z + b.z) / 2)
+      if (!borders.has(owner)) borders.set(owner, [])
+      borders.get(owner).push([index, a, b, half])
+    })
+  }
+  return borders.get(name) ?? []
 }
 
 let routes

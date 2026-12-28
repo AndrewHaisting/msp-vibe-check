@@ -373,5 +373,6 @@ function northLoop({ make, landscape, signs }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 4,
   id: 'north-loop-playground', origin: logFrame.slice(0, 2), heading: Math.atan2(logFrame[2], logFrame[3]), floor: h,
 }, { skin: northLoop })

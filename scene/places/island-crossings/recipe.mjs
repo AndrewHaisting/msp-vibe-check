@@ -221,5 +221,6 @@ function paintedCut({ stamp }, landscape) {
 
 const [x, z] = world(0, -145)
 export const site = definePlace({
+  plantingOrder: 1,
   id: 'island-crossings', origin: [x, z], heading: Math.atan2(islandRail[2], islandRail[3]), floor: railHeight(-145),
 }, { skin: crossings })

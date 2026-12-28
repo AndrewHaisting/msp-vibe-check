@@ -263,7 +263,7 @@ function batches(scene, mat, shape, capacities) {
   })
 }
 
-export function woodland(scene, atlas, bark, time, night) {
+export function woodland(scene, atlas, bark, time, night, plan) {
   const focus = { value: 1 }
   const mat = new T.ShaderMaterial({
     side: T.DoubleSide,
@@ -395,9 +395,9 @@ export function woodland(scene, atlas, bark, time, night) {
     const y = ground(x, z)
     if (y > surfaceLevel(x, z) + .16) plant(x, y, z, h, .87 + shore() * .28, .67 + shore() * .33, false)
   }
-  for (const [x, z, h, w] of scene.userData.gardens)
+  for (const { data: [x, z, h, w] } of plan.gardens)
     plant(x, ground(x, z), z, h, w, .72, true)
-  for (const [x, y, z, h, w, shrub] of scene.userData.plantings)
+  for (const { data: [x, z, y, h, w, shrub] } of plan.plantings)
     plant(x, y, z, h, w, .81, shrub, true)
   const groups = Array.from({ length: 4 }, (_, k) =>
     batches(scene, mat, sapling(k, k === 3), [15000, 6000, 2300, 950]),

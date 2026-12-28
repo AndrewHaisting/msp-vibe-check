@@ -19,8 +19,5 @@ export function lightField(scene) {
     const n = 2 * (y * width + x) + channel
     pixels[n] = Math.min(255, pixels[n] + value)
   })
-  const gardens = (scene.userData.gardens = [])
-  const grasses = (scene.userData.grasses = [])
-  const plantings = (scene.userData.plantings = [])
-  return { dab, pool, gardens, grasses, plantings }
+  return { dab, pool }
 }

@@ -516,5 +516,6 @@ function stAnthony({ make, landscape, signs }) {
 
 const court = mainPoint(-147, -6)
 export const site = definePlace({
+  plantingOrder: 13,
   id: 'st-anthony-main', origin: [court.x, court.z], heading: Math.atan2(mainFrame[2], mainFrame[3]), floor: 4.1,
 }, { skin: stAnthony })

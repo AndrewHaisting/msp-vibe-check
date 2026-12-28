@@ -256,5 +256,6 @@ function village({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 6,
   id: 'island-homes', origin: [-365, -72], floor: 10.3,
 }, { skin: village })

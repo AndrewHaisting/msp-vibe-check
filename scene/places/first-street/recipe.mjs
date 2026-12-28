@@ -143,5 +143,6 @@ function firstStreet({ make, landscape, signs }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 12,
   id: 'first-street', origin: westFrame.slice(0, 2), heading: Math.atan2(westFrame[2], westFrame[3]), floor: 13.2,
 }, { skin: firstStreet })

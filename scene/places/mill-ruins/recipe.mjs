@@ -419,5 +419,6 @@ function ruins({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 10,
   id: 'mill-ruins', origin: [cx, cz], heading: Math.atan2(across, along), floor: -0.39,
 }, { skin: ruins })

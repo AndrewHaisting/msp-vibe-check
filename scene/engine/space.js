@@ -48,7 +48,7 @@ export function anchors(sites, tiles) {
       const inside = point.x >= left && point.x < right && point.z >= top && point.z < bottom
       const distance = inside ? -1 : tile.box.distanceToPoint(point)
       if (streamed === home?.streamed && distance >= home.distance) continue
-      homes.set(id, { key: tile.key, streamed, distance })
+      homes.set(id, { key: tile.key, tile, streamed, distance })
     }
   }
   return homes

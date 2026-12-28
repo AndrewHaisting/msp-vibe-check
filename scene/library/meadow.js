@@ -1,5 +1,4 @@
-import { sites } from '../engine/catalog.js'
-import { parcels } from '../engine/coverage.js'
+import { pickMeadow } from './pick-meadow.js'
 import { environment } from '../environment/calendar.js'
 import * as T from 'three'
 import { plazaLocal } from '../geography/columbia.js'
@@ -7,10 +6,10 @@ import { ground } from '../geography/ground.js'
 import { surfaceLevel } from '../river/course.js'
 import { compact } from '../quality.js'
 import { seedRandom } from '../model.js'
-import { verge } from '../library/verge.js'
+import { verge } from './verge.js'
 import { gust } from '../environment/wind.js'
 import { shadeGLSL } from '../environment/woodland-shade.js'
-import { onStrip, strips } from '../geography/lines.js'
+import { stripIndex } from '../geography/lines.js'
 import { inPark } from '../geography/parkway-grade.js'
 
 const vertexShader =
@@ -42,11 +41,10 @@ const vertexShader =
     gl_Position = projectionMatrix*modelViewMatrix*vec4(site,1.);
   }`
 
-export function meadow(scene, night, clock) {
+export function meadow(scene, night, clock, plan, resident) {
   const random = seedRandom(2639)
-  const paved = parcels(sites.filter(site => site.vergeCut).map(site => ({
-    ...site, coverage: site.vergeCut, surround: undefined,
-  })))
+  const { paved } = plan
+  const { onStrip } = stripIndex()
   const grasses = verge((x, z) => {
     if (x > 561 && x < 618 && z > 51 && z < 91) {
       const [u, v] = plazaLocal(x, z)
@@ -56,17 +54,11 @@ export function meadow(scene, night, clock) {
     const y = ground(x, z)
     if (y >= surfaceLevel(x, z) + .07) return y
   })
-  strips((type, half, line) => {
-    if (type === 6 || type === 16 || line[0].y !== null) return
-    for (let i = 1; i < line.length; i++) {
-      const a = line[i - 1]
-      if (a.x < -1160 || a.x > 2310 || a.z < -1540 || a.z > 510) continue
-      grasses.edge(a, line[i], half, type >= 3)
-    }
-  })
-  for (const [x, z, height, angle] of scene.userData.grasses)
-    if (!paved(x, z)) grasses.plant(x, ground(x, z), z, height, angle)
+  plan.borders(grasses.edge)
+  for (const { data: [x, z, height, angle], owner } of plan.grasses)
+    if (!paved(x, z)) grasses.plant(x, ground(x, z), z, height, angle, owner)
   const geometry = new T.InstancedBufferGeometry()
+  geometry.instanceCount = 0
   const positions = []
   for (let j = 0; j < (compact ? 9 : 16); j++) {
     const a = j * 2.4,
@@ -131,6 +123,11 @@ export function meadow(scene, night, clock) {
   mesh.layers.set(1)
   mesh.frustumCulled = false
   mesh.name = 'Grass along the paths'
+  const sources = []
+  const shape = geometry.attributes.position.array
+  const memory = shape.byteLength + data.array.byteLength
+  mesh.raycast = (caster, hits) => pickMeadow(caster, hits, mesh, data.array, shape, sources, clock.value, environment.month)
+  resident.share(mesh, memory)
   scene.add(mesh)
   let lastX, lastZ, filling
   scene.userData.meadow = ({ position: { x, y, z } }, settle) => {
@@ -144,7 +141,7 @@ export function meadow(scene, night, clock) {
     }
     lastX = x
     lastZ = z
-    const { count, pending } = grasses.collect(x, z, data.array, settle ? Infinity : performance.now() + 1)
+    const { count, pending } = grasses.collect(x, z, data.array, settle ? Infinity : performance.now() + 1, sources)
     filling = pending
     geometry.instanceCount = count
     mesh.visible = count > 0

@@ -48,7 +48,7 @@ export function modelBounds(pages) {
   return result
 }
 
-export function measure(site, { rows, primitives, marks, pixels, placements, lettering, clip, walks, emitters, rowLights, imprints, trees, blocks, graded, decks }, sizes) {
+export function measure(site, { rows, primitives, marks, borders, pixels, placements, lettering, clip, walks, emitters, rowLights, imprints, trees, blocks, graded, decks }, sizes) {
   const { world, local } = frame(site)
   const box = emptyBox(), bounds = emptyBox()
   function point(x, y, z) {
@@ -115,6 +115,19 @@ export function measure(site, { rows, primitives, marks, pixels, placements, let
       point(x, high, z)
     }
   }
+  for (const [left, top, right, bottom] of borders ?? []) {
+    for (const a of [left, right]) for (const b of [top, bottom]) {
+      const [x, z] = local(a, b)
+      point(x, site.floor, z)
+    }
+  }
+  for (const [, kind, u, v, ...data] of marks ?? []) {
+    const [x, z] = local(u, v)
+    const y = kind === 'tree' ? data[0] : site.floor
+    const height = kind === 'tree' ? data[1] : kind === 'clear' ? 0 : data[0]
+    point(x, y, z)
+    point(x, y + height, z)
+  }
   if (graded) {
     for (const [, , x, z] of clippedArea(site.surround ?? site.coverage, clip, world))
       point(x, site.ground(x, z), z)
@@ -125,10 +138,6 @@ export function measure(site, { rows, primitives, marks, pixels, placements, let
   if (!Number.isFinite(box[0])) {
     if (pixels) for (const index of pixels) {
       const [x, z] = local(left + .5 + index % width, top + .5 + Math.floor(index / width))
-      point(x, site.floor, z)
-    }
-    for (const [, , u, v] of marks ?? []) {
-      const [x, z] = local(u, v)
       point(x, site.floor, z)
     }
   }

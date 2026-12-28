@@ -185,5 +185,6 @@ function flats({ make, landscape, local, signs }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 5,
   id: 'bohemian-flats', origin: flatsGrid.forward(0, 38), heading: Math.atan2(flatsFrame[2], flatsFrame[3]), floor: -19.8,
 }, { skin: flats })

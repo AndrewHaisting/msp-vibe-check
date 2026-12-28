@@ -130,5 +130,6 @@ function brownstone({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 7,
   id: 'grove-street-flats', origin: groveFrame.slice(0, 2), heading: Math.atan2(groveFrame[2], groveFrame[3]), floor: 7.8,
 }, { skin: brownstone })

@@ -1,9 +1,9 @@
-import { seedLandscape } from './engine/landscape.js'
+import { plantingPlan } from './engine/landscape.js'
 import { lightPassage } from './geography/plymouth.js'
 import { markers } from './trails/markers.js'
 import { trussShade } from './trails/truss-shade.js'
 import { lightField } from './environment/path-light.js'
-import { meadow } from './trails/meadow.js'
+import { meadow } from './library/meadow.js'
 import { reservePavement } from './geography/paving.js'
 import { clearStrips, markStrip } from './geography/lines.js'
 import { talus } from './river/talus.js'
@@ -23,27 +23,17 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   const field = lightField(scene)
   const signs = markers(scene, night)
   const works = structures(scene, trussShade(scene), signs)
-  seedLandscape(field, 'island-crossings', 'delasalle-stadium', 'delasalle')
-  seedLandscape(field, 'halls-lighthouse', 'boom-shelters', 'boom-marina', 'boom-playground')
+  const plan = plantingPlan(resident, markStrip)
   lightPassage(field)
-  seedLandscape(field, 'rice-riverwalk', 'north-loop-playground')
-  seedLandscape(field, 'bohemian-landing', 'bohemian-flats')
-  seedLandscape(field, 'island-homes')
-  seedLandscape(field, 'grove-street-flats', 'nicollet-inn', 'friendship-bell', 'nicollet-pavilion')
-  seedLandscape(field, 'mill-ruins', 'mills', 'guthrie', 'water-works')
-  seedLandscape(field, 'pillsbury', 'main-stairs', 'first-street', 'st-anthony-main')
-  seedLandscape(field, 'remembrance-garden', 'gold-medal-park')
-  seedLandscape(field, 'weisman', 'bruininks')
-  seedLandscape(field, 'education-sciences', 'main-energy-plant')
   city(scene, maps, shadows, resident, night)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
-  const animate = riparianForest(scene, foliage)
+  const animate = riparianForest(scene, foliage, plan)
   works.shade.value = scene.userData.woodlandShade
   banks(scene, m, texture)
   const stones = talus(scene, geo)
   const clock = { value: 0 }
-  meadow(scene, night, clock)
+  meadow(scene, night, clock, plan, resident)
   signs.finish()
   clearStrips()
   let phase

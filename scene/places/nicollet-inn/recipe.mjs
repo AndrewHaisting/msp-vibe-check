@@ -229,5 +229,6 @@ function inn({ make, landscape, signs }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 8,
   id: 'nicollet-inn', origin: hotelFrame.slice(0, 2), heading: Math.atan2(hotelFrame[2], hotelFrame[3]), floor: 3.42,
 }, { skin: inn })

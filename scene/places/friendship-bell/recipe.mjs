@@ -128,5 +128,6 @@ function friendship({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 9,
   id: 'friendship-bell', origin: bellFrame.slice(0, 2), heading: Math.atan2(bellFrame[2], bellFrame[3]), floor: 4.29,
 }, { skin: friendship })

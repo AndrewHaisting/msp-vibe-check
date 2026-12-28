@@ -1,4 +1,4 @@
-import { walkSurvey } from '../geography/walks.mjs'
+import { walkSurvey, walkMargins } from '../geography/walks.mjs'
 import { drape } from '../geography/ribbon.js'
 import { prepareTerrain } from '../geography/heights.mjs'
 
@@ -15,8 +15,9 @@ function heightOffset(kind) {
   return .013 + kind * .0026
 }
 
-export function pave({ make, local }, path) {
+export function pave({ make, local, landscape }, path) {
   prepareTerrain()
+  for (const margin of walkMargins(path)) landscape.margin(...margin)
   let run, vertices, indices
   const draw = drape((p, n) => {
     const { origin, dx, dz, kind, radius, taper } = run

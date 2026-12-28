@@ -156,5 +156,6 @@ function remembrance({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 14,
   id: 'remembrance-garden', origin: [gardenX, gardenZ], heading: Math.atan2(gv, gu), floor: grade,
 }, { skin: [remembrance, cascade] })

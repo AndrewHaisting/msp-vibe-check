@@ -337,5 +337,6 @@ function powerPlant({ make, landscape, local, signs }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 19,
   id: 'main-energy-plant', origin: plantFrame.slice(0, 2), heading: Math.atan2(plantFrame[2], plantFrame[3]), floor: 3.7,
 }, { skin: powerPlant })

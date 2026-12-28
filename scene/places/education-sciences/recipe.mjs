@@ -239,5 +239,6 @@ function sciences({ make, landscape, signs }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 18,
   id: 'education-sciences', origin: schoolFrame.slice(0, 2), heading: Math.atan2(schoolFrame[2], schoolFrame[3]), floor: 4.03,
 }, { skin: sciences })

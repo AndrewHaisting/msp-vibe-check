@@ -199,12 +199,12 @@ function plant(tree) {
   }
 }
 
-export function riparianForest(scene, { atlas, bark, blades }) {
+export function riparianForest(scene, { atlas, bark, blades }, planters) {
   const time = { value: 0 },
     night = { value: 0 }
   const stands = new Map()
   const wood = barkMaterial(bark, time, night)
-  const shade = woodland(scene, atlas, bark, time, night)
+  const shade = woodland(scene, atlas, bark, time, night, planters)
   const { tree, finish } = nursery(scene, wood, stands, shade)
   plant(tree)
   for (const [x, z, top] of [

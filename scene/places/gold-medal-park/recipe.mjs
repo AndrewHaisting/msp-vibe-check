@@ -218,5 +218,6 @@ function goldMedal({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 15,
   id: 'gold-medal-park', origin: [1244, -208], floor: 14.24,
 }, { skin: goldMedal })

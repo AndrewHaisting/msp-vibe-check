@@ -108,10 +108,15 @@ export function residentTiles(tiles, sites) {
       parent.add(mesh)
     }
   }
+  function share(mesh, memory) {
+    objects.add(mesh)
+    cost.memory += memory
+    cost.draws = objects.size
+  }
   function inspect(ray, hits) {
     for (const mesh of objects) {
       if (mesh.layers.mask && mesh.visible && mesh.parent.visible) mesh.raycast(ray, hits)
     }
   }
-  return { tiles, sites, add, cost, active, owners, mount, inspect }
+  return { tiles, sites, add, share, cost, active, owners, mount, inspect }
 }

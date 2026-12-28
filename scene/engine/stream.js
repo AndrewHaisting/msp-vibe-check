@@ -86,10 +86,9 @@ export function stream(parent, tools) {
       const foliage = list => JSON.stringify(list.filter(t => t.trees).map(t => [t.key, t.trees]))
       if (foliage(tiles) !== foliage(replacements)) return false
     }
-    if (tiles.some(tile => tile.land) || replacements.some(tile => tile.land)) {
-      const marks = list => JSON.stringify(list.flatMap(tile => tile.land ?? []))
-      if (marks(tiles) !== marks(replacements)) return false
-    }
+    const gardens = list => JSON.stringify(list.filter(t => t.land || t.margins).map(t => [t.key, t.land, t.margins]))
+    if (gardens(tiles) !== gardens(replacements)) return false
+    if (next.some((site, i) => site.plantingOrder !== sites[i].plantingOrder)) return false
     tools.sun?.reset()
     imprints.reset()
     stable = null
@@ -295,6 +294,7 @@ export function stream(parent, tools) {
     const { key, streamed } = home
     if (streamed) return Boolean(active.get(key)?.pieces?.some(p => p.part.id === id && p.block?.mounted))
     if (resident?.active.get(key)?.owners.has(id)) return true
+    if (home.tile.land?.some(([owner]) => owner === id) || home.tile.margins?.some(([owner]) => owner === id)) return true
     if (trees?.active.get(key)?.meshes.some(mesh => mesh.userData.source.page.owners.includes(id))) return true
     return Boolean(ground.active.get(key)?.meshes?.some(m => m.userData.source.page.owners.includes(id)))
   }
@@ -399,6 +399,7 @@ export function stream(parent, tools) {
       skyline.inspect(ray, hits)
       if (!hits.length) return
       const hit = hits.reduce((a, b) => a.distance <= b.distance ? a : b)
+      if (hit.detail) return hit.detail
       if (hit.distant) return hit.distant
       if (hit.object.userData.source.page?.attributes)
         return shapeSource(hit.object.userData.source.page, hit, hit.object.userData.source)

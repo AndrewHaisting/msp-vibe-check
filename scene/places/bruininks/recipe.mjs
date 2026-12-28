@@ -345,5 +345,6 @@ function bruininks({ make, landscape, signs }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 17,
   id: 'bruininks', origin: towardCampus(a, b), heading: Math.atan2(universityFrame[2], universityFrame[3]), floor: 6.015,
 }, { skin: bruininks })

@@ -3,7 +3,7 @@ import { random } from './plants.js'
 const cell = n => Math.floor(n / 16)
 const key = (i, j) => i * 65536 + j
 
-function roots(row, patch, sample) {
+function roots(row, owners, patch, sample) {
   const { x, z, dx, dz, length, side, change, flowering } = patch
   const seed = Math.imul(Math.round(x * 100), 16777619) ^ Math.round(z * 100) ^ side
   const roll = random(seed)
@@ -18,6 +18,7 @@ function roots(row, patch, sample) {
     const height = (tall ? .19 + .25 * roll() : .049 + .067 * roll()) * (.86 + .14 * tuft)
     const angle = 6.28 * roll()
     row.push(u, y, v, height, Math.cos(angle), Math.sin(angle))
+    owners.push(patch.owner)
   }
 }
 
@@ -25,11 +26,11 @@ export function verge(sample) {
   const cells = new Map(), cache = new Map()
   function at(x, z) {
     const id = key(cell(x), cell(z))
-    if (!cells.has(id)) cells.set(id, { patches: [], fixed: [] })
+    if (!cells.has(id)) cells.set(id, { patches: [], fixed: [], owners: [] })
     return cells.get(id)
   }
 
-  function edge(a, b, half, flowering) {
+  function edge(a, b, half, flowering, owner) {
     const length = b.station - a.station
     if (!(length > 0)) return
     const dx = (b.x - a.x) / length, dz = (b.z - a.z) / length
@@ -41,16 +42,18 @@ export function verge(sample) {
       for (let t = 0; t < length - 1e-7; t += step) {
         const x = a.x + t * ux - side * dz * width, z = a.z + t * uz + side * dx * width
         const bucket = at(x + .5 * step * ux, z + .5 * step * uz)
-        bucket.patches.push({ x, z, dx, dz, change, side, length: step, flowering })
+        bucket.patches.push({ x, z, dx, dz, change, side, length: step, flowering, owner })
       }
     }
   }
 
-  function plant(x, y, z, height, angle) {
-    at(x, z).fixed.push(x, y, z, -height, Math.cos(angle), Math.sin(angle))
+  function plant(x, y, z, height, angle, owner) {
+    const bucket = at(x, z)
+    bucket.owners.push(owner)
+    bucket.fixed.push(x, y, z, -height, Math.cos(angle), Math.sin(angle))
   }
 
-  function collect(x, z, output, deadline = Infinity) {
+  function collect(x, z, output, deadline = Infinity, sources) {
     const cx = cell(x), cz = cell(z)
     let n = 0, pending = false
     for (let r = 0; r <= 3; r++)
@@ -60,19 +63,21 @@ export function verge(sample) {
           const id = key(cx + i, cz + j)
           const bucket = cells.get(id)
           if (!bucket) continue
-          let row = cache.get(id)
-          if (!row) {
+          let group = cache.get(id)
+          if (!group) {
             if (performance.now() >= deadline) {
               pending = true
               continue
             }
-            const data = bucket.fixed.slice()
-            for (const patch of bucket.patches) roots(data, patch, sample)
-            row = new Float32Array(data)
-            cache.set(id, row)
+            const data = bucket.fixed.slice(), owners = bucket.owners.slice()
+            for (const patch of bucket.patches) roots(data, owners, patch, sample)
+            group = { row: new Float32Array(data), owners }
+            cache.set(id, group)
           }
+          const { row, owners } = group
           for (let p = 0; p < row.length && n < output.length; p += 6) {
             if ((x - row[p]) ** 2 + (z - row[p + 2]) ** 2 > 37 ** 2) continue
+            if (sources) sources[n / 6] = owners[p / 6]
             for (let k = 0; k < 6; k++) output[n++] = row[p + k]
           }
         }

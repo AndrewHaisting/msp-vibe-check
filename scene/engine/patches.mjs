@@ -23,6 +23,16 @@ export function paintPaths(marks, side, cell) {
       stroke = [Number(kind === 'pool'), ...args]
       if (kind === 'shade') brush.dab(...args)
       else brush.pool(...args)
+    } else if (kind === 'margin') {
+      const [x, z, index, a, b, u, v, r, source] = args
+      const tile = at(x, z)
+      const spans = tile.margins ??= []
+      if (spans.at(-1)?.[0] !== source) spans.push([source])
+      const span = spans.at(-1)
+      if (span.at(-1) === index) span[span.length - 1]++
+      else span.push(index, index + 1)
+      const bounds = tile.borders ??= []
+      bounds.push([Math.min(a, u) - r, Math.min(b, v) - r, Math.max(a, u) + r, Math.max(b, v) + r])
     } else {
       const tile = at(args[0], args[1])
       tile.marks ??= []

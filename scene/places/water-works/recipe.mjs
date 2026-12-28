@@ -321,5 +321,6 @@ function waterWorks({ make, landscape }) {
 }
 
 export const site = definePlace({
+  plantingOrder: 11,
   id: 'water-works', origin: millFrame.slice(0, 2), heading: Math.atan2(millFrame[2], millFrame[3]), floor: 2.34,
 }, { skin: waterWorks })

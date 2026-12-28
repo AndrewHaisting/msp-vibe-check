@@ -34,9 +34,9 @@ function save(packets, name, bytes) {
   return './' + key
 }
 
-function validate({ id, origin, heading, floor, coverage, surround, vergeCut, shadowArea, hold = 1 }) {
+function validate({ id, origin, heading, floor, coverage, surround, vergeCut, shadowArea, plantingOrder = 0, hold = 1 }) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid place ' + id)
-  if (origin?.length !== 2 || ![...origin, heading, floor, hold].every(Number.isFinite) || hold < 1)
+  if (origin?.length !== 2 || ![...origin, heading, floor, hold, plantingOrder].every(Number.isFinite) || hold < 1)
     throw Error('Invalid frame for ' + id)
   for (const area of [coverage, surround, vergeCut, shadowArea]) {
     if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
@@ -145,7 +145,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
       blocks: cell.blocks, roofs: cell.roofs,
       resident: residentPages(cell.primitives.filter(item => item.layout.resident), packets),
       meshes: batches(cell.primitives.filter(item => !item.layout.resident)),
-      marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
+      margins: cell.margins, marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
       trees: cell.trees, imprints: cell.imprints, placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
@@ -239,7 +239,7 @@ export function planTiles(records) {
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
-  const land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = [], roofs = []
+  const margins = [], land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = [], roofs = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   const lit = [], detail = []
@@ -263,11 +263,13 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const [i, { fixtures }] of layers.entries()) {
-    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, trees: grove, blocks: plans, roofs: skyline, resident: fixed, ...input } = inputs[i]
+    const { surfaces, meshes, marks, margins: borders, light, distant, decks, rowLights: lamps, trees: grove, blocks: plans, roofs: skyline, resident: fixed, ...input } = inputs[i]
     if (skyline) roofs.push(...skyline)
     if (plans) blocks.push(...plans)
     if (fixed) resident.push([input.id, fixed])
-    if ((plans || fixed) && !surfaces.spans.length && !meshes && !marks && !input.survey && !input.lettering.length &&
+    if (borders) for (const span of borders) margins.push([input.id, ...span])
+    if (marks) land.push([input.id, marks])
+    if ((plans || fixed || marks || borders) && !surfaces.spans.length && !meshes && !input.survey && !input.lettering.length &&
         !input.placements.length && !input.walks && !input.imprints && !distant && !decks && !lamps && !grove && !light) continue
     if (decks) walks.push(...decks)
     if (lamps) rowLights.push(...lamps)
@@ -276,7 +278,6 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       for (const surface of ['branch', 'pocket', 'spray', 'sprig']) programs.add('shape/color/' + surface)
       programs.add('shape/mesh/treeBark')
     }
-    if (marks) land.push([input.id, marks])
     if (distant) shapes.push(...distant)
     const included = new Map()
     const pages = surfacePages(rows(surfaces), (data, raw) => {
@@ -333,7 +334,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     roofs: roofs.length ? roofs : undefined, resident: resident.length ? resident : undefined, blocks: blocks.length ? blocks : undefined,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     rowLights: rowLights.length ? rowLights : undefined, trees: trees.length ? trees : undefined,
-    land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
+    margins: margins.length ? margins : undefined, land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }
 }
 
