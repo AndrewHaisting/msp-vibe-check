@@ -6,18 +6,31 @@ const forward = [0, 1, 2, 0, 2, 3], back = [0, 2, 1, 0, 3, 2]
 const metal = { instanceMatrix: 16, instanceColor: 3, finish: 4 }
 const masonry = { position: 3, normal: 3, coating: 3, finish: 4, panelAt: 2 }
 
-export function sections(geometry, origin, { range = 0, water = level(...origin), cast = true, reflect = !range } = {}) {
+function surveyFrame([x, z, dx = 0, dz = 1], [u, v], heading) {
+  const s = Math.sin(heading), c = Math.cos(heading)
+  const rotation = Math.atan2(dx, dz) - heading
+  if (x === u && z === v && !rotation) return
+  return new Matrix4().makeRotationY(rotation).setPosition((x - u) * c - (z - v) * s, 0, (x - u) * s + (z - v) * c)
+}
+
+export function sections(geometry, origin, heading, {
+  survey, range = 0, water = level(...(survey ?? origin)), cast = true, reflect = !range,
+} = {}) {
+  const frame = survey && surveyFrame(survey, origin, heading)
+  const direction = new Vector3(), point = new Vector3()
   const matrix = new Matrix4(), color = new Color()
   const axis = new Vector3(), side = new Vector3(), rise = new Vector3()
   const d1 = new Vector3(), d2 = new Vector3(), normal = new Vector3(), center = new Vector3()
   const boxes = { surface: 'section', instance: 'box', attributes: metal, range, cast, reflect }
+  const plates = { ...boxes, surface: 'riveted' }
   const profiles = { surface: 'profile', attributes: masonry, cast, reflect: true }
   function save(tint, light = 1, glow = 0, stone = 0) {
     const data = new Float32Array(23)
+    if (frame) matrix.premultiply(frame)
     matrix.toArray(data)
     color.set(tint).toArray(data, 16)
     data.set([glow, light, stone, water], 19)
-    geometry(boxes, data)
+    geometry(stone < 0 ? plates : boxes, data)
   }
   function box(tint, u, y, t, w, h, d, light, glow, stone) {
     matrix.makeScale(w, h, d).setPosition(u, y, t)
@@ -51,9 +64,14 @@ export function sections(geometry, origin, { range = 0, water = level(...origin)
     const data = new Float32Array(60)
     for (let i = 0; i < 4; i++) {
       const k = i * 15
-      points[i].toArray(data, k)
       const faceNormal = normals?.[i] ?? normal
-      faceNormal.toArray(data, k + 3)
+      if (frame) {
+        point.copy(points[i]).applyMatrix4(frame).toArray(data, k)
+        direction.copy(faceNormal).transformDirection(frame).toArray(data, k + 3)
+      } else {
+        points[i].toArray(data, k)
+        faceNormal.toArray(data, k + 3)
+      }
       color.toArray(data, k + 6)
       data.set([i > 1 ? far : glow, light, stone, water, +(i === 1 || i === 2), +(i >= 2)], k + 9)
     }

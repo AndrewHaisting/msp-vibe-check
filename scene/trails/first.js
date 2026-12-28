@@ -2,7 +2,7 @@ import { firstPoint, westFrame } from '../geography/third-grades.js'
 import { ground } from '../geography/ground.js'
 import { signFrame } from './markers.js'
 import { streetPlate, stencil, trackMark } from './lanes.js'
-import { trim } from './craft.js'
+import { trim } from '../library/craft.js'
 
 const green = 0x253b35,
   base = 0x46403b,

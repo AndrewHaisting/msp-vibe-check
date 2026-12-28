@@ -1,5 +1,4 @@
 import { seedLandscape } from './engine/landscape.js'
-import { waterWorks } from './trails/water-works.js'
 import { islandTip } from './trails/island-tip.js'
 import { northLoop } from './trails/north-loop.js'
 import { lightPassage } from './geography/plymouth.js'
@@ -16,8 +15,6 @@ import { stadium } from './trails/stadium.js'
 import { netting } from './trails/netting.js'
 import { crossings as railCrossings } from './trails/rail-crossing.js'
 import { markers } from './trails/markers.js'
-import { goldMedal } from './trails/medal.js'
-import { remembrance } from './trails/garden.js'
 import { trussShade } from './trails/truss-shade.js'
 import { village } from './trails/houses.js'
 import { boom } from './trails/boom.js'
@@ -53,14 +50,12 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   flats(works, field, wire, signs)
   village(works, field)
   islandTip(works,field,signs)
-  seedLandscape(field)
-  waterWorks(works,field)
+  seedLandscape(field, 'mill-ruins', 'mills', 'guthrie', 'water-works')
   pillsbury(works, field)
   mainStairs(works, field)
   firstStreet(works,field,signs)
   stAnthony(works, field, signs)
-  remembrance(scene, works, field)
-  goldMedal(works, field)
+  seedLandscape(field, 'remembrance-garden', 'gold-medal-park')
   weisman(scene, works, maps, signs, field)
   bruininks(scene, works, maps, signs, field)
   powerPlant(works, field, wire, signs)

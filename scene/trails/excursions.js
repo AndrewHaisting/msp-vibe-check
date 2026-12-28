@@ -1,5 +1,5 @@
 import { drum, plane, rectangle } from '../library/profiles.js'
-import { orient } from './craft.js'
+import { orient } from '../library/craft.js'
 import { lettering, signFrame } from './markers.js'
 import { dockLevel, flatsFrame } from '../geography/bohemian-flats.js'
 const white = 0xf5f3e7,

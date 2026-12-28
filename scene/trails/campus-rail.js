@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { trim } from './craft.js'
+import { trim } from '../library/craft.js'
 import { sides } from '../river/spans.js'
 import { eastEnd, westEnd, universityFrame, onCampus, northEdge, walk } from '../geography/campus.js'
 import { lettering, signFrame } from './markers.js'

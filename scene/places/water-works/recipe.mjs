@@ -1,11 +1,11 @@
-import { parkFloor } from '../geography/parkway-grade.js'
-import { ground } from '../geography/ground.js'
-import { seedRandom } from '../model.js'
-import { shade, looseFurniture } from './patio.js'
-import { trim } from './craft.js'
-import { plane, rectangle } from '../library/profiles.js'
-import { lettering } from '../library/type.js'
-import { millFrame, plazaPoint } from '../geography/columbia.js'
+import { definePlace } from '../define.mjs'
+import { parkFloor } from '../../geography/parkway-grade.js'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { seedRandom } from '../../library/random.js'
+import { shade, looseFurniture } from '../../library/patio.js'
+import { plane, rectangle } from '../../library/profiles.js'
+import { lettering } from '../../library/type.js'
+import { millFrame, plazaPoint } from '../../geography/columbia.js'
 
 const cream = 0xd2b997,
   ashlar = 0xafa692,
@@ -91,7 +91,7 @@ function arch(site, fine, x, z, radius, y, top, wall, levels, door) {
     0.096,
   )
 }
-function pavilion(site, fine, field) {
+function pavilion(site, fine, landscape) {
   function wall(l, r, y, b, v, t, color = cream, stone = 2.078) {
     site.box(color, (l + r) * 0.5, (b + y) * 0.5, (v + t) * 0.5, r - l, b - y, t - v, 1, 0, stone)
   }
@@ -167,9 +167,9 @@ function pavilion(site, fine, field) {
     fine.box(0xe2ae7d, x, 3.386, -1.32, 0.124, 0.039, 0.124, 1, 0.35)
   }
   site.box(concrete, 5.04, 2.309, 0.173, 3.992, 0.128, 1.366, 1, 0, 3)
-  for (const x of [4.961, 11.15, 19.24]) field.pool(...plazaPoint(x, -0.5), 1.11)
+  for (const x of [4.961, 11.15, 19.24]) landscape.pool(...plazaPoint(x, -0.5), 1.11)
 }
-function terrace(site, fine, field) {
+function terrace(site, fine, landscape) {
   const rng = seedRandom(10604)
   site.box(ashlar, -12.729, 3.922, 6.118, 25.395, 6.081, 11.96, 1, 0, 2.25)
   site.box(concrete, -12.73, 6.98, 5.483, 25.617, 0.195, 12.619, 0.97, 0.01, 3)
@@ -219,10 +219,10 @@ function terrace(site, fine, field) {
     for (const x of [-7.58, -4.64, -1.642]) looseFurniture(site, fine, x, v, 7.093, 0.41 + i * 1.2 + x)
     const u = -3.21 - i * 3.75
     looseFurniture(site, fine, u, -2.64, 2.371, 0.21 - i * 0.79)
-    field.dab(...plazaPoint(u, -2.64), 1.49, 0.38)
+    landscape.shade(...plazaPoint(u, -2.64), 1.49, 0.38)
   }
 }
-function terraces(site, fine, field) {
+function terraces(site, fine, landscape) {
   const stairs = (a, b, y, h, n) => {
     const d = (b - a) / n,
       rise = (h - y) / n
@@ -283,7 +283,7 @@ function terraces(site, fine, field) {
   }
   const random = seedRandom(56)
   for (let i = 0; i < 19; i++)
-    field.gardens.push([...plazaPoint(-65.55 + random() * 2.46, 2 + random() * 9), 0.939, 0.836])
+    landscape.garden(...plazaPoint(-65.55 + random() * 2.46, 2 + random() * 9), 0.939, 0.836)
   for (const [u, v, h] of [
     [-15.51, -9.315, 19.21],
     [-3.422, -8.9, 7.5],
@@ -295,13 +295,13 @@ function terraces(site, fine, field) {
     [32.34, 6.2, 7.316],
   ]) {
     const [x, z] = plazaPoint(u, v)
-    field.plantings.push([x, height(u, v) - 0.157, z, h, 1, false])
-    field.dab(x, z, h * 0.36, 0.46)
+    landscape.tree(x, height(u, v) - 0.157, z, h, 1, false)
+    landscape.shade(x, z, h * 0.36, 0.46)
   }
   for (const u of [-56, -48, -39, -23, -12, -8, 1]) {
     const v = u < -29 ? -9.21 : -9.32
     const [x, z] = plazaPoint(u, v)
-    field.plantings.push([x, height(u, v) - 0.07, z, 0.94, 2.27, true])
+    landscape.tree(x, height(u, v) - 0.07, z, 0.94, 2.27, true)
   }
   for (const u of [-46, -21, 1.84]) {
     const v = -10.934,
@@ -309,15 +309,17 @@ function terraces(site, fine, field) {
     site.box(0x45403d, u, y + 2.31, v, 0.112, 4.67, 0.112)
     site.box(0x353337, u, y + 4.73, v, 0.824, 0.13, 0.51)
     fine.box(amber, u, y + 4.668, v, 0.748, 0.056, 0.438, 1, 3.51)
-    field.pool(...plazaPoint(u, v), 1.22)
+    landscape.pool(...plazaPoint(u, v), 1.22)
   }
 }
-export function waterWorks(works, field) {
-  const site = works.site('Water Works', ...millFrame)
-  const fine = works.site('Columbia Terrace', ...millFrame)
-  pavilion(site, fine, field)
-  terrace(site, fine, field)
-  terraces(site, fine, field)
-  site.finish()
-  trim(fine, 267)
+function waterWorks({ make, landscape }) {
+  const site = make.sections()
+  const fine = make.sections({ range: 267 })
+  pavilion(site, fine, landscape)
+  terrace(site, fine, landscape)
+  terraces(site, fine, landscape)
 }
+
+export const site = definePlace({
+  id: 'water-works', origin: millFrame.slice(0, 2), heading: Math.atan2(millFrame[2], millFrame[3]), floor: 2.34,
+}, { skin: waterWorks })

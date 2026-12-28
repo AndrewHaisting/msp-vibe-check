@@ -1,5 +1,5 @@
 import { ground } from '../geography/ground.js'
-import { edges, guard, ring, shell, trim } from './craft.js'
+import { edges, guard, ring, shell, trim } from '../library/craft.js'
 
 const cream = 0xede9d8,
   brick = 0x945c41,

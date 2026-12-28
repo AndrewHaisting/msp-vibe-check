@@ -3,7 +3,7 @@ import { ground } from '../geography/ground.js'
 import { sides } from '../river/spans.js'
 import { plane, rectangle, drum } from '../library/profiles.js'
 import { markStrip } from '../geography/lines.js'
-import { trim } from './craft.js'
+import { trim } from '../library/craft.js'
 
 const white = 0xdcdedc,
   steel = 0x898c89,

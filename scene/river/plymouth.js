@@ -2,7 +2,7 @@ import { graco, rice, passage, plymouthFrame, plymouth } from '../geography/plym
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
 import { markStrip } from '../geography/lines.js'
-import { trim } from '../trails/craft.js'
+import { trim } from '../library/craft.js'
 import { stencil, trackMark } from '../trails/lanes.js'
 import { signals, sides } from './spans.js'
 import { toSun } from '../environment/sky.js'

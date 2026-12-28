@@ -1,3 +1,4 @@
+import { differences } from './difference.mjs'
 import { recorder } from './record.mjs'
 import { poses } from './approach.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -10,31 +11,6 @@ const [folder, mode = 'both', against, clock = 'fixed'] = process.argv.slice(2)
 if (!folder || !['frames', 'timing', 'both'].includes(mode)) throw Error('Supply a new folder and optionally frames, timing or both, followed by a reference folder')
 if (!['fixed', 'wall'].includes(clock)) throw Error('Choose fixed or wall for image timing')
 await mkdir(folder)
-async function differences({ image, old, width, height, count }) {
-  const load = async source => {
-    const img = new Image()
-    img.src = source
-    await img.decode()
-    const pen = new OffscreenCanvas(img.width, img.height).getContext('2d', { willReadFrequently: true })
-    pen.drawImage(img, 0, 0)
-    return pen
-  }
-  const a = await load(image), b = await load(old)
-  const frames = []
-  for (let i = 0; i < count; i++) {
-    const area = [i % 4 * width, Math.floor(i / 4) * height, width, height]
-    const left = a.getImageData(...area).data, right = b.getImageData(...area).data
-    let changed = 0, total = 0
-    for (let j = 0; j < left.length; j += 4) {
-      const d = Math.max(Math.abs(left[j] - right[j]), Math.abs(left[j + 1] - right[j + 1]), Math.abs(left[j + 2] - right[j + 2]))
-      if (d > 20) changed++
-      total += d
-    }
-    frames.push({ fraction: changed / (width * height), mean: total / (width * height) })
-  }
-  return frames
-}
-
 await withServer(async server => {
   for (const profile of Object.keys(profiles)) for (const night of [false, true]) {
     const key = profile + (night ? '-night' : '-day')

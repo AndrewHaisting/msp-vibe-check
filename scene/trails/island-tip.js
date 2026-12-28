@@ -1,7 +1,7 @@
 import { groveFrame, hotelFrame, pavilionFrame, bellFrame, groveGrade } from '../geography/island-yards.js'
 import { ground } from '../geography/ground.js'
 import { project } from '../geography/alignment.js'
-import { trim, orient } from './craft.js'
+import { trim, orient } from '../library/craft.js'
 import { drum, plane, rectangle } from '../library/profiles.js'
 import { lettering } from '../library/type.js'
 import { signFrame, lettering as paint } from './markers.js'

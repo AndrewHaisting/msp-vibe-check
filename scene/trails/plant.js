@@ -4,7 +4,7 @@ import { architecture } from '../library/architecture.js'
 import { drum, plane, rectangle } from '../library/profiles.js'
 import { markStrip } from '../geography/lines.js'
 import { ground } from '../geography/ground.js'
-import { orient, trim } from './craft.js'
+import { orient, trim } from '../library/craft.js'
 import { signFrame, lettering } from './markers.js'
 const red = 0x884832,
   brick = 0x995c44,

@@ -13,6 +13,13 @@ node performance/mill.mjs .overnight-viewer/flight-current both .overnight-viewe
 
 The [cameras](views.mjs) include the viewer stops plus approaches, skyline, deck, trail and detail views. Each camera gets an afternoon and a night frame at 1600 × 900. For a smaller comparison, append a regular expression matching camera names to the second reference command, for example `'guthrie|mill|ruins|gold-medal'`. The opening mesh inventory includes hidden and instanced geometry.
 
+To step sideways at walking speed across a particular view, use the same camera name in both checkouts. [Stride](stride.mjs) renders 64 consecutive poses per lighting condition at 960 × 540, spaced 25 mm apart, equivalent to 1.5 m/s at 60 Hz. It follows the camera right vector at fixed elevation. The PNG sheets hold the frames reduced to 320 × 180. Use the flight benchmark to measure timing.
+
+```sh
+RIVER_BASE="$original" node performance/stride.mjs .overnight-viewer/stride-010 '' 'memorial-cascade|owamni-entry'
+node performance/stride.mjs .overnight-viewer/stride .overnight-viewer/stride-010 'memorial-cascade|owamni-entry'
+```
+
 The [walk sampler](walk.mjs) also replays both banks, crossing decks and their approaches from the path network. It takes the middle of equal subsegments no longer than a metre. A digest records the route coordinates and nominal elevation. Each height is the constrained camera Y in millimetres when descending from normal eye height toward the route. The [recorded heights](010-routes.json) came from 010 on Chrome. Use `node scene/tools/trails.mjs --check` to test mesh support separately. The original east bank has a 2.7 m gap near Nicollet and 12.2 m of obstructions in that check.
 
 [Mill District](mill.mjs) replays a continuous 1,624-frame approach at 60 Hz in the compact and desktop benchmark profiles. The path looks down into Mill Ruins Park, tracks past the mills at about 12 m/s and climbs toward the Guthrie before turning back. The `timing` pass checks full-resolution frame intervals and submission cost without readback. The separate `frames` pass draws each pose at the profile resolution and saves reduced PNGs, four frames per row, up to 16 per sheet. The filename gives the first frame, starting at zero. Use `both` for the full check.

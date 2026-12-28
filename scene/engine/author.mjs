@@ -7,7 +7,7 @@ import { ShapeUtils, Vector2 } from 'three'
 import { mason } from '../library/mason.js'
 import { species } from '../library/species.mjs'
 
-export function author(recipe, { origin = [0, 0] } = {}) {
+export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   const landscape = plots(), primitives = []
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
@@ -36,7 +36,7 @@ export function author(recipe, { origin = [0, 0] } = {}) {
         return item
       }
       make.geometry = (style, data, index) => primitives.push(primitive(style, data, index, trace()))
-      make.sections = options => sections(make.geometry, origin, options)
+      make.sections = options => sections(make.geometry, origin, heading, options)
       make.floor = (...args) => walks.push(walkSurface(...args))
       make.place = place
       make.plant = (id, at, height, seed, { width, yaw, observation } = {}) => {

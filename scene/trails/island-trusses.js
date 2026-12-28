@@ -1,4 +1,4 @@
-import { trim } from './craft.js'
+import { trim } from '../library/craft.js'
 
 const sides = [-1, 1]
 

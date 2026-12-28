@@ -1,5 +1,5 @@
 import { bindReveal, revealTest } from '../engine/reveal.js'
-import storefront from '../trails/storefront.glsl'
+import storefront from './storefront.glsl'
 import { shadeGLSL } from '../environment/woodland-shade.js'
 import { sunGLSL } from '../environment/sun.js'
 import { hazeGLSL } from '../environment/haze.js'

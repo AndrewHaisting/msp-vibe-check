@@ -12,7 +12,7 @@ import {
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
 import { stencil, trackMark } from '../trails/lanes.js'
-import { trim } from '../trails/craft.js'
+import { trim } from '../library/craft.js'
 import { markStrip } from '../geography/lines.js'
 import { toSun } from '../environment/sky.js'
 import { sides } from './spans.js'

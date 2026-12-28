@@ -3,7 +3,7 @@ import plan from '../plan.json' with { type: 'json' }
 import heights from '../roofs.json' with { type: 'json' }
 import { ground } from '../geography/ground.js'
 import { seedRandom } from '../model.js'
-import { ring, trim, edges } from './craft.js'
+import { ring, trim, edges } from '../library/craft.js'
 
 const west = new Set([81047099, 81047136, 81047137, 81047160, 81047164, 494550353])
 const garages = new Set([

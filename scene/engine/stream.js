@@ -45,7 +45,7 @@ export function stream(parent, tools) {
   let stable
   let frames = drawingFrames(sites)
   let search = tileIndex(tiles)
-  let clearances = spatialIndex(sites, 128)
+  let clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
   let homes = anchors(sites, tiles)
   const cache = pool({
     fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry, capacity,
@@ -93,7 +93,7 @@ export function stream(parent, tools) {
     frames = drawingFrames(sites)
     skyline.replace(ranges)
     search = tileIndex(tiles)
-    clearances = spatialIndex(sites, 128)
+    clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
     homes = anchors(sites, tiles)
     return true
   }

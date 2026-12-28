@@ -132,6 +132,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   if (!fragments.size) throw Error('No geometry or floors in ' + site.id)
   const descriptor = {
     ...site, extent: extent(whole), bounds, models, graded: ground ? true : undefined,
+    closeFocus: placements.length || parts.some(part => part.position.length) || rooms.length ? true : undefined,
     bottom: walks?.filter(w => w.opening).reduce((h, w) => Math.min(h ?? Infinity, ...w.levels), undefined),
     openings: openings(walks, site, ground), roofs: roofBoxes(parts, site.coverage),
     pavingGrid: sampleGround(parts, site, ground),

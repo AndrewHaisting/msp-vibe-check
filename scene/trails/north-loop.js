@@ -1,5 +1,5 @@
 import { riceEdge, riceProfile, logFrame } from '../geography/rice.js'
-import { trim } from './craft.js'
+import { trim } from '../library/craft.js'
 import { markStrip } from '../geography/lines.js'
 import { drum } from '../library/profiles.js'
 import { signFrame, lettering } from './markers.js'

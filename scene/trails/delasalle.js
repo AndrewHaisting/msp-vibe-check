@@ -4,7 +4,7 @@ import { sides } from '../river/spans.js'
 import { plane, rectangle, drum } from '../library/profiles.js'
 import { lettering, signFrame } from './markers.js'
 import { architecture } from '../library/architecture.js'
-import { trim, orient } from './craft.js'
+import { trim, orient } from '../library/craft.js'
 import { markStrip } from '../geography/lines.js'
 
 const stone = 0xcdb99a,

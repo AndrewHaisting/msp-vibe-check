@@ -11,7 +11,7 @@ import {
 } from '../geography/campus.js'
 import { plazaPoint } from '../geography/museum-site.js'
 import { markStrip } from '../geography/lines.js'
-import { trim } from './craft.js'
+import { trim } from '../library/craft.js'
 import { deckFloor } from '../geography/floors.js'
 import { globe } from './campus-rail.js'
 

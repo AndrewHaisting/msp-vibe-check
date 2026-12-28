@@ -1,5 +1,5 @@
 import { ground } from '../geography/ground.js'
-import { trim, edges, ring } from './craft.js'
+import { trim, edges, ring } from '../library/craft.js'
 import { architecture, iron, metal, steel } from '../library/architecture.js'
 import { drum, plane, rectangle } from '../library/profiles.js'
 import { markStrip } from '../geography/lines.js'

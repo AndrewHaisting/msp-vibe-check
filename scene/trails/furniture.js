@@ -1,6 +1,5 @@
 import { underWashington } from '../geography/campus.js'
-import { litSeat } from './medal.js'
-import { byOverlook } from './garden.js'
+import { litSeat, byOverlook } from '../geography/gold-medal.js'
 import { station, offset } from '../geography/raceway.js'
 import sites from '../geography/features.json' with { type: 'json' }
 import { ground } from '../geography/ground.js'

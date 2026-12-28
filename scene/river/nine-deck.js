@@ -6,7 +6,7 @@ import { stencil, trackMark } from '../trails/lanes.js'
 import { lettering } from '../trails/markers.js'
 import { swan } from './stone-path.js'
 import { toSun } from '../environment/sky.js'
-import { trim } from '../trails/craft.js'
+import { trim } from '../library/craft.js'
 
 const rose = 0xb9879d,
   milk = 0xd6b0bf,

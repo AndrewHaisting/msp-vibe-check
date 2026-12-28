@@ -1,38 +1,12 @@
-import { seedRandom } from '../model.js'
-import { ground } from '../geography/ground.js'
-import { drum } from '../library/profiles.js'
-import { trim } from './craft.js'
-import { markStrip } from '../geography/lines.js'
-
-const seats = [
-  [1344.9, -196.3, -0.503],
-  [1328.5, -191.9, -0.475],
-  [1313.7, -176.5, -0.445],
-  [1300.2, -162.8, -0.463],
-  [1280.9, -161.2, -0.475],
-  [1264.1, -157.6, -0.512],
-  [1249.5, -141.7, -0.485],
-  [1228.8, -145.9, -0.511],
-  [1214.3, -133.3, -0.489],
-  [1202.2, -119.2, -0.499],
-  [1183.6, -112.9, -0.463],
-  [1258.2, -287.7, 2.676],
-  [1267.8, -304.2, 2.725],
-  [1237.6, -282.8, 2.695],
-  [1211.1, -259, 2.676],
-  [1189.9, -253.1, 2.698],
-  [1156.3, -206.1, 2.724],
-  [1143.8, -186.3, 2.694],
-  [1175.3, -247.5, 2.721],
-  [1161.5, -230.8, 2.694],
-]
-export function litSeat(x, z) {
-  return x > 1140 && x < 1350 && seats.some(([u, v]) => u === x && v === z)
-}
+import { definePlace } from '../define.mjs'
+import { seedRandom } from '../../library/random.js'
+import { terrainHeight as ground } from '../../geography/heights.mjs'
+import { drum } from '../../library/profiles.js'
+import { seats } from '../../geography/gold-medal.js'
 
 const metal = 0x423c38,
   terra = 0x894029
-function bench(site, field, x, z, angle, length = 3.73, lift) {
+function bench(site, landscape, x, z, angle, length = 3.73, lift) {
   const c = Math.cos(angle),
     s = Math.sin(angle)
   const y = lift ?? ground(x, z) + 0.067
@@ -60,15 +34,15 @@ function bench(site, field, x, z, angle, length = 3.73, lift) {
     }
   }
   for (let i = 0; i < 9; i++) slat(i % 3 ? 0x985e37 : 0x764730, 0.457, (i - 4) * 0.089, 0.071, 0.077)
-  field.dab(x, z, 2.64, 0.67)
+  landscape.shade(x, z, 2.64, 0.67)
   const a = p(-length * 0.5, 0, 0),
     b = p(length * 0.5, 0, 0)
-  markStrip({ x: a[0], z: a[2] }, { x: b[0], z: b[2] }, 0.89)
+  landscape.clear({ x: a[0], z: a[2] }, { x: b[0], z: b[2] }, 0.89)
 }
-function art(site, fine, field) {
+function art(site, fine, landscape) {
   const seat = (x, z, r) => {
-    field.dab(x, z, r * 1.82, 0.78)
-    markStrip({ x: x - 0.22, z }, { x: x + 0.22, z }, r)
+    landscape.shade(x, z, r * 1.82, 0.78)
+    landscape.clear({ x: x - 0.22, z }, { x: x + 0.22, z }, r)
     return ground(x, z) - 0.071
   }
   let x = 1145.9,
@@ -220,27 +194,29 @@ function art(site, fine, field) {
   body(0.18, 0.52, 1.23, 0.91, 0.69, 0.56, false)
 }
 
-export function goldMedal(works, field) {
-  const site = works.site('Gold Medal Park · sculpture lawn', 0, 0)
-  const fine = works.site('Gold Medal Park · seats and dome', 0, 0)
-  for (const p of seats) bench(fine, field, ...p)
+function goldMedal({ make, landscape }) {
+  const site = make.sections({ survey: [0, 0] })
+  const fine = make.sections({ survey: [0, 0], range: 276 })
+  for (const p of seats) bench(fine, landscape, ...p)
   const y = 14.328
   for (const [x, z, u, v] of [
     [1210.5, -193.2, 1214.1, -205.1],
     [1214.1, -205.1, 1204.2, -208.2],
   ]) {
     const length = Math.hypot(u - x, v - z)
-    bench(fine, field, (x + u) / 2, (z + v) / 2, Math.atan2(v - z, u - x), length - 0.55, y)
+    bench(fine, landscape, (x + u) / 2, (z + v) / 2, Math.atan2(v - z, u - x), length - 0.55, y)
   }
   const random = seedRandom(3008)
   for (let i = -1; i <= 1; i++)
     for (let j = -1; j <= 1; j++) {
       const x = 1206.32 + i * 1.72 - j * 0.43,
         z = -201.04 + j * 1.72 + i * 0.43
-      field.gardens.push([x, z, 3.28 + random() * 1.07, 1.23])
-      field.dab(x, z, 1.84, 0.37)
+      landscape.garden(x, z, 3.28 + random() * 1.07, 1.23)
+      landscape.shade(x, z, 1.84, 0.37)
     }
-  art(site, fine, field)
-  site.finish()
-  trim(fine, 276)
+  art(site, fine, landscape)
 }
+
+export const site = definePlace({
+  id: 'gold-medal-park', origin: [1244, -208], floor: 14.24,
+}, { skin: goldMedal })

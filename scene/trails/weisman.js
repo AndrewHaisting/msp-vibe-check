@@ -3,7 +3,7 @@ import { museumFrame, toBluff, plazaPoint, fromPlaza } from '../geography/museum
 import { terraceGrade } from '../geography/campus.js'
 import { stainless } from './stainless.js'
 import { folds } from './museum-folds.js'
-import { orient, trim } from './craft.js'
+import { orient, trim } from '../library/craft.js'
 import { plane, rectangle } from '../library/profiles.js'
 import { architecture } from '../library/architecture.js'
 import { signFrame, lettering } from './markers.js'

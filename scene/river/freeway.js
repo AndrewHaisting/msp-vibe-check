@@ -4,7 +4,7 @@ import { web, shaft, sections } from './profiles.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
 import { markStrip } from '../geography/lines.js'
-import { trim } from '../trails/craft.js'
+import { trim } from '../library/craft.js'
 import {
   bluffLevel,
   northPier,

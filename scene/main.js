@@ -1,3 +1,4 @@
+import { cascade } from './library/cascade.js'
 import { amber } from './library/amber.js'
 import { district } from './river/survey.js'
 import { programs } from './engine/catalog.js'
@@ -51,14 +52,14 @@ export async function createWorld(renderer) {
   const shadows = cityShadows(renderer)
   const pavement = streets(renderer)
   maps.streetMap = pavement.map
-  const phase = { value: 0 }
+  const phase = { value: 0 }, clock = { value: 0 }
   const sun = riverSun(renderer, toSun)
   local.userData.sun = sun.uniforms
   const sky = atmosphere(scene, renderer, maps, phase, await imagery.illumination)
   const lens = new PerspectiveCamera()
   lens.layers.enable(1)
   sky.update(0, true)
-  const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase) })
+  const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
   Object.assign(finishes, local.userData.sections)
@@ -107,6 +108,7 @@ export async function createWorld(renderer) {
         structure.setNight(night)
         sign(night)
       }
+      clock.value = seconds
       land(seconds, night)
       structure.update(seconds)
       sky.update(seconds, night)

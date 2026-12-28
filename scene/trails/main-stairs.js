@@ -1,6 +1,6 @@
 import { deckFloor } from '../geography/floors.js'
 import { mainFrame, mainPoint } from '../geography/main-street.js'
-import { trim } from './craft.js'
+import { trim } from '../library/craft.js'
 import { drum } from '../library/profiles.js'
 
 const black = 0x303231,

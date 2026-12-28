@@ -1,10 +1,6 @@
-import * as T from 'three'
-import { waveMap } from '../current.js'
-import { seedRandom } from '../model.js'
-import { nearDetail } from '../detail.js'
-import { markStrip } from '../geography/lines.js'
-import { gardenX, gardenZ, gu, gv, terrace } from '../geography/grades.js'
-import { trim } from './craft.js'
+import { definePlace } from '../define.mjs'
+import { seedRandom } from '../../library/random.js'
+import { gardenX, gardenZ, gu, gv } from '../../geography/grades.js'
 
 const granite = 0x999795,
   charcoal = 0x252635,
@@ -19,55 +15,19 @@ function world(u, v) {
   return [x, z]
 }
 
-function cascade(scene, works) {
-  const clock = { value: 0 }
-  const material = new T.ShaderMaterial({
-    uniforms: { clock, night: works.night, water: { value: waveMap } },
-    vertexShader: `
-      varying vec2 p;
-      varying vec3 at;
-      void main(){
-        p=uv*vec2(9.05,2.08);
-        at=(modelMatrix*vec4(position,1.)).xyz;
-        gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
-      }`,
-    fragmentShader: `
-      varying vec2 p;
-      varying vec3 at;
-      uniform float clock,night;
-      uniform sampler2D water;
-      void main() {
-        vec2 film=texture2D(water,(p+vec2(0.,.56*clock))/vec2(2.81,9.11)).ba;
-        float stream=texture2D(water,(p+vec2(0.,1.38*clock))/vec2(1.39,5.31)).a;
-        float rivulet=texture2D(water,p/vec2(1.25,30.)).b;
-        vec2 q=p/vec2(1.34,.129);
-        q.x+=.5*mod(floor(q.y),2.);
-        vec2 edge=min(fract(q),1.-fract(q))*vec2(1.34,.129);
-        float clear=1.-smoothstep(.051,.49,fwidth(q.y));
-        float line=(1.-smoothstep(.001,.006,min(edge.x,edge.y)))*clear;
-        vec3 n=normalize(vec3(.507,.0,.862)+vec3(film.x,stream,film.y)*.233-.12);
-        vec3 reflected=reflect(normalize(at-cameraPosition),n);
-        float horizon=smoothstep(-.107,.03,reflected.y+film.x*.084);
-        vec3 sky=mix(vec3(.044,.057,.055),vec3(.146,.18,.241),horizon);
-        float gloss=pow(smoothstep(.41,.79,.58*film.y+.15*stream+.27*rivulet),4.);
-        float up=abs(fract(p.x*5./9.05)-.5);
-        float glow=exp(-23.*up*up/(.1+p.y))*exp(-p.y*1.78);
-        vec3 c=sky*mix(.23,.052,night)+(.146*gloss+.061*line)*mix(1.,.43,night);
-        c+=night*vec3(.62,.44,.3)*(glow*(.35+.46*stream)+.11*exp(-32.*(2.08-p.y)));
-        gl_FragColor=vec4(c,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  })
-  const sheet = new T.Mesh(nearDetail(new T.PlaneGeometry(9.05, 2.08), 192), material)
-  const { x, z } = position(8.07, -2.178)
-  sheet.position.set(x, grade + 1.16, z)
-  sheet.rotation.y = Math.atan2(gv, gu)
-  sheet.name = '35W · falling water'
-  scene.add(sheet)
-  works.animations.push((t) => {
-    clock.value = t
-  })
+function cascade({ make }) {
+  const style = {
+    surface: 'cascade', shader: 'scene/library/cascade.js', range: 192,
+    attributes: { position: 3, uv: 2 },
+  }
+  const x = 8.07, y = grade + 1.16, z = -2.178
+  const w = 9.05 / 2, h = 2.08 / 2
+  make.geometry(style, new Float32Array([
+    x - w, y + h, z, 0, 1,
+    x + w, y + h, z, 1, 1,
+    x - w, y - h, z, 0, 0,
+    x + w, y - h, z, 1, 0,
+  ]), [0, 2, 1, 2, 3, 1])
 }
 
 function overlook(site, fine) {
@@ -113,12 +73,12 @@ function overlook(site, fine) {
     }
 }
 
-export function remembrance(scene, works, field) {
-  const site = works.site('35W Bridge Remembrance Garden', gardenX, gardenZ, gv, gu)
-  const fine = works.site('35W · handrails, stone bed and grasses', gardenX, gardenZ, gv, gu)
+function remembrance({ make, landscape }) {
+  const site = make.sections()
+  const fine = make.sections({ range: 121 })
   const random = seedRandom(156)
-  markStrip(position(-11, -1.54), position(12, -1.54), 4.21)
-  markStrip(position(1.75, -10.54), position(3, -2.1), 3.83)
+  landscape.clear(position(-11, -1.54), position(12, -1.54), 4.21)
+  landscape.clear(position(1.75, -10.54), position(3, -2.1), 3.83)
   const y = grade
   const box = (tint, u, h, v, w, r, d, light = 1, glow = 0) =>
     site.box(tint, u, y + h, v, w, r, d, light, glow)
@@ -147,7 +107,7 @@ export function remembrance(scene, works, field) {
     box(charcoal, u, 3.032, -0.72, 0.346, 0.047, 0.459)
     for (const v of [0.39, -1.77]) {
       fine.box(0x7794b0, u, y + 0.005, v, 0.271, 0.009, 0.769, 0.57, 0.075)
-      field.dab(...world(u, v), 1.06, 0.56)
+      landscape.shade(...world(u, v), 1.06, 0.56)
     }
   }
   for (const x of [-11.54, 12.42]) {
@@ -172,7 +132,7 @@ export function remembrance(scene, works, field) {
   for (let j = 0; j < 5; j++) {
     const x = 8.07 + (j - 2) * 1.81
     box(0xffe3bd, x, 0.027, -1.59, 1.02, 0.057, 0.074, 0.51, 2.65)
-    field.pool(...world(x, -1), 0.47)
+    landscape.pool(...world(x, -1), 0.47)
   }
   for (let i = 0; i < 141; i++) {
     const size = 0.056 + 0.08 * random()
@@ -189,16 +149,12 @@ export function remembrance(scene, works, field) {
   for (let j = 0; j < 564; j++) {
     const x = -8.14 + 18.01 * random(),
       v = (x < -0.9 ? 2.63 : 0.91) + 0.94 * random()
-    field.grasses.push([...world(x, v), 0.29 + 0.29 * random(), random() * 6.28])
-    field.dab(...world(x, v), 0.52, 0.11)
+    landscape.grass(...world(x, v), 0.29 + 0.29 * random(), random() * 6.28)
+    landscape.shade(...world(x, v), 0.52, 0.11)
   }
   overlook(site, fine)
-  cascade(scene, works)
-  site.finish()
-  trim(fine, 121)
 }
 
-export function byOverlook(x, z) {
-  const [u, v] = terrace(x, z)
-  return Math.abs(u - 1.64) < 3.6 && Math.abs(v + 10.45) < 2.37
-}
+export const site = definePlace({
+  id: 'remembrance-garden', origin: [gardenX, gardenZ], heading: Math.atan2(gv, gu), floor: grade,
+}, { skin: [remembrance, cascade] })
