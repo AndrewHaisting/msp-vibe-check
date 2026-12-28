@@ -10,6 +10,7 @@ import { decode } from './codec.js'
 import { decodeManifest } from './manifest.js'
 
 export function geometry(page, data) {
+  if (page.type === 'pattern') return readShape(page, data)
   if (page.type === 'distant') return readDistant(page, data)
   if (page.type === 'drape') return readSheets(page, data)
   if (page.type === 'tile') return readTile(data, environment.month)
@@ -33,8 +34,8 @@ export function geometry(page, data) {
   return shape
 }
 
-export function assemble(page, shape, material, items) {
-  if (page.attributes) return drawShape(page, shape, material)
+export function assemble(page, shape, material, items, pattern) {
+  if (page.attributes) return drawShape(page, shape, material, pattern)
   const mesh = items ? new InstanceBatch(shape, material, items, page.size) : new T.Mesh(shape, material)
   if (items) placeInstances(mesh, items, page)
   mesh.layers.set(1)

@@ -59,6 +59,7 @@ export function stream(parent, tools) {
   const skyline = horizon(parent, tools, distant)
   const ground = surfaceLayer(parent, tools, visibility(parent, renderer))
   const covered = new Set()
+  parent.userData.lampRow?.(tiles)
   const editable = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD
   const replaceLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight, tiles, editable)
   const grain = noiseBook()
@@ -103,6 +104,7 @@ export function stream(parent, tools) {
     search = tileIndex(tiles)
     ground.replace(fresh)
     replaceLight?.(tiles)
+    parent.userData.lampRow?.(tiles)
     clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
     homes = anchors(sites, tiles)
     return true
@@ -146,7 +148,10 @@ export function stream(parent, tools) {
         const survey = part.survey && cache.want(part.survey, distance - 12)
         if (!piece.block) {
           if (!noiseReady || atlas && !atlas.value || survey && !survey.value || !work.begin()) {
-            for (const page of part.pages) if (!page.tier) cache.want(page, distance)
+            for (const page of part.pages) if (!page.tier) {
+              cache.want(page, distance)
+              if (page.pattern) cache.want(page.pattern, distance)
+            }
             continue
           }
           const frame = { ...frames.get(part.id), key: tile.key, clip: tile.clip, box: tile.box }

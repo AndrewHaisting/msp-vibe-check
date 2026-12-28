@@ -5,7 +5,11 @@ import { pathToFileURL } from 'node:url'
 import { walks, compareWalks } from './walk.mjs'
 import { viewpoints } from './views.mjs'
 import { difference } from './difference.mjs'
+import { profiles } from './lab.mjs'
 
+const profile = process.env.RIVER_CAPTURE_PROFILE
+if (profile && !Object.hasOwn(profiles, profile)) throw Error('Unknown capture profile ' + profile)
+const display = profiles[profile] ?? { viewport: { width: 1600, height: 900 } }
 const lossless = process.env.RIVER_LOSSLESS === '1'
 const [folder, against, match] = process.argv.slice(2)
 if (!folder) throw Error('Supply a fresh folder, optional reference folder and optional view pattern')
@@ -14,7 +18,7 @@ const { serve } = await import(pathToFileURL(resolve(process.env.RIVER_BASE || '
 const server = await serve({ journal: true, preview: true })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
 try {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ ...display, reducedMotion: 'reduce' })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })

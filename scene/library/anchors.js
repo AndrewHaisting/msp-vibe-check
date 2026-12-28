@@ -1,9 +1,25 @@
-import * as T from 'three'
-import { batch, V, canvasMap, seedRandom, surface } from '../model.js'
-import { nearDetail } from '../detail.js'
-import { landY } from '../geography/parkway.js'
-import { paving } from '../library/pavement.js'
-import { strips } from './strips.js'
+import { surface, canvasMap } from '../model.js'
+import { fadeMaterial } from '../engine/reveal.js'
+import { seedRandom } from './random.js'
+import { paving } from './pavement.js'
+
+const blocks = `
+  vec2 scale=vec2(.69,.245);
+  vec2 q=p/scale+.024*(grit-.23);
+  q.x+=.47*floor(q.y);
+  float stone=rand2(floor(q));
+  float gap=max(groove(seam(q.x)*scale.x,.009,aa.x),groove(seam(q.y)*scale.y,.008,aa.y));
+  float grain=texture2D(gravelMap,p*.51).g;
+  vec3 rock=mix(vec3(.206,.135,.084),vec3(.461,.314,.191),stone);
+  float wet=smoothstep(.01,.48,p.y+.28*grain);
+  diffuseColor.rgb*=rock*relief*clamp(.63+5.7*grain,.57,1.46)*(1.-.7*gap)*(.34+.66*wet);
+`
+
+const fill = `
+  float grain=texture2D(gravelMap,p*.48).g;
+  vec3 rock=vec3(.273,.211,.173)*(.33+grain*8.41);
+  diffuseColor.rgb*=rock*relief*(1.-.87*exp(-max(0.,edge)*2.65));
+`
 
 function engravings() {
   return canvasMap(768, 1024, ctx => {
@@ -131,51 +147,6 @@ const slabs = `
   diffuseColor.rgb*=tint*(1.-.63*cut+.14*edgeTool)*relief;
 `
 
-function plinths(parent, m, floor) {
-  const top = strips(parent, floor(paving(m.stone.map, slabs, 0xffffff, { drawing: engravings() })))
-  const at = (x, z) => [x, landY(x, z) + .024, z, x - 62.02, z - 181.42]
-  function pad(x1, z1, x2, z2) {
-    const nx = Math.ceil(x2 - x1), nz = Math.ceil((z2 - z1) * 2)
-    const row = i => Array.from({ length: nz + 1 }, (_, j) =>
-      at(T.MathUtils.lerp(x1, x2, i / nx), T.MathUtils.lerp(z1, z2, j / nz)))
-    const grid = Array.from({ length: nx + 1 }, (_, i) => row(i))
-    top.add(grid)
-    function side(edge) {
-      top.add(edge.map(p => [p, [p[0], p[1] - .08, p[2], p[3], p[4] - .08]]))
-    }
-    side(grid[0])
-    side(grid.at(-1).slice().reverse())
-    side(grid.map(a => a[0]).reverse())
-    side(grid.map(a => a.at(-1)))
-  }
-  pad(56.04, 178.38, 68.76, 181.42)
-  pad(56.04, 181.42, 62.03, 183.38)
-  pad(60.47, 183.38, 62.03, 184.78)
-  pad(67.06, 181.42, 68.58, 182.05)
-  pad(50.12, 188.19, 68.86, 190.54)
-  pad(50.12, 187.34, 58.6, 188.19)
-  pad(60.48, 188.12, 62.04, 188.19)
-  pad(63.51, 187.28, 68.86, 188.19)
-  pad(52.55, 190.54, 55.15, 193.16)
-  pad(62.94, 190.54, 65.54, 193.16)
-  top.finish()
-  const setts = batch(parent)
-  const random = seedRandom(1881)
-  for (const [cx, start, stop] of [[62.18, 175.79, 178.38], [82.86, 171.62, 181.96]]) {
-    const count = Math.round((stop - start) / .255)
-    const step = (stop - start) / count
-    for (let i = 0; i < count; i++) {
-      const z = start + (i + .5) * step
-      for (let j = 0; j < 4; j++) {
-        const x = cx + .362 * (j - 1.5)
-        setts.box(m.stone, x, landY(x, z) - .028, z, .356, .094, step - .006,
-          random() > .51 ? 0xfff2d9 : 0xefebdf)
-      }
-    }
-  }
-  setts.finish(() => false)
-}
-
 function casting(map) {
   const mat = surface(0xffffff, { roughness: .66, metalness: .39 })
   mat.onBeforeCompile = shader => {
@@ -197,79 +168,25 @@ function casting(map) {
   return mat
 }
 
-function web() {
-  const shape = new T.Shape()
-  shape.moveTo(.02, .04)
-  shape.lineTo(.41, .02)
-  shape.lineTo(.72, .33)
-  shape.lineTo(.91, .55)
-  shape.quadraticCurveTo(1.05, .71, .91, .84)
-  shape.lineTo(.55, 1.12)
-  shape.quadraticCurveTo(.27, 1.34, -.15, 1.26)
-  shape.lineTo(-.29, 1.23)
-  shape.lineTo(-.32, .95)
-  shape.lineTo(-.25, .56)
-  shape.closePath()
-  for (const [y, z, rx] of [[.241, .202, .105], [.469, .137, .19],
-    [.725, .03, .168], [.957, .023, .181], [.961, .433, .086]]) {
-    const hole = new T.Path()
-    hole.absellipse(z, y, rx, .064, 0, Math.PI * 2, true)
-    shape.holes.push(hole)
+export function anchorMaterials(m, floor) {
+  const stone = m.stone.clone()
+  const key = m.stone.customProgramCacheKey(), compile = m.stone.onBeforeCompile
+  stone.customProgramCacheKey = () => key + '|world'
+  stone.onBeforeCompile = shader => {
+    compile.call(stone, shader)
+    shader.vertexShader = shader.vertexShader.replace('instanceMatrix[3].xy', '(modelMatrix*instanceMatrix[3]).xy')
   }
-  return new T.ExtrudeGeometry(shape, {
-    steps: 1, depth: .032, bevelSize: .005, bevelThickness: .004, bevelSegments: 1, curveSegments: 5,
-  }).translate(0, 0, -.016).rotateY(-Math.PI / 2)
-}
-
-export function ironwork(parent, m, floor) {
-  plinths(parent, m, floor)
-  const parts = batch(parent)
-  const mat = casting(m.rail.map)
-  const rib = nearDetail(web(), 49)
-  const hub = web()
-  const stud = nearDetail(new T.CylinderGeometry(.045, .048, .056, 6).rotateZ(Math.PI / 2), 33)
-  const eye = nearDetail(new T.TorusGeometry(.073, .027, 7, 19).rotateY(Math.PI / 2), 52)
-  const random = seedRandom(1876)
-  const tint = () => new T.Color(0xffffff).multiplyScalar(.62 + .51 * random())
-  const bar = nearDetail(new T.BoxGeometry(), 94)
-  const pin = new T.CylinderGeometry(.087, .087, 1, 14).rotateZ(Math.PI / 2)
-  for (const [x, length] of [[53.85, 3.58], [64.24, 1.51]]) {
-    const y = 2.829, z = 191.97
-    const pos = (dx, h, dz) => V(x + dx, y + h, z + dz)
-    parts.place(hub, mat, pos(0, .08, .034), V(29, .83, .71), undefined, 0x6e6151)
-    parts.place(pin, mat, pos(0, .643, .316), V(1.88, 1, 1))
-    for (const side of [-1, 1]) {
-      parts.place(pin, mat, pos(.869 * side, .643, .316), V(.045, 1.29, 1.29), undefined, 0x958578)
-    }
-    for (let i = -10; i <= 10; i++) {
-      parts.place(rib, mat, pos(.081 * i, 0, 0), V(1, 1, 1), undefined, tint())
-    }
-    for (let i = 0; i < 5; i++) {
-      const h = .11 + .266 * i
-      const span = [.5, .911, 1.29, 1.18, .83][i]
-      const offset = [.21, .29, .31, .162, .038][i]
-      parts.box(mat, x, y + h, z + offset, 1.814, .049, span, tint())
-      if (i === 4) continue
-      for (const dir of [-1, 1]) {
-        parts.place(stud, mat, pos(dir * .836, h + .132, offset), V(1, 1, 1), undefined, tint())
-      }
-    }
-    const long = length > 2
-    const a = .34, dy = long ? .564 : .601
-    const theta = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.atan2(dy, length))
-    for (let i = -7; i <= 7; i++) {
-      const dx = i * .073
-      parts.place(bar, mat, pos(dx, .644 - dy / 2, a - length / 2),
-        V(.031, .117, Math.hypot(length, dy)), theta, tint())
-      if (long) parts.place(eye, mat, pos(dx, .081, a - length - .046), V(1, 1, 1), undefined, tint())
-    }
-    if (long) {
-      const pitch = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), .81)
-      parts.place(bar, mat, pos(0, .28, -2.11), V(1.48, .066, .833), pitch)
-      for (const side of [-1, 1]) {
-        parts.place(bar, mat, pos(.698 * side, .29, -2.11), V(.075, .099, .861), pitch)
-      }
-    }
+  const prepare = paint => floor(paving(m.stone.map, paint, 0xffffff, { gravelMap: m.gravel }))
+  const materials = {
+    anchorStone: stone,
+    anchorIron: casting(m.rail.map),
+    pitBlock: prepare(blocks),
+    pitFill: prepare(fill),
+    pitSteel: surface(0x182d38, { roughness: .46, metalness: .41 }),
+    pitTrim: surface(0x8d9296),
+    pitRock: surface(0xffffff),
+    etchedSlabs: floor(paving(m.stone.map, slabs, 0xffffff, { drawing: engravings() })),
   }
-  parts.finish(() => false)
+  for (const material of Object.values(materials)) fadeMaterial(material)
+  return materials
 }

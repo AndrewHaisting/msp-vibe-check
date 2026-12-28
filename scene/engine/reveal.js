@@ -34,10 +34,16 @@ export function fadeMaterial(material) {
   material.customProgramCacheKey = () => key + '|fade'
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this, shader, renderer)
-    shader.vertexShader = 'attribute float tileOpacity; varying float presence;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n presence=tileOpacity;')
-    shader.fragmentShader = 'varying float presence;\n' +
-      shader.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + revealTest)
+    shader.vertexShader = 'attribute vec2 tileOpacity; varying vec2 tileSample;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n tileSample=tileOpacity;')
+    shader.fragmentShader = 'varying vec2 tileSample;\n' +
+      shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+        #include <clipping_planes_fragment>
+        if(tileSample.x>0.||tileSample.y<1.){
+          float level=${screenSample};
+          if(level<tileSample.x||level>=tileSample.y)discard;
+        }
+      `)
   }
   material.userData.tileFade = true
   return material

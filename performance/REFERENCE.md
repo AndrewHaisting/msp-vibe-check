@@ -11,7 +11,7 @@ RIVER_BASE="$original" node performance/mill.mjs .overnight-viewer/flight-010
 node performance/mill.mjs .overnight-viewer/flight-current both .overnight-viewer/flight-010
 ```
 
-The [cameras](views.mjs) include the viewer stops plus approaches, skyline, deck, trail and detail views. Each camera gets an afternoon and a night frame at 1600 × 900. For a smaller comparison, append a regular expression matching camera names to the second reference command, for example `'guthrie|mill|ruins|gold-medal'`. The opening mesh inventory includes hidden and instanced geometry.
+The [cameras](views.mjs) include the viewer stops plus approaches, skyline, deck, trail and detail views. Each camera gets an afternoon and a night frame at 1600 × 900 by default. Set `RIVER_CAPTURE_PROFILE=compact` or `RIVER_CAPTURE_PROFILE=desktop` on both reference commands to capture the benchmark viewport and pixel density. For a smaller comparison, append a regular expression matching camera names to the second reference command, for example `'guthrie|mill|ruins|gold-medal'`. The opening mesh inventory includes hidden and instanced geometry.
 
 For lossless comparison, set `RIVER_LOSSLESS=1` on **both** reference commands. This keeps the journal WebPs and adds PNGs from the same draw, with `diff` for the lossless pixels and `encoded` for the WebPs. A change on a few edges can alter the WebP encoder’s settings for the rest of a frame. Compare the two results before attributing a change to the shader. Use the same map state on both sides. By default both passes load the flight maps before each capture. Set `RIVER_MAPS=auto` to exercise the normal timed release.
 

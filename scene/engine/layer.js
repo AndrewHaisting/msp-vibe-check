@@ -33,6 +33,14 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   const pages = manifest.pages.map(page => ({
     page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
   }))
+  const variants = new Map()
+  for (const row of pages) {
+    const group = row.page.variant
+    if (!group) continue
+    if (!variants.has(group)) variants.set(group, [])
+    variants.get(group).push(row)
+  }
+  for (const rows of variants.values()) rows.sort((a, b) => (a.page.range || Infinity) - (b.page.range || Infinity))
   const lighting = new Map()
   for (const row of pages) {
     const { model, lighting: profile } = row.page
@@ -76,12 +84,21 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     eye.copy(position).applyMatrix4(site.inverse)
   }
 
+  function request(row, pool, priority) {
+    row.entry = pool.want(row.page, priority)
+    if (row.page.pattern) row.pattern = pool.want(row.page.pattern, priority)
+  }
+
+  function available(row) {
+    return row.entry?.value && !row.entry.blocked && (!row.pattern || row.pattern.value && !row.pattern.blocked)
+  }
+
   function select(pool, position, pixels, camera, budget) {
     track(position, pixels, camera)
     for (const row of pages) {
       const { page } = row
       if (!page.tier) {
-        row.entry = pool.want(page, budget.distance)
+        request(row, pool, budget.distance)
         continue
       }
       const model = models.get(page.model)
@@ -94,7 +111,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       if (projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
         budget.extra -= cost
         if (!model) row.reach = reach
-        row.entry = pool.want(page, priority)
+        request(row, pool, priority)
       } else {
         row.entry = null
         if (row.meshes) detach(row)
@@ -108,7 +125,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     const key = page.lighting ? 'instance/hardware' : page.model ? 'instance/' + page.surface : page.surface
     row.meshes = []
     for (const items of instances) {
-      const mesh = assemble(page, entry.value, materials[key], items)
+      const mesh = assemble(page, entry.value, materials[key], items, row.pattern?.value)
       mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light?.uniforms
       mesh.userData.source = { page, site: site.id, tile: site.key, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
@@ -147,12 +164,12 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     const required = new Set(pages.filter(row => !row.page.tier))
     while (required.size) {
       for (const row of required) {
-        if (!row.entry?.value || row.entry.blocked) continue
+        if (!available(row)) continue
         attach(row, true)
         required.delete(row)
         yield
       }
-      if (required.size) yield [...required].some(row => row.entry?.value && !row.entry.blocked)
+      if (required.size) yield [...required].some(available)
     }
     release = tools.ground.mount(site, patch)
     if (manifest.walks) removeFloors = tools.walkways.mount(manifest.walks, site)
@@ -165,10 +182,10 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   const builder = build()
   function advance(work, distance, settled) {
     let count = 0
-    function available() {
+    function step() {
       return count < 4 && work.begin()
     }
-    while (!mounted && available()) {
+    while (!mounted && step()) {
       count++
       if (builder.next().value === false) {
         work.steps--
@@ -177,8 +194,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     }
     if (!mounted) return
     if (!settled) for (const row of pages) {
-      if (row.meshes && (!row.entry || row.entry.blocked)) detach(row)
-      if (!row.meshes && row.entry?.value && !row.entry.blocked && available()) {
+      if (row.meshes && !available(row)) detach(row)
+      if (!row.meshes && available(row) && step()) {
         count++
         attach(row, false)
       }
@@ -206,7 +223,19 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
         const projected = row.reach / Math.max(.05, row.bounds.distanceToPoint(eye))
         amount = Math.min(amount, row.opacity, T.MathUtils.smoothstep(projected, .7, 1))
       }
-      for (const mesh of row.meshes) showShape(mesh, amount)
+      if (row.page.variant) row.amount = amount
+      else for (const mesh of row.meshes) showShape(mesh, amount)
+    }
+    for (const rows of variants.values()) {
+      let covered = 0
+      for (const row of rows) {
+        if (!row.meshes) continue
+        for (const mesh of row.meshes) {
+          showShape(mesh, row.amount, covered)
+          mesh.visible = row.amount > covered
+        }
+        covered = Math.max(covered, row.amount)
+      }
     }
     const frame = { blend: !work.preparing }
     for (const rows of layers.values()) {
@@ -222,7 +251,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     }
     if (frame.pending) fading = true
     changed = false
-    return !fading && (settled || pages.every(row => !row.entry?.value || row.entry.blocked || row.meshes))
+    return !fading && (settled || pages.every(row => !available(row) || row.meshes))
   }
 
   function dispose() {

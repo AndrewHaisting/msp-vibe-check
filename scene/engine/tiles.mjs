@@ -82,7 +82,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   if (ground) site.surround ??= site.coverage
   const content = compose(recipe, site)
   const { parts, placements, rooms = [], walks, flora } = content
-  const packets = new Map()
+  const packets = content.packets ?? new Map()
   const pages = modelPages(placements, data => save(packets, 'mesh', data), shared)
   const sizes = modelBounds(pages)
   const models = [...sizes.keys()]
@@ -116,7 +116,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const local = [box[0], box[2], box[3], box[5]]
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
-      meshes: batches(cell.primitives), marks: cell.marks, light: cell.light, decks: cell.decks,
+      meshes: batches(cell.primitives), marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
       placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
@@ -204,7 +204,7 @@ export function planTiles(records) {
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
-  const land = [], walks = []
+  const land = [], walks = [], rowLights = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   for (const input of inputs) for (const { layout } of input.meshes ?? []) {
@@ -227,8 +227,9 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const [i, { fixtures }] of layers.entries()) {
-    const { surfaces, meshes, marks, light, distant, decks, ...input } = inputs[i]
+    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, ...input } = inputs[i]
     if (decks) walks.push(...decks)
+    if (lamps) rowLights.push(...lamps)
     if (marks) land.push([input.id, marks])
     if (distant) shapes.push(distant)
     const included = new Map()
@@ -259,6 +260,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       if (page.cast !== false && page.surface !== 'window' && page.surface !== 'paint') shadows += count * page.triangles
       if (page.tier) continue
       reserve(page)
+      if (page.pattern) reserve(page.pattern)
       draws++
     }
     if (input.lettering.length) {
@@ -278,6 +280,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
   const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, light, url, bytes: data.length,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
+    rowLights: rowLights.length ? rowLights : undefined,
     land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }
 }

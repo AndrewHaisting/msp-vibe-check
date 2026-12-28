@@ -122,7 +122,7 @@ function cut(part, span, world, width, cell) {
   for (const [tile, slice] of pieces) tile.rows.push(slice.row())
 }
 
-export function divide(site, { parts, placements, lettering, walks = [], emitters = [], primitives = [], marks = [], decks = [] }, width = tileWidth) {
+export function divide(site, { parts, placements, lettering, walks = [], emitters = [], rowLights = [], primitives = [], marks = [], decks = [] }, width = tileWidth) {
   if (!(width > 0 && Number.isFinite(width))) throw Error('Invalid tile width')
   const { world, local } = frame(site)
   const cells = new Map()
@@ -182,6 +182,13 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
   paintPaths(marks, width, cell)
   for (const item of placements) at(item.at).placements.push(item)
   for (const label of lettering) at(label.args[1]).lettering.push(label)
+  for (const point of rowLights) {
+    const tile = at(point)
+    const [x, z] = world(point[0], point[2])
+    if (Math.round(x) < -121 || Math.round(x) > 888) throw Error('Lamp outside spill map in ' + site.id)
+    tile.rowLights ??= []
+    tile.rowLights.push([x, point[1], z])
+  }
   for (const item of emitters) {
     const [u, v] = world(item.entry[0][0], item.entry[0][2])
     const tile = cell(column(u), column(v))

@@ -1,3 +1,4 @@
+import { patterns } from './patterns.mjs'
 import { signWriter } from './signs.mjs'
 import { sections } from '../library/sections.mjs'
 import { primitive } from './primitives.mjs'
@@ -9,12 +10,13 @@ import { mason } from '../library/mason.js'
 import { species } from '../library/species.mjs'
 
 export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
+  const { model, packets } = patterns()
   const print = signWriter(recipe.local)
   const landscape = plots(), primitives = [], decks = []
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = [], claims = []
-  const emitters = []
+  const emitters = [], rowLights = []
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
     const file = typeof builders[0] === 'string' ? builders.shift() : ''
@@ -23,6 +25,10 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
       const trace = () => placementSource(source)
       const make = mason(trace)
       const light = {
+        row(at) {
+          if (at.length !== 3 || !at.every(Number.isFinite)) throw Error('Invalid lamp at ' + trace())
+          rowLights.push(at)
+        },
         lamp(...entry) {
           emitters.push({ entry, source: trace() })
           fixtures.push(entry)
@@ -37,6 +43,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         placements.push(item)
         return item
       }
+      make.model = model
       make.geometry = (style, data, index) => primitives.push(primitive(style, data, index, trace()))
       make.sections = options => sections(make.geometry, origin, heading, options)
       make.reserveGround = bounds => claims.push(bounds)
@@ -64,5 +71,5 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   }
   recipe(group)
   print.finish()
-  return { fixtures, emitters, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
+  return { packets, fixtures, emitters, rowLights, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
 }

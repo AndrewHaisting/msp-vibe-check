@@ -3,7 +3,7 @@ import { nearDetail } from '../detail.js'
 import { seedRandom, V, batch } from '../model.js'
 import { branches } from '../grove.js'
 import { walkY, edgeZ, inlandZ } from '../geography/parkway.js'
-import { lights } from './lighting.js'
+import { lights } from '../places/promenade-railing/lights.mjs'
 import { trunks } from './trunks.js'
 import trees from './allee.json'
 

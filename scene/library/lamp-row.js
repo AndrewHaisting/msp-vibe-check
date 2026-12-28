@@ -1,26 +1,16 @@
 import * as T from 'three'
-import { edgeZ, shelfY, walkY, corners } from '../geography/parkway.js'
-
-const poles = [-27.8, -1.55, 24.6, 100.93, 127.57, corners[0], corners[3],
-  197.19, 213.31, 229.58, 245.52, corners[4], corners[7],
-  302.11, 317.3, 332.52, 347.58, 362.83, 378.1, 393.25, 408.35, 441.5, 456.1]
-export const lights = poles.map(x => ({
-  x, y: walkY(x), z: edgeZ(x) + 0.032, height: x < 155 ? 4.04 : 3.71,
-}))
-for (const x of [474.6, 494.9, 513.65, 534.48, 556.57, 579.08, 601.35]) {
-  const z = edgeZ(x) - .91
-  lights.push({ x, y: shelfY(x, z), z, height: 4.04 })
-}
 
 export function spillLight() {
   const row = new Float32Array(1024 * 4)
-  for (const { x, y, z, height } of lights) {
-    for (let i = Math.round(x) - 7; i <= Math.round(x) + 7; i++) {
-      row.set([x, y + height - 0.36, z, 1], (i + 128) * 4)
-    }
-  }
   const map = new T.DataTexture(row, 1024, 1, T.RGBAFormat, T.FloatType)
-  map.needsUpdate = true
+  function update(tiles) {
+    row.fill(0)
+    const lamps = tiles.flatMap(tile => tile.rowLights ?? []).sort((a, b) => a[0] - b[0])
+    for (const [x, y, z] of lamps) {
+      for (let i = Math.round(x) - 7; i <= Math.round(x) + 7; i++) row.set([x, y, z, 1], (i + 128) * 4)
+    }
+    map.needsUpdate = true
+  }
   const night = { value: 0 }
   function lit(material) {
     material.userData.dappled = true
@@ -52,5 +42,5 @@ export function spillLight() {
     material.customProgramCacheKey = () => key + '|spill'
     return material
   }
-  return { lit, night, set: n => { night.value = Number(n) } }
+  return { lit, night, update, set: n => { night.value = Number(n) } }
 }

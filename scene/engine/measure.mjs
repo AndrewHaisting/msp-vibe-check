@@ -46,7 +46,7 @@ export function modelBounds(pages) {
   return result
 }
 
-export function measure(site, { rows, primitives, marks, pixels, placements, lettering, clip, walks, emitters, graded, decks }, sizes) {
+export function measure(site, { rows, primitives, marks, pixels, placements, lettering, clip, walks, emitters, rowLights, graded, decks }, sizes) {
   const { world, local } = frame(site)
   const box = emptyBox(), bounds = emptyBox()
   function point(x, y, z) {
@@ -60,6 +60,10 @@ export function measure(site, { rows, primitives, marks, pixels, placements, let
       point(part.position[i], part.position[i + 1], part.position[i + 2])
   }
   for (const entry of primitives ?? []) visitPoints(entry, point)
+  for (const [u, y, v] of rowLights ?? []) {
+    const [x, z] = local(u, v)
+    point(x, y, z)
+  }
   for (const item of placements) placement(item, sizes, point)
   for (const { args: [, center, along, up, width, height, , { depth = 0 } = {}] } of lettering) {
     const normal = [0, 1, 2].map(i => {

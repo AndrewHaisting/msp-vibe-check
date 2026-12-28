@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bindReveal, revealTest } from '../engine/reveal.js'
+import { bindReveal, fadeMaterial } from '../engine/reveal.js'
 
 export function lampMaterials(night = { value: 1 }) {
   const lens = new T.MeshStandardMaterial({ color: 0xbfc3c2, roughness: 0.2, metalness: 0.16 })
@@ -61,20 +61,8 @@ export function lampMaterials(night = { value: 1 }) {
 export function lampLight(night) {
   const { lens, plate, glow } = lampMaterials(night)
   for (const material of [lens, plate]) {
-    const presence = { value: 1 }
-    const compile = material.onBeforeCompile
-    const key = material.customProgramCacheKey()
-    material.customProgramCacheKey = () => key + '|lamp'
-    material.onBeforeCompile = shader => {
-      compile(shader)
-      shader.uniforms.presence = presence
-      shader.fragmentShader = 'uniform float presence;\n' + shader.fragmentShader.replace(
-        '#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + revealTest)
-    }
-    material.onBeforeRender = (renderer, scene, camera, geometry, mesh) => {
-      presence.value = mesh.userData.opacity ?? 1
-      material.emissive.setScalar(night.value * 19)
-    }
+    fadeMaterial(material)
+    material.onBeforeRender = () => material.emissive.setScalar(night.value * 19)
   }
   return { lampLens: lens, lampPlate: plate, lampFlare: glow }
 }

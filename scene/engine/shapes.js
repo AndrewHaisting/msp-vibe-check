@@ -21,33 +21,69 @@ function attributes(page, data, shape) {
 }
 
 function instanceShape(page) {
+  if (page.instance === 'pattern') return new T.BufferGeometry()
+  if (page.instance === 'cylinder') return new T.CylinderGeometry(.5, .5, 1, page.slices)
   if (page.instance === 'plane') return new T.PlaneGeometry()
   if (page.instance === 'sphere') return new T.SphereGeometry(.5, page.slices, page.rings)
-  return new T.BoxGeometry()
+  if (page.instance === 'box') return new T.BoxGeometry()
+  throw Error('Unknown model type ' + page.instance)
 }
 
 export function readShape(page, bytes) {
   const { instance, count, stride, triangles } = page
   const length = stride * count, end = length * 4
-  if (!Number.isSafeInteger(length) || !length || bytes.length !== end + (instance ? 0 : 6 * triangles))
+  const width = instance ? 0 : page.width ?? 2
+  if (!Number.isSafeInteger(length) || !length || ![0, 2, 4].includes(width) ||
+      bytes.length !== end + width * 3 * triangles)
     throw Error('Truncated tile geometry')
   const data = new Float32Array(length)
   arrange(bytes, data, 0, length, stride, true)
   const shape = instance ? instanceShape(page) : new T.BufferGeometry()
   attributes(page, data, shape)
-  if (!instance) {
-    const index = readIndices(bytes, end, 3 * triangles, count)
+  if (width === 2) shape.setIndex(new T.BufferAttribute(readIndices(bytes, end, 3 * triangles, count), 1))
+  if (width === 4) {
+    const index = new Uint32Array(3 * triangles)
+    arrange(bytes.subarray(end), index, 0, index.length, 1, true)
+    if (index.some(i => i >= count)) throw Error('Invalid model index')
     shape.setIndex(new T.BufferAttribute(index, 1))
   }
   return shape
 }
 
-export function drawShape(page, shape, material) {
+function instanceGeometry(pattern, transforms) {
+  const shape = new T.BufferGeometry()
+  shape.setIndex(pattern.index)
+  Object.assign(shape.attributes, pattern.attributes, transforms.attributes)
+  shape.userData = transforms.userData
+  pattern.userData.references = (pattern.userData.references ?? 0) + 1
+  return shape
+}
+
+function releaseInstance(pattern, shape) {
+  if (--pattern.userData.references > 0) {
+    shape.setIndex(null)
+    for (const name of Object.keys(pattern.attributes)) shape.deleteAttribute(name)
+  }
+  shape.dispose()
+}
+
+export function drawShape(page, shape, material, pattern) {
+  if (page.pattern) {
+    if (!pattern) throw Error('Missing model ' + page.pattern.url)
+    shape = instanceGeometry(pattern, shape)
+  }
   const mesh = page.instance ? new T.InstancedMesh(shape, material, 0) : new T.Mesh(shape, material)
+  if (page.pattern) {
+    const release = () => {
+      mesh.removeEventListener('dispose', release)
+      releaseInstance(pattern, shape)
+    }
+    mesh.addEventListener('dispose', release)
+  }
   const bounds = page.instance ? mesh : shape
   if (page.instance) {
     mesh.instanceMatrix = shape.userData.instanceMatrix
-    mesh.instanceColor = shape.userData.instanceColor
+    mesh.instanceColor = shape.userData.instanceColor ?? null
     mesh.count = page.count
   }
   bounds.boundingBox = new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3))
@@ -62,18 +98,20 @@ export function drawShape(page, shape, material) {
   }
   if (material?.isMeshStandardMaterial || material?.lights) mesh.receiveShadow = true
   if (material?.userData.tileFade && !shape.attributes.tileOpacity) {
-    const amount = new T.InstancedBufferAttribute(new Float32Array([1]), 1, false, page.instance ? page.count : 1)
+    const amount = new T.InstancedBufferAttribute(new Float32Array([0, 1]), 2, false, page.instance ? page.count : 1)
     shape.setAttribute('tileOpacity', amount.setUsage(T.DynamicDrawUsage))
   }
-  if (!page.reflect) mesh.layers.set(1)
+  mesh.renderOrder = page.order ?? 0
+  mesh.layers.set(1)
+  if (page.reflect) mesh.layers.enable(0)
   return mesh
 }
 
-export function showShape(mesh, amount) {
-  mesh.userData.opacity = amount
+export function showShape(mesh, amount, lower = 0) {
+  mesh.userData.opacity = Math.max(0, amount - lower)
   const buffer = mesh.geometry.attributes.tileOpacity
-  if (!buffer || buffer.array[0] === Math.fround(amount)) return
-  buffer.array[0] = amount
+  if (!buffer || buffer.array[0] === Math.fround(lower) && buffer.array[1] === Math.fround(amount)) return
+  buffer.setXY(0, lower, amount)
   buffer.needsUpdate = true
 }
 
@@ -85,6 +123,6 @@ export function shapeSource(page, hit, target) {
   const shader = page.shader ?? (amber ? 'scene/library/amber.js' : 'scene/library/masonry.js')
   const texture = page.texture ?? (amber ? 'Tinted glass' : 'scene/current.js · waveMap')
   const finish = page.surface
-  const cost = { tier: page.tier, role: page.instance ?? page.surface, triangles: page.triangles, meshBytes: page.memory, url: page.url }
+  const cost = { tier: page.tier, role: page.instance ?? page.surface, triangles: page.triangles, meshBytes: page.memory + (page.pattern?.memory ?? 0), url: page.url }
   return { site: page.owners?.[row] ?? target.site, tile: target.tile, point: hit.point.toArray(), source, shader, texture, finish, surface: page.surface, cost }
 }
