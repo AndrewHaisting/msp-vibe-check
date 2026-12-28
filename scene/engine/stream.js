@@ -42,6 +42,7 @@ export function stream(parent, tools) {
   const { compact, renderer } = tools
   const limits = costs(compact), capacity = limits.memory
   const active = new Map()
+  let stable
   let frames = drawingFrames(sites)
   let search = tileIndex(tiles)
   let clearances = spatialIndex(sites, 128)
@@ -81,6 +82,7 @@ export function stream(parent, tools) {
       if (marks(tiles) !== marks(replacements)) return false
       tools.sun?.reset()
     }
+    stable = null
     const fresh = new Map(replacements.map(tile => [tile.key, tile]))
     const changed = new Set(next.filter((site, i) =>
       String(site.lampHeights) !== String(sites[i].lampHeights)).map(s => s.id))
@@ -150,15 +152,24 @@ export function stream(parent, tools) {
         return true
       },
     }
-    const { admitted, deferred, draws, shadows, distant } = select(position, pixels, camera, work)
+    const reuse = stable && !preparing && camera && stable.left-- > 0 &&
+      pixels === stable.pixels && camera.aspect === stable.aspect &&
+      stable.position.distanceToSquared(position) < 4 &&
+      Math.abs(stable.rotation.dot(camera.quaternion)) > .99985
+    const plan = reuse ? stable.plan : select(position, pixels, camera, work)
+    const { admitted, deferred, draws, shadows, distant } = plan
+    if (reuse) {
+      lastEye.copy(position)
+      for (const row of admitted) row.distance = row.tile.box.distanceToPoint(position)
+    }
     let unfinished = !noiseReady && admitted.length > 0
     if (!noiseReady && !jump) {
       do {
         noiseReady = !fillNoise(grain)
       } while (unfinished && !noiseReady && performance.now() < deadline)
     }
-    stats = cache.advance(Math.max(0, deadline - performance.now()))
-    Object.assign(stats, { deferred, draws, shadows, tiles: admitted.length, fading: 0 })
+    if (!reuse) stats = cache.advance(Math.max(0, deadline - performance.now()))
+    Object.assign(stats, { deferred, draws, shadows, tiles: admitted.length, fading: 0, reused: Boolean(reuse) })
     covered.clear()
     const blocks = []
     for (const { tile, distance } of admitted) {
@@ -174,7 +185,8 @@ export function stream(parent, tools) {
         }
         const block = piece.block
         block.distance = distance
-        if (!block.advance(work, distance)) unfinished = true
+        if (reuse) block.track(position, pixels, camera)
+        if (!block.advance(work, distance, reuse)) unfinished = true
         if (block.mounted) {
           if (block.fading) stats.fading++
           if (block.light) blocks.push(block)
@@ -183,7 +195,7 @@ export function stream(parent, tools) {
       }
       if (job.light) job.light(job.pieces.reduce((v, piece) => Math.max(v, piece.block?.opacity ?? 0), 0))
     }
-    tools.sun?.expose(active)
+    if (!reuse) tools.sun?.expose(active)
     stats.distant = { ...distant, ...skyline.update(active, covered, preparing) }
     stats.fading += stats.distant.fading
     if (stats.fading) unfinished = true
@@ -195,6 +207,8 @@ export function stream(parent, tools) {
     stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes + broad.bytes + projections.bytes)
     failed = Boolean(stats.failed)
     const waiting = Boolean(distant.queries || stats.waiting || stats.uploads || unfinished && !failed)
+    if (waiting || failed || preparing || !camera) stable = null
+    else if (!reuse) stable = { plan, pixels, left: 6, position: position.clone(), rotation: camera.quaternion.clone(), aspect: camera.aspect }
     if (waiting && !pending) start = performance.now()
     pending = waiting
     return pending
@@ -219,6 +233,7 @@ export function stream(parent, tools) {
     focus.reset()
     broad.reset()
     exposure.reset()
+    stable = null
     skyline.reset()
     for (const key of active.keys()) retire(key)
     cache.releaseGraphics()

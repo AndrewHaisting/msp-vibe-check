@@ -77,8 +77,8 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
       else if (entry.value) spare.push(entry)
       else free(entry)
     }
-    wanted.sort((a, b) => a.priority - b.priority)
-    spare.sort((a, b) => b.epoch - a.epoch)
+    if (wanted.some(e => !e.value)) wanted.sort((a, b) => a.priority - b.priority)
+    if (spare.length && (memory > capacity * .65 || wanted.some(e => e.data))) spare.sort((a, b) => b.epoch - a.epoch)
     let reserved = 0, waiting = 0, failed = 0, skipped = 0, uploads = 0
     for (const entry of wanted) {
       const size = entry.page.memory

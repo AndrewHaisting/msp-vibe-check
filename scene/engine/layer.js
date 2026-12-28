@@ -69,24 +69,30 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   let density, view
-  function select(pool, position, pixels, camera, budget) {
-    view = camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
+  function track(position, pixels, camera) {
+    view = layers.size && camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
     density = pixels * hold
     eye.copy(position).applyMatrix4(site.inverse)
+  }
+
+  function select(pool, position, pixels, camera, budget) {
+    track(position, pixels, camera)
     for (const row of pages) {
       const { page } = row
+      if (!page.tier) {
+        row.entry = pool.want(page, budget.distance)
+        continue
+      }
       const model = models.get(page.model)
       const depth = (model?.bounds ?? row.bounds).distanceToPoint(eye)
-      const priority = page.tier ? page.tier * 10000 + depth : budget.distance
+      const priority = page.tier * 10000 + depth
       const reach = page.range ? page.range * Math.min(3, pixels * 1.2 / renderer.domElement.height) * hold :
         page.error * density * (model ? model.scale / page.size : 1)
       const projected = reach / Math.max(.05, depth)
       const cost = model?.cells.length ?? 1
-      if (!page.tier || projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
-        if (page.tier) {
-          budget.extra -= cost
-          if (!model) row.weight = T.MathUtils.smoothstep(projected, .7, 1)
-        }
+      if (projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
+        budget.extra -= cost
+        if (!model) row.reach = reach
         row.entry = pool.want(page, priority)
       } else {
         row.entry = null
@@ -156,7 +162,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   const builder = build()
-  function advance(work, distance) {
+  function advance(work, distance, settled) {
     let count = 0
     function available() {
       return count < 4 && work.begin()
@@ -169,7 +175,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       }
     }
     if (!mounted) return
-    for (const row of pages) {
+    if (!settled) for (const row of pages) {
       if (row.meshes && (!row.entry || row.entry.blocked)) detach(row)
       if (!row.meshes && row.entry?.value && !row.entry.blocked && available()) {
         count++
@@ -196,7 +202,8 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       let amount = opacity
       if (row.page.tier && !row.page.model) {
         if (advanceReveal(row, work.preparing)) fading = true
-        amount = Math.min(amount, row.opacity, row.weight)
+        const projected = row.reach / Math.max(.05, row.bounds.distanceToPoint(eye))
+        amount = Math.min(amount, row.opacity, T.MathUtils.smoothstep(projected, .7, 1))
       }
       for (const mesh of row.meshes) mesh.userData.opacity = amount
     }
@@ -214,7 +221,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     }
     if (frame.pending) fading = true
     changed = false
-    return !fading && pages.every(row => !row.entry?.value || row.entry.blocked || row.meshes)
+    return !fading && (settled || pages.every(row => !row.entry?.value || row.entry.blocked || row.meshes))
   }
 
   function dispose() {
@@ -234,7 +241,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   const halo = box.clone().expandByScalar(32)
-  return { select, advance, dispose, group, floor, light, casters, solids, frame, box, halo,
+  return { select, track, advance, dispose, group, floor, light, casters, solids, frame, box, halo,
     get shadowBytes() { return light?.bytes ?? 0 },
     get mounted() { return mounted },
     get opacity() { return opacity },

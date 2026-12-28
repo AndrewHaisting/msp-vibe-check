@@ -101,8 +101,19 @@ async function tour() {
   const night = await look(-4000, 720, 0, true)
   const other = await look(-3940, 720, 0, true)
   const near = await look(-4000, 72, 0, false)
+  const reuse = []
+  function shift(step, yaw, fov) {
+    camera.position.x += step
+    view.look(yaw, 0, fov)
+    world.render(camera)
+    reuse.push(world.districts.stats.reused)
+  }
+  shift(.1, 0, 56)
+  shift(0, 0, 45)
+  shift(0, Math.PI, 45)
+  shift(3, Math.PI, 45)
   const leave = await look(-4000, 720, 0, false)
-  return { away, day, night, other, near, leave, error: gl.getError() }
+  return { away, day, night, other, near, leave, reuse, error: gl.getError() }
 }
 
 test('turning reveals the skyline, hold keeps only the chosen trim and leaving restores the original distant source', async t => {
@@ -116,7 +127,8 @@ test('turning reveals the skyline, hold keeps only the chosen trim and leaving r
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   await page.goto(server.url)
   await page.waitForFunction(() => Boolean(window.riverBench))
-  const { away, day, night, other, near, leave, error } = await page.evaluate(tour)
+  const { away, day, night, other, near, leave, reuse, error } = await page.evaluate(tour)
+  assert.deepEqual(reuse, [true, false, false, false])
   assert.deepEqual(errors, [])
   assert.equal(error, 0)
   assert.equal(away.distant.draws, 0)
