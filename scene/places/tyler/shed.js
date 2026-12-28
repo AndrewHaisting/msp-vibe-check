@@ -112,11 +112,13 @@ function portal(make, light, letters) {
     slab(make, front, M.STEEL, u - .05, u + .05, sill - .05, sill + 1.1, -.06, .1, rust, 6, 70)
   }
   for (const y of [sill - .04, sill + 1.05]) slab(make, front, M.STEEL, left + .5, right, y, y + .07, -.1, .16, rust, 6, 60)
-  slab(make, front, M.RIBBED, left + .6, right, sill - .85, sill - .02, -.05, 0, 0x8d7462, 21, 62, 9)
+  const brickClearance = .002
+  slab(make, front, M.RIBBED, left + .6, right, sill - .85, sill - .02, -.05 - brickClearance, -brickClearance, 0x8d7462, 21, 62, 9)
   slab(make, front, M.STEEL, left + .6, right, sill - 1.02, sill - .84, -.12, .1, rust, 6, 65)
   const posts = [left + .85, left + 5.45, left + 10.1, right - .35]
   for (const [i, x] of posts.entries()) {
-    make.box(M.STEEL, x - .16, x + .16, g - .3, sill - .95, -.32, 0, rust, 7, 55)
+    const face = i === 3 ? -brickClearance : 0
+    make.box(M.STEEL, x - .16, x + .16, g - .3, sill - .95, face - .32, face, rust, 7, 55)
     const pad = i === 3 ? .12 : .23
     make.box(M.STEEL, x - pad, x + pad, g - .1, g + 1.95, -.06, .34, 0xe8b70e, 5, 26)
   }

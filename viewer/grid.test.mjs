@@ -7,6 +7,8 @@ import { decode, encode } from '../scene/engine/codec.js'
 import { divide, frame } from '../scene/engine/grid.mjs'
 import { definePlace } from '../scene/places/define.mjs'
 import { BRICK, STEEL } from '../scene/library/mason.js'
+import { shed } from '../scene/places/tyler/shed.js'
+import { livefront } from '../scene/places/tyler/front.js'
 import { stairs } from './fixtures/stairwell.mjs'
 
 function cut(site, width) {
@@ -111,6 +113,28 @@ test('a rotated stairwell contributes ground, steps and four accurately bounded 
   }
   assert.deepEqual(walks, new Set(content.walks))
   assert.throws(() => divide(stairs, content, 0), /width/)
+})
+
+test('Crown Iron Works shed and post stay behind the brick when a tile changes bounds', () => {
+  const { parts } = author(group => group('skin', shed, livefront))
+  const [shedParts, brickParts] = parts
+  function faces(part, x, y) {
+    return part.spans.filter(({ bounds: [left, low, , right, high, front] }) =>
+      x > left && x < right && low < y && high > y && Math.abs(front) < .01)
+  }
+  function read(part, span, bounds = span.bounds) {
+    return decode(encode([{ part, span }], bounds, true).data).position
+  }
+  for (const y of [17.6, 19.3]) {
+    const metal = faces(shedParts, -47.3, y)
+    const brick = faces(brickParts, -47.3, y)
+    assert.equal(metal.length, 1)
+    assert.equal(brick.length, 1)
+    const panel = read(shedParts, metal[0])
+    assert.deepEqual(panel, read(shedParts, metal[0], [-206, -10, -158, 104, 44, 114]))
+    const front = p => Math.max(...p.filter((_, i) => i % 3 === 2))
+    assert.ok(Math.abs(front(read(brickParts, brick[0])) - front(panel) - .002) < .000062)
+  }
 })
 
 test('the tile codec keeps high position bits when welding and rejects truncation', () => {
