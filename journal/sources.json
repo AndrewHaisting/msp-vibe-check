@@ -1187,5 +1187,12 @@
     "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/getInternalformatParameter",
     "publisher": "MDN Web Docs",
     "type": "other"
+  },
+  {
+    "id": "bluff-plan",
+    "title": "Father Hennepin Bluff Park design development plan and bandshell concept images",
+    "publisher": "Minneapolis Park and Recreation Board",
+    "url": "https://www.minneapolisparks.org/wp-content/uploads/2021/01/fhbpubi_design_development_drawings_2.pdf",
+    "type": "government_record"
   }
 ]

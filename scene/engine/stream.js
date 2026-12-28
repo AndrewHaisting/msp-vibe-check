@@ -170,12 +170,12 @@ export function stream(parent, tools, catalog = sites) {
         for (const mesh of job?.place?.group.children ?? []) {
           const page = mesh.userData.source?.page
           if (!page) continue
-          pages.set(page.url, page.memory)
+          pages.set(page.url, { url: page.url, model: page.model, tier: page.tier, bytes: page.memory })
           if (mesh.visible) triangles += page.triangles * (page.model ? mesh.count : 1)
         }
         return { id: site.id, min: site.box.min.toArray(), max: site.box.max.toArray(),
           mounted: Boolean(job?.place?.mounted), admitted: Boolean(job), triangles,
-          pages: pages.size, meshBytes: [...pages.values()].reduce((a, b) => a + b, 0) }
+          pages: pages.size, resources: [...pages.values()], meshBytes: [...pages.values()].reduce((a, b) => a + b.bytes, 0) }
       }), eye: lastEye.toArray() }
     },
     inspect(ray) {

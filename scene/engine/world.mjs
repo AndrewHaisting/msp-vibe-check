@@ -5,13 +5,13 @@ import { pack } from './compile.mjs'
 import { encodeManifest } from './manifest.js'
 import { author } from './author.mjs'
 
-function validate({ id, origin, heading, floor, extent, coverage, surround }, ids) {
+function validate({ id, origin, heading, floor, extent, coverage, surround, vergeCut }, ids) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || ids.has(id)) throw Error('Invalid or duplicate place ' + id)
   if (origin?.length !== 2 || extent?.length !== 4 ||
       ![...origin, heading, floor, ...extent].every(Number.isFinite) ||
       extent.slice(2).some(n => n <= 0 || !Number.isInteger(n)))
     throw Error('Invalid frame or extent for ' + id)
-  for (const area of [coverage, surround]) {
+  for (const area of [coverage, surround, vergeCut]) {
     if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
         area[0] >= area[2] || area[1] >= area[3])) throw Error('Invalid coverage for ' + id)
   }

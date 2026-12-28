@@ -1,3 +1,4 @@
+import { atStone, bays, railSection } from '../scene/river/stone-track.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -643,4 +644,44 @@ test('local reload restores the moved camera and night lighting', async t => {
   await page.reload()
   await page.waitForFunction(() => window.riverBench)
   assert.deepEqual(await read(), before)
+})
+
+test('unloading the park leaves the same shared cap on the west end of Stone Arch', async t => {
+  const server = await serve({ preview: true, journal: true })
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  const requests = []
+  page.on('request', request => requests.push(request.url()))
+  await page.goto(server.url)
+  await page.waitForFunction(() => window.riverBench)
+  const { point, width } = atStone(0)
+  const { center, h } = railSection(0, bays[1])
+  const west = point(width - center, h + .061)
+  const result = await page.evaluate(async ([x, y, z]) => {
+    const { world, view: { camera }, renderer } = window.riverBench
+    renderer.setAnimationLoop(null)
+    async function visit(eye, target) {
+      camera.position.set(...eye)
+      camera.lookAt(...target)
+      await world.districts.prepare(camera.position)
+      world.render(camera, true)
+      const sites = window.riverInspect.snapshot().sites.filter(site => site.mounted)
+      return Object.fromEntries(sites.map(site => [site.id, site.resources.find(r => r.model === 'postCap' && !r.tier)?.url]))
+    }
+    const shared = await visit([981, 2.5, -609], [968, 2, -614])
+    const alone = await visit([x, y + .52, z + .1], [x, y, z])
+    const hit = window.riverInspect.pick()
+    return { shared, alone, hit }
+  }, west)
+  const url = result.shared['stone-arch']
+  assert.ok(url)
+  assert.equal(result.shared['bluff-park'], url)
+  assert.equal(result.alone['stone-arch'], url)
+  assert.equal(result.alone['bluff-park'], undefined)
+  assert.equal(result.hit.model, 'postCap')
+  assert.equal(result.hit.shader, 'scene/library/painted-steel.glsl')
+  assert.deepEqual(result.hit.users.sort(), ['bluff-park', 'stone-arch'])
+  assert.equal(requests.filter(path => path.endsWith(url.slice(1))).length, 1)
 })
