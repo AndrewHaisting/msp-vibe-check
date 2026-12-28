@@ -7,7 +7,7 @@ import { encode } from './codec.js'
 import { author } from './author.mjs'
 import * as M from '../library/mason.js'
 
-const finishes = Object.fromEntries(Object.entries(M).filter(([, value]) => typeof value === 'number')
+export const finishes = Object.fromEntries(Object.entries(M).filter(([, value]) => typeof value === 'number')
   .map(([name, value]) => [value, name.toLowerCase()]))
 const botanical = new Set([M.LEAF, M.BLADE, M.BARK, M.PETAL, M.FLORET])
 const cutout = new Set([M.PAINT, M.MESH])
@@ -30,7 +30,7 @@ function band({ bounds, kind, corners }, surface) {
   return width > .08 ? 2 : 3
 }
 
-function roofBoxes(parts, coverage) {
+export function roofBoxes(parts, coverage) {
   const boxes = []
   if (!coverage) return boxes
   const [left, top, right, bottom] = coverage
@@ -91,7 +91,7 @@ export function surfacePages(input, store, tiled = true) {
       }
       const { data: raw, memory } = encode(batch, bounds, tiled)
       const data = gzipSync(raw)
-      const url = store(data)
+      const url = store(data, raw)
       pages.push({ url, bounds, surface, tier, error, sources, ends,
         bytes: data.length, memory, triangles })
       batch = []
@@ -161,7 +161,7 @@ function modelData(model) {
   return pages
 }
 
-function pools(placements) {
+export function pools(placements) {
   const lights = new Map()
   for (const { at, model, height, yaw = 0, width } of placements) {
     const { lighting, size } = models[model]

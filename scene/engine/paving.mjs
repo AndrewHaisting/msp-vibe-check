@@ -62,8 +62,8 @@ export function sampleGround(parts, { coverage, floor }, surface) {
 
 export function sampleGrade(height, { coverage, floor, extent, surround }, pitch = 4) {
   if (!coverage) throw Error('A ground surface needs rectangular coverage')
-  const [x, z, w, h] = extent
-  const [left, top, right, bottom] = surround ?? [x, z, x + w, z + h]
+  const [x, z, w, h] = extent ?? []
+  const [left, top, right, bottom] = surround ?? (extent ? [x, z, x + w, z + h] : coverage)
   if (left > coverage[0] || top > coverage[1] || right < coverage[2] || bottom < coverage[3])
     throw Error('Ground coverage lies outside the surveyed extent')
   const cols = Math.ceil((right - left) / pitch) + 1

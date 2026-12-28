@@ -1,0 +1,232 @@
+import { createHash } from 'node:crypto'
+import { serialize } from 'node:v8'
+import { gzipSync } from 'node:zlib'
+import { author } from './author.mjs'
+import { modelPages, pools, roofBoxes, surfacePages } from './compile.mjs'
+import { bake } from './bake.mjs'
+import { floorShading } from './occlusion.mjs'
+import { sampleGrade, sampleGround } from './paving.mjs'
+import { checkGround, openings } from './ownership.mjs'
+import { frame, divide, overlaps, tileWidth } from './grid.mjs'
+import { emptyBox, extent, union, measure, modelBounds } from './measure.mjs'
+import { encodeManifest } from './manifest.js'
+import { packet } from './packet.js'
+
+export const digest = bytes => createHash('sha256').update(bytes).digest('hex')
+
+function save(packets, name, bytes) {
+  const key = digest(bytes).slice(0, 16) + '-' + name + '.bin'
+  packets.set(key, bytes)
+  return './' + key
+}
+
+function validate({ id, origin, heading, floor, extent, coverage, surround, vergeCut, hold = 1 }) {
+  if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid place ' + id)
+  if (origin?.length !== 2 || ![...origin, heading, floor, hold].every(Number.isFinite) || hold < 1)
+    throw Error('Invalid frame for ' + id)
+  if (extent && (extent.length !== 4 || !extent.every(Number.isFinite) || extent[2] <= 0 || extent[3] <= 0))
+    throw Error('Invalid extent for ' + id)
+  for (const area of [coverage, surround, vergeCut]) {
+    if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
+        area[0] >= area[2] || area[1] >= area[3])) throw Error('Invalid coverage for ' + id)
+  }
+}
+
+function geometry(rows) {
+  const corners = rows.reduce((n, r) => n + r.span.corners, 0)
+  const count = rows.reduce((n, r) => n + r.span.vertices, 0)
+  const index = new Uint32Array(corners), position = new Float32Array(count * 3), bytes = new Uint8Array(count * 12)
+  let vertex = 0, cursor = 0
+  const spans = rows.map(({ part, span, original }) => {
+    const { start, first, corners, vertices } = span
+    position.set(part.position.subarray(start * 3, (start + vertices) * 3), vertex * 3)
+    bytes.set(part.bytes.subarray(start * 12, (start + vertices) * 12), vertex * 12)
+    const entry = { ...span, start: vertex, first: cursor, source: span.source ?? part.source, surface: part.surface,
+      original: original && { bounds: original.bounds, corners: original.corners, kind: original.kind } }
+    for (let i = first; i < first + corners; i++) index[cursor++] = part.index[i] - start + vertex
+    vertex += vertices
+    return entry
+  })
+  return { position, bytes, index, spans }
+}
+
+function rows({ position, bytes, index, spans }) {
+  const parts = new Map()
+  return spans.map(span => {
+    const { surface, original } = span
+    if (!parts.has(surface)) parts.set(surface, { position, bytes, index, surface })
+    return { part: parts.get(surface), span, original }
+  })
+}
+
+function resource(packets, name, fields) {
+  const { body, memory } = encodeManifest({ pages: [], placements: [], fixtures: [], ...fields })
+  const data = gzipSync(body)
+  return { url: save(packets, name, data), memory, bytes: data.length }
+}
+
+export function preparePlace(source, shared = new Map(), width = tileWidth, compose = author) {
+  const { recipe, ground, ...site } = source
+  validate(site)
+  if (ground) site.surround ??= site.coverage
+  const content = compose(recipe, site)
+  const { parts, placements, rooms = [], walks, flora } = content
+  const packets = new Map()
+  const pages = modelPages(placements, data => save(packets, 'mesh', data), shared)
+  const sizes = modelBounds(pages)
+  const models = [...sizes.keys()]
+  const survey = ground && resource(packets, 'survey', { grade: sampleGrade(ground, site) })
+  const atlas = rooms.length ? resource(packets, 'room', {
+    rooms, reflections: bake(parts, rooms), floors: floorShading(parts, placements, rooms),
+  }) : undefined
+  const boxes = rooms.map(([x, , z, u, , v]) => [x - 4, z - 4, u + 4, v + 4])
+  const fragments = new Map(), body = new Map()
+  const whole = emptyBox(), bounds = emptyBox()
+  for (const cell of divide(source, content, width).values()) {
+    const { key, clip, placements, lettering, walks, graded } = cell
+    const { box, bounds: measured } = measure(site, cell, sizes)
+    union(whole, box)
+    union(bounds, measured)
+    const used = new Set(placements.map(item => item.model))
+    const species = [...new Set(placements.map(item => item.species).filter(Boolean))]
+    const local = [box[0], box[2], box[3], box[5]]
+    const input = {
+      id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
+      placements, lettering, pages: pages.filter(page => used.has(page.model)),
+      walks: walks.length ? walks : undefined,
+      flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
+      atlas: boxes.some(room => overlaps(local, room)) ? atlas : undefined,
+      survey: graded ? survey : undefined,
+    }
+    const raw = serialize(input)
+    const hash = digest(raw)
+    fragments.set(key, { hash, bounds: measured, clip })
+    body.set(hash, raw)
+  }
+  if (!fragments.size) throw Error('No geometry or floors in ' + site.id)
+  const descriptor = {
+    ...site, extent: extent(whole), bounds, models, graded: ground ? true : undefined,
+    openings: openings(walks, site, ground), roofs: roofBoxes(parts, site.coverage),
+    pavingGrid: sampleGround(parts, site, ground),
+  }
+  const lamps = content.fixtures.concat(pools(placements))
+  return { record: { site: descriptor, packets, fragments, lamps }, body }
+}
+
+function lampsInWorld(records) {
+  const result = []
+  for (const { site, lamps } of records) {
+    const { world } = frame(site)
+    for (const entry of lamps) {
+      const [[x, , z], , , radius] = entry
+      const [u, v] = world(x, z)
+      result.push({ site, entry, u, v, radius })
+    }
+  }
+  return result
+}
+
+function receivers(site, [x, , z, u, , v], lamps) {
+  const fixtures = []
+  const { local } = frame(site)
+  for (const light of lamps) {
+    const dx = Math.max(0, x - light.u, light.u - u)
+    const dz = Math.max(0, z - light.v, light.v - v)
+    if (dx * dx + dz * dz > (light.radius + 6) ** 2) continue
+    if (light.site === site) {
+      fixtures.push(light.entry)
+      continue
+    }
+    const [[, height], tint, power, reach, aim = [0, -1, 0], ...rest] = light.entry
+    const [a, b] = local(light.u, light.v)
+    const angle = light.site.heading - site.heading
+    const c = Math.cos(angle), s = Math.sin(angle)
+    const axis = [aim[0] * c + aim[2] * s, aim[1], aim[2] * c - aim[0] * s]
+    fixtures.push([[a, height, b], tint, power, reach, axis, ...rest])
+  }
+  return fixtures
+}
+
+export function planTiles(records) {
+  const sites = records.map(record => record.site)
+  const ids = new Set()
+  for (const { id } of sites) {
+    if (ids.has(id)) throw Error('Invalid or duplicate place ' + id)
+    ids.add(id)
+  }
+  checkGround(sites)
+  const lamps = lampsInWorld(records)
+  const tiles = new Map()
+  for (const { site, fragments } of records) for (const [key, { clip, hash, bounds }] of fragments) {
+    if (!tiles.has(key)) tiles.set(key, { key, clip, bounds: emptyBox(), layers: [] })
+    const tile = tiles.get(key)
+    union(tile.bounds, bounds)
+    const fixtures = receivers(site, bounds, lamps)
+    const { id, origin, heading, floor, hold } = site
+    tile.layers.push({ id, origin, heading, floor, hold, hash, fixtures })
+  }
+  for (const tile of tiles.values()) tile.hash = digest(JSON.stringify(tile))
+  return tiles
+}
+
+export function buildTile({ key, clip, bounds, layers }, resolve) {
+  const packets = new Map(), programs = new Set()
+  const loaded = new Map(), buffers = [], parts = []
+  let draws = 0, shadows = 0, memory = 0, base = 0
+  function reserve(page) {
+    if (!page || loaded.has(page.url)) return
+    loaded.set(page.url, page.memory)
+    base += page.memory
+  }
+  for (const { hash, fixtures } of layers) {
+    const { surfaces, ...input } = resolve(hash)
+    const included = new Map()
+    const pages = surfacePages(rows(surfaces), (data, raw) => {
+      const url = './' + digest(data).slice(0, 16) + '-mesh.bin'
+      included.set(url, { raw, data })
+      return url
+    })
+    for (const page of pages) {
+      const { raw, data } = included.get(page.url)
+      if (page.tier && data.length >= 2048) packets.set(page.url.slice(2), data)
+      else page.slot = buffers.push(raw) - 1
+    }
+    pages.push(...input.pages)
+    for (const page of pages) {
+      programs.add(page.lighting ? 'instance/hardware' : (page.model ? 'instance/' : '') + page.surface)
+      if (page.tier) continue
+      reserve(page)
+      const count = page.model ? input.placements.filter(item => item.model === page.model).length : 1
+      draws++
+      if (page.surface !== 'window' && page.surface !== 'paint') shadows += count * page.triangles
+    }
+    if (input.lettering.length) {
+      programs.add('glyphs')
+      draws++
+    }
+    reserve(input.survey)
+    reserve(input.atlas)
+    const manifest = encodeManifest({ ...input, fixtures, pages })
+    memory += manifest.memory
+    parts.push(manifest.body)
+  }
+  const raw = packet(parts, buffers)
+  if (buffers.length) memory += raw.length
+  const data = gzipSync(raw)
+  const url = save(packets, 'tile', data)
+  const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', url, bytes: data.length,
+    memory, baseMemory: memory + base, draws, shadows }
+  return { tile, packets, programs: [...programs] }
+}
+
+export function collect(write, records, results) {
+  const sent = new Set(), programs = new Set()
+  for (const { packets } of [...records, ...results]) {
+    for (const [key, bytes] of packets) {
+      if (!sent.has(key)) write(key, bytes)
+      sent.add(key)
+    }
+  }
+  for (const result of results) for (const name of result.programs) programs.add(name)
+  return { sites: records.map(r => r.site), tiles: results.map(r => r.tile), programs: [...programs] }
+}

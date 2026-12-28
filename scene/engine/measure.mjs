@@ -1,0 +1,78 @@
+import { frame } from './grid.mjs'
+
+export const emptyBox = () => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
+
+export function extend(box, x, y, z) {
+  box[0] = Math.min(box[0], x)
+  box[1] = Math.min(box[1], y)
+  box[2] = Math.min(box[2], z)
+  box[3] = Math.max(box[3], x)
+  box[4] = Math.max(box[4], y)
+  box[5] = Math.max(box[5], z)
+  return box
+}
+
+export function union(box, other) {
+  extend(box, other[0], other[1], other[2])
+  return extend(box, other[3], other[4], other[5])
+}
+
+export function extent([x, , z, u, , v], margin = 0) {
+  const low = n => 4 * Math.floor((n - margin) / 4)
+  const high = n => 4 * Math.ceil((n + margin) / 4)
+  return [low(x), low(z), Math.max(4, high(u) - low(x)), Math.max(4, high(v) - low(z))]
+}
+
+function placement(item, sizes, point) {
+  const { model, at, height, width, yaw = item.seed * 2.399963 } = item
+  const { box, size } = sizes.get(model)
+  const scale = height / size
+  const c = Math.cos(yaw) * scale * width, s = Math.sin(yaw) * scale * width
+  for (const x of [box[0], box[3]]) for (const z of [box[2], box[5]]) {
+    const a = at[0] + c * x + s * z, b = at[2] + c * z - s * x
+    point(a, at[1] + scale * box[1], b)
+    point(a, at[1] + scale * box[4], b)
+  }
+}
+
+export function modelBounds(pages) {
+  const result = new Map()
+  for (const { model, bounds, size } of pages) {
+    if (!result.has(model)) result.set(model, { box: emptyBox(), size })
+    union(result.get(model).box, bounds)
+  }
+  return result
+}
+
+export function measure(site, { rows, placements, lettering, clip, walks }, sizes) {
+  const { world, local } = frame(site)
+  const box = emptyBox(), bounds = emptyBox()
+  function point(x, y, z) {
+    const [u, v] = world(x, z)
+    extend(box, x, y, z)
+    extend(bounds, u, y, v)
+  }
+  for (const { part, span } of rows) {
+    const stop = 3 * (span.start + span.vertices)
+    for (let i = 3 * span.start; i < stop; i += 3)
+      point(part.position[i], part.position[i + 1], part.position[i + 2])
+  }
+  for (const item of placements) placement(item, sizes, point)
+  for (const { args: [, center, along, up, width, height, , { depth = 0 } = {}] } of lettering) {
+    const normal = [0, 1, 2].map(i => {
+      const a = (i + 1) % 3, b = (i + 2) % 3
+      return along[a] * up[b] - up[a] * along[b]
+    })
+    for (const u of [-.5, .5]) for (const v of [-.5, .5]) for (const h of [0, depth])
+      point(...center.map((x, i) => x + u * along[i] * width + v * up[i] * height + h * normal[i]))
+  }
+  if (!Number.isFinite(box[0]) || walks.length) {
+    const levels = [site.floor, ...walks.flatMap(w => w.levels)]
+    for (const x of [clip[0], clip[2]]) for (const z of [clip[1], clip[3]]) {
+      const [u, v] = local(x, z)
+      point(u, Math.min(...levels), v)
+      point(u, Math.max(...levels), v)
+    }
+  }
+  return { bounds, box }
+}
