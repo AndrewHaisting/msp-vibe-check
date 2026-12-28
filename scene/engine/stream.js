@@ -6,7 +6,7 @@ import { Vector3 } from 'three'
 import { horizon } from './horizon.js'
 import { sites, tiles, embedded, distant } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
-import { tileIndex, spatialIndex, approachDistance, releaseDistance } from './space.js'
+import { tileIndex, spatialIndex, detailDistance, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { projectionBook } from '../library/part-light.js'
 import { focusShadows } from '../library/focus.js'
@@ -56,7 +56,8 @@ export function stream(parent, tools) {
   const skyline = horizon(parent, tools, distant)
   const ground = surfaceLayer(parent, tools)
   const covered = new Set()
-  const mountLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight)
+  const editable = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD
+  const replaceLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight, tiles, editable)
   const grain = noiseBook()
   if (parent.userData.ground) parent.userData.ground.uniforms.vergeGrain.value = grain
   const focus = focusShadows(tools)
@@ -72,7 +73,6 @@ export function stream(parent, tools) {
     const job = active.get(key)
     if (!job) return
     for (const piece of job.pieces ?? []) piece.block?.dispose()
-    job.light?.(0)
     active.delete(key)
   }
 
@@ -99,6 +99,7 @@ export function stream(parent, tools) {
     surveyDecks(tiles)
     search = tileIndex(tiles)
     ground.replace(fresh)
+    replaceLight?.(tiles)
     clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
     homes = anchors(sites, tiles)
     return true
@@ -111,9 +112,9 @@ export function stream(parent, tools) {
     const candidates = [], surfaces = []
     for (const tile of search(position)) {
       const distance = tile.box.distanceToPoint(position)
-      if (tile.sheets && distance < 3 * tile.sheets.range + 96) surfaces.push({ tile, distance })
+      if (tile.sheets) surfaces.push({ tile, distance, depth: tile.approach.distanceToPoint(position) })
       const range = active.has(tile.key) ? releaseDistance : approachDistance
-      if (!tile.onlyGround && distance < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
+      if (!tile.onlyGround && detailDistance(distance, position.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
     }
     const far = skyline.select(cache, position, camera, limits, preparing)
     const sheets = ground.select(surfaces, cache, camera, pixels, limits)
@@ -132,7 +133,6 @@ export function stream(parent, tools) {
       if (!active.has(tile.key)) active.set(tile.key, { tile })
       const job = active.get(tile.key)
       if (!entry.value) continue
-      if (!job.pieces && entry.value.pathLight) job.light = mountLight?.(entry.value.pathLight)
       job.pieces ??= entry.value.map(part => ({ part }))
       for (const piece of job.pieces) {
         const { part } = piece
@@ -199,14 +199,13 @@ export function stream(parent, tools) {
         const block = piece.block
         block.distance = distance
         if (reuse) block.track(position, pixels, camera)
-        if (!block.advance(work, distance, reuse)) unfinished = true
+        if (!block.advance(work, detailDistance(distance, position.y), reuse)) unfinished = true
         if (block.mounted) {
           if (block.fading) stats.fading++
           if (block.light) blocks.push(block)
           if (block.opacity === 1) covered.add(piece.part.id)
         }
       }
-      if (job.light) job.light(job.pieces.reduce((v, piece) => Math.max(v, piece.block?.opacity ?? 0), 0))
     }
     if (!reuse || tools.sun?.pending) tools.sun?.expose(active)
     stats.distant = { ...distant, ...skyline.update(active, covered, preparing) }
@@ -266,7 +265,7 @@ export function stream(parent, tools) {
 
   return {
     prepare, retry: cache.retry,
-    replace: typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD ? replace : undefined,
+    replace: editable ? replace : undefined,
     near(position) {
       let limit = Infinity
       for (const { box, floor } of clearances(position)) {

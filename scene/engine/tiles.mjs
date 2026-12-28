@@ -116,7 +116,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const local = [box[0], box[2], box[3], box[5]]
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
-      meshes: batches(cell.primitives), marks: cell.marks, levels: cell.levels, decks: cell.decks,
+      meshes: batches(cell.primitives), marks: cell.marks, light: cell.light, decks: cell.decks,
       placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
@@ -211,14 +211,10 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     const data = gzipSync(raw)
     return { url: save(packets, 'ground', data), bytes: data.length }
   })
-  const exposure = patch(inputs)
-  const onlyGround = sheets && !exposure && inputs.every(row =>
+  const light = patch(inputs)
+  const onlyGround = (sheets || light) && inputs.every(row =>
     !row.meshes?.length && !row.surfaces.spans.length && !row.placements.length && !row.lettering.length &&
     !row.walks && !row.decks && !row.survey && !row.atlas && !row.marks) || undefined
-  if (exposure) {
-    buffers.push(exposure.data)
-    memory += exposure.data.length
-  }
   function reserve(page) {
     if (!page || loaded.has(page.url)) return
     loaded.set(page.url, page.memory)
@@ -226,9 +222,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const [i, { fixtures }] of layers.entries()) {
-    const { surfaces, meshes, marks, levels, distant, decks, ...input } = inputs[i]
+    const { surfaces, meshes, marks, light, distant, decks, ...input } = inputs[i]
     if (decks) walks.push(...decks)
-    if (!i && exposure) input.pathLight = exposure.area
     if (marks) land.push([input.id, marks])
     if (distant) shapes.push(distant)
     const included = new Map()
@@ -276,7 +271,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const data = gzipSync(raw)
   const url = save(packets, 'tile', data)
   const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
-  const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, url, bytes: data.length,
+  const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, light, url, bytes: data.length,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }

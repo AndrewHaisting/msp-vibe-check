@@ -27,18 +27,18 @@ export function surfaceLayer(parent, { materials, renderer, cover }) {
     if (camera) view.setFromProjectionMatrix(screen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const scale = Math.min(3, pixels * 1.2 / renderer.domElement.height)
     const choices = []
-    for (const { tile, distance } of candidates) {
+    for (const { tile, distance, depth = distance } of candidates) {
       if (!tile.sheets) continue
       const resident = active.get(tile.key)
       const range = tile.sheets.range * scale
-      if (distance > range + (resident ? 96 : 0)) continue
+      if (depth > range + (resident ? 96 : 24)) continue
       if (camera && distance > 135 && !view.intersectsBox(resident ? tile.exit : tile.entry)) continue
-      choices.push({ tile, distance, range })
+      choices.push({ tile, distance })
     }
     choices.sort((a, b) => a.distance - b.distance)
     let draws = 0, memory = 0
     const keep = new Set()
-    for (const { tile, distance, range } of choices) {
+    for (const { tile, distance } of choices) {
       const page = tile.sheets
       const cost = page.draws + (camera?.position.y > 86 ? page.overlays ?? 0 : 0)
       if (draws + cost > limits.draws * .48 || memory + page.memory > limits.memory * .3) continue
@@ -76,10 +76,10 @@ export function surfaceLayer(parent, { materials, renderer, cover }) {
         })
       }
       if (advanceReveal(job, work.preparing)) fading++
-      const depth = job.tile.box.distanceToPoint(eye)
+      const depth = job.tile.approach.distanceToPoint(eye)
       for (const mesh of job.meshes) {
         const range = mesh.userData.source.page.range * job.scale
-        const opacity = Math.min(job.opacity, 1 - MathUtils.smoothstep(depth, range, range + 96))
+        const opacity = Math.min(job.opacity, 1 - MathUtils.smoothstep(depth, range - 12, range + 24))
         mesh.visible = opacity > 0
         showShape(mesh, opacity)
         const overlay = mesh.userData.overlay

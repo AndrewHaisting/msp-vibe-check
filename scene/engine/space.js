@@ -23,20 +23,37 @@ export function spatialIndex(sites, radius, records) {
 export const approachDistance = 490
 export const releaseDistance = 580
 export const searchDistance = releaseDistance
+const altitudeAllowance = 550
+
+export function detailDistance(distance, height) {
+  return distance - Math.min(altitudeAllowance, Math.max(0, height - 100) * .82)
+}
+
+const pavingSpan = 384
+
+function volume(bounds) {
+  return new Box3(new Vector3().fromArray(bounds), new Vector3().fromArray(bounds, 3))
+}
 
 export function tileIndex(tiles) {
-  const grid = new Map()
+  const grid = new Map(), approaches = new Map()
   for (const tile of tiles) {
-    const { bounds } = tile
-    tile.box = new Box3(new Vector3().fromArray(bounds), new Vector3().fromArray(bounds, 3))
-    const radius = searchDistance * (tile.hold ?? 1)
-    const reach = tile.sheets ? Math.max(radius, 3 * tile.sheets.range + 96) : radius
-    if (tile.sheets) {
-      tile.entry = tile.box.clone().expandByScalar(66)
-      tile.exit = tile.box.clone().expandByScalar(165)
-    }
-    for (let i = cell(bounds[0] - reach); i <= cell(bounds[3] + reach); i++)
-      for (let j = cell(bounds[2] - reach); j <= cell(bounds[5] + reach); j++) {
+    tile.box = volume(tile.bounds)
+    if (!tile.sheets) continue
+    const [x, z, u, v] = tile.clip
+    const region = Math.floor((x + u) * .5 / pavingSpan) + ',' + Math.floor((z + v) * .5 / pavingSpan)
+    if (!approaches.has(region)) approaches.set(region, new Box3())
+    const pavement = volume(tile.sheets.bounds)
+    tile.approach = approaches.get(region).union(pavement)
+    tile.entry = pavement.clone().expandByScalar(66)
+    tile.exit = pavement.expandByScalar(165)
+  }
+  for (const tile of tiles) {
+    const radius = searchDistance * (tile.hold ?? 1) + altitudeAllowance
+    const bounds = tile.box.clone().expandByScalar(radius)
+    if (tile.sheets) bounds.union(tile.approach.clone().expandByScalar(3 * tile.sheets.range + 96))
+    for (let i = cell(bounds.min.x); i <= cell(bounds.max.x); i++)
+      for (let j = cell(bounds.min.z); j <= cell(bounds.max.z); j++) {
         const key = i + ',' + j
         if (!grid.has(key)) grid.set(key, [])
         grid.get(key).push(tile)

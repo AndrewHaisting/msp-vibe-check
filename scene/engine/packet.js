@@ -1,4 +1,3 @@
-import { width, height } from '../geography/path-light.js'
 import { decodeManifest } from './manifest.js'
 
 const magic = 0x314c4954
@@ -36,14 +35,6 @@ export function readTile(data, month) {
     offset += rounded(size)
   }
   if (offset !== data.length) throw Error('Invalid tile size')
-  if (parts[0].pathLight) {
-    const area = parts[0].pathLight
-    if (!Array.isArray(area) || area.length !== 4 || !area.every(Number.isInteger)) throw Error('Invalid light patch')
-    const [x, y, u, v] = area
-    if (x < 0 || y < 0 || u > width || v > height || u <= x || v <= y || meshes[0]?.length !== 2 * (u - x) * (v - y))
-      throw Error('Invalid light patch bounds')
-    parts.pathLight = { area, data: meshes[0] }
-  }
   for (const part of parts) for (const page of part.pages) {
     if (page.slot == null) continue
     if (!Number.isInteger(page.slot) || !meshes[page.slot]) throw Error('Missing tile mesh')

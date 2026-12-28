@@ -7,8 +7,7 @@ import { site as mills } from '../scene/places/mills/recipe.mjs'
 import { brushes, width, height } from '../scene/geography/path-light.js'
 import { frame } from '../scene/engine/grid.mjs'
 import { groundLight } from '../scene/engine/ground-light.js'
-import { readTile, packet } from '../scene/engine/packet.js'
-import { encodeManifest } from '../scene/engine/manifest.js'
+import { readTile } from '../scene/engine/packet.js'
 import { primitive } from '../scene/engine/primitives.mjs'
 import { readShape, shapeSource } from '../scene/engine/shapes.js'
 import { publish } from '../scene/engine/world.mjs'
@@ -108,8 +107,9 @@ test('a path lamp and shade from two places restore the original pixels across f
   single.pool(129.7, 1)
   const texture = new DataTexture(pixels, width, height, RGFormat)
   let copies = 0
-  const mount = groundLight({
-    getContext: () => ({ isContextLost: () => false }),
+  let lost = false
+  const replace = groundLight({
+    getContext: () => ({ isContextLost: () => lost }),
     copyTextureToTexture(source, target, region, destination) {
       assert.notEqual(source, texture)
       assert.equal(target, texture)
@@ -118,25 +118,36 @@ test('a path lamp and shade from two places restore the original pixels across f
       assert.ok(region.max.x - region.min.x <= 128 && region.max.y - region.min.y <= 128)
       copies++
     },
-  }, texture)
-  const shows = tiles.map(tile => {
+  }, texture, tiles)
+  for (const tile of tiles) {
     assert.equal(tile.land, undefined)
-    const parts = read(tile)
-    assert.equal(parts.length, 2)
-    return mount(parts.pathLight)
-  })
-  for (const show of shows) {
-    show(.4)
-    show(1)
-    show(1)
+    assert.ok(tile.onlyGround)
+    assert.equal(read(tile).length, 2)
   }
+  assert.equal(copies, 0)
+  assert.ok(Buffer.compare(pixels, expected) === 0)
+  replace(structuredClone(tiles))
+  assert.equal(copies, 0)
+  replace([])
+  assert.equal(copies, 4)
+  assert.ok(pixels.every(v => v === 7))
+  replace(tiles)
   assert.equal(copies, 8)
   assert.ok(Buffer.compare(pixels, expected) === 0)
-  for (const show of shows.reverse()) show(0)
-  assert.equal(copies, 12)
-  assert.ok(Buffer.compare(pixels, expected.fill(7)) === 0)
-  const { body } = encodeManifest({ placements: [], fixtures: [], pages: [], pathLight: [-1, 0, 1, 1] })
-  assert.throws(() => readTile(packet([body], [new Uint8Array(4)])), /light patch/)
+  const partial = tiles.slice(1)
+  replace(partial)
+  assert.equal(copies, 9)
+  assert.ok(Buffer.compare(pixels, expected) !== 0)
+  lost = true
+  replace(tiles)
+  assert.equal(copies, 9)
+  assert.ok(Buffer.compare(pixels, expected) === 0)
+  assert.throws(() => replace([{ light: { area: [-1, 0, 1, 1] } }]), /light patch/)
+  assert.throws(() => replace([{ light: { area: [0, 0, 1, 1], strokes: [[1, NaN, 1]] } }]), /light stroke/)
+  assert.ok(Buffer.compare(pixels, expected) === 0)
+  pixels.fill(7)
+  assert.equal(groundLight(null, texture, tiles, false), undefined)
+  assert.ok(Buffer.compare(pixels, expected) === 0)
 })
 
 test('a distant Gold Medal sign still has luminous returns with traceable builders', () => {

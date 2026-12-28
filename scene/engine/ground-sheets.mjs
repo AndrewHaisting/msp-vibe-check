@@ -1,5 +1,5 @@
 import { batches, meshPages } from './primitives.mjs'
-import { emptyBox, extend } from './measure.mjs'
+import { emptyBox, extend, union } from './measure.mjs'
 import { frame } from './grid.mjs'
 import { encodeManifest } from './manifest.js'
 import { packet } from './packet.js'
@@ -64,5 +64,7 @@ export function groundSheets(inputs, layers, save) {
   const memory = pages.reduce((size, page) => size + page.memory, header.memory)
   const range = Math.max(...pages.map(page => page.range))
   const overlays = pages.filter(page => page.survey).length || undefined
-  return { type: 'drape', ...save(raw), memory, range, draws: pages.length, overlays }
+  const bounds = rows.reduce((box, row) => union(box, row.bounds), emptyBox())
+    .map((value, i) => i < 3 ? Math.floor(value) : Math.ceil(value))
+  return { type: 'drape', bounds, ...save(raw), memory, range, draws: pages.length, overlays }
 }

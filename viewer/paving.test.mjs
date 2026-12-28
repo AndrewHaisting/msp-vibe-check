@@ -3,7 +3,7 @@ import { gunzipSync } from 'node:zlib'
 import test from 'node:test'
 import { PerspectiveCamera, MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three'
 import { definePlace } from '../scene/places/define.mjs'
-import { tileIndex } from '../scene/engine/space.js'
+import { tileIndex, detailDistance, approachDistance, releaseDistance } from '../scene/engine/space.js'
 import { readSheets, surfaceLayer } from '../scene/engine/surfaces.js'
 import { shapeSource } from '../scene/engine/shapes.js'
 import { pavingStrips } from '../scene/library/strips.mjs'
@@ -85,6 +85,49 @@ test('at 700 m the surface uses the tile budget and keeps both source hits throu
   assert.equal(scene.children.length, 1)
   assert.equal(layer.select(candidates, cache, null, 900, { draws: 4, memory: 1 }).draws, 0)
   assert.equal(scene.children.length, 0)
+})
+
+test('approaching and receding pavement agree inside the fade', () => {
+  const { tiles, cache } = streets()
+  const scene = new Scene()
+  const materials = { paving: new MeshBasicMaterial() }
+  const layer = surfaceLayer(scene, { materials, renderer: { domElement: { height: 900 } } })
+  const tile = tiles[0]
+  function at(depth) {
+    const eye = new Vector3(0, tile.approach.max.y + depth, 5)
+    layer.select([{ tile, distance: tile.box.distanceToPoint(eye), depth }], cache, null, 750,
+      { draws: 10, memory: 1000000 })
+    layer.update(eye, { preparing: true, begin: () => true })
+    return scene.children[0]?.userData.opacity ?? 0
+  }
+  const entering = at(793)
+  assert.ok(entering > 0 && entering < 1)
+  assert.equal(at(756), 1)
+  assert.equal(at(793), entering)
+  assert.equal(at(821), 0)
+  assert.equal(at(1020), 0)
+  assert.equal(at(793), entering)
+})
+
+test('a tower cannot bring a dark road up through the illuminated survey', () => {
+  const lane = i => ({
+    key: i + ',0', clip: [128 * i, 0, 128 * i + 128, 128],
+    bounds: [128 * i, 2, 1, 128 * i + 128, 105, 100],
+    sheets: { bounds: [128 * i, 2, 1, 128 * i + 128, 5, 100], range: 785 },
+  })
+  const [a, b, c] = [5, 6, 7].map(lane)
+  const search = tileIndex([a, b, c])
+  const eye = new Vector3(336, 810, 65)
+  assert.ok(search(eye).includes(c))
+  assert.equal(b.approach, c.approach)
+  assert.notEqual(a.approach, b.approach)
+  const limit = 785 * 1.2 / (2 * Math.tan(28 * Math.PI / 180))
+  assert.ok(b.box.distanceToPoint(eye) < limit)
+  assert.ok(b.approach.distanceToPoint(eye) > limit)
+  assert.ok(a.approach.distanceToPoint(eye) < limit)
+  assert.ok(detailDistance(b.box.distanceToPoint(eye), eye.y) < approachDistance)
+  assert.ok(detailDistance(1480, 1480) > releaseDistance)
+  assert.equal(detailDistance(501, 5), 501)
 })
 
 function slopedWalk(id, claim, heading = Math.PI / 2) {
