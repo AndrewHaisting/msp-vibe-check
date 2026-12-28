@@ -24,7 +24,38 @@ void main() {
   vec3 base = vec3(.119,.114,.111);
   vec3 coating = yellow;
   float curb = 0.;
-  if (kind>20.5) {
+  if (kind>22.5) {
+    vec2 p=vec2(section.x,s)+.033*noise+.015*dust;
+    float course=floor(p.y/.153);
+    float offset=fract(sin(course*47.27)*283.71);
+    vec2 size=vec2(.239+.097*offset,.153);
+    vec2 tile=p/size+vec2(offset*4.,0.);
+    vec2 id=floor(tile);
+    vec2 fleck=fract(sin(mat2(43.11,27.42,7.31,11.69)*id)*2317.8);
+    vec2 face=(fract(tile)-.5)*size;
+    face.y+=face.x*(fleck.x-.5)*.061;
+    vec2 q=abs(face)-size*.5+.019;
+    float lip=.019-length(max(q,vec2(0.)))-min(max(q.x,q.y),0.)+.012*(pebble-.35)+.004*dust.x;
+    float polish=1.-smoothstep(.12,.48,abs(abs(d-1.71)-.78));
+    float relief=smoothstep(.001,.014,lip+.004*fleck.y);
+    float rake=dot(face/size,vec2(-.42,.72))*(1.-smoothstep(.01,.032,lip));
+    vec3 stone=mix(vec3(.145,.139,.132),vec3(.35,.258,.201),fleck.x);
+    stone*=.84+.36*fleck.y+.11*polish+rake;
+    base=mix(vec3(.213,.179,.155),mix(vec3(.057,.045,.034),stone,relief),close);
+    base*=.91+.09*smoothstep(.18,.54,edge);
+    float gutter=band(edge-.32,.087,aa.x);
+    float border=band(abs(fract(s/.267)-.5)*.267,.009,aa.y);
+    base=mix(base,vec3(.167,.139,.114)*(1.-.55*border*close),gutter);
+    curb=band(edge,.24,aa.x);
+  } else if(kind>21.5) {
+    float expansion=abs(fract(s/4.57+.5)-.5)*4.57;
+    float joint=max(band(expansion,.013,aa.y),band(d,.011,aa.x));
+    float wear=smoothstep(.11,.44,abs(abs(d-1.71)-.78));
+    float score=band(abs(fract(s/.021)-.5)*.021,.0024,aa.y);
+    base=vec3(.34,.319,.286)*(.89+.11*wear+.12*noise.y);
+    base*=1.-close*(.7*joint+.1*score*(1.-smoothstep(.003,.014,aa.y)));
+    curb=band(edge,.24,aa.x);
+  } else if (kind>20.5) {
     base=vec3(.109,.104,.1);
   } else if (kind>19.5) {
     float full=band(d-.124,.061,aa.x);

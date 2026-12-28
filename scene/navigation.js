@@ -75,6 +75,12 @@ export function nearPlane(position) {
     const clearance = position.y - 36
     return 0.64 + 0.1 * clearance * clearance / (clearance + 180)
   }
+  const clearance = position.y - floorHeight(position.x, position.z)
+  const clip = MathUtils.lerp(.045, .64, MathUtils.smoothstep(clearance, .14, 1.1))
+  return Math.min(clip, structureNear(position))
+}
+
+function structureNear(position) {
   const gapToDeck = position.y - crossingHeight(position.x,position.z,position.y)
   if (gapToDeck < 5) return MathUtils.lerp(.185,.64,MathUtils.smoothstep(gapToDeck,2.2,5))
   if (position.z < -46 || position.z > 264) return 0.64

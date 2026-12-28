@@ -55,6 +55,10 @@ export function strips(visit) {
     if (type === 5 && line.at(-1).x === -1014.8 && line.at(-1).z === 92.5) line.pop()
     if (type === 1 && line[0].x === -1065.9 && line[0].z === 368) continue
     if (type === 6 && line[0].x === -1071.9 && line[0].z === 356.9) continue
+    if (type === 0 && line[0].x === 1000.1 && line[0].z === -653.9) {
+      const surface = line[1].z < line[0].z ? 23 : 22
+      for (const point of line) point.surface = surface
+    }
     if (type < 6) tieTenth(line, half)
     visit(type & 15, half, line, type >= 16)
   }

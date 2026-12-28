@@ -16,6 +16,14 @@ import { strips, markStrip, clearStrips } from './lines.js'
 import { drape, join } from './ribbon.js'
 import paving from './paving.glsl'
 
+function heightOffset(kind) {
+  if (kind === 23) return .018
+  if (kind === 22) return .015
+  if (kind >= 20) return .0248
+  if (kind === 10 || kind === 14) return .007
+  return .013 + kind * .0026
+}
+
 export function streets(scene, night) {
   clearStrips()
   const groups = new Map()
@@ -26,7 +34,7 @@ export function streets(scene, night) {
     const j = batch.next(),
       out = batch.block
     out[j] = p[i]
-    out[j + 1] = p[i + 1] + (kind>=20 ? .0248 : kind === 10 || kind === 14 ? 0.007 : 0.013 + kind * 0.0026)
+    out[j + 1] = p[i + 1] + heightOffset(kind)
     out[j + 2] = p[i + 2]
     out[j + 3] = v * dx - u * dz
     out[j + 4] = origin.station + u * dx + v * dz
