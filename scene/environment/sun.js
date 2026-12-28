@@ -122,6 +122,24 @@ export function riverSun(renderer, toSun, directional) {
     if (town.length) add(town, directional.map, directional.camera)
   }
 
+  function horizon(page, mesh) {
+    if (mesh.userData.sunEpoch === epoch) return
+    if (written.has(page.url)) {
+      mesh.userData.sunEpoch = epoch
+      return
+    }
+    bake()
+    const { start, count } = mesh.geometry.drawRange
+    mesh.geometry.setDrawRange(0, page.shadows * 3)
+    try {
+      add([mesh], buffer, lens)
+      mesh.userData.sunEpoch = epoch
+      written.add(page.url)
+    } finally {
+      mesh.geometry.setDrawRange(start, count)
+    }
+  }
+
   function add(meshes, target, eye) {
     layer.children = meshes
     const previous = renderer.getRenderTarget()
@@ -154,5 +172,5 @@ export function riverSun(renderer, toSun, directional) {
       renderer.shadowMap.needsUpdate = refresh
     }
   }
-  return { uniforms, gather, bake, expose, reset, get pending() { return pending } }
+  return { uniforms, gather, bake, expose, horizon, reset, get pending() { return pending } }
 }

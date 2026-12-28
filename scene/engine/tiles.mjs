@@ -14,7 +14,7 @@ import { frame, divide, overlaps, tileWidth } from './grid.mjs'
 import { emptyBox, extent, union, measure, modelBounds } from './measure.mjs'
 import { encodeManifest } from './manifest.js'
 import { packet } from './packet.js'
-import { distanceShape, distancePages, outlines } from './distance.mjs'
+import { distanceShapes, distancePages, outlines } from './distance.mjs'
 
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 
@@ -124,7 +124,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
       survey: graded ? survey : undefined,
     }
     const reduced = alternative ? alternative.get(key) : cell
-    if (reduced) input.distant = distanceShape(site, reduced, selected)
+    if (reduced) input.distant = distanceShapes(site, reduced, selected)
     const raw = serialize(input)
     const hash = digest(raw)
     fragments.set(key, { hash, content: contentKey(input), bounds: measured, clip })
@@ -236,7 +236,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       programs.add('shape/mesh/treeBark')
     }
     if (marks) land.push([input.id, marks])
-    if (distant) shapes.push(distant)
+    if (distant) shapes.push(...distant)
     const included = new Map()
     const pages = surfacePages(rows(surfaces), (data, raw) => {
       const url = './' + digest(data).slice(0, 16) + '-mesh.bin'

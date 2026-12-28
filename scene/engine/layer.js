@@ -66,7 +66,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   for (const rows of layers.values()) rows.sort((a, b) => (a.page.error || Infinity) - (b.page.error || Infinity))
   let release, removeFloors
   const reveal = {}
-  let mounted = false, changed = false, fading = false, opacity = 0
+  let mounted = false, changed = false, fading = false, opacity
 
   function detach(row) {
     for (const mesh of row.meshes ?? []) {
@@ -184,7 +184,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   const builder = build()
-  function advance(work, distance, settled) {
+  function advance(work, distance, settled, coverage = 1) {
     let count = 0
     function step() {
       return count < 4 && work.begin()
@@ -213,7 +213,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     const printed = !printing || printing.update(work)
     if (light) light.contact(eye)
     fading = advanceReveal(reveal, work.preparing)
-    const strength = Math.min(reveal.opacity, 1 - T.MathUtils.smoothstep(distance / hold, approachDistance, releaseDistance))
+    const strength = Math.min(reveal.opacity, coverage, 1 - T.MathUtils.smoothstep(distance / hold, approachDistance, releaseDistance))
     if (strength !== opacity) {
       opacity = strength
       release?.show?.(opacity)

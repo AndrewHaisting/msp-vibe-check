@@ -44,7 +44,7 @@ async function open(t, options) {
   })
   page.on('request', request => {
     const url = new URL(request.url())
-    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:gravel|leafy_grass|wood_chip_path|concrete_floor_03|red_brick_03_diff)\.webp|(?:mesh|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
+    if (url.origin !== server.url || !/^\/(?:[a-f0-9]{16}-(?:sky\.(?:avif|jpg)|(?:meridian|lamps|clouds|earth|night)\.avif|(?:gravel|leafy_grass|wood_chip_path|concrete_floor_03|red_brick_03_diff)\.webp|(?:mesh|pattern|tile|distant|ground|survey|room)\.bin))?$/.test(url.pathname))
       errors.push(request.url().slice(0, 90))
   })
   t.after(() => assert.deepEqual(errors, []))

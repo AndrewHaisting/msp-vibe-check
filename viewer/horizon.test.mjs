@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib'
 import { chromium } from 'playwright-core'
 import { serve } from './server.mjs'
 import { publish } from '../scene/engine/world.mjs'
-import { readDistant } from '../scene/engine/range.js'
+import { readDistant, exposeRanges } from '../scene/engine/range.js'
 import { definePlace } from '../scene/places/define.mjs'
 import { BRICK, GLOW, STEEL } from '../scene/library/mason.js'
 
@@ -38,7 +38,7 @@ test('a distant page merges generated and hand-drawn shapes with separate visibi
   assert.equal(shape.index.count, page.triangles * 3)
   assert.ok(shape.attributes.position.count < shape.index.count)
   assert.ok(shape.attributes.position.count === page.vertices)
-  assert.ok(page.memory >= page.vertices * 17 + page.triangles * 6)
+  assert.ok(page.memory >= page.vertices * 18 + page.triangles * 6)
   assert.ok(ranges.find(r => r.site === a.id && r.explicit && r.sources.includes('lamp')))
   assert.ok(ranges.find(r => r.site === b.id && !r.explicit && r.sources.includes('beacon')))
   assert.ok(ranges.every(row => row.ends.at(-1) * 3 === row.count))
@@ -52,6 +52,60 @@ test('a distant page merges generated and hand-drawn shapes with separate visibi
   assert.throws(() => readDistant(page, body.subarray(0, 5)), /Truncated/)
   assert.throws(() => readDistant({ ...page, vertices: page.vertices + 1 }, body), /length/)
   assert.throws(() => catalog([{ ...b, hold: .7 }]), /Invalid frame/)
+})
+
+test('a page partitions screen samples between an arriving tile, its distant model and the roof survey', () => {
+  const { distant, packets } = catalog([a, b].map(site => ({ ...site, coverage: [-20, -20, 20, 20] })))
+  const page = distant[0]
+  assert.deepEqual(new Set(page.survey), new Set([a.id, b.id]))
+  const shape = readDistant(page, gunzipSync(packets.get(page.url.slice(2))))
+  const { ranges } = shape.userData
+  const exposure = shape.attributes.exposure
+  const first = ranges.find(r => r.site === a.id)
+  const other = ranges.find(r => r.site === b.id)
+  const piece = { part: { id: a.id }, block: { opacity: 51 / 255 } }
+  const active = new Map([[first.key, { pieces: [piece] }]])
+  const covered = new Map(), limits = new Map([[a.id, 173 / 255]])
+  assert.ok(exposeRanges(shape, active, covered, limits, 1))
+  assert.equal(covered.get(a.id), 173 / 255)
+  assert.equal(exposure.getX(first.start), 51 / 255)
+  assert.equal(exposure.getY(first.start + first.size - 1), 173 / 255)
+  assert.equal(exposure.getX(other.start), 0)
+  assert.equal(exposure.getY(other.start + other.size - 1), 1)
+  assert.deepEqual(exposure.updateRanges, [{ start: 0, count: 2 * page.vertices }])
+  const version = exposure.version
+  exposeRanges(shape, active, covered, limits, 1)
+  assert.equal(exposure.version, version)
+  exposure.clearUpdateRanges()
+  piece.block.opacity = 1
+  exposeRanges(shape, active, covered, limits, 1)
+  assert.equal(first.exposure, false)
+  assert.equal(other.exposure, true)
+  assert.deepEqual(exposure.updateRanges, [{ start: 2 * first.start, count: 2 * first.size }])
+  covered.clear()
+  assert.ok(!exposeRanges(shape, active, covered, limits, 0))
+  assert.equal(covered.get(a.id), 0)
+})
+
+test('a glass panel cannot suppress shadows from the walls in its tile', () => {
+  const theater = definePlace({ id: 'theater', floor: 0, origin: [62, 62] }, {
+    skin({ make }) {
+      make.sections({ cast: false }).box(0xffee44, 0, 35, 0, 12, 6, 1)
+      make.sections().box(0x333366, 0, 15, 0, 24, 30, 24)
+    },
+  })
+  const { packets, distant } = catalog([theater])
+  const [page] = distant
+  assert.equal(page.triangles, 24)
+  assert.equal(page.shadows, 12)
+  const shape = readDistant(page, gunzipSync(packets.get(page.url.slice(2))))
+  const [walls, pane] = shape.userData.ranges
+  assert.equal(walls.first, 0)
+  assert.equal(pane.first, page.shadows)
+  assert.equal(walls.key, pane.key)
+  const paint = shape.attributes.pigment
+  assert.ok(paint.getZ(walls.start) > paint.getX(walls.start))
+  assert.ok(paint.getZ(pane.start) < paint.getX(pane.start))
 })
 
 test('a diagonal enclosure includes every lamp even when the builder only supplies light in those tiles', () => {

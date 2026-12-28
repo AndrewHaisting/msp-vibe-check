@@ -60,12 +60,30 @@ export function apron({ coverage, pavingGrid, floor, frame }, material) {
   return mesh
 }
 
+function surveyedRoof(site, group) {
+  const { coverage, origin, heading, floor } = site
+  if (!coverage || !group.children.length) return
+  const [x, z, u, v] = coverage
+  const frame = new T.Matrix4().makeRotationY(heading).setPosition(origin[0], 0, origin[1])
+  const area = new T.Box3(new T.Vector3(x - 40, floor - 15, z - 40), new T.Vector3(u + 40, floor + 60, v + 40))
+  area.applyMatrix4(frame)
+  group.userData.distance = (eye, scale) => {
+    const distance = area.distanceToPoint(eye) / scale
+    return Math.round(255 * (1 - T.MathUtils.smoothstep(distance, 455, 535))) / 255
+  }
+  group.userData.replace = amount => {
+    group.visible = amount < 1
+    for (const mesh of group.children) mesh.userData.opacity = 1 - amount
+  }
+}
+
 export function silhouettes(scene, shadows, material, sites, context) {
   const box = new T.BoxGeometry()
   const matrix = new T.Matrix4()
   const lights = []
   const standins = Object.create(null)
-  for (const { id, roofs, pavingGrid, origin, heading, floor } of sites) {
+  for (const site of sites) {
+    const { id, roofs, pavingGrid, origin, heading, floor } = site
     const surroundings = context.get(id)
     if (!roofs?.length && !surroundings && !pavingGrid) continue
     const group = new T.Group()
@@ -90,6 +108,7 @@ export function silhouettes(scene, shadows, material, sites, context) {
       group.add(mass)
       shadows.instances(mass)
     }
+    surveyedRoof(site, group)
     scene.add(group)
     standins[id] = group
   }

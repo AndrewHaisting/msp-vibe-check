@@ -63,7 +63,8 @@ export function stream(parent, tools) {
   })
   const skyline = horizon(parent, tools, distant)
   const ground = surfaceLayer(parent, tools, visibility(parent, renderer))
-  const covered = new Set()
+  const covered = new Map(), coverage = new Map()
+  const roofs = Object.entries(parent.userData.standins ?? {})
   tools.materials.riverWalk?.lampRow(tiles)
   const editable = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD
   const replaceLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight, tiles, editable)
@@ -130,22 +131,23 @@ export function stream(parent, tools) {
     if (camera) view.setFromProjectionMatrix(screen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const candidates = [], surfaces = []
     for (const tile of search(position)) {
+      if (tile.layers.every(id => coverage.get(id) === 0)) continue
       const distance = tile.box.distanceToPoint(position)
       if (tile.sheets) surfaces.push({ tile, distance, depth: tile.approach.distanceToPoint(position) })
       const range = active.has(tile.key) ? releaseDistance : approachDistance
-      if (!tile.onlyGround && detailDistance(distance, position.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
+      if (!tile.onlyGround && detailDistance(distance, position.y, tile.box.min.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
     }
-    const far = skyline.select(cache, position, camera, pages, preparing)
+    const far = skyline.select(cache, position, camera, pages, preparing, coverage)
     const sheets = ground.select(surfaces, cache, camera, pixels, pages, preparing)
     const grove = trees?.select(position, Math.min(3, pixels * 1.2 / renderer.domElement.height)) ??
       { memory: 0, draws: 0, shadows: 0 }
     const selection = admission(candidates, {
       memory: capacity - far.memory - sheets.memory,
       draws: limits.draws - far.draws - sheets.draws - grove.draws,
-      shadows: limits.shadows - grove.shadows,
+      shadows: limits.shadows - far.shadows - grove.shadows,
     })
     selection.draws += far.draws + sheets.draws + grove.draws
-    selection.shadows += grove.shadows
+    selection.shadows += far.shadows + grove.shadows
     selection.grove = grove
     selection.distant = far
     const budget = { extra: limits.draws - selection.draws, distance: 0 }
@@ -182,6 +184,8 @@ export function stream(parent, tools) {
   }
 
   function tick(position, pixels, camera) {
+    const zoom = Math.max(1, pixels * 1.06 / renderer.domElement.height)
+    for (const [id, mass] of roofs) coverage.set(id, mass.userData.distance?.(position, zoom) ?? 1)
     const jump = !preparing && lastEye.distanceToSquared(position) > 96 ** 2
     const deadline = performance.now() + (preparing ? 5 : jump ? .35 : 1.8)
     const work = {
@@ -232,22 +236,26 @@ export function stream(parent, tools) {
         const block = piece.block
         block.distance = distance
         if (reuse) block.track(position, pixels, camera)
-        if (!block.advance(work, detailDistance(distance, position.y), reuse)) unfinished = true
+        if (!block.advance(work, detailDistance(distance, position.y, tile.box.min.y), reuse, coverage.get(piece.part.id))) unfinished = true
         if (block.mounted) {
           if (block.fading) stats.fading++
           if (block.light) blocks.push(block)
-          if (block.opacity === 1) covered.add(piece.part.id)
+          if (coverage.has(piece.part.id)) covered.set(piece.part.id, Math.max(block.opacity, covered.get(piece.part.id) ?? 0))
         }
       }
     }
     if (!reuse || tools.sun?.pending) tools.sun?.expose(active)
-    stats.distant = { ...distant, ...skyline.update(active, covered, preparing) }
+    stats.distant = { ...distant, ...skyline.update(active, covered, preparing, coverage) }
     stats.fading += stats.distant.fading
     const draped = ground.update(position, work)
     stats.fading += draped.fading
     stats.groundTiles = ground.active.size
     if (stats.fading || draped.waiting) unfinished = true
-    for (const [id, mass] of Object.entries(parent.userData.standins ?? {})) mass.visible = !covered.has(id)
+    for (const [id, mass] of roofs) {
+      const amount = covered.get(id) ?? 0
+      if (mass.userData.replace) mass.userData.replace(amount)
+      else mass.visible = amount < 1
+    }
     stats.buildSteps = work.steps
     broad.update(position, blocks, camera)
     focus.update(position, blocks)

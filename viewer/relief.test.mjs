@@ -130,3 +130,43 @@ test('tiles extend the directional depth buffer once per page and repopulate it 
   assert.equal(target, original)
   assert.equal(renderer.autoClear, true)
 })
+
+test('the merged skyline casts only its leading solid ranges once and restores the full draw even after a failed pass', () => {
+  const canvas = new EventTarget(), original = {}
+  const ranges = []
+  let target = original, fail = true
+  const renderer = {
+    domElement: canvas, autoClear: true, capabilities: { maxTextureSize: 4096 },
+    getRenderTarget: () => target,
+    setRenderTarget(t) { target = t },
+    shadowMap: { needsUpdate: true },
+    render(world) {
+      if (!world.children.length) return
+      const [caster] = world.children
+      assert.ok(caster.visible)
+      assert.ok(!this.autoClear)
+      ranges.push({ ...caster.geometry.drawRange })
+      if (fail) throw Error('lost')
+    },
+  }
+  const light = riverSun(renderer, direction)
+  const page = { url: 'district', shadows: 7 }
+  const mesh = new Mesh(new BoxGeometry(), new MeshBasicMaterial())
+  mesh.visible = false
+  mesh.geometry.setDrawRange(6, 30)
+  assert.throws(() => light.horizon(page, mesh), /lost/)
+  assert.deepEqual(mesh.geometry.drawRange, { start: 6, count: 30 })
+  assert.equal(target, original)
+  assert.ok(!mesh.visible)
+  fail = false
+  light.horizon(page, mesh)
+  light.horizon(page, mesh)
+  light.horizon(page, new Mesh(mesh.geometry))
+  assert.equal(ranges.length, 2)
+  light.reset()
+  light.horizon(page, mesh)
+  assert.deepEqual(ranges, Array(3).fill({ start: 0, count: 21 }))
+  assert.deepEqual(mesh.geometry.drawRange, { start: 6, count: 30 })
+  assert.ok(renderer.autoClear && renderer.shadowMap.needsUpdate)
+  assert.ok(!mesh.visible)
+})

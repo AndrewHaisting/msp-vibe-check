@@ -128,6 +128,7 @@ test('a tower cannot bring a dark road up through the illuminated survey', () =>
   assert.ok(detailDistance(b.box.distanceToPoint(eye), eye.y) < approachDistance)
   assert.ok(detailDistance(1480, 1480) > releaseDistance)
   assert.equal(detailDistance(501, 5), 501)
+  assert.equal(detailDistance(995, 190, 170), 995)
 })
 
 function slopedWalk(id, claim, heading = Math.PI / 2) {

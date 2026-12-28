@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { screenSample, bindReveal } from './engine/reveal.js'
 import { compact } from './quality.js'
 import { toSun, cloudProjection } from './environment/sky.js'
 import { mapShader } from './environment/earth.js'
@@ -148,6 +149,7 @@ export function cityBlocks(scene, maps, shadows) {
       },
       uniforms: {
         ...shadows.uniforms,
+        presence: { value: 1 },
         night,
         meridian: maps.meridian,
         toSun: { value: toSun },
@@ -155,8 +157,9 @@ export function cityBlocks(scene, maps, shadows) {
         cloudField: maps.cloudField,
       },
       vertexShader: vertex,
-      fragmentShader: 'uniform float night; uniform vec3 toSun;\n' + mapShader + cityDepth + facade,
+      fragmentShader: 'uniform float night; uniform vec3 toSun;\n' + mapShader + cityDepth + 'uniform float presence;\n' + facade.replace('void main(){', `void main(){\n  if(presence<1.&&${screenSample}<1.-presence)discard;`),
     })
+    mat.onBeforeRender = (renderer, scene, camera, geometry, object) => bindReveal(mat, object)
     const blocks = new T.Mesh(geo, mat)
     blocks.userData.sectioned = true
     blocks.userData.sunCaster = true

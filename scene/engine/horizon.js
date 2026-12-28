@@ -1,56 +1,74 @@
 import * as T from 'three'
+import { hazeGLSL } from '../environment/haze.js'
 import { advanceReveal, screenSample } from './reveal.js'
+import { exposeRanges } from './range.js'
 import { visibility } from './sight.js'
-import cityDepth from '../environment/city-depth.glsl'
+import { sunGLSL } from '../environment/sun.js'
 
 function skyline(survey) {
   return new T.ShaderMaterial({
-    uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...survey },
-    fog: true, side: T.DoubleSide,
+    uniforms: { ...survey },
+    side: T.DoubleSide,
     vertexShader: `
       attribute vec4 pigment;
-      attribute float exposure;
+      attribute vec2 exposure;
       varying vec3 p;
       flat varying vec4 paint;
-      flat varying float reveal;
-      #include <fog_pars_vertex>
+      flat varying vec2 reveal;
+      varying float depth;
       void main(){
         p=position;
         paint=pigment;
         reveal=exposure;
         vec4 mvPosition=modelViewMatrix*vec4(p,1.);
-        gl_Position=reveal>0.?projectionMatrix*mvPosition:vec4(2.,2.,2.,1.);
-        #include <fog_vertex>
+        gl_Position=reveal.y>reveal.x?projectionMatrix*mvPosition:vec4(2.,2.,2.,1.);
+        depth=-mvPosition.z;
       }`,
     fragmentShader: `
       uniform float night;
       uniform vec3 toSun;
       varying vec3 p;
       flat varying vec4 paint;
-      flat varying float reveal;
-      #include <fog_pars_fragment>
-      ${cityDepth}
+      flat varying vec2 reveal;
+      varying float depth;
+      ${sunGLSL}
       void main(){
-        if(reveal<1.&&${screenSample}<1.-reveal)discard;
+        if(reveal.x>0.||reveal.y<1.){
+          float level=${screenSample};
+          if(level<reveal.x||level>=reveal.y)discard;
+        }
         vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-        float sun=max(0.,dot(n,toSun))*cityLight(p+n*.3);
-        vec3 daylight=vec3(.47,.51,.61)+vec3(1.96,1.44,.9)*sun;
+        float direct=max(0.,dot(n,toSun));
+        float sky=.66+.34*n.y;
+        float light=pathSun(p,n);
+        vec3 daylight=vec3(.31,.402,.53)*sky*(.77+.23*light)+vec3(1.97,1.43,.935)*direct*light;
+        daylight+=vec3(.077,.069,.043)*(1.-abs(n.y));
+        vec3 dusk=vec3(.034,.058,.122)*sky+vec3(.03,.041,.069)*direct;
         vec3 tint=paint.rgb*paint.rgb;
-        vec3 rgb=tint*mix(daylight,vec3(.055,.078,.139),night);
+        vec3 rgb=tint*mix(daylight,dusk,night);
         float glow=floor(paint.a*255.+.5);
         if(glow==1.)rgb+=vec3(.47,.27,.108)*night;
-        if(glow>1.)rgb+=tint*mix(.2,(glow-2.)*.12,night);
-        gl_FragColor=vec4(rgb,1.);
+        vec3 air=mix(vec3(.386,.44,.497),vec3(.053,.067,.13),night);
+        if(glow>=200.)rgb+=tint*vec3(1.,.673,.313)*(glow-200.)*.00882*night;
+        else if(glow>=198.){
+          float level=smoothstep(1.6,28.,p.y);
+          vec3 ambient=mix(vec3(.225,.203,.183),vec3(.49,.58,.682),level*.9+.1)+.18*n.y;
+          vec3 stone=ambient+vec3(1.48,.88,.51)*direct;
+          rgb=tint*mix(stone,vec3(.032,.044,.083)*(.67+.63*level),night);
+          if(glow==199.)rgb*=1.-.49*smoothstep(.92,.99,n.y);
+          air=mix(vec3(.49,.54,.63),vec3(.037,.046,.082),night);
+        }else if(glow>1.)rgb+=tint*(glow-2.)*.12*night;
+        float fog=depth*${hazeGLSL};
+        gl_FragColor=vec4(mix(air,rgb,exp(-fog*fog)),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-        #include <fog_fragment>
       }`,
   })
 }
 
-export function horizon(parent, { renderer, survey }, pages) {
+export function horizon(parent, { renderer, survey, sun }, pages) {
   const sight = visibility(parent, renderer)
-  const material = skyline(survey)
+  const material = skyline({ ...survey, ...sun.uniforms })
   const view = new T.Frustum(), clip = new T.Matrix4()
   const primer = new T.Mesh(new T.BufferGeometry(), material)
   primer.geometry.setAttribute('position', new T.Float32BufferAttribute([], 3))
@@ -84,13 +102,14 @@ export function horizon(parent, { renderer, survey }, pages) {
   }
   replace(pages)
 
-  function select(cache, position, camera, limits, preparing) {
+  function select(cache, position, camera, limits, preparing, coverage) {
     if (camera) view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     sight.begin(4)
-    let memory = 0, draws = 0
+    let memory = 0, draws = 0, shadows = 0
     const visible = []
     for (const region of regions) {
-      if (camera && !view.intersectsBox(region.entry ? region.release : region.approach)) {
+      if (region.page.survey?.every(id => coverage.get(id) === 0) ||
+          camera && !view.intersectsBox(region.entry ? region.release : region.approach)) {
         retire(region)
         continue
       }
@@ -101,18 +120,20 @@ export function horizon(parent, { renderer, survey }, pages) {
     for (const region of visible) {
       const { page } = region
       if ((!preparing && region.distance >= 520 && !sight.check(region, camera)) ||
+          shadows + (page.shadows ?? 0) > limits.shadows * .25 ||
           memory + page.memory > limits.memory * .25 || draws + 1 > limits.draws * .15) {
         detach(region)
         continue
       }
       region.entry = cache.want(page, -1)
       memory += page.memory
+      shadows += page.shadows ?? 0
       draws++
     }
-    return { memory, draws, queries: sight.waiting }
+    return { memory, draws, shadows, queries: sight.waiting }
   }
 
-  function update(active, covered, preparing) {
+  function update(active, covered, preparing, coverage) {
     let draws = 0, vertices = 0, triangles = 0, fading = 0
     for (const region of regions) {
       const shape = region.entry?.value
@@ -122,29 +143,9 @@ export function horizon(parent, { renderer, survey }, pages) {
         mesh.layers.enable(1)
         parent.add(mesh)
       }
+      if (region.page.shadows) sun.horizon(region.page, region.mesh)
       if (advanceReveal(region, preparing)) fading++
-      const exposure = shape.attributes.exposure
-      let first = exposure.count, end = 0, visible = false
-      for (const row of shape.userData.ranges) {
-        if (region.opacity === 1) covered.add(row.site)
-        const piece = active.get(row.key)?.pieces?.find(p => p.part.id === row.site)
-        const value = Math.round(255 * Math.min(region.opacity, 1 - (piece?.block?.opacity ?? 0)))
-        if (value) visible = true
-        if (value === row.exposure) continue
-        row.exposure = value
-        exposure.array.fill(value, row.start, row.start + row.size)
-        first = Math.min(first, row.start)
-        end = Math.max(end, row.start + row.size)
-      }
-      if (end) {
-        for (const { start, count } of exposure.updateRanges) {
-          first = Math.min(first, start)
-          end = Math.max(end, start + count)
-        }
-        exposure.clearUpdateRanges()
-        exposure.addUpdateRange(first, end - first)
-        exposure.needsUpdate = true
-      }
+      const visible = exposeRanges(shape, active, covered, coverage, region.opacity)
       region.mesh.visible = visible
       if (visible) {
         draws++

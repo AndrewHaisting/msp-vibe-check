@@ -25,8 +25,8 @@ export const releaseDistance = 580
 export const searchDistance = releaseDistance
 const altitudeAllowance = 550
 
-export function detailDistance(distance, height) {
-  return distance - Math.min(altitudeAllowance, Math.max(0, height - 100) * .82)
+export function detailDistance(distance, height, base = 0) {
+  return distance - Math.min(altitudeAllowance, Math.max(0, height - Math.max(0, base) - 100) * .82)
 }
 
 const pavingSpan = 384

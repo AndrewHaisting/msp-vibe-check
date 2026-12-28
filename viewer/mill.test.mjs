@@ -157,6 +157,7 @@ test('a distant Gold Medal sign still has luminous returns with traceable builde
   assert.ok(close.every(p => p.sources.every(s => /^scene\/places\/mills\/recipe.mjs:\d+ · mills$/.test(s))))
   let high = 0
   for (const page of distant) {
+    assert.equal(page.shadows, page.triangles)
     const mesh = readDistant(page, load(page))
     for (const range of mesh.userData.ranges) {
       assert.equal(range.explicit, true)

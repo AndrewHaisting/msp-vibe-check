@@ -29,6 +29,19 @@ test('the instanced stand-in and its shadow have the original roof line and bear
   const group = scene.userData.standins.warehouse
   const mass = group.children[0]
   assert.equal(mass, casts[0])
+  const { replace, distance } = group.userData
+  const eye = new Vector3(840, 28.4, -1150)
+  const amount = distance(eye, 1)
+  assert.ok(amount > .4 && amount < .6)
+  replace(amount)
+  assert.ok(group.visible)
+  assert.equal(mass.userData.opacity, 1 - amount)
+  replace(distance(eye, 2))
+  assert.ok(!group.visible)
+  eye.x += 100
+  replace(distance(eye, 1))
+  assert.ok(group.visible)
+  assert.equal(mass.userData.opacity, 1)
   mass.computeBoundingBox()
   const bounds = mass.boundingBox.clone().applyMatrix4(mass.matrixWorld)
   assert.ok(bounds.max.distanceTo(new Vector3(305, 28.4, -1150)) < .0001)

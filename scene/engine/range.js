@@ -40,10 +40,44 @@ export function readDistant(page, bytes) {
   const shape = new T.BufferGeometry()
   shape.setAttribute('position', new T.BufferAttribute(position, 3))
   shape.setAttribute('pigment', new T.BufferAttribute(tint, 4, true))
-  shape.setAttribute('exposure', new T.BufferAttribute(new Uint8Array(vertices), 1, true).setUsage(T.DynamicDrawUsage))
+  shape.setAttribute('exposure', new T.BufferAttribute(new Uint8Array(2 * vertices), 2, true).setUsage(T.DynamicDrawUsage))
   shape.setIndex(new T.BufferAttribute(index, 1))
   shape.boundingBox = new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3))
   shape.boundingSphere = shape.boundingBox.getBoundingSphere(new T.Sphere())
   shape.userData.ranges = ranges
   return shape
+}
+
+export function exposeRanges(shape, active, covered, coverage, amount) {
+  const exposure = shape.attributes.exposure
+  let first = exposure.count, end = 0, visible = false
+  for (const row of shape.userData.ranges) {
+    const limit = coverage.get(row.site) ?? 1
+    const upper = Math.min(limit, amount)
+    if (coverage.has(row.site)) covered.set(row.site, Math.max(upper, covered.get(row.site) ?? 0))
+    const piece = active.get(row.key)?.pieces?.find(p => p.part.id === row.site)
+    const low = Math.round(255 * (piece?.block?.opacity ?? 0))
+    const high = Math.round(255 * upper)
+    if (high > low) visible = true
+    if (low === row.low && high === row.high) continue
+    row.low = low
+    row.high = high
+    row.exposure = high > low
+    for (let i = row.start * 2, end = (row.start + row.size) * 2; i < end; i += 2) {
+      exposure.array[i] = low
+      exposure.array[i + 1] = high
+    }
+    first = Math.min(first, row.start)
+    end = Math.max(end, row.start + row.size)
+  }
+  if (end) {
+    for (const { start, count } of exposure.updateRanges) {
+      first = Math.min(first, start / 2)
+      end = Math.max(end, (start + count) / 2)
+    }
+    exposure.clearUpdateRanges()
+    exposure.addUpdateRange(first * 2, (end - first) * 2)
+    exposure.needsUpdate = true
+  }
+  return visible
 }

@@ -22,7 +22,7 @@ export const center = {
 const sector = draw => Array.from({ length: sectors }, (_, i) => draw(i))
 
 export const site = definePlace({
-  id: 'tyler', ground: ringHeight, origin, heading, floor: 14,
+  id: 'tyler', ground: ringHeight, origin, heading, floor: 14, hold: 2.25,
   coverage: [-190, -112, 101, 100], surround: [ring.left, ring.top, ring.right, ring.bottom],
 }, {
   skin: [...center.skin, yards, streets, ...sector(homes)],

@@ -24,7 +24,10 @@ function horizonColor({ data, layout: { instance, surface, attributes, distant }
   const tint = []
   for (let i = 0; i < 3; i++)
     tint.push(Math.min(255, Math.round(255 * Math.sqrt(data[start + i] * data[start + 4]))))
-  return [...tint, glow > .1 ? Math.min(255, 2 + Math.round(glow / .12)) : 0]
+  const course = data[start + 5]
+  if (surface === 'frontage') return [...tint, course === 1 || course === 2 ? 199 : 198]
+  if (course >= 6) return [...tint, 200 + Math.min(55, Math.round(glow * 10))]
+  return [...tint, glow > .1 ? Math.min(197, 2 + Math.round(glow / .12)) : 0]
 }
 
 function colors(part, span) {
@@ -34,7 +37,7 @@ function colors(part, span) {
     const lit = span.kind === GLASS && (bytes[k + 9] * 37 + 13) % 100 < light
     return [r >> 1, g >> 1, b >> 1, lit ? 1 : 0]
   }
-  return [r, g, b, span.kind === GLOW ? Math.min(255, 2 + light) : 0]
+  return [r, g, b, span.kind === GLOW ? Math.min(197, 2 + light) : 0]
 }
 
 function faceWidth(part, span) {
@@ -82,7 +85,20 @@ function lozenge([x, y, z], radius, height, emit) {
   }
 }
 
-export function distanceShape(site, cell, selected) {
+export function distanceShapes(site, cell, selected) {
+  const casts = [], rest = []
+  for (const item of cell.primitives ?? []) {
+    if (item.layout.cast === true) casts.push(item)
+    else rest.push(item)
+  }
+  const solid = casts.length ? distanceShape(site, {
+    key: cell.key, clip: cell.clip, primitives: casts, placements: [], rows: [],
+  }, selected, true) : undefined
+  const other = distanceShape(site, { ...cell, primitives: rest }, selected, false)
+  if (solid || other) return [solid, other].filter(Boolean)
+}
+
+function distanceShape(site, cell, selected, casts) {
   const explicit = !selected
   const { world } = frame(site)
   const points = [], colorsAt = [], faces = [], sources = [], ends = []
@@ -157,7 +173,7 @@ export function distanceShape(site, cell, selected) {
   for (const { entry: [at, tint, power, radius], source: owner } of cell.emitters ?? []) {
     if (radius < 4 || power < 1) continue
     source = owner
-    color = [...tone(tint), Math.min(255, Math.round(36 + power * 3))]
+    color = [...tone(tint), Math.min(197, Math.round(36 + power * 3))]
     const size = Math.min(.48, .12 + .042 * Math.sqrt(power))
     lozenge(at, size, size, triangle)
   }
@@ -172,7 +188,7 @@ export function distanceShape(site, cell, selected) {
   }
   for (let i = 0; i < faces.length; i++) words[5 * size + i] = faces[i] - (faces[i - 1] ?? 0)
   const header = { site: site.id, key: cell.key, left, top, size, count: faces.length, sources, ends, explicit }
-  return { header, bounds, data }
+  return { header, bounds, data, casts, survey: site.coverage ? site.id : undefined }
 }
 
 function enclosure(steps, [x, , z, u, , v]) {
@@ -211,11 +227,13 @@ export function distancePages(write, results) {
   }
   return [...areas.values()].map(steps => {
     const bounds = emptyBox()
-    let vertices = 0, count = 0
+    steps.sort((a, b) => Number(b.casts) - Number(a.casts))
+    let vertices = 0, count = 0, shadows = 0
     for (const step of steps) {
       union(bounds, step.bounds)
       vertices += step.header.size
       count += step.header.count
+      if (step.casts) shadows += step.header.count / 3
     }
     const text = Buffer.from(JSON.stringify(steps.map(step => step.header)))
     const prefix = Buffer.alloc(4 + text.length + text.length % 2)
@@ -224,7 +242,8 @@ export function distancePages(write, results) {
     const data = gzipSync(Buffer.concat([prefix, ...steps.map(step => step.data)]))
     const name = createHash('sha256').update(data).digest('hex').slice(0, 16) + '-distant.bin'
     write(name, data)
-    const memory = text.length * 3 + 17 * vertices + count * (vertices > 65535 ? 4 : 2)
-    return { type: 'distant', url: './' + name, bounds, enclosure: enclosure(steps, bounds), vertices, triangles: count / 3, bytes: data.length, memory }
+    const memory = text.length * 3 + 18 * vertices + count * (vertices > 65535 ? 4 : 2)
+    const survey = steps.every(step => step.survey) ? [...new Set(steps.map(step => step.survey))] : undefined
+    return { type: 'distant', survey, shadows: shadows || undefined, url: './' + name, bounds, enclosure: enclosure(steps, bounds), vertices, triangles: count / 3, bytes: data.length, memory }
   })
 }
