@@ -1,4 +1,4 @@
-import { publish } from './world.mjs'
+import { cachedCity } from './cache.mjs'
 
-const catalog = publish((key, body) => process.send({ key, body }))
+const catalog = await cachedCity((key, body) => process.send({ key, body }))
 process.send(catalog)

@@ -78,6 +78,21 @@ async function start() {
       canvas.focus()
     }
 
+  if (location.hostname === '127.0.0.1') {
+    const saved = history.state?.river
+    if (saved && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+      camera.position.fromArray(saved.position)
+      aim.zoom = saved.fov / homeFov
+      aim.look(saved.yaw, saved.pitch)
+      elapsed = saved.elapsed
+      if (saved.night) document.querySelector('[data-light="night"]').click()
+    }
+    addEventListener('pagehide', () => {
+      const river = { position: camera.position.toArray(), yaw: aim.yaw, pitch: aim.pitch, fov: camera.fov, elapsed, night }
+      history.replaceState({ ...history.state, river }, '')
+    })
+  }
+
   function render(isNight) {
     world.update(elapsed, isNight)
     return world.render(camera)

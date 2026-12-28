@@ -1,4 +1,3 @@
-import { site as tyler } from './tyler/recipe.mjs'
-import { site as graco } from './graco/recipe.mjs'
+import { recipes } from './files.mjs'
 
-export const places = [tyler, graco]
+export const places = await Promise.all(recipes.map(async path => (await import(path)).site))

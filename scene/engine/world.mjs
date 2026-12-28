@@ -4,7 +4,7 @@ import { sampleGround, sampleGrade } from './paving.mjs'
 import { pack } from './compile.mjs'
 import { encodeManifest } from './manifest.js'
 import { author } from './author.mjs'
-import { places } from '../places/index.mjs'
+
 
 function validate({ id, origin, heading, floor, extent, coverage, surround }, ids) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || ids.has(id)) throw Error('Invalid or duplicate place ' + id)
@@ -19,8 +19,7 @@ function validate({ id, origin, heading, floor, extent, coverage, surround }, id
   ids.add(id)
 }
 
-export function publish(write, sources = places, compose = author) {
-  const shared = new Map()
+export function publish(write, sources, compose = author, shared = new Map()) {
   const ids = new Set(), files = new Set(), programs = new Set(), sites = []
   function store(name, body) {
     const key = createHash('sha256').update(body).digest('hex').slice(0, 16) + '-' + name
