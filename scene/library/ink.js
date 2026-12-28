@@ -31,3 +31,15 @@ export function signFrame(x = 0, z = 0, dx = 0, dz = 1) {
     )
   }
 }
+
+export function fitText(ctx, text, x, width, height, layers) {
+  if (ctx.fitText) return ctx.fitText(text, x, width, height, layers)
+  const scale = width / ctx.measureText(text).width
+  ctx.save()
+  ctx.scale(scale, height)
+  for (const [dx, y, color] of layers) {
+    if (color) ctx.fillStyle = color
+    ctx.fillText(text, x / scale + dx, y)
+  }
+  ctx.restore()
+}

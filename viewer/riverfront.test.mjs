@@ -1,7 +1,8 @@
-import { islandSpan, islandDeck } from '../scene/trails/island-trusses.js'
+import { islandDeck } from '../scene/geography/paving.js'
+import { islandSpan } from '../scene/trails/island-trusses.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { boom } from '../scene/trails/boom.js'
+import { author } from '../scene/engine/author.mjs'
 import { strips } from '../scene/geography/lines.js'
 import crowns from '../scene/trails/crowns.json' with { type: 'json' }
 
@@ -50,10 +51,18 @@ function recordStructures(build) {
   return { names, beams, boxes, profiles }
 }
 
-test('park structures have finite profiles, including the lantern and pier', () => {
-  const { names, beams, boxes, profiles } = recordStructures(boom)
-  assert.ok(beams > 100 && boxes > 100 && profiles > 50)
-  assert.ok(names.has('Hall’s Island · lighthouse') && names.has('Boom Island · landings'))
+test('park structures have finite profiles, including the lantern and pier', async () => {
+  for (const id of ['halls-lighthouse', 'boom-marina', 'boom-playground', 'boom-shelters']) {
+    const { site } = await import('../scene/places/' + id + '/recipe.mjs')
+    const { primitives } = author(site.recipe, site)
+    assert.ok(primitives.length > 0)
+    for (const { data, bounds, source } of primitives) {
+      assert.ok(data.every(Number.isFinite) && bounds.every(Number.isFinite))
+      assert.ok(source.startsWith('scene/places/' + id + '/recipe.mjs:'))
+    }
+    if (id === 'halls-lighthouse') assert.ok(primitives.filter(p => p.layout.surface === 'profile').length > 50)
+    if (id === 'boom-marina') assert.ok(primitives.filter(p => p.layout.range === 151).length > 100)
+  }
 })
 
 test('additional centerlines are finite at both ends and the canopy preserves survey heights', () => {

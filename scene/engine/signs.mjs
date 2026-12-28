@@ -10,7 +10,7 @@ function record(draw, width, height) {
     paints.set(gradient, { type, points, stops })
     return gradient
   }
-  for (const method of [...methods, 'lettering'])
+  for (const method of [...methods, 'lettering', 'fitText'])
     pen[method] = (...args) => commands.push([method, ...args])
   for (const property of styles)
     Object.defineProperty(pen, property, { set(value) { commands.push([property, paints.get(value) ?? value]) } })

@@ -1,6 +1,4 @@
 import { seedLandscape } from './engine/landscape.js'
-import { islandTip } from './trails/island-tip.js'
-import { northLoop } from './trails/north-loop.js'
 import { lightPassage } from './geography/plymouth.js'
 import { powerPlant } from './trails/plant.js'
 import { flats } from './trails/flats.js'
@@ -9,7 +7,6 @@ import { weisman } from './trails/weisman.js'
 import { netting } from './trails/netting.js'
 import { markers } from './trails/markers.js'
 import { trussShade } from './trails/truss-shade.js'
-import { boom } from './trails/boom.js'
 import { lightField } from './environment/path-light.js'
 import { furniture } from './trails/furniture.js'
 import { meadow } from './trails/meadow.js'
@@ -34,12 +31,12 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const wire = netting(scene, night)
   seedLandscape(field, 'island-crossings', 'delasalle-stadium', 'delasalle')
   furniture(works, field)
-  boom(works, field)
+  seedLandscape(field, 'halls-lighthouse', 'boom-shelters', 'boom-marina', 'boom-playground')
   lightPassage(field)
-  northLoop(works,field,signs)
+  seedLandscape(field, 'rice-riverwalk', 'north-loop-playground')
   flats(works, field, wire, signs)
   seedLandscape(field, 'island-homes')
-  islandTip(works,field,signs)
+  seedLandscape(field, 'grove-street-flats', 'nicollet-inn', 'friendship-bell', 'nicollet-pavilion')
   seedLandscape(field, 'mill-ruins', 'mills', 'guthrie', 'water-works')
   seedLandscape(field, 'pillsbury', 'main-stairs', 'first-street', 'st-anthony-main')
   seedLandscape(field, 'remembrance-garden', 'gold-medal-park')

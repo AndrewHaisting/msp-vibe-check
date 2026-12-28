@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { toSun } from '../environment/sky.js'
 import { bindReveal, revealTest } from '../engine/reveal.js'
-import { methods, styles, lettering } from './ink.js'
+import { methods, styles, lettering, fitText } from './ink.js'
 import { poolsGLSL } from '../environment/path-light.js'
 import { sunGLSL } from '../environment/sun.js'
 import { hazeGLSL } from '../environment/haze.js'
@@ -65,6 +65,7 @@ export function paintBook({ width, height, blocks }) {
       if (styles.has(name)) ctx[name] = paint(ctx, args[0])
       else if (methods.has(name)) ctx[name](...args)
       else if (name === 'lettering') lettering(ctx, ...args)
+      else if (name === 'fitText') fitText(ctx, ...args)
       else throw Error('Unknown drawing command ' + name)
     }
     ctx.restore()
