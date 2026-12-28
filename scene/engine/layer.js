@@ -105,7 +105,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
 
   let density, view
   function track(position, pixels, camera) {
-    view = layers.size && camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
+    view = camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
     density = pixels * hold
     eye.copy(position).applyMatrix4(site.inverse)
   }
@@ -126,7 +126,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       const model = models.get(page.model)
       const local = (model?.bounds ?? row.bounds).distanceToPoint(eye)
       const depth = page.range && page.cast && !model ? Math.max(budget.distance, local) : local
-      const reach = page.range ? page.range * Math.min(3, pixels * 1.2 / renderer.domElement.height) * (page.ink ? 1 : hold) :
+      const reach = page.range ? page.range * Math.min(3, pixels * 1.2 / renderer.domElement.height) * (page.ink || page.fixedRange ? 1 : hold) :
         page.error * density * (model ? model.scale / page.size : 1)
       const projected = reach / Math.max(.05, depth)
       const cost = model?.cells.length ?? 1
@@ -257,8 +257,12 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
         const projected = row.reach / Math.max(.05, row.bounds.distanceToPoint(eye))
         amount = Math.min(amount, row.opacity, T.MathUtils.smoothstep(projected, retention, 1))
       }
+      if (row.page.attributes && !row.page.reflect && !row.page.motion && view && !view.intersectsBox(row.bounds)) amount = 0
       if (row.page.variant) row.amount = amount
-      else for (const mesh of row.meshes) showShape(mesh, amount)
+      else for (const mesh of row.meshes) {
+        if (row.page.attributes) mesh.visible = amount > 0
+        showShape(mesh, amount)
+      }
     }
     for (const rows of variants.values()) {
       let covered = 0

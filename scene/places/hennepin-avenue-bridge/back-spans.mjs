@@ -1,8 +1,6 @@
 import * as T from 'three'
-import { batch, V } from '../model.js'
-import { cast } from '../deck.js'
-import { arch } from '../supports.js'
-import { bend, directions, drift, end, grade, outer, station } from '../geography/hennepin.js'
+import { V, arch, cast, hardware } from '../../library/suspension/deck.mjs'
+import { bend, directions, drift, end, grade, outer, station } from '../../geography/hennepin.js'
 
 function cover(width, inset) {
   const shape = new T.Shape()
@@ -18,8 +16,8 @@ function cover(width, inset) {
   }).translate(0, 0, -width / 2).rotateY(-Math.PI / 2)
 }
 
-export function backSpans(parent, m, stone) {
-  const { place, box, finish } = batch(parent)
+export function backSpans(context, m, stone) {
+  const { place, box } = hardware(context)
   const unit = V(1, 1, 1)
   const column = cast([
     [-4.91, 2.47, 2.22, .29],
@@ -67,5 +65,4 @@ export function backSpans(parent, m, stone) {
   wall(0, 7.673, 247.44, 41.69, .425, .67, 0xafa99d)
   wall(0, 8.763, 255.12, 41.16, 2.265, 12.21, 0xb5b1a5)
   wall(0, 6.54, station(37) + 7, 41.12, 6.78, 14.2, 0xa29785)
-  finish(() => false)
 }

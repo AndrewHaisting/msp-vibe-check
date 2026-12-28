@@ -279,12 +279,15 @@ export function primer(scene, renderer, programs, extra = {}) {
       const material = materials[surface]
       if (!material) throw Error('No tile material for ' + surface)
       material.name ||= surface
-      const mesh = mode === 'mesh' || mode === 'flat' ?
-        new T.Mesh(mode === 'flat' ? flatShape : meshShape, material) : new T.InstancedMesh(meshShape, material, 1)
-      if (mode === 'color') mesh.setColorAt(0, new T.Color())
-      mesh.frustumCulled = false
-      mesh.layers.set(1)
-      root.add(mesh)
+      for (const finish of material.steady ? [material, material.steady] : [material]) {
+        const mesh = mode === 'mesh' || mode === 'flat' ?
+          new T.Mesh(mode === 'flat' ? flatShape : meshShape, finish) : new T.InstancedMesh(meshShape, finish, 1)
+        if (mode === 'color') mesh.setColorAt(0, new T.Color())
+        mesh.receiveShadow = Boolean(finish.isMeshStandardMaterial)
+        mesh.frustumCulled = false
+        mesh.layers.set(1)
+        root.add(mesh)
+      }
     }
   }
   scene.add(root)

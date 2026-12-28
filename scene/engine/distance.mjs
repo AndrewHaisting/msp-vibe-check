@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
-import { distanceScales } from './range.js'
+import { distanceScales, rangeLimit } from './range.js'
 import { visitPoints } from './primitives.mjs'
 import { frame } from './grid.mjs'
 import { emptyBox, extend, union } from './measure.mjs'
@@ -25,7 +25,7 @@ function horizonColor({ data, layout: { instance, surface, attributes, distant }
     return
   }
   const glow = Math.abs(data[start + 3])
-  if (!explicit && (glow > .25 ? sizes[0] < .36 : sizes[1] < .47 || sizes[0] * sizes[1] < 2.75)) return
+  if (!explicit && (glow > .25 ? glow < 5 && sizes[0] < .36 : sizes[1] < .47 || sizes[0] * sizes[1] < 2.75)) return
   const tint = []
   for (let i = 0; i < 3; i++)
     tint.push(Math.min(255, Math.round(255 * Math.sqrt(data[start + i] * data[start + 4]))))
@@ -263,7 +263,10 @@ export function distancePages(write, results) {
     if (!areas.has(area)) areas.set(area, [])
     areas.get(area).push(...shapes)
   }
-  return [...areas.values()].map(steps => {
+  const packets = []
+  for (const area of areas.values())
+    for (let i = 0; i < area.length; i += rangeLimit) packets.push(area.slice(i, i + rangeLimit))
+  return packets.map(steps => {
     const bounds = emptyBox()
     steps.sort((a, b) => Number(b.casts) - Number(a.casts))
     let vertices = 0, count = 0, shadows = 0
@@ -280,7 +283,7 @@ export function distancePages(write, results) {
     const data = gzipSync(Buffer.concat([prefix, ...steps.map(step => step.data)]))
     const name = createHash('sha256').update(data).digest('hex').slice(0, 16) + '-distant.bin'
     write(name, data)
-    const memory = text.length * 3 + 18 * vertices + count * (vertices > 65535 ? 4 : 2)
+    const memory = text.length * 3 + rangeLimit * 8 + 17 * vertices + count * (vertices > 65535 ? 4 : 2)
     const survey = steps.every(step => step.survey) ? [...new Set(steps.map(step => step.survey))] : undefined
     return { type: 'distant', survey, shadows: shadows || undefined, url: './' + name, bounds, enclosure: enclosure(steps, bounds), vertices, triangles: count / 3, bytes: data.length, memory }
   })

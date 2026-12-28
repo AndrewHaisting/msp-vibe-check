@@ -315,10 +315,11 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       if (page.tier && !page.cast) continue
       const count = page.model ? input.placements.filter(item => item.model === page.model).length : 1
       if (page.cast !== false && page.surface !== 'window' && page.surface !== 'paint') {
-        shadows += count * page.triangles
+        const cost = count * page.triangles * (page.cast === 'both' ? 2 : 1)
+        shadows += cost
         if (page.tier && page.range && !page.model) {
-          const radius = page.range * (layers[i].hold ?? 1)
-          ranges.set(radius, (ranges.get(radius) ?? 0) + page.triangles)
+          const radius = page.range * (page.fixedRange ? 1 : layers[i].hold ?? 1)
+          ranges.set(radius, (ranges.get(radius) ?? 0) + cost)
         }
       }
       if (page.tier) continue

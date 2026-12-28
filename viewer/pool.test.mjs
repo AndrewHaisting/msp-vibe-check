@@ -8,7 +8,7 @@ import { STEEL } from '../scene/library/mason.js'
 
 test('the device tier sets one budget for resident and streamed tiles', () => {
   const mib = 1024 ** 2
-  for (const [compact, memory, draws, shadows] of [[true, 90, 392, 1322000], [false, 133, 576, 3022000]]) {
+  for (const [compact, memory, draws, shadows] of [[true, 90, 627, 1736000], [false, 133, 811, 3436000]]) {
     const vacant = tileBudget(compact, 0)
     const full = tileBudget(compact, 41 * mib)
     assert.deepEqual(full.limits, { memory: memory * mib, draws, shadows })

@@ -109,9 +109,11 @@ export function drawShape(page, shape, material, asset) {
     const amount = new T.InstancedBufferAttribute(new Float32Array([0, 1]), 2, false, page.instance ? page.count : 1)
     shape.setAttribute('tileOpacity', amount.setUsage(T.DynamicDrawUsage))
   }
+  if (material?.steady) mesh.userData.transition = material
   mesh.renderOrder = page.order ?? 0
   mesh.layers.set(1)
-  if (page.reflect) mesh.layers.enable(0)
+  if (page.reflect === 'mirror') mesh.layers.set(2)
+  else if (page.reflect) mesh.layers.enable(0)
   return mesh
 }
 
@@ -140,6 +142,8 @@ export function scaleReflection(mesh, register, frame) {
 
 export function showShape(mesh, amount, lower = 0) {
   mesh.userData.opacity = Math.max(0, amount - lower)
+  const transition = mesh.userData.transition
+  if (transition) mesh.material = amount === 1 && lower === 0 ? transition.steady : transition
   const buffer = mesh.geometry.attributes.tileOpacity
   if (!buffer || buffer.array[0] === Math.fround(lower) && buffer.array[1] === Math.fround(amount)) return
   buffer.setXY(0, lower, amount)

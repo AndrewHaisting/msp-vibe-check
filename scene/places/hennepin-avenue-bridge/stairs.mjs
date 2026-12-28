@@ -1,8 +1,7 @@
+import { walkingStrip } from './floors.mjs'
 import * as T from 'three'
-import { batch, V } from '../model.js'
-import { nearDetail } from '../detail.js'
-import { cast } from '../deck.js'
-import { end, grade, directions, origin, skew } from '../geography/hennepin.js'
+import { V, cast, hardware } from '../../library/suspension/deck.mjs'
+import { end, grade, directions, origin, skew } from '../../geography/hennepin.js'
 
 const up = V(0, 1, 0)
 const half = 2.1
@@ -13,10 +12,10 @@ function along(a, axis, length, y = a.y) {
   return a.clone().addScaledVector(axis, length).setY(y)
 }
 
-export function westStairs(parent, stone, trim, bulbs) {
-  const { place, box, beam, finish } = batch(parent)
+export function westStairs(context, stone, trim, bulbs) {
+  const { place, box, beam } = hardware(context)
   const slab = new T.BoxGeometry()
-  const spindle = nearDetail(new T.BoxGeometry(), 69, null, 100, 'x')
+  const spindle = { instance: 'box', range: 69 }
   const deck = cast([
     [-.83, 2.32, 2.32, .53],
     [-.51, 4.03, 4.03, .87],
@@ -62,6 +61,8 @@ export function westStairs(parent, stone, trim, bulbs) {
     const length = axis.length()
     axis.normalize()
     const normal = V(axis.z, 0, -axis.x)
+    const edge = p => directions.map(side => along(p, normal, side * 1.135))
+    if (!steps) walkingStrip(context.make, [edge(a), edge(b)])
     const yaw = Math.atan2(axis.x, axis.z)
     const pitch = Math.atan2(a.y - b.y, length)
     const q = new T.Quaternion().setFromEuler(new T.Euler(pitch, yaw, 0, 'YXZ'))
@@ -74,6 +75,7 @@ export function westStairs(parent, stone, trim, bulbs) {
       const p = a.clone().lerp(b, i / steps)
       const rise = (a.y - b.y) / steps + .125
       const tread = length / steps
+      walkingStrip(context.make, [edge(p), edge(along(p, axis, tread))])
       const c = along(p, axis, tread * .5)
       box(stone, c.x, c.y - rise * .5, c.z, 2.27, rise, tread, 0xf7f5ec, yaw)
       const nose = along(p, axis, tread - .018)
@@ -98,6 +100,9 @@ export function westStairs(parent, stone, trim, bulbs) {
   function platform(p, incoming, outgoing) {
     const turn = new T.Quaternion().setFromAxisAngle(up, Math.PI / 4)
     place(deck, stone, p, unit, turn)
+    const rows = [[-half, half - cut], [cut - half, half], [half - cut, half], [half, half - cut]]
+    walkingStrip(context.make, rows.map(([z, w]) => directions.map(side =>
+      V(side * w, 0, z).applyQuaternion(turn).add(p))))
     place(pier, stone, V(p.x, 1.68, p.z), V(1, p.y - 2.43, 1), turn)
     const s = half - .06
     const perimeter = [[-rail, -s], [rail, -s], [s, -rail], [s, rail],
@@ -135,5 +140,4 @@ export function westStairs(parent, stone, trim, bulbs) {
   }
   const local = (x, y, z) => V(x - origin, y, z).applyAxisAngle(up, -skew)
   run(local(12.39, 3.725, 176.22), local(9.75, 2.47, 173.08), 7, true)
-  finish(() => false)
 }

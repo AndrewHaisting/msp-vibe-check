@@ -11,7 +11,7 @@ const glow = {
   shader: source, texture: 'Radial falloff', unit: [-.5, -.5, 0, .5, .5, 0],
 }
 
-export function lampGlass({ make, local }, heading = 0) {
+export function lampGlass({ make, local = point => point }, heading = 0) {
   function emit(layout, x, y, z, diameter, color, intensity) {
     const data = new Float32Array(19)
     const matrix = new Matrix4().makeRotationY(-heading).scale(new Vector3().setScalar(diameter))

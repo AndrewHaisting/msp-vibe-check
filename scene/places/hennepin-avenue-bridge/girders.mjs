@@ -1,32 +1,24 @@
 import * as T from 'three'
-import { nearDetail } from './detail.js'
-import { V, seedRandom } from './model.js'
-import { directions, pitch, station, tilt, outer, inner, grade } from './geography/hennepin.js'
-import { assembly, cast } from './deck.js'
-import { steelFinish } from './steel-light.js'
+import { seedRandom } from '../../library/random.js'
+import { V, assembly, cast } from '../../library/suspension/deck.mjs'
+import { directions, pitch, station, tilt, outer, inner, grade } from '../../geography/hennepin.js'
 
 const mid = (outer + inner) * 0.5
 const width = outer - inner
 const yAxis = V(0, 1, 0)
-const iron = new T.BoxGeometry()
-const bolt = new T.CylinderGeometry(0.022, 0.026, 0.037, 6)
-const horizontal = new T.CylinderGeometry(0.024, 0.026, 0.036, 6).rotateZ(Math.PI / 2)
-
-nearDetail(bolt, 33, null, pitch * 4)
-nearDetail(horizontal, 33, null, pitch * 4)
+const iron = { instance: 'box', range: 165 }
+const bolt = { geometry: new T.CylinderGeometry(.022, .026, .037, 6), range: 33, cast: false, reflect: false }
+const horizontal = { ...bolt, geometry: new T.CylinderGeometry(.024, .026, .036, 6).rotateZ(Math.PI / 2) }
 
 function connector(depth, span, cut) {
-  return cast([
+  return { range: 84, geometry: cast([
     [-0.034, span, depth, cut],
     [0, span, depth, cut],
-  ])
+  ]) }
 }
 const node = connector(0.72, 1.08, 0.17)
 const splice = connector(0.79, 1.31, 0.156)
 const crossing = connector(0.405, 0.538, 0.086)
-
-for (const plate of [node, splice, crossing]) nearDetail(plate, 84)
-nearDetail(iron, 165)
 
 function framing(parts, paint, side, j) {
   const { run, member } = parts
@@ -125,12 +117,11 @@ function service(parts, paint, side, j) {
   }
 }
 
-export function girders(parent, m, night, time) {
-  const paint = steelFinish(m, night, time)
+export function girders(context, paint) {
   const random = seedRandom(1182)
   for (const side of directions) {
-    const parts = assembly(parent)
-    const underside = assembly(parent, 165)
+    const parts = assembly(context, undefined, 'scaled')
+    const underside = assembly(context, 165)
     for (let j = -4; j < 37; j++) {
       const z = station(j + 0.5)
       if (j >= 0 && j < 25) {
@@ -147,7 +138,5 @@ export function girders(parent, m, night, time) {
         parts.run(paint, side * 11.08, -1.48, station(j), 17.41, 1.93, 0.075, 0xa5a497)
       }
     }
-    parts.finish()
-    underside.finish(() => false)
   }
 }

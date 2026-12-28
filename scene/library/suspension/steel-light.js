@@ -1,9 +1,9 @@
-import paintedSteel from './library/painted-steel.glsl'
+import paintedSteel from '../painted-steel.glsl'
 import { finishMaterial } from './finishes.js'
 import { bayLighting } from './bay-lighting.js'
-import { toSun } from './environment/sky.js'
-import { origin, skew } from './geography/hennepin.js'
-import { waveMap } from './current.js'
+import { toSun } from '../../environment/sky.js'
+import { origin, skew } from '../../geography/hennepin.js'
+import { waveMap } from '../../current.js'
 
 export function steelFinish(m, night, time) {
   return finishMaterial(m.girder, 0x7e9eaa, {

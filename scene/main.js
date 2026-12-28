@@ -38,7 +38,7 @@ import { compact, fittings } from './quality.js'
 import { Group, PerspectiveCamera, Scene } from 'three'
 import { camera, constrain, nearPlane, farPlane } from './navigation.js'
 import { materials } from './model.js'
-import { bridge } from './bridge.js'
+import { suspensionMaterials } from './library/suspension/materials.js'
 import { landmark } from './sign.js'
 import { landscape } from './landscape.js'
 import { atmosphere } from './environment/atmosphere.js'
@@ -55,7 +55,6 @@ export async function createWorld(renderer) {
   const { texture } = surfaces
   await new Promise(resolve => setTimeout(resolve, 0))
   const m = materials(texture)
-  const structure = bridge(local, m)
   const sign = landmark(local, m, renderer)
   const shadows = cityShadows(renderer)
   const pavement = streets(renderer)
@@ -75,7 +74,7 @@ export async function createWorld(renderer) {
   const trees = treeCover(local, tiles, foliage, clock, phase)
   const casting = castPanel()
   Object.assign(finishes, trees?.materials, masonry(local, phase), buildingMaterials(m, phase), avenueMaterials(m, phase),
-    promenade(m, phase, clock), lampLight(phase), {
+    promenade(m, phase, clock), lampLight(phase), suspensionMaterials(m, phase, clock), {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase, casting),
     aluminum: aluminum(local, phase, casting), lining: tunnelLining(local, phase),
@@ -127,12 +126,10 @@ export async function createWorld(renderer) {
     update(seconds, nextNight) {
       if (night !== nextNight) {
         night = nextNight
-        structure.setNight(night)
         sign(night)
       }
       clock.value = seconds
       land(seconds, night)
-      structure.update(seconds)
       sky.update(seconds, night)
     },
     render(eye, settle = false) {

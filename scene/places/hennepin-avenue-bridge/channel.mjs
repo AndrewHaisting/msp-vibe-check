@@ -1,33 +1,6 @@
-import { lampMaterials } from './library/lamp-light.js'
 import * as T from 'three'
-import { batch, V } from './model.js'
-import { directions, grade, outer, station } from './geography/hennepin.js'
-
-export function lamps(parent) {
-  const details = batch(parent)
-  const { lens, plate, glow } = lampMaterials()
-  const plane = new T.PlaneGeometry()
-  function flare(x, y, z, w, color, intensity = 1) {
-    details.place(
-      plane,
-      glow,
-      V(x, y, z),
-      V(w, w, w),
-      undefined,
-      new T.Color(color).multiplyScalar(intensity),
-    )
-  }
-  function finish() {
-    details.finish(mat => mat === glow || mat.emissive === lens.emissive)
-    const auras = parent.children.filter((o) => o.material === glow)
-    for (const obj of auras) obj.castShadow = obj.receiveShadow = false
-    return (dark) => {
-      for (const obj of auras) obj.visible = dark
-      lens.emissive.setScalar(dark ? 19 : 0)
-    }
-  }
-  return { details, lens, plate, flare, finish }
-}
+import { V } from '../../library/suspension/deck.mjs'
+import { directions, grade, outer, station } from '../../geography/hennepin.js'
 
 export function channelLights(lights, m) {
   const {

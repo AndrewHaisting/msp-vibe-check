@@ -1,17 +1,18 @@
 import * as T from 'three'
 import { hazeGLSL } from '../environment/haze.js'
 import { advanceReveal, screenSample } from './reveal.js'
-import { exposeRanges } from './range.js'
+import { exposeRanges, rangeLimit } from './range.js'
 import { visibility } from './sight.js'
 import { sunGLSL } from '../environment/sun.js'
 
 function skyline(survey) {
   return new T.ShaderMaterial({
-    uniforms: { ...survey },
+    uniforms: { ...survey, ranges: { value: new Float32Array(2 * rangeLimit) } },
     side: T.DoubleSide,
     vertexShader: `
       attribute vec4 pigment;
-      attribute vec2 exposure;
+      attribute float groupIndex;
+      uniform vec2 ranges[${rangeLimit}];
       varying vec3 p;
       flat varying vec4 paint;
       flat varying vec2 reveal;
@@ -19,7 +20,7 @@ function skyline(survey) {
       void main(){
         p=position;
         paint=pigment;
-        reveal=exposure;
+        reveal=ranges[int(groupIndex)];
         vec4 mvPosition=modelViewMatrix*vec4(p,1.);
         gl_Position=reveal.y>reveal.x?projectionMatrix*mvPosition:vec4(2.,2.,2.,1.);
         depth=-mvPosition.z;
@@ -72,6 +73,11 @@ function skyline(survey) {
 export function horizon(parent, { renderer, survey, sun }, pages) {
   const sight = visibility(parent, renderer)
   const material = skyline({ ...survey, ...sun.uniforms })
+  material.onBeforeRender = (renderer, scene, camera, geometry) => {
+    if (!geometry.userData.exposure) return
+    material.uniforms.ranges.value = geometry.userData.exposure
+    material.uniformsNeedUpdate = true
+  }
   const view = new T.Frustum(), clip = new T.Matrix4()
   const primer = new T.Mesh(new T.BufferGeometry(), material)
   primer.geometry.setAttribute('position', new T.Float32BufferAttribute([], 3))

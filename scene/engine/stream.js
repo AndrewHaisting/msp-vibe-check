@@ -127,7 +127,7 @@ export function stream(parent, tools) {
     const selection = admission(candidates, {
       memory: capacity - detailReserve - far.memory - sheets.memory,
       draws: limits.draws - fixed.draws - far.draws - sheets.draws - grove.draws,
-      extras: Math.ceil(pages.draws / 8),
+      extras: Math.ceil(pages.draws / 3),
       shadows: limits.shadows - fixed.shadows - far.shadows - grove.shadows,
     }, Math.min(3, pixels * 1.2 / renderer.domElement.height))
     selection.draws += fixed.draws + far.draws + sheets.draws + grove.draws
@@ -389,7 +389,7 @@ export function stream(parent, tools) {
       for (const job of active.values()) for (const { block } of job.pieces ?? []) {
         if (!block?.mounted) continue
         for (const mesh of block.group.children) {
-          if (mesh.visible && mesh.userData.opacity && mesh.userData.source) mesh.raycast(ray, hits)
+          if (mesh.visible && mesh.userData.opacity && mesh.userData.source && mesh.layers.isEnabled(1)) mesh.raycast(ray, hits)
         }
       }
       resident?.inspect(ray, hits)

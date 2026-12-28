@@ -1,12 +1,16 @@
 import * as T from 'three'
-import { nearDetail } from './detail.js'
-import { batch, V } from './model.js'
-import { grade, tilt, bend, drift } from './geography/hennepin.js'
+import { localFixtures } from '../fixtures.mjs'
+import { grade, tilt, bend, drift } from '../../geography/hennepin.js'
 
-export function assembly(parent, range) {
-  const parts = batch(parent)
-  const cube = new T.BoxGeometry()
-  if (range) nearDetail(cube, range)
+export const V = (x, y, z) => new T.Vector3(x, y, z)
+
+export function hardware(context, options) {
+  return localFixtures(context, { ...options, fixedRange: true })
+}
+
+export function assembly(context, range, reflect = false, band) {
+  const parts = hardware(context, { reflect, band })
+  const cube = { instance: 'box', range }
   function member(shape, mat, x, y, z, w, h, d, tint, rotation = tilt(z)) {
     parts.place(shape, mat, V(x + bend(z), grade(z) + y, z), V(w, h, d), rotation, tint, drift(z))
   }
@@ -57,4 +61,21 @@ export function loft(cuts) {
   g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   g.computeVertexNormals()
   return g
+}
+
+export function arch(span, spring, rise, top, depth, recesses = []) {
+  const shape = new T.Shape()
+  shape.moveTo(-span * 0.5, spring)
+  shape.quadraticCurveTo(0, spring + rise * 2, span * 0.5, spring)
+  shape.lineTo(span * 0.5, top)
+  shape.lineTo(-span * 0.5, top)
+  shape.closePath()
+  shape.holes = recesses
+  return new T.ExtrudeGeometry(shape, {
+    depth,
+    curveSegments: 24,
+    bevelSize: 0.034,
+    bevelThickness: 0.035,
+    bevelSegments: 1,
+  }).translate(0, 0, -depth * 0.5)
 }

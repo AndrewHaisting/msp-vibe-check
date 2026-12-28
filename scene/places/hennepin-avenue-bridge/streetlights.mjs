@@ -1,8 +1,8 @@
 import * as T from 'three'
-import { directions, grade, outer, start, end, rail, firstPost, postSpacing } from './geography/hennepin.js'
-import { surface, V } from './model.js'
+import { V } from '../../library/suspension/deck.mjs'
+import { directions, grade, outer, start, end, rail, firstPost, postSpacing } from '../../geography/hennepin.js'
 
-const stations = [-43.79, 2.08, 50.87, 97.64, 146.36, 192.42]
+export const stations = [-43.79, 2.08, 50.87, 97.64, 146.36, 192.42]
 const pivot = V(0, 1, 0)
 const up = V(1, 1, 1)
 
@@ -49,10 +49,9 @@ function streets({ details, plate, flare }, bronze) {
   }
 }
 
-function floodlights({ details, lens, flare }, metal) {
+function floodlights({ details, lens, flare }, metal, zinc) {
   const { place, box, beam } = details
   const pole = mast(6.69)
-  const zinc = surface(0xa6a9a8, { roughness: 0.286, metalness: 0.64 })
   const hood = new T.LatheGeometry(
     [
       [0.01, -0.158],
@@ -91,25 +90,10 @@ function floodlights({ details, lens, flare }, metal) {
   }
 }
 
-export function streetLighting(bulbs, night) {
-  const bronze = surface(0x463f38, { roughness: 0.49, metalness: 0.46 })
-  streets(bulbs, bronze)
-  floodlights(bulbs, bronze)
-  const shield = surface(0x574844, { metalness: 0.57, roughness: 0.38 })
-  shield.onBeforeCompile = (s) => {
-    s.uniforms.isDark = night
-    s.fragmentShader =
-      'uniform float isDark;\n' +
-      s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
-       vec3 n=inverseTransformDirection(normal,viewMatrix);
-       outgoingLight+=vec3(.73,.55,.371)*isDark*(.012+.29*max(0.,-n.y)+.087*max(.0,n.y));
-       #include <opaque_fragment>
-    `,
-      )
-  }
-  postLamps(bulbs, bronze, shield)
+export function streetLighting(bulbs, { pole, flood, shield }) {
+  streets(bulbs, pole)
+  floodlights(bulbs, pole, flood)
+  postLamps(bulbs, pole, shield)
 }
 
 function postLamps({ details, lens }, metal, shield) {

@@ -60,9 +60,12 @@ export function lampMaterials(night = { value: 1 }) {
 
 export function lampLight(night) {
   const { lens, plate, glow } = lampMaterials(night)
-  for (const material of [lens, plate]) {
+  const lantern = lens.clone()
+  lantern.onBeforeCompile = lens.onBeforeCompile
+  lantern.emissiveIntensity = 0.081
+  for (const material of [lens, plate, lantern]) {
     fadeMaterial(material)
     material.onBeforeRender = () => material.emissive.setScalar(night.value * 19)
   }
-  return { lampLens: lens, lampPlate: plate, lampFlare: glow }
+  return { lampLens: lens, cableLantern: lantern, lampPlate: plate, lampFlare: glow }
 }

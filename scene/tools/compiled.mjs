@@ -13,7 +13,7 @@ export async function geometryCatalog() {
 
 export function structuralGeometry(catalog) {
   const spans = new Set(['section', 'riveted', 'profile', 'wearing', 'lining', 'aluminum', 'ashlar'])
-  return tiledGeometry((page, id) => id === 'west-river-wall' || spans.has(page.surface), catalog)
+  return tiledGeometry((page, id) => id === 'west-river-wall' || id === 'hennepin-avenue-bridge' || spans.has(page.surface), catalog)
 }
 
 export async function tiledGeometry(include, catalog) {
@@ -26,8 +26,14 @@ export async function tiledGeometry(include, catalog) {
     if (tile.sheets) parts.push(...readTile(gunzipSync(assets.get(tile.sheets.url))))
     for (const { id, pages } of parts) {
       const { origin, heading } = frames.get(id) ?? { origin: [0, 0], heading: 0 }
+      const finest = new Map()
       for (const page of pages) {
-        if (!page.attributes || !include(page, id)) continue
+        if (page.variant && (page.range ?? Infinity) < (finest.get(page.variant) ?? Infinity))
+          finest.set(page.variant, page.range)
+      }
+      for (const page of pages) {
+        if (!page.attributes || page.reflect === 'mirror' || !include(page, id)) continue
+        if (page.variant && page.range !== finest.get(page.variant)) continue
         const shape = readShape(page, page.data ?? gunzipSync(assets.get(page.url)))
         const pattern = page.pattern && readShape(page.pattern, gunzipSync(assets.get(page.pattern.url)))
         const mesh = drawShape({ ...page, book: undefined }, shape, page.drape || page.surface === 'ashlar' ? surface : solid, pattern)

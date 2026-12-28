@@ -1,14 +1,12 @@
 import * as T from 'three'
-import { surface, seedRandom } from './model.js'
-import { directions, rail, start, end, pitch, firstPost, postSpacing } from './geography/hennepin.js'
-import { assembly, cast } from './deck.js'
-import { nearDetail } from './detail.js'
-import { scrollwork } from './ironwork.js'
-import { concrete, railPaint, roadPaint } from './finishes.js'
+import { seedRandom } from '../../library/random.js'
+import { assembly, cast } from '../../library/suspension/deck.mjs'
+import { directions, rail, start, end, pitch, firstPost, postSpacing } from '../../geography/hennepin.js'
+import { scrollwork } from './ironwork.mjs'
 
-function pavement(parent, m, castStone, night) {
-  const { run, finish } = assembly(parent)
-  const paint = roadPaint(m, night)
+function pavement(context, m, castStone) {
+  const { run } = assembly(context)
+  const paint = m.stripe
   const random = seedRandom(1444)
   for (let j = 32; j < 37; j++)
     run(castStone, 0, -.365, start + (j + .5) * pitch, 4.19, .256, pitch + .008, 0xb3b4ad)
@@ -50,15 +48,11 @@ function pavement(parent, m, castStone, night) {
       }
     }
   }
-  finish(mat => mat === castStone)
 }
 
-export function walkway(parent, m, night) {
-  const castStone = concrete(m, night)
-  castStone.userData.sunCaster = true
-  const enamel = railPaint(m, night)
-  const zinc = surface(0x8f8979, { metalness: 0.78, roughness: 0.44 })
-  pavement(parent, m, castStone, night)
+export function walkway(context, m) {
+  const { deck: castStone, enamel, railZinc: zinc } = m
+  pavement(context, m, castStone)
   const detail = scrollwork(14)
   const distant = scrollwork(2)
   const pier = cast([
@@ -69,19 +63,21 @@ export function walkway(parent, m, night) {
     [1.507, 0.361, 0.404, 0.037],
     [1.531, 0.237, 0.282, 0.026],
   ])
-  const rubRail = new T.CylinderGeometry(0.5, 0.5, 1, 24).rotateX(Math.PI / 2)
-  const lock = new T.CylinderGeometry(0.013, 0.013, 0.016, 6).rotateX(Math.PI / 2)
-  const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6)
-  const plate = new T.CylinderGeometry(0.5, 0.5, 1, 14)
-  nearDetail(rubRail, 46, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2))
-  for (const shape of [lock, bolt, plate]) nearDetail(shape, 30)
+  const rubRail = [
+    { geometry: new T.CylinderGeometry(.5, .5, 1, 24).rotateX(Math.PI / 2), range: 46, variant: 'rub', cast: false },
+    { geometry: new T.CylinderGeometry(.5, .5, 1, 6).rotateX(Math.PI / 2), variant: 'rub' },
+  ]
+  const fastener = geometry => ({ geometry, range: 30, cast: false })
+  const lock = fastener(new T.CylinderGeometry(.013, .013, .016, 6).rotateX(Math.PI / 2))
+  const bolt = fastener(new T.CylinderGeometry(.5, .5, 1, 6))
+  const plate = fastener(new T.CylinderGeometry(.5, .5, 1, 14))
   const random = seedRandom(3171)
   const barrier = cast([
     [0, 0.345, 1, 0.006],
     [0.655, 0.345, 1, 0.006],
     [0.686, 0.286, 1, 0.006],
   ])
-  const parapet = assembly(parent)
+  const parapet = assembly(context)
   function section({ run }, { member }, side, a, b, near) {
     const x = side * rail
     const spacing = b - a
@@ -137,17 +133,15 @@ export function walkway(parent, m, night) {
     }
   }
   for (const side of directions) {
-    const supports = assembly(parent)
+    const supports = assembly(context)
     for (let i = 0; i < 20; i += 5) {
-      const panel = assembly(parent)
+      const panel = assembly(context, undefined, false, side + '/' + i)
       for (let n = i; n < i + 5; n++) {
         const a = firstPost + postSpacing * n
         section(supports, panel, side, a, a + postSpacing, side < 0 && a < 88)
       }
-      panel.finish(() => false)
     }
-    supports.finish(() => false)
-    const { member, run, finish } = assembly(parent)
+    const { member, run } = assembly(context)
     member(pier, castStone, rail * side, 0, firstPost + postSpacing * 20, 1, 1, 1)
     for (const [a, b] of [
       [start - 30.48, start - 5.92],
@@ -164,7 +158,5 @@ export function walkway(parent, m, night) {
           run(enamel, rail * side, 1.042, p + (t * j) / 16, 0.058, 0.72, 0.048)
       }
     }
-    finish(mat => mat === castStone)
   }
-  parapet.finish()
 }

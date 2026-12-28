@@ -1,8 +1,8 @@
+import { walkingStrip } from './floors.mjs'
 import * as T from 'three'
-import { batch, seedRandom, V, surface } from './model.js'
-import { directions } from './geography/hennepin.js'
-import { nearDetail } from './detail.js'
-import { cast } from './deck.js'
+import { seedRandom } from '../../library/random.js'
+import { V, cast, hardware } from '../../library/suspension/deck.mjs'
+import { directions } from '../../geography/hennepin.js'
 
 const flights = [
   [-37.65, 2.54],
@@ -16,7 +16,7 @@ const flights = [
 ]
 const steps = 22.65
 
-function stair(parts, stone, rail, side) {
+function stair(make, parts, stone, rail, side) {
   const { box, beam } = parts
   const x = steps * side
   box(stone, side * 21.153, 4.25, -47.55, 0.542, 2.7, 1.44)
@@ -25,8 +25,11 @@ function stair(parts, stone, rail, side) {
       [b, h] = flights[j]
     const n = Math.max(1, Math.round((h - y) / 0.166))
     const width = (a - b) / n
+    if (a <= -47.5) make.floor([x - 1.464, b, x + 1.464, a], [h, h, y, y], { opening: true })
     for (let i = 0; i < n; i++) {
       const level = y + ((h - y) * (i + 1)) / n
+      const edge = j => directions.map(d => V(x + d * 1.468, level, a - width * j))
+      walkingStrip(make, [edge(i), edge(i + 1)])
       box(
         stone,
         x,
@@ -53,12 +56,15 @@ function stair(parts, stone, rail, side) {
 
 function paving(parts, stone) {
   const random = seedRandom(6162)
-  const slab = cast([
+  const pavingStone = cast([
     [-0.118, 1, 1, 0.03],
     [0.092, 1, 1, 0.041],
     [0.117, 0.972, 0.958, 0.045],
   ])
-  nearDetail(slab, 72, new T.BoxGeometry(1, 0.231, 1))
+  const slab = [
+    { geometry: pavingStone, range: 72, variant: 'slab', reflect: false },
+    { geometry: new T.BoxGeometry(1, .231, 1), variant: 'slab', reflect: false, cast: false },
+  ]
   function bank(extent, z0, h0, run, slope, bearing) {
     const turn = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), bearing)
     const tilt = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.atan(slope))
@@ -89,13 +95,13 @@ function paving(parts, stone) {
   bank(21.31, -38.55, 2.41, 9.62, 0.309, 0)
 }
 
-function avenue(parts, m, stone, rail) {
+function avenue(make, parts, m, stone, rail) {
   const { box, beam } = parts
   for (const side of directions) {
     const z = -31.78 + 3.88 * side
     box(stone, 0, 2.355, z, 46.3, 0.297, 0.27, 0xcec6bd)
     box(stone, 0, 2.335, z + 1.51 * side, 47.1, 0.399, 2.83, 0xddd6cc)
-    stair(parts, stone, rail, side)
+    stair(make, parts, stone, rail, side)
     for (let j = 0; j < 5; j++)
       box(m.dark, side * (5 + 5 * j), 2.412, z - side * 0.158, 0.516, 0.115, 0.155)
   }
@@ -127,11 +133,10 @@ function lighting({ details, lens, flare }, m) {
   }
 }
 
-export function approach(parent, m, stone, bulbs) {
-  const parts = batch(parent)
-  const rail = surface(0x9da6a9, { metalness: 0.57, roughness: 0.35 })
+export function approach(context, m, stone, bulbs) {
+  const parts = hardware(context)
+  const rail = m.approach
   paving(parts, stone)
-  avenue(parts, m, stone, rail)
+  avenue(context.make, parts, m, stone, rail)
   lighting(bulbs, m)
-  parts.finish(mat => mat === stone)
 }

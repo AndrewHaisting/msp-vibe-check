@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { inner, outer, pitch } from './geography/hennepin.js'
-import { toSun } from './environment/sky.js'
+import { inner, outer, pitch } from '../../geography/hennepin.js'
+import { toSun } from '../../environment/sky.js'
 
 const across = 240,
   along = 80,

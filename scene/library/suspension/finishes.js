@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { deckGLSL } from './geography/hennepin.js'
-import { surface } from './model.js'
+import { deckGLSL } from '../../geography/hennepin.js'
+import { surface } from '../../model.js'
 
 export function finishMaterial(base, color, options) {
   const {

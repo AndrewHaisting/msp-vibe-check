@@ -8,7 +8,7 @@ import { riverSun } from '../scene/environment/sun.js'
 import { chromium } from 'playwright-core'
 import { serve } from './server.mjs'
 import { publish } from '../scene/engine/world.mjs'
-import { readDistant, exposeRanges } from '../scene/engine/range.js'
+import { readDistant, exposeRanges, rangeLimit } from '../scene/engine/range.js'
 import { definePlace } from '../scene/places/define.mjs'
 import { BRICK, GLOW, STEEL } from '../scene/library/mason.js'
 
@@ -42,7 +42,7 @@ test('a distant page merges generated and hand-drawn shapes with separate visibi
   assert.equal(shape.index.count, page.triangles * 3)
   assert.ok(shape.attributes.position.count < shape.index.count)
   assert.ok(shape.attributes.position.count === page.vertices)
-  assert.ok(page.memory >= page.vertices * 18 + page.triangles * 6)
+  assert.ok(page.memory >= page.vertices * 17 + page.triangles * 6 + rangeLimit * 8)
   assert.ok(ranges.find(r => r.site === a.id && r.explicit && r.sources.includes('lamp')))
   assert.ok(ranges.find(r => r.site === b.id && !r.explicit && r.sources.includes('beacon')))
   assert.ok(ranges.every(row => row.ends.at(-1) * 3 === row.count))
@@ -56,6 +56,26 @@ test('a distant page merges generated and hand-drawn shapes with separate visibi
   assert.throws(() => readDistant(page, body.subarray(0, 5)), /Truncated/)
   assert.throws(() => readDistant({ ...page, vertices: page.vertices + 1 }, body), /length/)
   assert.throws(() => catalog([{ ...b, hold: .7 }]), /Invalid frame/)
+})
+
+test('a dense skyline bounds vertex uniforms without limiting the number of places', () => {
+  const sites = Array.from({ length: rangeLimit + 9 }, (_, i) => ({ ...a, id: 'stack-' + i }))
+  const { distant, packets } = catalog(sites)
+  assert.equal(distant.length, 2)
+  const owners = new Set()
+  for (const page of distant) {
+    const mesh = readDistant(page, gunzipSync(packets.get(page.url.slice(2))))
+    const { ranges, exposure } = mesh.userData
+    assert.ok(ranges.length <= rangeLimit)
+    assert.equal(exposure.length, 2 * rangeLimit)
+    assert.equal(mesh.attributes.groupIndex.count, page.vertices)
+    for (const row of ranges) {
+      assert.equal(mesh.attributes.groupIndex.getX(row.start + row.size - 1), row.group)
+      owners.add(row.site)
+    }
+    mesh.dispose()
+  }
+  assert.deepEqual(owners, new Set(sites.map(s => s.id)))
 })
 
 test('distant concrete keeps blue uplighting separate from bright lamps and painted walls', () => {
@@ -85,7 +105,9 @@ test('a page partitions screen samples between an arriving tile, its distant mod
   assert.deepEqual(new Set(page.survey), new Set([a.id, b.id]))
   const shape = readDistant(page, gunzipSync(packets.get(page.url.slice(2))))
   const { ranges } = shape.userData
-  const exposure = shape.attributes.exposure
+  const groups = shape.attributes.groupIndex
+  const exposure = shape.userData.exposure
+  const sample = (v, edge) => exposure[groups.getX(v) * 2 + edge]
   const first = ranges.find(r => r.site === a.id)
   const other = ranges.find(r => r.site === b.id)
   const piece = { part: { id: a.id }, block: { opacity: 51 / 255 } }
@@ -93,20 +115,21 @@ test('a page partitions screen samples between an arriving tile, its distant mod
   const covered = new Map(), limits = new Map([[a.id, 173 / 255]])
   assert.ok(exposeRanges(shape, active, covered, limits, 1))
   assert.equal(covered.get(a.id), 173 / 255)
-  assert.equal(exposure.getX(first.start), 51 / 255)
-  assert.equal(exposure.getY(first.start + first.size - 1), 173 / 255)
-  assert.equal(exposure.getX(other.start), 0)
-  assert.equal(exposure.getY(other.start + other.size - 1), 1)
-  assert.deepEqual(exposure.updateRanges, [{ start: 0, count: 2 * page.vertices }])
-  const version = exposure.version
+  assert.equal(sample(first.start, 0), Math.fround(51 / 255))
+  assert.equal(sample(first.start + first.size - 1, 1), Math.fround(173 / 255))
+  assert.equal(sample(other.start, 0), 0)
+  assert.equal(sample(other.start + other.size - 1, 1), 1)
+  const initial = exposure.slice()
   exposeRanges(shape, active, covered, limits, 1)
-  assert.equal(exposure.version, version)
-  exposure.clearUpdateRanges()
+  assert.deepEqual(exposure, initial)
   piece.block.opacity = 1
   exposeRanges(shape, active, covered, limits, 1)
   assert.equal(first.exposure, false)
   assert.equal(other.exposure, true)
-  assert.deepEqual(exposure.updateRanges, [{ start: 2 * first.start, count: 2 * first.size }])
+  assert.equal(sample(first.start, 0), 1)
+  assert.equal(sample(other.start, 0), 0)
+  assert.equal(groups.version, 0)
+  assert.deepEqual(groups.updateRanges, [])
   covered.clear()
   assert.ok(!exposeRanges(shape, active, covered, limits, 0))
   assert.equal(covered.get(a.id), 0)

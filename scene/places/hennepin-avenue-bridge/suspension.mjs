@@ -1,29 +1,29 @@
 import * as T from 'three'
-import { batch, V, surface } from './model.js'
-import { grade, start, end, pitch, inner, outer, directions, station } from './geography/hennepin.js'
-import { nearDetail, reflectedDetail } from './detail.js'
-import { cast } from './deck.js'
-import { jacket, galvanised, banding } from './cable-light.js'
+import { V, cast, hardware } from '../../library/suspension/deck.mjs'
+import { grade, start, end, pitch, inner, outer, directions, station } from '../../geography/hennepin.js'
 
-const height = (z) => 15.74 + 0.002564 * (z - 74.38) ** 2
-const slope = (z) => 0.005128 * (z - 74.38)
+export const height = (z) => 15.74 + 0.002564 * (z - 74.38) ** 2
+export const slope = (z) => 0.005128 * (z - 74.38)
 const across = V(1, 0, 0)
 const size = V(1, 1, 1)
-const fork = cast([
+const fastening = geometry => ({ geometry, range: 35, cast: false })
+const collar = geometry => ({ geometry, range: 62 })
+const brace = geometry => ({ geometry, range: 101 })
+const fork = fastening(cast([
   [-0.298, 0.083, 0.096, 0.022, 0.045],
   [-0.259, 0.088, 0.103, 0.026, 0.082],
   [-0.184, 0.061, 0.116, 0.019, 0.11],
   [-0.078, 0.059, 0.107, 0.021, 0.121],
   [-0.042, 0.07, 0.136, 0.019, 0.122],
   [0.018, 0.066, 0.149, 0.023, 0.121],
-])
-const edge = cast([
+]))
+const edge = collar(cast([
   [-0.5, 0.97, 0.966, 0.027],
   [-0.411, 1, 1, 0.054],
   [0.411, 1, 1, 0.054],
   [0.5, 0.97, 0.966, 0.027],
-])
-const capRing = new T.LatheGeometry(
+]))
+const capRing = fastening(new T.LatheGeometry(
   [
     [0.064, -0.091],
     [0.057, -0.097],
@@ -32,29 +32,31 @@ const capRing = new T.LatheGeometry(
     [0.025, -0.109],
   ].map(([r, h]) => new T.Vector2(r, h)),
   14,
-)
-const strap = new T.CylinderGeometry(0.023, 0.021, 0.168, 10).rotateX(Math.PI / 2)
-const ring = new T.CylinderGeometry(0.5, 0.5, 1, 20).rotateX(Math.PI / 2)
-const swivel = new T.CylinderGeometry(0.5, 0.5, 1, 16).rotateZ(Math.PI / 2)
-const bolt = new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateZ(Math.PI / 2)
-const taper = new T.CylinderGeometry(0.092, 0.065, 0.194, 14)
-const rounded = new T.CylinderGeometry(0.114, 0.114, 0.051, 14)
-const housing = new T.CylinderGeometry(0.071, 0.107, 0.149, 12)
-const bulb = new T.CylinderGeometry(0.046, 0.063, 0.114, 14)
-const web = cast([
+))
+const strap = fastening(new T.CylinderGeometry(0.023, 0.021, 0.168, 10).rotateX(Math.PI / 2))
+const ring = [
+  { geometry: new T.CylinderGeometry(.5, .5, 1, 20).rotateX(Math.PI / 2), range: 49, variant: 'ring', cast: false },
+  { geometry: new T.CylinderGeometry(.5, .5, 1, 6).rotateX(Math.PI / 2), variant: 'ring' },
+]
+const swivel = [
+  { geometry: new T.CylinderGeometry(.5, .5, 1, 16).rotateZ(Math.PI / 2), range: 27, variant: 'pin', cast: false },
+  { geometry: new T.CylinderGeometry(.5, .5, 1, 5).rotateZ(Math.PI / 2), range: 82, variant: 'pin' },
+]
+const bolt = fastening(new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateZ(Math.PI / 2))
+const taper = collar(new T.CylinderGeometry(0.092, 0.065, 0.194, 14))
+const rounded = collar(new T.CylinderGeometry(0.114, 0.114, 0.051, 14))
+const housing = collar(new T.CylinderGeometry(0.071, 0.107, 0.149, 12))
+const bulb = [
+  { geometry: new T.CylinderGeometry(.046, .063, .114, 14), range: 78, variant: 'bulb', reflect: false },
+  { geometry: new T.CylinderGeometry(.046, .063, .114, 5), variant: 'bulb', reflect: false, cast: false },
+]
+const web = brace(cast([
   [-0.435, 0.143, 0.409, 0.042],
   [-0.395, 0.184, 0.513, 0.052],
   [-0.283, 0.208, 0.64, 0.046],
   [-0.143, 0.246, 0.722, 0.046],
-])
-const wrapRadius = 0.201
-
-for (const shape of [fork, capRing, strap, bolt]) nearDetail(shape, 35)
-for (const shape of [taper, rounded, housing, edge]) nearDetail(shape, 62, null, 55)
-nearDetail(web, 101, null, 62)
-nearDetail(swivel, 27, nearDetail(new T.CylinderGeometry(0.5, 0.5, 1, 5).rotateZ(Math.PI / 2), 82), 55)
-nearDetail(ring, 49, new T.CylinderGeometry(0.5, 0.5, 1, 6).rotateX(Math.PI / 2), 60)
-nearDetail(bulb, 78, new T.CylinderGeometry(0.046, 0.063, 0.114, 5))
+]))
+export const wrapRadius = 0.201
 
 function saddleBand(parts, bulbs, m, x, at, angle, near) {
   const { paint, zinc, iron, oxide } = m
@@ -164,25 +166,17 @@ function anchorage(parts, bulbs, m, x, a, b, c, k) {
   }
 }
 
-export function suspension(parent, m, bulbs, night) {
-  const parts = batch(parent)
-  const lantern = bulbs.lens.clone()
-  lantern.emissive = bulbs.lens.emissive
-  lantern.onBeforeCompile = bulbs.lens.onBeforeCompile
-  lantern.emissiveIntensity = 0.081
-  const finish = {
-    lantern,
-    paint: banding(m, night),
-    zinc: galvanised(m, night),
-    iron: surface(0x958d81, { metalness: 0.73, roughness: 0.427 }),
-    oxide: surface(0x6d5338, { metalness: 0.58, roughness: 0.628 }),
-    casing: jacket(m, night),
-  }
+export function suspension(context, m, bulbs) {
+  const parts = hardware(context)
+  const finish = m.cable
   const curve = new MainCable()
-  const shape = reflectedDetail(
-    new T.TubeGeometry(curve, 144, wrapRadius, 18), 79,
-    new T.TubeGeometry(curve, 48, wrapRadius, 6),
-  )
+  const cable = new T.TubeGeometry(curve, 144, wrapRadius, 18)
+  const silhouette = new T.TubeGeometry(curve, 48, wrapRadius, 6)
+  const shape = [
+    { geometry: cable, range: 79, variant: 'main', reflect: false },
+    { geometry: silhouette, variant: 'main', reflect: false, cast: false },
+    { geometry: silhouette, reflect: 'mirror', cast: false },
+  ]
   for (const x of [-outer, -inner, inner, outer]) {
     parts.place(shape, finish.casing, V(x, 0, 0), size)
     let previous
@@ -207,5 +201,4 @@ export function suspension(parent, m, bulbs, night) {
     anchorage(parts, bulbs, finish, x, start, -63.48, 53.01, 0.68148)
     anchorage(parts, bulbs, finish, x, end, 217.62, 152.86, -0.67375)
   }
-  parts.finish(mat => mat === finish.casing)
 }

@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { nearDetail } from './detail.js'
 
 export function scrollwork(detail, flat = false) {
   const positions = [],
@@ -78,5 +77,10 @@ export function scrollwork(detail, flat = false) {
   shape.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   shape.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
   shape.setIndex(index)
-  return flat ? shape : nearDetail(shape, 46, scrollwork(3, true))
+  if (flat) return shape
+  const variant = 'scroll-' + detail
+  return [
+    { geometry: shape, variant, range: 46, cast: false },
+    { geometry: scrollwork(3, true), variant },
+  ]
 }

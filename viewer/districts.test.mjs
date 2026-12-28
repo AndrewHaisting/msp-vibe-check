@@ -169,6 +169,20 @@ test('admit complete foundations before refinement and leave oversize shells in 
   assert.equal(admission(lots, { ...limits, memory: 80, shadows: 899 }).admitted.length, 2)
 })
 
+test('a held tile competes at its apparent distance and still pays its full cost', () => {
+  const base = { draws: 10, baseMemory: 50, shadows: 120 }
+  const near = { tile: base, distance: 15 }
+  const plain = { tile: base, distance: 130 }
+  const held = { tile: { ...base, hold: 2 }, distance: 220 }
+  const limits = { draws: 20, memory: 100, shadows: 240 }
+  const choice = admission([plain, held, near], limits)
+  assert.deepEqual(choice.admitted, [near, held])
+  assert.equal(choice.draws, 20)
+  assert.equal(choice.memory, 100)
+  assert.equal(choice.shadows, 240)
+  assert.equal(held.distance, 220)
+})
+
 test('nearby details take draws before a distant tile without forcing a reservation in flight', () => {
   const lots = [0, 48, 120, 143].map((distance, i) => ({
     distance, tile: { baseMemory: 100, draws: 6, extras: i === 0 ? 3 : 8, shadows: 5 },

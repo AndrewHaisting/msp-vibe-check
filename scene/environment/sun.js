@@ -103,7 +103,8 @@ export function riverSun(renderer, toSun, directional) {
       for (const mesh of block.group.children) {
         const page = mesh.userData.source?.page
         if (!page?.cast || mesh.userData.sunEpoch === epoch) continue
-        if (page.cast === 'directional' && renderer.shadowMap.needsUpdate) {
+        const focused = page.cast === 'directional' || page.cast === 'both'
+        if (focused && renderer.shadowMap.needsUpdate) {
           pending = true
           continue
         }
@@ -111,8 +112,8 @@ export function riverSun(renderer, toSun, directional) {
         mesh.userData.sunEpoch = epoch
         if (written.has(key)) continue
         written.add(key)
-        if (page.cast === 'directional') town.push(mesh)
-        else river.push(mesh)
+        if (focused) town.push(mesh)
+        if (page.cast !== 'directional') river.push(mesh)
       }
     }
     if (river.length) {

@@ -1,9 +1,6 @@
 import * as T from 'three'
-import { batch, V, surface } from './model.js'
-import { start, end, directions, outer, inner } from './geography/hennepin.js'
-import { cast, loft } from './deck.js'
-import { arch } from './supports.js'
-import { towerFinish } from './tower-light.js'
+import { V, arch, cast, loft, hardware } from '../../library/suspension/deck.mjs'
+import { start, end, directions, outer, inner } from '../../geography/hennepin.js'
 
 const unit = V(1, 1, 1)
 const up = V(0, 1, 0)
@@ -119,7 +116,7 @@ function brackets(parts, stone, m) {
     [38.52, 1.664, 1.841, 0.061, 0, 2.198],
     [38.92, 1.618, 0.235, 0.061, 0, 1.412],
   ])
-  const zinc = surface(0x666c6a, { metalness: 0.72, roughness: 0.41 })
+  const zinc = m.towerZinc
   for (const station of [start + 0.24, end])
     for (const x of [-outer, -inner, inner, outer]) {
       for (const d of directions) {
@@ -214,12 +211,9 @@ function plates(parts, stone, bronze, brass, side, z) {
     )
 }
 
-export function towers(parent, m, bulbs, night) {
-  const stone = towerFinish(m, night)
-  const bronze = surface(0x5a4130, { metalness: 0.57, roughness: 0.47 })
-  const brass = surface(0xb49264, { metalness: 0.69, roughness: 0.39 })
-  const glass = surface(0x83eee1, { roughness: 0.16, metalness: 0.18, emissive: 0x10ffde })
-  const parts = batch(parent)
+export function towers(context, m, bulbs) {
+  const { tower: stone, bronze, brass, glass } = m
+  const parts = hardware(context)
   const panel = new T.BoxGeometry()
   for (const side of [-1, 0, 1]) {
     const shape = shaft(side)
@@ -231,8 +225,4 @@ export function towers(parent, m, bulbs, night) {
   }
   strut(parts, stone, m)
   brackets(parts, stone, m)
-  parts.finish(mat => mat === stone || mat === glass)
-  return (dark) => {
-    glass.emissiveIntensity = dark ? 5.85 : 0.069
-  }
 }

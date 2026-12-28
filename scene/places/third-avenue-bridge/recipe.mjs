@@ -239,5 +239,5 @@ function third(context) {
 }
 
 export const site = definePlace({
-  id: 'third-avenue-bridge', origin: [438, -100], floor: row(100).y,
+  id: 'third-avenue-bridge', origin: [438, -100], floor: row(100).y, hold: 1.6,
 }, { skin: third })

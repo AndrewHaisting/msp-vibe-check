@@ -16,8 +16,8 @@ export function tileBudget(compact, residentBytes, streamedMiB = 0) {
   }
   const limits = {
     memory: (compact ? 90 : 133) * mib,
-    draws: compact ? 392 : 576,
-    shadows: compact ? 1322000 : 3022000,
+    draws: compact ? 627 : 811,
+    shadows: compact ? 1736000 : 3436000,
   }
   if (streamedMiB) limits.memory = Math.min(limits.memory, residentBytes + pages.memory)
   const capacity = Math.max(0, limits.memory - residentBytes)
@@ -214,7 +214,8 @@ export function shadowCost(tile, distance, scale) {
 }
 
 export function admission(candidates, limits, scale = Infinity) {
-  candidates.sort((a, b) => a.distance - b.distance)
+  const rank = ({ distance, tile }) => distance / (tile.hold ?? 1)
+  candidates.sort((a, b) => rank(a) - rank(b))
   const admitted = [], shared = new Set()
   let memory = 0, draws = 0, shadows = 0, deferred = 0, reserved = 0
   for (const item of candidates) {

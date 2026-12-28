@@ -12,21 +12,36 @@ export function fixtures({ make, local }, options = {}) {
   const origin = new Vector3(...local([0, 0, 0]))
   const east = new Vector3(...local([1, 0, 0])).sub(origin)
   const frame = new Matrix4().makeRotationY(Math.atan2(-east.z, east.x)).setPosition(origin)
+  return framedFixtures(make, frame, options)
+}
+
+export function localFixtures({ make }, options = {}) {
+  return framedFixtures(make, new Matrix4(), options)
+}
+
+function framedFixtures(make, frame, options) {
   const matrix = new Matrix4(), at = new Matrix4()
   const styles = new Map()
   function layout(shape, finish) {
     if (!styles.has(shape)) styles.set(shape, new Map())
     const set = styles.get(shape)
     if (!set.has(finish)) {
-      const model = shape.isBufferGeometry ? make.model(shape) : shape
+      const { geometry, ...properties } = shape.isBufferGeometry ? { geometry: shape } : shape
+      const model = geometry ? make.model(geometry) : properties
       const coating = typeof finish === 'string' ? { surface: finish } : finish
       const style = { cast: 'directional', reflect: false, attributes, ...options, ...model, ...coating }
+      if (geometry) Object.assign(style, properties)
+      if (style.variant) style.variant += ':' + style.surface + (style.band ?? '')
       if (style.vertexColors) style.attributes = plain
       set.set(finish, style)
     }
     return set.get(finish)
   }
   function transform(shape, finish, pose, tint = 0xffffff) {
+    if (Array.isArray(shape)) {
+      for (const version of shape) transform(version, finish, pose, tint)
+      return
+    }
     const style = layout(shape, finish)
     const data = new Float32Array(style.attributes.instanceColor ? 19 : 16)
     at.multiplyMatrices(frame, pose).toArray(data)

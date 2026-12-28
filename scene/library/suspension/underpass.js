@@ -1,30 +1,5 @@
 import * as T from 'three'
-import { bend, directions, end, grade, origin, outer, skew } from '../geography/hennepin.js'
-
-const fixtures = []
-for (const z of [162.4, 180.8, 195.9, 207.3, 230.7]) {
-  for (const side of directions) {
-    for (const reach of [6.46, 15.77]) {
-      const x = bend(z) + side * reach
-      fixtures.push({ x, y: grade(z) - 2.73, z, wing: side * Math.sign(reach - 11) })
-    }
-  }
-}
-
-export function underDeck(bulbs, m) {
-  const { details, plate, flare } = bulbs
-  for (const { x, y, z, wing } of fixtures) {
-    if (z < end) {
-      details.box(m.girder, x, y + .248, z - .259, .141, .11, .68)
-    } else {
-      details.box(m.girder, x + wing * .242, y + .233, z, .91, .076, .141)
-    }
-    details.box(m.dark, x, y + .13, z, .525, .183, .392)
-    details.box(m.girder, x, y + .054, z, .548, .043, .423, 0x788280)
-    details.box(plate, x, y + .009, z, .448, .068, .333, 0xe8fff4)
-    flare(x, y - .061, z, 2.45, 0xceefff, .84)
-  }
-}
+import { bend, directions, end, origin, outer, skew, underDeckLights } from '../../geography/hennepin.js'
 
 const size = 384, scale = 3
 function floorLight() {
@@ -56,7 +31,7 @@ function floorLight() {
       data[i + channel] = Math.min(255, data[i + channel] + Math.round(strength * Math.exp(-r)))
     })
   }
-  for (const { x, z } of fixtures) pool(x, z, 1, 4.95, 5.07, z < end ? 223 : 198)
+  for (const { x, z } of underDeckLights) pool(x, z, 1, 4.95, 5.07, z < end ? 223 : 198)
   foot(0, end, 2.63, 2.7)
   foot(0, 220, 2.57, 3.42)
   for (const side of directions) {

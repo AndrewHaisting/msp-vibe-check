@@ -10,7 +10,6 @@ export async function study() {
       contents: `
   export { surveyDecks, walkingDeck } from './geography/floors.js'
   export { masonry } from './library/masonry.js'
-  export { bridge } from './bridge.js'
   export { buildingMaterials } from './library/building.js'
   export { city } from './engine/city.js'
   export { materials } from './model.js'
@@ -47,7 +46,6 @@ function model(lib, resident) {
   const m = lib.materials(() => new Texture())
   lib.city(scene, {}, { cast() {}, instances() {} }, resident)
   resident.mount(scene, { ...lib.masonry(scene, { value: 0 }), ...lib.buildingMaterials(m, { value: 0 }) })
-  lib.bridge(scene, m)
   const sign = new Mesh(new BoxGeometry(19.5, 30, 4))
   sign.position.set(0.36, 20, 2.78)
   sign.rotation.y = 0.32

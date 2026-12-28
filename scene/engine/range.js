@@ -1,5 +1,6 @@
 import * as T from 'three'
 
+export const rangeLimit = 128
 export const distanceScales = [500, 256, 128, 64, 32]
 
 export function readDistant(page, bytes) {
@@ -8,13 +9,15 @@ export function readDistant(page, bytes) {
   let offset = 4 + length + length % 2
   if (offset > bytes.length) throw Error('Invalid distant table')
   const ranges = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + length)))
+  if (!ranges.length || ranges.length > rangeLimit) throw Error('Invalid distant group count')
   const { vertices, triangles } = page
+  const groups = new Uint8Array(vertices)
   if (!Number.isInteger(vertices) || !Number.isInteger(triangles) || vertices <= 0 || triangles <= 0 ||
       bytes.length - offset !== vertices * 10 + triangles * 6) throw Error('Invalid distant page length')
   const position = new Float32Array(vertices * 3), tint = new Uint8Array(vertices * 4)
   const index = vertices > 65535 ? new Uint32Array(triangles * 3) : new Uint16Array(triangles * 3)
   let start = 0, cursor = 0
-  for (const row of ranges) {
+  for (const [group, row] of ranges.entries()) {
     const { size, count, left, top, scale = 32 } = row
     if (!distanceScales.includes(scale) ||
         !Number.isInteger(size) || !Number.isInteger(count) || size < 1 || size > 65535 || count < 3 || count % 3 ||
@@ -31,6 +34,8 @@ export function readDistant(page, bytes) {
     let prev = 0
     row.first = cursor / 3
     row.start = start
+    row.group = group
+    groups.fill(group, start, start + size)
     for (let i = 0; i < count; i++) {
       prev = (prev + words[size * 5 + i]) & 65535
       if (prev >= size) throw Error('Invalid distant triangle')
@@ -43,7 +48,8 @@ export function readDistant(page, bytes) {
   const shape = new T.BufferGeometry()
   shape.setAttribute('position', new T.BufferAttribute(position, 3))
   shape.setAttribute('pigment', new T.BufferAttribute(tint, 4, true))
-  shape.setAttribute('exposure', new T.BufferAttribute(new Uint8Array(2 * vertices), 2, true).setUsage(T.DynamicDrawUsage))
+  shape.setAttribute('groupIndex', new T.BufferAttribute(groups, 1))
+  shape.userData.exposure = new Float32Array(rangeLimit * 2)
   shape.setIndex(new T.BufferAttribute(index, 1))
   shape.boundingBox = new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3))
   shape.boundingSphere = shape.boundingBox.getBoundingSphere(new T.Sphere())
@@ -52,8 +58,8 @@ export function readDistant(page, bytes) {
 }
 
 export function exposeRanges(shape, active, covered, coverage, amount) {
-  const exposure = shape.attributes.exposure
-  let first = exposure.count, end = 0, visible = false
+  const exposure = shape.userData.exposure
+  let visible = false
   for (const row of shape.userData.ranges) {
     const limit = coverage.get(row.site) ?? 1
     const upper = Math.min(limit, amount)
@@ -66,21 +72,8 @@ export function exposeRanges(shape, active, covered, coverage, amount) {
     row.low = low
     row.high = high
     row.exposure = high > low
-    for (let i = row.start * 2, end = (row.start + row.size) * 2; i < end; i += 2) {
-      exposure.array[i] = low
-      exposure.array[i + 1] = high
-    }
-    first = Math.min(first, row.start)
-    end = Math.max(end, row.start + row.size)
-  }
-  if (end) {
-    for (const { start, count } of exposure.updateRanges) {
-      first = Math.min(first, start / 2)
-      end = Math.max(end, (start + count) / 2)
-    }
-    exposure.clearUpdateRanges()
-    exposure.addUpdateRange(first * 2, (end - first) * 2)
-    exposure.needsUpdate = true
+    exposure[row.group * 2] = low / 255
+    exposure[row.group * 2 + 1] = high / 255
   }
   return visible
 }
