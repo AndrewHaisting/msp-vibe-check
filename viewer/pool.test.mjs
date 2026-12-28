@@ -185,7 +185,7 @@ test('an optional detail can be evicted and decoded again while the base remains
   const [a, b] = await mount(cache, owner)
   const solid = cache.want(a, 0)
   const trim = cache.want(b, 1)
-  assert.equal(cache.advance().memory, owner.memory + extra.memory)
+  assert.equal(cache.advance(Infinity).memory, owner.memory + extra.memory)
   assert.ok(!a.data && !solid.data && !trim.data)
   assert.equal(b.data.length, b.data.buffer.byteLength)
   assert.ok(solid.value.isBufferGeometry && trim.value.isBufferGeometry)

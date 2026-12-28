@@ -14,7 +14,7 @@ import { projectionBook } from '../library/part-light.js'
 import { broadShadows } from '../library/sunlight.js'
 import { focusShadows } from '../library/focus.js'
 import { skyExposure } from '../library/exposure.js'
-import { layer } from './layer.js'
+import { layer, refine } from './layer.js'
 import { drawingFrames, foundations } from './foundation.js'
 import { noiseBook, fillNoise } from '../library/noise.js'
 
@@ -134,7 +134,7 @@ export function stream(parent, tools) {
     selection.shadows += fixed.shadows + far.shadows + grove.shadows
     selection.grove = grove
     selection.distant = far
-    const budget = { extra: limits.draws - selection.draws, distance: 0 }
+    const budget = { extra: limits.draws - selection.draws, distance: 0, cost: 0, rows: [] }
     const keep = new Set(selection.admitted.map(item => item.tile.key))
     for (const key of active.keys()) if (!keep.has(key)) retire(key)
     for (const { tile, distance } of selection.admitted) {
@@ -166,6 +166,7 @@ export function stream(parent, tools) {
         piece.block.select(cache, position, pixels, preparing ? undefined : camera, budget)
       }
     }
+    refine(cache, budget)
     selection.draws = limits.draws - budget.extra
     return selection
   }

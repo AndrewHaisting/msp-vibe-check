@@ -10,6 +10,40 @@ import { writeTransforms } from './instances.js'
 import { assemble } from './mesh.js'
 import { showShape, scaleReflection } from './shapes.js'
 
+function detach(row) {
+  for (const mesh of row.meshes ?? []) {
+    mesh.material.unbind?.(mesh.userData.inputs)
+    mesh.userData.retire?.()
+    mesh.removeFromParent()
+    mesh.dispose?.()
+  }
+  row.meshes = null
+  row.step = 0
+}
+
+function request(row, pool, priority) {
+  row.entry = pool.want(row.page, priority)
+  const asset = row.page.pattern ?? row.page.ink
+  if (asset) row.asset = pool.want(asset, priority, row.page.tier)
+}
+
+function skip(row) {
+  row.entry = null
+  if (row.meshes) detach(row)
+}
+
+export function refine(pool, budget) {
+  if (budget.cost > budget.extra) budget.rows.sort((a, b) => a.covered - b.covered || a.depth - b.depth)
+  for (const row of budget.rows) {
+    if (row.cost > budget.extra) {
+      skip(row)
+      continue
+    }
+    budget.extra -= row.cost
+    request(row, pool, row.page.tier * 10000 + row.depth)
+  }
+}
+
 export function layer(parent, site, manifest, tools, atlas, survey) {
   const { renderer, night, compact, toSun, grain } = tools
   const { floor, frame, box, hold = 1 } = site
@@ -32,7 +66,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   if (light) light.uniforms.poses = { value: poses }
   const { materials } = tools
   const pages = manifest.pages.map(page => ({
-    page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
+    page, covered: false, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
   }))
   const variants = new Map()
   for (const row of pages) {
@@ -69,28 +103,11 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   const reveal = {}
   let mounted = false, changed = false, fading = false, opacity
 
-  function detach(row) {
-    for (const mesh of row.meshes ?? []) {
-      mesh.material.unbind?.(mesh.userData.inputs)
-      mesh.userData.retire?.()
-      mesh.removeFromParent()
-      mesh.dispose?.()
-    }
-    row.meshes = null
-    row.step = 0
-  }
-
   let density, view
   function track(position, pixels, camera) {
     view = layers.size && camera && frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(site.frame))
     density = pixels * hold
     eye.copy(position).applyMatrix4(site.inverse)
-  }
-
-  function request(row, pool, priority) {
-    row.entry = pool.want(row.page, priority)
-    const asset = row.page.pattern ?? row.page.ink
-    if (asset) row.asset = pool.want(asset, priority, row.page.tier)
   }
 
   function available(row) {
@@ -109,18 +126,25 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       const model = models.get(page.model)
       const local = (model?.bounds ?? row.bounds).distanceToPoint(eye)
       const depth = page.range && page.cast && !model ? Math.max(budget.distance, local) : local
-      const priority = page.tier * 10000 + depth
       const reach = page.range ? page.range * Math.min(3, pixels * 1.2 / renderer.domElement.height) * (page.ink ? 1 : hold) :
         page.error * density * (model ? model.scale / page.size : 1)
       const projected = reach / Math.max(.05, depth)
       const cost = model?.cells.length ?? 1
-      if (projected >= (row.meshes ? retention : 1) && budget.extra >= cost) {
-        budget.extra -= cost
-        if (!model) row.reach = reach
-        request(row, pool, priority)
-      } else {
-        row.entry = null
-        if (row.meshes) detach(row)
+      if (projected < (row.meshes ? retention : 1)) {
+        skip(row)
+        continue
+      }
+      row.reach = reach
+      row.depth = depth
+      row.cost = cost
+      budget.cost += cost
+      budget.rows.push(row)
+    }
+    for (const rows of variants.values()) {
+      let covered = false
+      for (const row of rows) {
+        row.covered = covered
+        if (row.meshes && row.reach * retention >= row.depth && row.opacity === 1) covered = true
       }
     }
   }

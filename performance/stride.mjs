@@ -1,10 +1,13 @@
 import { captureNear } from './capture-near.mjs'
 import { writeFile, readFile, mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import { withServer } from './lab.mjs'
+import { profiles, withServer } from './lab.mjs'
 import { viewpoints, startSeconds } from './views.mjs'
 import { differences } from './difference.mjs'
 
+const profile = process.env.RIVER_CAPTURE_PROFILE
+if (profile && !Object.hasOwn(profiles, profile)) throw Error('Unknown capture profile ' + profile)
+const display = profiles[profile] ?? { viewport: { width: 960, height: 540 } }
 const [folder, control, selector] = process.argv.slice(2)
 if (!folder || !selector) throw Error('Specify output folder, comparison folder or empty string, and a pattern for camera names')
 const names = Object.keys(viewpoints).filter(name => new RegExp(selector).test(name))
@@ -15,7 +18,9 @@ async function traverse({ pose, night, flight, clock }) {
   const { renderer, world, view } = window.riverBench
   const { camera } = view
   const [x, y, z, yaw, pitch] = pose
-  const width = 320, height = 180
+  const portrait = renderer.domElement.height > renderer.domElement.width
+  const width = portrait ? 180 : 320
+  const height = Math.round(width * renderer.domElement.height / renderer.domElement.width)
   const canvas = document.createElement('canvas')
   canvas.width = width * 4
   canvas.height = height * 4
@@ -49,7 +54,7 @@ async function traverse({ pose, night, flight, clock }) {
 await withServer(async server => {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
   try {
-    const page = await browser.newPage({ viewport: { width: 960, height: 540 }, reducedMotion: 'reduce' })
+    const page = await browser.newPage({ ...display, reducedMotion: 'reduce' })
     const errors = [], report = {}
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
@@ -74,7 +79,7 @@ await withServer(async server => {
       }
       const review = deltas.filter(d => d.fraction > .005 || d.mean > 1)
       if (review.length) process.exitCode = 1
-      report[key] = { pose, clock, states, deltas, nearLimit, maps: flight ? 'flight' : 'auto' }
+      report[key] = { pose, clock, states, deltas, nearLimit, width, height, profile, maps: flight ? 'flight' : 'auto' }
       console.log(key, states.length, 'frames,', deltas.length, 'compared,', review.length, 'to review')
     }
     await writeFile(folder + '/views.json', JSON.stringify(report))
