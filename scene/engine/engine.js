@@ -1,12 +1,13 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DepthTexture, FloatType, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, IntType,
+  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, Color, DepthTexture, FloatType, Frustum, HalfFloatType, ImageBitmapLoader, InterleavedBuffer, InterleavedBufferAttribute, IntType,
   LessEqualCompare, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Plane, Points, RedFormat, RepeatWrapping, Scene, Texture,
   UnsignedIntType, UnsignedShortType, Uint32BufferAttribute, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from 'three'
 import { unfold } from '../compile/pages.js'
 import { choose, prepare } from './selection.js'
 import { direction, solar, yearDay } from './sun.js'
-import { skyTable, sunlight } from './sky.js'
+import { skyTable } from './sky.js'
+import { cloudFrame, graded, hazeAt } from './grade.js'
 import { garden } from './garden.js'
 import { glowMap, lampGrid } from './lamps.js'
 import { loader } from './loader.js'
@@ -15,8 +16,8 @@ import { noiseBook } from './noise.js'
 
 const roughShare = .009
 export const profiles = {
-  compact: { shadow: 1024, memory: 96e6, tolerance: 2, samples: 4, concurrency: 6, upload: 1.2e6, lampBudget: .6 },
-  desktop: { shadow: 2048, memory: 256e6, tolerance: 1.5, samples: 4, concurrency: 10, upload: 2.5e6, lampBudget: 1 },
+  compact: { shadow: 1024, memory: 96e6, tolerance: 2, samples: 4, concurrency: 6, upload: 1.2e6, lampBudget: .6, glow: [3, 9, 21], clouds: 3072 },
+  desktop: { shadow: 2048, memory: 256e6, tolerance: 1.5, samples: 4, concurrency: 10, upload: 2.5e6, lampBudget: 1, glow: [2, 6, 18], clouds: 6144 },
 }
 const reaches = [3, 15, 75, 360, 1800]
 const lampHour = elevation => Math.min(1, Math.max(0, (1.5 - elevation) / 5))
@@ -67,7 +68,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     nearLand: { value: land[0].target.texture }, farLand: { value: land[1].target.texture },
     landFrame: { value: new Vector4(0, 0, land[0].span, land[0].span / 512) }, farFrame: { value: new Vector4(0, 0, land[1].span, land[1].span / 512) },
     meridian: { value: null }, meridianReady: { value: 0 }, sprays: { value: null }, bark: { value: null },
-    lookAlong: { value: new Matrix3() }, frameMap: { value: null }, bloomMap: { value: null }, bloomGain: { value: 0 },
+    lookAlong: { value: new Matrix3() }, frameMap: { value: null }, smallGlow: { value: null }, mediumGlow: { value: null }, largeGlow: { value: null }, dusk: { value: 0 },
+    murk: { value: 0 }, skyTint: { value: new Vector3() }, sunShift: { value: new Vector3() }, skyShift: { value: new Vector3() }, cloudField: { value: null }, cloudFrame: { value: new Vector2() },
   }
   const kit = materials(uniforms, reaches.length, deep)
   const lamps = lampGrid(uniforms), glow = glowMap(uniforms)
@@ -85,7 +87,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   let frame = 0, version = 0, memory = 0, date = new Date(), sunMoved = true, relaxed = 1, last = { drawn: [], missing: 1, blur: 1e3 }, lampStamp = -1e9, lampVersion = -1, sky = {}
   const eyeLamp = new Vector3(1e9, 0, 0)
 
-  const loadImage = (source, options = {}) => new ImageBitmapLoader().setOptions({ imageOrientation: options.flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...options.size && { resizeWidth: options.size, resizeHeight: options.size } }).loadAsync(source).then(image => {
+  const loadImage = (source, options = {}) => new ImageBitmapLoader().setOptions({ imageOrientation: options.flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...options.size && { resizeWidth: options.size[0] ?? options.size, resizeHeight: options.size[1] ?? options.size } }).loadAsync(source).then(image => {
     const map = new Texture(image)
     map.flipY = false
     map.generateMipmaps = true
@@ -101,14 +103,14 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     const position = solar(date)
     const to = direction(position)
     uniforms.sun.value.set(...to)
-    uniforms.sunColor.value.set(...sunlight(position.elevation))
-    book.update(to).forEach((c, i) => uniforms.ambient.value[i].set(...c))
-    uniforms.night.value = lampHour(position.elevation)
+    const light = graded(position, to, book.update(to))
+    uniforms.sunColor.value.set(...light.sun)
+    light.ambient.forEach((c, i) => uniforms.ambient.value[i].set(...c))
+    for (const name of ['skyTint', 'sunShift', 'skyShift']) uniforms[name].value.set(...light[name])
+    uniforms.night.value = uniforms.dusk.value = lampHour(position.elevation)
+    uniforms.cloudFrame.value.set(...cloudFrame(to, position.elevation, uniforms.night.value))
     uniforms.season.value = yearDay(date)
-    const { sunColor, ambient } = uniforms
-    const level = sunColor.value.y * Math.max(0, to[1]) / 3.14 + ambient.value[0].y * 1.7
-    uniforms.exposure.value = .92 / (level * .55 + .5)
-    uniforms.bloomGain.value = .015 + .075 * uniforms.night.value
+    uniforms.exposure.value = light.exposure
     sunMoved = true
     sky = { ...position, night: uniforms.night.value }
     return sky
@@ -357,18 +359,20 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     })
   }
 
-  let film, bloom = []
+  let film, glows = []
   function targets(width, height) {
     if (film?.width === width && film.height === height) return
     film?.dispose()
-    bloom.forEach(b => b.dispose())
+    for (const { raw, soft } of glows) raw.dispose(), soft.dispose()
     film = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: settings.samples, magFilter: LinearFilter, minFilter: LinearFilter, generateMipmaps: false, resolveDepthBuffer: false })
     if (deep) film.depthTexture = new DepthTexture(width, height, FloatType)
-    const small = [Math.max(2, width >> 2), Math.max(2, height >> 2)]
-    bloom = [0, 1].map(() => new WebGLRenderTarget(...small, { type: HalfFloatType, depthBuffer: false, magFilter: LinearFilter, minFilter: LinearFilter }))
+    glows = settings.glow.map(divisor => {
+      const scratch = () => new WebGLRenderTarget(Math.ceil(width / divisor), Math.ceil(height / divisor), { type: HalfFloatType, depthBuffer: false, magFilter: LinearFilter, minFilter: LinearFilter })
+      return { raw: scratch(), soft: scratch() }
+    })
   }
   const blur = kit.blur
-  blur.uniforms = { frameMap: { value: null }, run: { value: new Vector2() }, first: { value: 1 } }
+  blur.uniforms = { frameMap: { value: null }, texel: { value: new Vector2() }, stage: { value: 0 } }
   const smear = triangle(blur)
 
   function mirrorOf(width, height) {
@@ -381,6 +385,23 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     stage.children = [mesh]
     renderer.setRenderTarget(target)
     renderer.render(stage, helper)
+  }
+
+  function spreadGlow() {
+    const { frameMap, texel, stage } = blur.uniforms
+    let input = film
+    glows.forEach(({ raw, soft }, i) => {
+      frameMap.value = input.texture
+      texel.value.set(1 / input.width, 1 / input.height)
+      stage.value = i ? 1 : 0
+      paint(raw, smear)
+      frameMap.value = raw.texture
+      texel.value.set(1 / raw.width, 1 / raw.height)
+      stage.value = 2
+      paint(soft, smear)
+      input = soft
+    })
+    ;[uniforms.smallGlow.value, uniforms.mediumGlow.value, uniforms.largeGlow.value] = glows.map(g => g.soft.texture)
   }
 
   function aimDome(camera) {
@@ -468,6 +489,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     uniforms.lens.value = scale
     const eye = camera.position
     uniforms.anchor.value.copy(eye)
+    uniforms.murk.value = hazeAt(eye.y, uniforms.night.value)
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     view.setFromProjectionMatrix(clip)
     last = choose(root, { eye: [eye.x, eye.y, eye.z], scale, tolerance: settings.tolerance * relaxed, inView: boxes, frame, want, open, rough: roughShare * height })
@@ -500,22 +522,8 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     meshes.push(dome)
     stage.children = inTurn(meshes)
     look(film, camera)
-    if (uniforms.bloomGain.value > .02) {
-      const { frameMap, run, first } = blur.uniforms
-      frameMap.value = film.texture
-      first.value = 1
-      run.value.set(3 / width, 0)
-      paint(bloom[0], smear)
-      frameMap.value = bloom[0].texture
-      first.value = 0
-      for (const [x, y, from, to] of [[0, 1.4, 0, 1], [2.6, 0, 1, 0], [0, 2.6, 0, 1], [5, 0, 1, 0], [0, 5, 0, 1]]) {
-        frameMap.value = bloom[from].texture
-        run.value.set(x / bloom[0].width, y / bloom[0].height)
-        paint(bloom[to], smear)
-      }
-    }
+    if (uniforms.dusk.value > 0) spreadGlow()
     uniforms.frameMap.value = film.texture
-    uniforms.bloomMap.value = bloom[1].texture
     paint(null, finish)
     Object.assign(counts, { bare: plants.bare, tiles: seen.length, blur: last.blur, held: nodes.size, memory, missing: last.missing, pending: stream.pending, relaxed, triangles })
     return last.missing > 0 || stream.pending > 0 || !settled()
@@ -539,7 +547,9 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
   }
 
   async function warm() {
-    const [sprays, bark] = await Promise.all([loadImage(images.leaves), loadImage(images.bark)])
+    const [sprays, bark, clouds] = await Promise.all([loadImage(images.leaves), loadImage(images.bark), loadImage(images.clouds)])
+    clouds.wrapT = ClampToEdgeWrapping
+    uniforms.cloudField.value = clouds
     uniforms.sprays.value = sprays
     uniforms.bark.value = bark
     const shape = shapeOf({ vertices: new Uint32Array(12), indices: new Uint16Array(3) })
@@ -572,7 +582,7 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
     await Promise.all([
       onto(small, [...kit.layers.slice(0, 5), kit.plant], shape), onto(small, [kit.dome], flat),
       onto(film, [...kit.layers.slice(0, 5), kit.plant], shape), onto(film, [kit.dome], flat), onto(film, [kit.layers[5]], sparkle, Points), onto(depthTarget, [kit.cast, kit.castPlant], shape),
-      onto(land[0].target, [kit.land, kit.landWater, kit.landPlant], shape), onto(null, [kit.post], flat), onto(bloom[0], [blur], flat),
+      onto(land[0].target, [kit.land, kit.landWater, kit.landPlant], shape), onto(null, [kit.post], flat), onto(glows[0].raw, [blur], flat),
     ])
     inspectShaders()
     for (const trial of trials) {
@@ -591,12 +601,18 @@ export async function createEngine(renderer, { base, catalog, images, worker, wa
       uniforms.sprays.value.dispose()
       uniforms.sprays.value = map
     })
+    const sharpen = loadImage(images.sky, { size: [settings.clouds, settings.clouds / 4] }).then(map => {
+      map.wrapT = ClampToEdgeWrapping
+      renderer.initTexture(map)
+      uniforms.cloudField.value.dispose()
+      uniforms.cloudField.value = map
+    })
     await loadImage(images.meridian, { size: profile === 'compact' ? 2048 : 4096 }).then(map => {
       renderer.initTexture(map)
       uniforms.meridian.value = map
       uniforms.meridianReady.value = 1
     })
-    await show
+    await Promise.all([show, sharpen])
   }
 
   return {

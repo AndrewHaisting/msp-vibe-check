@@ -10,9 +10,11 @@ const images = {
   leaves: new URL('./assets/sprays-small.webp', import.meta.url),
   sprays: new URL('./assets/sprays.webp', import.meta.url),
   bark: new URL('./assets/bark.webp', import.meta.url),
+  clouds: new URL('./assets/sky.jpg', import.meta.url),
+  sky: new URL('./assets/sky.avif', import.meta.url),
   meridian: new URL('./assets/flight/meridian.avif', import.meta.url),
 }
-const types = { js: 'text/javascript', webp: 'image/webp', avif: 'image/avif' }
+const types = { js: 'text/javascript', webp: 'image/webp', avif: 'image/avif', jpg: 'image/jpeg' }
 
 function bundle(entry, define = {}, format = 'iife') {
   return build({

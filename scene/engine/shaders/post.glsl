@@ -1,20 +1,28 @@
 in vec2 at;
-uniform sampler2D frameMap, bloomMap;
-uniform float bloomGain;
+uniform sampler2D frameMap, smallGlow, mediumGlow, largeGlow;
+uniform float dusk;
 layout(location=0) out vec4 color;
-vec3 mapped(vec3 x){
-  const mat3 into=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);
-  const mat3 back=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
-  x=into*x;
-  x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);
-  return clamp(back*x,0.,1.);
+vec3 film(vec3 light){
+  light*=mix(.99,1.3,dusk);
+  float l=dot(light,vec3(.24,.67,.09));
+  light=mix(light,vec3(l),.017+.17*smoothstep(.75,4.,l));
+  vec3 y=(light*(2.21*light+.192))/(light*(2.17*light+.92)+.32);
+  y+=vec3(.0014,.0023,.0034)*(1.-smoothstep(.012,.072,l));
+  y=mix(pow(max(vec3(0.),y),vec3(1.085,1.067,1.052)),y,dusk);
+  return clamp(y,0.,1.);
 }
 void main(){
   vec2 uv=at*.5+.5;
-  vec3 c=texture(frameMap,uv).rgb+texture(bloomMap,uv).rgb*bloomGain;
-  c=max(vec3(0.),mix(vec3(dot(c,vec3(.25,.6,.15))),c,1.14));
-  c=mapped(c*1.25);
+  vec3 c=texture(frameMap,uv).rgb;
+  vec2 a=vec2(mix(.43,.39,dusk))/vec2(textureSize(frameMap,0)), b=vec2(a.x,-a.y);
+  vec3 soft=.25*(texture(frameMap,uv+a).rgb+texture(frameMap,uv-a).rgb+texture(frameMap,uv+b).rgb+texture(frameMap,uv-b).rgb);
+  float luma=dot(soft,vec3(.24,.67,.09));
+  float day=.34*(1.-.64*smoothstep(.05,.52,luma)), hot=.47*smoothstep(.055,.54,max(max(soft.r,soft.g),soft.b));
+  c=mix(c,soft,mix(day,hot,dusk));
+  if(dusk>0.)c+=.3*dusk*(.52*texture(smallGlow,uv).rgb+.27*texture(mediumGlow,uv).rgb+.22*texture(largeGlow,uv).rgb);
+  c*=max(.74,1.-.125*dot(at,at));
+  c=film(max(c,vec3(0.)));
   c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
-  float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
-  color=vec4(c+grain/255.,1.);
+  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  color=vec4(c+(grain-.5)*.0055,1.);
 }

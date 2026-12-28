@@ -1,6 +1,7 @@
 uniform vec3 cameraPosition, sun, sunColor;
 uniform vec3 ambient[5];
-uniform float night, clock, exposure;
+uniform float night, clock, exposure, murk;
+uniform vec3 skyTint, sunShift, skyShift;
 uniform sampler2D skyBook;
 uniform highp sampler2DShadow sunDepth;
 uniform vec4 cascades[CASCADES];
@@ -20,15 +21,14 @@ vec3 skyAt(vec3 ray){
   vec2 flatRay=normalize(ray.xz+vec2(1e-5)), to=normalize(sun.xz+vec2(1e-5));
   float angle=acos(clamp(dot(flatRay,to),-1.,1.))/3.14159265;
   vec2 size=vec2(textureSize(skyBook,0));
-  vec3 c=textureLod(skyBook,(vec2(angle,sqrt(up))*(size-1.)+.5)/size,0.).rgb;
-  return c+night*(vec3(.012,.027,.066)*(.55+.45*up)+vec3(.045,.04,.045)*exp(-up*6.));
+  vec3 c=textureLod(skyBook,(vec2(angle,sqrt(up))*(size-1.)+.5)/size,0.).rgb*skyTint;
+  return c+night*(mix(vec3(.064,.095,.155),vec3(.004,.014,.046),1.-exp(-up*6.3))*.7+vec3(.097,.038,.019)*exp(-up*13.));
 }
 
 vec3 ambientAt(vec3 n){
   vec3 w=n*n;
   vec3 c=ambient[0]*(n.y>0.?w.y:0.)+ambient[n.x>0.?1:2]*2.*w.x*.8+ambient[n.z>0.?3:4]*2.*w.z*.8;
-  c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.06,1.,.93),.45);
-  return c*1.45+night*(vec3(.045,.068,.118)*(.6+.4*n.y)+vec3(.026,.018,.014));
+  return c+night*(vec3(.016,.026,.05)*(.6+.4*n.y)+vec3(.007,.006,.006));
 }
 
 float shadowed(vec3 p, vec3 n, float turnBy){
@@ -109,15 +109,10 @@ vec3 lampsAt(vec3 p, vec3 n){
   return sum*night;
 }
 
+vec3 airTone(){ return vec3(.386,.44,.497)*mix(skyShift,sunShift,.45)+night*vec3(.053,.067,.13); }
 vec3 hazed(vec3 color, vec3 p){
-  vec3 ray=p-cameraPosition;
-  float far=length(ray);
-  ray/=max(far,.001);
-  float low=min(p.y,cameraPosition.y), high=max(p.y,cameraPosition.y);
-  float span=max(1.,high-low), thin=1100.*(exp(-low/1100.)-exp(-high/1100.))/span;
-  vec3 through=exp(-far*thin*vec3(2.6e-5,3.5e-5,5.6e-5)*1.35);
-  vec3 air=skyAt(normalize(vec3(ray.x,max(.025,ray.y*.5),ray.z)));
-  return color*through+air*(1.-through);
+  float depth=distance(p,cameraPosition)*murk;
+  return mix(airTone(),color,exp(-depth*depth));
 }
 
 vec3 shade(vec3 p, vec3 n, vec3 smoothN, vec3 albedo, float rough, float metal, vec3 glow, float through){
