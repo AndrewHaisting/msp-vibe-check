@@ -11,23 +11,34 @@ export function focusUniforms(depth) {
 }
 
 export function focusShadows({ renderer, compact, toSun }, wide = false) {
-  const w = wide ? 512 : 140, h = wide ? 288 : 100, range = wide ? 512 : 256
-  const pixels = wide ? 3072 : 3584
-  const width = Math.min(renderer.capabilities.maxTextureSize, compact ? pixels / 2 : pixels)
-  const height = Math.round(width * (wide ? .375 : 5 / 7))
+  const w = 140, h = 100, range = 256
+  const width = wide ? wide.width : Math.min(renderer.capabilities.maxTextureSize, compact ? 1792 : 3584)
+  const height = wide ? wide.height : Math.round(width * 5 / 7)
   const depth = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
   let scene
   const lens = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 1, range * 2 + 1)
   lens.layers.set(1)
   const span = shadowSpan(lens)
-  const center = new T.Vector3(), targetPoint = new T.Vector3()
+  const center = new T.Vector3()
   const projection = new T.Matrix4()
   const frustum = new T.Frustum()
   let target, previous = []
 
+  if (wide) {
+    const { min, max } = wide.bounds
+    Object.assign(lens, { left: min.x, right: max.x, bottom: min.y, top: max.y, far: max.z - min.z + 100 })
+    lens.position.copy(toSun).multiplyScalar(max.z + 50)
+    lens.lookAt(lens.position.clone().sub(toSun))
+    lens.updateProjectionMatrix()
+    lens.updateMatrixWorld()
+    span.copy(shadowSpan(lens))
+    projection.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
+    frustum.setFromProjectionMatrix(projection)
+  }
+
   function expose(position, floor, blocks, fresh) {
     const { light } = blocks[0]
-    if (fresh) {
+    if (fresh && !wide) {
       center.set(position.x, floor + 6, position.z)
       lens.position.copy(center).addScaledVector(toSun, range + 1)
       lens.lookAt(center)
@@ -70,21 +81,19 @@ export function focusShadows({ renderer, compact, toSun }, wide = false) {
     target = scene = null
   }
 
-  function update(position, blocks, camera) {
+  function update(position, blocks) {
     const first = blocks[0]
     const distance = first ? Math.max(position.y - first.floor, first.distance) : Infinity
     const mix = wide ? Number(Boolean(first)) : 1 - T.MathUtils.smoothstep(distance, 75, 125)
     if (!mix) {
       if (target) reset()
+    } else if (wide) {
+      expose(position, first.floor, blocks, !target)
     } else {
-      const contributors = blocks.filter(block => block.distance <= (wide ? 620 : 300))
+      const contributors = blocks.filter(block => block.distance <= 300)
       if (!contributors.length) contributors.push(first)
-      if (wide && camera) {
-        const direction = camera.getWorldDirection(targetPoint)
-        position = direction.multiplyScalar(110).add(position)
-      }
       const fresh = !target ||
-        Math.hypot(center.x - position.x, center.z - position.z) > (wide ? 72 : 20) || Math.abs(center.y - first.floor - 6) > 8
+        Math.hypot(center.x - position.x, center.z - position.z) > 20 || Math.abs(center.y - first.floor - 6) > 8
       expose(position, first.floor, contributors, fresh)
     }
     for (const { light: { uniforms }, frame } of blocks) {

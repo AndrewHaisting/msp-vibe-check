@@ -157,7 +157,7 @@ export function skyExposure(renderer) {
         mix.value = settle ? 1 : Math.min(1, mix.value + .08)
         if (mix.value < 1) waiting = true
       }
-      if (active || block.distance > 230) continue
+      if (active || (light.fixed ? !light.extent[2] || !light.extent[3] : block.distance > 230)) continue
       const neighbors = blocks.filter(other => other.solids.length && block.halo.intersectsBox(other.box))
       if (light.neighbors?.length === neighbors.length && neighbors.every(b => light.neighbors.includes(b.group.id))) continue
       if (!neighbors.length) {

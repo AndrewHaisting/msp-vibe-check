@@ -144,6 +144,7 @@ export const site = definePlace(
     heading: 1.02681,
     floor: 9.7,
     ground: (x, z) => (z >= 0 && z < 14.4 ? 9.8 : 9.69),
+    shadowArea: [-41, -50, 17, 32],
     coverage: lot,
     surround: lot,
   },

@@ -20,7 +20,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   const { fixtures, extent } = manifest
   const lamps = site.lampHeights ? { ...fixtures, low: site.lampHeights[0], high: site.lampHeights[1] } : fixtures
   const localLight = Boolean(manifest.lettering.length || manifest.pages.some(page => !page.attributes))
-  const light = localLight && receiver({ renderer, toSun, night, turn, floor, extent, grain, fixtures: lamps, atlas, depth: tools.depth })
+  const light = localLight && receiver({ renderer, toSun, night, turn, floor, extent, shadowArea: site.shadowArea, grain, fixtures: lamps, atlas, depth: tools.depth })
   if (light) Object.assign(light.uniforms, tools.survey, {
     surveyMargin: { value: borderWidth(site) },
     surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
@@ -278,7 +278,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   }
 
   const halo = box.clone().expandByScalar(32)
-  return { select, track, advance, dispose, group, floor, light, casters, solids, frame, box, halo,
+  return { select, track, advance, dispose, group, floor, light, casters, solids, frame, box, halo, key: site.key,
     get shadowBytes() { return light?.bytes ?? 0 },
     get mounted() { return mounted },
     get opacity() { return opacity },

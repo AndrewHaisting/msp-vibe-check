@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { spatialIndex } from './space.js'
+import { spatialIndex, approachDistance, releaseDistance } from './space.js'
 
 export function parcels(sites) {
   const areas = sites.filter(site => site.surround || site.coverage).map(site => {
@@ -26,7 +26,7 @@ export function parcels(sites) {
 
 const paving = [0x746d60, 0xa69f91, 0x777942, 0x8a725f].map(hex => new T.Color(hex))
 
-export function apron({ coverage, pavingGrid, floor, frame }, material) {
+export function apron({ coverage, pavingGrid, floor, frame, openings }, material) {
   const [x, z, u, v] = coverage
   const [w, h, data] = pavingGrid
   const codes = atob(data)
@@ -49,9 +49,14 @@ export function apron({ coverage, pavingGrid, floor, frame }, material) {
   mesh.layers.set(1)
   mesh.userData.lower = ({ bounds: [x, z, u, v], at }, lowest = Infinity) => {
     const p = geometry.attributes.position
+    const dx = (u - x) / (w - 1), dz = (v - z) / (h - 1)
     for (let i = 0; i < p.count; i++) {
       const a = i % w / (w - 1), b = Math.floor(i / w) / (h - 1)
-      p.setXYZ(i, x + (u - x) * a, Math.min(lowest, at(a, b)) - 1.2, z + (v - z) * b)
+      const px = x + (u - x) * a, pz = z + (v - z) * b
+      const under = openings?.some(([left, top, right, bottom]) =>
+        px + dx >= left && pz + dz >= top && px - dx <= right && pz - dz <= bottom)
+      const height = at(a, b)
+      p.setXYZ(i, px, (under ? Math.min(lowest, height) : height) - 1.2, pz)
     }
     p.applyMatrix4(frame)
     p.needsUpdate = true
@@ -67,9 +72,15 @@ function surveyedRoof(site, group) {
   const frame = new T.Matrix4().makeRotationY(heading).setPosition(origin[0], 0, origin[1])
   const area = new T.Box3(new T.Vector3(x - 40, floor - 15, z - 40), new T.Vector3(u + 40, floor + 60, v + 40))
   area.applyMatrix4(frame)
+  let detail = 0
+  const margin = site.hold > 1 ? releaseDistance - approachDistance : 0
+  const outer = margin ? 510 : 535
   group.userData.distance = (eye, scale) => {
     const distance = area.distanceToPoint(eye) / scale
-    return Math.round(255 * (1 - T.MathUtils.smoothstep(distance, 455, 535))) / 255
+    const start = 1 - T.MathUtils.smoothstep(distance, 455, outer)
+    const stop = 1 - T.MathUtils.smoothstep(distance - margin, 455, outer)
+    detail = T.MathUtils.clamp(detail, start, stop)
+    return Math.round(255 * detail) / 255
   }
   group.userData.replace = amount => {
     group.visible = amount < 1

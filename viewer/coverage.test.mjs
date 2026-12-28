@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Matrix4, MeshBasicMaterial, Scene, Vector3 } from 'three'
+import { anchors, tileIndex } from '../scene/engine/space.js'
 import { mason, ASPHALT, CONCRETE } from '../scene/library/mason.js'
 import { sampleGround } from '../scene/engine/paving.mjs'
 import { apron, parcels, silhouettes } from '../scene/engine/coverage.js'
@@ -53,6 +54,60 @@ test('the instanced stand-in and its shadow have the original roof line and bear
   assert.ok(bounds.max.distanceTo(new Vector3(305, 28.4, -1150)) < .0001)
   assert.ok(Math.abs(bounds.min.x - 290) < .0001)
   assert.ok(Math.abs(bounds.min.z + 1205) < .0001)
+})
+
+test('a held skyline follows the approach and release bands without flashing on a reversal', () => {
+  const scene = new Scene()
+  const site = { ...lot, hold: 2 }
+  const tiles = [{ key: '2,-10', roofs: [[site.id, -30, 25, -10, 5, 28, 'roof']] }]
+  silhouettes(scene, { instances() {} }, new MeshBasicMaterial(), {
+    sites: [site], tiles, add() {},
+  }, new Map())
+  const { distance } = scene.userData.standins.warehouse.userData
+  const amount = x => distance(new Vector3(345 + x, lot.floor, -1180), 1)
+  assert.equal(amount(540), 0)
+  const halfway = amount(482.5)
+  assert.ok(Math.abs(halfway - .5) < .01)
+  assert.equal(amount(487), halfway)
+  assert.equal(amount(480), amount(481))
+  assert.equal(amount(450), 1)
+  assert.equal(amount(540), 1)
+  const samples = Array.from({ length: 741 }, (_, i) => amount(540 + i * .1))
+  assert.equal(samples.at(-1), 0)
+  assert.ok(samples.every((v, i) => !i || v <= samples[i - 1] && samples[i - 1] - v < .004))
+  assert.equal(amount(540), 0)
+})
+
+test('a basement only lowers the paving grid cells touching its opening', () => {
+  const site = {
+    ...lot, frame: new Matrix4(), coverage: [0, 0, 8, 8],
+    pavingGrid: [5, 5, Buffer.alloc(25).toString('base64')], openings: [[1, 1, 2.5, 2.5]],
+  }
+  const mesh = apron(site, new MeshBasicMaterial())
+  mesh.userData.lower({ bounds: site.coverage, at: (u, v) => site.floor + u + v }, 8)
+  const points = mesh.geometry.attributes.position
+  for (let k = 0; k < points.count; k++) {
+    const x = points.getX(k), z = points.getZ(k)
+    const expected = x <= 4 && z <= 4 ? 8 : site.floor + (x + z) / 8
+    assert.ok(Math.abs(points.getY(k) + 1.2 - expected) < 1e-5)
+  }
+})
+
+test('a distant roof in a mixed tile cannot declare another building ready', () => {
+  const sites = ['court', 'mill'].map(id => ({ id, origin: [2, 8], floor: 4 }))
+  const tiles = [
+    { key: '-1,0', layers: ['court'], clip: [-128, 0, 0, 128], url: 'a', bounds: [-20, 0, 0, 12, 12, 12] },
+    { key: '0,0', layers: ['court', 'mill'], detail: ['court'], clip: [0, 0, 128, 128], url: 'b', bounds: [0, 0, 0, 64, 64, 64] },
+    { key: '1,0', layers: ['mill'], clip: [128, 0, 256, 128], url: 'c', bounds: [102, 0, 0, 210, 10, 10] },
+  ]
+  tileIndex(tiles)
+  for (const order of [tiles, tiles.toReversed()]) {
+    const homes = anchors(sites, order)
+    assert.equal(homes.get('court').key, '0,0')
+    assert.equal(homes.get('mill').key, '1,0')
+    assert.equal(homes.get('mill').streamed, true)
+  }
+  assert.equal(anchors(sites, tiles.slice(0, 2)).get('mill').streamed, false)
 })
 
 test('a surveyed slope survives the offline grid and vertical walls do not become paving', () => {

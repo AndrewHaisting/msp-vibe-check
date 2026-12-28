@@ -35,6 +35,25 @@ function volume(bounds) {
   return new Box3(new Vector3().fromArray(bounds), new Vector3().fromArray(bounds, 3))
 }
 
+export function anchors(sites, tiles) {
+  const homes = new Map()
+  const points = new Map(sites.map(({ id, origin: [x, z], floor }) => [id, new Vector3(x, floor, z)]))
+  for (const tile of tiles) {
+    const [left, top, right, bottom] = tile.clip
+    for (const id of tile.layers) {
+      const point = points.get(id)
+      const home = homes.get(id)
+      const streamed = Boolean(tile.url && !tile.onlyGround && (tile.detail ?? tile.layers).includes(id))
+      if (home?.streamed && !streamed) continue
+      const inside = point.x >= left && point.x < right && point.z >= top && point.z < bottom
+      const distance = inside ? -1 : tile.box.distanceToPoint(point)
+      if (streamed === home?.streamed && distance >= home.distance) continue
+      homes.set(id, { key: tile.key, streamed, distance })
+    }
+  }
+  return homes
+}
+
 export function tileIndex(tiles) {
   const grid = new Map(), approaches = new Map()
   for (const tile of tiles) {

@@ -7,7 +7,7 @@ uniform highp sampler2DShadow focusDepth;
 uniform float focusMix, skyMix;
 varying vec3 vFocus;
 uniform sampler2D blockSky;
-uniform vec4 skyExtent;
+uniform vec4 skyExtent, skyArea;
 uniform mat3 blockTurn;
 uniform sampler2D lampBook;
 uniform highp sampler2D lampCells, contactMap;
@@ -58,13 +58,15 @@ float sunThrough(vec3 p, vec3 n){
 }
 
 float skyOpen(vec3 p, vec3 n){
-  float strength=1.-smoothstep(120.,215.,length(vRay.xz));
+  if(skyMix==0.)return .85;
+  float strength=skyArea.z>0.?1.:1.-smoothstep(120.,215.,length(vRay.xz));
+  if(strength==0.)return .85;
+  vec4 area=skyArea.z>0.?skyArea:skyExtent;
+  vec3 q=p+n*1.05;
+  vec2 spot=(q.xz-area.xy)/area.zw;
+  if(any(lessThan(spot,vec2(0.)))||any(greaterThan(spot,vec2(1.))))return .85;
   if(skyMix<0.)return mix(.85,1.,strength);
   strength*=skyMix;
-  if(strength==0.)return .85;
-  vec3 q=p+n*1.05;
-  vec2 spot=(q.xz-skyExtent.xy)/skyExtent.zw;
-  if(any(lessThan(spot,vec2(0.)))||any(greaterThan(spot,vec2(1.))))return .85;
   vec4 layers=texture2D(blockSky,spot);
   float y=q.y-localFloor;
   float a=mix(layers.r,layers.g,clamp((y-1.)/3.,0.,1.));

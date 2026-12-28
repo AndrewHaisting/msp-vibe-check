@@ -8,9 +8,10 @@ import { Frustum, Matrix4, Vector3 } from 'three'
 import { horizon } from './horizon.js'
 import { sites, tiles, embedded, distant } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
-import { tileIndex, spatialIndex, detailDistance, approachDistance, releaseDistance } from './space.js'
+import { anchors, tileIndex, spatialIndex, detailDistance, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { projectionBook } from '../library/part-light.js'
+import { broadShadows } from '../library/sunlight.js'
 import { focusShadows } from '../library/focus.js'
 import { skyExposure } from '../library/exposure.js'
 import { layer } from './layer.js'
@@ -24,22 +25,6 @@ function costs(compact) {
     draws: compact ? 260 : 420,
     shadows: compact ? 650000 : 1200000,
   }
-}
-
-function anchors(sites, tiles) {
-  const homes = new Map(), point = new Vector3()
-  for (const { origin, id, floor } of sites) {
-    point.set(origin[0], floor, origin[1])
-    let best = Infinity
-    for (const tile of tiles) {
-      if (!tile.layers.includes(id)) continue
-      const distance = tile.box.distanceToPoint(point)
-      if (distance >= best) continue
-      best = distance
-      homes.set(id, tile.key)
-    }
-  }
-  return homes
 }
 
 export function stream(parent, tools) {
@@ -74,7 +59,7 @@ export function stream(parent, tools) {
   const grain = noiseBook()
   if (parent.userData.ground) parent.userData.ground.uniforms.vergeGrain.value = grain
   const focus = focusShadows(tools)
-  const broad = focusShadows(tools, true)
+  let broad = broadShadows(tools, tiles)
   const projections = projectionBook(renderer, compact)
   const exposure = skyExposure(renderer)
   const imprints = imprintBook(tools.materials)
@@ -119,6 +104,8 @@ export function stream(parent, tools) {
     skyline.replace(ranges)
     surveyDecks(tiles)
     search = tileIndex(tiles)
+    broad.reset()
+    broad = broadShadows(tools, tiles)
     ground.replace(fresh)
     replaceLight?.(tiles)
     trees?.relight(tiles)
@@ -136,7 +123,7 @@ export function stream(parent, tools) {
     if (camera) view.setFromProjectionMatrix(screen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const candidates = [], surfaces = []
     for (const tile of search(position)) {
-      if (tile.layers.every(id => coverage.get(id) === 0)) continue
+      if ((tile.detail ?? tile.layers).every(id => coverage.get(id) === 0)) continue
       const distance = tile.box.distanceToPoint(position)
       if (tile.sheets) surfaces.push({ tile, distance, depth: tile.approach.distanceToPoint(position) })
       const range = active.has(tile.key) ? releaseDistance : approachDistance
@@ -262,7 +249,7 @@ export function stream(parent, tools) {
       else mass.visible = amount < 1
     }
     stats.buildSteps = work.steps
-    broad.update(position, blocks, camera)
+    broad.update(position, blocks)
     focus.update(position, blocks)
     if (exposure.update(blocks, deadline, preparing)) unfinished = true
     stats.shadowBytes = blocks.reduce((sum, block) => sum + block.shadowBytes, focus.bytes + broad.bytes + projections.bytes)
@@ -303,11 +290,12 @@ export function stream(parent, tools) {
   })
 
   function ready(id) {
-    const key = homes.get(id)
-    const job = active.get(key)
+    const home = homes.get(id)
+    if (!home) return false
+    const { key, streamed } = home
+    if (streamed) return Boolean(active.get(key)?.pieces?.some(p => p.part.id === id && p.block?.mounted))
     if (resident?.active.get(key)?.owners.has(id)) return true
     if (trees?.active.get(key)?.meshes.some(mesh => mesh.userData.source.page.owners.includes(id))) return true
-    if (job) return Boolean(job.pieces?.some(p => p.part.id === id && p.block?.mounted))
     return Boolean(ground.active.get(key)?.meshes?.some(m => m.userData.source.page.owners.includes(id)))
   }
 
@@ -358,7 +346,7 @@ export function stream(parent, tools) {
         const pages = new Map()
         let triangles = 0, admitted = false
         for (const job of active.values()) {
-          if (!job.tile.layers.includes(id)) continue
+          if (!(job.tile.detail ?? job.tile.layers).includes(id)) continue
           admitted = true
           const block = job.pieces?.find(p => p.part.id === id)?.block
           for (const mesh of block?.group.children ?? []) {

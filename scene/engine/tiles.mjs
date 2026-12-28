@@ -34,11 +34,11 @@ function save(packets, name, bytes) {
   return './' + key
 }
 
-function validate({ id, origin, heading, floor, coverage, surround, vergeCut, hold = 1 }) {
+function validate({ id, origin, heading, floor, coverage, surround, vergeCut, shadowArea, hold = 1 }) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid place ' + id)
   if (origin?.length !== 2 || ![...origin, heading, floor, hold].every(Number.isFinite) || hold < 1)
     throw Error('Invalid frame for ' + id)
-  for (const area of [coverage, surround, vergeCut]) {
+  for (const area of [coverage, surround, vergeCut, shadowArea]) {
     if (area && (area.length !== 4 || !area.every(Number.isFinite) ||
         area[0] >= area[2] || area[1] >= area[3])) throw Error('Invalid coverage for ' + id)
   }
@@ -221,7 +221,13 @@ export function planTiles(records) {
     union(tile.bounds, bounds)
     const fixtures = receivers(site, bounds, lamps)
     const { id, origin, heading, floor, hold } = site
-    tile.layers.push({ id, origin, heading, floor, hold, hash, content, fixtures })
+    let field
+    if (site.shadowArea) {
+      const [x, z, u, v] = site.shadowArea
+      const [a, b] = frame(site).world((x + u) / 2, (z + v) / 2)
+      field = [a, floor + 1, b, Math.hypot(u - x, v - z)]
+    }
+    tile.layers.push({ id, origin, heading, floor, hold, hash, content, fixtures, bounds, field })
   }
   for (const tile of tiles.values()) {
     const layers = tile.layers.map(({ hash, ...description }) => description)
@@ -236,6 +242,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = [], roofs = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
+  const lit = [], detail = []
   for (const input of inputs) for (const { layout } of input.meshes ?? []) {
     const mode = layout.instance ? (layout.attributes.instanceColor ? 'color' : 'matrix') :
       (layout.attributes.normal ? 'mesh' : 'flat')
@@ -302,6 +309,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       if (page.pattern) reserve(page.pattern)
       draws++
     }
+    if (input.lettering.length || pages.some(page => !page.attributes))
+      lit.push(layers[i].field ?? layers[i].bounds.map((n, i) => i < 3 ? Math.floor(n) : Math.ceil(n)))
     if (input.lettering.length) {
       programs.add('glyphs')
       draws++
@@ -310,6 +319,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     reserve(input.atlas)
     const manifest = encodeManifest({ ...input, fixtures, pages })
     memory += manifest.memory
+    detail.push(input.id)
     parts.push(manifest.body)
   }
   const raw = packet(parts, buffers)
@@ -318,6 +328,8 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const url = data ? save(packets, 'tile', data) : undefined
   const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
   const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, light, url, bytes: data?.length ?? 0,
+    detail: parts.length && parts.length !== layers.length ? detail : undefined,
+    lit: lit.length ? lit : undefined,
     roofs: roofs.length ? roofs : undefined, resident: resident.length ? resident : undefined, blocks: blocks.length ? blocks : undefined,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     rowLights: rowLights.length ? rowLights : undefined, trees: trees.length ? trees : undefined,

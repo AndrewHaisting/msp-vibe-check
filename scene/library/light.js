@@ -3,7 +3,13 @@ import { roomMaps } from './probe.js'
 import { lampGrid } from './lamp-grid.js'
 import * as T from 'three'
 
-export function receiver({ renderer, toSun, night, turn, extent, floor, grain, fixtures, atlas, depth }) {
+export function skyRegion([x, z, w, h], [left, top, right, bottom]) {
+  const u = Math.max(x, Math.floor(left)), v = Math.max(z, Math.floor(top))
+  return [u, v, Math.max(0, Math.min(x + w, Math.ceil(right)) - u), Math.max(0, Math.min(z + h, Math.ceil(bottom)) - v)]
+}
+
+export function receiver({ renderer, toSun, night, turn, extent, shadowArea, floor, grain, fixtures, atlas, depth }) {
+  const sky = shadowArea && skyRegion(extent, shadowArea)
   const sun = toSun.clone().applyMatrix4(turn.clone().invert())
   const { rooms, probes, shade, release } = roomMaps(atlas)
   const { book: lampBook, cells: lampCells, levels, contacts, advance: sortLamps } = lampGrid(extent, fixtures, rooms)
@@ -19,6 +25,7 @@ export function receiver({ renderer, toSun, night, turn, extent, floor, grain, f
     skySun: { value: toSun },
     blockSky: { value: null },
     skyMix: { value: 0 },
+    skyArea: { value: sky ? new T.Vector4(...sky) : new T.Vector4(0, 0, 0, 0) },
     skyExtent: { value: new T.Vector4(...extent) },
     blockTurn: { value: new T.Matrix3().setFromMatrix4(turn) },
     lampBook: { value: lampBook },
@@ -50,7 +57,7 @@ export function receiver({ renderer, toSun, night, turn, extent, floor, grain, f
     for (const thing of [lampBook, lampCells, contacts.map, this.sky, this.pending]) thing?.dispose()
     this.neighbors = null
   }
-  return { uniforms, extent, contact: contacts.update, sortLamps, dispose, offscreen, sun, depth,
+  return { uniforms, extent: sky ?? extent, fixed: Boolean(sky), contact: contacts.update, sortLamps, dispose, offscreen, sun, depth,
     get bytes() {
       const pixels = this.sky ? this.sky.width * this.sky.height : 0
       return pixels * 4 + contacts.map.image.data.byteLength
