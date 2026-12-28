@@ -1,6 +1,6 @@
 import { MathUtils } from 'three'
-import { sides } from './spans.js'
-import { web, shaft, sections } from './profiles.js'
+import { sides } from '../library/spans.js'
+import { web, shaft, sections } from '../library/webs.js'
 import { surfacing } from '../trails/deck.js'
 import { deckFloor } from '../geography/floors.js'
 import { markStrip } from '../geography/lines.js'

@@ -7,7 +7,7 @@ export function plantingPlan({ tiles, sites }, markStrip) {
   })))
   const order = new Map(sites.map(({ id, plantingOrder = Infinity }) => [id, plantingOrder]))
   const gardens = [], plantings = [], grasses = [], spans = []
-  const stands = [], fitted = [], crowns = []
+  const stands = [], fitted = [], crowns = [], bridges = []
   for (const tile of tiles) {
     for (const [site, source, ...series] of tile.margins ?? []) {
       const owner = { site, source, tile: tile.key }
@@ -16,6 +16,11 @@ export function plantingPlan({ tiles, sites }, markStrip) {
       }
     }
     for (const [site, entries] of tile.land ?? []) for (const [sequence, kind, ...data] of entries) {
+      if (kind === 'span') {
+        const [x, z, dx, dz, width, height] = data
+        bridges.push({ x, z, dx, dz, width, height })
+        continue
+      }
       if (kind === 'clear') {
         markStrip({ x: data[0], z: data[1] }, { x: data[2], z: data[3] }, data[4])
         continue
@@ -43,5 +48,5 @@ export function plantingPlan({ tiles, sites }, markStrip) {
       if (owner) visit(a, b, half, flowers, owner)
     })
   }
-  return { gardens, plantings, grasses, paved, borders, crowns, stands, fitted }
+  return { gardens, plantings, grasses, paved, borders, crowns, stands, fitted, bridges }
 }

@@ -3,7 +3,7 @@ import { definePlace } from '../define.mjs'
 import { fencePanels } from '../../library/fence.mjs'
 import { fieldPoint, fieldElevation, fieldFrame } from '../../geography/pitch.js'
 import { terrainHeight as ground } from '../../geography/heights.mjs'
-import { sides } from '../../river/spans.js'
+import { sides } from '../../library/spans.js'
 import { plane, rectangle, drum } from '../../library/profiles.js'
 
 const white = 0xdcdedc,

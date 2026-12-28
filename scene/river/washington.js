@@ -1,5 +1,5 @@
-import { web, sections } from './profiles.js'
-import { sides, signals } from './spans.js'
+import { web, sections } from '../library/webs.js'
+import { sides, signals } from '../library/spans.js'
 import { markStrip } from '../geography/lines.js'
 import { deckFloor } from '../geography/floors.js'
 import { surfacing } from '../trails/deck.js'

@@ -5,7 +5,7 @@ import { deckFloor } from '../geography/floors.js'
 import { trim } from '../library/craft.js'
 import { lamps, bays, atStone, railSection } from '../geography/stone-track.js'
 import { stoneSigns } from '../trails/stone-signs.js'
-import { sides } from './spans.js'
+import { sides } from '../library/spans.js'
 
 const oxide = 0x994931,
   lacquer = 0xa45540,

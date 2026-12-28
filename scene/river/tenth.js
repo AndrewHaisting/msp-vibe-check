@@ -1,7 +1,7 @@
 import { tenthFrame, tenthEast, tenthWest, tenthBents, tenthPath } from '../geography/tenth.js'
-import { arcade, sections, web } from './profiles.js'
+import { arcade, sections, web } from '../library/webs.js'
 import { tenthRide } from './tenth-ride.js'
-import { sides } from './spans.js'
+import { sides } from '../library/spans.js'
 
 const arches = [-162.31, -128.72, -93.81, -5.276, 83.442, 116.807, 149.546, 181.401]
 const limestone = 0xb4a998,

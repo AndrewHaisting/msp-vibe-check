@@ -15,7 +15,7 @@ function surveyFrame([x, z, dx = 0, dz = 1], [u, v], heading) {
 
 export function sections(geometry, origin, heading, {
   survey, range = 0, water = level(...(survey ?? origin)), cast = true, reflect = !range,
-} = {}) {
+} = {}, span) {
   const frame = survey && surveyFrame(survey, origin, heading)
   const direction = new Vector3(), point = new Vector3()
   const matrix = new Matrix4(), color = new Color()
@@ -108,5 +108,11 @@ export function sections(geometry, origin, heading, {
       b = previous
     }
   }
-  return { box, beam, lamp, loft, panel, water }
+  function shadow(width, height) {
+    const [x, z, dx = 0, dz = 1] = survey ?? [...origin, Math.sin(heading), Math.cos(heading)]
+    const length = Math.hypot(dx, dz)
+    if (!(width > 0 && length > 0)) throw Error('Invalid span')
+    span(x, z, dx / length, dz / length, width, height)
+  }
+  return { box, beam, lamp, loft, panel, water, shadow }
 }

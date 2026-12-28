@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { silhouette, stations } from '../river/silhouette.js'
-import { web } from '../river/profiles.js'
+import { web } from '../library/webs.js'
 import { sortParts, partCount } from '../footprint.js'
 import {
   BufferGeometry,

@@ -24,6 +24,7 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   const signs = markers(scene, night)
   const works = structures(scene, trussShade(scene), signs)
   const plan = plantingPlan(resident, markStrip)
+  scene.userData.spans.push(...plan.bridges)
   lightPassage(field)
   city(scene, maps, shadows, resident, night)
   const lanterns = crossings(scene, m)

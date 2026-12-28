@@ -1,5 +1,5 @@
-import { approaches, sides, signals } from './spans.js'
-import { sections, shaft, web } from './profiles.js'
+import { approaches, sides, signals } from '../library/spans.js'
+import { sections, shaft, web } from '../library/webs.js'
 
 const sand = 0xb7a489,
   pale = 0xd4c5aa,

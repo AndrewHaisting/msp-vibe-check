@@ -63,7 +63,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         imprints.push({ at, pattern: model(shape).pattern, surface, data })
       }
       make.geometry = (style, data, index) => primitives.push(primitive(style, data, index, trace()))
-      make.sections = options => sections(make.geometry, origin, heading, options)
+      make.sections = options => sections(make.geometry, origin, heading, options, landscape.span)
       make.reserveGround = bounds => claims.push(bounds)
       make.floor = (...args) => walks.push(walkSurface(...args))
       make.deck = rows => {

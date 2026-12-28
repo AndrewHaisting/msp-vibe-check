@@ -1,7 +1,7 @@
 import { definePlace } from '../define.mjs'
 import { seedRandom } from '../../library/random.js'
 import { railPoint as world, railHeight, islandRail, islandCrossings } from '../../geography/rail-bed.js'
-import { sides } from '../../river/spans.js'
+import { sides } from '../../library/spans.js'
 import { drum } from '../../library/profiles.js'
 import { lettering, signFrame } from '../../library/ink.js'
 

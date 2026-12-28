@@ -125,6 +125,10 @@ export function measure(site, { rows, primitives, marks, borders, pixels, placem
   }
   for (const [, kind, u, v, ...data] of marks ?? []) {
     const [x, z] = local(u, v)
+    if (kind === 'span') {
+      point(x, data[3], z)
+      continue
+    }
     if (kind === 'branches') {
       const origin = [u, data[0], v].map(n => Math.round(n * 100))
       point(x, data[0], z)

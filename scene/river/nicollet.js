@@ -1,7 +1,7 @@
 import { overlays } from '../geography/ground.js'
 import { railGround, islandRail, deckSections, railHeight as grade, streetGrade as yRoad } from '../geography/rail-bed.js'
-import { sides } from './spans.js'
-import { shaft, web } from './profiles.js'
+import { sides } from '../library/spans.js'
+import { shaft, web } from '../library/webs.js'
 
 const axes = [-10.67, 0, 52.12, 82.6, 104.85, 129.84, 143.25, 156.66]
 const zinc = 0xa5a7a8,

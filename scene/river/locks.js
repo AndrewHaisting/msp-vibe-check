@@ -1,4 +1,4 @@
-import { sides } from './spans.js'
+import { sides } from '../library/spans.js'
 
 const lime = 0xc4ac8c,
   wet = 0x64584b,

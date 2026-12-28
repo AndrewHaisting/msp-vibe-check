@@ -1,7 +1,7 @@
 import { atStone } from '../geography/stone-track.js'
 import { stencil, trackMark } from '../library/lanes.js'
 import { lettering, signFrame } from './markers.js'
-import { sides } from '../river/spans.js'
+import { sides } from '../library/spans.js'
 
 function engraving(signs) {
   return signs.stamp('civil-landmark', 432, 285, (ctx, w, h) => {

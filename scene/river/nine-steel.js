@@ -1,8 +1,8 @@
 import { nineAt, nineEast, nineWest, nineFrame, nineLevel as y } from '../geography/nine.js'
 import { greenway } from './nine-deck.js'
-import { shaft, sections } from './profiles.js'
+import { shaft, sections } from '../library/webs.js'
 import { trim, orient } from '../library/craft.js'
-import { sides, signals } from './spans.js'
+import { sides, signals } from '../library/spans.js'
 
 const iron = 0x4c3b31,
   cap = 0x795645,

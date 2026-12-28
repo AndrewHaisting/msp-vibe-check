@@ -1,4 +1,4 @@
-import { sides } from './spans.js'
+import { sides } from '../library/spans.js'
 import { universityFrame, walk, onCampus, eastEnd, westEnd } from '../geography/campus.js'
 import { glazing } from '../trails/glazing.js'
 import { trim } from '../library/craft.js'

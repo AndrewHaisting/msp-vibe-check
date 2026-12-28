@@ -4,7 +4,7 @@ import { numberNine } from './nine-steel.js'
 import { washington } from './washington.js'
 import { universityFrame, westEnd, transitEnd, approachLevel, trainAt, transitLane, onCampus } from '../geography/campus.js'
 import { letters } from './type.js'
-import { sides } from './spans.js'
+import { sides } from '../library/spans.js'
 import { saintAnthony } from './freeway.js'
 
 export function university(works,scene,signs) {

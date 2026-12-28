@@ -1,5 +1,5 @@
 import { ashlar } from './ashlar.js'
-import { sides } from './spans.js'
+import { sides } from '../library/spans.js'
 
 import { axes, trace, chord } from '../geography/stone-track.js'
 import { archPath } from './stone-path.js'

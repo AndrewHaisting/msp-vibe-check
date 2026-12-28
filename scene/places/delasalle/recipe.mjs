@@ -1,7 +1,7 @@
 import { schoolWing } from './wing.mjs'
 import { definePlace } from '../define.mjs'
 import { terrainHeight as ground } from '../../geography/heights.mjs'
-import { sides } from '../../river/spans.js'
+import { sides } from '../../library/spans.js'
 import { plane, rectangle, drum } from '../../library/profiles.js'
 import { lettering, signFrame } from '../../library/ink.js'
 import { architecture } from '../../library/architecture.js'

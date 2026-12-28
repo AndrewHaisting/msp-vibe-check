@@ -3,8 +3,8 @@ import { castPanel, grilles } from '../trails/aluminum.js'
 import { trim as finishTrim } from '../library/craft.js'
 import { toSun } from '../environment/sky.js'
 import { deckFloor } from '../geography/floors.js'
-import { sides } from './spans.js'
-import { sections } from './profiles.js'
+import { sides } from '../library/spans.js'
+import { sections } from '../library/webs.js'
 
 const cream = 0xe6decc,
   trim = 0xf6f0df,

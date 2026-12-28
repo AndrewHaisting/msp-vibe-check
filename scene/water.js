@@ -250,6 +250,10 @@ export function river(scene, renderer, night, time, shadows) {
     crossings.sort((a, b) => a.distance - b.distance)
     for (let i = 0; i < spans.length; i++) {
       const b = crossings[i]
+      if (!b) {
+        sizes[i].set(-1, 0)
+        continue
+      }
       spans[i].set(b.x, b.z, b.dz, -b.dx)
       sizes[i].set(b.width * 0.5, b.height)
     }

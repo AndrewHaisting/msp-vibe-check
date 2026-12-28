@@ -4,7 +4,7 @@ import { deckFloor } from '../geography/floors.js'
 import { markStrip } from '../geography/lines.js'
 import { trim } from '../library/craft.js'
 import { stencil, trackMark } from '../library/lanes.js'
-import { signals, sides } from './spans.js'
+import { signals, sides } from '../library/spans.js'
 import { toSun } from '../environment/sky.js'
 
 const spans = [-159.02, -112.86, -53.51, 25.74, 80.16, 125.673]

@@ -15,7 +15,7 @@ import { stencil, trackMark } from '../library/lanes.js'
 import { trim } from '../library/craft.js'
 import { markStrip } from '../geography/lines.js'
 import { toSun } from '../environment/sky.js'
-import { sides } from './spans.js'
+import { sides } from '../library/spans.js'
 
 const outer = 10.491,
   edge = 10.185

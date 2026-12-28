@@ -1,4 +1,4 @@
-import { web, sections } from '../river/profiles.js'
+import { web, sections } from './webs.js'
 
 const iron = 0x545751, sand = 0xbba991, pale = 0xe9e2ce
 
