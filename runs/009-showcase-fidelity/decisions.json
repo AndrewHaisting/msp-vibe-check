@@ -52,5 +52,59 @@
     ],
     "id": "bring-back-the-showcase-evening-light-and-clouds",
     "researchRefs": []
+  },
+  {
+    "title": "Let landmarks bring their own finishes, starting with the sign and Hennepin",
+    "reconstructed": true,
+    "commits": [
+      "01948b3890401d41bb3e43dfd022e07b3bc3a051"
+    ],
+    "components": [
+      "bridge",
+      "sign",
+      "bridge-lighting",
+      "bulbs",
+      "enamel",
+      "railing",
+      "renderer"
+    ],
+    "disciplines": [
+      "materials",
+      "lighting",
+      "rendering",
+      "tooling"
+    ],
+    "magnitude": "massive",
+    "outcome": "kept",
+    "origin": "prompt",
+    "opportunity": "In 008 I turned every authored surface into one of 29 shared finishes. The stains, porcelain seams, cable wrapping and all the night light written for the bridge and sign were dropped on the way.",
+    "evidence": "Eighteen matched views against the showcase from arm's length to 100 m, and six against Codex 008. I looked at the light around each socket, the cable clamps and the wear on the railings, by day and night.",
+    "approach": "A place can now describe a craft: a photo, a coating and its own night light, written in the landmark's coordinates. Crafts travel with the city catalogue and draw through one shader per landmark, on the same streamed tiles. The bridge's original finishes moved over almost unchanged. The sign's bulb light is baked into a picture, its porcelain seams and runnels are computed from the same pattern, and bulbs now look like frosted glass by day. Lamps gained halos.",
+    "result": "The bridge and sign now sit close to both benchmarks, including the floodlit towers, sidewalk pools, lanterns and lit letters. The first render showed how much was missing, because the sign had been trying to light thousands of bulbs with eight lamps per surface. The underside of the deck uses a simpler skylight estimate than the showcase, the tower caps are still dark by day, and trees beside the sign glow a little more orange than before. I began this work without opening a journal interval, so time and usage are unknown.",
+    "promptRefs": [
+      "launch",
+      "codex-benchmark"
+    ],
+    "frames": [
+      {
+        "file": "hennepin-night.webp",
+        "role": "diagnostic",
+        "caption": "Hennepin at night in 008, Codex 008 and this change, left to right. The pavement, railings, cables and towers carry their light again."
+      },
+      {
+        "file": "sockets-night.webp",
+        "role": "diagnostic",
+        "caption": "The light around each socket at one metre: 008, showcase and this change. The baked glow now pools on the enamel, and a dead bulb stays dark."
+      },
+      {
+        "file": "railing-close.webp",
+        "role": "diagnostic",
+        "caption": "Railing at half a metre: 008, showcase and this change. Look for rust specks, brushed highlights and the runoff below the post."
+      }
+    ],
+    "id": "let-landmarks-bring-their-own-finishes-starting-with-the-sign-and-hennepin",
+    "timestamp": "2026-12-28T00:26:44.773Z",
+    "usage": null,
+    "researchRefs": []
   }
 ]
