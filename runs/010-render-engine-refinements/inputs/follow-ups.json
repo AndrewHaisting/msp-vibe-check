@@ -1,0 +1,9 @@
+[
+  {
+    "kind": "budget",
+    "tokenBudget": 10000000,
+    "text": "you can use up to 10 million tokens to do this. maybe even more depending on how things go.",
+    "id": "prompt",
+    "timestamp": "2026-12-28T01:09:01.820Z"
+  }
+]
