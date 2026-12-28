@@ -1,3 +1,4 @@
+import { readSheets } from './surfaces.js'
 import { drawShape, readShape } from './shapes.js'
 import { readDistant } from './range.js'
 import { readTile } from './packet.js'
@@ -10,6 +11,7 @@ import { decodeManifest } from './manifest.js'
 
 export function geometry(page, data) {
   if (page.type === 'distant') return readDistant(page, data)
+  if (page.type === 'drape') return readSheets(page, data)
   if (page.type === 'tile') return readTile(data, environment.month)
   if (!page.surface) return decodeManifest(data, environment.month)
   if (page.attributes) return readShape(page, data)

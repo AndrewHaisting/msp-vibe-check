@@ -29,8 +29,13 @@ export function tileIndex(tiles) {
   for (const tile of tiles) {
     const { bounds } = tile
     tile.box = new Box3(new Vector3().fromArray(bounds), new Vector3().fromArray(bounds, 3))
-    for (let i = cell(bounds[0] - searchDistance); i <= cell(bounds[3] + searchDistance); i++)
-      for (let j = cell(bounds[2] - searchDistance); j <= cell(bounds[5] + searchDistance); j++) {
+    const reach = tile.sheets ? Math.max(searchDistance, 3 * tile.sheets.range + 96) : searchDistance
+    if (tile.sheets) {
+      tile.entry = tile.box.clone().expandByScalar(66)
+      tile.exit = tile.box.clone().expandByScalar(165)
+    }
+    for (let i = cell(bounds[0] - reach); i <= cell(bounds[3] + reach); i++)
+      for (let j = cell(bounds[2] - reach); j <= cell(bounds[5] + reach); j++) {
         const key = i + ',' + j
         if (!grid.has(key)) grid.set(key, [])
         grid.get(key).push(tile)

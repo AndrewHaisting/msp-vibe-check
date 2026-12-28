@@ -74,12 +74,16 @@ export function pavement(visit) {
   })
 }
 
+export function reservePavement(markStrip) {
+  shoulders(() => {}, markStrip)
+  pavement((a, b, kind, start, end) => markStrip(a, b, Math.max(start, end) + 0.94))
+}
+
 let streets
 export function pavedGround(x, z, inset) {
   if (!streets) {
     streets = stripIndex()
-    shoulders(() => {}, streets.markStrip)
-    pavement((a, b, kind, start, end) => streets.markStrip(a, b, Math.max(start, end) + 0.94))
+    reservePavement(streets.markStrip)
   }
   return streets.onStrip(x, z, inset)
 }

@@ -1,13 +1,14 @@
 varying vec3 site;
 varying vec4 section;
 uniform sampler2D aggregate, grit, trussShade;
-uniform float night;
+uniform float night, presence;
 
 float band(float distanceToLine, float halfWidth, float aa) {
   return 1. - smoothstep(halfWidth-aa, halfWidth+aa, abs(distanceToLine));
 }
 
 void main() {
+  #include <reveal_test>
   float d = abs(section.x), s = section.y, edge = section.z - d;
   float kind = section.w==12.?8.:section.w==17.?5.:section.w==18.?9.:section.w;
   vec2 aa = max(vec2(.001),fwidth(section.xy)*.68);

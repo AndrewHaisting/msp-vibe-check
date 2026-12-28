@@ -1,0 +1,38 @@
+import { walkSurvey } from '../geography/walks.mjs'
+import { drape } from '../geography/ribbon.js'
+import { prepareTerrain } from '../geography/heights.mjs'
+
+const layout = {
+  surface: 'paving', drape: true, range: 785, cast: false, reflect: false, attributes: { position: 3, layoutData: 4 },
+  shader: 'scene/library/paving.glsl', texture: 'scene/library/pitch.glsl · grit and aggregate',
+}
+
+function heightOffset(kind) {
+  if (kind === 23) return .018
+  if (kind === 22) return .015
+  if (kind >= 20) return .0248
+  if (kind === 10 || kind === 14) return .007
+  return .013 + kind * .0026
+}
+
+export function pave({ make, local }, path) {
+  prepareTerrain()
+  let run, vertices, indices
+  const draw = drape((p, n) => {
+    const { origin, dx, dz, kind, radius, taper } = run
+    const start = vertices.length / 7
+    for (let i = 0; i < n; i += 3) {
+      const u = p[i] - origin.x, v = p[i + 2] - origin.z
+      const station = u * dx + v * dz
+      const point = local([Math.fround(p[i]), p[i + 1] + heightOffset(kind), Math.fround(p[i + 2])])
+      vertices.push(...point, v * dx - u * dz, origin.station + u * dx + v * dz, radius + taper * station, kind)
+      if (i >= 6) indices.push(start, start + i / 3 - 1, start + i / 3)
+    }
+  })
+  for (run of walkSurvey(path)) {
+    vertices = []
+    indices = []
+    draw(run.start, run.end, run.area ? 0 : run.dx, run.area ? 0 : run.dz)
+    if (indices.length) make.geometry(layout, new Float32Array(vertices), indices)
+  }
+}

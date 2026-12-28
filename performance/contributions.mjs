@@ -1,8 +1,9 @@
 import { gunzipSync } from 'node:zlib'
+import { readDistant } from '../scene/engine/range.js'
 import { readTile } from '../scene/engine/packet.js'
 import { decodeManifest } from '../scene/engine/manifest.js'
 
-export function contributions({ tiles, packets }, sites) {
+export function contributions({ tiles, packets, distant = [] }, sites) {
   const ids = new Set(sites.map(site => site.id))
   const packetsUsed = new Map(), result = []
   const resource = page => {
@@ -20,11 +21,22 @@ export function contributions({ tiles, packets }, sites) {
     }
     manifest += tile.bytes
     resource(tile)
+    if (tile.sheets) {
+      resource(tile.sheets)
+      baseMemory += tile.sheets.memory
+    }
     for (const part of readTile(read(tile))) {
       part.pages.forEach(resource)
       resource(part.survey)
       resource(part.atlas)
       if (ids.has(part.id)) result.push({ tile, part })
+    }
+  }
+  for (const page of distant) {
+    const shape = readDistant(page, read(page))
+    if (shape.userData.ranges.some(row => ids.has(row.site))) {
+      resource(page)
+      baseMemory += page.memory
     }
   }
   const compressed = [...packetsUsed.values()].reduce((n, v) => n + v, 0)

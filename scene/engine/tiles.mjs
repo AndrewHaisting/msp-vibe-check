@@ -1,3 +1,4 @@
+import { groundSheets } from './ground-sheets.mjs'
 import { patch } from './patches.mjs'
 import { createHash } from 'node:crypto'
 import { serialize } from 'node:v8'
@@ -206,7 +207,11 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const land = [], walks = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
+  const sheets = groundSheets(inputs, layers, raw => save(packets, 'ground', gzipSync(raw)))
   const exposure = patch(inputs)
+  const onlyGround = sheets && !exposure && inputs.every(row =>
+    !row.meshes?.length && !row.surfaces.spans.length && !row.placements.length && !row.lettering.length &&
+    !row.walks && !row.decks && !row.survey && !row.atlas && !row.marks) || undefined
   if (exposure) {
     buffers.push(exposure.data)
     memory += exposure.data.length
@@ -264,7 +269,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   if (buffers.length) memory += raw.length
   const data = gzipSync(raw)
   const url = save(packets, 'tile', data)
-  const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', url, bytes: data.length,
+  const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, url, bytes: data.length,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }

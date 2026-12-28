@@ -4,7 +4,8 @@ import { markers } from './trails/markers.js'
 import { trussShade } from './trails/truss-shade.js'
 import { lightField } from './environment/path-light.js'
 import { meadow } from './trails/meadow.js'
-import { streets } from './trails/streets.js'
+import { reservePavement } from './geography/paving.js'
+import { clearStrips, markStrip } from './geography/lines.js'
 import { parkway } from './parkway/terrain.js'
 import { talus } from './river/talus.js'
 import { eastApproach } from './east-approach.js'
@@ -18,7 +19,8 @@ import { city } from './city.js'
 export function landscape(scene, m, texture, maps, shadows, night) {
   const { geo } = terrain(scene, maps, shadows, night)
   scene.userData.gravel = m.gravel
-  const addPaving = streets(scene, night)
+  clearStrips()
+  reservePavement(markStrip)
   const field = lightField(scene)
   const signs = markers(scene, night)
   const works = structures(scene, trussShade(scene), signs)
@@ -45,7 +47,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const clock = { value: 0 }
   meadow(scene, night, clock)
   signs.finish()
-  addPaving()
+  clearStrips()
   let phase
   return (t, n) => {
     clock.value = t

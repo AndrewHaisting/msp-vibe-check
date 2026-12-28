@@ -1,3 +1,5 @@
+import { trailheads } from '../../geography/walks.mjs'
+import { pave } from '../../library/pave.mjs'
 import { definePlace } from '../define.mjs'
 import { streetFurniture } from '../../library/street-furniture.mjs'
 
@@ -29,6 +31,11 @@ function alongPath(context) {
   path.fence(912.7, 100.1, 919.1, 96.5)
 }
 
+const id = 'portland-avenue'
+function street(context) {
+  pave(context, id)
+}
+
 export const site = definePlace({
-  id: 'portland-avenue', origin: [818, 111], floor: 3.947,
-}, { skin: alongPath })
+  id, origin: trailheads[id], floor: 3.947,
+}, { skin: [street, alongPath] })

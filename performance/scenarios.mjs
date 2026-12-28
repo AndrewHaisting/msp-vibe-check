@@ -71,7 +71,7 @@ export function copies(origins) {
   const sources = [tyler, ...origins.map((origin, i) => sample(origin, i + 1))]
   const indices = new Map(sources.map((site, index) => [site.id, index]))
   return scenario([...sources, ...places.filter(site => site !== tyler)], (recipe, site) =>
-    recipe === tyler.recipe ? vary(template, indices.get(site.id)) : author(recipe))
+    recipe === tyler.recipe ? vary(template, indices.get(site.id)) : author(recipe, site))
 }
 
 export function distributed(count) {

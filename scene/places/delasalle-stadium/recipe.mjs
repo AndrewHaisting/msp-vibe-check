@@ -1,3 +1,4 @@
+import { pave } from '../../library/pave.mjs'
 import { definePlace } from '../define.mjs'
 import { fencePanels } from '../../library/fence.mjs'
 import { fieldPoint, fieldElevation, fieldFrame } from '../../geography/pitch.js'
@@ -220,6 +221,10 @@ function stadium({ make, landscape, local }) {
   fence(fine, wire, [55.06, -31.13], [55.06, 27], 1.97)
 }
 
+function turf(context) {
+  pave(context, 'delasalle-stadium')
+}
+
 export const site = definePlace({
   id: 'delasalle-stadium', origin: fieldFrame.slice(0, 2), heading: Math.atan2(fieldFrame[2], fieldFrame[3]), floor: fieldElevation(0, 0),
-}, { skin: stadium })
+}, { skin: [stadium, turf] })

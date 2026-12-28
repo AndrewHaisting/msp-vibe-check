@@ -1,3 +1,4 @@
+import { pathMaterial } from './library/paths.js'
 import { curtain } from './library/curtain.js'
 import { stainless } from './library/stainless.js'
 import { netting } from './library/netting.js'
@@ -66,6 +67,7 @@ export async function createWorld(renderer) {
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
   Object.assign(finishes, local.userData.sections, {
+    paving: pathMaterial(local, phase),
     print: local.userData.print, netting: netting(local, phase),
     curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })

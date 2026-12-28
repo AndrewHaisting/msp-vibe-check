@@ -13,6 +13,8 @@ node performance/mill.mjs .overnight-viewer/flight-current both .overnight-viewe
 
 The [cameras](views.mjs) include the viewer stops plus approaches, skyline, deck, trail and detail views. Each camera gets an afternoon and a night frame at 1600 × 900. For a smaller comparison, append a regular expression matching camera names to the second reference command, for example `'guthrie|mill|ruins|gold-medal'`. The opening mesh inventory includes hidden and instanced geometry.
 
+For lossless comparison, set `RIVER_LOSSLESS=1` on **both** reference commands. This keeps the journal WebPs and adds PNGs from the same draw, with `diff` for the lossless pixels and `encoded` for the WebPs. A change on a few edges can alter the WebP encoder’s settings for the rest of a frame. Compare the two results before attributing a change to the shader. Use the same map state on both sides. By default both passes load the flight maps before each capture. Set `RIVER_MAPS=auto` to exercise the normal timed release.
+
 To step sideways at walking speed across a particular view, use the same camera name in both checkouts. [Stride](stride.mjs) renders 64 consecutive poses per lighting condition at 960 × 540, spaced 25 mm apart, equivalent to 1.5 m/s at 60 Hz. It follows the camera right vector at fixed elevation. The PNG sheets hold the frames reduced to 320 × 180. Use the flight benchmark to measure timing.
 
 ```sh

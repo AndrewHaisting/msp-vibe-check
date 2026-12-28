@@ -60,11 +60,12 @@ export function drawShape(page, shape, material) {
 
 export function shapeSource(page, hit, target) {
   const index = page.instance ? hit.instanceId : hit.faceIndex
-  const source = page.sources[page.ends.findIndex(end => index < end)]
+  const row = page.ends.findIndex(end => index < end)
+  const source = page.sources[row]
   const amber = page.surface === 'amber'
   const shader = page.shader ?? (amber ? 'scene/library/amber.js' : 'scene/library/masonry.js')
   const texture = page.texture ?? (amber ? 'Tinted glass' : 'scene/current.js · waveMap')
   const finish = page.surface
   const cost = { tier: page.tier, role: page.instance ?? page.surface, triangles: page.triangles, meshBytes: page.memory, url: page.url }
-  return { site: target.site, tile: target.tile, point: hit.point.toArray(), source, shader, texture, finish, surface: page.surface, cost }
+  return { site: page.owners?.[row] ?? target.site, tile: target.tile, point: hit.point.toArray(), source, shader, texture, finish, surface: page.surface, cost }
 }

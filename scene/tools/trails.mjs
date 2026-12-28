@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
+import { tiledGeometry } from './compiled.mjs'
 import { study, triangles } from './geometry.mjs'
 import { MeshBVH } from 'three-mesh-bvh'
-import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide, Scene } from 'three'
+import { BufferGeometry, BufferAttribute, Ray, Vector3, DoubleSide } from 'three'
 import network from '../geography/network.json' with { type: 'json' }
 
 const { lib, scene } = await study()
-const paving = new Scene()
-lib.streets(paving, { value: 0 })()
-paving.updateMatrixWorld()
+const paving = await tiledGeometry(page => page.surface === 'paving')
 
 function index(scene) {
   let positions = new Float32Array(1 << 20), used = 0

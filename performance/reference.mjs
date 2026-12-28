@@ -6,6 +6,7 @@ import { walks, compareWalks } from './walk.mjs'
 import { viewpoints } from './views.mjs'
 import { difference } from './difference.mjs'
 
+const lossless = process.env.RIVER_LOSSLESS === '1'
 const [folder, against, match] = process.argv.slice(2)
 if (!folder) throw Error('Supply a fresh folder, optional reference folder and optional view pattern')
 await mkdir(folder)
@@ -57,19 +58,28 @@ try {
     if (match && !new RegExp(match).test(name)) continue
     for (const night of [false, true]) {
       const key = name + (night ? '-night' : '-day')
-      const { image, view } = await page.evaluate(async ({ pose, night, flight }) => {
+      const { image, view, pixels } = await page.evaluate(async ({ pose, night, flight, lossless }) => {
         const { view } = window.riverBench
         const [x, y, z, yaw, pitch] = pose
         if (flight) await window.riverBench.world.prepareMaps({ x, y: Math.max(24, y), z })
         view.look(yaw, pitch, 56)
-        return window.journalShot({ position: [x, y, z], rotation: view.camera.quaternion.toArray(), fov: 56, night })
-      }, { pose, night, flight })
+        const shot = await window.journalShot({ position: [x, y, z], rotation: view.camera.quaternion.toArray(), fov: 56, night })
+        if (lossless) shot.pixels = window.riverBench.renderer.domElement.toDataURL('image/png')
+        return shot
+      }, { pose, night, flight, lossless })
       if (errors.length) throw Error(errors.join('\n'))
       await writeFile(folder + '/' + key + '.webp', Buffer.from(image.split(',')[1], 'base64'))
-      results[key] = { view, maps: flight ? 'flight' : 'auto' }
+      if (lossless) await writeFile(folder + '/' + key + '.png', Buffer.from(pixels.split(',')[1], 'base64'))
+      results[key] = { view, maps: flight ? 'flight' : 'auto', format: lossless ? 'png' : 'webp' }
       if (against) {
         const old = await readFile(against + '/' + key + '.webp', 'base64')
-        const diff = await page.evaluate(difference, ['data:image/webp;base64,' + old, image])
+        const encoded = await page.evaluate(difference, ['data:image/webp;base64,' + old, image])
+        let diff = encoded
+        if (lossless) {
+          const reference = await readFile(against + '/' + key + '.png', 'base64')
+          diff = await page.evaluate(difference, ['data:image/png;base64,' + reference, pixels])
+          results[key].encoded = encoded
+        }
         results[key].diff = diff
         if (diff.fraction > .005 || diff.mean > 1) {
           console.log('Review', key, diff)

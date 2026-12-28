@@ -14,7 +14,6 @@ export async function study() {
   export { terrain } from './river/terrain.js'
   export { floorHeight } from './geography/ground.js'
   export { parkFloor, inPark } from './geography/parkway-grade.js'
-  export { streets } from './trails/streets.js'
   export { slope } from './bank.js'
 `,
     },

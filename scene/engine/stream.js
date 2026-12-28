@@ -1,3 +1,4 @@
+import { surfaceLayer } from './surfaces.js'
 import { surveyDecks } from '../geography/floors.js'
 import { groundLight } from './ground-light.js'
 import { shapeSource } from './shapes.js'
@@ -53,6 +54,7 @@ export function stream(parent, tools) {
     fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry, capacity,
   })
   const skyline = horizon(parent, tools, distant)
+  const ground = surfaceLayer(parent, tools)
   const covered = new Set()
   const mountLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight)
   const grain = noiseBook()
@@ -96,6 +98,7 @@ export function stream(parent, tools) {
     skyline.replace(ranges)
     surveyDecks(tiles)
     search = tileIndex(tiles)
+    ground.replace(fresh)
     clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
     homes = anchors(sites, tiles)
     return true
@@ -105,14 +108,20 @@ export function stream(parent, tools) {
   function select(position, pixels, camera, work) {
     lastEye.copy(position)
     cache.begin()
-    const candidates = []
+    const candidates = [], surfaces = []
     for (const tile of search(position)) {
       const distance = tile.box.distanceToPoint(position)
-      if (distance < (active.has(tile.key) ? releaseDistance : approachDistance)) candidates.push({ tile, distance })
+      if (tile.sheets && distance < 3 * tile.sheets.range + 96) surfaces.push({ tile, distance })
+      if (!tile.onlyGround && distance < (active.has(tile.key) ? releaseDistance : approachDistance)) candidates.push({ tile, distance })
     }
     const far = skyline.select(cache, position, camera, limits, preparing)
-    const selection = admission(candidates, { memory: capacity - far.memory, draws: limits.draws - far.draws, shadows: limits.shadows })
-    selection.draws += far.draws
+    const sheets = ground.select(surfaces, cache, camera, pixels, limits)
+    const selection = admission(candidates, {
+      memory: capacity - far.memory - sheets.memory,
+      draws: limits.draws - far.draws - sheets.draws,
+      shadows: limits.shadows,
+    })
+    selection.draws += far.draws + sheets.draws
     selection.distant = far
     const budget = { extra: limits.draws - selection.draws, distance: 0 }
     const keep = new Set(selection.admitted.map(item => item.tile.key))
@@ -201,7 +210,10 @@ export function stream(parent, tools) {
     if (!reuse) tools.sun?.expose(active)
     stats.distant = { ...distant, ...skyline.update(active, covered, preparing) }
     stats.fading += stats.distant.fading
-    if (stats.fading) unfinished = true
+    const draped = ground.update(position, work)
+    stats.fading += draped.fading
+    stats.groundTiles = ground.active.size
+    if (stats.fading || draped.waiting) unfinished = true
     for (const [id, mass] of Object.entries(parent.userData.standins ?? {})) mass.visible = !covered.has(id)
     stats.buildSteps = work.steps
     broad.update(position, blocks, camera)
@@ -238,13 +250,17 @@ export function stream(parent, tools) {
     exposure.reset()
     stable = null
     skyline.reset()
+    ground.reset()
     for (const key of active.keys()) retire(key)
     cache.releaseGraphics()
     pending = failed = false
   })
 
   function ready(id) {
-    return Boolean(active.get(homes.get(id))?.pieces?.some(p => p.part.id === id && p.block?.mounted))
+    const key = homes.get(id)
+    const job = active.get(key)
+    if (job) return Boolean(job.pieces?.some(p => p.part.id === id && p.block?.mounted))
+    return Boolean(ground.active.get(key)?.meshes?.some(m => m.userData.source.page.owners.includes(id)))
   }
 
   return {
@@ -259,15 +275,19 @@ export function stream(parent, tools) {
       return limit
     },
     snapshot(selected) {
-      const nearby = search(lastEye).slice()
+      const nearby = search(lastEye).filter(t => ground.active.has(t.key) || active.has(t.key) ||
+        t.box.distanceToPoint(lastEye) <= releaseDistance)
       if (selected && !nearby.some(tile => tile.key === selected)) {
         const target = tiles.find(tile => tile.key === selected)
         if (target) nearby.push(target)
       }
       const summaries = nearby.map(tile => {
         const job = active.get(tile.key)
-        const mounted = Boolean(job?.pieces?.every(p => p.block?.mounted))
-        let triangles = 0, enabled = 0
+        const sheets = ground.active.get(tile.key)
+        const visible = sheets?.meshes ?? []
+        const mounted = Boolean(job ? job.pieces?.every(p => p.block?.mounted) : visible.length)
+        let triangles = visible.reduce((n, m) => n + m.userData.source.page.triangles, 0)
+        let enabled = visible.length
         for (const { block } of job?.pieces ?? []) {
           if (!block?.mounted) continue
           for (const mesh of block.group.children) {
@@ -279,7 +299,8 @@ export function stream(parent, tools) {
           }
         }
         return { key: tile.key, clip: tile.clip, min: tile.box.min.toArray(), max: tile.box.max.toArray(), layers: tile.layers,
-          mounted, admitted: Boolean(job), enabled, triangles, draws: tile.draws, shadows: tile.shadows, memory: tile.baseMemory }
+          mounted, admitted: Boolean(job || sheets), enabled, triangles, draws: tile.draws + (tile.sheets?.draws ?? 0),
+          shadows: tile.shadows, memory: tile.baseMemory + (tile.sheets?.memory ?? 0) }
       })
       const owners = new Set(nearby.flatMap(tile => tile.layers))
       return { ...this.stats, capacity, limits, tiles: summaries, sites: [...owners].map(id => {
@@ -296,6 +317,17 @@ export function stream(parent, tools) {
             if (mesh.visible) triangles += page.triangles * (page.model ? mesh.count : 1)
           }
         }
+        for (const job of ground.active.values()) {
+          if (!job.tile.layers.includes(id)) continue
+          for (const mesh of job.meshes ?? []) {
+            const { page } = mesh.userData.source
+            for (const [i, owner] of page.owners.entries()) if (owner === id) {
+              admitted = true
+              pages.set(page.url, { url: page.url, tier: page.tier, bytes: job.tile.sheets.memory })
+              triangles += page.ends[i] - (page.ends[i - 1] ?? 0)
+            }
+          }
+        }
         const { bounds } = frames.get(id)
         return { id, min: bounds.slice(0, 3), max: bounds.slice(3), mounted: ready(id), admitted, triangles,
           pages: pages.size, resources: [...pages.values()], meshBytes: [...pages.values()].reduce((a, b) => a + b.bytes, 0) }
@@ -310,6 +342,7 @@ export function stream(parent, tools) {
           if (mesh.visible && mesh.userData.source) mesh.raycast(ray, hits)
         }
       }
+      ground.inspect(ray, hits)
       skyline.inspect(ray, hits)
       if (!hits.length) return
       const hit = hits.reduce((a, b) => a.distance <= b.distance ? a : b)

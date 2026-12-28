@@ -1,3 +1,5 @@
+import { trailheads } from '../../geography/walks.mjs'
+import { pave } from '../../library/pave.mjs'
 import { definePlace } from '../define.mjs'
 import { streetFurniture } from '../../library/street-furniture.mjs'
 
@@ -14,6 +16,11 @@ function alongPath(context) {
   path.fixture('recycling', -624.9, -148.1, 1.9426524006)
 }
 
+const id = 'boom-island-trail'
+function street(context) {
+  pave(context, id)
+}
+
 export const site = definePlace({
-  id: 'boom-island-trail', origin: [-639, -55], floor: 3.823,
-}, { skin: alongPath })
+  id, origin: trailheads[id], floor: 3.823,
+}, { skin: [street, alongPath] })
