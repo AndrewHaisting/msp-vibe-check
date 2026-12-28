@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { arrange } from './arrays.js'
+import { arrange, readIndices } from './arrays.js'
 
 function attributes(page, data, shape) {
   const { count, stride, instance } = page
@@ -30,8 +30,8 @@ export function readShape(page, bytes) {
   const shape = instance ? new T.BoxGeometry() : new T.BufferGeometry()
   attributes(page, data, shape)
   if (!instance) {
-    const index = new Uint16Array(bytes.buffer, bytes.byteOffset + end, 3 * triangles)
-    shape.setIndex(new T.BufferAttribute(index.slice(), 1))
+    const index = readIndices(bytes, end, 3 * triangles, count)
+    shape.setIndex(new T.BufferAttribute(index, 1))
   }
   return shape
 }

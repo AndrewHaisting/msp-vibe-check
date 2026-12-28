@@ -18,3 +18,23 @@ export function arrange(bytes, data, start, end, stride, read) {
     }
   }
 }
+
+export function writeIndices(bytes, start, index) {
+  let last = 0
+  for (let i = 0; i < index.length; i++) {
+    bytes[start + i] = index[i] - last
+    bytes[start + index.length + i] = (index[i] - last) >> 8
+    last = index[i]
+  }
+}
+
+export function readIndices(bytes, start, corners, vertices) {
+  const index = new Uint16Array(corners)
+  let last = 0
+  for (let i = 0; i < corners; i++) {
+    last = (last + bytes[start + i] + (bytes[start + corners + i] << 8)) & 65535
+    if (last >= vertices) throw Error('Invalid index')
+    index[i] = last
+  }
+  return index
+}

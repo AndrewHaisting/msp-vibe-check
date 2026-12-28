@@ -1,3 +1,5 @@
+import { readIndices, writeIndices } from './arrays.js'
+
 const fields = [0, 1, 2, 4, 5, 6, 8, 9, 10, 11]
 const header = 36
 const magic = 0x3150534d
@@ -64,12 +66,7 @@ export function encode(parts, bounds, tiled = false) {
   for (let i = 0; i < fields.length; i++)
     for (let v = 0; v < vertices; v++)
       data[header + (fieldsAt + i) * vertices + v] = paint[v * fields.length + i]
-  let last = 0
-  for (let i = 0; i < corners; i++) {
-    data[start + i] = index[i] - last
-    data[start + corners + i] = (index[i] - last) >> 8
-    last = index[i]
-  }
+  writeIndices(data, start, index)
   return { data, memory: vertices * 24 + corners * 2 }
 }
 
@@ -85,7 +82,6 @@ export function decode(data) {
   const position = new Float32Array(vertices * 3)
   const normal = new Int8Array(vertices * 4)
   const traits = new Uint8Array(vertices * 8)
-  const index = new Uint16Array(corners)
   for (let k = 0; k < 3; k++) {
     let q = 0
     const base = header + k * vertices
@@ -105,11 +101,6 @@ export function decode(data) {
       for (let v = 0; v < vertices; v++) traits[v * 8 + field] = data[offset + v]
     }
   }
-  let last = 0
-  for (let i = 0; i < corners; i++) {
-    last = (last + data[start + i] + (data[start + corners + i] << 8)) & 65535
-    if (last >= vertices) throw Error('Invalid index')
-    index[i] = last
-  }
+  const index = readIndices(data, start, corners, vertices)
   return { position, normal, traits, index }
 }

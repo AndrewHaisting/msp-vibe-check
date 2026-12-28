@@ -1,6 +1,6 @@
 import { packSigns } from './signs.mjs'
 import { emptyBox, extend, union } from './measure.mjs'
-import { arrange } from './arrays.js'
+import { arrange, writeIndices } from './arrays.js'
 
 const layouts = new WeakMap()
 function format(style) {
@@ -118,12 +118,45 @@ export function batches(items) {
   return result
 }
 
+function reuseVertices(group) {
+  const { count, layout: { stride, instance }, data, index } = group
+  if (instance || count < 6) return group
+  const values = new Uint32Array(data.buffer, data.byteOffset, data.length)
+  const vertices = new Uint32Array(values.length)
+  const table = new Uint32Array(2 ** Math.ceil(Math.log2(count * 2)))
+  const mask = table.length - 1
+  const remap = new Uint16Array(count)
+  let size = 0
+  for (let i = 0, base = 0; i < count; i++, base += stride) {
+    let key = 0
+    for (let j = 0; j < stride; j++) key = Math.imul(key ^ values[base + j], 16777619)
+    let slot = (key ^ (key >>> 16)) & mask
+    while (table[slot]) {
+      const offset = (table[slot] - 1) * stride
+      let j = 0
+      while (j < stride && vertices[offset + j] === values[base + j]) j++
+      if (j === stride) break
+      slot = (slot + 1) & mask
+    }
+    if (!table[slot]) {
+      for (let j = 0; j < stride; j++) vertices[size * stride + j] = values[base + j]
+      table[slot] = ++size
+    }
+    remap[i] = table[slot] - 1
+  }
+  if (size === count) return group
+  const order = new Uint16Array(index.length)
+  for (let i = 0; i < order.length; i++) order[i] = remap[index[i]]
+  return { ...group, count: size, index: order, data: new Float32Array(vertices.buffer, 0, size * stride) }
+}
+
 export function meshPages(groups, store) {
-  return (groups ?? []).map(({ layout, data, index, bounds, sources, ends, count }) => {
+  return (groups ?? []).map(group => {
+    const { layout, data, index, bounds, sources, ends, count } = reuseVertices(group)
     const { stride, attributes, surface, range, instance } = layout
     const bytes = new Uint8Array(data.byteLength + index.byteLength)
     arrange(bytes, data, 0, data.length, stride, false)
-    bytes.set(new Uint8Array(index.buffer, index.byteOffset, index.byteLength), data.byteLength)
+    writeIndices(bytes, data.byteLength, index)
     const triangles = instance ? count * (layout.faces ?? 12) : index.length / 3
     const url = store(bytes)
     return { ...layout, bounds, attributes, surface, count, triangles, sources, ends, url,
