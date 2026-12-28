@@ -1,3 +1,4 @@
+import { bindReveal, revealTest } from '../engine/reveal.js'
 import { sunGLSL } from '../environment/sun.js'
 import { hazeGLSL } from '../environment/haze.js'
 import * as T from 'three'
@@ -6,11 +7,12 @@ import { toSun } from '../environment/sky.js'
 
 const vertexShader = `
 attribute vec4 finish;
+attribute vec2 survey;
 varying vec3 p;
 varying vec4 stone;
 varying vec2 q;
 void main(){
-  p=position;
+  p=vec3(survey.x,position.y,survey.y);
   stone=finish;
   q=uv;
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
@@ -20,7 +22,7 @@ varying vec3 p;
 varying vec4 stone;
 varying vec2 q;
 uniform vec3 sun;
-uniform float night;
+uniform float night,presence;
 uniform sampler2D noiseMap;
 
 float rnd(vec2 k){
@@ -30,6 +32,7 @@ float rnd(vec2 k){
 }
 
 void main(){
+  ${revealTest}
   vec3 face=normalize(cross(dFdx(p),dFdy(p)));
   vec3 rough=texture2D(noiseMap,q/3.61).rgb*8.-4.;
   vec3 ochre=texture2D(noiseMap,(q+vec2(.27*p.y,p.x*.31))/19.).bga*8.-4.;
@@ -78,35 +81,12 @@ void main(){
 }`
 
 export function ashlar(scene, night) {
-  const vertices = [],
-    uv = [],
-    finish = [],
-    ix = []
-  function bay(index) {
-    return function quad(a, b, c, d, style, coords) {
-      const k = vertices.length / 3
-      vertices.push(...a, ...b, ...c, ...d)
-      for (let i = 0; i < 8; i += 2) uv.push(coords[i] + index * 31 * style[0], coords[i + 1])
-      for (let i = 0; i < 4; i++) finish.push(...style)
-      ix.push(k, k + 1, k + 2, k, k + 2, k + 3)
-    }
-  }
-  function build() {
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
-    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-    geo.setAttribute('finish', new T.Float32BufferAttribute(finish, 4))
-    geo.setIndex(ix)
-    const mat = new T.ShaderMaterial({
-      vertexShader,
-      fragmentShader,
-      side: T.DoubleSide,
-      uniforms: { ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, night },
-    })
-    const masonry = new T.Mesh(geo, mat)
-    masonry.userData.sunCaster = true
-    masonry.name = 'Stone Arch · vaults'
-    scene.add(masonry)
-  }
-  return { bay, build }
+  const mat = new T.ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    side: T.DoubleSide,
+    uniforms: { presence: { value: 1 }, ...scene.userData.sun, sun: { value: toSun }, noiseMap: { value: waveMap }, night },
+  })
+  mat.onBeforeRender = (renderer, scene, camera, geometry, mesh) => bindReveal(mat, mesh)
+  return mat
 }

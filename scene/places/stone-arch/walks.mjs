@@ -1,12 +1,8 @@
-import { swan } from '../library/swan.mjs'
-import { toSun } from '../environment/sky.js'
-import { markStrip } from '../geography/lines.js'
-import { surfacing } from '../trails/deck.js'
-import { deckFloor } from '../geography/floors.js'
-import { trim } from '../library/craft.js'
-import { lamps, bays, atStone, railSection } from '../geography/stone-track.js'
-import { stoneSigns } from '../trails/stone-signs.js'
-import { sides } from '../library/spans.js'
+import { deckSurface } from '../../library/deck-surface.mjs'
+import { swan } from '../../library/swan.mjs'
+import { lamps, bays, atStone, railSection } from '../../geography/stone-track.js'
+import { stoneSigns } from './signs.mjs'
+import { sides } from '../../library/spans.js'
 
 const oxide = 0x994931,
   lacquer = 0xa45540,
@@ -148,11 +144,12 @@ function wingWalls(site) {
   }
 }
 
-export function archPath(scene, works, signs) {
-  const decks = surfacing(scene, works.night, 'Stone Arch')
-  const frame = works.site('Stone Arch · carved cornice, parapets and lights', 0, 0)
-  const detail = [0, 1, 2, 3].map((i) => works.site('Stone Arch · iron bars ' + (i + 1), 0, 0))
-  const section = (s) => detail[Math.min(3, Math.floor(s / 160))]
+export function archPath(context) {
+  const { make, landscape, signs } = context
+  const decks = deckSurface(context)
+  const survey = [0, 0]
+  const frame = make.sections({ survey })
+  const fine = make.sections({ survey, range: 183 })
   const levels = []
   const blocks = []
   function slab({ point, width }) {
@@ -168,8 +165,8 @@ export function archPath(scene, works, signs) {
       q = atStone(b)
     if (i === 1) blocks.push(slab(p))
     blocks.push(slab(q))
-    markStrip(p, q, Math.max(p.width, q.width) + 0.45)
-    for (const sign of sides) railing(section((a + b) / 2), frame, a, b, n, sign)
+    landscape.clear(p, q, Math.max(p.width, q.width) + 0.45)
+    for (const sign of sides) railing(fine, frame, a, b, n, sign)
     const rows = [...lamps.filter((s) => s > a && s < b), b]
     if (i === 1) rows.unshift(a)
     for (const s of rows) {
@@ -177,8 +174,8 @@ export function archPath(scene, works, signs) {
       const r = width - 0.16
       const surface = (u) => point(u)
       const panel = phase + ((s - a) / (b - a)) * n
-      const across = dz * toSun.x - dx * toSun.z
-      const along = dx * toSun.x + dz * toSun.z
+      const across = [dz, -dx]
+      const along = [dx, dz]
       const next = decks.row(surface, -r, r, s, 4, rhythm(s), across, along, panel)
       levels.push([surface(-r), surface(r)])
       if (last != null) decks.connect(last, next)
@@ -186,14 +183,10 @@ export function archPath(scene, works, signs) {
     }
     phase += n
   }
-  const standards = works.site('Stone Arch · curved lamp standards', 0, 0)
-  for (const [i, t] of lamps.entries()) swan(standards, section(t), atStone(t), i % 2 === 0 ? 1 : -1, { sleeved: true })
-  standards.finish(false)
+  const standards = make.sections({ survey, cast: false })
+  for (const [i, t] of lamps.entries()) swan(standards, fine, atStone(t), i % 2 === 0 ? 1 : -1, { sleeved: true })
   frame.loft(0x948874, blocks, 0.96, 0, 2.39)
   wingWalls(frame)
-  if (signs) stoneSigns(frame, signs)
-  deckFloor(levels)
-  decks.finish()
-  frame.finish()
-  for (const batch of detail) trim(batch, 183)
+  stoneSigns(frame, signs)
+  make.deck(levels)
 }

@@ -58,7 +58,6 @@ export function floorGrid(tolerance = .00002) {
   return { add, height, clear: () => levels.clear(), near: (x, z) => levels.has(key(x, z)), get size() { return levels.size } }
 }
 
-const decks = floorGrid()
 const survey = floorGrid()
 const trails = floorGrid()
 const solid = floorGrid(1e-11)
@@ -83,12 +82,7 @@ export function surveyDecks(tiles) {
     } else survey.add(deck)
   }
 }
-export const deckFloor = rows => decks.add(rows)
-export function clearFloors() {
-  decks.clear()
-  clearSurvey()
-}
-export const closeDeck = (x, z, y) => Math.max(decks.height(x, z, y + .68), survey.height(x, z, y + .68))
+export const closeDeck = (x, z, y) => survey.height(x, z, y + .68)
 
 export const walkingDeck = (x, z, y) => Math.max(closeDeck(x, z, y), trails.height(x, z, y + .68))
 
@@ -123,7 +117,7 @@ export function walkways(ground) {
     return Math.max(floor, outdoor)
   }
   function near(x, z) {
-    return survey.near(x, z) || trails.near(x, z) || decks.near(x, z) ||
+    return survey.near(x, z) || trails.near(x, z) ||
       (grid.size > 0 && (grid.near(x, z) || ground?.height(x, z) !== undefined))
   }
   return { mount, near, support }

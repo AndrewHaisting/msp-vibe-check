@@ -233,7 +233,7 @@ function rotunda(site, fine, glass, signs) {
   }
   for (const [x, z] of [start, end]) site.box(iron, x, 12.627, z, 0.405, 3.706, 0.42, 1, 0.071)
 }
-function terrace(site, fine, landscape, deckFloor) {
+function terrace(site, fine, landscape, addDeck) {
   const deck = [
     [-54, -152],
     [-52.3, -149],
@@ -291,7 +291,7 @@ function terrace(site, fine, landscape, deckFloor) {
       const [x, z] = towardCampus(...e)
       return [x, height, z]
     })
-    deckFloor([
+    addDeck([
       [path[0], path[1]],
       [path[2], path[2]],
     ])

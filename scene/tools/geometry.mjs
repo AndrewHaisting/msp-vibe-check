@@ -9,7 +9,7 @@ export async function study() {
       resolveDir: import.meta.dirname + '/..',
       contents: `
   export { surveyDecks, walkingDeck } from './geography/floors.js'
-  export { structures } from './river/structures.js'
+  export { masonry } from './library/masonry.js'
   export { bridge } from './bridge.js'
   export { buildingMaterials } from './library/building.js'
   export { city } from './engine/city.js'
@@ -35,7 +35,7 @@ export async function study() {
   const catalog = await geometryCatalog()
   const { tiles, sites } = catalog
   const scene = model(lib, residentTiles(tiles, sites))
-  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining'].includes(page.surface), catalog)
+  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining', 'aluminum', 'ashlar'].includes(page.surface), catalog)
   scene.add(structures)
   return { lib, scene, catalog }
 }
@@ -44,11 +44,10 @@ function model(lib, resident) {
     other = new Scene()
   lib.terrain(other)
   lib.slope(other, null)
-  lib.structures(scene)
   lib.surveyDecks(resident.tiles)
   const m = lib.materials(() => new Texture())
   lib.city(scene, {}, { cast() {}, instances() {} }, resident)
-  resident.mount(scene, { ...scene.userData.sections, ...lib.buildingMaterials(m, { value: 0 }) })
+  resident.mount(scene, { ...lib.masonry(scene, { value: 0 }), ...lib.buildingMaterials(m, { value: 0 }) })
   for (const name of ['bridge', 'crossings']) {
     lib[name](scene, m)
   }

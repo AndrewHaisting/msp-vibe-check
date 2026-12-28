@@ -17,7 +17,7 @@ test('a recipe can position a world survey point in a rotated district without c
 })
 
 test('the promenade standards and pools stay aligned through the curved approach and wider truss', () => {
-  const { fixtures, placements } = author(site.recipe)
+  const { fixtures, placements } = author(site.recipe, site)
   const poles = placements.filter(item => item.model === 'lampStandard')
   assert.equal(poles.length, lamps.length)
   assert.equal(fixtures.length, lamps.length)

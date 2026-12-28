@@ -1,3 +1,6 @@
+import { Triangle } from 'three'
+import { divide } from '../scene/engine/grid.mjs'
+import { site as stone } from '../scene/places/stone-arch/recipe.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
@@ -9,12 +12,97 @@ import { tenthPath } from '../scene/geography/tenth.js'
 import { site as nine } from '../scene/places/bridge-number-nine/recipe.mjs'
 import { site as tenth } from '../scene/places/tenth-avenue-bridge/recipe.mjs'
 import { publish } from '../scene/engine/world.mjs'
+import { readTile } from '../scene/engine/packet.js'
 import { readSheets } from '../scene/engine/surfaces.js'
 import { crossingHeight, surveyDecks } from '../scene/geography/floors.js'
 import { bluffWest, bluffEast, bluffPoint } from '../scene/geography/interstate-35w.js'
 import { site as tunnel } from '../scene/places/bluff-street-tunnel/recipe.mjs'
 import { graco, passage, plymouth, rice } from '../scene/geography/plymouth.js'
 import { site } from '../scene/places/plymouth-avenue-bridge/recipe.mjs'
+
+test('both entrances reuse the Stone Arch drawings while the faces stay on their own tiles', () => {
+  const files = new Map(), ink = new Map()
+  const { tiles } = publish((name, data) => files.set('./' + name, data), [stone])
+  let panels = 0
+  for (const tile of tiles) {
+    if (!tile.url) continue
+    for (const { pages } of readTile(gunzipSync(files.get(tile.url)))) {
+      for (const page of pages) {
+        if (page.surface !== 'print') continue
+        assert.equal(page.ink.type, 'ink')
+        assert.ok(!page.book)
+        const { url, memory } = page.ink
+        if (!ink.has(url)) ink.set(url, { tiles: new Set(), memory, ...JSON.parse(gunzipSync(files.get(url))) })
+        ink.get(url).tiles.add(tile.key)
+        panels += page.triangles / 2
+      }
+    }
+  }
+  assert.equal(panels, 29)
+  const books = [...ink.values()]
+  const keys = books.flatMap(book => book.blocks.map(b => b.key))
+  assert.ok(books.every(book => book.tiles.size > 1))
+  assert.equal(new Set(keys).size, 8)
+  assert.equal(keys.length, 8)
+  assert.ok(books.reduce((total, book) => total + book.memory, 0) < 3 * 1024 ** 2)
+})
+
+test('Stone Arch keeps twenty-one pairs of keystones and continuous walkable paving over the Warren span', () => {
+  const { primitives, decks } = author(stone.recipe, stone)
+  const masonry = primitives.filter(p => p.layout.surface === 'ashlar')
+  const keys = masonry.filter(p => p.data[8] === 2 && p.data[6] > 1.2 && p.data[4] === 0)
+  assert.equal(keys.length, 42)
+  assert.ok(keys.every(p => p.layout.whole && p.index.length === 30))
+  assert.ok(masonry.every(p => p.layout.cast && p.layout.reflect && /stone-arch\/spans.mjs:\d+/.test(p.source)))
+  const prints = primitives.filter(p => p.layout.image)
+  const plaques = prints.filter(p => p.layout.image.key === 'civil-landmark')
+  assert.equal(plaques.length, 2)
+  for (const plaque of plaques) {
+    assert.match(plaque.source, /stone-arch\/signs.mjs:\d+/)
+    const words = plaque.layout.image.commands.flat()
+    assert.ok(words.includes('CIVIL ENGINEERING LANDMARK'))
+    assert.ok(words.includes('ASCE'))
+  }
+  assert.equal(prints.filter(p => p.layout.image.key === 'viaduct-date').length, 3)
+  const face = new Triangle()
+  function area(rows) {
+    let total = 0
+    for (const { data, index, layout } of rows) {
+      for (let i = 0; i < index.length; i += 3) {
+        face.a.fromArray(data, index[i] * layout.stride)
+        face.b.fromArray(data, index[i + 1] * layout.stride)
+        face.c.fromArray(data, index[i + 2] * layout.stride)
+        total += face.getArea()
+      }
+    }
+    return total
+  }
+  const whole = area(masonry)
+  assert.ok(whole > 15000)
+  assert.equal(decks.length, 1)
+  for (const width of [64, 128, 192]) {
+    const tiles = [...divide(stone, { parts: [], placements: [], lettering: [], primitives: masonry, decks }, width).values()]
+    const pieces = tiles.flatMap(t => t.primitives)
+    assert.ok(pieces.length > masonry.length)
+    assert.ok(Math.abs(whole - area(pieces)) < .01)
+    surveyDecks(tiles)
+    try {
+      for (const [i, sides] of decks[0].entries()) {
+        const next = decks[0][i + 1]
+        if (!next) continue
+        for (const side of [0, 1]) {
+          for (let j = 0; j <= 4; j++) {
+            const [x, y, z] = sides[side].map((a, k) => a + (next[side][k] - a) * j / 4)
+            assert.ok(Math.abs(crossingHeight(x, z, y) - y) < .00001)
+            assert.equal(crossingHeight(x, z, y - 3), -Infinity)
+          }
+        }
+      }
+    } finally {
+      surveyDecks([])
+    }
+  }
+})
 
 test('Third Avenue keeps its panel pattern and the six walks outside the parapet line', () => {
   const { primitives, decks } = author(third.recipe, third)

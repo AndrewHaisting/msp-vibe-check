@@ -1,3 +1,4 @@
+import { stone } from './spans.mjs'
 import { definePlace } from '../define.mjs'
 import { atStone, bays, lamps, railSection } from '../../geography/stone-track.js'
 import { PAINTED_STEEL } from '../../library/mason.js'
@@ -44,4 +45,4 @@ function standards({ make, light, local }) {
 
 export const site = definePlace({
   id: 'stone-arch', origin: [850, -284], floor: 1.2, closeArea: [-164, -290, 164, 290],
-}, { skin: [ironwork, standards] })
+}, { skin: [stone, ironwork, standards] })

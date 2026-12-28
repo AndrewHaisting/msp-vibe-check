@@ -1,5 +1,5 @@
-import { sections } from './trails/sections.js'
-import { mirrorDetail } from './trails/mirror.js'
+import { sections } from './engine/sections.js'
+import { mirrorDetail } from './engine/mirror.js'
 import { sortParts, partCount, smallReflection } from './footprint.js'
 import { MathUtils, Frustum, Matrix4 } from 'three'
 
@@ -49,7 +49,7 @@ function bounds(scene) {
     for (const row of list) {
       const { obj, box } = row
       if (!obj.visible || !obj.layers.test(camera.layers)) continue
-      if (obj.userData.sectioned ? land(box) : visible(box) && !((obj.userData.workshop || obj.userData.fogCull) && behindHaze(box))) continue
+      if (obj.userData.sectioned ? land(box) : visible(box) && !(obj.userData.fogCull && behindHaze(box))) continue
       row.mask = obj.layers.mask
       obj.layers.disableAll()
       masked.push(row)

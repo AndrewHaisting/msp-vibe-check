@@ -16,7 +16,6 @@ const bundle = await build({
   stdin: {
     contents: `
     export { surveyDecks } from './geography/floors.js'
-    export { structures } from './river/structures.js'
     export { terrain } from './river/terrain.js'
     export { crossings } from './reach.js'
     export { slope } from './bank.js'
@@ -32,12 +31,11 @@ const bundle = await build({
   write: false,
   minify: true,
 })
-const { surveyDecks, structures, terrain, crossings, flightFloor, constrain, slope } = await import(
+const { surveyDecks, terrain, crossings, flightFloor, constrain, slope } = await import(
   'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
 )
 const scene = new Scene()
 const { geo: land } = terrain(scene)
-structures(scene)
 const catalog = await geometryCatalog()
 surveyDecks(catalog.tiles)
 const basic = { uuid: 'test' }
@@ -219,7 +217,7 @@ for(const [t,s,h] of [[tenthEast,-1,3.177],[tenthWest,1,6.546]]){
  }
 }
 scene.updateMatrixWorld(true)
-const bridges = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining'].includes(page.surface), catalog)
+const bridges = await tiledGeometry(page => ['section', 'riveted', 'profile', 'wearing', 'lining', 'aluminum', 'ashlar'].includes(page.surface), catalog)
 const plymouthWorks = bridges.children.filter(mesh => mesh.userData.owners.includes('plymouth-avenue-bridge'))
 assert.ok(plymouthWorks.length>=2)
 for(let j=0;j<=725;j++){

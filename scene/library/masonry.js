@@ -257,7 +257,7 @@ export const fragmentShader = sunGLSL + `
   }`
 
 export function masonry(scene, night) {
-  const shade = { value: null }
+  const shade = { value: scene.userData.woodlandShade }
   const material = new T.ShaderMaterial({
     vertexShader,
     fragmentShader,
@@ -284,5 +284,5 @@ export function masonry(scene, night) {
     vehicle.uniforms.cut.value.fromArray(clip)
     vehicle.uniformsNeedUpdate = true
   }
-  return { shade, material, riveted, vehicle }
+  return { section: material, profile: material, riveted, vehicle }
 }

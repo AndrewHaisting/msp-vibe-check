@@ -1,8 +1,33 @@
-import { ashlar } from './ashlar.js'
-import { sides } from '../library/spans.js'
+import { archPath } from './walks.mjs'
+import { sides } from '../../library/spans.js'
+import { axes, trace, chord } from '../../geography/stone-track.js'
 
-import { axes, trace, chord } from '../geography/stone-track.js'
-import { archPath } from './stone-path.js'
+const layout = {
+  surface: 'ashlar', attributes: { position: 3, uv: 2, finish: 4, survey: 2 }, reflect: true, cast: true,
+  shader: 'scene/library/ashlar.js', texture: 'scene/current.js · waveMap', distant: [181, 163, 137, 0],
+}
+const barrel = { ...layout, distant: [146, 102, 64, 15] }
+const wedge = { ...layout, whole: true }
+const triangles = [0, 1, 2, 0, 2, 3]
+
+function bay({ make, local }, index) {
+  function block(surface, style, faces) {
+    const vertices = new Float32Array(faces.length * 44)
+    const order = []
+    for (const [face, [points, uv]] of faces.entries()) {
+      for (const [i, corner] of points.entries()) {
+        const u = uv[i * 2] + index * 31 * style[0]
+        vertices.set([...local(corner), u, uv[i * 2 + 1], ...style, corner[0], corner[2]], (face * 4 + i) * 11)
+      }
+      for (const v of triangles) order.push(face * 4 + v)
+    }
+    make.geometry(surface, vertices, order)
+  }
+  function quad(a, b, c, d, style, coords) {
+    block(style[3] === 1 ? barrel : layout, style, [[[a, b, c, d], coords]])
+  }
+  return { quad, voussoir: (style, faces) => block(wedge, style, faces) }
+}
 
 const y = 1.18,
   base = -17.5,
@@ -21,7 +46,7 @@ function fitting(site, point) {
     lamp: (u, h, t, ...args) => site.lamp(...P(u, h, t), ...args),
   }
 }
-function arch(quad, { length, point: P }, index) {
+function arch({ quad, voussoir }, { length, point: P }, index) {
   const gap = index < 2 ? 3.56 : 4.3
   const span = length - gap
   const h = Math.min(11.66, 0.437 * span),
@@ -66,34 +91,21 @@ function arch(quad, { length, point: P }, index) {
         D = center + R * Math.sin(a)
       const hc = mid + R * Math.cos(b),
         hd = mid + R * Math.cos(a)
-      const style = [dr, thickness, 0.022, 2]
-      quad(P(lip, ha, A), P(lip, hb, B), P(lip, hc, C), P(lip, hd, D), style, [
-        i * dr,
-        0,
-        (i + 1) * dr,
-        0,
-        (i + 1) * dr,
-        thickness,
-        i * dr,
-        thickness,
-      ])
+      const face = [P(lip, ha, A), P(lip, hb, B), P(lip, hc, C), P(lip, hd, D)]
+      const u = i * dr, v = (i + 1) * dr
+      const stone = [[face, [u, 0, v, 0, v, thickness, u, thickness]]]
       for (const [x1, y1, x2, y2] of [
         [A, ha, B, hb],
         [D, hd, C, hc],
         [A, ha, D, hd],
         [B, hb, C, hc],
       ]) {
-        quad(P(edge, y1, x1), P(edge, y2, x2), P(lip, y2, x2), P(lip, y1, x1), style, [
-          0,
-          0.1,
-          dr,
-          0.1,
-          dr,
-          0.21,
-          0,
-          0.21,
+        stone.push([
+          [P(edge, y1, x1), P(edge, y2, x2), P(lip, y2, x2), P(lip, y1, x1)],
+          [0, 0.1, dr, 0.1, dr, 0.21, 0, 0.21],
         ])
       }
+      voussoir([dr, thickness, 0.022, 2], stone)
     }
   }
   for (const side of sides) {
@@ -120,7 +132,7 @@ function arch(quad, { length, point: P }, index) {
     }
   }
 }
-function pier(quad, t, index) {
+function pier({ quad }, t, index) {
   const { point: P } = chord(t - 0.5, t + 0.5)
   const width = t === 221.3 || t === 281.7 ? 3.42 : 2.19
   for (const s of sides) {
@@ -199,11 +211,10 @@ function truss({ line, lamp }, len) {
     for (const h of [a, b]) beam(iron, [-w, h, t], [w, h, t], 0.31, 0.48)
   }
 }
-export function stone(scene, works, signs) {
-  const masonry = ashlar(scene, works.night)
-  const site = works.site('Stone Arch · promenade and Warren span', 870, -200)
+export function stone(context) {
+  const site = context.make.sections({ survey: [870, -200] })
   const mid = trace(362)
-  works.shadows.push({ x: mid[0], z: mid[1], dx: 0.317, dz: -0.948, width: 9.3, height: y })
+  context.landscape.span(mid[0], mid[1], 0.317, -0.948, 9.3, y)
   for (let i = 0; i < axes.length; i++) {
     const t = axes[i],
       section = chord(t, axes[i + 1] ?? 640)
@@ -212,15 +223,13 @@ export function stone(scene, works, signs) {
     if (i === 9) truss(make, n)
     else if (i === axes.length - 1)
       make.line(0xa99176, [0, -8, -0.3], [0, -8, n + 0.3], 8.69, 17.15, 0.87, 0, 0.43)
-    else arch(masonry.bay(i), section, i)
+    else arch(bay(context, i), section, i)
     if (i === 0 || i === 9 || i === 10 || i === 22) {
       const w = i === 9 || i === 10 ? 5.67 : 4.33
       make.line(0xa89476, [0, -8.5, -1.81], [0, -8.5, 1.85], w * 2, 17.62, 0.8, 0, 0.41)
       if (w > 5) make.line(0xa99e87, [0, -5.96, -2.5], [0, -5.96, 2.36], 11.94, 0.88)
     }
-    if (i > 0) pier(masonry.bay(i), t, i)
+    if (i > 0) pier(bay(context, i), t, i)
   }
-  site.finish()
-  masonry.build()
-  archPath(scene, works, signs)
+  archPath(context)
 }

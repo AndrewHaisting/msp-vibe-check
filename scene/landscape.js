@@ -1,12 +1,10 @@
 import { plantingPlan } from './engine/landscape.js'
-import { markers } from './trails/markers.js'
 import { lightField } from './environment/path-light.js'
 import { meadow } from './library/meadow.js'
 import { reservePavement } from './geography/paving.js'
 import { clearStrips, markStrip } from './geography/lines.js'
 import { talus } from './river/talus.js'
 import { eastApproach } from './east-approach.js'
-import { structures } from './river/structures.js'
 import { terrain } from './river/terrain.js'
 import { banks } from './bank.js'
 import { crossings } from './reach.js'
@@ -19,20 +17,16 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   clearStrips()
   reservePavement(markStrip)
   lightField(scene)
-  const signs = markers(scene, night)
-  const works = structures(scene, signs)
   const plan = plantingPlan(resident, markStrip)
-  scene.userData.spans.push(...plan.bridges)
+  scene.userData.spans = plan.bridges
   city(scene, maps, shadows, resident, night)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
   const animate = riparianForest(scene, foliage, plan, resident)
-  works.shade.value = scene.userData.woodlandShade
   banks(scene, m, texture)
   const stones = talus(scene, geo)
   const clock = { value: 0 }
   meadow(scene, night, clock, plan, resident)
-  signs.finish()
   clearStrips()
   let phase
   return (t, n) => {
@@ -40,7 +34,6 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
     animate(t, n)
     resident.update(t)
     if (phase === n) return
-    works.setNight(n)
     stones(n)
     lanterns(n)
     inland(n)

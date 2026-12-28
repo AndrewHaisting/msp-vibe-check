@@ -115,7 +115,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   content.primitives = packSigns(content.primitives ?? [], (book, memory) => {
     const data = gzipSync(JSON.stringify(book))
     return { type: 'ink', url: save(packets, 'ink', data), bytes: data.length, memory }
-  })
+  }, width)
   const cells = divide(source, content, width)
   const { world } = frame(site)
   for (const roof of roofBoxes(parts, site.coverage)) {

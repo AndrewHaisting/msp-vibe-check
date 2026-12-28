@@ -76,7 +76,7 @@ export function signWriter(local = point => point) {
   return { signs, finish }
 }
 
-export function packSigns(items, publishBook) {
+export function packSigns(items, publishBook, tileWidth) {
   const rows = new Map()
   for (const item of items) {
     const image = item.layout.image
@@ -85,7 +85,15 @@ export function packSigns(items, publishBook) {
     rows.get(image.key).panels.push(item)
   }
   if (!rows.size) return items
-  const shared = rows.size > 24
+  function repeated({ panels }) {
+    const center = (panel, axis) => {
+      const corners = panel.layout.survey
+      return Math.floor((corners[axis] + corners[axis + 6]) / (tileWidth * 2))
+    }
+    const [first] = panels
+    return panels.some(panel => center(panel, 0) !== center(first, 0) || center(panel, 2) !== center(first, 2))
+  }
+  const shared = publishBook && (rows.size > 24 || [...rows.values()].every(repeated))
   if (!shared && publishBook) return items
   const maxWidth = shared ? 1024 : side, maxHeight = shared ? 512 : side
   const arranged = items.filter(item => !item.layout.image)

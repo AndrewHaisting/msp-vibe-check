@@ -1,3 +1,6 @@
+import { ashlar } from './library/ashlar.js'
+import { masonry } from './library/masonry.js'
+import { printMaterial } from './library/print.js'
 import { aluminum, castPanel } from './library/aluminum.js'
 import { tunnelLining } from './library/tunnel-lining.js'
 import { glazing } from './library/glazing.js'
@@ -70,11 +73,11 @@ export async function createWorld(renderer) {
   const land = landscape(local, m, texture, maps, shadows, phase, foliage, resident)
   const trees = treeCover(local, tiles, foliage, clock, phase)
   const casting = castPanel()
-  Object.assign(finishes, trees?.materials, local.userData.sections, buildingMaterials(m, phase), promenade(m, phase, clock), lampLight(phase), {
+  Object.assign(finishes, trees?.materials, masonry(local, phase), buildingMaterials(m, phase), promenade(m, phase, clock), lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase, casting),
     aluminum: aluminum(local, phase, casting), lining: tunnelLining(local, phase),
-    print: local.userData.print, netting: netting(local, phase),
+    ashlar: ashlar(local, phase), print: printMaterial(local, phase), netting: netting(local, phase),
     glazing: glazing(phase), curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })
   resident.mount(local, finishes)
