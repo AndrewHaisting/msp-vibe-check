@@ -10,8 +10,6 @@ const paths = {
   study: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   commit: '<circle cx="12" cy="12" r="5"/><path d="M2 12h5m10 0h5"/>',
   open: '<path d="M14 3h7v7m0-7L10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
-  moon: '<path d="M20.8 14.5A9 9 0 0 1 9.5 3.2a9 9 0 1 0 11.3 11.3Z"/>',
   right: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
   left: '<path d="M20 12H4m7-7-7 7 7 7"/>',
   journal: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m3-13h6m-6 4h4"/>',

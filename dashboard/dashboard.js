@@ -16,18 +16,6 @@ function put(el, html) {
   el.markup = html
 }
 
-function theme(mode) {
-  document.documentElement.style.colorScheme = mode
-  by('theme').innerHTML = icon(mode === 'dark' ? 'sun' : 'moon')
-  by('theme').ariaLabel = by('theme').title = `Use ${mode === 'dark' ? 'light' : 'dark'} theme`
-}
-theme(get('riverTheme', 'dark'))
-by('theme').onclick = () => {
-  const mode = document.documentElement.style.colorScheme === 'dark' ? 'light' : 'dark'
-  theme(mode)
-  save('riverTheme', mode)
-}
-
 const cards = new Map()
 let initialized = false
 
