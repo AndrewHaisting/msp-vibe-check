@@ -43,8 +43,12 @@ function anchors(sites, tiles) {
 }
 
 export function stream(parent, tools) {
-  const { compact, renderer, maps } = tools
-  const limits = costs(compact), capacity = limits.memory
+  const { compact, renderer, maps, trees } = tools
+  const pages = costs(compact)
+  const limits = trees ? {
+    memory: pages.memory + 9 * 1024 ** 2, draws: pages.draws + 56, shadows: pages.shadows + 260000,
+  } : pages
+  const capacity = limits.memory - (trees?.memory ?? 0)
   const active = new Map()
   let stable
   let frames = drawingFrames(sites)
@@ -87,6 +91,10 @@ export function stream(parent, tools) {
     const layout = ({ id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid }) =>
       JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid])
     if (next.some((site, i) => layout(site) !== layout(sites[i]))) return false
+    if (trees || replacements.some(tile => tile.trees)) {
+      const foliage = list => JSON.stringify(list.filter(t => t.trees).map(t => [t.key, t.trees]))
+      if (foliage(tiles) !== foliage(replacements)) return false
+    }
     if (tiles.some(tile => tile.land) || replacements.some(tile => tile.land)) {
       const marks = list => JSON.stringify(list.flatMap(tile => tile.land ?? []))
       if (marks(tiles) !== marks(replacements)) return false
@@ -107,6 +115,7 @@ export function stream(parent, tools) {
     search = tileIndex(tiles)
     ground.replace(fresh)
     replaceLight?.(tiles)
+    trees?.relight(tiles)
     tools.materials.riverWalk?.lampRow(tiles)
     clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
     homes = anchors(sites, tiles)
@@ -126,14 +135,18 @@ export function stream(parent, tools) {
       const range = active.has(tile.key) ? releaseDistance : approachDistance
       if (!tile.onlyGround && detailDistance(distance, position.y) < range * (tile.hold ?? 1)) candidates.push({ tile, distance })
     }
-    const far = skyline.select(cache, position, camera, limits, preparing)
-    const sheets = ground.select(surfaces, cache, camera, pixels, limits, preparing)
+    const far = skyline.select(cache, position, camera, pages, preparing)
+    const sheets = ground.select(surfaces, cache, camera, pixels, pages, preparing)
+    const grove = trees?.select(position, Math.min(3, pixels * 1.2 / renderer.domElement.height)) ??
+      { memory: 0, draws: 0, shadows: 0 }
     const selection = admission(candidates, {
       memory: capacity - far.memory - sheets.memory,
-      draws: limits.draws - far.draws - sheets.draws,
-      shadows: limits.shadows,
+      draws: limits.draws - far.draws - sheets.draws - grove.draws,
+      shadows: limits.shadows - grove.shadows,
     })
-    selection.draws += far.draws + sheets.draws
+    selection.draws += far.draws + sheets.draws + grove.draws
+    selection.shadows += grove.shadows
+    selection.grove = grove
     selection.distant = far
     const budget = { extra: limits.draws - selection.draws, distance: 0 }
     const keep = new Set(selection.admitted.map(item => item.tile.key))
@@ -185,9 +198,14 @@ export function stream(parent, tools) {
       Math.abs(stable.rotation.dot(camera.quaternion)) > .99985
     const plan = reuse ? stable.plan : select(position, pixels, camera, work)
     const { admitted, deferred, draws, shadows, distant } = plan
+    let grove = plan.grove
     if (reuse) {
       lastEye.copy(position)
       for (const row of admitted) row.distance = row.tile.box.distanceToPoint(position)
+      if (trees) {
+        const cost = trees.select(position, Math.min(3, pixels * 1.2 / renderer.domElement.height))
+        grove = cost
+      }
     }
     let unfinished = !noiseReady && admitted.length > 0
     if (!noiseReady && !jump) {
@@ -196,7 +214,8 @@ export function stream(parent, tools) {
       } while (unfinished && !noiseReady && performance.now() < deadline)
     }
     if (!reuse) stats = cache.advance(Math.max(0, deadline - performance.now()))
-    Object.assign(stats, { deferred, draws, shadows, tiles: admitted.length, fading: 0, reused: Boolean(reuse) })
+    Object.assign(stats, { deferred, draws: draws + grove.draws - plan.grove.draws, shadows, tiles: admitted.length, fading: 0, reused: Boolean(reuse) })
+    stats.grove = grove
     covered.clear()
     const blocks = []
     for (const { tile, distance } of admitted) {
@@ -273,6 +292,7 @@ export function stream(parent, tools) {
   function ready(id) {
     const key = homes.get(id)
     const job = active.get(key)
+    if (trees?.active.get(key)?.meshes.some(mesh => mesh.userData.source.page.owners.includes(id))) return true
     if (job) return Boolean(job.pieces?.some(p => p.part.id === id && p.block?.mounted))
     return Boolean(ground.active.get(key)?.meshes?.some(m => m.userData.source.page.owners.includes(id)))
   }
@@ -295,10 +315,12 @@ export function stream(parent, tools) {
         const target = tiles.find(tile => tile.key === selected)
         if (target) nearby.push(target)
       }
+      if (trees) for (const tile of tiles) if (trees.active.has(tile.key) && !nearby.includes(tile)) nearby.push(tile)
       const summaries = nearby.map(tile => {
         const job = active.get(tile.key)
         const sheets = ground.active.get(tile.key)
-        const visible = sheets?.meshes ?? []
+        const grove = trees?.active.get(tile.key)
+        const visible = [...(sheets?.meshes ?? []), ...(grove?.meshes.filter(mesh => mesh.visible) ?? [])]
         const mounted = Boolean(job ? job.pieces?.every(p => p.block?.mounted) : visible.length)
         let triangles = visible.reduce((n, m) => n + m.userData.source.page.triangles, 0)
         let enabled = visible.length
@@ -313,11 +335,11 @@ export function stream(parent, tools) {
           }
         }
         return { key: tile.key, clip: tile.clip, min: tile.box.min.toArray(), max: tile.box.max.toArray(), layers: tile.layers,
-          mounted, admitted: Boolean(job || sheets), enabled, triangles, draws: tile.draws + (tile.sheets?.draws ?? 0),
-          shadows: tile.shadows, memory: tile.baseMemory + (tile.sheets?.memory ?? 0) }
+          mounted, admitted: Boolean(job || sheets || grove), enabled, triangles, draws: tile.draws + (tile.sheets?.draws ?? 0) + (grove?.levels.length ?? 0),
+          shadows: tile.shadows + (grove?.shadows ?? 0), memory: tile.baseMemory + (tile.sheets?.memory ?? 0) + (grove?.memory ?? 0) }
       })
       const owners = new Set(nearby.flatMap(tile => tile.layers))
-      return { ...this.stats, capacity, limits, tiles: summaries, sites: [...owners].map(id => {
+      return { ...this.stats, capacity: limits.memory, limits, tiles: summaries, sites: [...owners].map(id => {
         const pages = new Map()
         let triangles = 0, admitted = false
         for (const job of active.values()) {
@@ -342,6 +364,13 @@ export function stream(parent, tools) {
             }
           }
         }
+        if (trees) for (const grove of trees.active.values()) for (const mesh of grove.meshes) {
+          const { page } = mesh.userData.source
+          if (!page.owners.includes(id)) continue
+          admitted = true
+          pages.set(page.url, { url: page.url, tier: page.tier, bytes: page.memory })
+          if (mesh.visible) triangles += page.triangles
+        }
         const { bounds } = frames.get(id)
         return { id, min: bounds.slice(0, 3), max: bounds.slice(3), mounted: ready(id), admitted, triangles,
           pages: pages.size, resources: [...pages.values()], meshBytes: [...pages.values()].reduce((a, b) => a + b.bytes, 0) }
@@ -356,6 +385,7 @@ export function stream(parent, tools) {
           if (mesh.visible && mesh.userData.opacity && mesh.userData.source) mesh.raycast(ray, hits)
         }
       }
+      trees?.inspect(ray, hits)
       ground.inspect(ray, hits)
       skyline.inspect(ray, hits)
       if (!hits.length) return
@@ -389,6 +419,11 @@ export function stream(parent, tools) {
       if (!pending || performance.now() - start < 300) return idle
       return { state: 'loading', remaining: stats.waiting }
     },
-    get stats() { return { ...stats, ...cache.stats() } },
+    get stats() {
+      const usage = cache.stats()
+      usage.memory += trees?.memory ?? 0
+      usage.peak += trees?.memory ?? 0
+      return { ...stats, ...usage }
+    },
   }
 }

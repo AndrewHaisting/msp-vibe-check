@@ -1,7 +1,6 @@
 import { ground } from './geography/ground.js'
 import { westIsland } from './geography/island-grade.js'
 import { onStrip } from './geography/lines.js'
-import { parkTrees } from './parkway/canopy.js'
 import { first } from './geography/parkway.js'
 import { railOffset, roadside } from './geography/rail-bed.js'
 import { woodland } from './river/woodland.js'
@@ -12,10 +11,7 @@ import plan from './plan.json'
 import { fittedForest } from './grove.js'
 import { interiorTrees } from './east-approach.js'
 import { shore, canopy, bed } from './river/shore.js'
-import { foliage, barkMaterial } from './leaves.js'
-import spraysURL from './assets/sprays.webp'
-import barkURL from './assets/bark.webp'
-import bladesURL from './assets/blades.webp'
+import { foliage, barkMaterial } from './library/leaves.js'
 
 const { sin, cos, PI } = Math
 const up = V(0, 1, 0)
@@ -203,9 +199,7 @@ function plant(tree) {
   }
 }
 
-export function riparianForest(scene, texture) {
-  const [atlas, bark, blades] = [spraysURL, barkURL, bladesURL].map(texture)
-  atlas.anisotropy = 2
+export function riparianForest(scene, { atlas, bark, blades }) {
   const time = { value: 0 },
     night = { value: 0 }
   const stands = new Map()
@@ -245,6 +239,5 @@ export function riparianForest(scene, texture) {
   }
   interiorTrees(tree)
   finish()
-  foliage(scene, parkTrees(scene, wood, time), atlas, blades, time, night, true)
   return foliage(scene, stands, atlas, blades, time, night)
 }

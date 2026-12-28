@@ -15,7 +15,7 @@ import { crossings } from './reach.js'
 import { riparianForest } from './trees.js'
 import { city } from './city.js'
 
-export function landscape(scene, m, texture, maps, shadows, night) {
+export function landscape(scene, m, texture, maps, shadows, night, foliage) {
   const { geo } = terrain(scene, maps, shadows, night)
   scene.userData.gravel = m.gravel
   clearStrips()
@@ -38,7 +38,7 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
-  const animate = riparianForest(scene, texture)
+  const animate = riparianForest(scene, foliage)
   works.shade.value = scene.userData.woodlandShade
   banks(scene, m, texture)
   const stones = talus(scene, geo)

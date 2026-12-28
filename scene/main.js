@@ -9,7 +9,9 @@ import { netting } from './library/netting.js'
 import { cascade } from './library/cascade.js'
 import { amber } from './library/amber.js'
 import { district } from './river/survey.js'
-import { programs } from './engine/catalog.js'
+import { treeMaps } from './library/leaves.js'
+import { treeCover } from './engine/groves.js'
+import { programs, tiles } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
 import { stream } from './engine/stream.js'
 import { walkways } from './geography/floors.js'
@@ -57,8 +59,10 @@ export async function createWorld(renderer) {
   sky.update(0, true)
   const { root, release, primeShapes, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
-  const land = landscape(local, m, texture, maps, shadows, phase)
-  Object.assign(finishes, local.userData.sections, promenade(m, phase, clock), lampLight(phase), {
+  const foliage = treeMaps(texture)
+  const land = landscape(local, m, texture, maps, shadows, phase, foliage)
+  const trees = treeCover(local, tiles, foliage, clock, phase)
+  Object.assign(finishes, trees?.materials, local.userData.sections, promenade(m, phase, clock), lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase),
     print: local.userData.print, netting: netting(local, phase),
@@ -70,7 +74,7 @@ export async function createWorld(renderer) {
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
   const floors = walkways(local.userData.ground)
-  const districts = stream(local, { renderer, sun, cover, maps: surfaces, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
+  const districts = stream(local, { renderer, trees, sun, cover, maps: surfaces, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   draw.compile(scene, lens)

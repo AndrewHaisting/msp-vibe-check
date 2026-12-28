@@ -122,7 +122,7 @@ function cut(part, span, world, width, cell) {
   for (const [tile, slice] of pieces) tile.rows.push(slice.row())
 }
 
-export function divide(site, { parts, placements, lettering, walks = [], emitters = [], rowLights = [], imprints = [], primitives = [], marks = [], decks = [] }, width = tileWidth) {
+export function divide(site, { parts, placements, lettering, walks = [], emitters = [], rowLights = [], imprints = [], trees = [], primitives = [], marks = [], decks = [] }, width = tileWidth) {
   if (!(width > 0 && Number.isFinite(width))) throw Error('Invalid tile width')
   const { world, local } = frame(site)
   const cells = new Map()
@@ -182,6 +182,13 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
   paintPaths(marks, width, cell)
   for (const item of placements) at(item.at).placements.push(item)
   for (const label of lettering) at(label.args[1]).lettering.push(label)
+  for (const { at: point, ...tree } of trees) {
+    const tile = at(point)
+    const [x, z] = world(point[0], point[2])
+    const origin = [x, point[1], z].map(n => Math.round(n * 100))
+    tile.trees ??= []
+    tile.trees.push({ ...tree, origin, owner: site.id })
+  }
   for (const { at: point, ...stamp } of imprints) {
     const tile = at(point)
     const [x, z] = world(point[0], point[2])

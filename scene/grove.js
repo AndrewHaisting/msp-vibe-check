@@ -1,3 +1,4 @@
+import { branches } from './library/branches.js'
 import * as T from 'three'
 import { seedRandom, V } from './model.js'
 import grove from './grove.json'
@@ -10,30 +11,6 @@ const colors = {
   arch: [0x69833d, 0x505d2b, 0x4c603b],
   trail: [0x6f8541, 0x617445, 0x69703a],
   bare: [0x777444],
-}
-
-export function branches(origin, encoded) {
-  const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0))
-  const data = new DataView(bytes.buffer)
-  const coords = [V(...origin)]
-  const nodes = [coords[0].clone().multiplyScalar(0.01)]
-  const limbs = []
-  for (let offset = 0; offset < data.byteLength; offset += 8) {
-    const parent = data.getUint16(offset, true)
-    const tip = coords[parent]
-      .clone()
-      .add(V(data.getInt8(offset + 2), data.getInt8(offset + 3), data.getInt8(offset + 4)))
-    coords.push(tip)
-    const p = tip.clone().multiplyScalar(0.01)
-    nodes.push(p)
-    limbs.push({
-      a: nodes[parent],
-      p,
-      radius: data.getUint16(offset + 5, true) * 0.001,
-      density: data.getUint8(offset + 7),
-    })
-  }
-  return limbs
 }
 
 function twigs(stem, barkTint, p, towards, density, twist, n, random) {

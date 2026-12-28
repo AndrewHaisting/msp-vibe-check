@@ -16,7 +16,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = [], claims = []
-  const emitters = [], rowLights = [], imprints = []
+  const emitters = [], rowLights = [], imprints = [], trees = []
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
     const file = typeof builders[0] === 'string' ? builders.shift() : ''
@@ -44,6 +44,11 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         return item
       }
       make.model = model
+      make.tree = (at, tree) => {
+        if (at.length !== 3 || !at.every(Number.isFinite) || !Number.isInteger(tree.seed) || !tree.form || !tree.data)
+          throw Error('Invalid surveyed tree in ' + trace())
+        trees.push({ ...tree, at, source: trace() })
+      }
       make.imprint = (at, shape, surface, data) => {
         if (at.length !== 3 || !at.every(Number.isFinite) || !surface)
           throw Error('Invalid surface imprint in ' + trace())
@@ -76,5 +81,5 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   }
   recipe(group)
   print.finish()
-  return { packets, fixtures, emitters, rowLights, imprints, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
+  return { packets, fixtures, emitters, rowLights, imprints, trees, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
 }

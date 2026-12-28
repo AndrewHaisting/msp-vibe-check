@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { toSun } from '../environment/sky.js'
-import { gust } from '../environment/wind.js'
+import { toSun } from './sky.js'
+import { gust } from './wind.js'
 
 const project = `
   uniform vec3 sunDirection;

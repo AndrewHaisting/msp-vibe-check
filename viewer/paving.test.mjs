@@ -170,7 +170,9 @@ test('the survey overlay follows the pavement, slope and fade on both sides of a
   layer.update(lens.position, work)
   for (const mesh of scene.children) {
     const { normal, uv, position, tileOpacity } = mesh.geometry.attributes
-    assert.ok(tileOpacity.getX(0) > 0 && tileOpacity.getX(0) < 1)
+    assert.equal(tileOpacity.getX(0), 0)
+    assert.ok(tileOpacity.getY(0) > 0 && tileOpacity.getY(0) < 1)
+    assert.equal(tileOpacity.getY(0), Math.fround(mesh.userData.opacity))
     assert.equal(mesh.userData.overlay.source, mesh.geometry)
     assert.ok(mesh.userData.overlay.visible)
     assert.equal(mesh.material, materials.slabs)
@@ -185,7 +187,10 @@ test('the survey overlay follows the pavement, slope and fade on both sides of a
   }
   assert.equal(scene.children.length, 2)
   layer.update(new Vector3(0, 2, 2), { ...work, preparing: true })
-  assert.ok(scene.children.every(mesh => mesh.geometry.attributes.tileOpacity.getX(0) === 1 && !mesh.userData.overlay.visible))
+  for (const mesh of scene.children) {
+    assert.deepEqual([...mesh.geometry.attributes.tileOpacity.array], [0, 1])
+    assert.equal(mesh.userData.overlay.visible, false)
+  }
   layer.reset()
   assert.equal(scene.children.length, 0)
 })

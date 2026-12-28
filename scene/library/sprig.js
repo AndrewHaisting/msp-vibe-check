@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { V, seedRandom } from './model.js'
+import { V, seedRandom } from '../model.js'
 
 const petioles = [
   [0.568, 0.078],

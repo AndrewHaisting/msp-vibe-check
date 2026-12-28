@@ -117,7 +117,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
       meshes: batches(cell.primitives), marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
-      imprints: cell.imprints, placements, lettering, pages: pages.filter(page => used.has(page.model)),
+      trees: cell.trees, imprints: cell.imprints, placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
       atlas: boxes.some(room => overlaps(local, room)) ? atlas : undefined,
@@ -204,7 +204,7 @@ export function planTiles(records) {
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
-  const land = [], walks = [], rowLights = []
+  const land = [], walks = [], rowLights = [], trees = []
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   for (const input of inputs) for (const { layout } of input.meshes ?? []) {
@@ -227,9 +227,14 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     base += page.memory
   }
   for (const [i, { fixtures }] of layers.entries()) {
-    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, ...input } = inputs[i]
+    const { surfaces, meshes, marks, light, distant, decks, rowLights: lamps, trees: grove, ...input } = inputs[i]
     if (decks) walks.push(...decks)
     if (lamps) rowLights.push(...lamps)
+    if (grove) {
+      trees.push(...grove)
+      for (const surface of ['branch', 'pocket', 'spray', 'sprig']) programs.add('shape/color/' + surface)
+      programs.add('shape/mesh/treeBark')
+    }
     if (marks) land.push([input.id, marks])
     if (distant) shapes.push(distant)
     const included = new Map()
@@ -280,7 +285,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const hold = Math.max(...layers.map(layer => layer.hold ?? 1))
   const tile = { key, clip, bounds, hold: hold > 1 ? hold : undefined, layers: layers.map(l => l.id), type: 'tile', sheets, onlyGround, light, url, bytes: data.length,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
-    rowLights: rowLights.length ? rowLights : undefined,
+    rowLights: rowLights.length ? rowLights : undefined, trees: trees.length ? trees : undefined,
     land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }
 }

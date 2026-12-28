@@ -3,7 +3,7 @@ import { prepareShadow } from '../library/depth.js'
 import { skyDome, toSun } from './sky.js'
 import { river } from '../water.js'
 import { stableShadows } from './shadows.js'
-import { canopyLight } from '../parkway/dapple.js'
+import { canopyLight } from './dapple.js'
 
 export function atmosphere(scene, renderer, maps, night, illumination) {
   const sun = new T.DirectionalLight(0xffe2b4, 4.2)
@@ -13,6 +13,7 @@ export function atmosphere(scene, renderer, maps, night, illumination) {
   sun.castShadow = true
   sun.layers.enable(3)
   sun.shadow.camera.layers.enable(1)
+  sun.shadow.camera.layers.enable(3)
   Object.assign(sun.shadow.camera, { left: -232, right: 310, bottom: -121, top: 127, near: 3, far: 637 })
   const shadowWidth = Math.min(4096, renderer.capabilities.maxTextureSize)
   prepareShadow(sun.shadow, shadowWidth, shadowWidth / 2)

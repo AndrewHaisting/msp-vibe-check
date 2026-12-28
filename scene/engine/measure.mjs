@@ -1,3 +1,5 @@
+import { Box3, Vector3 } from 'three'
+import { pathTree } from '../library/path-tree.js'
 import { left, top, width } from '../geography/path-light.js'
 import { visitPoints } from './primitives.mjs'
 import { clippedArea, frame } from './grid.mjs'
@@ -46,7 +48,7 @@ export function modelBounds(pages) {
   return result
 }
 
-export function measure(site, { rows, primitives, marks, pixels, placements, lettering, clip, walks, emitters, rowLights, imprints, graded, decks }, sizes) {
+export function measure(site, { rows, primitives, marks, pixels, placements, lettering, clip, walks, emitters, rowLights, imprints, trees, graded, decks }, sizes) {
   const { world, local } = frame(site)
   const box = emptyBox(), bounds = emptyBox()
   function point(x, y, z) {
@@ -60,6 +62,24 @@ export function measure(site, { rows, primitives, marks, pixels, placements, let
       point(part.position[i], part.position[i + 1], part.position[i + 2])
   }
   for (const entry of primitives ?? []) visitPoints(entry, point)
+  for (const tree of trees ?? []) {
+    const { fine, coarse, ...crowns } = pathTree(tree)
+    const area = new Box3(), sample = new Box3()
+    for (const stem of [fine, coarse]) {
+      stem.computeBoundingBox()
+      area.union(stem.boundingBox)
+    }
+    const unit = new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1))
+    for (const [kind, parts] of Object.entries(crowns)) {
+      unit.max.y = kind === 'leaves' ? 1.8 : 1
+      for (const { matrix } of parts) area.union(sample.copy(unit).applyMatrix4(matrix))
+    }
+    for (const u of [area.min.x, area.max.x]) for (const v of [area.min.z, area.max.z]) {
+      const [x, z] = local(u, v)
+      point(x, area.min.y, z)
+      point(x, area.max.y, z)
+    }
+  }
   for (const { origin: [u, y, v] } of imprints ?? []) {
     const [x, z] = local(u, v)
     point(x, y, z)
