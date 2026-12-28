@@ -1,18 +1,19 @@
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#f5f6f8, #121214);
-  --surface: light-dark(#fff, #1c1c1f);
-  --hover: light-dark(#eceef2, #29292d);
-  --line: light-dark(#dce0e6, #333337);
-  --ink: light-dark(#191a1d, #f1f1f3);
-  --copy: light-dark(#414349, #d2d2d6);
-  --muted: light-dark(#60636b, #a7a7af);
-  --accent: light-dark(#195db4, #83b5ff);
-  --green: light-dark(#0f7b4e, #53be81);
-  --orange: light-dark(#a45c04, #edb55d);
-  --red: light-dark(#bd3441, #ff8989);
+  color-scheme: dark;
+  --bg: #121214;
+  --surface: #1c1c1f;
+  --hover: #29292d;
+  --line: #333337;
+  --ink: #f1f1f3;
+  --copy: #d2d2d6;
+  --muted: #a7a7af;
+  --accent: #83b5ff;
+  --green: #53be81;
+  --orange: #edb55d;
+  --red: #ff8989;
   --tint: color-mix(in srgb, var(--accent) 9%, var(--surface));
-  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 16px/1.5 "Geist", system-ui, -apple-system, sans-serif;
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -31,21 +32,19 @@ img { display: block; width: 100% }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%) }
 .icon { display:block; flex:none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .shell { width: min(1224px, 92%); margin-inline: auto }
-.tools, .run-title, h1,
+.run-title, h1,
 .entry-top, .pager, .kind, .pager a, .back { display: flex; align-items: center }
 .pager { justify-content:space-between }
-.tools { justify-content:flex-end; gap:10px; padding:16px 0 }
 #sync:not(:empty) { display:block; padding-top:12px; color:var(--orange); font-size:14px }
 .icon-button { width: 38px; height: 36px; display: grid; place-items: center; border-radius: 7px; color: var(--muted) }
 .icon-button:hover { color: var(--ink); background: var(--hover) }
-#theme .icon { width: 20px; height: 20px }
 main { padding-bottom: 64px }
 h1 { font-size:28px; line-height:1.25; letter-spacing:-.025em; font-weight:600 }
 .message { color: var(--muted); text-align: center; padding: 56px 18px }
 .message a, .back:hover { color: var(--accent) }
 .error { color: var(--red) }
 
-#cards { display:grid; align-items:start; justify-content:center; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),396px)); gap:18px }
+#cards { padding-top:24px; display:grid; align-items:start; justify-content:center; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),396px)); gap:18px }
 .card { display:flex; flex-direction:column; padding:22px; background:var(--surface); border:1px solid var(--line); border-radius:15px; min-width:0 }
 .card h2 { font-size:20px; font-weight:600; line-height:1.35; letter-spacing:-.015em; overflow-wrap:anywhere }
 .card a { border-radius:5px }
@@ -104,7 +103,7 @@ h1 { font-size:28px; line-height:1.25; letter-spacing:-.025em; font-weight:600 }
 .result,.next { border-radius:12px; padding:16px }
 .result {
   position:relative; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;
-  background:light-dark(var(--surface), #27272b);
+  background:#27272b;
   box-shadow:0 1px 3px #0002, 0 2px 6px #0001;
   transition:box-shadow .18s ease-out, transform .18s ease-out;
 }
@@ -123,7 +122,7 @@ h1 { font-size:28px; line-height:1.25; letter-spacing:-.025em; font-weight:600 }
   to { clip-path:circle(145% at var(--origin)); opacity:0 }
 }
 .finished { display:block }
-.next { background:light-dark(var(--bg), color-mix(in srgb, var(--bg) 60%, var(--surface))); color:var(--muted) }
+.next { background:color-mix(in srgb, var(--bg) 60%, var(--surface)); color:var(--muted) }
 .next-title { font-size:17px; line-height:1.4; font-weight:500; letter-spacing:-.01em }
 .task-label { display:flex; gap:6px; align-items:center; margin-bottom:4px; font-weight:500 }
 .task-label .icon { width:16px; height:16px; stroke-width:2 }
@@ -165,7 +164,7 @@ h1 { font-size:28px; line-height:1.25; letter-spacing:-.025em; font-weight:600 }
 [data-metric="decisions"],.result.decision,.kind.decision { --category:var(--accent) }
 [data-metric="research"],.result.study,.kind.study { --category:var(--orange) }
 .counter .icon { color:var(--category, var(--muted)); width:20px; height:20px }
-[data-metric="commits"] span, .kind.commit, .finished code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace }
+[data-metric="commits"] span, .kind.commit, .finished code { font-family:var(--mono) }
 .kind { color:var(--category, var(--copy)); font-weight:550 }
 .counter span { color:var(--category, var(--muted)) }
 .counter span,
@@ -271,7 +270,6 @@ td:last-child { text-align:right }
   .card { padding:16px }
 }
 @media(max-width:640px){
-  .tools { padding:12px 0 }
   .shell { width:calc(100% - 32px) }
 }
 @media(max-width:380px) {
@@ -338,7 +336,7 @@ dialog { padding:0; max-width:none; max-height:94dvh; color:var(--ink); backgrou
 #markdown :is(p,pre,ul,ol,blockquote) { margin:0 0 16px }
 #markdown li + li { margin-top:4px }
 #markdown blockquote { padding-left:1em; border-left:4px solid var(--line); color:var(--muted) }
-#markdown code { font: .87em/1.5 ui-monospace,monospace; background:var(--hover); padding:.2em .4em; border-radius:5px }
+#markdown code { font: .87em/1.5 var(--mono); background:var(--hover); padding:.2em .4em; border-radius:5px }
 #markdown pre { padding:16px; background:var(--bg); border-radius:8px; overflow:auto }
 #markdown pre code { padding:0; background:none }
 #markdown table { display:block; overflow:auto; table-layout:auto }
@@ -356,7 +354,7 @@ dialog { padding:0; max-width:none; max-height:94dvh; color:var(--ink); backgrou
 #primary { align-items:end; grid-template-columns:repeat(3,minmax(0,1fr)) }
 #extra { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--line); padding-top:16px }
 #filters label { font-size:13px; color:var(--muted); font-weight:500 }
-#filters select, #more { display:block; width:100%; font:400 14px system-ui,sans-serif; height:38px; padding:0 10px; cursor:pointer; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:7px; text-overflow:ellipsis }
+#filters select, #more { display:block; width:100%; font:inherit; font-size:14px; height:38px; padding:0 10px; cursor:pointer; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:7px; text-overflow:ellipsis }
 #filters select { margin-top:5px }
 #filters select.selected { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 50%,var(--line)) }
 #filters select:disabled { opacity:.55; cursor:default }
