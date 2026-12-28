@@ -49,6 +49,7 @@ export function markers(scene, night) {
     const geo = new T.BufferGeometry()
     const data = new T.InterleavedBuffer(new Float32Array(vertices), 6)
     geo.setAttribute('position', new T.InterleavedBufferAttribute(data, 3, 0))
+    geo.setAttribute('surveyAt', geo.attributes.position)
     geo.setAttribute('uv', new T.InterleavedBufferAttribute(data, 2, 3))
     geo.setAttribute('emission', new T.InterleavedBufferAttribute(data, 1, 5))
     geo.setIndex(faces)

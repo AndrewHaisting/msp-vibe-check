@@ -14,14 +14,16 @@ function surveyFrame([x, z, dx = 0, dz = 1], [u, v], heading) {
 }
 
 export function sections(geometry, origin, heading, {
-  survey, range = 0, riveted = false, water = level(...(survey ?? origin)), cast = true, reflect = !range,
+  survey, motion, range = 0, riveted = false, water = level(...(survey ?? origin)), cast = true, reflect = !range,
 } = {}, span) {
   const frame = survey && surveyFrame(survey, origin, heading)
   const direction = new Vector3(), point = new Vector3()
   const matrix = new Matrix4(), color = new Color()
   const axis = new Vector3(), side = new Vector3(), rise = new Vector3()
   const d1 = new Vector3(), d2 = new Vector3(), normal = new Vector3(), center = new Vector3()
+  if (motion && (survey || range || riveted)) throw Error('A moving section needs its own local frame')
   const boxes = { surface: 'section', instance: 'box', attributes: metal, range, cast, reflect }
+  if (motion) Object.assign(boxes, { motion, resident: true, cast: false, surface: 'vehicle' })
   const plates = { ...boxes, surface: 'riveted' }
   const profiles = { surface: 'profile', attributes: masonry, cast, reflect: true }
   function save(tint, light = 1, glow = 0, stone = 0) {
@@ -30,6 +32,7 @@ export function sections(geometry, origin, heading, {
     matrix.toArray(data)
     color.set(tint).toArray(data, 16)
     data.set([glow, light, stone, water], 19)
+    if (motion && stone < 0) throw Error('Moving sections use the standard finish')
     geometry(riveted || stone < 0 ? plates : boxes, data)
   }
   function box(tint, u, y, t, w, h, d, light, glow, stone) {
@@ -114,5 +117,6 @@ export function sections(geometry, origin, heading, {
     if (!(width > 0 && length > 0)) throw Error('Invalid span')
     span(x, z, dx / length, dz / length, width, height)
   }
+  if (motion) return { box, beam, lamp }
   return { box, beam, lamp, loft, panel, water, shadow }
 }

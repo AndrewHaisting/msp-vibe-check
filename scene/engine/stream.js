@@ -29,6 +29,7 @@ function costs(compact) {
 
 export function stream(parent, tools) {
   const { compact, renderer, maps, trees, resident } = tools
+  const inkBudget = 20 * 1024 ** 2
   const fixed = resident?.cost ?? { memory: 0, draws: 0, shadows: 0 }
   const forest = resident?.forest
   const pages = costs(compact)
@@ -47,8 +48,12 @@ export function stream(parent, tools) {
   let homes = anchors(sites, tiles)
   const cache = pool({
     fetch: (page, signal) => page.type === 'material' ? maps.request(page, signal) : unpack(page.url, embedded, signal),
-    decode: (page, data) => page.type === 'material' ? maps.install(page, data) : geometry(page, data),
-    capacity,
+    decode(page, data) {
+      if (page.type === 'material') return maps.install(page, data)
+      if (page.type === 'ink') return tools.materials.print.paint(JSON.parse(new TextDecoder().decode(data)))
+      return geometry(page, data)
+    },
+    capacity, inkBudget,
   })
   const skyline = horizon(parent, tools, distant)
   const ground = surfaceLayer(parent, tools, visibility(parent, renderer))
@@ -137,7 +142,7 @@ export function stream(parent, tools) {
       memory: capacity - far.memory - sheets.memory,
       draws: limits.draws - fixed.draws - far.draws - sheets.draws - grove.draws,
       shadows: limits.shadows - fixed.shadows - far.shadows - grove.shadows,
-    })
+    }, Math.min(3, pixels * 1.2 / renderer.domElement.height))
     selection.draws += fixed.draws + far.draws + sheets.draws + grove.draws
     selection.shadows += fixed.shadows + far.shadows + grove.shadows
     selection.grove = grove
@@ -344,7 +349,7 @@ export function stream(parent, tools) {
           shadows: tile.shadows + (fixed?.shadows ?? 0) + (grove?.shadows ?? 0), memory: tile.baseMemory + (fixed?.memory ?? 0) + (tile.sheets?.memory ?? 0) + (grove?.memory ?? 0) }
       })
       const owners = new Set(nearby.flatMap(tile => tile.layers))
-      return { ...this.stats, capacity: limits.memory, limits, tiles: summaries, sites: [...owners].map(id => {
+      return { ...this.stats, capacity: limits.memory + inkBudget, limits: { ...limits, inkBudget }, tiles: summaries, sites: [...owners].map(id => {
         const pages = new Map()
         let triangles = 0, admitted = false
         for (const job of active.values()) {
@@ -355,6 +360,7 @@ export function stream(parent, tools) {
             const page = mesh.userData.source?.page
             if (!page) continue
             pages.set(page.url, { url: page.url, model: page.model, tier: page.tier, bytes: page.memory })
+            if (page.ink) pages.set(page.ink.url, { url: page.ink.url, tier: page.tier, bytes: page.ink.memory })
             if (mesh.visible) triangles += page.triangles * (page.model ? mesh.count : 1)
           }
         }

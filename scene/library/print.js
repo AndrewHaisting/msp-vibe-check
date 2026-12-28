@@ -8,10 +8,11 @@ import { hazeGLSL } from '../environment/haze.js'
 
 const vertexShader = `
   attribute float emission;
+  attribute vec3 surveyAt;
   varying vec3 site;
   varying vec3 sheet;
   void main() {
-    site=(modelMatrix*vec4(position,1.)).xyz;
+    site=surveyAt;
     sheet=vec3(uv,emission);
     gl_Position=projectionMatrix*(viewMatrix*vec4(site,1.));
   }`

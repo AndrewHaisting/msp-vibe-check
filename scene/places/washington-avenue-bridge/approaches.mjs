@@ -7,16 +7,12 @@ import {
   eastEnd,
   crossGrade,
   terraceGrade,
-  universityFrame,
-} from '../geography/campus.js'
-import { plazaPoint } from '../geography/museum-site.js'
-import { markStrip } from '../geography/lines.js'
-import { trim } from '../library/craft.js'
-import { deckFloor } from '../geography/floors.js'
-import { globe } from './campus-rail.js'
+} from '../../geography/campus.js'
+import { plazaPoint } from '../../geography/museum-site.js'
+import { globe } from './promenades.mjs'
 
-function eastCut(works, skin) {
-  const site = works.site('Washington Avenue · transit cut', ...universityFrame)
+function eastCut({ make, landscape }, skin) {
+  const site = make.sections()
   const at = (d, t, h = 0) => [transitLane(d, t), approachLevel(t) + h, t]
   const line = [
     -175,
@@ -57,7 +53,7 @@ function eastCut(works, skin) {
       const [x, , z] = onCampus(transitLane(0, t), t)
       return { x, z }
     }
-    markStrip(p(prev), p(t), 12.2)
+    landscape.clear(p(prev), p(t), 12.2)
     for (const side of [-1, 1]) {
       const beam = (tint, d, h, w, z, g, b, m) =>
         site.beam(tint, at(side * d, prev, h), at(side * d, t, h), w, z, g, b, m)
@@ -96,13 +92,13 @@ function eastCut(works, skin) {
       }
     }
   }
-  deckFloor(rows)
+  make.deck(rows)
   site.loft(0x9b9489, bed, 0.813, 0, 3)
-  site.finish()
 }
 
-export function doorsteps(works, site, skin) {
-  const details = works.site('West Bank Plaza · railings', ...universityFrame)
+export function doorsteps(context, site, skin) {
+  const { make, landscape } = context
+  const details = make.sections({ range: 176 })
   function point(u, t) {
     const [x, , z] = onCampus(u, t)
     return { x, z }
@@ -123,9 +119,9 @@ export function doorsteps(works, site, skin) {
       if (last != null) skin.connect(last, next)
       extent.push([surface(0), surface(width)])
       last = next
-      markStrip(point(u, t), point(v, z), 2.62)
+      landscape.clear(point(u, t), point(v, z), 2.62)
     }
-    deckFloor(extent)
+    make.deck(extent)
     site.loft(0xbeb09f, profile, 0.961, 0, 3)
     for (let i = 1; i < profile.length; i++) {
       const [a, b] = [profile[i - 1][0], profile[i][0]]
@@ -134,7 +130,7 @@ export function doorsteps(works, site, skin) {
       for (let j = 1; j < r / 3; j++) {
         const sample = (p, q) =>
           point(p[0] + ((q[0] - p[0]) * j) / (r / 3), p[2] + ((q[2] - p[2]) * j) / (r / 3))
-        markStrip(sample(a, b), sample(c, d), 2.39)
+        landscape.clear(sample(a, b), sample(c, d), 2.39)
       }
       if (back) {
         for (const [p, q] of [
@@ -224,8 +220,8 @@ export function doorsteps(works, site, skin) {
       }
     }
   }
-  eastCut(works, skin)
-  markStrip(point(0, 182), point(0, 259), 20.2)
+  eastCut(context, skin)
+  landscape.clear(point(0, 182), point(0, 259), 20.2)
   const west = [
     [-14.21, 12.88, westEnd],
     [-15.53, 15.41, 265.86],
@@ -454,13 +450,12 @@ export function doorsteps(works, site, skin) {
       if (i % 3 === 0 || i === 14) site.beam(0x9b938d, flight(i, d, -0.081), flight(i, d, 1.093), 0.071)
     }
   }
-  deckFloor(rows)
-  markStrip(point(-13.367, -218), point(-5.45, -253.1), 2.71)
+  make.deck(rows)
+  landscape.clear(point(-13.367, -218), point(-5.45, -253.1), 2.71)
   for (let j = 0; j < 5; j++) {
     const v = -218.6 - j * 5.23
     const corner = (z, h) => [transitLane(-15.175, z), approachLevel(z) + h, z]
     site.beam(0xb69c80, corner(v, 0.718), corner(v - 5.23, 0.718), 0.499, 1.593, 1, 0.035, 2.34)
     site.beam(0xd8cbbc, corner(v, 1.553), corner(v - 5.23, 1.553), 0.615, 0.137, 1, 0.035)
   }
-  trim(details, 176)
 }

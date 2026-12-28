@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { retention } from './pool.js'
 import { advanceReveal } from './reveal.js'
 import { approachDistance, releaseDistance } from './space.js'
 import { finishes } from './catalog.js'
@@ -88,11 +89,12 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
 
   function request(row, pool, priority) {
     row.entry = pool.want(row.page, priority)
-    if (row.page.pattern) row.pattern = pool.want(row.page.pattern, priority)
+    const asset = row.page.pattern ?? row.page.ink
+    if (asset) row.asset = pool.want(asset, priority)
   }
 
   function available(row) {
-    return row.entry?.value && !row.entry.blocked && (!row.pattern || row.pattern.value && !row.pattern.blocked)
+    return row.entry?.value && !row.entry.blocked && (!row.asset || row.asset.value && !row.asset.blocked)
   }
 
   function select(pool, position, pixels, camera, budget) {
@@ -105,13 +107,14 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
         continue
       }
       const model = models.get(page.model)
-      const depth = (model?.bounds ?? row.bounds).distanceToPoint(eye)
+      const local = (model?.bounds ?? row.bounds).distanceToPoint(eye)
+      const depth = page.range && page.cast && !model ? Math.max(budget.distance, local) : local
       const priority = page.tier * 10000 + depth
-      const reach = page.range ? page.range * Math.min(3, pixels * 1.2 / renderer.domElement.height) * hold :
+      const reach = page.range ? page.range * Math.min(3, pixels * 1.2 / renderer.domElement.height) * (page.ink ? 1 : hold) :
         page.error * density * (model ? model.scale / page.size : 1)
       const projected = reach / Math.max(.05, depth)
       const cost = model?.cells.length ?? 1
-      if (projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
+      if (projected >= (row.meshes ? retention : 1) && budget.extra >= cost) {
         budget.extra -= cost
         if (!model) row.reach = reach
         request(row, pool, priority)
@@ -128,7 +131,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     const key = page.lighting ? 'instance/hardware' : page.model ? 'instance/' + page.surface : page.surface
     row.meshes = []
     for (const items of instances) {
-      const mesh = assemble(page, entry.value, materials[key], items, row.pattern?.value)
+      const mesh = assemble(page, entry.value, materials[key], items, row.asset?.value)
       mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light?.uniforms
       mesh.userData.source = { page, site: site.id, tile: site.key, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
@@ -228,7 +231,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       if (row.page.tier && !row.page.model) {
         if (advanceReveal(row, work.preparing)) fading = true
         const projected = row.reach / Math.max(.05, row.bounds.distanceToPoint(eye))
-        amount = Math.min(amount, row.opacity, T.MathUtils.smoothstep(projected, .7, 1))
+        amount = Math.min(amount, row.opacity, T.MathUtils.smoothstep(projected, retention, 1))
       }
       if (row.page.variant) row.amount = amount
       else for (const mesh of row.meshes) showShape(mesh, amount)

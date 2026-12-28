@@ -1,4 +1,4 @@
-import { masonry, vertexShader, fragmentShader } from '../library/masonry.js'
+import { masonry } from '../library/masonry.js'
 import { silhouette, stations } from './silhouette.js'
 import * as T from 'three'
 import { FloatRows } from '../records.js'
@@ -12,8 +12,8 @@ const matrix = new T.Matrix4(),
   color = new T.Color()
 export function workshop(scene) {
   const night = { value: 0 }
-  const { shade, material, riveted } = masonry(scene, night)
-  scene.userData.sections = { section: material, profile: material, riveted }
+  const { shade, material, riveted, vehicle } = masonry(scene, night)
+  scene.userData.sections = { section: material, profile: material, riveted, vehicle }
   const shadows = []
   function site(name, x, z, dx = 0, dz = 1) {
     const length = Math.hypot(dx, dz)
@@ -119,28 +119,14 @@ export function workshop(scene) {
         b = previous
       }
     }
-    function finish(clip, castsSun = true) {
+    function finish(castsSun = true) {
       const geo = new T.BoxGeometry()
       geo.setAttribute('finish', new T.InstancedBufferAttribute(finishes.pack(), 4))
-      const surface = clip
-        ? new T.ShaderMaterial({
-            uniforms: material.uniforms,
-            vertexShader,
-            fragmentShader: fragmentShader.replace(
-              'void main(){',
-              `void main(){
-          float t=dot(site.xz-vec2(${x.toFixed(4)},${z.toFixed(4)}),vec2(${dx},${dz}));
-          if(t<${clip[0].toFixed(4)}||t>${clip[1].toFixed(4)})discard;
-        `,
-            ),
-          })
-        : hasPlates
-          ? riveted
-          : material
+      const surface = hasPlates ? riveted : material
       const object = new T.InstancedMesh(geo, surface, colors.count)
       matrices.pack(object.instanceMatrix.array)
       object.instanceColor = new T.InstancedBufferAttribute(colors.pack(), 3)
-      object.userData.sunCaster = castsSun && !clip
+      object.userData.sunCaster = castsSun
       object.userData.workshop = true
       object.name = name
       object.position.set(x, 0, z)
@@ -188,7 +174,6 @@ export function workshop(scene) {
     site,
     shadows,
     shade,
-    animations: [],
     night,
     setNight: (n) => {
       night.value = Number(n)

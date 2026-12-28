@@ -48,7 +48,7 @@ function model(lib, resident) {
   lib.surveyDecks(resident.tiles)
   const m = lib.materials(() => new Texture())
   lib.city(scene, {}, { cast() {}, instances() {} }, resident)
-  resident.mount(scene, lib.buildingMaterials(m, { value: 0 }))
+  resident.mount(scene, { ...scene.userData.sections, ...lib.buildingMaterials(m, { value: 0 }) })
   for (const name of ['bridge', 'crossings']) {
     lib[name](scene, m)
   }

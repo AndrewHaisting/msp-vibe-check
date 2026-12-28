@@ -302,6 +302,6 @@ function weisman({ make, landscape, signs }) {
 }
 
 export const site = definePlace({
-  plantingOrder: 16,
+  plantingOrder: 16, hold: 1.94,
   id: 'weisman', origin: museumFrame.slice(0, 2), heading: Math.atan2(museumFrame[2], museumFrame[3]), floor: 10.86,
 }, { skin: weisman })

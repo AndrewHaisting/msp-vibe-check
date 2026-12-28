@@ -38,7 +38,7 @@ export function landscape(scene, m, texture, maps, shadows, night, foliage, resi
   return (t, n) => {
     clock.value = t
     animate(t, n)
-    for (const advance of works.animations) advance(t)
+    resident.update(t)
     if (phase === n) return
     works.setNight(n)
     stones(n)

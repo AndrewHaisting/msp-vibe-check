@@ -7,7 +7,7 @@ export async function unpack(url, embedded, signal) {
   return new Uint8Array(await new Response(body).arrayBuffer())
 }
 
-export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500, idle = 5000 }) {
+export function pool({ fetch, decode, capacity, inkBudget = 0, concurrency = 6, timeout = 6500, idle = 5000 }) {
   const entries = new Map()
   let pending = 0, memory = 0, peak = 0, received = 0, evicted = 0, epoch = 0
 
@@ -79,17 +79,20 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
     }
     if (wanted.some(e => !e.value)) wanted.sort((a, b) => a.priority - b.priority)
     if (spare.length && (memory > capacity * .65 || wanted.some(e => e.data))) spare.sort((a, b) => b.epoch - a.epoch)
-    let reserved = 0, waiting = 0, failed = 0, skipped = 0, uploads = 0
+    let ink = 0, reserved = 0, waiting = 0, failed = 0, skipped = 0, uploads = 0
     for (const entry of wanted) {
       const size = entry.page.memory
-      if (reserved + size > capacity) {
+      const covered = entry.page.type === 'ink' ? Math.min(size, inkBudget - ink) : 0
+      if (reserved + size - covered > capacity) {
         entry.blocked = true
         skipped++
         continue
       }
       entry.blocked = false
-      reserved += size
+      ink += covered
+      reserved += size - covered
     }
+    const limit = capacity + ink
     for (const entry of wanted)
       if (entry.blocked && (entry.value || entry.data || entry.request)) free(entry)
     for (const entry of wanted) {
@@ -100,7 +103,7 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
         continue
       }
       if (entry.data && (uploads === 0 || performance.now() - start < budget) && uploads < 12) {
-        while (memory + entry.page.memory > capacity && spare.length) free(spare.pop())
+        while (memory + entry.page.memory > limit && spare.length) free(spare.pop())
         try {
           entry.value = decode(entry.page, entry.data)
           entry.data = null
@@ -117,7 +120,7 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
     }
     while (spare.length && memory > capacity * .65) free(spare.pop())
     for (const entry of spare) entry.expiry ??= setTimeout(() => free(entry), idle)
-    return { waiting, failed, skipped, uploads, ...stats() }
+    return { waiting, failed, skipped, uploads, ink, ...stats() }
   }
 
   function stats() {
@@ -138,22 +141,35 @@ export function pool({ fetch, decode, capacity, concurrency = 6, timeout = 6500,
   return { begin, want, advance, retry, stats, releaseGraphics, clear: () => entries.forEach(free) }
 }
 
-export function admission(candidates, limits) {
+export const retention = .7
+
+export function shadowCost(tile, distance, scale) {
+  let triangles = tile.shadows
+  if (tile.shadowRanges) {
+    const threshold = distance * retention
+    for (const [radius, count] of tile.shadowRanges)
+      if (threshold > radius * scale) triangles -= count
+  }
+  return triangles
+}
+
+export function admission(candidates, limits, scale = Infinity) {
   candidates.sort((a, b) => a.distance - b.distance)
   const admitted = [], shared = new Set()
   let memory = 0, draws = 0, shadows = 0, deferred = 0
   for (const item of candidates) {
     const { tile } = item
+    const cost = shadowCost(tile, item.distance, scale)
     let bytes = tile.baseMemory
     for (const [key, size] of tile.shared ?? []) if (shared.has(key)) bytes -= size
-    if (memory + bytes > limits.memory || draws + tile.draws > limits.draws || shadows + tile.shadows > limits.shadows) {
+    if (memory + bytes > limits.memory || draws + tile.draws > limits.draws || shadows + cost > limits.shadows) {
       deferred++
       continue
     }
     for (const [key] of tile.shared ?? []) shared.add(key)
     memory += bytes
     draws += tile.draws
-    shadows += tile.shadows
+    shadows += cost
     admitted.push(item)
   }
   return { admitted, deferred, memory, draws, shadows }

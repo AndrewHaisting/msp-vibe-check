@@ -58,12 +58,13 @@ export function signWriter(local = point => point) {
       if (width !== image.width || height !== image.height) throw Error('Conflicting sign definitions for ' + key)
       return (center, right, up, glow = 0) => {
         panel.used = true
-        const vertices = new Float32Array(24)
+        const vertices = new Float32Array(24), survey = new Float32Array(12)
         for (const [i, [u, v]] of corners.entries()) {
           const position = center.map((value, j) => value + (u - .5) * right[j] + (v - .5) * up[j])
           vertices.set([...local(position), u, v, glow], i * 6)
+          survey.set(position, i * 3)
         }
-        geometry({ image, attributes: format, surface: 'print', whole: true }, vertices, [0, 1, 2, 0, 2, 3])
+        geometry({ image, survey, attributes: format, surface: 'print', whole: true }, vertices, [0, 1, 2, 0, 2, 3])
       }
     }
     return { stamp }
@@ -75,7 +76,7 @@ export function signWriter(local = point => point) {
   return { signs, finish }
 }
 
-export function packSigns(items) {
+export function packSigns(items, publishBook) {
   const rows = new Map()
   for (const item of items) {
     const image = item.layout.image
@@ -84,21 +85,32 @@ export function packSigns(items) {
     rows.get(image.key).panels.push(item)
   }
   if (!rows.size) return items
+  const shared = rows.size > 24
+  if (!shared && publishBook) return items
+  const maxWidth = shared ? 1024 : side, maxHeight = shared ? 512 : side
   const arranged = items.filter(item => !item.layout.image)
   let x = margin, y = margin, width = 0, height = 0, page = []
 
   function publish() {
     const blocks = page.map(({ block }) => block)
+    const book = { width, height, blocks }
+    let textureBytes = 0
+    for (let w = width, h = height; ; w = Math.max(1, w >> 1), h = Math.max(1, h >> 1)) {
+      textureBytes += w * h * 4
+      if (w === 1 && h === 1) break
+    }
     const layout = {
-      surface: 'print', attributes: format, stride: 6, reflect: false, cast: false, range: 450,
+      surface: 'print', whole: true, attributes: { ...format, surveyAt: 3 }, stride: 9, reflect: false, cast: false, range: 450,
       shader: 'scene/library/print.js', texture: blocks.map(b => b.key).join(', '),
-      book: { width, height, blocks }, textureBytes: Math.ceil(width * height * 16 / 3),
+      ...(shared ? { ink: publishBook(book, textureBytes) } : { book, textureBytes }),
     }
     for (const { panels, block } of page) for (const item of panels) {
-      const data = item.data.slice()
+      const data = new Float32Array(36)
       for (const [i, [u, v]] of corners.entries()) {
-        data[6 * i + 3] = (block.x + .5 + u * (block.width - 1)) / width
-        data[6 * i + 4] = 1 - (block.y + .5 + (1 - v) * (block.height - 1)) / height
+        data.set(item.data.subarray(i * 6, i * 6 + 6), i * 9)
+        data.set(item.layout.survey.subarray(i * 3, i * 3 + 3), i * 9 + 6)
+        data[9 * i + 3] = (block.x + .5 + u * (block.width - 1)) / width
+        data[9 * i + 4] = 1 - (block.y + .5 + (1 - v) * (block.height - 1)) / height
       }
       arranged.push({ ...item, data, layout })
     }
@@ -108,11 +120,11 @@ export function packSigns(items) {
   }
 
   for (const { image, panels } of [...rows.values()].sort((a, b) => b.image.height - a.image.height)) {
-    if (x + image.width + margin > side) {
+    if (page.length && x + image.width + margin > maxWidth) {
       x = margin
       y = height
     }
-    if (y + image.height + margin > side) publish()
+    if (page.length && y + image.height + margin > maxHeight) publish()
     page.push({ panels, block: { ...image, x, y } })
     width = Math.max(width, x + image.width + margin)
     height = Math.max(height, y + image.height + 2 * margin)

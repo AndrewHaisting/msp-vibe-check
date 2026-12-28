@@ -4,6 +4,7 @@ import { patch } from './patches.mjs'
 import { createHash } from 'node:crypto'
 import { serialize } from 'node:v8'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import { packSigns } from './signs.mjs'
 import { batches, meshPages } from './primitives.mjs'
 import { author } from './author.mjs'
 import { finishes, modelPages, pools, roofBoxes, surfacePages } from './compile.mjs'
@@ -111,6 +112,10 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
   const fragments = new Map(), body = new Map()
   const whole = emptyBox(), bounds = emptyBox()
   const selected = distant ? null : outlines(parts, site.floor)
+  content.primitives = packSigns(content.primitives ?? [], (book, memory) => {
+    const data = gzipSync(JSON.stringify(book))
+    return { type: 'ink', url: save(packets, 'ink', data), bytes: data.length, memory }
+  })
   const cells = divide(source, content, width)
   const { world } = frame(site)
   for (const roof of roofBoxes(parts, site.coverage)) {
@@ -240,6 +245,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
   const margins = [], land = [], walks = [], rowLights = [], trees = [], blocks = [], resident = [], roofs = []
+  const ranges = new Map()
   let draws = 0, shadows = 0, memory = 0, base = 0
   const inputs = layers.map(layer => resolve(layer.hash))
   const lit = [], detail = []
@@ -304,7 +310,13 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       if (!page.attributes) programs.add(page.lighting ? 'instance/hardware' : (page.model ? 'instance/' : '') + page.surface)
       if (page.tier && !page.cast) continue
       const count = page.model ? input.placements.filter(item => item.model === page.model).length : 1
-      if (page.cast !== false && page.surface !== 'window' && page.surface !== 'paint') shadows += count * page.triangles
+      if (page.cast !== false && page.surface !== 'window' && page.surface !== 'paint') {
+        shadows += count * page.triangles
+        if (page.tier && page.range && !page.model) {
+          const radius = page.range * (layers[i].hold ?? 1)
+          ranges.set(radius, (ranges.get(radius) ?? 0) + page.triangles)
+        }
+      }
       if (page.tier) continue
       reserve(page)
       if (page.pattern) reserve(page.pattern)
@@ -332,6 +344,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     detail: parts.length && parts.length !== layers.length ? detail : undefined,
     lit: lit.length ? lit : undefined,
     roofs: roofs.length ? roofs : undefined, resident: resident.length ? resident : undefined, blocks: blocks.length ? blocks : undefined,
+    shadowRanges: ranges.size ? [...ranges] : undefined,
     memory, baseMemory: memory + base, draws, shadows, decks: walks.length ? walks : undefined,
     rowLights: rowLights.length ? rowLights : undefined, trees: trees.length ? trees : undefined,
     margins: margins.length ? margins : undefined, land: land.length ? land : undefined, shared: shared.length ? shared : undefined }

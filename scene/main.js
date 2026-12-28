@@ -1,4 +1,5 @@
 import { tunnelLining } from './library/tunnel-lining.js'
+import { glazing } from './library/glazing.js'
 import { wearingCourse } from './library/deck-surface.js'
 import { residentTiles } from './engine/resident.js'
 import { buildingMaterials } from './library/building.js'
@@ -71,7 +72,7 @@ export async function createWorld(renderer) {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase), wearing: wearingCourse(local, phase), lining: tunnelLining(local, phase),
     print: local.userData.print, netting: netting(local, phase),
-    curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
+    glazing: glazing(phase), curtain: curtain(maps, phase), folded: stainless(local, maps, phase),
   })
   resident.mount(local, finishes)
   primeShapes()

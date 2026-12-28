@@ -188,7 +188,7 @@ export function archPath(scene, works, signs) {
   }
   const standards = works.site('Stone Arch · curved lamp standards', 0, 0)
   for (const [i, t] of lamps.entries()) swan(standards, section(t), atStone(t), i % 2 === 0 ? 1 : -1, { sleeved: true })
-  standards.finish(undefined, false)
+  standards.finish(false)
   frame.loft(0x948874, blocks, 0.96, 0, 2.39)
   wingWalls(frame)
   if (signs) stoneSigns(frame, signs)

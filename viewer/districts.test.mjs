@@ -356,3 +356,43 @@ test('more than four tiles can share a resource with one charge against the memo
   assert.equal(result.memory, 199)
   assert.equal(result.deferred, 1)
 })
+
+test('shared print textures never let other pages spend the ink allowance', async () => {
+  let released = 0
+  const cache = pool({ capacity: 20, inkBudget: 15, fetch: async () => 1, decode: () => ({ dispose: () => released++ }) })
+  cache.begin()
+  for (const name of ['a', 'b', 'c']) cache.want(page(name), 1)
+  const poster = { ...page('poster'), type: 'ink', memory: 15 }
+  const first = cache.want(poster, 2)
+  assert.equal(first, cache.want(poster, 3))
+  assert.equal(cache.advance().skipped, 1)
+  await next()
+  const status = cache.advance()
+  assert.equal(status.memory, 35)
+  assert.equal(status.ink, 15)
+  cache.begin()
+  cache.want(page('b'), 1)
+  cache.want(page('c'), 2)
+  cache.advance()
+  await next()
+  const result = cache.advance()
+  assert.equal(result.memory, 20)
+  assert.equal(result.ink, 0)
+  assert.equal(result.peak, 35)
+  assert.equal(released, 2)
+  cache.clear()
+  assert.equal(released, 4)
+})
+
+test('shadow reservations cover the full release interval of a ranged layer at every zoom', () => {
+  const tile = { baseMemory: 5, draws: 3, shadows: 470, shadowRanges: [[140, 210], [280, 180]] }
+  const limits = { memory: 10, draws: 6, shadows: 260 }
+  for (const zoom of [.5, 1, 2, 3]) {
+    const at = distance => admission([{ tile, distance }], limits, zoom)
+    assert.equal(at(200 * zoom).deferred, 1)
+    assert.equal(at(201 * zoom).shadows, 260)
+    assert.equal(at(400 * zoom).shadows, 260)
+    assert.equal(at(401 * zoom).shadows, 80)
+  }
+  assert.equal(admission([{ tile, distance: 480 }], limits).deferred, 1)
+})

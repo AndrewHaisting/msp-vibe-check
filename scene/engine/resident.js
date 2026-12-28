@@ -1,3 +1,4 @@
+import { follow } from './motion.js'
 import { arrange } from './arrays.js'
 import { Box3, Matrix4 } from 'three'
 import { drawShape, readShape, instanceShape } from './shapes.js'
@@ -14,7 +15,7 @@ function instanceGroups(tiles, frames) {
   for (const tile of tiles) for (const [site, pages] of tile.resident ?? []) {
     for (const { data, modelData, ...page } of pages) {
       const { count, triangles, sources, ends, memory, bounds, url, ...layout } = page
-      const key = page.instance ? JSON.stringify(layout) : page
+      const key = page.instance && !page.motion ? JSON.stringify(layout) : page
       if (!groups.has(key)) groups.set(key, { layout, modelData, count: 0, members: [] })
       const group = groups.get(key)
       page.url = tile.key + '/' + site + '/' + page.surface + '/' + page.url
@@ -55,6 +56,7 @@ function mergeInstances({ layout, count, members }) {
 }
 
 export function residentTiles(tiles, sites) {
+  const animations = []
   const objects = new Set(), owners = new Map(), active = new Map()
   const cost = { memory: 0, draws: 0, shadows: 0 }
   function add(key, site, page, mesh, shadow = false) {
@@ -82,7 +84,7 @@ export function residentTiles(tiles, sites) {
     ]))
     for (const group of instanceGroups(tiles, frames)) {
       const first = group.members[0]
-      const { page, shape } = group.layout.instance ? mergeInstances(group) :
+      const { page, shape } = group.layout.instance && !group.layout.motion ? mergeInstances(group) :
         { page: first.page, shape: readShape(first.page, bytes(first.data)) }
       const url = page.pattern?.url
       let model = models.get(url)
@@ -92,11 +94,25 @@ export function residentTiles(tiles, sites) {
         models.set(url, model)
       }
       if (page.instance && !url) {
-        first.page.memory += Object.values(shape.attributes).reduce((sum, attr) => sum + attr.array.byteLength, 0)
+        first.page.memory = page.motion ? page.stride * page.count * 4 : first.page.memory
+        first.page.memory += Object.values(shape.attributes).reduce((sum, attr) => sum + (attr.isInstancedBufferAttribute ? 0 : attr.array.byteLength), 0)
           + (shape.index?.array.byteLength ?? 0)
       }
       const material = materials[page.surface]
       if (!material) throw Error('Unknown skyline material ' + page.surface)
+      if (page.motion) {
+        for (const [i, offset] of page.motion.offsets.entries()) {
+          const mesh = drawShape(page, shape, material)
+          const part = i ? { ...page, memory: 0 } : page
+          mesh.userData.source = { site: first.site, tile: first.key, page, surface: page.surface }
+          const advance = follow(mesh, first.frame, page.motion, offset)
+          animations.push(advance)
+          advance(0)
+          add(first.key, first.site, part, mesh)
+          parent.add(mesh)
+        }
+        continue
+      }
       const mesh = drawShape(page, shape, material, model)
       if (material.userData.tileFade) first.page.memory += 8
       mesh.layers.set(page.reflect ? 0 : 1)
@@ -118,5 +134,8 @@ export function residentTiles(tiles, sites) {
       if (mesh.layers.mask & 3 && mesh.visible && mesh.parent.visible) mesh.raycast(ray, hits)
     }
   }
-  return { tiles, sites, add, share, cost, active, owners, mount, inspect }
+  function update(seconds) {
+    for (const advance of animations) advance(seconds)
+  }
+  return { tiles, sites, add, share, cost, active, owners, mount, inspect, update }
 }

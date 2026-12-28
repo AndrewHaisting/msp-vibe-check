@@ -2,7 +2,7 @@ import { captureNear } from './capture-near.mjs'
 import { writeFile, readFile, mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { withServer } from './lab.mjs'
-import { viewpoints } from './views.mjs'
+import { viewpoints, startSeconds } from './views.mjs'
 import { differences } from './difference.mjs'
 
 const [folder, control, selector] = process.argv.slice(2)
@@ -11,7 +11,7 @@ const names = Object.keys(viewpoints).filter(name => new RegExp(selector).test(n
 if (!names.length) throw Error('No matching views')
 await mkdir(folder)
 
-async function traverse({ pose, night, flight }) {
+async function traverse({ pose, night, flight, clock }) {
   const { renderer, world, view } = window.riverBench
   const { camera } = view
   const [x, y, z, yaw, pitch] = pose
@@ -30,13 +30,13 @@ async function traverse({ pose, night, flight }) {
     world.prepareMaps(flight ? { x, y: Math.max(24, y), z } : camera.position),
     world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, undefined, camera),
   ])
-  world.update(0, night)
+  world.update(clock, night)
   world.render(camera, true)
   const sheets = [], states = []
   for (let i = 0; i < 64; i++) {
     await new Promise(requestAnimationFrame)
     move(i)
-    world.update(i / 60, night)
+    world.update(clock + i / 60, night)
     const busy = world.render(camera)
     if (renderer.getContext().isContextLost()) throw Error('Lost graphics while walking')
     states.push({ busy, near: camera.near })
@@ -60,8 +60,9 @@ await withServer(async server => {
     for (const name of names) for (const night of [false, true]) {
       const key = name + (night ? '-night' : '-day')
       const pose = viewpoints[name]
+      const clock = startSeconds[name] ?? 0
       const flight = process.env.RIVER_MAPS !== 'auto'
-      const { width, height, sheets, states } = await page.evaluate(traverse, { pose, night, flight })
+      const { width, height, sheets, states } = await page.evaluate(traverse, { pose, night, flight, clock })
       if (errors.length) throw Error(errors.join('\n'))
       const deltas = []
       for (const [i, image] of sheets.entries()) {
@@ -73,7 +74,7 @@ await withServer(async server => {
       }
       const review = deltas.filter(d => d.fraction > .005 || d.mean > 1)
       if (review.length) process.exitCode = 1
-      report[key] = { pose, states, deltas, nearLimit, maps: flight ? 'flight' : 'auto' }
+      report[key] = { pose, clock, states, deltas, nearLimit, maps: flight ? 'flight' : 'auto' }
       console.log(key, states.length, 'frames,', deltas.length, 'compared,', review.length, 'to review')
     }
     await writeFile(folder + '/views.json', JSON.stringify(report))

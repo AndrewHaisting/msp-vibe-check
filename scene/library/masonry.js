@@ -50,6 +50,10 @@ export const fragmentShader = sunGLSL + `
   #endif
   varying float depth;
   uniform sampler2D noiseMap, ballast;
+  #ifdef TRAVEL
+    uniform vec4 route;
+    uniform vec2 cut;
+  #endif
   uniform vec3 sun;
   uniform float night, presence;
   varying vec2 unitPanel;
@@ -62,6 +66,10 @@ export const fragmentShader = sunGLSL + `
   }
   void main(){
     ${revealTest}
+    #ifdef TRAVEL
+      float station=dot(site.xz-route.xy,route.zw);
+      if(station<cut.x||station>cut.y)discard;
+    #endif
     vec2 st=vec2(site.x*.72+site.z*.63,site.y);
     vec3 grain=texture2D(noiseMap,st/vec2(19.,34.)).rgb;
     float dust=texture2D(noiseMap,(st+site.zx*.37)/6.).a;
@@ -263,5 +271,18 @@ export function masonry(scene, night) {
   })
   for (const surface of [material, riveted])
     surface.onBeforeRender = (renderer, scene, camera, geometry, mesh) => bindReveal(surface, mesh)
-  return { shade, material, riveted }
+  const vehicle = new T.ShaderMaterial({
+    defines: { TRAVEL: 1 },
+    uniforms: { ...material.uniforms, presence: { value: 1 }, route: { value: new T.Vector4() }, cut: { value: new T.Vector2() } },
+    vertexShader,
+    fragmentShader,
+  })
+  vehicle.onBeforeRender = (renderer, scene, camera, geometry, mesh) => {
+    const { route, clip } = mesh.userData
+    if (vehicle.uniforms.route.value === route) return
+    vehicle.uniforms.route.value = route
+    vehicle.uniforms.cut.value.fromArray(clip)
+    vehicle.uniformsNeedUpdate = true
+  }
+  return { shade, material, riveted, vehicle }
 }

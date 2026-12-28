@@ -75,16 +75,16 @@ function releaseInstance(pattern, shape) {
   shape.dispose()
 }
 
-export function drawShape(page, shape, material, pattern) {
+export function drawShape(page, shape, material, asset) {
   if (page.pattern) {
-    if (!pattern) throw Error('Missing model ' + page.pattern.url)
-    shape = instanceGeometry(pattern, shape)
+    if (!asset) throw Error('Missing model ' + page.pattern.url)
+    shape = instanceGeometry(asset, shape)
   }
   const mesh = page.instance ? new T.InstancedMesh(shape, material, 0) : new T.Mesh(shape, material)
   if (page.pattern) {
     const release = () => {
       mesh.removeEventListener('dispose', release)
-      releaseInstance(pattern, shape)
+      releaseInstance(asset, shape)
     }
     mesh.addEventListener('dispose', release)
   }
@@ -96,12 +96,12 @@ export function drawShape(page, shape, material, pattern) {
   }
   bounds.boundingBox = new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3))
   bounds.boundingSphere = bounds.boundingBox.getBoundingSphere(new T.Sphere())
-  if (page.book) {
-    mesh.userData.ink = material.paint(page.book)
+  if (page.book || page.ink) {
+    mesh.userData.ink = page.ink ? asset : material.paint(page.book)
     mesh.dispose = () => {
       const ink = mesh.userData.ink
       if (material.uniforms.ink.value === ink) material.uniforms.ink.value = null
-      ink.dispose()
+      if (!page.ink) ink.dispose()
     }
   }
   if (material?.isMeshStandardMaterial || material?.lights) mesh.receiveShadow = true
@@ -157,5 +157,6 @@ export function shapeSource(page, hit, target) {
   const part = page.parts?.[row] ?? page
   const cost = { tier: part.tier, role: part.instance ?? part.surface, triangles: part.triangles,
     meshBytes: part.memory + (part.resident ? 0 : part.pattern?.memory ?? 0), url: part.url }
+  if (part.ink) cost.textureBytes = part.ink.memory
   return { site: page.owners?.[row] ?? target.site, tile: page.tiles?.[row] ?? target.tile, point: hit.point.toArray(), source, shader, texture, finish, surface: page.surface, cost }
 }

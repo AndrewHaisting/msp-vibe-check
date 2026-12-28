@@ -1,9 +1,8 @@
 import { Vector3 } from 'three'
-import { trim } from '../library/craft.js'
-import { sides } from '../library/spans.js'
-import { eastEnd, westEnd, universityFrame, onCampus, northEdge, walk } from '../geography/campus.js'
-import { lettering, signFrame } from './markers.js'
-import { stencil, trackMark } from '../library/lanes.js'
+import { sides } from '../../library/spans.js'
+import { eastEnd, westEnd, universityFrame, onCampus, northEdge, walk } from '../../geography/campus.js'
+import { fitText, lettering, signFrame } from '../../library/ink.js'
+import { stencil, trackMark } from '../../library/lanes.js'
 
 const silver = 0xbcbab2,
   pole = 0x827c73
@@ -29,8 +28,8 @@ export function globe(site, x, y, t) {
       site.panel(0xfff5de, quad, 1.12, 3.41, 0, normals)
     }
 }
-export function barrier(works, site) {
-  const fine = works.site('Washington Avenue · balusters and globe collars', ...universityFrame)
+export function barrier(make, site) {
+  const fine = make.sections({ range: 136 })
   for (const sign of sides) {
     const x = (t) => (sign < 0 ? northEdge(t) : 11.22)
     const pt = (t, h, o = 0) => [x(t) + o * sign, walk(t) + h, t]
@@ -58,7 +57,6 @@ export function barrier(works, site) {
       }
     }
   }
-  trim(fine, 136)
 }
 function brand(signs) {
   return signs.stamp('campus-wing', 442, 78, (ctx, w, h) => {
@@ -69,8 +67,7 @@ function brand(signs) {
     ctx.textBaseline = 'alphabetic'
     ctx.translate(13, 58)
     const text = 'UNIVERSITY of MINNESOTA'
-    ctx.scale(416 / ctx.measureText(text).width, 0.54)
-    ctx.fillText(text, 0, 0)
+    fitText(ctx, text, 0, 416, 0.54, [[0, 0]])
   })
 }
 export function campusMarkings(signs) {

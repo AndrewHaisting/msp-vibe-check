@@ -1,12 +1,12 @@
-import { web, sections } from '../library/webs.js'
-import { sides, signals } from '../library/spans.js'
-import { markStrip } from '../geography/lines.js'
-import { deckFloor } from '../geography/floors.js'
-import { surfacing } from '../trails/deck.js'
-import { overhead } from './campus-hall.js'
-import { barrier, campusMarkings } from '../trails/campus-rail.js'
-import { doorsteps } from '../trails/campus-ends.js'
-import { universityFrame, eastEnd, westEnd, walk, roadway, onCampus, northEdge } from '../geography/campus.js'
+import { definePlace } from '../define.mjs'
+import { greenLine } from './green-line.mjs'
+import { web, sections } from '../../library/webs.js'
+import { sides, signals } from '../../library/spans.js'
+import { deckSurface } from '../../library/deck-surface.mjs'
+import { overhead } from './concourse.mjs'
+import { barrier, campusMarkings } from './promenades.mjs'
+import { doorsteps } from './approaches.mjs'
+import { universityFrame, eastEnd, westEnd, walk, roadway, onCampus, northEdge } from '../../geography/campus.js'
 
 const maroon = 0x932c3b,
   wine = 0x62202e,
@@ -118,11 +118,12 @@ function foundation(site, piers) {
   signals(site, (t) => roadway(t) - 3.69, 21.5, -16, 35.2)
 }
 
-export function washington(scene, works, signs) {
-  const site = works.site('Washington Avenue · Green Line', ...universityFrame)
+function washington(context) {
+  const { make, landscape, signs } = context
+  const site = make.sections()
   const piers = [eastEnd, -128, -54, 22, 97, 146, 190, 225, westEnd]
   foundation(site, piers)
-  const skin = surfacing(scene, works.night, 'Washington Avenue')
+  const skin = deckSurface(context)
   const stations = sections(eastEnd, westEnd, 72, (t) => t)
   const upper = [],
     lower = []
@@ -153,18 +154,21 @@ export function washington(scene, works, signs) {
   }
   site.loft(0xafa69b, slab, 0.84, 0, 3)
   for (const line of [north, south]) site.loft(maroon, line, 1.17)
-  deckFloor(upper)
-  deckFloor(lower)
+  make.deck(upper)
+  make.deck(lower)
   const axis = (t) => {
     const [x, , z] = onCampus(0, t)
     return { x, z }
   }
-  markStrip(axis(eastEnd), axis(westEnd), 15.3)
-  barrier(works, site)
-  overhead(scene, works, site, signs)
-  doorsteps(works, site, skin, signs)
-  if (signs) campusMarkings(signs)
-  skin.finish()
+  landscape.clear(axis(eastEnd), axis(westEnd), 15.3)
+  barrier(make, site)
+  overhead(context, site)
+  doorsteps(context, site, skin)
+  campusMarkings(signs)
   site.shadow(22.6, 3.73)
-  site.finish()
 }
+
+export const site = definePlace({
+  id: 'washington-avenue-bridge', origin: universityFrame.slice(0, 2),
+  heading: Math.atan2(universityFrame[2], universityFrame[3]), floor: walk(0), hold: 1.95,
+}, { skin: [washington, greenLine] })

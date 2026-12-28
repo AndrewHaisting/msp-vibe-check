@@ -1,8 +1,6 @@
-import { sides } from '../library/spans.js'
-import { universityFrame, walk, onCampus, eastEnd, westEnd } from '../geography/campus.js'
-import { glazing } from '../trails/glazing.js'
-import { trim } from '../library/craft.js'
-import { campusArt } from '../trails/campus-art.js'
+import { sides } from '../../library/spans.js'
+import { walk, eastEnd, westEnd } from '../../geography/campus.js'
+import { campusArt } from './paintings.mjs'
 
 const wine = 0x641e2e,
   maroon = 0x8f2437,
@@ -90,10 +88,14 @@ function seat(site, t, dir) {
   }
 }
 
-export function overhead(scene, works, site, signs) {
-  const glass = glazing(scene, works.night, 'Washington Avenue', universityFrame[2], universityFrame[3])
-  const frames = works.site('Washington Avenue · painted walkway', ...universityFrame)
-  const detail = works.site('Washington Avenue · sash and seats', ...universityFrame)
+const sheet = {
+  surface: 'glazing', range: 320, cast: false, reflect: false,
+  attributes: { position: 3, uv: 2 }, shader: 'scene/library/glazing.js',
+}
+
+export function overhead({ make, signs }, site) {
+  const frames = make.sections()
+  const detail = make.sections({ range: 198 })
   const art = campusArt(signs)
   canopy(site)
   for (let i = 0; i <= 68; i++) {
@@ -124,8 +126,10 @@ export function overhead(scene, works, site, signs) {
       long(wine, u, 1.143, 0.222, 0.09, 1.17)
       long(maroon, u, 2.808, 0.144, 0.104)
       if (gap) frames.box(maroon, u, walk(stop) + 1.487, stop, 0.179, 2.986, 0.143, 1, 0.126)
-      const pane = (z, h) => onCampus(u, z, walk(z) + h)
-      glass.add(pane(start, 1.16), pane(stop, 1.16), pane(stop, 2.84), pane(start, 2.84), start, stop)
+      const pane = (z, h, v) => [u, walk(z) + h, z, z, v]
+      make.geometry(sheet, new Float32Array([
+        ...pane(start, 1.16, 0), ...pane(stop, 1.16, 0), ...pane(stop, 2.84, 1), ...pane(start, 2.84, 1),
+      ]), [0, 1, 2, 0, 2, 3])
       for (let j = 0; j < (gap ? 2 : 5); j++) {
         const t = start + j * bay * 0.2
         if (j) {
@@ -143,7 +147,4 @@ export function overhead(scene, works, site, signs) {
       if (i === 67) frames.box(maroon, u, walk(b) + 1.504, b, 0.2, 3.027, 0.188)
     }
   }
-  frames.finish()
-  trim(detail, 198)
-  glass.finish()
 }

@@ -167,7 +167,7 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
   for (const item of primitives) {
     if (item.layout.instance) {
       const m = item.data
-      at([m[12], m[13], m[14]]).primitives.push(item)
+      at(item.layout.motion ? [0, 0, 0] : [m[12], m[13], m[14]]).primitives.push(item)
       continue
     }
     const [x, , z, u, , v] = item.bounds

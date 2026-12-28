@@ -36,6 +36,7 @@ export const eastTrack = (t) => {
 export const transitLane = (d, t) => eastTrack(t) + d * Math.hypot(1, curvature(t))
 const turnLength = (d) => 0.5 * (d * Math.hypot(1, d * 0.004) + 250 * Math.asinh(d * 0.004))
 const arc = turnLength(60)
+export const bendStart = -189 - arc
 export function trainAt(s) {
   if (s >= -189) return s
   const d = -s - 189

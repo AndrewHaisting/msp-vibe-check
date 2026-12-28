@@ -17,7 +17,7 @@ For lossless comparison, set `RIVER_LOSSLESS=1` on **both** reference commands. 
 
 The normal flight camera moves its near plane farther away at altitude. For diagnostics at a rooftop or antenna, set `RIVER_CAPTURE_NEAR=.085` for both builds. This caps the near plane at 85 mm in the reference and stride tools. The standard routes and normal comparisons use the viewer setting. Record the cap alongside any detail views taken this way.
 
-To step sideways at walking speed across a particular view, use the same camera name in both checkouts. [Stride](stride.mjs) renders 64 consecutive poses per lighting condition at 960 × 540, spaced 25 mm apart, equivalent to 1.5 m/s at 60 Hz. It follows the camera right vector at fixed elevation. The PNG sheets hold the frames reduced to 320 × 180. Use the flight benchmark to measure timing.
+To step sideways at walking speed across a particular view, use the same camera name in both checkouts. [Stride](stride.mjs) renders 64 consecutive poses per lighting condition at 960 × 540, spaced 25 mm apart, equivalent to 1.5 m/s at 60 Hz. It follows the camera right vector at fixed elevation. The PNG sheets hold the frames reduced to 320 × 180. Use the flight benchmark to measure timing. For the moving Green Line, select `'^train-'`. These eight views start at fixed times in [the camera list](views.mjs) so the center car passes each observer halfway through the sequence. Other walks start at zero.
 
 ```sh
 RIVER_BASE="$original" node performance/stride.mjs .overnight-viewer/stride-010 '' 'memorial-cascade|owamni-entry'

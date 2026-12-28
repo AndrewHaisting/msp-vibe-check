@@ -34,8 +34,8 @@ export function geometry(page, data) {
   return shape
 }
 
-export function assemble(page, shape, material, items, pattern) {
-  if (page.attributes) return drawShape(page, shape, material, pattern)
+export function assemble(page, shape, material, items, asset) {
+  if (page.attributes) return drawShape(page, shape, material, asset)
   const mesh = items ? new InstanceBatch(shape, material, items, page.size) : new T.Mesh(shape, material)
   if (items) placeInstances(mesh, items, page)
   mesh.layers.set(1)

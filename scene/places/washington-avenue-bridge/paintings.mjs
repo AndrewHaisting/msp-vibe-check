@@ -1,6 +1,6 @@
-import { lettering, signFrame } from './markers.js'
-import { seedRandom } from '../model.js'
-import { universityFrame, walk } from '../geography/campus.js'
+import { lettering, signFrame } from '../../library/ink.js'
+import { seedRandom } from '../../library/random.js'
+import { universityFrame, walk } from '../../geography/campus.js'
 
 const themes = [
   ['#293049', '#66bdbc', '#ffca7a', '#f6715e', '#f3ebd1'],
@@ -259,7 +259,6 @@ function paint(ctx, w, h, n) {
 }
 
 export function campusArt(signs) {
-  if (!signs) return () => {}
   const face = signFrame(...universityFrame)
   const gold = '#ffcf44',
     red = '#882134'
