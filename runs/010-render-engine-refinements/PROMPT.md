@@ -4,6 +4,8 @@ Make Codex’s 008 engine easier for the next hundred authors to extend. Preserv
 
 Start from Codex 008 (`1ce4f24`). Study Claude 008 (`4b46243`) for ideas. Use real Minneapolis scenery to expose problems, try improvements and repeat the same tasks.
 
+If a test needs new scenery, follow the bike commute along the west bank of the Mississippi. Ride downstream past the Hennepin Avenue and Third Avenue bridges, cross the Stone Arch Bridge toward St. Anthony Main, then head up 6th Avenue SE toward Five Watt Coffee on East Hennepin. Continue north to Livefront on Tyler Street NE. Prioritize the crossing and the ride from the bridge to Livefront.
+
 ## Priorities
 
 | Refinement | Priority |
@@ -94,5 +96,13 @@ Keep only what future authors need to make changes safely. Prefer editing or del
 - [ ] Remove stale or repeated guidance. Give each fact one home.
 - [ ] Start at the README and try a real edit. Fill only the gaps that forced guesswork about where to make the change or what could break.
 - [ ] Link to working examples and tests. Keep experiments and future ideas in the journal.
+
+## Once every checkbox is resolved
+
+Spend the remaining budget making the bike commute extraordinary. Start with the river crossing toward Livefront, then work outward along the route.
+
+Aim for the kind of detail that makes someone who rides this route every morning stop and look twice. Capture the rhythm of shadows across the deck, the wear on a railing where hands rest, the tiny changes in pavement that tell a rider exactly where they are. Make it stunning at cycling speed and reward anyone who stops to look from inches away.
+
+## Final checks
 
 Before wrapping up, repeat the authoring tasks and check 008’s desktop and mobile performance targets. Show what improved, what stayed the same and where tradeoffs remain.
