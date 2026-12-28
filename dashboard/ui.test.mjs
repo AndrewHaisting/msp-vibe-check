@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { spotlight, tokenDetail } from './journal.js'
+import { spotlight } from './journal.js'
 import { ago, estimateCost, runCounts, runList, runSummary } from './ui.js'
 
 const tokens = { spent: 3e6, fresh: 2e6, cached: 1e8, output: 1e6 }
@@ -38,7 +38,7 @@ test('dates read relative to now', () => {
 })
 
 const liveRun = {
-  id: '002-ride', startedAt, commits: [], research: [], budget: 1e7, tokens,
+  id: '002-ride', startedAt, commits: [], research: [], tokens,
   now: { title: 'Light the <bridge>', startedAt: endedAt },
   frames: [{ file: 'a.png' }, { file: 'b.png' }],
   decisions: [
@@ -71,8 +71,4 @@ test('the run header shows cost over tokens, duration and counts', () => {
   assert.match(summaryText({ ...live, model: 'mystery-1' }), /tokens 3M$/)
   assert.equal(summaryText({ ...live, tokens: null, startedAt: undefined }), 'duration — cost —')
   assert.equal(visibleText(runCounts({ ...live, commits: [{}] })), '2 decisions 0 studies 1 commit')
-})
-
-test('token usage ignores the budget', () => {
-  assert.doesNotMatch(tokenDetail(liveRun), /Budget|Remaining/)
 })

@@ -1,5 +1,5 @@
 import { esc, frameUrl, icon, isLive, route, runCounts, runList, runName, runSummary, startedRuns, words } from './ui.js'
-import { tokenDetail, detail, entriesFor, item, pager, spotlight } from './journal.js'
+import { detail, entriesFor, item, pager, spotlight } from './journal.js'
 
 const by = id => document.getElementById(id)
 const $run = by('run'), $entries = by('entries'), $reader = by('reader')
@@ -386,14 +386,13 @@ function activity(r) {
 }
 
 function renderRun(r, { kind, key, entry, params }) {
-  const reading = !!key || kind === 'tokens'
+  const reading = !!key
   $run.classList.toggle('reading', reading)
   $entries.hidden = by('totals').hidden = filters.hidden = by('results').hidden = reading
   $reader.hidden = !reading
   by('run-counts').hidden = reading
   by('spotlight').hidden = reading || !isLive(r)
   setBackLink(key ? listUrl(r.id, params) : null)
-  if (kind === 'tokens') return put($reader, tokenDetail(r))
 
   const entries = activity(r)
   const shown = filterList(entries, params, key)
