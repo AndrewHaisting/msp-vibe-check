@@ -16,8 +16,9 @@
   <main class="shell">
     <span id="sync" role="status"></span>
     <section id="overview" aria-labelledby="overview-heading">
-      <h1 class="sr-only" id="overview-heading" tabindex="-1">Run overview</h1>
-      <div id="cards"></div>
+      <h1 id="overview-heading" tabindex="-1">Runs</h1>
+      <p class="mono subtitle">Newest first, costs estimated at API list prices</p>
+      <ul id="run-list" role="list"></ul>
     </section>
     <section id="run" hidden aria-labelledby="run-heading">
       <div class="run-title">
@@ -46,7 +47,6 @@
       <article id="reader" class="reader" tabindex="-1" aria-label="Selected entry" hidden></article>
     </section>
     <p class="message" id="message" role="status">Loading runs…</p>
-    <div class="sr-only" id="updates" role="status"></div>
   </main>
   <dialog id="document" aria-labelledby="doc-name">
     <header>
@@ -57,14 +57,6 @@
       <button id="doc-close" class="icon-button" title="Close reader" aria-label="Close reader"></button>
     </header>
     <article id="markdown" tabindex="-1" autofocus></article>
-  </dialog>
-  <dialog id="preview" aria-labelledby="preview-title">
-    <header>
-      <strong id="preview-run"></strong>
-      <a id="preview-link" class="icon-button" aria-label="Open full record" title="Open full record"></a>
-      <button id="preview-close" class="icon-button" aria-label="Close preview" title="Close preview"></button>
-    </header>
-    <article id="preview-reader" class="reader" tabindex="-1" autofocus></article>
   </dialog>
   <dialog id="gallery" aria-labelledby="gallery-title">
     <div class="gallery-panel">

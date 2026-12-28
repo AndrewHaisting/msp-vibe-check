@@ -32,49 +32,6 @@ export function duration(ms) {
 
 export const runName = r => r.id
 
-function elapsed(start) {
-  return `<span class="elapsed" data-start="${Date.parse(start)}"></span>`
-}
-
-export function updateClocks(scope) {
-  const now = Date.now()
-  for (const el of scope.querySelectorAll('[data-ago]')) {
-    const minutes = Math.floor((now - Number(el.dataset.ago)) / 60000)
-    el.textContent = minutes < 1 ? 'Just now' : minutes < 60 ? `${minutes}m ago`
-      : minutes < 1440 ? `${Math.floor(minutes / 60)}h ago` : `${Math.floor(minutes / 1440)}d ago`
-  }
-  for (const el of scope.querySelectorAll('[data-start]')) {
-    const ms = now - Number(el.dataset.start)
-    const value = duration(ms)
-    if (el.textContent !== value) el.textContent = value
-  }
-}
-
-const counters = [
-  ['Commits', 'commits', 'commit'], ['Decisions', 'decisions', 'decision'],
-  ['Studies', 'research', 'study'],
-]
-
-function counter(r, [label, prop, kind]) {
-  return `<div class="counter" data-metric="${prop}"><strong>${icon(kind)}${r[prop].length}</strong><span>${label}</span></div>`
-}
-
-function activity(r) {
-  if (r.endedAt) return `<div class="task-label">Ended <time data-ago="${Date.parse(r.endedAt)}" title="${esc(new Date(r.endedAt).toLocaleString())}"></time></div>`
-  if (!r.now) {
-    const status = r.startedAt ? 'Between experiments' : 'Waiting to start'
-    return `<div class="task-label">${status}</div>`
-  }
-  const kind = r.now.research ? 'study' : 'decision'
-  return `<div class="next">
-    <div class="task-label">
-      ${icon(kind)}<span>Up next · ${words(kind)}</span>
-      ${r.now.startedAt ? elapsed(r.now.startedAt) : ''}
-    </div>
-    <div class="next-title">${esc(r.now.title)}</div>
-  </div>`
-}
-
 export function sourceFor(run, cite) {
   const [id, loc] = cite.split('#')
   const source = run.sources?.[id], locator = source?.locators?.[loc]
@@ -83,118 +40,69 @@ export function sourceFor(run, cite) {
   return { id, title, url }
 }
 
-function studySources({ run, d }) {
-  const refs = (d.findings ?? []).flatMap(f => (f.citations ?? []).map(c => c.cite))
-  const sources = new Map()
-  const urls = new Set()
-  for (const ref of [...refs, ...(d.sourcesConsulted ?? [])]) {
-    if (!ref) continue
-    const { id, url, title } = sourceFor(run, ref)
-    if (!url || sources.has(id) || urls.has(url)) continue
-    urls.add(url)
-    sources.set(id, `<li>${esc(run.sources[id].title || title)}</li>`)
-    if (sources.size === 3) break
-  }
-  return sources.size ? `<div class="study-sources">
-    <h3>Sources</h3>
-    <ul>${[...sources.values()].join('')}</ul>
-  </div>` : ''
+const isLive = r => !!r.startedAt && !r.endedAt
+export const startedRuns = runs => runs.filter(r => r.startedAt || r.error)
+
+const relativeTime = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' })
+const spans = [['year', 31536e6], ['month', 2592e6], ['week', 6048e5], ['day', 864e5], ['hour', 36e5], ['minute', 6e4]]
+
+export function ago(at, now = Date.now()) {
+  const elapsed = Math.max(0, now - Date.parse(at))
+  const [unit, size] = spans.find(([, size]) => elapsed >= size) ?? []
+  return unit ? relativeTime.format(-Math.floor(elapsed / size), unit) : 'just now'
 }
 
-function decisionFrame({ run, d, at }) {
-  // Match the journal to files still on disk. Prefer the latest result over trials.
-  const refs = new Map((d.frames ?? []).map(f => [f.file, f]))
-  const own = run.frames.filter(f => refs.has(f.file))
-  const role = f => refs.get(f.file)?.role ?? f.role
-  const frame = own.find(f => role(f) === 'after') ?? own.find(f => role(f) === 'trial')
-    ?? own[0] ?? run.frames.find(f => f.at <= Date.parse(at) && f.role === 'after')
-    ?? run.frames.find(f => f.at <= Date.parse(at))
-  if (!frame) return ''
-  const label = !refs.has(frame.file) ? 'Earlier frame' : words(role(frame) || 'Frame')
-  const caption = refs.get(frame.file)?.caption || frame.caption || frame.file
-  return `<div class="result-frame">
-    <img loading="lazy" src="${frameUrl(run.id, frame)}" alt="${esc(caption)}">
-    ${label === 'After' ? '' : `<span>${esc(label)}</span>`}
-  </div>`
+function runDate(r) {
+  const at = r.endedAt ?? r.startedAt
+  return `<time class="mono" datetime="${esc(at)}" title="${esc(new Date(at).toLocaleString())}">${isLive(r) ? 'started ' : ''}${ago(at)}</time>`
 }
 
-// Standard, short-context GPT-6.3 Astra USD per million tokens (https://developers.openai.com/api/docs/pricing).
-// Journal totals span requests, so individual context lengths are unknown.
-const astra = { input: 8, cached: 0.40, output: 40 }
-
-function spend({ fresh, cached, output }, showTokens = true) {
-  const tokens = fresh + output
-  const cost = (fresh * astra.input + cached * astra.cached + output * astra.output) / 1e6
-  const dollars = cost > 0 && cost < 0.01 ? '&lt;$0.01' : `$${cost.toFixed(2)}`
-  const breakdown = `${fresh.toLocaleString()} fresh input + ${output.toLocaleString()} output tokens. ` +
-    `GPT-6.3 Astra estimate also includes ${cached.toLocaleString()} cached input tokens.`
-  const count = ` · ${quantity(tokens)} ${icon('tokens')}<span class="sr-only">${tokens === 1 ? 'token' : 'tokens'}</span>`
-  return `<span title="${esc(breakdown)}">${dollars}${showTokens ? count : ''}</span>`
+const astraRates = { fresh: 8, cached: 0.4, output: 40 }
+const opusRates = { fresh: 8, cached: 0.2, output: 20 }
+const dollarsPerMillion = {
+  'gpt-6': astraRates,
+  'gpt-6.3-astra': astraRates,
+  'claude-opus-5-6': opusRates,
 }
 
-function recordCost(usage) {
-  if (!usage) return '<span>Usage unavailable</span>'
-  const { inputTokens, cachedInputTokens: cached, outputTokens: output } = usage
-  return spend({ fresh: inputTokens - cached, cached, output })
+export function estimateCost(tokens, model) {
+  const rates = dollarsPerMillion[model?.toLowerCase()]
+  if (!rates) return null
+  return Object.entries(rates).reduce((sum, [kind, rate]) => sum + tokens[kind] * rate, 0) / 1e6
 }
 
-// Without a budget, the usage row below the headline already shows the token count.
-export const runSpend = r => r.tokens ? spend(r.tokens, r.budget > 0) : ''
+const dollars = cost => cost.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
-function finished(entry) {
-  if (!entry) return ''
-  const { run, kind, id, at, title, d } = entry
-  const label = kind === 'study' ? 'Research' : words(kind)
-  const hash = kind === 'decision' && d.commits?.at(-1)
-  const commit = hash ? `<code title="${esc(hash)}">(${esc(hash.slice(0, 7))})</code>` : ''
-  const time = at ? `<time data-ago="${Date.parse(at)}" title="${esc(new Date(at).toLocaleString())}"></time>` : ''
-  const preview = kind === 'decision' ? decisionFrame(entry) : kind === 'study' ? studySources(entry) : ''
-  return `<div class="result ${kind}">
-    <a class="finished" aria-haspopup="dialog" aria-controls="preview" href="${route(run.id, kind, id)}">
-      <div class="task-label">${icon(kind)}<span class="sr-only">${label}</span><span>${run.endedAt ? 'Last finished' : 'Just finished'}</span>${commit}</div>
-      <div class="result-title">${esc(title)}</div>
-    </a>${preview}
-    <footer class="result-footer">${recordCost(d.usage)}${time}</footer>
-  </div>`
+function runCost({ tokens, model }) {
+  if (!tokens) return '<span class="run-cost mono">No token data</span>'
+  const cost = estimateCost(tokens, model)
+  return `<span class="run-cost">
+    ${cost == null ? '' : `<span class="run-dollars">${dollars(cost)}</span>`}
+    <span class="mono">${quantity(tokens.spent)} tokens</span>
+  </span>`
 }
 
-const viewerLink = r => r.endedAt ? ''
-  : `<a class="open-viewer" href="./viewer/${encodeURIComponent(r.id)}" target="_blank" title="Open the 3D viewer at the last commit">${icon('open')}Open viewer</a>`
-
-export function card(r, latest) {
-  if (r.error) return `<h2>${esc(runName(r))}</h2><p class="error">Unable to read this run</p>`
-  const counts = `<div class="counters">${counters.map(metric => counter(r, metric)).join('')}</div>`
-  const tasks = `<div class="task">${finished(latest)}${activity(r)}</div>`
-  return `<div class="identity">
-    <div class="headline">
-      <h2><a href="${route(r.id)}">${esc(runName(r))}</a></h2>
-      <span class="run-spend"></span>
-    </div>
-    <a class="token-usage" href="${route(r.id, 'tokens')}"></a>
-  </div>
-  ${counts + tasks + viewerLink(r)}`
+function runRow(r) {
+  const [, number, name] = runName(r).match(/^(\d+)-(.+)$/) ?? [null, '', runName(r)]
+  return `<li><a href="${route(r.id)}">
+    <span class="mono">${number}</span>
+    <span class="run-label">
+      <span class="run-heading"><span class="run-name">${esc(name)}</span>${isLive(r) ? '<span class="live-tag">Live</span>' : ''}</span>
+      ${r.error ? '<span class="mono">Unable to read this run</span>' : runDate(r)}
+    </span>
+    ${r.error ? '' : runCost(r)}
+  </a></li>`
 }
 
-export function usageTotal(r, link) {
+export const runList = runs => startedRuns(runs).map(runRow).join('')
+
+export function usageTotal(r) {
   const spent = r.tokens?.spent
-  if (spent == null || !(r.budget > 0)) {
-    if (!link) return spent == null ? '—' : quantity(spent)
-    delete link.dataset.level
-    link.removeAttribute('title')
-    return icon('tokens') + (spent == null ? 'No token data' : `${quantity(spent)} tokens`)
-  }
+  if (spent == null) return '—'
+  if (!(r.budget > 0)) return quantity(spent)
   const share = spent * 100 / r.budget
-  const percent = Math.round(share)
-  const total = `${spent.toLocaleString()} of ${r.budget.toLocaleString()} tokens`
   const used = Math.min(100, Math.max(0, share)) + '%'
-  const label = `<span class="sr-only">Token budget </span>${percent}%`
-  if (link) {
-    // Keep the bar on the persistent link so new readings transition from the last value.
-    link.title = total
-    link.dataset.level = share >= 90 ? 'high' : share >= 70 ? 'medium' : 'low'
-    link.style.setProperty('--used', used)
-    return `${label} used`
-  }
+  const total = `${spent.toLocaleString()} of ${r.budget.toLocaleString()} tokens`
   return `<span class="token-pie" aria-hidden="true" style="--used:${used}"></span>
-    <span title="${esc(total)}">${label}</span>`
+    <span title="${esc(total)}"><span class="sr-only">Token budget </span>${Math.round(share)}%</span>`
 }
