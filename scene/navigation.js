@@ -1,5 +1,4 @@
-import { crossingHeight } from './geography/floors.js'
-import { nicolletStreetFloor } from './geography/rail-bed.js'
+import { crossingHeight, closeDeck } from './geography/floors.js'
 import { climb, fieldOfView } from './ascent.js'
 import { cityEdge, earthRadius, launch, range, travelGlobe } from './globe.js'
 import { MathUtils, Vector3 } from 'three'
@@ -48,10 +47,9 @@ function posts(position) {
 function support(point, above, floors) {
   const { x, y, z } = point
   const bridge = crossingHeight(x, z, y)
-  const street = nicolletStreetFloor(x, z, y)
   const outdoor = flightFloor(x, z) - eyeHeight
   const height = floors.support(x, z, above - eyeHeight, outdoor)
-  return Math.max(bridge, street, height) + eyeHeight
+  return Math.max(bridge, height) + eyeHeight
 }
 
 function follow(position, previous, floors) {
@@ -82,9 +80,8 @@ export function constrain(position, previous, floors) {
   if (floors && (floors.near(position.x, position.z) || floors.near(previous.x, previous.z))) {
     follow(position, previous, floors)
   } else {
-    const street = nicolletStreetFloor(position.x, position.z, position.y)
     const bridge = crossingHeight(position.x, position.z, position.y)
-    position.y = Math.max(position.y, flightFloor(position.x, position.z), street + eyeHeight, bridge + eyeHeight)
+    position.y = Math.max(position.y, flightFloor(position.x, position.z), bridge + eyeHeight)
   }
   if (position.z < -45 || position.z > 255) return
 
@@ -114,7 +111,7 @@ export function nearPlane(position) {
 }
 
 function structureNear(position) {
-  const gapToDeck = position.y - crossingHeight(position.x,position.z,position.y)
+  const gapToDeck = position.y - closeDeck(position.x, position.z, position.y)
   if (gapToDeck < 5) return MathUtils.lerp(.185,.64,MathUtils.smoothstep(gapToDeck,2.2,5))
   if (position.z < -46 || position.z > 264) return 0.64
   const gap = Math.max(Math.abs(offset(position)) - outer, deck(position) - 2.64 - position.y)

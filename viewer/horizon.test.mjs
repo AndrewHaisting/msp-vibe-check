@@ -87,6 +87,26 @@ test('a page partitions screen samples between an arriving tile, its distant mod
   assert.equal(covered.get(a.id), 0)
 })
 
+test('distant shadow casters keep small offsets across a tile boundary and a long span still fits', () => {
+  for (const [width, scale] of [[4, 128], [635, 64], [1147, 32]]) {
+    const source = definePlace({ id: 'abutment', floor: 0, origin: [125, 62] }, {
+      skin({ make }) {
+        make.sections().box(0x936d4e, .008, 7.008, 0, width, 5, 4)
+      },
+    })
+    const { packets, distant } = catalog([source])
+    const [page] = distant
+    assert.equal(page.shadows, 12)
+    const mesh = readDistant(page, gunzipSync(packets.get(page.url.slice(2))))
+    const { position } = mesh.attributes
+    const x = Array.from({ length: position.count }, (_, i) => position.getX(i))
+    assert.equal(mesh.userData.ranges[0].scale ?? 32, scale)
+    assert.ok(Math.abs(Math.max(...x) - 125.008 - width / 2) < .5 / scale)
+    assert.ok(Math.abs(Math.min(...x) - 125.008 + width / 2) < .5 / scale)
+    assert.equal(Math.max(...x) - Math.min(...x), width)
+  }
+})
+
 test('a glass panel cannot suppress shadows from the walls in its tile', () => {
   const theater = definePlace({ id: 'theater', floor: 0, origin: [62, 62] }, {
     skin({ make }) {

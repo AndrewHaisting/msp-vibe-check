@@ -13,16 +13,17 @@ export function readDistant(page, bytes) {
   const index = vertices > 65535 ? new Uint32Array(triangles * 3) : new Uint16Array(triangles * 3)
   let start = 0, cursor = 0
   for (const row of ranges) {
-    const { size, count, left, top } = row
-    if (!Number.isInteger(size) || !Number.isInteger(count) || size < 1 || size > 65535 || count < 3 || count % 3 ||
+    const { size, count, left, top, scale = 32 } = row
+    if ((scale !== 32 && scale !== 64 && scale !== 128) ||
+        !Number.isInteger(size) || !Number.isInteger(count) || size < 1 || size > 65535 || count < 3 || count % 3 ||
         start + size > vertices || cursor + count > index.length || row.sources?.length !== row.ends?.length ||
         row.ends?.at(-1) !== count / 3 || !Number.isFinite(left) || !Number.isFinite(top))
       throw Error('Invalid distant range')
     const words = new Int16Array(bytes.buffer, bytes.byteOffset + offset, size * 5 + count)
     for (let i = 0; i < size; i++) {
-      position[3 * (start + i)] = left + words[i] / 32
-      position[3 * (start + i) + 1] = words[size + i] / 32
-      position[3 * (start + i) + 2] = top + words[2 * size + i] / 32
+      position[3 * (start + i)] = left + words[i] / scale
+      position[3 * (start + i) + 1] = words[size + i] / scale
+      position[3 * (start + i) + 2] = top + words[2 * size + i] / scale
       for (let k = 0; k < 4; k++) tint[4 * (start + i) + k] = bytes[offset + (6 + k) * size + i]
     }
     let prev = 0

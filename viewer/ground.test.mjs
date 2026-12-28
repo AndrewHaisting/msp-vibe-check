@@ -6,7 +6,12 @@ import { Float32BufferAttribute } from 'three'
 import { gridHeight, ground, indexGround } from '../scene/geography/ground.js'
 import { level } from '../scene/river/course.js'
 import { FloatRows } from '../scene/records.js'
-import { railGround } from '../scene/geography/rail-bed.js'
+import { embankment as railGround, crossingHeight, surveyDecks } from '../scene/geography/floors.js'
+import { publish } from '../scene/engine/world.mjs'
+import { site as island } from '../scene/places/nicollet-rail-cut/recipe.mjs'
+import { site as west } from '../scene/places/west-river-rail-approach/recipe.mjs'
+import { site as east } from '../scene/places/main-street-rail-approach/recipe.mjs'
+import { site as street } from '../scene/places/nicollet-street-bridge/recipe.mjs'
 
 for (const rowMajor of [false, true]) {
   test('a sloping ground strip follows its triangles in ' + (rowMajor ? 'row' : 'column') + ' order', () => {
@@ -26,12 +31,23 @@ for (const rowMajor of [false, true]) {
   })
 }
 test('rail embankments stop at the two river channels and leave the underpass open', () => {
+  surveyDecks(publish(() => {}, [west, island, street, east]).tiles)
   const at = (t) => railGround(-246.02 - 0.204 * t, 42.2 + 0.979 * t)
   for (const t of [-390, -260, -146, -14, 176]) assert.ok(at(t) > 6 && at(t) < 8)
   for (const t of [-330, 0, 26, 57, 116]) assert.equal(at(t), -Infinity)
   assert.equal(railGround(-254, -103), -Infinity)
   assert.ok(railGround(-231, -103) > 14)
   assert.ok(railGround(-213, -103) < 8)
+  const shore = t => at(t / (.204 ** 2 + .979 ** 2))
+  assert.ok(shore(-10.671) > 7)
+  assert.equal(shore(-10.669), -Infinity)
+  assert.ok(shore(-297.119) > 6)
+  assert.equal(shore(-297.121), -Infinity)
+  assert.equal(crossingHeight(-213, -103, 11.849), -Infinity)
+  assert.ok(crossingHeight(-213, -103, 11.85) > 14)
+  surveyDecks([])
+  assert.equal(railGround(-213, -103), -Infinity)
+  assert.equal(crossingHeight(-213, -103, 22), -Infinity)
 })
 
 test('packed cells span negative grid boundaries and retain the first overlapping face', () => {

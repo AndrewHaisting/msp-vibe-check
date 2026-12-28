@@ -7,6 +7,7 @@ import { onCampus, walk, approachLevel, transitLane, trainAt, eastEnd, westEnd, 
 import { atStone } from '../geography/stone-track.js'
 import { streetGrade } from '../geography/rail-bed.js'
 import { fieldPoint, fieldElevation } from '../geography/pitch.js'
+import { cachedCity } from '../engine/cache.mjs'
 import { build } from 'esbuild'
 import { Raycaster, Scene, Vector3 } from 'three'
 import { edgeZ, eyeHeight, inlandZ, walkY, junction } from '../geography/parkway.js'
@@ -14,6 +15,7 @@ import assert from 'node:assert/strict'
 const bundle = await build({
   stdin: {
     contents: `
+    export { surveyDecks } from './geography/floors.js'
     export { structures } from './river/structures.js'
     export { terrain } from './river/terrain.js'
     export { crossings } from './reach.js'
@@ -30,12 +32,13 @@ const bundle = await build({
   write: false,
   minify: true,
 })
-const { structures, terrain, crossings, flightFloor, constrain, slope } = await import(
+const { surveyDecks, structures, terrain, crossings, flightFloor, constrain, slope } = await import(
   'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
 )
 const scene = new Scene()
 const { geo: land } = terrain(scene)
 structures(scene)
+surveyDecks((await cachedCity(() => {})).tiles)
 const basic = { uuid: 'test' }
 crossings(scene, { stone: basic, mortar: basic, dark: basic })
 const p = new Vector3(),

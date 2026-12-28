@@ -176,18 +176,20 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
     else if (a === d && b === e) cell(a, b).primitives.push(item)
     else cutPrimitive(item, world, width, cell, strips)
   }
-  for (const rows of decks) {
-    let owner
+  for (const deck of decks) {
+    const rows = deck.rows ?? deck
+    let owner, strip
     for (let k = 1; k < rows.length; k++) {
       const [a, b] = rows[k - 1], [c, d] = rows[k]
       const midpoint = i => column((a[i] + b[i] + c[i] + d[i]) / 4)
       const tile = cell(midpoint(0), midpoint(2))
       if (tile !== owner) {
         tile.decks ??= []
-        tile.decks.push([rows[k - 1]])
+        strip = [rows[k - 1]]
+        tile.decks.push(deck.rows ? { ...deck, rows: strip } : strip)
         owner = tile
       }
-      tile.decks.at(-1).push(rows[k])
+      strip.push(rows[k])
     }
   }
   paintPaths(marks, width, cell)

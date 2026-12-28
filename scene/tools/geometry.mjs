@@ -1,4 +1,5 @@
 import { cachedCity } from '../engine/cache.mjs'
+import { tiledGeometry } from './compiled.mjs'
 import { residentTiles } from '../engine/resident.js'
 import { build } from 'esbuild'
 import { Scene, Matrix4, BoxGeometry, Mesh, Vector3, Texture } from 'three'
@@ -8,6 +9,7 @@ export async function study() {
     stdin: {
       resolveDir: import.meta.dirname + '/..',
       contents: `
+  export { surveyDecks } from './geography/floors.js'
   export { structures } from './river/structures.js'
   export { bridge } from './bridge.js'
   export { buildingMaterials } from './library/building.js'
@@ -32,7 +34,10 @@ export async function study() {
     'data:text/javascript;base64,' + Buffer.from(script.outputFiles[0].contents).toString('base64')
   )
   const { tiles, sites } = await cachedCity(() => {})
-  return { lib, scene: model(lib, residentTiles(tiles, sites)) }
+  const scene = model(lib, residentTiles(tiles, sites))
+  const structures = await tiledGeometry(page => ['section', 'riveted', 'profile'].includes(page.surface))
+  scene.add(structures)
+  return { lib, scene }
 }
 function model(lib, resident) {
   const scene = new Scene(),
@@ -40,6 +45,7 @@ function model(lib, resident) {
   lib.terrain(other)
   lib.slope(other, null)
   lib.structures(scene)
+  lib.surveyDecks(resident.tiles)
   const m = lib.materials(() => new Texture())
   lib.city(scene, {}, { cast() {}, instances() {} }, resident)
   resident.mount(scene, lib.buildingMaterials(m, { value: 0 }))

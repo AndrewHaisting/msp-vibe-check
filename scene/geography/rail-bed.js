@@ -67,30 +67,6 @@ export function streetGrade(t) {
   return 9.473
 }
 
-export function nicolletStreetFloor(x, z, y) {
-  const t = x + 216
-  if (t < -20 || t > 22 || y < 11.85) return -Infinity
-  const d = Math.abs(z + 102.56 - 0.006 * t)
-  if (d > 6.68) return -Infinity
-  return streetGrade(t) + (d > 4.29 ? 0.163 : 0.026)
-}
-
-export function railGround(x, z) {
-  if (x < -364 || x > -118 || z < -409 || z > 299) return -Infinity
-  const signed = railOffset(x, z)
-  const u = Math.abs(signed)
-  const t = alongRail(x, z)
-  let height = -Infinity
-  if (u < 6.8 && ((t >= -440 && t <= -365.7) || (t >= -297.12 && t <= -10.67) || (t >= 156.66 && t <= 251))) {
-    height = railHeight(t) + 0.093 - Math.max(0, u - 4.59) * 1.27
-  }
-  const dx = x + 216
-  const d = Math.abs(z + 102.56 - 0.006 * dx)
-  if (d < 6.68 && dx >= -20 && dx <= 22 && (dx < -9.07 || dx > 11.55))
-    height = Math.max(height, streetGrade(dx) + (d > 4.29 ? 0.163 : 0.026))
-  return height
-}
-
 const length = Math.hypot(islandRail[2], islandRail[3])
 export function railPoint(u, t) {
   return [-246.02 + (u * 0.979 - t * 0.204) / length, 42.2 + (u * 0.204 + t * 0.979) / length]

@@ -1,7 +1,7 @@
 const bin = value => Math.floor(value / 32)
 const key = (x, z) => bin(x) * 65536 + bin(z)
 
-export function floorGrid() {
+export function floorGrid(tolerance = .00002) {
   const levels = new Map()
 
   function triangle([x, y, z], [r, s, t], [a, b, c], opening, clip, entries) {
@@ -45,9 +45,9 @@ export function floorGrid() {
       if (box && (x < box[0] || z < box[1] || x >= box[2] || z >= box[3])) continue
       const dx = x - t.x, dz = z - t.z
       const u = dx * t.ez - dz * t.ex
-      if (u < -.00002 || u > 1.00002) continue
+      if (u < -tolerance || u > 1 + tolerance) continue
       const v = dz * t.dx - dx * t.dz
-      if (v < -.00002 || u + v > 1.00002) continue
+      if (v < -tolerance || u + v > 1 + tolerance) continue
       const f = t.y + t.dy * u + t.ey * v
       if (f > h && f < limit) h = f
       if (t.opening && cut) cut.bottom = Math.min(cut.bottom, f)
@@ -60,16 +60,38 @@ export function floorGrid() {
 
 const decks = floorGrid()
 const survey = floorGrid()
-export function surveyDecks(tiles) {
+const solid = floorGrid(1e-11)
+const passages = new Map()
+export const embankment = (x, z) => solid.height(x, z, Infinity)
+
+function clearSurvey() {
   survey.clear()
-  for (const { decks } of tiles) for (const rows of decks ?? []) survey.add(rows)
+  solid.clear()
+  passages.clear()
+}
+
+export function surveyDecks(tiles) {
+  clearSurvey()
+  for (const { decks } of tiles) for (const deck of decks ?? []) {
+    if (deck.solid) solid.add(deck.rows)
+    else if (deck.above !== undefined) {
+      if (!passages.has(deck.above)) passages.set(deck.above, floorGrid(1e-11))
+      passages.get(deck.above).add(deck.rows)
+    } else survey.add(deck)
+  }
 }
 export const deckFloor = rows => decks.add(rows)
 export function clearFloors() {
   decks.clear()
-  survey.clear()
+  clearSurvey()
 }
-export const crossingHeight = (x, z, y) => Math.max(decks.height(x, z, y + .68), survey.height(x, z, y + .68))
+export const closeDeck = (x, z, y) => Math.max(decks.height(x, z, y + .68), survey.height(x, z, y + .68))
+
+export function crossingHeight(x, z, y) {
+  let height = closeDeck(x, z, y)
+  for (const [above, grid] of passages) if (y >= above) height = Math.max(height, grid.height(x, z, Infinity))
+  return height
+}
 
 export function walkways(ground) {
   const grid = floorGrid()

@@ -106,7 +106,7 @@ export function measure(site, { rows, primitives, marks, borders, pixels, placem
     for (const u of [-.5, .5]) for (const v of [-.5, .5]) for (const h of [0, depth])
       point(...center.map((x, i) => x + u * along[i] * width + v * up[i] * height + h * normal[i]))
   }
-  for (const strip of decks ?? []) for (const edge of strip) for (const [u, y, v] of edge) {
+  for (const strip of decks ?? []) for (const edge of strip.rows ?? strip) for (const [u, y, v] of edge) {
     const [x, z] = local(u, v)
     point(x, y, z)
   }

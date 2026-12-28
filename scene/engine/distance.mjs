@@ -99,25 +99,35 @@ export function distanceShapes(site, cell, selected) {
   if (solid || other) return [solid, other].filter(Boolean)
 }
 
+function shadowScale(cell) {
+  const radius = (cell.clip[2] - cell.clip[0]) / 2
+  let reach = radius
+  for (const { bounds: [x, y, z, u, v, w] } of cell.primitives)
+    reach = Math.max(reach, Math.abs(y), Math.abs(v), radius + .5 * Math.hypot(u - x, w - z))
+  return reach < 255 ? 128 : reach < 511 ? 64 : 32
+}
+
 function distanceShape(site, cell, selected, casts) {
   const explicit = !selected
   const { world } = frame(site)
   const points = [], colorsAt = [], faces = [], sources = [], ends = []
   const bounds = emptyBox()
   const vertices = new Map()
-  const [left, top] = cell.clip
+  const [x, z, u, v] = cell.clip
+  const left = (x + u) / 2, top = (z + v) / 2
+  const scale = casts ? shadowScale(cell) : 32
   let source, color
 
   function vertex([x, y, z]) {
     const [u, v] = world(x, z)
-    const a = Math.round(32 * (u - left)), b = Math.round(32 * y), c = Math.round(32 * (v - top))
+    const a = Math.round(scale * (u - left)), b = Math.round(scale * y), c = Math.round(scale * (v - top))
     const key = String.fromCharCode(a, b, c, ...color)
     let id = vertices.get(key)
     if (id !== undefined) return id
     if (Math.max(Math.abs(a), Math.abs(b), Math.abs(c)) > 32767) throw Error('Distant geometry out of range for ' + site.id)
     id = vertices.size
     vertices.set(key, id)
-    extend(bounds, left + a / 32, b / 32, top + c / 32)
+    extend(bounds, left + a / scale, b / scale, top + c / scale)
     points.push(a, b, c)
     colorsAt.push(...color)
     return id
@@ -188,7 +198,7 @@ function distanceShape(site, cell, selected, casts) {
     for (let k = 0; k < 4; k++) data[(6 + k) * size + i] = colorsAt[i * 4 + k]
   }
   for (let i = 0; i < faces.length; i++) words[5 * size + i] = faces[i] - (faces[i - 1] ?? 0)
-  const header = { site: site.id, key: cell.key, left, top, size, count: faces.length, sources, ends, explicit }
+  const header = { site: site.id, key: cell.key, left, top, scale: scale === 32 ? undefined : scale, size, count: faces.length, sources, ends, explicit }
   return { header, bounds, data, casts, survey: site.coverage ? site.id : undefined }
 }
 

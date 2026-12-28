@@ -14,7 +14,7 @@ function surveyFrame([x, z, dx = 0, dz = 1], [u, v], heading) {
 }
 
 export function sections(geometry, origin, heading, {
-  survey, range = 0, water = level(...(survey ?? origin)), cast = true, reflect = !range,
+  survey, range = 0, riveted = false, water = level(...(survey ?? origin)), cast = true, reflect = !range,
 } = {}, span) {
   const frame = survey && surveyFrame(survey, origin, heading)
   const direction = new Vector3(), point = new Vector3()
@@ -30,7 +30,7 @@ export function sections(geometry, origin, heading, {
     matrix.toArray(data)
     color.set(tint).toArray(data, 16)
     data.set([glow, light, stone, water], 19)
-    geometry(stone < 0 ? plates : boxes, data)
+    geometry(riveted || stone < 0 ? plates : boxes, data)
   }
   function box(tint, u, y, t, w, h, d, light, glow, stone) {
     matrix.makeScale(w, h, d).setPosition(u, y, t)

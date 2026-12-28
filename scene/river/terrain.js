@@ -1,5 +1,6 @@
 import { revealTest, bindReveal } from '../engine/reveal.js'
 import { relief } from './relief.js'
+import { embankment } from '../geography/floors.js'
 import { parkFloor } from '../geography/parkway-grade.js'
 import { avenueFloor } from '../geography/hennepin-approaches.js'
 import { cutUniforms, districtGround, replaceSurface } from '../engine/grade.js'
@@ -81,7 +82,7 @@ export function terrain(scene, maps, shadows, night) {
   const { xyz, strata, index, surface, dist } = relief()
   const geo = new T.BufferGeometry()
   overlays.length = 0
-  overlays.push(avenueFloor, parkFloor)
+  overlays.push(avenueFloor, parkFloor, embankment)
   const mat = new T.MeshLambertMaterial()
   const replacement = scene.userData.ground = districtGround((x, z) => ground(x, z), mat)
   indexGround(xyz, index, replacement.height)
