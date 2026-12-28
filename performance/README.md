@@ -47,7 +47,7 @@ Levels can stack. Keep individual risers below 36 cm. A level camera follows the
 
 ## Benchmarking
 
-Follow the [run workflow](../runs/PROJECT.md#performance-record) and run `npm run viewer:test`. Use hardware Chrome on the same machine. The compact profile uses the host GPU. Calibrate on a phone when available.
+Follow the [run workflow](../runs/PROJECT.md#performance-record) and run `npm run viewer:test`. Use hardware Chrome on the same machine. The compact profile uses the host GPU. Verify sustained performance, first movement and touch on a [connected phone](MOBILE.md) before promotion.
 
 For an edit comparison, install dependencies in a baseline checkout. From the candidate run `node performance/compare.mjs BASELINE_PATH .overnight-viewer/pair compact` with a fresh output folder. Use `desktop` for the larger profile. Inspect paired WebPs and `report.json`. A nonzero exit flags views with over 0.5% of pixels changing by more than 20 channel levels or mean maximum channel change above 1. Review intentional changes too.
 

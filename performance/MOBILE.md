@@ -1,0 +1,41 @@
+# River on Android
+
+Use the compact browser profile for repeatable local checks. Verify the result on a phone before promoting a run. The profile sets the screen size and touch input but keeps the host CPU, GPU and driver.
+
+## Run a pair
+
+Connect one authorized, unlocked Android device with USB debugging and Chrome. Keep it on the same power source in portrait orientation. Leave Chrome visible. Start with both checkouts built from their own lockfiles and the same benchmark code driving both servers.
+
+```sh
+mkdir -p .overnight-viewer
+old=../river-010
+node performance/mobile.mjs .overnight-viewer/phone --against "$old"
+node performance/mobile.mjs .overnight-viewer/reversed --against "$old" --reverse
+node performance/mobile.mjs .overnight-viewer/turn --against "$old" --touch
+node performance/mobile.mjs .overnight-viewer/start --against "$old" --startup --cold
+node performance/mobile.mjs .overnight-viewer/trace --against "$old" --profile --storage --routes standard,tyler-street --seconds 0
+```
+
+Each command needs a fresh output folder. Supply `--root` to test a separate candidate checkout. Omit `--against` for one build. Find adb via `ADB`, `ANDROID_HOME`, the macOS Android SDK directory or PATH. The test opens one loopback tab, requests a screen wake lock for the visit and removes its own port mappings on exit. It leaves device settings alone. If the screen locks or the tab goes into the background during measurement, discard that trial. A severe Android thermal status stops the test. Let the device cool before comparing again.
+
+The default visit uses a new loopback origin with HTTP caching disabled and a 5 Mbps link with 100 ms latency simulated by Chrome. The viewer has the capture API enabled. First movement measures from navigation through an altitude change after a synthetic movement key, plus the next animation callback. The desktop bench separately checks the production gzip size. A different origin cannot guarantee an empty driver cache.
+
+Each visit replays the standard ride, all three focus routes including their standard lead-ins, then the [Mill District flight](REFERENCE.md) by day and night. The compact flight uses a 78° vertical field of view. Other routes use the viewer’s opening lens. Every ride gets 60 lead frames. The test runs all requested routes and repeats them in order until at least 300 seconds of measured frame intervals per build. Use `--seconds 0` for one circuit. A nonzero exit can mean that one or both builds exceeded a target. Review the issues for each build separately.
+
+## Read the evidence
+
+- **Motion** uses actual animation frame intervals. Report the 99th percentile, worst interval, count over 25 ms and CPU submission p95 together. Compare first encounters with repeats at the same camera. Check the drawing buffer, visibility checks and mount expectations. A good percentile can hide a bad first arrival.
+- **Thermal drift** appears in repeated segments and the thermal samples in `report.json`. Battery temperature is a separate system reading. It does not give GPU temperature. Compare both visit orders, inspect absolute values and repeat after cooling when needed.
+- **Touch** turns the camera through trusted touch moves on arrival at Livefront and after loading. Read the event queue, processing through render submission and time to the following animation callback. These include browser scheduling and exclude display scanout. Check the time to settle as well.
+- **Startup** with `--cold` gives each visit a unique fragment shader variant with an unreachable branch. The report records how many shaders were marked. This probes cache sensitivity without clearing any Chrome data. Use unmodified shaders for rides and visual review.
+- **Profiling** records long tasks, slow WebGL calls and per-frame update, tile and render costs. Nested times overlap. A blocking upload can include older queued GPU work. The first route sample has frame number 0 after the lead frames. Keep profile results separate from uninstrumented timings.
+- **Memory** with `--storage` measures requested WebGL texture, buffer and renderbuffer storage through the visit. Compare against the same instrumentation on the reference. Driver overhead, page memory and Chrome’s own surfaces are outside this count. The JavaScript heap sample can be rounded. Use the [residency test](residency.mjs) to check release in a repeatable camera sequence.
+
+## Mobile performance strategy
+
+Keep the same route, resolution, field of view, haze and far plane. The visitor should be moving within ten seconds and have a new frame every 16.7 ms. Apply the [performance targets](targets.mjs) for input, frame outliers and CPU submission to the physical results as well as the compact browser. Keep measured failures visible in the journal.
+
+1. Limit the opening transfer and work before first motion. Track the HTML and sky separately. Prefer preparing geometry and lighting once in the compiler. Measure a cold program variant before attributing a gain to the code.
+2. Use a common tile catalogue. Choose work by distance, screen error and remaining costs, including the shadow passes. The compact tier has a 40 MiB page pool. Share models, programs, projections and survey data across receivers. Check the real high water mark alongside the pool.
+3. At a cold arrival, count construction, uploads and shadow work across all tiles in that frame. Prioritize nearby coverage. Spread refinements across frames. Keep distant versions visible until their replacements are ready. Test a fast turn and a return after eviction.
+4. Measure the cost of the first visible use of each shader and large transfer. Check camera motion during loading. Run the sustained test again without instrumentation after each major architecture change. Treat a repeated stall at one location as actionable even if aggregate timing passes.
