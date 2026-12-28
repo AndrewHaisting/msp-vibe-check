@@ -1,10 +1,14 @@
+import { sections } from '../library/sections.mjs'
+import { primitive } from './primitives.mjs'
+import { plots } from './plots.mjs'
 import { walkSurface } from './ownership.mjs'
 import { placementSource } from './trace.mjs'
 import { ShapeUtils, Vector2 } from 'three'
 import { mason } from '../library/mason.js'
 import { species } from '../library/species.mjs'
 
-export function author(recipe) {
+export function author(recipe, { origin = [0, 0] } = {}) {
+  const landscape = plots(), primitives = []
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = []
@@ -31,6 +35,8 @@ export function author(recipe) {
         placements.push(item)
         return item
       }
+      make.geometry = (style, data, index) => primitives.push(primitive(style, data, index, trace()))
+      make.sections = options => sections(make.geometry, origin, options)
       make.floor = (...args) => walks.push(walkSurface(...args))
       make.place = place
       make.plant = (id, at, height, seed, { width, yaw, observation } = {}) => {
@@ -42,11 +48,11 @@ export function author(recipe) {
         item.observation = observation
         item.disk = account.disk
       }
-      const steps = build({ make, light, letters, local: recipe.local }, shapes)
+      const steps = build({ make, light, letters, landscape, local: recipe.local }, shapes)
       if (steps?.next) while (!steps.next().done) {}
       parts.push({ surface, source, ...make.finish() })
     }
   }
   recipe(group)
-  return { fixtures, emitters, lettering, parts, placements, flora, rooms, walks }
+  return { fixtures, emitters, lettering, parts, primitives, marks: landscape.marks, placements, flora, rooms, walks }
 }

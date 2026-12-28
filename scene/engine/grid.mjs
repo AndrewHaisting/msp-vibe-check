@@ -1,3 +1,6 @@
+import { paintPaths } from './patches.mjs'
+import { cutPrimitive } from './primitives.mjs'
+
 export const tileWidth = 128
 
 export function frame({ origin: [x, z], heading }) {
@@ -119,7 +122,7 @@ function cut(part, span, world, width, cell) {
   for (const [tile, slice] of pieces) tile.rows.push(slice.row())
 }
 
-export function divide(site, { parts, placements, lettering, walks = [], emitters = [] }, width = tileWidth) {
+export function divide(site, { parts, placements, lettering, walks = [], emitters = [], primitives = [], marks = [] }, width = tileWidth) {
   if (!(width > 0 && Number.isFinite(width))) throw Error('Invalid tile width')
   const { world, local } = frame(site)
   const cells = new Map()
@@ -128,7 +131,7 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
     const key = i + ',' + j
     if (!cells.has(key)) {
       const clip = [i * width, j * width, (i + 1) * width, (j + 1) * width]
-      cells.set(key, { key, clip, rows: [], placements: [], lettering: [], walks: [] })
+      cells.set(key, { key, clip, rows: [], primitives: [], placements: [], lettering: [], walks: [] })
     }
     return cells.get(key)
   }
@@ -150,6 +153,18 @@ export function divide(site, { parts, placements, lettering, walks = [], emitter
     if (a === d && b === e && span.vertices <= 32000) cell(a, b).rows.push({ part, span })
     else cut(part, span, world, width, cell)
   }
+  for (const item of primitives) {
+    if (item.layout.instance) {
+      const m = item.data
+      at([m[12], m[13], m[14]]).primitives.push(item)
+      continue
+    }
+    const [x, , z, u, , v] = item.bounds
+    const [a, b, d, e] = rectangle([x, z, u, v], world).map(column)
+    if (a === d && b === e) cell(a, b).primitives.push(item)
+    else cutPrimitive(item, world, width, cell, strips)
+  }
+  paintPaths(marks, width, cell)
   for (const item of placements) at(item.at).placements.push(item)
   for (const label of lettering) at(label.args[1]).lettering.push(label)
   for (const item of emitters) {

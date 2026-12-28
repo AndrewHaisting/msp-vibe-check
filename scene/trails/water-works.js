@@ -3,8 +3,8 @@ import { ground } from '../river/ground.js'
 import { seedRandom } from '../model.js'
 import { shade, looseFurniture } from './patio.js'
 import { trim } from './craft.js'
-import { plane, rectangle } from './fabrication.js'
-import { lettering } from './type.js'
+import { plane, rectangle } from '../library/profiles.js'
+import { lettering } from '../library/type.js'
 import { millFrame, plazaPoint } from './columbia.js'
 
 const cream = 0xd2b997,

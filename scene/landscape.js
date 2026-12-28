@@ -1,3 +1,4 @@
+import { seedLandscape } from './engine/landscape.js'
 import { waterWorks } from './trails/water-works.js'
 import { islandTip } from './trails/island-tip.js'
 import { northLoop } from './trails/north-loop.js'
@@ -17,10 +18,7 @@ import { crossings as railCrossings } from './trails/rail-crossing.js'
 import { markers } from './trails/markers.js'
 import { goldMedal } from './trails/medal.js'
 import { remembrance } from './trails/garden.js'
-import { guthrie } from './trails/guthrie.js'
-import { mills } from './trails/mills.js'
 import { trussShade } from './trails/truss-shade.js'
-import { ruins } from './trails/ruins.js'
 import { village } from './trails/houses.js'
 import { boom } from './trails/boom.js'
 import { lightField } from './trails/light.js'
@@ -55,14 +53,12 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   flats(works, field, wire, signs)
   village(works, field)
   islandTip(works,field,signs)
-  ruins(works, field)
+  seedLandscape(field)
   waterWorks(works,field)
-  mills(works, field)
   pillsbury(works, field)
   mainStairs(works, field)
   firstStreet(works,field,signs)
   stAnthony(works, field, signs)
-  guthrie(scene, works, field)
   remembrance(scene, works, field)
   goldMedal(works, field)
   weisman(scene, works, maps, signs, field)

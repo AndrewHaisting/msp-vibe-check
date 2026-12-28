@@ -1,3 +1,4 @@
+import { amber } from './library/amber.js'
 import { district } from './river/survey.js'
 import { programs } from './engine/catalog.js'
 import { primer } from './library/fabric.js'
@@ -57,16 +58,17 @@ export async function createWorld(renderer) {
   const lens = new PerspectiveCamera()
   lens.layers.enable(1)
   sky.update(0, true)
-  const { root, release, materials: finishes } = primer(scene, renderer, programs)
+  const { root, release, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
+  Object.assign(finishes, local.userData.sections)
   sun.gather(local)
   const textures = Promise.all(pending)
   const reflect = sky.finish(local, shadows)
   const cover = surveyPatches(local, maps, shadows, phase)
   const nearby = nearbyController(scene)
   const floors = walkways(local.userData.ground)
-  const districts = stream(local, { renderer, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
+  const districts = stream(local, { renderer, sun, walkways: floors, materials: finishes, toSun, compact, night: phase, survey: district(maps, shadows, phase) })
   const close = detailController(scene, renderer)
   const detail = fittings(scene, renderer, local)
   draw.compile(scene, lens)

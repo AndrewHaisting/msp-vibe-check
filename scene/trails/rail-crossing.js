@@ -2,7 +2,7 @@ import { markStrip } from './lines.js'
 import { seedRandom } from '../model.js'
 import { railHeight, islandRail, islandCrossings } from '../river/rail-bed.js'
 import { sides } from '../river/spans.js'
-import { drum } from './fabrication.js'
+import { drum } from '../library/profiles.js'
 import { lettering, signFrame } from './markers.js'
 
 const nickel = 0xaaaead,

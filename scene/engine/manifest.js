@@ -1,3 +1,4 @@
+import { arrange as arrangeRows } from './arrays.js'
 import { layerBytes, floorSize } from '../library/probe.js'
 import { layout } from './poses.js'
 import { Box3, Vector3 } from 'three'
@@ -7,28 +8,8 @@ const columns = 8
 const pad = n => 4 * Math.ceil(n / 4)
 
 function arrange(bytes, data, lamps, read) {
-  const words = new Int32Array(data.buffer, data.byteOffset, data.length)
-  function fields(start, end, stride) {
-    const n = (end - start) / stride
-    for (let column = 0; column < stride; column++) {
-      let previous = 0, k = start * 4 + column * n * 4
-      for (let i = start + column; i < end; i += stride, k++) {
-        if (read) {
-          const step = bytes[k] | bytes[k + n] << 8 | bytes[k + 2 * n] << 16 | bytes[k + 3 * n] << 24
-          previous = words[i] = (previous + step) | 0
-        } else {
-          const step = words[i] - previous
-          previous = words[i]
-          bytes[k] = step
-          bytes[k + n] = step >>> 8
-          bytes[k + 2 * n] = step >>> 16
-          bytes[k + 3 * n] = step >>> 24
-        }
-      }
-    }
-  }
-  fields(0, lamps, columns)
-  fields(lamps, words.length, 4)
+  arrangeRows(bytes, data, 0, lamps, columns, read)
+  arrangeRows(bytes, data, lamps, data.length, 4, read)
 }
 
 function table() {

@@ -1,8 +1,10 @@
+import { groundLight } from './ground-light.js'
+import { shapeSource } from './shapes.js'
 import { Vector3 } from 'three'
 import { horizon } from './horizon.js'
 import { sites, tiles, embedded, distant } from './catalog.js'
 import { pool, unpack, admission } from './pool.js'
-import { tileIndex, approachDistance, releaseDistance } from './space.js'
+import { tileIndex, spatialIndex, approachDistance, releaseDistance } from './space.js'
 import { geometry } from './mesh.js'
 import { projectionBook } from '../library/part-light.js'
 import { focusShadows } from '../library/focus.js'
@@ -42,12 +44,14 @@ export function stream(parent, tools) {
   const active = new Map()
   let frames = drawingFrames(sites)
   let search = tileIndex(tiles)
+  let clearances = spatialIndex(sites, 128)
   let homes = anchors(sites, tiles)
   const cache = pool({
     fetch: (page, signal) => unpack(page.url, embedded, signal), decode: geometry, capacity,
   })
   const skyline = horizon(parent, tools, distant)
   const covered = new Set()
+  const mountLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight)
   const grain = noiseBook()
   if (parent.userData.ground) parent.userData.ground.uniforms.vergeGrain.value = grain
   const focus = focusShadows(tools)
@@ -63,6 +67,7 @@ export function stream(parent, tools) {
     const job = active.get(key)
     if (!job) return
     for (const piece of job.pieces ?? []) piece.block?.dispose()
+    job.light?.(0)
     active.delete(key)
   }
 
@@ -71,6 +76,11 @@ export function stream(parent, tools) {
     const layout = ({ id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid }) =>
       JSON.stringify([id, origin, heading, floor, coverage, surround, vergeCut, roofs, pavingGrid])
     if (next.some((site, i) => layout(site) !== layout(sites[i]))) return false
+    if (tiles.some(tile => tile.land) || replacements.some(tile => tile.land)) {
+      const marks = list => JSON.stringify(list.flatMap(tile => tile.land ?? []))
+      if (marks(tiles) !== marks(replacements)) return false
+      tools.sun?.reset()
+    }
     const fresh = new Map(replacements.map(tile => [tile.key, tile]))
     const changed = new Set(next.filter((site, i) =>
       String(site.lampHeights) !== String(sites[i].lampHeights)).map(s => s.id))
@@ -81,6 +91,7 @@ export function stream(parent, tools) {
     frames = drawingFrames(sites)
     skyline.replace(ranges)
     search = tileIndex(tiles)
+    clearances = spatialIndex(sites, 128)
     homes = anchors(sites, tiles)
     return true
   }
@@ -106,6 +117,7 @@ export function stream(parent, tools) {
       if (!active.has(tile.key)) active.set(tile.key, { tile })
       const job = active.get(tile.key)
       if (!entry.value) continue
+      if (!job.pieces && entry.value.pathLight) job.light = mountLight?.(entry.value.pathLight)
       job.pieces ??= entry.value.map(part => ({ part }))
       for (const piece of job.pieces) {
         const { part } = piece
@@ -165,11 +177,13 @@ export function stream(parent, tools) {
         if (!block.advance(work, distance)) unfinished = true
         if (block.mounted) {
           if (block.fading) stats.fading++
-          blocks.push(block)
+          if (block.light) blocks.push(block)
           if (block.opacity === 1) covered.add(piece.part.id)
         }
       }
+      if (job.light) job.light(job.pieces.reduce((v, piece) => Math.max(v, piece.block?.opacity ?? 0), 0))
     }
+    tools.sun?.expose(active)
     stats.distant = { ...distant, ...skyline.update(active, covered, preparing) }
     stats.fading += stats.distant.fading
     if (stats.fading) unfinished = true
@@ -220,8 +234,8 @@ export function stream(parent, tools) {
     replace: typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD ? replace : undefined,
     near(position) {
       let limit = Infinity
-      for (const tile of search(position)) {
-        const distance = tile.box.distanceToPoint(position)
+      for (const { box, floor } of clearances(position)) {
+        const distance = Math.max(box.distanceToPoint(position), position.y - floor - 13)
         limit = Math.min(limit, .085 + distance * .032)
       }
       return limit
@@ -282,6 +296,8 @@ export function stream(parent, tools) {
       if (!hits.length) return
       const hit = hits.reduce((a, b) => a.distance <= b.distance ? a : b)
       if (hit.distant) return hit.distant
+      if (hit.object.userData.source.page?.attributes)
+        return shapeSource(hit.object.userData.source.page, hit, hit.object.userData.source)
       const { site, tile, model, file, surface, sources, ends, flora, finishes, shadow } = hit.object.userData.source
       const item = hit.object.userData.item?.(hit.instanceId)
       const source = item?.source ?? sources[ends.findIndex(end => hit.faceIndex < end)]

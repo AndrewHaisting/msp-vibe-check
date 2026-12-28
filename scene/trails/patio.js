@@ -1,7 +1,7 @@
-import { plane } from './fabrication.js'
+import { plane } from '../library/profiles.js'
 import { edges, ring } from './craft.js'
 import { seedRandom } from '../model.js'
-import { iron, steel } from './factory.js'
+import { iron, steel } from '../library/architecture.js'
 import { signFrame, lettering as ink } from './markers.js'
 import { mainFrame, mainPoint } from './main-street.js'
 

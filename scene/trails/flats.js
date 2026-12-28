@@ -1,6 +1,6 @@
 import { fleet } from './excursions.js'
 import { trim, orient } from './craft.js'
-import { drum, plane, rectangle } from './fabrication.js'
+import { drum, plane, rectangle } from '../library/profiles.js'
 import { lettering, signFrame } from './markers.js'
 import { deckFloor } from '../geography/floors.js'
 import { ground } from '../river/ground.js'

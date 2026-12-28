@@ -1,6 +1,6 @@
 import { seedRandom } from '../model.js'
 import { ground } from '../river/ground.js'
-import { drum } from './fabrication.js'
+import { drum } from '../library/profiles.js'
 import { trim } from './craft.js'
 import { markStrip } from './lines.js'
 

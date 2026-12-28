@@ -1,7 +1,7 @@
 import { lettering as ink, signFrame } from './markers.js'
 import { mainFrame, mainPoint } from './main-street.js'
-import { plane, rectangle } from './fabrication.js'
-import { lettering } from './type.js'
+import { plane, rectangle } from '../library/profiles.js'
+import { lettering } from '../library/type.js'
 
 const silver = 0xada298,
   black = 0x241f1e,

@@ -230,7 +230,7 @@ function surfaces(light) {
   }
 }
 
-export function primer(scene, renderer, programs) {
+export function primer(scene, renderer, programs, extra = {}) {
   const depth = new T.DepthTexture(4, 4, T.UnsignedShortType)
   depth.compareFunction = T.LessEqualCompare
   depth.minFilter = depth.magFilter = T.LinearFilter
@@ -249,7 +249,7 @@ export function primer(scene, renderer, programs) {
   }
   const uniforms = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
   Object.assign(uniforms, focusUniforms(depth))
-  const materials = surfaces({ uniforms })
+  const materials = { ...surfaces({ uniforms }), ...extra }
   materials.glyphs = letteringMaterial({ uniforms }, map)
   const geometry = new T.PlaneGeometry(1, 1)
   for (const key of ['paint', 'trait']) geometry.setAttribute(key, new T.BufferAttribute(new Uint8Array(16), 4))
@@ -260,7 +260,7 @@ export function primer(scene, renderer, programs) {
     material.name = name
     if (material.lights) material.envMap = material.uniforms.envMap.value = scene.environment
   }
-  for (const program of programs) {
+  for (const program of [...programs, ...Object.keys(extra)]) {
     const material = materials[program]
     const mesh = program.startsWith('instance/') ?
       new InstanceBatch(geometry, material, { first: 0, length: 1 }, 1) : new T.Mesh(geometry, material)

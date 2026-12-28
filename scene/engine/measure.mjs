@@ -1,3 +1,5 @@
+import { left, top, width } from '../geography/path-light.js'
+import { visitPoints } from './primitives.mjs'
 import { clippedArea, frame } from './grid.mjs'
 
 export const emptyBox = () => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
@@ -44,8 +46,8 @@ export function modelBounds(pages) {
   return result
 }
 
-export function measure(site, { rows, placements, lettering, clip, walks, emitters, graded }, sizes) {
-  const { world } = frame(site)
+export function measure(site, { rows, primitives, marks, levels, placements, lettering, clip, walks, emitters, graded }, sizes) {
+  const { world, local } = frame(site)
   const box = emptyBox(), bounds = emptyBox()
   function point(x, y, z) {
     const [u, v] = world(x, z)
@@ -57,6 +59,7 @@ export function measure(site, { rows, placements, lettering, clip, walks, emitte
     for (let i = 3 * span.start; i < stop; i += 3)
       point(part.position[i], part.position[i + 1], part.position[i + 2])
   }
+  for (const entry of primitives ?? []) visitPoints(entry, point)
   for (const item of placements) placement(item, sizes, point)
   for (const { args: [, center, along, up, width, height, , { depth = 0 } = {}] } of lettering) {
     const normal = [0, 1, 2].map(i => {
@@ -79,6 +82,16 @@ export function measure(site, { rows, placements, lettering, clip, walks, emitte
   }
   if (!Number.isFinite(box[0])) {
     for (const { entry } of emitters ?? []) point(...entry[0])
+  }
+  if (!Number.isFinite(box[0])) {
+    if (levels) for (const index of levels.keys()) {
+      const [x, z] = local(left + .5 + (index >> 1) % width, top + .5 + Math.floor(index / (2 * width)))
+      point(x, site.floor, z)
+    }
+    for (const [, , u, v] of marks ?? []) {
+      const [x, z] = local(u, v)
+      point(x, site.floor, z)
+    }
   }
   return { bounds, box }
 }

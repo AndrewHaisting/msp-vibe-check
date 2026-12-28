@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { shore } from './bank.js'
+import { shore } from './river/shore.js'
 import { wall } from './reach.js'
 import { seedRandom } from './model.js'
 

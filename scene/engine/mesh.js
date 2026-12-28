@@ -1,3 +1,4 @@
+import { drawShape, readShape } from './shapes.js'
 import { readDistant } from './range.js'
 import { readTile } from './packet.js'
 import { environment } from './sun.js'
@@ -11,6 +12,7 @@ export function geometry(page, data) {
   if (page.type === 'distant') return readDistant(page, data)
   if (page.type === 'tile') return readTile(data, environment.month)
   if (!page.surface) return decodeManifest(data, environment.month)
+  if (page.attributes) return readShape(page, data)
   const { position, normal, traits, index } = decode(data)
   if (environment.bare && ['foliage', 'plant', 'stems'].includes(page.surface)) {
     for (let k = 0; k < index.length; k += 3) {
@@ -30,6 +32,7 @@ export function geometry(page, data) {
 }
 
 export function assemble(page, shape, material, items) {
+  if (page.attributes) return drawShape(page, shape, material)
   const mesh = items ? new InstanceBatch(shape, material, items, page.size) : new T.Mesh(shape, material)
   if (items) placeInstances(mesh, items, page)
   mesh.layers.set(1)

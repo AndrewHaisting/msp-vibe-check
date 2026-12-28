@@ -50,10 +50,17 @@ export function riverSun(renderer, toSun) {
     riverProjection: { value: projection },
     sunStep: { value: 2880 / width },
   }
-  let dirty = true
-  renderer.domElement.addEventListener('webglcontextrestored', () => {
+  const layer = new T.Scene(), written = new Set()
+  layer.matrixWorldAutoUpdate = false
+  layer.overrideMaterial = solid
+  lens.layers.enable(1)
+  let dirty = true, epoch = 0
+  function reset() {
+    epoch++
+    written.clear()
     dirty = true
-  })
+  }
+  renderer.domElement.addEventListener('webglcontextrestored', reset)
   function gather(root) {
     root.updateMatrixWorld()
     root.traverseVisible((obj) => {
@@ -86,5 +93,36 @@ export function riverSun(renderer, toSun) {
       renderer.shadowMap.needsUpdate = refresh
     }
   }
-  return { uniforms, gather, bake }
+  function expose(active) {
+    for (const job of active.values()) for (const { block } of job.pieces ?? []) {
+      if (!block?.mounted) continue
+      for (const mesh of block.group.children) {
+        const page = mesh.userData.source?.page
+        if (!page?.cast || mesh.userData.sunEpoch === epoch) continue
+        const key = mesh.userData.source.site + ':' + page.url
+        mesh.userData.sunEpoch = epoch
+        if (written.has(key)) continue
+        written.add(key)
+        layer.children.push(mesh)
+      }
+    }
+    if (!layer.children.length) return
+    bake()
+    const previous = renderer.getRenderTarget()
+    const colors = layer.children.map(mesh => mesh.instanceColor)
+    const refresh = renderer.shadowMap.needsUpdate, original = renderer.autoClear
+    try {
+      for (const mesh of layer.children) if (mesh.isInstancedMesh) mesh.instanceColor = null
+      renderer.shadowMap.needsUpdate = renderer.autoClear = false
+      renderer.setRenderTarget(buffer)
+      renderer.render(layer, lens)
+    } finally {
+      for (let i = 0; i < colors.length; i++) if (colors[i]) layer.children[i].instanceColor = colors[i]
+      layer.children.length = 0
+      renderer.setRenderTarget(previous)
+      renderer.autoClear = original
+      renderer.shadowMap.needsUpdate = refresh
+    }
+  }
+  return { uniforms, gather, bake, expose, reset }
 }

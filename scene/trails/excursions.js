@@ -1,4 +1,4 @@
-import { drum, plane, rectangle } from './fabrication.js'
+import { drum, plane, rectangle } from '../library/profiles.js'
 import { orient } from './craft.js'
 import { lettering, signFrame } from './markers.js'
 import { dockLevel, flatsFrame } from './landing.js'

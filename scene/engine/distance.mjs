@@ -1,11 +1,30 @@
 import { gzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
+import { visitPoints } from './primitives.mjs'
 import { frame } from './grid.mjs'
 import { emptyBox, extend, union } from './measure.mjs'
 import { tone, GLOW, GLASS, WINDOW, TURF, SOIL, ASPHALT, BALLAST, MESH } from '../library/mason.js'
 
 const ground = new Set([TURF, SOIL, ASPHALT, BALLAST, MESH])
 const crowns = new Set(['canopy', 'broadleaf', 'clump', 'birch'])
+
+const cube = [0, 2, 1, 2, 3, 1, 4, 5, 6, 6, 5, 7, 0, 4, 2, 4, 6, 2,
+  1, 3, 5, 3, 7, 5, 0, 1, 4, 4, 1, 5, 2, 6, 3, 6, 7, 3]
+
+function horizonColor({ data, layout: { instance, surface, attributes }, bounds }, explicit) {
+  const sizes = [0, 1, 2].map(i => bounds[i + 3] - bounds[i]).sort((a, b) => b - a)
+  const start = instance ? 16 : 6
+  if (!attributes.finish || (!instance && !attributes.coating)) {
+    if (surface === 'amber') return [255, 156, 36, 8]
+    return
+  }
+  const glow = Math.abs(data[start + 3])
+  if (!explicit && (glow > .25 ? sizes[0] < .36 : sizes[1] < .47 || sizes[0] * sizes[1] < 2.75)) return
+  const tint = []
+  for (let i = 0; i < 3; i++)
+    tint.push(Math.min(255, Math.round(255 * Math.sqrt(data[start + i] * data[start + 4]))))
+  return [...tint, glow > .1 ? Math.min(255, 2 + Math.round(glow / .12)) : 0]
+}
 
 function colors(part, span) {
   const k = 12 * span.start, bytes = part.bytes
@@ -115,6 +134,17 @@ export function distanceShape(site, cell, selected) {
       }
       triangle(a, b, c)
     }
+  }
+  for (const item of cell.primitives ?? []) {
+    if (item.layout.range && !explicit) continue
+    color = horizonColor(item, explicit)
+    if (!color) continue
+    source = item.source
+    const points = []
+    visitPoints(item, (x, y, z) => points.push([x, y, z]))
+    const indices = item.index ?? cube
+    for (let k = 0; k < indices.length; k += 3)
+      triangle(points[indices[k]], points[indices[k + 1]], points[indices[k + 2]])
   }
   for (const item of cell.placements) {
     if (!crowns.has(item.model) || item.height < 3) continue

@@ -1,12 +1,12 @@
 import { ground } from '../river/ground.js'
-import { architecture, iron, steel } from './factory.js'
+import { architecture, iron, steel } from '../library/architecture.js'
 import { mainPoint, mainFrame, mainBlock } from './main-street.js'
 import { trim } from './craft.js'
-import { plane, rectangle } from './fabrication.js'
+import { plane, rectangle } from '../library/profiles.js'
 import { cinema } from './cinema.js'
 import { terraces } from './patio.js'
 import { signFrame, lettering as ink } from './markers.js'
-import { lettering } from './type.js'
+import { lettering } from '../library/type.js'
 
 const height = (u, v) => {
   const p = mainPoint(u, v)

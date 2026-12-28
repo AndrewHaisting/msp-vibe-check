@@ -1,7 +1,7 @@
 import { deckFloor } from '../geography/floors.js'
 import { mainFrame, mainPoint } from './main-street.js'
 import { trim } from './craft.js'
-import { drum } from './fabrication.js'
+import { drum } from '../library/profiles.js'
 
 const black = 0x303231,
   cream = 0xeaddbd,

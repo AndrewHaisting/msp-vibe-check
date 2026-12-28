@@ -60,6 +60,22 @@ test('one tile loads two builders and rotates the neighbouring beam into the rec
   assert.equal(models, 1)
 })
 
+test('equal coordinates share a tile key across array representations and cache storage', () => {
+  function plan(at) {
+    const { record } = preparePlace(definePlace({ id: 'bed', floor: 0, origin: [0, 0] }, {
+      skin: function garden({ make }) {
+        make.place('broadleaf', at, 6, 26, 1.36)
+      },
+    }))
+    return planTiles([record]).get('-1,-1')
+  }
+  const packed = plan([-19, .84, -10])
+  const sparse = Object.assign(new Array(3), { 0: -19, 1: .84, 2: -10 })
+  assert.equal(plan(sparse).hash, packed.hash)
+  sparse[1] += .01
+  assert.notEqual(plan(sparse).hash, packed.hash)
+})
+
 test('different nearby fixtures share the receiver height bands across a wall', () => {
   const wall = definePlace({ id: 'bay', origin: [128, 0], floor: 8 }, {
     skin({ make, light }) {

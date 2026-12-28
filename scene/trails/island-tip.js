@@ -2,11 +2,11 @@ import { groveFrame, hotelFrame, pavilionFrame, bellFrame, groveGrade } from './
 import { ground } from '../river/ground.js'
 import { project } from './alignment.js'
 import { trim, orient } from './craft.js'
-import { drum, plane, rectangle } from './fabrication.js'
-import { lettering } from './type.js'
+import { drum, plane, rectangle } from '../library/profiles.js'
+import { lettering } from '../library/type.js'
 import { signFrame, lettering as paint } from './markers.js'
 import { markStrip } from './lines.js'
-import { architecture } from './factory.js'
+import { architecture } from '../library/architecture.js'
 import { deckFloor } from '../geography/floors.js'
 
 const both = [-1, 1]

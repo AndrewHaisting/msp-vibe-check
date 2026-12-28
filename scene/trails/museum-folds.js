@@ -1,4 +1,4 @@
-import { plane, rectangle } from './fabrication.js'
+import { plane, rectangle } from '../library/profiles.js'
 const shadow = 0x352b27,
   rail = 0x504739,
   glass = 0x556476

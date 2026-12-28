@@ -1,6 +1,8 @@
+import { patch } from './patches.mjs'
 import { createHash } from 'node:crypto'
 import { serialize } from 'node:v8'
 import { gzipSync } from 'node:zlib'
+import { batches, meshPages } from './primitives.mjs'
 import { author } from './author.mjs'
 import { finishes, modelPages, pools, roofBoxes, surfacePages } from './compile.mjs'
 import { bake } from './bake.mjs'
@@ -14,6 +16,15 @@ import { packet } from './packet.js'
 import { distanceShape, distancePages, outlines } from './distance.mjs'
 
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex')
+
+function contentKey(input) {
+  const metadata = JSON.stringify(input, (key, value) => {
+    if (ArrayBuffer.isView(value)) return [value.constructor.name, digest(value)]
+    if (value instanceof Map) return [...value]
+    return value
+  })
+  return digest(metadata)
+}
 
 function save(packets, name, bytes) {
   const key = digest(bytes).slice(0, 16) + '-' + name + '.bin'
@@ -90,7 +101,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
       throw Error('Use surfaces and lamps in a distant builder for ' + site.id)
     alternative = divide(site, version, width)
     for (const [key, cell] of alternative) {
-      if (!cells.has(key)) cells.set(key, { ...cell, rows: [], silhouette: cell })
+      if (!cells.has(key)) cells.set(key, { ...cell, rows: [], primitives: [], silhouette: cell })
     }
   }
   for (const cell of cells.values()) {
@@ -104,6 +115,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const local = [box[0], box[2], box[3], box[5]]
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
+      meshes: batches(cell.primitives), marks: cell.marks, levels: cell.levels,
       placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
@@ -114,7 +126,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     if (reduced) input.distant = distanceShape(site, reduced, selected)
     const raw = serialize(input)
     const hash = digest(raw)
-    fragments.set(key, { hash, bounds: measured, clip })
+    fragments.set(key, { hash, content: contentKey(input), bounds: measured, clip })
     body.set(hash, raw)
   }
   if (!fragments.size) throw Error('No geometry or floors in ' + site.id)
@@ -172,30 +184,42 @@ export function planTiles(records) {
   checkGround(sites)
   const lamps = lampsInWorld(records)
   const tiles = new Map()
-  for (const { site, fragments } of records) for (const [key, { clip, hash, bounds }] of fragments) {
+  for (const { site, fragments } of records) for (const [key, { clip, hash, content, bounds }] of fragments) {
     if (!tiles.has(key)) tiles.set(key, { key, clip, bounds: emptyBox(), layers: [] })
     const tile = tiles.get(key)
     union(tile.bounds, bounds)
     const fixtures = receivers(site, bounds, lamps)
     const { id, origin, heading, floor, hold } = site
-    tile.layers.push({ id, origin, heading, floor, hold, hash, fixtures })
+    tile.layers.push({ id, origin, heading, floor, hold, hash, content, fixtures })
   }
-  for (const tile of tiles.values()) tile.hash = digest(JSON.stringify(tile))
+  for (const tile of tiles.values()) {
+    const layers = tile.layers.map(({ hash, ...description }) => description)
+    tile.hash = digest(JSON.stringify({ ...tile, layers }))
+  }
   return tiles
 }
 
 export function buildTile({ key, clip, bounds, layers }, resolve) {
   const packets = new Map(), programs = new Set()
   const loaded = new Map(), shared = [], buffers = [], parts = [], shapes = []
+  const land = []
   let draws = 0, shadows = 0, memory = 0, base = 0
+  const inputs = layers.map(layer => resolve(layer.hash))
+  const exposure = patch(inputs)
+  if (exposure) {
+    buffers.push(exposure.data)
+    memory += exposure.data.length
+  }
   function reserve(page) {
     if (!page || loaded.has(page.url)) return
     loaded.set(page.url, page.memory)
     if (page.model || !page.surface) shared.push([page.url.slice(2, 18), page.memory])
     base += page.memory
   }
-  for (const { hash, fixtures } of layers) {
-    const { surfaces, distant, ...input } = resolve(hash)
+  for (const [i, { fixtures }] of layers.entries()) {
+    const { surfaces, meshes, marks, levels, distant, ...input } = inputs[i]
+    if (!i && exposure) input.pathLight = exposure.area
+    if (marks) land.push([input.id, marks])
     if (distant) shapes.push(distant)
     const included = new Map()
     const pages = surfacePages(rows(surfaces), (data, raw) => {
@@ -203,6 +227,12 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
       included.set(url, { raw, data })
       return url
     })
+    pages.push(...meshPages(meshes, raw => {
+      const data = gzipSync(raw)
+      const url = './' + digest(data).slice(0, 16) + '-mesh.bin'
+      included.set(url, { raw, data })
+      return url
+    }))
     for (const page of pages) {
       const { raw, data } = included.get(page.url)
       if (page.tier && data.length >= 2048) packets.set(page.url.slice(2), data)
@@ -210,12 +240,13 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
     }
     pages.push(...input.pages)
     for (const page of pages) {
-      programs.add(page.lighting ? 'instance/hardware' : (page.model ? 'instance/' : '') + page.surface)
+      if (!page.attributes) programs.add(page.lighting ? 'instance/hardware' : (page.model ? 'instance/' : '') + page.surface)
+      if (page.tier && !page.cast) continue
+      const count = page.model ? input.placements.filter(item => item.model === page.model).length : 1
+      if (page.cast !== false && page.surface !== 'window' && page.surface !== 'paint') shadows += count * page.triangles
       if (page.tier) continue
       reserve(page)
-      const count = page.model ? input.placements.filter(item => item.model === page.model).length : 1
       draws++
-      if (page.surface !== 'window' && page.surface !== 'paint') shadows += count * page.triangles
     }
     if (input.lettering.length) {
       programs.add('glyphs')
@@ -232,7 +263,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const data = gzipSync(raw)
   const url = save(packets, 'tile', data)
   const tile = { key, clip, bounds, layers: layers.map(l => l.id), type: 'tile', url, bytes: data.length,
-    memory, baseMemory: memory + base, draws, shadows, shared: shared.length ? shared : undefined }
+    memory, baseMemory: memory + base, draws, shadows, land: land.length ? land : undefined, shared: shared.length ? shared : undefined }
   return { tile, shapes, packets, programs: [...programs] }
 }
 

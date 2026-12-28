@@ -1,7 +1,7 @@
 import { riceEdge, riceProfile, logFrame } from './rice.js'
 import { trim } from './craft.js'
 import { markStrip } from './lines.js'
-import { drum } from './fabrication.js'
+import { drum } from '../library/profiles.js'
 import { signFrame, lettering } from './markers.js'
 import features from './features.json' with { type: 'json' }
 import { project } from './alignment.js'

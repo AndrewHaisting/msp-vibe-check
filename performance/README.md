@@ -26,6 +26,38 @@ export const site = definePlace({
 - Supply `hold: 2` on the place to keep recognizable details at twice the usual distance within the loaded area. Supply `distant: drawProfile` with a named builder for a hand-drawn skyline. Use surfaces and lamps there. Otherwise the compiler keeps broad faces, crowns and lights.
 - Use [mason](../scene/library/mason.js) and [walls](../scene/library/wall.js) for unique shapes. Group solids as `skin`, markings as `paint` and two-sided plants as `foliage`. See [materials](../scene/library/fabric.glsl), [surface noise](../scene/library/noise.js) and the [taproom’s](../scene/places/tyler/taproom.js) steel reflections and floor shadows.
 
+- For beams, glazing and folded faces like the [mills](../scene/places/mills/recipe.mjs), use `const frame = make.sections()`. Supply a local center and dimensions to `frame.box(tint, x, y, z, width, height, depth)`, endpoints to `frame.beam(tint, a, b, width, height)` or four corners to `frame.panel(tint, corners)`. A box or beam stays whole. Use panels or `frame.loft(tint, rings)` for long continuous surfaces that should be cut at tile edges. Ring order determines which edges connect. `make.sections({ range: 160 })` gives small fittings a viewing distance in metres adjusted for zoom. The compiler keeps whole models together, clips profiles and records the builder line in both cases.
+- Builders can take `landscape` alongside `make`. Give `landscape.pool(x, z, scale)` or `landscape.shade(x, z, radius, strength)` coordinates in the **River frame**. The compiler sends the affected pixels to every tile the pool reaches.
+
+### Choosing the size of a place
+
+Start with a name someone could use to arrange a meeting. A garden, a theater and a bridge can each have one recipe. **About 30–230 m on the long side** covers six of the first eight places. Use that range as a starting point. The compiler owns the grid. Moving a joint or changing the tile width should never change the list of places.
+
+Keep separate builders in one folder when they use the same survey line, repeat at the same stations or need to meet at a precise joint. One bridge can cross many tiles. At Stone Arch every bay follows one curve, so the rail and standards use the same stationing. Keep the large Guthrie building together too. Its theater, cantilever, lobby glass and plaza have separate builders and one frame. Move a reusable lamp, truss section or bench into the shared library.
+
+Split a recipe when two destinations have separate entrances, reference drawings or ground surveys and a change to one repeatedly makes the other slow to edit. Start by moving independent builders. Keep a shared street grade in geography. Merge two small folders if their only names are grid numbers or if moving a door always means editing the same threshold in both. A long road or path can follow one named reach between real junctions. Use a separate recipe for a landmark beside it.
+
+These measurements are from the eight-place Mill District check on an Apple M1 Max. Each of three trials changed the first color in the selected builder in a disposable copy, then ran a new Node process with a warm compiler cache and one worker. Times include the compiler and repacking affected tiles. They exclude disk export to the viewer, browser reload and first draw. An unchanged build took 68 ms at the median. Extents are measured in local axes and rounded outward to a 4 m grid.
+
+| Place at this check | Extent in m | Tiles changed / occupied | Median | Editing boundary |
+| --- | ---: | ---: | ---: | --- |
+| Bluff Park | 32 × 36 | 1 / 1 | 95 ms | The plaza and ramp meet at one landing. |
+| Graco Park | 44 × 48 | 1 / 2 | 121 ms | Two planting groups. Editing the bed soil leaves the western tree alone. |
+| Miller Textile | 56 × 84 | 4 / 4 | 297 ms | Window bays repeat around one building. The street and terrace have their own files. |
+| Guthrie | 116 × 168 | 2 / 5 | 210 ms | One building with several distinct volumes. |
+| Mill Ruins Park | 200 × 84 | 3 / 4 | 704 ms | The wall, grating and lower walk depend on the same raceway. |
+| Mills | 228 × 84 | 2 / 4 | 382 ms | The mill fronts share a survey and skyline. Keep the park and theater independent. |
+| Stone Arch Bridge rail and standards | 300 × 560 | 7 / 7 | 168 ms | One rail color runs the length of the bridge. |
+| Tyler Street | 912 × 792 | 4 / 59 | 1,681 ms | The taproom and streets share a graded survey. The surrounding houses and trees make this a costly editing unit. |
+
+The Mill Ruins recipe took four times as long to rebuild as the Stone Arch railings. Dense repeated work can dominate compilation. Tyler is a useful warning. Its outer streets and planting remain part of a common terrain survey, and the builder still runs on every edit to Livefront. When starting a similar area, give the adjoining blocks their own names and keep terrain ownership clear before detailing individual doors.
+
+To repeat the test on any selection of places, give [the edit benchmark](places.mjs) a fresh report path and a list of folders or builder files relative to `scene/places`. Choose files with an active six-digit color. Review the compiled IDs and the changed URLs alongside the time.
+
+```sh
+node performance/places.mjs .overnight-viewer/places.json graco bluff-park miller stone-arch tyler/front.js mills mill-ruins guthrie
+```
+
 ### Placing a location
 
 Choose a new location. Give the site a unique lowercase ID, [River](../scene/SURVEY.md) origin [x, z], heading around +Y in radians, and typical ground elevation `floor`. The compiler measures the footprint and cuts the surfaces at tile edges. Local Y stays at River elevation. Try a world pose with `?view=x,y,z,yaw,pitch,fov&sun=june`. Only field of view uses degrees.

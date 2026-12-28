@@ -1,22 +1,14 @@
+import { relief } from './relief.js'
+import { avenueFloor } from '../avenue/road.js'
 import { cutUniforms, districtGround, replaceSurface } from '../engine/grade.js'
 import { sunGLSL } from '../trails/sun.js'
-import { refine } from './refine.js'
-import { grades } from '../trails/grades.js'
 import { poolsGLSL } from '../trails/light.js'
 import { district, surface } from './survey.js'
-import { subgrade } from '../parkway/grade.js'
-import { avenueCut, avenueFloor } from '../avenue/road.js'
-import { trackBed } from './rail-bed.js'
 import { rockGLSL } from './strata.js'
 import { shadeGLSL } from './shade.js'
 import { ground, indexGround, overlays } from './ground.js'
 import * as T from 'three'
-import data from './terrain.json' with { type: 'json' }
-import { level } from './course.js'
 import { waveMap } from '../current.js'
-import { shore } from '../bank.js'
-
-import { readSurvey } from './fans.js'
 
 const projection = 'uniform float night;\n' + surface
 
@@ -79,44 +71,10 @@ export function surveyPatches(scene, maps, shadows, night) {
 }
 
 export function terrain(scene, maps, shadows, night) {
-  const { samples: [xs, zs, ys, dist, surface], indices: [a, b, c] } = readSurvey(data)
-  const Index = xs.length > 65535 ? Uint32Array : Uint16Array
-  const geo = new T.BufferGeometry(),
-    original = new Float64Array(xs.length * 3),
-    soil = new Float32Array(xs.length * 4),
-    triangles = new Index(a.length * 3)
+  const { xyz, strata, index, surface, dist } = relief()
+  const geo = new T.BufferGeometry()
   overlays.length = 0
   overlays.push(avenueFloor)
-  for (let i = 0; i < xs.length; i++) {
-    const x = xs[i] / 4,
-      z = zs[i] / 4,
-      d = dist[i]
-    const water = level(x, z)
-    let y = d === 0 ? water - 0.38 : ys[i] / 5
-    if (d && d < 670) y = Math.max(water + 0.28, y)
-    if (d && d < 670 && ((x > 220 && x < 1550) || (x > 9060 && x < 9500))) {
-      const reach = Math.min(35, 3 + d * 1.5)
-      y = Math.max(y, level(x - reach, z - reach) + 0.32, level(x - reach, z + reach) + 0.32)
-    }
-    if (x >= -348 && x <= 236 && z > shore(x) - 13 && z < 80) y = Math.min(y, 1.25, (shore(x) - z - 1) * 0.28)
-    if (x > -405 && x < 430 && z > 82 && z < 230 && (x >= -75.8 || z < 159))
-      y = Math.min(y, 3)
-    y = avenueCut(x, z, subgrade(x, z, y))
-    original[i * 3] = x
-    original[i * 3 + 1] = trackBed(x, z, y)
-    original[i * 3 + 2] = z
-    const kind = surface[i]
-    soil[i * 4] = y - water
-    soil[i * 4 + 1] = d
-    soil[i * 4 + 2] = kind === 1 ? 1 : kind === 3 ? 1.35 : 0
-    soil[i * 4 + 3] = kind === 2 ? 1 : 0
-  }
-  for (let i = 0; i < a.length; i++) {
-    triangles[i * 3] = a[i]
-    triangles[i * 3 + 1] = a[i] + c[i]
-    triangles[i * 3 + 2] = a[i] + b[i]
-  }
-  const { xyz, strata, index } = refine(original, soil, triangles, grades())
   const mat = new T.MeshLambertMaterial()
   const replacement = scene.userData.ground = districtGround((x, z) => ground(x, z), mat)
   indexGround(xyz, index, replacement.height)

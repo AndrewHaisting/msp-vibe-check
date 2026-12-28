@@ -1,5 +1,5 @@
 import { MathUtils } from 'three'
-import { shore, bed } from '../bank.js'
+import { shore, bed } from '../river/shore.js'
 import { trackBed } from '../river/rail-bed.js'
 import { island as road } from '../avenue/road.js'
 import island from '../island.json' with { type: 'json' }

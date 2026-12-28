@@ -1,3 +1,4 @@
+import { recorder } from './record.mjs'
 import { poses } from './approach.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { profiles, visit, withServer, save } from './lab.mjs'
@@ -5,35 +6,10 @@ import { motionIssues } from './targets.mjs'
 import { frameStats } from './score.mjs'
 import { replay } from './route.mjs'
 
-const [folder, mode = 'both', against] = process.argv.slice(2)
+const [folder, mode = 'both', against, clock = 'fixed'] = process.argv.slice(2)
 if (!folder || !['frames', 'timing', 'both'].includes(mode)) throw Error('Supply a new folder and optionally frames, timing or both, followed by a reference folder')
+if (!['fixed', 'wall'].includes(clock)) throw Error('Choose fixed or wall for image timing')
 await mkdir(folder)
-async function record({ steps, first }) {
-  const { renderer, view, world, compact } = window.riverBench
-  renderer.setAnimationLoop(null)
-  const { camera } = view
-  const canvas = document.createElement('canvas')
-  const width = compact ? 180 : 480, height = compact ? 358 : 300
-  canvas.width = width * 4
-  canvas.height = height * Math.ceil(steps.length / 4)
-  const ctx = canvas.getContext('2d', { alpha: false })
-  for (let i = 0; i < steps.length; i++) {
-    const { x, y, z, yaw, pitch, night } = steps[i]
-    camera.position.set(x, y, z)
-    view.look(yaw, pitch, compact ? 78 : 56)
-    if (!first && !i) {
-      await world.districts.prepare(camera.position, renderer.domElement.height * camera.projectionMatrix.elements[5] / 2, undefined, camera)
-      await world.prepareMaps(camera.position)
-    }
-    world.update((first + i) / 60, night)
-    world.render(camera)
-    ctx.drawImage(renderer.domElement, i % 4 * width, Math.floor(i / 4) * height, width, height)
-    await new Promise(requestAnimationFrame)
-  }
-  if (renderer.getContext().isContextLost()) throw Error('Lost graphics during Mill District recording')
-  return { image: canvas.toDataURL('image/png'), width, height }
-}
-
 async function differences({ image, old, width, height, count }) {
   const load = async source => {
     const img = new Image()
@@ -80,10 +56,12 @@ await withServer(async server => {
         console.log(key, result.summary, result.issues)
       }
       if (mode !== 'timing') {
+        const capture = await recorder(page, path, clock === 'wall')
+        result.capture = { clock, states: capture.states }
         const deltas = []
         for (let first = 0; first < path.length; first += 16) {
           const steps = path.slice(first, first + 16)
-          const sheet = await page.evaluate(record, { steps, first })
+          const sheet = await capture.sheet(first, steps)
           const name = '/' + key + '-' + first + '.png'
           await writeFile(folder + name, Buffer.from(sheet.image.split(',')[1], 'base64'))
           if (against) {

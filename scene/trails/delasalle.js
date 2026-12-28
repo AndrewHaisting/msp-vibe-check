@@ -1,9 +1,9 @@
 import { overlays } from '../river/ground.js'
 import { ground } from '../river/ground.js'
 import { sides } from '../river/spans.js'
-import { plane, rectangle, drum } from './fabrication.js'
+import { plane, rectangle, drum } from '../library/profiles.js'
 import { lettering, signFrame } from './markers.js'
-import { architecture } from './factory.js'
+import { architecture } from '../library/architecture.js'
 import { trim, orient } from './craft.js'
 import { markStrip } from './lines.js'
 

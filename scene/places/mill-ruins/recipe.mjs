@@ -1,8 +1,7 @@
-import { cx, cz, along, across, millPoint } from './raceway.js'
-import { ground } from '../river/ground.js'
-import { seedRandom } from '../model.js'
-import { markStrip } from './lines.js'
-import { trim } from './craft.js'
+import { definePlace } from '../define.mjs'
+import { cx, cz, along, across, millPoint } from '../../trails/raceway.js'
+import { terrainHeight } from '../../geography/heights.mjs'
+import { seedRandom } from '../../library/random.js'
 
 const sides = [-1, 1]
 const limestone = 0xbbac8d,
@@ -12,9 +11,9 @@ const limestone = 0xbbac8d,
   iron = 0x423b33,
   silver = 0x8a9995
 const p = (s, d, h) => [s, h, -d]
-const floor = (s, d) => ground(...millPoint(s, d))
+const floor = (s, d) => terrainHeight(...millPoint(s, d))
 
-function raceWalls(site, fine, random, field) {
+function raceWalls(site, fine, random, landscape) {
   const pick = () => [0xbaa783, 0xc7baa2, 0x958571, 0xab9d89, 0xd4c8b1, 0x988470][Math.floor(random() * 6)]
   function slab(a, b, d, thick, lo, hi, color = limestone, course = 0.34, light = 0.92) {
     site.box(color, (a + b) * 0.5, (lo + hi) * 0.5, -d, b - a, hi - lo, thick, light, 0, course)
@@ -26,7 +25,7 @@ function raceWalls(site, fine, random, field) {
     const n = Math.ceil(Math.hypot(a - b, d - e) / 1.27)
     for (let j = 0; j < n; j++) {
       const t = j / n
-      field.dab(...millPoint(a + (b - a) * t, d + (e - d) * t), 2, 0.53)
+      landscape.shade(...millPoint(a + (b - a) * t, d + (e - d) * t), 2, 0.53)
     }
   }
   function pill(s, d, top, w, deep, lo = -16.6) {
@@ -216,7 +215,7 @@ function raceWalls(site, fine, random, field) {
   }
 }
 
-function lowerWalk(site, fine, field) {
+function lowerWalk(site, fine, landscape) {
   const wood = 0x9c876c
   function deck(s, d, x, z, half, h, y, sidesToRail = sides) {
     const len = Math.hypot(x - s, z - d),
@@ -235,7 +234,7 @@ function lowerWalk(site, fine, field) {
           site.beam(iron, at(t, u, -2.43), at(t, -u, -0.27), 0.101)
         }
       site.beam(umber, at(t, -half, -0.26), at(t, half, -0.26), 0.14, 0.21)
-      field.dab(...millPoint(point[0], -point[2]), 2.1, 0.85)
+      landscape.shade(...millPoint(point[0], -point[2]), 2.1, 0.85)
     }
     const boards = Math.ceil((len + 0.2) / 0.196)
     for (let j = 0; j < boards; j++) {
@@ -264,7 +263,7 @@ function lowerWalk(site, fine, field) {
     }
     const r = millPoint(s, d),
       q = millPoint(x, z)
-    markStrip({ x: r[0], z: r[1] }, { x: q[0], z: q[1] }, half + 0.27)
+    landscape.clear({ x: r[0], z: r[1] }, { x: q[0], z: q[1] }, half + 0.27)
   }
   const high = -12.94
   const slab = (s, w, h) => [p(s, 39 - w, h), p(s, 39 + w, h), p(s, 39 + w, h - 0.57), p(s, 39 - w, h - 0.57)]
@@ -303,7 +302,7 @@ function lowerWalk(site, fine, field) {
   }
 }
 
-function upperWalk(site, fine, field) {
+function upperWalk(site, fine, landscape) {
   for (const side of sides) {
     const d = side > 0 ? 2.36 : -2.39
     for (const [a, b] of [
@@ -323,7 +322,7 @@ function upperWalk(site, fine, field) {
           const h = floor(t, c)
           fine.box(0x514338, t, h + 0.073, -c, 0.267, 0.224, 0.245)
           fine.box(0x847e72, t, h + 0.274, -c, 0.092, 0.033, 0.091)
-          field.dab(...millPoint(t, c), 0.91, 0.37)
+          landscape.shade(...millPoint(t, c), 0.91, 0.37)
         }
       }
     }
@@ -345,7 +344,7 @@ function upperWalk(site, fine, field) {
     site.box(0xffe5ad, s, y + 4.539, -d, 0.291, 0.492, 0.291, 1, 6.9)
     for (const u of sides)
       for (const v of sides) fine.box(iron, s + u * 0.15, y + 4.53, -d + v * 0.15, 0.033, 0.522, 0.033)
-    field.pool(...millPoint(s, d), 1.2)
+    landscape.pool(...millPoint(s, d), 1.2)
   }
   for (const [s, d, x, z] of [
     [-14.95, 4.53, -14.95, 23.9],
@@ -366,20 +365,20 @@ function upperWalk(site, fine, field) {
     }
   }
 }
-export function ruins(works, field) {
-  const site = works.site('Mill Ruins Park · race and walks', cx, cz, across, along)
-  const fine = works.site('Mill Ruins Park · spalls and wire', cx, cz, across, along)
+function ruins({ make, landscape }) {
+  const site = make.sections()
+  const fine = make.sections({ range: 159 })
   const random = seedRandom(246)
-  raceWalls(site, fine, random, field)
-  lowerWalk(site, fine, field)
-  upperWalk(site, fine, field)
+  raceWalls(site, fine, random, landscape)
+  lowerWalk(site, fine, landscape)
+  upperWalk(site, fine, landscape)
   for (let j = 0; j < 28; j++) {
     const a = 5 + random() * 158,
       b = 13 + random() * 15
     for (let k = 0; k < 8; k++) {
       const x = a + random() * 6,
         d = b + random() * 4
-      field.gardens.push([...millPoint(x, d), 1.25 + random() * 2.15, 0.92 + random() * 1.68])
+      landscape.garden(...millPoint(x, d), 1.25 + random() * 2.15, 0.92 + random() * 1.68)
     }
   }
   for (const [s, d] of [
@@ -404,19 +403,21 @@ export function ruins(works, field) {
       const x = s + random() * 3.42 - 1.71,
         y = d + random() * 2.36 - 1.18
       if (floor(x, y) > -14.7)
-        field.gardens.push([...millPoint(x, y), 0.86 + random() * 1.42, 0.9 + random() * 1.44])
+        landscape.garden(...millPoint(x, y), 0.86 + random() * 1.42, 0.9 + random() * 1.44)
     }
   }
   for (let i = 0; i < 80; i++) {
     const s = 6 + random() * 156,
       d = 11 + random() * 17
-    field.gardens.push([...millPoint(s, d), 0.48 + random() * 1.26, 0.57 + random() * 1.24])
+    landscape.garden(...millPoint(s, d), 0.48 + random() * 1.26, 0.57 + random() * 1.24)
   }
   for (let i = 0; i < 64; i++) {
     const s = -14.12 + random() * 18.1,
       d = (i % 2 === 0 ? 5.65 : 21.74) + random() * 1.43
-    field.gardens.push([...millPoint(s, d), 0.52 + random() * 0.81, 0.71 + random() * 1.41])
+    landscape.garden(...millPoint(s, d), 0.52 + random() * 0.81, 0.71 + random() * 1.41)
   }
-  site.finish()
-  trim(fine, 159)
 }
+
+export const site = definePlace({
+  id: 'mill-ruins', origin: [cx, cz], heading: Math.atan2(across, along), floor: -0.39,
+}, { skin: ruins })

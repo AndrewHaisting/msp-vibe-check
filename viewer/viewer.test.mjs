@@ -486,7 +486,7 @@ test('changing daylight rebuilds the sky and shadows without moving the eye', as
   assert.ok((await pose()).every((value, i) => Math.abs(value - before[i]) < .00001))
 })
 
-test('tap a batched facade, a flower disk and a nearby trunk with the same inspector', async t => {
+test('tap batched facades, planting, sign returns, grating and amber glass with one inspector', async t => {
   const server = await serve({ preview: true, journal: true })
   t.after(() => server.close())
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
@@ -502,6 +502,9 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
     [[-677.38, 15.11, -2005.62], [-675, 16, -2016], /front.js:\d+ · livefront/, /glass/],
     [[-695.31835, 19.3, -2039.14185], [-694.80524, 19.3, -2040.00017], /bulkhead.mjs/, /hardware.glsl/],
     [[-1136.04, 1.99, 59.85], [-1136.04, 1.53, 59.29], /graco\/recipe.mjs:\d+ · island/, /Rudbeckia hirta/],
+    [[1105.783032, 48.02, -82.669546], [1105.20597, 46.39, -83.744487], /guthrie\/recipe.mjs:\d+ · guthrie/, /amber.js/],
+    [[972.746364, 69.32, -50.992424], [976.155626, 69.35, -51.81494], /mills\/recipe.mjs:\d+ · mills/, /masonry.js/],
+    [[817.718731, -11.37, -59.689412], [811.174236, -12, -64.901099], /mill-ruins\/recipe.mjs:\d+ · ruins/, /Tier 1 · box/],
     [[-1122, 2.12, 85], [-1122.61, 1.91, 79.84], /graco\/recipe.mjs:\d+ · floodplain/, /Acer ginnala/],
   ]) {
     await page.evaluate(async ({ eye, target }) => {
@@ -526,7 +529,7 @@ test('tap a batched facade, a flower disk and a nearby trunk with the same inspe
     assert.match(source, builder)
     assert.match(source, detail)
     assert.match(source, /scene\/places\//)
-    assert.match(source, /scene\/library\/noise.js/)
+    if (hit.site === 'tyler' || hit.site === 'graco') assert.match(source, /scene\/library\/noise.js/)
     if (source.includes('graco/')) assert.match(source, /Observed nearby/)
     if (source.includes('Acer')) assert.match(source, /scene\/library\/plants.js/)
     await page.keyboard.press('Escape')

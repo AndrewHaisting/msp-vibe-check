@@ -1,9 +1,9 @@
 import { ground } from '../river/ground.js'
 import { trim, edges, ring } from './craft.js'
-import { architecture, iron, metal, steel } from './factory.js'
-import { drum, plane, rectangle } from './fabrication.js'
+import { architecture, iron, metal, steel } from '../library/architecture.js'
+import { drum, plane, rectangle } from '../library/profiles.js'
 import { markStrip } from './lines.js'
-import { lettering } from './type.js'
+import { lettering } from '../library/type.js'
 import { archLight, mainFrame, mainBlock, mainPoint } from './main-street.js'
 
 const stone = 0xc1b49f,

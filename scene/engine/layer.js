@@ -18,15 +18,16 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
   const turn = new T.Matrix4().makeRotationY(site.heading)
   const { fixtures, extent } = manifest
   const lamps = site.lampHeights ? { ...fixtures, low: site.lampHeights[0], high: site.lampHeights[1] } : fixtures
-  const light = receiver({ renderer, toSun, night, turn, floor, extent, grain, fixtures: lamps, atlas, depth: tools.depth })
-  Object.assign(light.uniforms, tools.survey, {
+  const localLight = Boolean(manifest.lettering.length || manifest.pages.some(page => !page.attributes))
+  const light = localLight && receiver({ renderer, toSun, night, turn, floor, extent, grain, fixtures: lamps, atlas, depth: tools.depth })
+  if (light) Object.assign(light.uniforms, tools.survey, {
     surveyMargin: { value: borderWidth(site) },
     surveyBounds: { value: new T.Vector4().fromArray(site.surround ?? [0, 0, 0, 0]) },
   })
   const labels = []
   const models = manifest.groups
   const poses = poseTable(models, manifest.flora)
-  light.uniforms.poses = { value: poses }
+  if (light) light.uniforms.poses = { value: poses }
   const { materials } = tools
   const pages = manifest.pages.map(page => ({
     page, bounds: new T.Box3(new T.Vector3().fromArray(page.bounds), new T.Vector3().fromArray(page.bounds, 3)),
@@ -77,7 +78,9 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       const model = models.get(page.model)
       const depth = (model?.bounds ?? row.bounds).distanceToPoint(eye)
       const priority = page.tier ? page.tier * 10000 + depth : budget.distance
-      const projected = page.error * density * (model ? model.scale / page.size : 1) / Math.max(.05, depth)
+      const reach = page.range ? page.range * Math.min(3, pixels * 1.2 / renderer.domElement.height) * hold :
+        page.error * density * (model ? model.scale / page.size : 1)
+      const projected = reach / Math.max(.05, depth)
       const cost = model?.cells.length ?? 1
       if (!page.tier || projected >= (row.meshes ? .7 : 1) && budget.extra >= cost) {
         if (page.tier) {
@@ -99,12 +102,12 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     row.meshes = []
     for (const items of instances) {
       const mesh = assemble(page, entry.value, materials[key], items)
-      mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light.uniforms
+      mesh.userData.inputs = lighting.get(page.model)?.inputs ?? light?.uniforms
       mesh.userData.source = { page, site: site.id, tile: site.key, model: page.model, file: page.file, surface: page.surface, sources: page.sources,
         error: page.error, role: page.role, layer: page.layer, shadow: lighting.get(page.model)?.shading.uniforms.hasProjection,
         ends: page.ends, flora: manifest.flora, finishes }
       row.meshes.push(mesh)
-      if (cast && page.surface !== 'paint' && page.surface !== 'window') {
+      if (!page.attributes && cast && page.surface !== 'paint' && page.surface !== 'window') {
         let caster = mesh
         if (page.model) {
           caster = new T.InstancedMesh(entry.value, light.depth, items.length)
@@ -124,7 +127,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
 
   function* build() {
     const patch = yield* tools.ground.prepare(site, survey?.grade)
-    while (light.sortLamps()) yield
+    while (light && light.sortLamps()) yield
     yield* lettering(manifest.lettering, ({ shape, map, sources, ends }) => {
       const mesh = new T.Mesh(shape, materials.glyphs)
       mesh.userData.inputs = { ...light.uniforms, map: { value: map } }
@@ -179,7 +182,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       }
       group.updateMatrixWorld(true)
     }
-    light.contact(eye)
+    if (light) light.contact(eye)
     fading = advanceReveal(reveal, work.preparing)
     const strength = Math.min(reveal.opacity, 1 - T.MathUtils.smoothstep(distance, approachDistance, releaseDistance))
     if (strength !== opacity) {
@@ -227,12 +230,12 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     }
     for (const { release } of lighting.values()) release()
     poses?.dispose()
-    light.dispose()
+    if (light) light.dispose()
   }
 
   const halo = box.clone().expandByScalar(32)
   return { select, advance, dispose, group, floor, light, casters, solids, frame, box, halo,
-    get shadowBytes() { return light.bytes },
+    get shadowBytes() { return light?.bytes ?? 0 },
     get mounted() { return mounted },
     get opacity() { return opacity },
     get fading() { return fading },

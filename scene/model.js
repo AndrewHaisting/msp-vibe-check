@@ -1,3 +1,4 @@
+import { seedRandom } from './library/random.js'
 import * as T from 'three'
 import { batchSection } from './detail.js'
 import concrete from './assets/concrete_wall_007_diff.webp'
@@ -12,13 +13,7 @@ import grassURL from './assets/leafy_grass.webp'
 import chipsURL from './assets/wood_chip_path.webp'
 
 export const V = (x, y, z) => new T.Vector3(x, y, z)
-export function seedRandom(seed) {
-  const state = new Uint32Array([seed])
-  return () => {
-    state[0] = Math.imul(state[0], 1664525) + 1013904223
-    return state[0] / 4294967296
-  }
-}
+export { seedRandom }
 
 export function surface(color, options = {}) {
   return new T.MeshStandardMaterial({ color, roughness: 0.85, ...options })

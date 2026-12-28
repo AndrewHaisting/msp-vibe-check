@@ -1,9 +1,8 @@
-import { cx, cz, along, across, millPoint } from './raceway.js'
-import { markStrip } from './lines.js'
-import { trim } from './craft.js'
-import { drum, plane } from './fabrication.js'
-import { lettering } from './type.js'
-import { architecture, limestone, ochre, iron, steel, metal } from './factory.js'
+import { definePlace } from '../define.mjs'
+import { cx, cz, along, across, millPoint } from '../../trails/raceway.js'
+import { drum, plane } from '../../library/profiles.js'
+import { lettering } from '../../library/type.js'
+import { architecture, limestone, ochre, iron, steel, metal } from '../../library/architecture.js'
 
 const buff = 0xd1c2a9,
   stained = 0x938774,
@@ -365,15 +364,9 @@ function northStar(site, fine, { block, cap, front: row, windows, flank }) {
   star(site)
 }
 
-export function westMills(s, v) {
-  return (
-    (s > -19 && s < 37 && v > 6 && v < 85) || (s > 84 && s < 215 && v > 6 && v < 94 && (s < 150 || v < 55))
-  )
-}
-
-export function mills(works, field) {
-  const site = works.site('Washburn, Crosby & North Star', cx, cz, across, along)
-  const fine = works.site('Mill District fittings', cx, cz, across, along)
+function mills({ make, landscape }) {
+  const site = make.sections()
+  const fine = make.sections({ range: 218 })
   const parts = architecture(site, fine, 1745)
   for (const [l, r, v, w] of [
     [-8, 22, 30, 14],
@@ -384,15 +377,47 @@ export function mills(works, field) {
       const [x, z] = millPoint(s, -v)
       return { x, z }
     }
-    markStrip(point(l), point(r), w)
-    for (let j = l; j < r; j += 3) field.dab(...millPoint(j, 14 - v), 5.5, 0.48)
+    landscape.clear(point(l), point(r), w)
+    for (let j = l; j < r; j += 3) landscape.shade(...millPoint(j, 14 - v), 5.5, 0.48)
   }
-  field.pool(...millPoint(126, -13), 1.61)
-  field.pool(...millPoint(105, -13), 0.93)
+  landscape.pool(...millPoint(126, -13), 1.61)
+  landscape.pool(...millPoint(105, -13), 0.93)
   northStar(site, fine, parts)
   elevator(site, fine, parts)
   courtyard(site, fine, parts)
   museum(site, fine, parts)
-  site.finish()
-  trim(fine, 218)
 }
+
+function skyline({ make }) {
+  const site = make.sections()
+  const { block } = architecture(site, site, 1745)
+  block(154, 211.5, 39, 51.8, -0.9, 12.6, ochre, 0.18)
+  block(175.8, 208.6, 17, 37, -0.77, 38.8, buff, 0)
+  block(173, 211.64, 22, 39.3, 38.99, 39.81, 0xa89985, 0)
+  block(176.77, 206.4, 24.06, 39.1, 39.48, 49.94, 0xbfb3a2, 0)
+  block(176.77, 206.4, 28.75, 39.1, 49.86, 61.08, 0xd2c7b6, 0)
+  block(153.44, 173.73, 19.18, 24, -1, 41.72, limestone, 0)
+  block(150.79, 173.05, 20.16, 28.6, 41.12, 42.66, stained, 0)
+  block(150.78, 173.5, 26.83, 39.39, -0.94, 30.9, ochre, 0.19)
+  block(102.68, 110.78, 14.68, 27, -1.11, 7.22, stained, 0.39)
+  block(140.65, 150.93, 14.51, 26.55, -1, 10.63, 0x947359, 0.18)
+  block(110.64, 150.4, 51, 89.16, -1.16, 37.18, 0xb39c7a, 0.27)
+  block(134.35, 140.15, 37.34, 50.58, -0.95, 42.72, 0x3e4e52, 0)
+  block(86.8, 110.59, 51.87, 89.31, -1.08, 47.46, 0xb99e7c, 0.22)
+  block(91.52, 105, 68.79, 81.51, 47.41, 52.35, 0x857567, 0.23)
+  block(-15.37, 1.68, 14.8, 35.24, -1.02, 16.9, buff, 0.196)
+  block(-15.39, 24.89, 34.42, 59.71, -1.21, 25.65, 0xb99c79, 0.171)
+  block(24.32, 36.11, 41.33, 70.14, -1.42, 26.77, ochre, 0.162)
+  block(25.19, 33.77, 52.38, 63.97, 26.7, 33.06, 0xbda883, 0.168)
+  block(-15.41, -9.54, 28.75, 35.41, 16.71, 42.48, 0xccb69b, 0.165)
+  for (let j = 0; j < 3; j++)
+    for (let i = 0; i < 5; i++)
+      drum(site, 177.23 + i * 7.65, 18.66 + j * 8, 4.12, -.91, 39.43, 0xd4cabc, 1, 8, metal)
+  for (const x of [93.89, 102.46]) drum(site, x, 60, 2.98, 47.47, 55.58, iron, .86, 8)
+  star(site)
+  goldMedal(site)
+}
+
+export const site = definePlace({
+  id: 'mills', origin: [cx, cz], heading: Math.atan2(across, along), floor: -0.59, hold: 1.4, distant: skyline,
+}, { skin: mills })

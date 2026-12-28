@@ -1,7 +1,7 @@
 import { fieldPoint, fieldElevation, fieldFrame } from './pitch.js'
 import { ground } from '../river/ground.js'
 import { sides } from '../river/spans.js'
-import { plane, rectangle, drum } from './fabrication.js'
+import { plane, rectangle, drum } from '../library/profiles.js'
 import { markStrip } from './lines.js'
 import { trim } from './craft.js'
 

@@ -1,5 +1,5 @@
-import { seedRandom } from '../model.js'
-import { rectangle, plane } from './fabrication.js'
+import { seedRandom } from './random.js'
+import { rectangle, plane } from './profiles.js'
 
 export const limestone = 0xc4b69f,
   ochre = 0xac8a65,

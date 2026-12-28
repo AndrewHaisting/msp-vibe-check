@@ -1,10 +1,8 @@
-import * as T from 'three'
-import { cx, cz, across, along, millPoint } from './raceway.js'
-import { markStrip } from './lines.js'
-import { architecture } from './factory.js'
-import { plane, drum, rectangle } from './fabrication.js'
-import { trim } from './craft.js'
-import { lettering } from './type.js'
+import { definePlace } from '../define.mjs'
+import { cx, cz, across, along, millPoint } from '../../trails/raceway.js'
+import { architecture } from '../../library/architecture.js'
+import { plane, drum, rectangle } from '../../library/profiles.js'
+import { lettering } from '../../library/type.js'
 
 const panel = 0x17254a,
   navy = 0x13204a,
@@ -144,7 +142,7 @@ function overlook(site, fine, parts) {
     for (let z = 2; z < 34; z += 6) fine.lamp(x + u, 18.33, z, 0xd4e6ff, 0.155, 4.7)
 }
 
-function amberRoom(scene, site, works) {
+function amberRoom(site, make) {
   const x = 307.73,
     z = 65.33
   const a = 299.16,
@@ -176,12 +174,9 @@ function amberRoom(scene, site, works) {
   for (const v of [z - 1.46, z + 1.46]) site.box(0x8c6a3a, x, y + 0.211, v, 2.96, 0.037, 0.082)
   site.box(0x372825, 307.5, 49.1, 67.43, 17.68, 5.92, 0.41, 0.74, 0.31)
   for (const u of [301.63, 312.77]) site.box(0x664137, u, 48.49, 67.17, 2.81, 4.31, 0.25, 0.85, 0.13)
-  const positions = [],
-    indices = []
-  function pane(p, q, r, s) {
-    const j = positions.length / 3
-    positions.push(...p, ...q, ...r, ...s)
-    indices.push(j, j + 1, j + 2, j, j + 2, j + 3)
+  function pane(...corners) {
+    make.geometry({ surface: 'amber', attributes: { position: 3 }, cast: false, reflect: false },
+      new Float32Array(corners.flat()), [0, 1, 2, 0, 2, 3])
   }
   pane([a, y, c], [a, h, c], [b, h, c], [b, y, c])
   for (const u of [a, b]) pane([u, y, c], [u, h, c], [u, h, d], [u, y, d])
@@ -191,46 +186,6 @@ function amberRoom(scene, site, works) {
     [x + 1.4, y + 0.14, z + 1.43],
     [x - 1.4, y + 0.14, z + 1.43],
   )
-  const geometry = new T.BufferGeometry()
-  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  geometry.setIndex(indices)
-  const material = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    side: T.DoubleSide,
-    forceSinglePass: true,
-    blending: T.CustomBlending,
-    blendSrc: T.SrcAlphaFactor,
-    blendDst: T.SrcColorFactor,
-    blendEquation: T.AddEquation,
-    uniforms: { night: works.night },
-    vertexShader: `
-      varying vec3 local;
-      varying float inside;
-      void main() {
-        local=position;
-        vec3 eye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
-        vec3 q=abs(eye-vec3(307.73,49.12,65.35))-vec3(8.58,2.99,2.6);
-        inside=1.-smoothstep(.0,1.86,max(max(q.x,q.y),q.z));
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader: `
-      varying vec3 local;
-      varying float inside;
-      uniform float night;
-      void main() {
-        float band=smoothstep(.53,.85,abs(local.y-49.1));
-        vec3 color=vec3(1.,mix(.342,.552,inside),mix(.007,.022,inside));
-        float light=mix(.32,1.,band)*(.74+.92*night);
-        gl_FragColor=vec4(color*mix(1.42,1.,inside),mix(light,mix(.113,.012,night),inside));
-      }`,
-  })
-  const glass = new T.Mesh(geometry, material)
-  glass.name = 'Guthrie · Amber Box'
-  glass.userData.skipReflection = true
-  glass.position.set(cx, 0, cz)
-  glass.rotation.y = Math.atan2(across, along)
-  scene.add(glass)
 }
 
 function theater(site, fine, { block, windows, random }) {
@@ -511,29 +466,27 @@ function plaza(site, fine, { block }) {
   }
 }
 
-export function guthrieBlock(s, v) {
-  return s > 239 && s < 337 && v > 3 && v < 152
-}
-
-export function guthrie(scene, works, field) {
-  const site = works.site('Guthrie · blue theaters and Endless Bridge', cx, cz, across, along)
-  const fine = works.site('Guthrie · grate, hardware and plaza', cx, cz, across, along)
+function guthrie({ make, landscape }) {
+  const site = make.sections()
+  const fine = make.sections({ range: 244 })
   const parts = architecture(site, fine, 174)
   const point = (u, v) => {
     const [x, z] = millPoint(u, -v)
     return { x, z }
   }
-  markStrip(point(233, 39), point(320, 39), 13.5)
-  markStrip(point(295, 38), point(296, -15), 8.41)
-  markStrip(point(231, 19), point(231, 49), 5.6)
-  for (let s = 238; s <= 335; s += 7) field.dab(...millPoint(s, -38), 9.5, 0.62)
-  for (let z = -10; z < 38; z += 9) field.pool(...millPoint(296, -z), 1.48)
-  for (let s = 240; s < 290; s += 11) field.pool(...millPoint(s, -34), 1.45)
+  landscape.clear(point(233, 39), point(320, 39), 13.5)
+  landscape.clear(point(295, 38), point(296, -15), 8.41)
+  landscape.clear(point(231, 19), point(231, 49), 5.6)
+  for (let s = 238; s <= 335; s += 7) landscape.shade(...millPoint(s, -38), 9.5, 0.62)
+  for (let z = -10; z < 38; z += 9) landscape.pool(...millPoint(296, -z), 1.48)
+  for (let s = 240; s < 290; s += 11) landscape.pool(...millPoint(s, -34), 1.45)
   theater(site, fine, parts)
   lights(site, fine)
   plaza(site, fine, parts)
   overlook(site, fine, parts)
-  amberRoom(scene, site, works)
-  site.finish()
-  trim(fine, 244)
+  amberRoom(site, make)
 }
+
+export const site = definePlace({
+  id: 'guthrie', origin: [cx, cz], heading: Math.atan2(across, along), floor: 4.62, hold: 1.2,
+}, { skin: guthrie })
