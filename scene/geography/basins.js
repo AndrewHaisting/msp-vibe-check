@@ -1,5 +1,5 @@
 import * as T from 'three'
-import trees from './allee.json'
+import trees from './allee.json' with { type: 'json' }
 
 export const basins = trees.filter(([, p]) => p[1] > 18).map(([, origin, data]) => {
   const bytes = atob(data)

@@ -117,7 +117,7 @@ export function preparePlace(source, shared = new Map(), width = tileWidth, comp
     const input = {
       id: site.id, extent: extent(box, 4), surfaces: geometry(cell.rows),
       meshes: batches(cell.primitives), marks: cell.marks, light: cell.light, decks: cell.decks, rowLights: cell.rowLights,
-      placements, lettering, pages: pages.filter(page => used.has(page.model)),
+      imprints: cell.imprints, placements, lettering, pages: pages.filter(page => used.has(page.model)),
       walks: walks.length ? walks : undefined,
       flora: species.length ? Object.fromEntries(species.map(id => [id, flora[id]])) : undefined,
       atlas: boxes.some(room => overlaps(local, room)) ? atlas : undefined,
@@ -219,7 +219,7 @@ export function buildTile({ key, clip, bounds, layers }, resolve) {
   const light = patch(inputs)
   const onlyGround = (sheets || light) && inputs.every(row =>
     !row.meshes?.length && !row.surfaces.spans.length && !row.placements.length && !row.lettering.length &&
-    !row.walks && !row.decks && !row.survey && !row.atlas && !row.marks) || undefined
+    !row.imprints && !row.walks && !row.decks && !row.survey && !row.atlas && !row.marks) || undefined
   function reserve(page) {
     if (!page || loaded.has(page.url)) return
     loaded.set(page.url, page.memory)

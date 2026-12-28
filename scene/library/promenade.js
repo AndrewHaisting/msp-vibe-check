@@ -1,3 +1,9 @@
+import { anchorMaterials } from './anchors.js'
+import { railingMaterials } from './quay-iron.js'
+import { patina, seatMap } from './bronze.js'
+import { vergeMaterial } from './sward.js'
+import { spillLight } from './lamp-row.js'
+import { underpass } from '../parkway/underpass.js'
 import { DataTexture, LinearFilter, RedFormat } from 'three'
 import { fadeMaterial } from '../engine/reveal.js'
 import { toSun } from '../environment/sky.js'
@@ -41,19 +47,26 @@ function seatShade(material) {
   material.customProgramCacheKey = () => key + '|seat shade'
 }
 
-export function promenade(m, lit, floor, impressions) {
+export function promenade(m, night, clock) {
+  const { lit, update } = spillLight(night)
+  const floor = underpass(night)
+  const imprints = seatMap()
   const map = m.stone.map
   const riverWalk = lit(paving(map, sidewalk, 0xffffff, { aggregate: m.aggregate }))
   seatShade(riverWalk)
+  riverWalk.lampRow = update
   const materials = {
+    seatBronze: lit(patina(m.rail.map)),
+    sward: vergeMaterial(lit, clock),
     riverWalk: floor(riverWalk),
     parkLawn: floor(lit(lawn(map, m.grass, m.chips, m.gravel))),
     quayWall: paving(map, revetment),
     curbStone: floor(paving(map, stone, 0xb6ae9e)),
     parkTrail: floor(lit(paving(map, trail))),
     parkRoad: floor(paving(map, asphalt)),
-    seatStone: lit(paving(map, seatFinish, 0xffffff, { aggregate: m.aggregate, impressions })),
+    seatStone: lit(paving(map, seatFinish, 0xffffff, { aggregate: m.aggregate, impressions: imprints.map })),
   }
   for (const material of Object.values(materials)) fadeMaterial(material)
-  return materials
+  materials.seatStone.imprints = imprints
+  return { ...materials, ...anchorMaterials(m, floor), ...railingMaterials(lit, m.rail.map) }
 }

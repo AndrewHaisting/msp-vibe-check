@@ -6,7 +6,6 @@ import { lightField } from './environment/path-light.js'
 import { meadow } from './trails/meadow.js'
 import { reservePavement } from './geography/paving.js'
 import { clearStrips, markStrip } from './geography/lines.js'
-import { parkway } from './parkway/terrain.js'
 import { talus } from './river/talus.js'
 import { eastApproach } from './east-approach.js'
 import { structures } from './river/structures.js'
@@ -36,7 +35,6 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   seedLandscape(field, 'remembrance-garden', 'gold-medal-park')
   seedLandscape(field, 'weisman', 'bruininks')
   seedLandscape(field, 'education-sciences', 'main-energy-plant')
-  const promenade = parkway(scene, m)
   const lights = city(scene, m, maps, shadows)
   const lanterns = crossings(scene, m)
   const inland = eastApproach(scene, m)
@@ -52,7 +50,6 @@ export function landscape(scene, m, texture, maps, shadows, night) {
   return (t, n) => {
     clock.value = t
     animate(t, n)
-    promenade(n, t)
     for (const advance of works.animations) advance(t)
     if (phase === n) return
     works.setNight(n)

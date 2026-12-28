@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-export function spillLight() {
+export function spillLight(night = { value: 0 }) {
   const row = new Float32Array(1024 * 4)
   const map = new T.DataTexture(row, 1024, 1, T.RGBAFormat, T.FloatType)
   function update(tiles) {
@@ -11,7 +11,6 @@ export function spillLight() {
     }
     map.needsUpdate = true
   }
-  const night = { value: 0 }
   function lit(material) {
     material.userData.dappled = true
     const compile = material.onBeforeCompile
@@ -42,5 +41,5 @@ export function spillLight() {
     material.customProgramCacheKey = () => key + '|spill'
     return material
   }
-  return { lit, night, update, set: n => { night.value = Number(n) } }
+  return { lit, update }
 }

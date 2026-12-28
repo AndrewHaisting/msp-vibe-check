@@ -125,15 +125,23 @@ export function riverSun(renderer, toSun, directional) {
   function add(meshes, target, eye) {
     layer.children = meshes
     const previous = renderer.getRenderTarget()
-    const colors = layer.children.map(mesh => mesh.instanceColor)
+    const previousState = layer.children.map(mesh => [mesh.instanceColor, mesh.visible])
     const refresh = renderer.shadowMap.needsUpdate, original = renderer.autoClear
     try {
-      for (const mesh of layer.children) if (mesh.isInstancedMesh) mesh.instanceColor = null
+      for (const mesh of layer.children) {
+        if (mesh.isInstancedMesh) mesh.instanceColor = null
+        mesh.visible = true
+      }
       renderer.shadowMap.needsUpdate = renderer.autoClear = false
       renderer.setRenderTarget(target)
       renderer.render(layer, eye)
     } finally {
-      for (let i = 0; i < colors.length; i++) if (colors[i]) layer.children[i].instanceColor = colors[i]
+      for (let i = 0; i < previousState.length; i++) {
+        const mesh = layer.children[i]
+        const [color, visible] = previousState[i]
+        if (mesh.isInstancedMesh) mesh.instanceColor = color
+        mesh.visible = visible
+      }
       layer.children.length = 0
       renderer.setRenderTarget(previous)
       renderer.autoClear = original

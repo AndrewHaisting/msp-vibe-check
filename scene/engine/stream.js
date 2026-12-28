@@ -1,3 +1,4 @@
+import { imprintBook } from './imprints.js'
 import { visibility } from './sight.js'
 import { surfaceLayer } from './surfaces.js'
 import { surveyDecks } from '../geography/floors.js'
@@ -59,7 +60,7 @@ export function stream(parent, tools) {
   const skyline = horizon(parent, tools, distant)
   const ground = surfaceLayer(parent, tools, visibility(parent, renderer))
   const covered = new Set()
-  parent.userData.lampRow?.(tiles)
+  tools.materials.riverWalk?.lampRow(tiles)
   const editable = typeof DISTRICT_RELOAD !== 'undefined' && DISTRICT_RELOAD
   const replaceLight = parent.userData.pathLight && groundLight(renderer, parent.userData.pathLight, tiles, editable)
   const grain = noiseBook()
@@ -68,7 +69,8 @@ export function stream(parent, tools) {
   const broad = focusShadows(tools, true)
   const projections = projectionBook(renderer, compact)
   const exposure = skyExposure(renderer)
-  const shared = { ...tools, grain, projections, depth: exposure.depth, ground: foundations(parent) }
+  const imprints = imprintBook(tools.materials)
+  const shared = { ...tools, imprints, grain, projections, depth: exposure.depth, ground: foundations(parent) }
   let noiseReady = false, preparing = false, stats = {}, failed = false
   let start = 0, pending = false
   const idle = { state: 'ready' }
@@ -90,6 +92,7 @@ export function stream(parent, tools) {
       if (marks(tiles) !== marks(replacements)) return false
     }
     tools.sun?.reset()
+    imprints.reset()
     stable = null
     const fresh = new Map(replacements.map(tile => [tile.key, tile]))
     const changed = new Set(next.filter((site, i) =>
@@ -104,7 +107,7 @@ export function stream(parent, tools) {
     search = tileIndex(tiles)
     ground.replace(fresh)
     replaceLight?.(tiles)
-    parent.userData.lampRow?.(tiles)
+    tools.materials.riverWalk?.lampRow(tiles)
     clearances = spatialIndex(sites.filter(site => site.closeFocus), 128)
     homes = anchors(sites, tiles)
     return true

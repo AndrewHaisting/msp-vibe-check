@@ -16,7 +16,7 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   const placements = [], fixtures = [], lettering = [], parts = []
   const flora = {}
   const rooms = [], walks = [], claims = []
-  const emitters = [], rowLights = []
+  const emitters = [], rowLights = [], imprints = []
   const shapes = { triangulate: path => ShapeUtils.triangulateShape(path.map(p => new Vector2(...p)), []) }
   function group(surface, ...builders) {
     const file = typeof builders[0] === 'string' ? builders.shift() : ''
@@ -44,6 +44,11 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
         return item
       }
       make.model = model
+      make.imprint = (at, shape, surface, data) => {
+        if (at.length !== 3 || !at.every(Number.isFinite) || !surface)
+          throw Error('Invalid surface imprint in ' + trace())
+        imprints.push({ at, pattern: model(shape).pattern, surface, data })
+      }
       make.geometry = (style, data, index) => primitives.push(primitive(style, data, index, trace()))
       make.sections = options => sections(make.geometry, origin, heading, options)
       make.reserveGround = bounds => claims.push(bounds)
@@ -71,5 +76,5 @@ export function author(recipe, { origin = [0, 0], heading = 0 } = {}) {
   }
   recipe(group)
   print.finish()
-  return { packets, fixtures, emitters, rowLights, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
+  return { packets, fixtures, emitters, rowLights, imprints, lettering, parts, primitives, decks, marks: landscape.marks, placements, flora, rooms, walks, claims }
 }

@@ -1,10 +1,9 @@
 import * as T from 'three'
-import { batch, V, surface } from '../model.js'
+import { surface } from '../model.js'
 import { toSun } from '../environment/sky.js'
-import { inlandZ, slopeAt, walkY } from '../geography/parkway.js'
-import { castings } from './castings.js'
+import { inlandZ, walkY } from '../geography/parkway.js'
 
-function patina(map) {
+export function patina(map) {
   const bronze = surface(0xffffff, { metalness: .42, roughness: .37, vertexColors: true })
   bronze.onBeforeCompile = shader => {
     shader.uniforms.oxide = { value: map }
@@ -43,14 +42,24 @@ function patina(map) {
   return bronze
 }
 
-function seatMap() {
+export function seatMap() {
   const el = document.createElement('canvas')
   el.width = 4096
   el.height = 640
   const c = el.getContext('2d')
-  c.fillRect(0, 0, el.width, el.height)
-  c.globalCompositeOperation = 'lighter'
-  function plot(model, origin, orientation, scale, trail) {
+  function reset() {
+    c.resetTransform()
+    c.globalCompositeOperation = 'source-over'
+    c.fillStyle = '#000'
+    c.fillRect(0, 0, el.width, el.height)
+    c.globalCompositeOperation = 'lighter'
+    map.needsUpdate = true
+  }
+  function plot(at, geometry, data) {
+    const { trail } = data
+    const origin = new T.Vector3(...at)
+    const orientation = new T.Quaternion(...data.rotation)
+    const scale = new T.Vector3(...data.scale)
     const start = 89, slice = 16.5
     const row = Math.floor((origin.x - start) / slice)
     const x0 = start + slice * row
@@ -69,7 +78,7 @@ function seatMap() {
     c.fillStyle = g
     c.fillRect(x - radius, z - radius, 2 * radius, 2 * radius)
     if (trail) {
-      const tip = model.tip.clone()
+      const tip = new T.Vector3(...data.tip)
         .multiply(scale).applyQuaternion(orientation).add(origin)
       c.beginPath()
       for (let i = 0; i <= 40; i++) {
@@ -81,10 +90,9 @@ function seatMap() {
       c.lineWidth = .005
       c.stroke()
     }
-    const geometry = model.shadow
     const { position } = geometry.attributes
     const vertices = new Float32Array(position.count * 2)
-    const p = V()
+    const p = new T.Vector3()
     for (let i = 0; i < position.count; i++) {
       p.fromBufferAttribute(position, i).multiply(scale).applyQuaternion(orientation).add(origin)
       p.addScaledVector(toSun, (walkY(p.x) + .474 - p.y) / toSun.y)
@@ -106,40 +114,11 @@ function seatMap() {
     c.fillStyle = '#ff0000'
     c.fill()
     c.restore()
+    map.needsUpdate = true
   }
   const map = new T.CanvasTexture(el)
   map.flipY = false
   map.anisotropy = 4
-  return { map, plot }
-}
-
-export function creatures(parent, lit, map) {
-  const { turtle, frog, salamander, worm } = castings()
-  const shade = seatMap()
-  const bronze = lit(patina(map))
-  const group = batch(parent)
-  function seat(model, x, d, length, angle = 0, height = 1, trail = 0) {
-    const origin = V(x, walkY(x) + .474, inlandZ(x) + d)
-    const yaw = Math.PI - Math.atan(slopeAt(inlandZ, x)) + angle
-    const tilt = Math.atan(slopeAt(walkY, x))
-    const rotation = new T.Quaternion().setFromEuler(new T.Euler(0, yaw, tilt, 'ZYX'))
-    const scale = V(length, height * length, length)
-    group.place(model.geometry, bronze, origin, scale, rotation)
-    shade.plot(model, origin, rotation, scale, trail)
-  }
-  const gaps = [91.85, 92.96, 93.99, 95.17, 96.17, 96.91, 97.97]
-  gaps.forEach((x, i) => seat(frog, x, .232 + .021 * Math.sin(3.6 * i),
-    .166 + .003 * i, Math.sin(i * 2.4) * .14))
-
-  seat(turtle, 113.65, .252, .411, .061)
-  seat(worm, 113.323, .268, .059)
-  seat(turtle, 115.61, .323, .141, -.13, 1, -.057)
-  seat(turtle, 116.4, .124, .155, .073, 1, .057)
-  seat(turtle, 117.88, .337, .149, -.08, 1, -.023)
-  seat(salamander, 129.5, .27, .232, .2, 1, .064)
-  seat(frog, 147.85, .193, .128, -2.93, .61)
-  seat(frog, 148.18, .38, .126, -1.65, .61)
-  seat(frog, 148.52, .136, .133, .39, .61)
-  group.finish(() => false)
-  return shade.map
+  reset()
+  return { map, plot, reset }
 }

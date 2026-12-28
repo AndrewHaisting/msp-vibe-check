@@ -1,7 +1,7 @@
 import * as T from 'three'
-import { nearDetail } from '../detail.js'
-import { V, seedRandom } from '../model.js'
+import { seedRandom } from '../../library/random.js'
 
+const V = (x, y, z) => new T.Vector3(x, y, z)
 const skin = 0x66847a, recess = 0x364b47, worn = 0x946c49
 const edge = 0x80ac9e, dark = 0x182420, brow = 0x755d46
 const sides = [-1, 1]
@@ -237,16 +237,12 @@ function worm({ tube }) {
 }
 
 export function castings() {
-  function levels(model, range = 1, tip) {
-    const silhouette = nearDetail(casting(model, 2), 45 * range, null)
-    const medium = nearDetail(casting(model, 1), 10 * range, silhouette)
-    return {
-      tip, shadow: medium,
-      geometry: nearDetail(casting(model, 0), 3.7 * range, medium, 5, 'x'),
-    }
+  function levels(id, model, range = 1, tip) {
+    const shapes = [0, 1, 2].map(i => casting(model, i))
+    return { id, shapes, tip, ranges: [3.7, 10, 45].map(r => r * range) }
   }
   return {
-    turtle: levels(turtle, 1.27, V(-.421, .026, .02)), frog: levels(frog),
-    salamander: levels(salamander, 1, V(-.334, .026, .38)), worm: levels(worm, .43),
+    turtle: levels('turtle', turtle, 1.27, V(-.421, .026, .02)), frog: levels('frog', frog),
+    salamander: levels('salamander', salamander, 1, V(-.334, .026, .38)), worm: levels('worm', worm, .43),
   }
 }

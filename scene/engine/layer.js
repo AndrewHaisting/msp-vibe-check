@@ -41,6 +41,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     variants.get(group).push(row)
   }
   for (const rows of variants.values()) rows.sort((a, b) => (a.page.range || Infinity) - (b.page.range || Infinity))
+  const printing = manifest.imprints && tools.imprints.job(site, manifest.imprints)
   const lighting = new Map()
   for (const row of pages) {
     const { model, lighting: profile } = row.page
@@ -95,6 +96,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
 
   function select(pool, position, pixels, camera, budget) {
     track(position, pixels, camera)
+    printing?.select(pool, budget.distance)
     for (const row of pages) {
       const { page } = row
       if (!page.tier) {
@@ -206,6 +208,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
       }
       group.updateMatrixWorld(true)
     }
+    const printed = !printing || printing.update(work)
     if (light) light.contact(eye)
     fading = advanceReveal(reveal, work.preparing)
     const strength = Math.min(reveal.opacity, 1 - T.MathUtils.smoothstep(distance / hold, approachDistance, releaseDistance))
@@ -251,7 +254,7 @@ export function layer(parent, site, manifest, tools, atlas, survey) {
     }
     if (frame.pending) fading = true
     changed = false
-    return !fading && (settled || pages.every(row => !available(row) || row.meshes))
+    return printed && !fading && (settled || pages.every(row => !available(row) || row.meshes))
   }
 
   function dispose() {

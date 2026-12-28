@@ -1,3 +1,4 @@
+import { promenade } from './library/promenade.js'
 import { surfaceMaps } from './engine/material-maps.js'
 import { lampLight } from './library/lamp-light.js'
 import { frontageMaterial } from './library/frontage.js'
@@ -57,7 +58,7 @@ export async function createWorld(renderer) {
   const { root, release, primeShapes, materials: finishes } = primer(scene, renderer, programs, { amber: amber(phase), cascade: cascade(phase, clock) })
   draw.compile(root, lens, scene)
   const land = landscape(local, m, texture, maps, shadows, phase)
-  Object.assign(finishes, local.userData.sections, local.userData.promenade, lampLight(phase), {
+  Object.assign(finishes, local.userData.sections, promenade(m, phase, clock), lampLight(phase), {
     frontage: frontageMaterial(m.stone.map, phase),
     paving: pathMaterial(local, phase),
     print: local.userData.print, netting: netting(local, phase),

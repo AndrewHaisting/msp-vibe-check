@@ -5,7 +5,7 @@ import { branches } from '../grove.js'
 import { walkY, edgeZ, inlandZ } from '../geography/parkway.js'
 import { lights } from '../places/promenade-railing/lights.mjs'
 import { trunks } from './trunks.js'
-import trees from './allee.json'
+import trees from '../geography/allee.json'
 
 const palettes = {
   trail: [0x627945, 0x738452, 0x476955],
