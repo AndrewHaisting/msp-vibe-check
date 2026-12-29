@@ -25,3 +25,17 @@ before editing. Use the project brief’s terminology.
 
 Finish and verify the journal before reporting completion. If gaps remain,
 report the run as incomplete.
+
+## Capture cleanup
+
+Keep scratch output in a fresh folder under `.overnight-viewer/` for each
+comparison. Select the smallest useful camera set. Reuse a matching baseline
+across iterations and keep passing images only for a specific review or journal
+entry. See [capture retention](performance/REFERENCE.md#capture-retention).
+
+After each comparison, remove superseded captures you generated. Before
+finishing a run, verify the journal and any selected evidence are saved outside
+scratch, then remove your remaining scratch folders, temporary builds and
+unused baselines. Stop preview servers you started unless requested to leave
+them running. Preserve other agents' files and report any large outputs you
+need to leave behind.

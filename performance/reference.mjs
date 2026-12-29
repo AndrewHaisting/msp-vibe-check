@@ -1,3 +1,4 @@
+import { needsReview, saveCapture } from './captures.mjs'
 import { dates } from '../scene/environment/calendar.js'
 import { captureNear } from './capture-near.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -88,8 +89,6 @@ try {
         return shot
       }, { pose, night, flight, lossless })
       if (errors.length) throw Error(errors.join('\n'))
-      await writeFile(folder + '/' + key + '.webp', Buffer.from(image.split(',')[1], 'base64'))
-      if (lossless) await writeFile(folder + '/' + key + '.png', Buffer.from(pixels.split(',')[1], 'base64'))
       results[key] = { view, nearLimit, sun, maps: flight ? 'flight' : 'auto', format: lossless ? 'png' : 'webp' }
       if (against) {
         const old = await readFile(against + '/' + key + '.webp', 'base64')
@@ -101,11 +100,14 @@ try {
           results[key].encoded = encoded
         }
         results[key].diff = diff
-        if (diff.fraction > .005 || diff.mean > 1) {
+        if (needsReview(diff)) {
           console.log('Review', key, diff)
           process.exitCode = 1
         }
       }
+      const deltas = against ? [results[key].diff] : undefined
+      await saveCapture(folder + '/' + key + '.webp', image, deltas)
+      if (lossless) await saveCapture(folder + '/' + key + '.png', pixels, deltas)
     }
   }
   console.log(Object.keys(results).length, 'frames')

@@ -1,9 +1,9 @@
 import { captureNear } from './capture-near.mjs'
-import { writeFile, readFile, mkdir } from 'node:fs/promises'
+import { writeFile, mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { profiles, withServer } from './lab.mjs'
 import { viewpoints, startSeconds } from './views.mjs'
-import { differences } from './difference.mjs'
+import { compareSheet, needsReview } from './captures.mjs'
 
 const profile = process.env.RIVER_CAPTURE_PROFILE
 if (profile && !Object.hasOwn(profiles, profile)) throw Error('Unknown capture profile ' + profile)
@@ -72,12 +72,9 @@ await withServer(async server => {
       const deltas = []
       for (const [i, image] of sheets.entries()) {
         const file = '/' + key + '-' + (i * 16) + '.png'
-        await writeFile(folder + file, Buffer.from(image.split(',')[1], 'base64'))
-        if (!control) continue
-        const old = 'data:image/png;base64,' + await readFile(control + file, 'base64')
-        deltas.push(...await page.evaluate(differences, { image, old, width, height, count: 16 }))
+        deltas.push(...await compareSheet(page, folder, control, file, { image, width, height, count: 16 }))
       }
-      const review = deltas.filter(d => d.fraction > .005 || d.mean > 1)
+      const review = deltas.filter(needsReview)
       if (review.length) process.exitCode = 1
       report[key] = { pose, clock, states, deltas, nearLimit, width, height, profile, maps: flight ? 'flight' : 'auto' }
       console.log(key, states.length, 'frames,', deltas.length, 'compared,', review.length, 'to review')

@@ -1,7 +1,7 @@
-import { differences } from './difference.mjs'
+import { compareSheet, needsReview } from './captures.mjs'
 import { recorder } from './record.mjs'
 import { poses } from './approach.mjs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import { profiles, visit, withServer, save } from './lab.mjs'
 import { motionIssues } from './targets.mjs'
 import { frameStats } from './score.mjs'
@@ -39,14 +39,10 @@ await withServer(async server => {
           const steps = path.slice(first, first + 16)
           const sheet = await capture.sheet(first, steps)
           const name = '/' + key + '-' + first + '.png'
-          await writeFile(folder + name, Buffer.from(sheet.image.split(',')[1], 'base64'))
-          if (against) {
-            const old = 'data:image/png;base64,' + await readFile(against + name, 'base64')
-            deltas.push(...await page.evaluate(differences, { ...sheet, old, count: steps.length }))
-          }
+          deltas.push(...await compareSheet(page, folder, against, name, { ...sheet, count: steps.length }))
         }
         result.deltas = deltas
-        const flags = deltas.filter(d => d.fraction > .005 || d.mean > 1)
+        const flags = deltas.filter(needsReview)
         if (flags.length) process.exitCode = 1
         console.log(key, 'recorded', path.length, 'compared', deltas.length, 'review', flags.length)
       }
