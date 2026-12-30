@@ -15,12 +15,6 @@ test('the device tier sets one budget for resident and streamed tiles', () => {
     assert.deepEqual(vacant.limits, full.limits)
     assert.equal(full.capacity, (memory - 41) * mib)
     assert.equal(vacant.capacity, memory * mib)
-    const constrained = tileBudget(compact, 41 * mib, 18)
-    assert.equal(constrained.capacity, 18 * mib)
-    assert.equal(constrained.limits.memory - constrained.capacity, 41 * mib)
-    assert.equal(constrained.pages.memory, 18 * mib)
-    assert.equal(constrained.inkBudget, full.inkBudget)
-    assert.equal(tileBudget(compact, 41 * mib, 200).capacity, full.capacity)
     assert.equal(tileBudget(compact, memory * mib + 1).capacity, 0)
   }
 })

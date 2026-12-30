@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Raycaster, Vector3 } from 'three'
-import { sampleRoute, withTrailDecks } from '../performance/walk.mjs'
-import archive from '../performance/010-routes.json' with { type: 'json' }
+import { sampleRoute, withTrailDecks } from './fixtures/walk.mjs'
+import archive from './fixtures/010-routes.json' with { type: 'json' }
 import network from '../scene/geography/network.json' with { type: 'json' }
 import { tiledGeometry } from '../scene/tools/compiled.mjs'
 import { publish } from '../scene/engine/world.mjs'

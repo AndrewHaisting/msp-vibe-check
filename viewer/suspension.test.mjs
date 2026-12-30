@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
 import { Raycaster, Vector3 } from 'three'
-import { sampleRoute, withTrailDecks } from '../performance/walk.mjs'
-import archive from '../performance/010-routes.json' with { type: 'json' }
+import { sampleRoute, withTrailDecks } from './fixtures/walk.mjs'
+import archive from './fixtures/010-routes.json' with { type: 'json' }
 import network from '../scene/geography/network.json' with { type: 'json' }
 import { site } from '../scene/places/hennepin-avenue-bridge/recipe.mjs'
 import { publish } from '../scene/engine/world.mjs'

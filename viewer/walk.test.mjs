@@ -3,8 +3,7 @@ import test from 'node:test'
 import { chromium } from 'playwright-core'
 import { serve } from './server.mjs'
 import { stairs } from './fixtures/stairwell.mjs'
-import { viewpoints } from '../performance/views.mjs'
-import { scenario } from '../performance/scenarios.mjs'
+import { scenario } from './fixtures/scenario.mjs'
 import { heading, origin } from '../scene/places/tyler/frame.js'
 import { streetHeight } from '../scene/places/tyler/ground.js'
 
@@ -164,7 +163,7 @@ test('probing hidden scenery preserves the Post Office windows on the first fram
       if ([0, 1, 2].some(k => Math.abs(before[i + k] - after[i + k]) > 20)) changes++
     }
     return { changes, queries }
-  }, viewpoints['mail-skyline'])
+  }, [207, 162, -490, 3.091634, -0.224646])
   assert.ok(result.queries > 0, JSON.stringify(result))
   assert.ok(result.changes < 89, JSON.stringify(result))
 })

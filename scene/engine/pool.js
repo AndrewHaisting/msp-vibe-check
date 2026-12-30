@@ -7,10 +7,10 @@ export async function unpack(url, embedded, signal) {
   return new Uint8Array(await new Response(body).arrayBuffer())
 }
 
-export function tileBudget(compact, residentBytes, streamedMiB = 0) {
+export function tileBudget(compact, residentBytes) {
   const mib = 1024 ** 2
   const pages = {
-    memory: (streamedMiB || (compact ? 40 : 80)) * mib,
+    memory: (compact ? 40 : 80) * mib,
     draws: compact ? 260 : 420,
     shadows: compact ? 650000 : 1200000,
   }
@@ -19,7 +19,6 @@ export function tileBudget(compact, residentBytes, streamedMiB = 0) {
     draws: compact ? 662 : 846,
     shadows: compact ? 2050000 : 3750000,
   }
-  if (streamedMiB) limits.memory = Math.min(limits.memory, residentBytes + pages.memory)
   const capacity = Math.max(0, limits.memory - residentBytes)
   return { pages, limits, capacity, inkBudget: 20 * mib, detailReserve: compact ? pages.memory / 16 : 0 }
 }
