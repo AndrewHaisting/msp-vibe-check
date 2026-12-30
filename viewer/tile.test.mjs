@@ -8,7 +8,7 @@ import { readTile } from '../scene/engine/packet.js'
 import { decode } from '../scene/engine/codec.js'
 import { definePlace } from '../scene/places/define.mjs'
 import { BRICK, CONCRETE } from '../scene/library/mason.js'
-import { incremental, moveLamp } from '../performance/incremental.mjs'
+import { incremental, moveLamp } from './fixtures/incremental.mjs'
 import { stairs } from './fixtures/stairwell.mjs'
 
 function compile(sources, width = 128) {

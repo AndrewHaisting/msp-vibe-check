@@ -23,8 +23,7 @@ export function stream(parent, tools) {
   const fixed = resident?.cost ?? { memory: 0, draws: 0, shadows: 0 }
   const forest = resident?.forest
   const residentBytes = fixed.memory + (trees?.memory ?? 0)
-  const override = typeof BENCH_MIB === 'number' ? BENCH_MIB : 0
-  const { pages, limits, capacity, inkBudget, detailReserve } = tileBudget(compact, residentBytes, override)
+  const { pages, limits, capacity, inkBudget, detailReserve } = tileBudget(compact, residentBytes)
   const active = new Map()
   let stable
   let frames = drawingFrames(sites)

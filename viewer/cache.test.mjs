@@ -70,7 +70,7 @@ test('the guide builds a new place and one live compiler sees its edits', async 
   t.after(() => rm(cwd, { recursive: true, force: true }))
   for (const name of ['scene', 'package.json', 'package-lock.json'])
     await cp(name, resolve(cwd, name), { recursive: true, filter: path => !path.endsWith('/recipe.mjs') })
-  const guide = await readFile('performance/README.md', 'utf8')
+  const guide = await readFile('scene/README.md', 'utf8')
   const source = guide.split('## Adding scenery')[1].split('```js')[1].split('```')[0].trimStart()
   const code = [
     "import { cachedCity } from './scene/engine/cache.mjs'",

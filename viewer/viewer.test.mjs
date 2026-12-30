@@ -13,6 +13,8 @@ test('standalone builds embed both skies and the server exposes only viewer asse
   assert.match(response.headers.get('cache-control'), /no-store/)
   const html = await response.text()
   const standalone = await buildScene()
+  assert.ok(!standalone.includes('riverBench'))
+  assert.ok((await buildScene({ journal: true })).includes('riverBench'))
   for (const id of ['sky.avif', 'sky.jpg']) {
     assert.ok(standalone.includes('riverImages.get("' + id + '")'))
     assert.ok(!html.includes('riverImages.get("' + id + '")'))

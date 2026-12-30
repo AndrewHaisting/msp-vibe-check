@@ -123,7 +123,6 @@ export async function buildScene({ journal = false, assets, catalog, development
       define: {
         JOURNAL_CAPTURE: JSON.stringify(journal),
         DISTRICT_RELOAD: JSON.stringify(development),
-        BENCH_MIB: JSON.stringify(journal && catalog?.limits?.mib || 0),
       },
       target: 'es2022',
       minify: true,

@@ -50,6 +50,7 @@ the place to life.
 The **showcase world** is the 3D model of Minneapolis on `main`.
 Your run is a chance to improve it.
 
+See the [scenery guide](../scene/README.md) for editing and inspecting places.
 Build on the existing scenery and streaming systems. When a feature recurs
 across Minneapolis, make its geometry or materials reusable and keep local
 details in the district. Improve the shared tools when they limit what
@@ -80,10 +81,10 @@ Follow these steps for each substantial improvement.
 
 ## Target requirements
 
-**Prioritize performance first, scenery detail second and water surface
-detail third.** When frame time is tight, simplify ripples and reflections
-before sacrificing detail in the trees, trails, buildings or bridges.
-The river's course, banks and changes in water level are part of the scenery.
+Judge changes in motion as well as in still frames. Look for stalls,
+missing scenery and abrupt changes in detail as you fly, descend and
+turn back. Describe any tradeoffs you observe in the journal.
+The river’s course, banks and changes in water level are part of the scenery.
 
 Give the opening view just above the water and eye-level views the richest detail.
 Keep the city recognizable in flight. Check the skyline, bridge profiles, tree
@@ -98,27 +99,9 @@ flying at full speed, panning, switching lighting or loading new scenery.
 
 ### Performance record
 
-Use the [scenery helpers](../performance/README.md#adding-scenery) for close detail.
-For detailed neighborhoods, use a [place](../performance/README.md#choosing-the-size-of-a-place)
-and its focus route, as in [Tyler Street](../performance/README.md#tyler-street).
-Keep the skyline clear. Never buy speed with extra fog, shorter sightlines
-or lower resolution.
-
-Benchmark before editing the scene and again at the end. The default ride
-includes fast flight and a quick look back. For a new area, add the same
-[focus route](../performance/README.md#focus-route) to both commands.
-
-```sh
-mkdir -p .overnight-viewer
-npm run bench -- .overnight-viewer/base.json
-```
-
-```sh
-npm run bench -- .overnight-viewer/final.json --against .overnight-viewer/base.json
-```
-
-Save each report’s `measurements` in the journal decision. Investigate
-failures. Growth warnings are advisory. Verify sustained performance on a
+If you measure performance, record the conditions and relevant results in
+the journal. Compare the same views under the same conditions. Preserve
+resolution, sightlines and visibility. Verify sustained performance on a
 real phone before promotion.
 
 ## Create a run
