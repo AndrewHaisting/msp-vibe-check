@@ -33,6 +33,8 @@ export function surfaceLayer(parent, { materials, renderer, cover }, sight) {
     return sight.check(check, camera)
   }
 
+  const nearRange = 135
+
   function select(candidates, cache, camera, pixels, limits, preparing) {
     for (const check of checks.values()) check.used = false
     sight?.begin(6)
@@ -44,7 +46,7 @@ export function surfaceLayer(parent, { materials, renderer, cover }, sight) {
       const resident = active.get(tile.key)
       const range = tile.sheets.range * scale
       if (depth > range + (resident ? 96 : 24)) continue
-      if (camera && distance > 135 && !view.intersectsBox(resident ? tile.exit : tile.entry)) continue
+      if (camera && distance > nearRange && !view.intersectsBox(resident ? tile.exit : tile.entry)) continue
       choices.push({ tile, distance })
     }
     choices.sort((a, b) => a.distance - b.distance)
@@ -54,7 +56,8 @@ export function surfaceLayer(parent, { materials, renderer, cover }, sight) {
       const page = tile.sheets
       const cost = page.draws + (camera?.position.y > 86 ? page.overlays ?? 0 : 0)
       if (draws + cost > limits.draws * .48 || memory + page.memory > limits.memory * .3) continue
-      if (sight && camera && !preparing && camera.position.y < 86 && !active.has(tile.key) && !exposed(tile, camera)) continue
+      if (sight && camera && !preparing && camera.position.y < 86 && !active.has(tile.key) &&
+          !(page.reflected && distance <= nearRange) && !exposed(tile, camera)) continue
       draws += cost
       memory += page.memory
       keep.add(tile.key)

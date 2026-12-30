@@ -15,11 +15,11 @@ const layout = {
   attributes: { position: 3, layoutData: 4 },
 }
 
-function crossing(id, z, heading) {
+function crossing(id, z, heading, reflect = false) {
   function stripes({ make, local }) {
     const corners = [[-5, z], [-5, z + 2], [5, z + 2], [5, z]]
     const data = corners.flatMap(([x, v]) => [...local([x, .25 * x, v]), v - z, x + 40, 1, 6])
-    make.geometry(layout, new Float32Array(data), [0, 1, 2, 0, 2, 3])
+    make.geometry({ ...layout, reflect }, new Float32Array(data), [0, 1, 2, 0, 2, 3])
   }
   return definePlace({ id, origin: [7, z + 1], floor: 0, heading }, { skin: stripes })
 }
@@ -54,6 +54,23 @@ test('pavement shares a draw across places and keeps the station and source of e
     }
     assert.ok(boundary >= 4)
   }
+})
+
+test('a nearby reflected surface loads before a turn even when hidden from the main camera', () => {
+  const camera = new PerspectiveCamera(60, 1, .1, 5000)
+  const sight = { begin() {}, check: () => false, stop() {} }
+  const limits = { draws: 10, memory: 1000000 }
+  function select(reflect, distance, budget = limits) {
+    const { tiles } = publish(() => {}, [crossing('quay', 2, 0, reflect)])
+    tileIndex(tiles)
+    const layer = surfaceLayer(new Scene(), { renderer: { domElement: { height: 900 } } }, sight)
+    const candidates = tiles.map(tile => ({ tile, distance }))
+    return layer.select(candidates, { want: () => ({}) }, camera, 900, budget).draws
+  }
+  assert.ok(select(true, 50) > 0)
+  assert.equal(select(false, 50), 0)
+  assert.equal(select(true, 50, { ...limits, memory: 1 }), 0)
+  assert.equal(select(true, 200), 0)
 })
 
 test('at 700 m the surface uses the tile budget and keeps both source hits through retirement', () => {

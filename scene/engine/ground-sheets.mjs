@@ -72,5 +72,6 @@ export function groundSheets(inputs, layers, save) {
   const overlays = pages.filter(page => page.survey).length || undefined
   const bounds = rows.reduce((box, row) => union(box, row.bounds), emptyBox())
     .map((value, i) => i < 3 ? Math.floor(value) : Math.ceil(value))
-  return { type: 'drape', bounds, ...save(raw), memory, range, draws: pages.length, overlays }
+  const reflected = pages.some(page => page.reflect) || undefined
+  return { type: 'drape', reflected, bounds, ...save(raw), memory, range, draws: pages.length, overlays }
 }
