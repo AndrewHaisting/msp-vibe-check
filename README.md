@@ -1,64 +1,54 @@
-# msp-vibe-check
+# River · master library and Oven
 
-> [!NOTE]
-> The purpose of this document is to describe the structure of the repository
-> and define the project's goals and non-goals.
-
-## Goals
-
-- Show what AI coding agents can build by creating a beautiful 3D world you
-  can explore along the Mississippi River in Minneapolis.
-- Experiment with a journaling API that agents use to record what they tried,
-  what they saw, and why they made decisions during overnight runs.
-- Give people a visual way to browse past runs and follow each agent's work
-  through its decisions and screenshots.
-
-## Non-goals
-
-- Building and maintaining a general-purpose 3D engine.
-
-## World authoring rules
-
-1. Everything has a real physical scale.
-2. Everything placed in the world has a geographic reference.
-3. Every master has an editable source.
-4. Every master can produce a standard representation for compilation.
-
-## How we work
-
-Overnight runs focus on authoring the world. Agents build places, model
-details, and check how they look in the scene. We usually tackle changes to
-the engine, viewer, and tooling in separate sessions.
-
-Prefer existing tools, libraries, and open standards when they meet our
-needs. Write custom code where it makes a difference to the experience of
-exploring Minneapolis.
-
-Start with the [four master assets and the Oven](experiments/README.md) to reproduce the latest experiments. See [How River builds Minneapolis](ARCHITECTURE.md) for the proposed architecture.
+Start here for the architecture experiments. The library contains two places, each authored independently in Three.js and Blender. The **Oven** is the offline asset compiler. Its first baseline is the unchanged [C3 implementation](oven/asset-compiler/compiler/compile.mjs). The spatial compiler and streaming runtime are still open questions in the [architecture](ARCHITECTURE.md).
 
 ## Repository structure
 
-```text
-msp-vibe-check/
-├── dashboard/    GUI for viewing live and completed runs
-├── journal/      API and command-line tools for recording runs
-├── runs/         Project brief and archive of past runs
-├── scene/        Geography, models, materials, and rendering engine
-└── viewer/       Browser interface for exploring the scene
+- [library](library/) holds editable sources and reviewed exports by landmark and authoring tool.
+- [oven](oven/) restores, compiles and validates assets. [Spatial compilation](oven/spatial-compiler/) remains an open design question.
+- [viewer](viewer/) contains the interactive stadium inspector and capture tools.
+- [research](research/) holds reference material and attribution for each place.
+- [experiments](experiments/) preserves briefs, results, the sign inspector and the stadium preflight fixture.
+
+## Run from a clean checkout
+
+Use Node 24.21.0 with npm and optional platform dependencies enabled. Start at the repository root.
+
+```sh
+npm ci
+npm run oven -- all
+npm run oven -- stadium-three 200
+npm run viewer -- --a1 out/stadium-three/master.glb --a2 out/stadium-three/200m.glb
 ```
 
-### The 3D world
+Open the loopback URL in a browser. A1 and A2 are viewer slots. The command above keeps the Three.js master in the first slot and the compiled candidate in the second. Use the [stadium controls](viewer/README.md) to examine sections, camera poses and lighting. For the signs use `node experiments/grain-belt/viewer/server.mjs --a1 out/grain-belt-three/master.glb --a2 out/grain-belt-blender/master.glb`.
 
-- [`scene/`](scene/README.md) builds the world. [Places](scene/places/) describe individual
-  locations, and the [library](scene/library/) holds models and materials they share.
-- [`viewer/`](viewer/) serves the scene in a browser and handles camera movement
-  and controls. It also contains the [deployment guide](viewer/DEPLOY.md).
+`npm run oven -- all 200 50 10` verifies all four compressed snapshots against [SHA-256](library/SHA256SUMS), restores them into ignored `out/<name>/master.glb` files, then compiles and validates twelve candidates. Each output has a neighboring JSON measurement file. Run with a single name or omit distances to just restore masters. Outputs are replaceable. A distance is one global quality setting at 900 pixels high and 50° vertical FOV. It does not move the camera, partition the asset or switch levels in flight.
 
-### Overnight runs
+## Edit and rebuild
 
-- [`runs/`](runs/) holds the [project brief](runs/PROJECT.md), which defines the
-  world requirements, and a folder for each run's assignment, journal, and evidence.
-- [`journal/`](journal/) defines the journal format and provides the
-  [command-line tools](journal/README.md) agents use to record and verify an autonomous run.
-- [`dashboard/`](dashboard/) turns those journals into a local dashboard for live
-  and completed runs and a public archive of completed runs at `/runs/`.
+| Library name | Authoring entry point | Reviewed version | Rebuilt GLB in that folder |
+| --- | --- | --- | --- |
+| grain-belt-three | [main.mjs](library/grain-belt/three/source/main.mjs) | A1 | dist/master.glb |
+| grain-belt-blender | [build.py](library/grain-belt/blender/source/build.py) | A2 | dist/master.glb |
+| stadium-three | [build.mjs](library/us-bank-stadium/three/source/build.mjs) | S1 checkpoint 40 | output/master.glb |
+| stadium-blender | [build.py](library/us-bank-stadium/blender/source/build.py) and [pack.mjs](library/us-bank-stadium/blender/source/pack.mjs) | S2 checkpoint 13 | output/master.glb |
+
+Each folder contains the matching generation code and a lossless gzip of the reviewed GLB. Rebuild any one from this directory with `sh library/<place>/<tool>/build.sh` after npm ci. The Three.js sign installs its additional locked dependencies automatically. Blender builds use Blender 5.3.1 on macOS. Put blender on PATH for the stadium. The sign expects /Applications/Blender.app and uv for its pinned wheels. Both generators recreate the native Blender scene. Save manual edits elsewhere before rerunning.
+
+Authoring writes to dist or output, separately from the Oven input snapshots. To try an edited master without changing the baseline, run this example from the repository root.
+
+```sh
+sh library/us-bank-stadium/three/build.sh
+npm run validate -- library/us-bank-stadium/three/output/master.glb
+mkdir -p out/trial
+node oven/asset-compiler/compiler/compile.mjs library/us-bank-stadium/three/output/master.glb 200 out/trial/200m.glb
+```
+
+When promoting a reviewed replacement, update its source, master.glb.gz and uncompressed checksum together. Use `gzip -n -c` to avoid path and timestamp metadata. Keep the [frozen compiler checksums](oven/asset-compiler/SHA256SUMS) for comparison. Copy the compiler before modifying it.
+
+## Where the experiments stand
+
+- [Grain Belt votes](experiments/grain-belt/phase-2b/RESULTS-03.md) compare the synthesized outputs with the original signs. [First stadium transfer](experiments/us-bank-stadium/transfer/RESULTS.md) used earlier, smaller stadiums. [Current measurements](experiments/OVEN.md) use the detailed stadiums archived here.
+- C3 uses its geometry path for the entire scene if any material is non-opaque. Both stadiums have glass. A useful next question is whether independent regions can reduce the cost of an approach while preserving continuity. No production LOD count or tiling policy has been chosen.
+- Author reports, research links and briefs preserve historical context. Commands in them may assume the original author repositories, local reference downloads, review keys, earlier candidates or evidence directories. Use the instructions here for this checkout. The original sign research images, early compiler workspaces, temporary review services, generated frames and intermediate stadium checkpoints are outside this snapshot. Check attribution and rights before publishing.

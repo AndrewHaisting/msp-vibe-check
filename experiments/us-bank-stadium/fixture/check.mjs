@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFile,writeFile} from 'node:fs/promises'
-import {inspect} from '../viewer/capture.mjs'
+import {inspect} from '../../../viewer/capture.mjs'
 import sharp from 'sharp'
 
 for (const suffix of ['', '-10','-50','-200']) {

@@ -14,7 +14,7 @@ Count uncached input plus output, including tool results and images as metered. 
 
 ## Phase 1 launch checklist
 
-- [x] Prepare the [brief](BRIEF.md), [contract](ASSET-CONTRACT.md), [evaluation](EVALUATION.md), [A1](variants/A1.md) and [A2](variants/A2.md) instructions and [shared research index](research/README.md).
+- [x] Prepare the [brief](BRIEF.md), [contract](ASSET-CONTRACT.md), [evaluation](EVALUATION.md), [A1](variants/A1.md) and [A2](variants/A2.md) instructions and [shared research index](../../research/grain-belt/README.md).
 - [x] Installed Blender 5.3.1 via Homebrew. Verified [both toolchains](toolchains/README.md) with clean builds, byte-identical repeat exports and glTF validation.
 - [x] Built the [single-page viewer](viewer/README.md). Verified both synthetic exports in Chrome, including camera switching, distance presets and automated day and night captures.
 - [x] Prepared independent local repos in `~/Documents/repos/grain-belt-experiments/`. A1 uses `a1-three` (0acd84b) and A2 uses `a2-blender` (c8c92ad). Each has one root commit and no remote. Only the assignment README differs. All 47 research checksums passed per repo. Local reference media are ignored by Git. Keep both working directories intact.

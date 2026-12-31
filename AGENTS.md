@@ -13,17 +13,9 @@ The only exceptions are text that a program needs (shebangs, tool directives,
 `/* CSS */` style build placeholders), required license notices, and Python
 docstrings that describe a script's purpose or usage.
 
-## Journaled runs
+## Landmark workflows
 
-Ordinary edits need no journal. For `runs/<id>`, work in the dedicated
-worktree. Never rewrite the assignment commit or invent measurements,
-sources or usage.
-
-If `run.json` exists, resume with the saved instructions in `inputs/` and
-read the saved guide with `node journal/cli.mjs guide ID` from the worktree.
-For a new run, read the [project brief](runs/PROJECT.md),
-`runs/<id>/inputs/prompt.md` and [journal workflow](journal/README.md)
-before editing. Use the project brief’s terminology.
-
-Finish and verify the journal before reporting completion. If gaps remain,
-report the run as incomplete.
+Read README.md for current commands and ARCHITECTURE.md for design goals.
+Edit the source in library/<place>/<tool>. Keep reviewed exports and checksums
+together. Treat out/ as disposable. Preserve the C3 baseline for comparisons.
+Historical briefs in experiments/ describe past assignments.

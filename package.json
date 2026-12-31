@@ -1,27 +1,19 @@
 {
-  "name": "msp-vibe-check",
+  "name": "river-experiments",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "marked": "^15.0.12",
-    "three": "0.187.0"
-  },
-  "devDependencies": {
-    "ajv": "8.20.0",
-    "ajv-formats": "3.0.1",
-    "esbuild": "0.28.2",
-    "playwright-core": "1.66.0",
-    "three-mesh-bvh": "0.10.1"
-  },
   "scripts": {
-    "scene": "node scene/build.mjs",
+    "validate": "node oven/validate.mjs",
     "viewer": "node viewer/server.mjs",
-    "viewer:preview": "node viewer/server.mjs --preview --no-open",
-    "viewer:test": "node --test viewer/*.test.mjs",
-    "viewer:export": "node scene/build.mjs --export && node dashboard/export.mjs",
-    "dashboard": "node dashboard/server.mjs",
-    "journal": "node journal/cli.mjs",
-    "journal:test": "node --test journal/*.test.mjs",
-    "journal:dry-run": "node --test journal/dry-run.test.mjs"
+    "capture": "node viewer/capture.mjs",
+    "oven": "node oven/cli.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "meshoptimizer": "1.3.0",
+    "playwright-core": "1.66.0",
+    "sharp": "0.34.5",
+    "three": "0.187.0"
   }
 }

@@ -1,7 +1,0 @@
-*/dist/
-*/output/
-*/.deps/
-*/.work/
-*/evidence/
-*.blend*
-__pycache__/

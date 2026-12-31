@@ -1,89 +1,79 @@
-import { execFile } from 'node:child_process'
 import { createServer } from 'node:http'
+import { createReadStream } from 'node:fs'
+import { stat, readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { gzipSync } from 'node:zlib'
-import { buildScene, compileCity } from '../scene/build.mjs'
+import { parseArgs } from 'node:util'
+import { pipeline } from 'node:stream/promises'
+import { build } from 'esbuild'
+import { fileURLToPath } from 'node:url'
 
-function acceptsGzip(header = '') {
-  const encodings = header.toLowerCase().split(',').map(item => item.trim().split(/\s*;\s*q\s*=\s*/))
-  const match = encodings.find(([name]) => name === 'gzip') ?? encodings.find(([name]) => name === '*')
-  return match && Number(match[1] ?? 1) > 0
+export function flags(options = {}) {
+  const file = { type: 'string' }
+  const { values } = parseArgs({ options: { a1: file, a2: file, ...options } })
+  if (!values.a1 && !values.a2) throw Error('Specify --a1 path.glb and/or --a2 path.glb')
+  return values
 }
 
-export async function serve({ port = 0, preview = false, journal = false, catalog } = {}) {
-  const assets = new Map()
-  const development = !preview && !catalog
-  let refresh
-  function districts() {
-    refresh ??= compileCity((name, body) => assets.set(name, { body, type: 'application/octet-stream' }))
-      .finally(() => { refresh = null })
-    return refresh
+export async function serve({ a1, a2, port = 0, share }) {
+  const host = share?.host ?? '127.0.0.1'
+  const assets = Object.entries(share ? { A: a1, B: a2 } : { A1: a1, A2: a2 }).filter(([, path]) => path)
+  const files = new Map()
+  for (const [key, path] of assets) {
+    if (!/\.glb$/i.test(path) || !(await stat(path)).isFile()) throw Error('Expected a GLB file for ' + key)
+    files.set('/' + key + '.glb', path)
   }
-  const html = preview ? Buffer.from(await buildScene({ journal, assets, catalog })) : null
-  const gzip = preview ? gzipSync(html) : null
-  const server = createServer(async (request, response) => {
-    function send(status, body, type = 'text/plain') {
-      response.writeHead(status, {
-        'Content-Type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''),
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff',
-        'Cross-Origin-Resource-Policy': 'same-origin',
-        'X-Frame-Options': 'SAMEORIGIN',
-      })
-      response.end(body)
+  const root = new URL('.', import.meta.url)
+  const bundle = await build({
+    entryPoints: [fileURLToPath(new URL('main.js', root))],
+    format: 'esm', bundle: true, write: false,
+  })
+  const pages = new Map([
+    ['/', ['text/html', await readFile(new URL('index.html', root))]],
+    ['/style.css', ['text/css', await readFile(new URL('style.css', root))]],
+    ['/main.js', ['text/javascript', bundle.outputFiles[0].contents]],
+    ['/assets.json', ['application/json', JSON.stringify(assets.map(([key]) => key))]],
+  ])
+  const server = createServer(async (req, res) => {
+    const url = req.url.split('?')[0]
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'")
+    if (share) {
+      res.setHeader('Referrer-Policy','no-referrer')
+      res.setHeader('X-Frame-Options','DENY')
+      if (req.headers.host !== host + ':' + port || req.method !== 'GET') return res.writeHead(404).end()
+      const cookie = 'stadium=' + share.token
+      if (url === '/' + share.token) return res.writeHead(303,{Location:'/','Set-Cookie':cookie+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=14400'}).end()
+      if (!req.headers.cookie?.split('; ').includes(cookie)) return res.writeHead(404).end()
     }
     try {
-      if (request.headers.host !== '127.0.0.1:' + server.address().port ||
-          request.headers['sec-fetch-site'] === 'cross-site') return send(403, 'Local viewer only')
-      if (request.method !== 'GET') return send(405, 'GET only')
-      const { pathname } = new URL(request.url, 'http://127.0.0.1')
-      if (development && pathname === '/districts.json')
-        return send(200, JSON.stringify(await districts()), 'application/json')
-      if (pathname === '/') {
-        if (!preview) return send(200, await buildScene({ journal, assets, catalog, development }), 'text/html')
-        const compressed = acceptsGzip(request.headers['accept-encoding'])
-        const body = compressed ? gzip : html
-        response.setHeader('Vary', 'Accept-Encoding')
-        response.setHeader('Content-Length', body.length)
-        if (compressed) response.setHeader('Content-Encoding', 'gzip')
-        return send(200, body, 'text/html')
-      }
-      const asset = assets.get(pathname.slice(1))
-      if (!asset) return send(404, 'Not found')
-      response.setHeader('Content-Length', asset.body.length)
-      return send(200, asset.body, asset.type)
+      if (pages.has(url)) {
+        const [mime, data] = pages.get(url)
+        res.writeHead(200, { 'Content-Type': mime + '; charset=utf-8' }).end(data)
+      } else if (files.has(url)) {
+        const file = files.get(url)
+        const { size } = await stat(file)
+        res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': size })
+        await pipeline(createReadStream(file), res)
+      } else res.writeHead(404).end()
     } catch (error) {
-      send(500, error.message)
+      if (res.headersSent) res.destroy()
+      else res.writeHead(500).end(share ? "Unavailable" : error.message)
     }
   })
-
   await new Promise((resolve, reject) => {
     server.once('error', reject)
-    server.listen(port, '127.0.0.1', resolve)
+    server.listen(Number(port), host, resolve)
   })
   return {
-    sizes: preview ? { raw: html.length, gzip: gzip.length } : null,
-    url: 'http://127.0.0.1:' + server.address().port,
-    close: () => server.close(),
+    url: 'http://' + host + ':' + server.address().port,
+    close() {
+      server.close()
+      server.closeAllConnections()
+    },
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const viewer = await serve({ port: Number(process.env.PORT || 0), preview: process.argv.includes('--preview') })
-  if (viewer.sizes) {
-    console.log('Prebuilt scene (bytes)', viewer.sizes, '— restart after edits')
-  }
-  console.log('River viewer  ' + viewer.url + '\nPress Ctrl+C to stop.')
-  if (!process.argv.includes('--no-open')) {
-    const command = process.platform === 'darwin' ? 'open' : 'xdg-open'
-    execFile(command, [viewer.url], error => {
-      if (error) console.log('Open ' + viewer.url + ' in your browser.')
-    })
-  }
-  for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.once(signal, async () => {
-      await viewer.close()
-      process.exit()
-    })
-  }
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { url } = await serve(flags({ port: { type: 'string' } }))
+  console.log('Open ' + url)
 }

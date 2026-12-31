@@ -1,4 +1,4 @@
 node_modules/
-.overnight-viewer/
-/dist/
-/.wrangler/
+/out/
+/evidence/
+.DS_Store

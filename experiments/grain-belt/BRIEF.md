@@ -2,7 +2,7 @@
 
 River is a browser-based Minneapolis that autonomous agents will build and revisit over years. A visitor flying 200 m above the river should recognize the landmark, descend beside it, circle behind it and get close enough to see how a lamp attaches. Push the master as far as this Mac can comfortably display in the shared viewer. No triangle or file-size target. Leave phone checks to the user at the end.
 
-Start with the [shared research index](research/README.md) and your assigned toolchain. Create your own geometry, outlines and materials from the real landmark. Do not consult River's implementation, previous renders, repository history or other submissions. You may research additional sources. In `submission/references.md`, record URLs, what they changed and uncertainties. Licensed textures are allowed with provenance. Do not use a premade sign or project a reference photograph onto a billboard.
+Start with the [shared research index](../../research/grain-belt/README.md) and your assigned toolchain. Create your own geometry, outlines and materials from the real landmark. Do not consult River's implementation, previous renders, repository history or other submissions. You may research additional sources. In `submission/references.md`, record URLs, what they changed and uncertainties. Licensed textures are allowed with provenance. Do not use a premade sign or project a reference photograph onto a billboard.
 
 ## How far to take it
 

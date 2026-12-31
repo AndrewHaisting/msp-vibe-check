@@ -1,4 +1,4 @@
-import {inspect} from '../viewer/capture.mjs'
+import {inspect} from '../../../viewer/capture.mjs'
 import {validateBytes} from 'gltf-validator'
 import {readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
