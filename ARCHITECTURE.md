@@ -1,4 +1,4 @@
-# How River builds Minneapolis
+# Building Minneapolis
 
 **The ultimate ambition is that agents spend their time creating an extraordinarily detailed Minneapolis, and a shared build pipeline figures out how to make that Minneapolis affordable to explore.**
 

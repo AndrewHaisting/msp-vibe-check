@@ -1,4 +1,4 @@
-# River · U.S. Bank Stadium master contract
+# U.S. Bank Stadium master contract
 
 Create an editable, high-fidelity stadium that a future artist can extend. A separate build pipeline handles delivery. Spend the authoring budget on architectural fidelity.
 

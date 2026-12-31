@@ -9,8 +9,7 @@ header {top:20px;right:20px}
 footer {bottom:20px;right:20px;justify-content:space-between}
 nav,.brand,aside,output,#measure {background:#131c24ef;border-radius:9px;padding:4px}
 nav {gap:2px}
-.brand {padding:6px 12px 6px 6px;margin-right:auto;font-weight:650}
-.brand span {font:bold italic 20px Georgia;background:#d2f68b;color:#172829;padding:2px 8px;border-radius:6px}
+.brand {padding:6px 12px;margin-right:auto;font-weight:650}
 small {font:11px monospace;color:#abb8bc;letter-spacing:1px}
 button {font:inherit;color:inherit;cursor:pointer;border:none;border-radius:6px;padding:8px 12px;background:#131c24ef}
 nav button {background:transparent;padding:6px 10px}

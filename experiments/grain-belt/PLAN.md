@@ -4,7 +4,7 @@ Agents should spend their time creating an extraordinarily detailed Minneapolis.
 
 This experiment tests the [master library and asset compiler](../../ARCHITECTURE.md).
 
-Choose a starting workflow for River’s next landmark. One attempt per tool gives us a lead. We may keep both workflows for different tasks. A0 is the unchanged historical reference at 3a76700. Only A1 (JavaScript and Three.js) and A2 (Blender and Python) receive assignments. No journal.
+Choose a starting workflow for the next landmark. One attempt per tool gives us a lead. We may keep both workflows for different tasks. A0 is the unchanged historical reference at 3a76700. Only A1 (JavaScript and Three.js) and A2 (Blender and Python) receive assignments. No journal.
 
 ## Budget and continuity
 

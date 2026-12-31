@@ -1,4 +1,4 @@
-# River · master library and Oven
+# Minneapolis master library and Oven
 
 Start here for the architecture experiments. The library contains two places, each authored independently in Three.js and Blender. The **Oven** is the offline asset compiler. Its first baseline is the unchanged [C3 implementation](oven/asset-compiler/compiler/compile.mjs). The spatial compiler and streaming runtime are still open questions in the [architecture](ARCHITECTURE.md).
 

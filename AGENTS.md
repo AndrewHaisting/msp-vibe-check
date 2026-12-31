@@ -1,4 +1,4 @@
-# River development
+# Development guide
 
 Don't write automated tests. Run it and look.
 
