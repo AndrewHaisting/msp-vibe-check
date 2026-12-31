@@ -1,5 +1,7 @@
 # River development
 
+Don't write automated tests. Run it and look.
+
 ## Code comments
 
 Do not write comments in code, in any language, including shaders embedded in
