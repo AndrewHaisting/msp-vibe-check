@@ -1,0 +1,19 @@
+{
+  "name": "river-experiments",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node us-bank-stadium/toolchains/validate.mjs",
+    "viewer": "node us-bank-stadium/viewer/server.mjs",
+    "capture": "node us-bank-stadium/viewer/capture.mjs",
+    "oven": "node oven.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "meshoptimizer": "1.3.0",
+    "playwright-core": "1.66.0",
+    "sharp": "0.34.5",
+    "three": "0.187.0"
+  }
+}

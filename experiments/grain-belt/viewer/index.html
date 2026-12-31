@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain Belt · Inspection</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<main>
+  <canvas aria-label="Sign inspection viewport"></canvas>
+  <header>
+    <div class="brand"><span>R</span> Grain Belt <small>MASTER</small></div>
+    <nav id="variants" aria-label="Submission" hidden></nav>
+    <nav id="lights" aria-label="Illumination"><button>Day</button><button>Night</button></nav>
+    <button id="export" disabled>Save views</button>
+    <button id="save">Capture</button>
+    <button id="help" aria-label="Show controls">?</button>
+  </header>
+  <output id="status">Preparing viewer…</output>
+  <aside hidden>
+    <h2>Inspect the model</h2>
+    <p>Drag to orbit or look around. Scroll to approach. Double-click any surface to center it, then select 1 m or 10 cm.</p>
+    <dl>
+      <dt>W A S D</dt><dd>Fly</dd>
+      <dt>Q / E</dt><dd>Down / up</dd>
+      <dt>Shift</dt><dd>Fly faster</dd>
+      <dt>F</dt><dd>Fit model</dd>
+      <dt>Tab</dt><dd>Next submission on canvas</dd>
+      <dt>N</dt><dd>Day / night</dd>
+      <dt>H</dt><dd>Hide controls</dd>
+    </dl>
+    <p>Set a study by double-clicking a feature, then press Shift + 1, 2 or 3. Recall with 1, 2 or 3. Saved for this page session.</p>
+  </aside>
+  <footer>
+    <section>
+      <nav id="mode" aria-label="Navigation"><button>Orbit</button><button>Fly</button></nav>
+      <nav id="study" aria-label="Studies"><button disabled>Lamp</button><button disabled>Bracket</button><button disabled>Joint</button></nav>
+    </section>
+    <section>
+      <button id="fit">Fit</button>
+      <nav id="distance" aria-label="Distance"></nav>
+      <span id="measure"></span>
+    </section>
+  </footer>
+</main>
+<script type="module" src="main.js"></script>
+</html>

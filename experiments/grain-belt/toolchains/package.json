@@ -1,0 +1,11 @@
+{
+  "name": "grain-belt-toolchains",
+  "private": true,
+  "scripts": {
+    "test": "node smoke.mjs",
+    "validate": "node validate.mjs"
+  },
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10"
+  }
+}

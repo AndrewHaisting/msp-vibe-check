@@ -1,0 +1,14 @@
+compiler/batch.mjs: OK
+compiler/compile.mjs: OK
+compiler/components.mjs: OK
+compiler/detail.mjs: OK
+compiler/hybrid.mjs: OK
+compiler/input.mjs: OK
+compiler/output.mjs: OK
+compiler/pack.mjs: OK
+compiler/plane.mjs: OK
+compiler/raster.mjs: OK
+compiler/rim.mjs: OK
+compiler/structure.mjs: OK
+package-lock.json: OK
+package.json: OK

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "transfer/out/s1-200",
+    "errors": 0,
+    "warnings": 3,
+    "codes": [
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE"
+    ],
+    "stats": [
+      "75 draws · 1,055,691 tris · 71,267 GPU instances",
+      "75 draws · 1,055,691 tris · 71,267 GPU instances"
+    ]
+  },
+  {
+    "name": "transfer/out/s2-200",
+    "errors": 0,
+    "warnings": 7,
+    "codes": [
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE"
+    ],
+    "stats": [
+      "54 draws · 1,213,927 tris · 49,328 GPU instances",
+      "54 draws · 1,213,927 tris · 49,328 GPU instances"
+    ]
+  },
+  {
+    "name": "transfer/out/s1-50",
+    "errors": 0,
+    "warnings": 3,
+    "codes": [
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE"
+    ],
+    "stats": [
+      "86 draws · 2,454,599 tris · 71,894 GPU instances",
+      "86 draws · 2,454,599 tris · 71,894 GPU instances"
+    ]
+  },
+  {
+    "name": "transfer/out/s2-50",
+    "errors": 0,
+    "warnings": 7,
+    "codes": [
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE"
+    ],
+    "stats": [
+      "54 draws · 2,613,497 tris · 49,328 GPU instances",
+      "54 draws · 2,613,497 tris · 49,328 GPU instances"
+    ]
+  },
+  {
+    "name": "transfer/out/s1-10",
+    "errors": 0,
+    "warnings": 3,
+    "codes": [
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE"
+    ],
+    "stats": [
+      "87 draws · 2,570,637 tris · 71,924 GPU instances",
+      "87 draws · 2,570,637 tris · 71,924 GPU instances"
+    ]
+  },
+  {
+    "name": "transfer/out/s2-10",
+    "errors": 0,
+    "warnings": 7,
+    "codes": [
+      "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE"
+    ],
+    "stats": [
+      "54 draws · 3,422,363 tris · 49,328 GPU instances",
+      "54 draws · 3,422,363 tris · 49,328 GPU instances"
+    ]
+  }
+]

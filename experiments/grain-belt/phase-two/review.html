@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain Belt · Blind study 01</title>
+<style>
+html{color-scheme:light;--paper:#fff;--ink:#17212b;--line:#71818b;--active:#235f55;--on-active:#fff;background:var(--paper);color:var(--ink)}
+@media(prefers-color-scheme:dark){html{color-scheme:dark;--paper:#121a21;--ink:#f3f6f8;--line:#8a9ca8;--active:#99e4d2;--on-active:#112a25}}
+body{font:14px system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0 auto;max-width:704px;padding:0 10px}
+section,nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+section{justify-content:space-between;margin:8px 0}
+button{font:inherit;color:inherit;padding:7px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{background:var(--active);color:var(--on-active)}
+button:disabled{opacity:1;cursor:default;border-style:dashed}
+img{display:block;width:100%;aspect-ratio:704/408;border-radius:10px;cursor:pointer}
+p{font-size:13px;line-height:1.5;margin:9px 0}
+strong{font-variant-numeric:tabular-nums}
+output{display:block;line-height:1.6;font-weight:600}
+</style>
+<section><strong id="title"></strong><nav><button id="prev">←</button><button id="next">Next →</button></nav></section>
+<img id="picture" alt="Selected view of the Grain Belt sign">
+<section><nav id="variant"><button>A</button><button>B</button></nav><nav id="time"><button>Day</button><button>Night</button></nav></section>
+<p>Click the image to switch instantly. Check both lighting modes. Which version would you keep at this distance?</p>
+<nav id="vote"><button>A</button><button>B</button><button>No visible difference</button><button>Neither</button></nav>
+<p id="count"></p><output id="result"></output>
+<script type="module">
+const tests=TRIALS
+const $=id=>document.getElementById(id)
+let index=0,side=0,night=0
+const options=['A','B','same','neither']
+const saved=await fetch('/votes').then(r=>r.ok?r.json():Promise.reject(Error('Review expired'))).catch(e=>{$('title').textContent='Could not load votes. Reopen the private link.';throw e})
+const answers=saved.map(v=>v===null?null:options.indexOf(v))
+index=answers.includes(null)?answers.indexOf(null):2
+let saving=false
+function mark(id,value){
+ Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===value))
+}
+function render(){
+ const test=tests[index]
+ $('title').textContent='Trial '+(index+1)+' / '+tests.length+'  ·  '+test.distance+' m'
+ $('picture').src=test.images[night][side]
+ $('prev').disabled=!index
+ $('next').disabled=saving||answers[index]===null||index===tests.length-1
+ for(const b of $('vote').children)b.disabled=saving||index<2
+ mark('variant',side)
+ mark('time',night)
+ mark('vote',answers[index])
+ $('count').textContent=saving?'Saving…':answers.filter(a=>a!==null).length+' of '+tests.length+' saved'
+ $('result').textContent=answers.includes(null)?'':'All choices saved. Return to chat when ready.'
+}
+function bind(id,fn){Array.from($(id).children).forEach((b,i)=>b.onclick=()=>{fn(i);render()})}
+bind('variant',i=>side=i)
+bind('time',i=>night=i)
+bind('vote',async i=>{
+ const trial=index
+ saving=true
+ try{
+  const r=await fetch('/vote/'+(trial+1)+'/'+options[i],{method:'POST'})
+  if(!r.ok)throw Error()
+  answers[trial]=i
+  saving=false
+  render()
+ }catch{
+  saving=false
+  render()
+  $('result').textContent='Vote not saved. Retry or send your choice in chat.'
+ }
+})
+$('picture').onclick=()=>{side=1-side;render()}
+function move(delta){index+=delta;side=night=0;render()}
+$('prev').onclick=()=>move(-1)
+$('next').onclick=()=>move(1)
+render()
+</script>

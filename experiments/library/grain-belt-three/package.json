@@ -1,0 +1,1 @@
+{"name":"a1-grain-belt-master","private":true,"type":"module","engines":{"node":"24.21.0"},"dependencies":{"@napi-rs/canvas":"0.1.80","clipper-lib":"6.4.2","sharp":"0.34.5"}}

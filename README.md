@@ -34,6 +34,8 @@ Prefer existing tools, libraries, and open standards when they meet our
 needs. Write custom code where it makes a difference to the experience of
 exploring Minneapolis.
 
+Start with the [four master assets and the Oven](experiments/README.md) to reproduce the latest experiments. See [How River builds Minneapolis](ARCHITECTURE.md) for the proposed architecture.
+
 ## Repository structure
 
 ```text
