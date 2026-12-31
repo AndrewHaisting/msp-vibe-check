@@ -17,6 +17,13 @@
 
 - Building and maintaining a general-purpose 3D engine.
 
+## World authoring rules
+
+1. Everything has a real physical scale.
+2. Everything placed in the world has a geographic reference.
+3. Every master has an editable source.
+4. Every master can produce a standard representation for compilation.
+
 ## How we work
 
 Overnight runs focus on authoring the world. Agents build places, model
