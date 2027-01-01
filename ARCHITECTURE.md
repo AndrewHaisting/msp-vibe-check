@@ -7,7 +7,7 @@ flowchart TD
   library["<b>library/</b><br/>what exists, and where"]
   subgraph oven["<b>oven/</b> makes it affordable, offline"]
     spatial["<b>spatial-compiler/</b><br/>places everything, cuts the world into tiles"]
-    asset["<b>asset-compiler/</b><br/>simplifies and bakes geometry to a quality budget"]
+    asset["<b>asset-compiler/</b><br/>simplifies and bakes geometry within an allowed error"]
     spatial -->|"geometry + allowed error"| asset
     asset -->|"cheaper geometry"| spatial
   end
@@ -21,8 +21,8 @@ flowchart TD
 | Layer | Owns | Never does | Today |
 |---|---|---|---|
 | **library** | Editable sources, reviewed masters, geography, placements | Budget for distance | Two landmarks, no geography or placements |
-| **oven / spatial-compiler** | Tiling: placing everything in one world, cutting it into nested tiles, choosing each tile's detail | Simplify geometry itself | Stadium experiment |
-| **oven / asset-compiler** | Reducing geometry and texture cost within a quality budget | Know where it is in the city | [C3](oven/asset-compiler/compiler/compile.mjs) |
+| **oven / spatial-compiler** | Tiling: placing everything in one world, cutting it into nested tiles, choosing each tile's detail | Simplify geometry itself | [Stadium experiment](experiments/stadium-tiles/README.md) |
+| **oven / asset-compiler** | Reducing geometry and texture cost within an allowed error | Know where it is in the city | [C3](oven/asset-compiler/compiler/compile.mjs) |
 | **renderer** | Streaming tiles, picking which detail to show, materials, light, water, weather | Know about landmarks, or how the world was made | Mixed into the viewers |
 | **viewer** | Navigation, controls, interface, inspection tools | Touch tiles, meshes or shaders | [Stadium inspector](viewer/README.md) |
 
