@@ -17,19 +17,30 @@ function placement({ latitude, longitude, heading }) {
   return new Matrix4().makeRotationZ(-radians(heading)).setPosition(point)
 }
 
+function landmark(bounds, levels) {
+  const boundingVolume = volume(bounds)
+  let tile
+  for (const { uri, meters, pixel } of levels) {
+    tile = {
+      boundingVolume, geometricError: tile ? pixel : 0, content: { uri },
+      extras: { lodDistance: meters },
+      ...(tile && { children: [tile] })
+    }
+  }
+  return tile
+}
+
 export async function world(places, dir) {
   const extent = new Box3()
   const children = []
-  for (const { name, label, folder, tiled } of places) {
+  for (const { name, label, folder, tiled, levels } of places) {
     const coordinates = JSON.parse(await readFile(folder + '/placement.json', 'utf8'))
     const transform = placement(coordinates)
     const scene = await load('out/' + name + '/master.glb')
     const model = new Matrix4().makeRotationX(-Math.PI / 2).multiply(transform).multiply(new Matrix4().makeRotationX(Math.PI / 2))
     extent.union(scene.bounds.clone().applyMatrix4(model))
-    const tile = tiled ? await subdivide(scene, dir) : {
-      boundingVolume: volume(scene.bounds), geometricError: 0, content: { uri: name + '.glb' }
-    }
-    children.push({ ...tile, transform: transform.toArray(), extras: { label, ...coordinates } })
+    const tile = tiled ? await subdivide(scene, dir) : landmark(scene.bounds, levels)
+    children.push({ ...tile, transform: transform.toArray(), extras: { ...tile.extras, label, ...coordinates } })
     console.log(label, 'east, north, up (m)', transform.elements.slice(12, 15))
   }
   const geometricError = extent.getSize(new Vector3()).length()

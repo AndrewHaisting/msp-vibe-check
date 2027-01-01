@@ -32,6 +32,16 @@ flowchart TD
 2. **oven to renderer.** A self-contained, standard 3D Tiles directory. Each tile states its error in meters. Anything else the renderer needs goes in metadata, never in filenames. Tile coordinates are east, north, up in meters. The renderer maps them to east, up, south. The grid uses the WGS84 reference point in `root.extras.origin`. Each landmark child carries its label, latitude, longitude and heading in `extras`. The current GLBs use `EXT_mesh_gpu_instancing`, `KHR_mesh_quantization` and `KHR_materials_emissive_strength`.
 3. **viewer to renderer.** Camera, time, weather and quality go in. A picture, loading state and statistics come out.
 
+## Whole-landmark detail
+
+The oven reads increasing `lodDistances` from [world.json](oven/world.json).
+It compiles every level directly from the master. Each coarse tile has one
+finer replacement. Only the outer tile carries the placement transform.
+The oven uses C3’s target pixel size in meters as an estimate of geometric
+error, not a measured bound. The finest tile has zero error to end refinement.
+The renderer chooses levels using screen-space error. The debug viewer displays
+the active compile distances from tile metadata.
+
 ## Principles
 
 - **The library is the truth.** Everything in `out/` is disposable. Compile from masters, never from earlier output.

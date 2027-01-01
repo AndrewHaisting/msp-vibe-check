@@ -15,7 +15,8 @@ export function renderWorld(canvas, camera, onPlaces, onStatus) {
   grid.material.opacity = .65
   const tiles = new TilesRenderer(new URL('tileset.json', location.href).href)
   tiles.group.rotation.x = -Math.PI / 2
-  tiles.errorTarget = 3
+  tiles.errorTarget = 1
+  tiles.loadSiblings = false
   tiles.setCamera(camera)
   scene.add(tiles.group, grid, sun)
   let failure
@@ -47,6 +48,13 @@ export function renderWorld(canvas, camera, onPlaces, onStatus) {
     tiles.update()
     renderer.render(scene, camera)
     if (!onStatus) return
-    onStatus(failure || (tiles.loadProgress < 1 ? 'Loading…' : renderer.info.render.triangles.toLocaleString() + ' triangles'))
+    const levels = []
+    for (const tile of tiles.visibleTiles) {
+      if (!tile.extras?.lodDistance) continue
+      let place = tile
+      while (place.parent && !place.extras?.label) place = place.parent
+      if (place.extras?.label) levels.push(place.extras.label + ' ' + tile.extras.lodDistance + ' m')
+    }
+    onStatus(failure || (tiles.loadProgress < 1 ? 'Loading…' : renderer.info.render.triangles.toLocaleString() + ' triangles'), levels.join(' · '))
   }
 }

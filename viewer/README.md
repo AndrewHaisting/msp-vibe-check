@@ -37,7 +37,12 @@ the WGS84 origin, 500 m axis marks and model origins. Arrows point along each
 model's −Z axis. The dashed distance uses the horizontal positions of those origins.
 The sign frame center and stadium turf both sit at zero. The tower extends below the grid.
 
-The default world uses both whole Three.js models compiled at the 10 m setting.
+The default world compiles each whole landmark at the distances in
+`oven/world.json` (10, 200 and 1000 m). Edit the list and rerun the oven to
+try other levels. The LOD readout shows the compile target for each visible
+model. Zoom, viewport height and distance to the bounding box affect switching.
+The renderer starts with a one-pixel screen-space error target.
+
 Add `--tiles` to both commands for the experimental stadium subdivision. Its 0.2 m
 error is an estimate. The two builds live in `out/world/` and `out/world-tiled/`.
 

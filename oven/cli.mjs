@@ -15,6 +15,7 @@ if (selection === 'world') {
   npm run oven -- world
   npm run viewer -- world
 
+Set lodDistances in oven/world.json to increasing quality distances in meters.
 Add --tiles to both commands to try stadium subdivision in out/world-tiled/.`)
     process.exit(0)
   }
@@ -22,6 +23,11 @@ Add --tiles to both commands to try stadium subdivision in out/world-tiled/.`)
   if (args.length && !tiles) {
     console.error('Usage: npm run oven -- world [--tiles]')
     process.exit(1)
+  }
+  const { lodDistances } = JSON.parse(await readFile('oven/world.json', 'utf8'))
+  if (!Array.isArray(lodDistances) || !lodDistances.length ||
+      lodDistances.some((d, i) => !Number.isFinite(d) || d <= 0 || d <= lodDistances[i - 1])) {
+    throw Error('oven/world.json needs strictly increasing positive lodDistances in meters')
   }
   const dir = tiles ? 'out/world-tiled' : 'out/world'
   await mkdir(dir, { recursive: true })
@@ -35,8 +41,13 @@ Add --tiles to both commands to try stadium subdivision in out/world-tiled/.`)
     await restore(place.name, master)
     if (!place.tiled) {
       const source = 'out/' + place.name
-      await compileAll(source + '/master.glb', source, [10])
-      await copyFile(source + '/10m.glb', dir + '/' + place.name + '.glb')
+      place.levels = []
+      for (const meters of tiles ? [10] : lodDistances) {
+        const result = await compileLevel(source + '/master.glb', source, meters)
+        const uri = place.name + '-' + meters + 'm.glb'
+        await copyFile(result.output, dir + '/' + uri)
+        place.levels.push({ uri, meters, pixel: result.pixel })
+      }
     }
   }
   const { world } = await import('./spatial-compiler/world.mjs')
@@ -87,15 +98,18 @@ async function restore(name, { hash, path }) {
   console.log('Verified', dir + '/master.glb')
 }
 
+async function compileLevel(input, dir, meters) {
+  const output = dir + '/' + meters + 'm.glb'
+  const result = await compile(input, meters, output)
+  await validate(output)
+  await writeFile(output + '.json', JSON.stringify(result, null, 2) + '\n')
+  console.log(output, result.triangles, 'triangles,', result.bytes, 'bytes')
+  return result
+}
+
 async function compileAll(input, dir, levels) {
   await mkdir(dir, { recursive: true })
-  for (const meters of levels) {
-    const output = dir + '/' + meters + 'm.glb'
-    const result = await compile(input, meters, output)
-    await validate(output)
-    await writeFile(output + '.json', JSON.stringify(result, null, 2) + '\n')
-    console.log(output, result.triangles, 'triangles,', result.bytes, 'bytes')
-  }
+  for (const meters of levels) await compileLevel(input, dir, meters)
 }
 
 if (isFile) await compileAll(selection, 'out/trial', distances)
