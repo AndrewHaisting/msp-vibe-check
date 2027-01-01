@@ -3,19 +3,28 @@ export function touchControls(canvas) {
   const thumb = pad.querySelector('.fly-thumb')
   const lift = document.querySelector('.fly-lift')
   const input = { forward: 0, right: 0, rise: 0, sprint: false, fast: false }
-  const coarse = matchMedia('(pointer: coarse)')
   const holds = new Map()
+  const touches = new Set()
   let stick = null
 
   function show(visible) {
     pad.hidden = lift.hidden = !visible
     document.body.classList.toggle('touch', visible)
   }
+  const coarse = matchMedia('(pointer: coarse)')
   show(coarse.matches)
   coarse.addEventListener('change', () => show(coarse.matches))
-  canvas.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch') show(true)
+  window.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return
+    show(true)
+    touches.add(event.pointerId)
+    document.body.classList.add('flying')
   })
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, event => {
+      if (touches.delete(event.pointerId) && !touches.size) document.body.classList.remove('flying')
+    })
+  }
 
   function steer(event) {
     const rect = pad.getBoundingClientRect()
@@ -82,6 +91,8 @@ export function touchControls(canvas) {
   }
 
   function stop() {
+    touches.clear()
+    document.body.classList.remove('flying')
     releaseStick()
     holds.clear()
     refreshLift()

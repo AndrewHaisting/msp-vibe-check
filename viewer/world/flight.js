@@ -5,10 +5,9 @@ const WALK = 12
 const SPRINT = 30
 const FAST = 110
 const PRECISE = 2
-const UP = new Vector3(0, 1, 0)
 const MOVEMENT = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'ShiftLeft', 'ShiftRight', 'KeyQ']
 
-function levelGain(height) {
+function flightGain(height) {
   const high = Math.max(0, height - 36)
   return 1 + .43 / WALK * high * high / (high + 220) * MathUtils.smoothstep(height, 36, 168)
 }
@@ -50,6 +49,25 @@ export function createFlight(camera, canvas, { onLock }) {
     camera.updateProjectionMatrix()
   }
 
+  function dragScene(previous, current) {
+    const slope = Math.tan(MathUtils.degToRad(camera.fov / 2))
+    const ray = event => new Vector3(
+      (2 * event.clientX / canvas.clientWidth - 1) * camera.aspect * slope,
+      (1 - 2 * event.clientY / canvas.clientHeight) * slope,
+      -1
+    )
+    const anchor = ray(previous).normalize().applyQuaternion(camera.quaternion)
+    const cursor = ray(current)
+    const elevation = Math.asin(MathUtils.clamp(anchor.y * cursor.length() / Math.hypot(cursor.y, 1), -1, 1))
+    const offset = Math.atan(cursor.y)
+    const pole = Math.sign(elevation) * Math.PI
+    const flipped = Math.abs(camera.rotation.x + offset) > Math.PI / 2
+    const pitch = MathUtils.clamp((flipped ? pole - elevation : elevation) - offset, -1.567, 1.567)
+    const bearing = Math.atan2(anchor.x, -anchor.z)
+    const azimuth = Math.atan2(cursor.x, Math.cos(pitch) - cursor.y * Math.sin(pitch))
+    camera.rotation.set(pitch, azimuth - bearing, 0)
+  }
+
   function look(dx, dy, scale) {
     camera.rotation.y -= dx * scale
     camera.rotation.x = MathUtils.clamp(camera.rotation.x - dy * scale, -1.567, 1.567)
@@ -84,7 +102,9 @@ export function createFlight(camera, canvas, { onLock }) {
   })
 
   canvas.addEventListener('pointerdown', event => {
-    if (!enabled || locked() || event.button !== 0 || event.ctrlKey || contacts.size === 2) return
+    if (!enabled || event.button !== 0 || event.ctrlKey) return
+    if (locked()) return document.exitPointerLock()
+    if (contacts.size === 2) return
     canvas.setPointerCapture(event.pointerId)
     contacts.set(event.pointerId, event)
     click = event.pointerType === 'mouse' && contacts.size === 1 ? event : null
@@ -110,8 +130,9 @@ export function createFlight(camera, canvas, { onLock }) {
     if (click && Math.hypot(dx, dy) < 5) return
     click = null
     contacts.set(event.pointerId, event)
-    const sensitivity = event.pointerType === 'touch' ? 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) : Math.min(2.4, camera.fov / 14)
-    look(-dx, -dy, sensitivity / canvas.clientHeight)
+    if (event.pointerType === 'mouse') return dragScene(previous, event)
+    const sensitivity = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2))
+    look(dx, dy, sensitivity / canvas.clientHeight)
   })
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     canvas.addEventListener(type, event => {
@@ -152,12 +173,12 @@ export function createFlight(camera, canvas, { onLock }) {
       const fast = held('KeyF', 'KeyR') || input.fast
       const sprint = forward > 0 && (sprinting || input.sprint)
       const speed = slow ? PRECISE : fast ? FAST : sprint ? SPRINT : WALK
-      step.set(right, 0, -forward).clampLength(0, 1).applyAxisAngle(UP, camera.rotation.y)
+      step.set(right, 0, -forward).clampLength(0, 1).applyQuaternion(camera.quaternion)
       const height = Math.min(camera.position.y, 2450)
-      step.multiplyScalar(slow ? speed : speed * levelGain(height))
+      step.multiplyScalar(slow ? speed : speed * flightGain(height))
       lift = MathUtils.damp(lift, rise, rise ? 13 : 22, seconds)
       if (!rise && Math.abs(lift) < .005) lift = 0
-      step.y = lift * (slow ? PRECISE : liftSpeed(height, fast))
+      step.y += lift * (slow ? PRECISE : liftSpeed(height, fast))
       step.multiplyScalar(seconds)
       camera.position.add(step)
       return step

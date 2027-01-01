@@ -1,30 +1,37 @@
 # World
 
 Run `npm run oven -- world` and then `npm run viewer -- world`. Open the printed URL.
+The default HUD shows speed, heading and elevation. Touch the scene to reveal
+the flight controls. They fade after you lift your fingers.
+
+Append `?debug` to the URL for destinations, orbit, grid, controls and diagnostics.
 Jump to a destination or hold its button to face it without moving. Orbit rotates
 around the view center. Starting to fly leaves orbit. A jump resets zoom.
 
-The speedometer shows current flight speed in m/s, including vertical movement.
+The speedometer shows current flight speed in mph, including vertical movement.
 Heading is the camera bearing clockwise from grid north. Elevation is signed
 height relative to the zero grid in meters. There is no sea-level reference yet.
 
 | Flight | Desktop | Mobile |
 |---|---|---|
-| Look | Drag or click to capture the mouse, Esc to release | Drag |
+| Look | Drag to pull the scene, click to aim with the mouse, click again or press Esc to release | Drag |
 | Zoom | Scroll | Pinch |
-| Level flight · 12 m/s | WASD | Left stick |
+| Fly · 12 m/s | WASD | Left stick |
 | Sprint · 30 m/s | Double-tap and hold W | Push the stick forward to the rim |
 | Fast · 110 m/s | Hold F or R | Hold Fast while moving |
 | Precision | Hold Z or C for 2 m/s | Move the stick slightly |
 | Rise / descend | Space / Shift or E / Q | Hold ↑ / ↓ |
 
-The table gives speeds near the grid. Above 36 m, level flight and vertical
+Forward follows your gaze at every height. Backward reverses that direction.
+Rise and descend stay vertical regardless of camera pitch.
+
+The table gives speeds near the grid. Above 36 m, flight and vertical
 movement accelerate with height, up to the 2,450 m North up view. Hold F with
 Space or Shift to climb or descend at 110 m/s near the grid. Higher up, Fast
 uses the greater of 110 m/s and three times the normal vertical speed.
-Keyboard precision stays at 2 m/s for level flight or vertical movement.
+Keyboard precision stays at 2 m/s for forward or vertical movement.
 Space and Shift ease into vertical movement and brake quickly on release.
-Alt/Option-click also faces a destination. The grid has 100 m spacing.
+In debug mode, Alt/Option-click also faces a destination. The grid has 100 m spacing.
 North up looks straight down on the east/north grid. Above 250 m the grid shows
 the WGS84 origin, 500 m axis marks and model origins. Arrows point along each
 model's −Z axis. The dashed distance uses the horizontal positions of those origins.

@@ -21,6 +21,7 @@ export function renderWorld(canvas, camera, onPlaces, onStatus) {
   let failure
   tiles.addEventListener('load-error', event => { failure = 'Failed to load ' + event.url })
   tiles.addEventListener('load-root-tileset', () => {
+    if (!onPlaces) return
     onPlaces(tiles.root.children.map(tile => {
       const frame = new T.Matrix4().makeRotationX(-Math.PI / 2).multiply(new T.Matrix4().fromArray(tile.transform))
       const box = tile.boundingVolume.box
@@ -45,6 +46,7 @@ export function renderWorld(canvas, camera, onPlaces, onStatus) {
     tiles.group.updateMatrixWorld()
     tiles.update()
     renderer.render(scene, camera)
+    if (!onStatus) return
     onStatus(failure || (tiles.loadProgress < 1 ? 'Loading…' : renderer.info.render.triangles.toLocaleString() + ' triangles'))
   }
 }

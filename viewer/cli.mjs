@@ -12,7 +12,7 @@ const world = {
   npm run viewer -- world [--tiles] [--port number]
 
 Add --tiles to both commands for the subdivided stadium.
-Open the printed URL. Use the landmark buttons to jump between views.`
+Open the printed URL. Append ?debug for landmark buttons, grid and diagnostics.`
 }
 const inspecting = {
   options: { a1: file, a2: file, port: { type: 'string' } },

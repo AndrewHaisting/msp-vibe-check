@@ -14,7 +14,7 @@ Use `npm run <layer> -- --help` for examples. Start with `npm run oven -- --help
 
 The only difference is how you fly in the [world viewer](viewer/README.md).
 Desktop uses the keyboard and mouse. Mobile uses a thumbstick, lift and fast
-buttons, drag to look and pinch to zoom. Both use the same world, renderer,
+buttons, drag to look and pinch to zoom. Touch controls appear on contact and fade after release. Both use the same world, renderer,
 quality settings, instruments, grid, destinations and orbit mode.
 
 Document every future mobile and desktop difference in this section when it ships.
