@@ -2,18 +2,26 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { fileURLToPath } from 'node:url'
+import { masters } from '../library/masters.mjs'
 import { compile } from './asset-compiler/compiler/compile.mjs'
 import { validate } from './validate.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
-const manifest = await readFile('library/SHA256SUMS', 'utf8')
-const masters = new Map(manifest.trim().split('\n').map(line => {
-  const [hash, path] = line.split(/\s+/)
-  const [place, tool] = path.split('/')
-  const alias = place === 'us-bank-stadium' ? 'stadium' : place
-  return [alias + '-' + tool, { hash, path }]
-}))
 const [selection, ...args] = process.argv.slice(2)
+if (process.argv.slice(2).some(arg => arg === '--help' || arg === '-h')) {
+  console.log(`Verify and restore reviewed masters. Add distances to compile and validate.
+
+  npm run oven -- <master|all> [meters ...]
+  Masters: ${[...masters.keys()].join(', ')}
+
+  npm run oven -- stadium-three 200
+  npm run viewer -- --a1 out/stadium-three/master.glb --a2 out/stadium-three/200m.glb
+
+Each positive distance selects one quality for the whole model.
+Outputs in out/<master>/ include master.glb, <meters>m.glb and <meters>m.glb.json.
+See npm run validate -- --help to check an existing GLB.`)
+  process.exit(0)
+}
 const distances = args.map(Number)
 if (!(selection === 'all' || masters.has(selection)) || distances.some(d => !Number.isFinite(d) || d <= 0)) {
   console.error('Usage: npm run oven -- <all|' + [...masters.keys()].join('|') + '> [meters ...]')

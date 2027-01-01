@@ -48,5 +48,16 @@ async function capture(options) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.slice(2).some(arg => arg === '--help' || arg === '-h')) {
+    console.log(`Save day and night PNGs using Chrome. Supply at least one slot.
+
+  npm run capture -- [--a1 file.glb] [--a2 file.glb] --out directory [--poses poses.json]
+  npm run oven -- stadium-three
+  npm run capture -- --a1 out/stadium-three/master.glb --out evidence
+
+The fitted view is included automatically. See viewer/README.md for pose JSON.
+Set CHROME_PATH to use a specific Chrome executable.`)
+    process.exit(0)
+  }
   await capture(flags({ out: { type: 'string' }, poses: { type: 'string' } }))
 }

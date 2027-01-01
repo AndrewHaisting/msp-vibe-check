@@ -74,6 +74,17 @@ export async function serve({ a1, a2, port = 0, share }) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.slice(2).some(arg => arg === '--help' || arg === '-h')) {
+    console.log(`Inspect one or two GLBs in a local browser. Supply at least one slot.
+
+  npm run viewer -- [--a1 file.glb] [--a2 file.glb] [--port number]
+  npm run oven -- stadium-three
+  npm run viewer -- --a1 out/stadium-three/master.glb
+
+Open the printed URL. The port defaults to an available local port.
+See npm run capture -- --help for screenshots.`)
+    process.exit(0)
+  }
   const { url } = await serve(flags({ port: { type: 'string' } }))
   console.log('Open ' + url)
 }

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "library": "node library/cli.mjs",
     "validate": "node oven/validate.mjs",
     "viewer": "node viewer/server.mjs",
     "capture": "node viewer/capture.mjs",
