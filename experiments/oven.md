@@ -1,4 +1,4 @@
-# Oven · four-master baseline
+# oven · four-master baseline
 
 Run `npm run oven -- all 200 50 10` from the repository root. Results measured on December 31, 2026 with Node 24.21.0 and unmodified C3. Each row is one independently compiled GLB. The distance sets a global error tolerance. Counts include placed instances. File sizes exclude transport compression.
 
