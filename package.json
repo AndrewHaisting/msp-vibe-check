@@ -5,6 +5,7 @@
   "scripts": {
     "library": "node library/cli.mjs",
     "viewer": "node viewer/cli.mjs",
+    "viewer:export": "node viewer/world/export.mjs",
     "oven": "node oven/cli.mjs"
   },
   "dependencies": {

@@ -57,3 +57,15 @@ Run `npm run viewer -- capture --a1 out/stadium-three/master.glb --poses poses.j
 ```json
 {"west":{"eye":[-235,25,0],"target":[-110,27,0]},"aerial":{"eye":[-310,260,270],"target":[0,15,0]}}
 ```
+
+## Cloudflare deployment
+
+Run `npm run viewer:export` to compile the whole world from reviewed masters and
+bundle the viewer in `out/site/`. Use `npx wrangler dev` to preview it locally.
+The export command is also the Workers Builds build command. It does not publish.
+
+The site serves the viewer at `/`. The export gzips each GLB to fit the 25 MiB
+static asset limit. A small Worker serves requests for the original GLB URLs
+with gzip encoding so the browser decodes each model once. The tileset and
+the renderer are identical to local development. A plain file server cannot
+serve this export correctly.

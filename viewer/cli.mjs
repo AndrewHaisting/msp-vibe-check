@@ -12,7 +12,8 @@ const world = {
   npm run viewer -- world [--tiles] [--port number]
 
 Add --tiles to both commands for the subdivided stadium.
-Open the printed URL. Visit /debug for landmark buttons, grid and diagnostics.`
+Open the printed URL. Visit /debug for landmark buttons, grid and diagnostics.
+See npm run viewer:export -- --help for the Cloudflare build.`
 }
 const inspecting = {
   options: { a1: file, a2: file, port: { type: 'string' } },
