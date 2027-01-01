@@ -1,0 +1,30 @@
+[
+  {
+    "asset": "grain-belt-three",
+    "label": "Grain Belt (Three.js)",
+    "latitude": 44.98612,
+    "longitude": -93.26347,
+    "heading": 40.5
+  },
+  {
+    "asset": "us-bank-stadium-three",
+    "label": "U.S. Bank Stadium (Three.js)",
+    "latitude": 44.97356,
+    "longitude": -93.25749,
+    "heading": 38
+  },
+  {
+    "asset": "grain-belt-blender",
+    "label": "Grain Belt (Blender)",
+    "latitude": 44.985945,
+    "longitude": -93.263181,
+    "heading": 40.5
+  },
+  {
+    "asset": "us-bank-stadium-blender",
+    "label": "U.S. Bank Stadium (Blender)",
+    "latitude": 44.97122,
+    "longitude": -93.260065,
+    "heading": 38
+  }
+]

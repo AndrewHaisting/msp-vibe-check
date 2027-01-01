@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+import { readFile } from 'node:fs/promises'
+
+process.chdir(import.meta.dirname)
+const [layer, ...args] = process.argv.slice(2)
+const layers = ['library', 'oven', 'renderer', 'viewer', 'deploy']
+const help = args.includes('--help') || args.includes('-h')
+
+async function run(name, ...params) {
+  const cli = await import('./' + name + '/cli.mjs')
+  await cli.run(params)
+}
+
+async function main() {
+  if (!layer || ['--help', '-h'].includes(layer) || (layer === 'build' && help)) {
+    console.log(`Usage: ./msp-vibe-check <command> [options]
+
+  library   List models and build originals from source
+  oven      Bake GLBs and worlds, or validate a GLB
+  renderer  Read the rendering API with renderer guide
+  viewer    Fly, inspect, capture or build the static site
+  deploy    Package, preview or publish the site on Cloudflare
+  build     Build placed models, bake the world and build the site locally
+
+  ./msp-vibe-check build
+  ./msp-vibe-check viewer world
+  ./msp-vibe-check oven world --help
+
+Use <layer> guide for the workflow, or -h for commands. Paths start at the repository root.`)
+    return
+  }
+  if (layer === 'build' && !args.length) {
+    await run('library', 'build')
+    await run('oven', 'world')
+    await run('viewer', 'build')
+    return
+  }
+  if (!layers.includes(layer)) throw Error('Expected a layer or build. See ./msp-vibe-check --help')
+  if ((args[0] === 'guide' && args.length === 1) || (layer === 'renderer' && (!args.length || help))) {
+    console.log((await readFile(layer + '/GUIDE.md', 'utf8')).trim())
+    return
+  }
+  if (layer === 'renderer') throw Error('See ./msp-vibe-check renderer guide')
+  await run(layer, ...args)
+}
+
+main().catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+})

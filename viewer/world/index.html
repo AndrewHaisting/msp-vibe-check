@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minneapolis · World</title>
+<link rel="stylesheet" href="/style.css">
+<canvas></canvas>
+<div id="crosshair" aria-hidden="true"></div>
+<aside>
+<section aria-label="Flight instruments">
+<div><small>Speed</small><strong id="speed"></strong></div>
+<div><small>Heading <span id="needle">↑</span></small><strong id="heading"></strong></div>
+<div><small>Elevation</small><strong id="elevation"></strong></div>
+</section>
+</aside>
+<div class="fly-pad" hidden><div class="fly-thumb"></div></div>
+<div class="fly-lift" hidden>
+<button data-fast>Fast</button>
+<button data-rise="1" aria-label="Ascend">↑</button>
+<button data-rise="-1" aria-label="Descend">↓</button>
+</div>
+<script type="module" src="/main.js"></script>

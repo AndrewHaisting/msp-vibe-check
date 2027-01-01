@@ -1,0 +1,23 @@
+:root {
+  --editor-background: #282c34;
+  --editor-foreground: #abb2bf;
+  --sidebar-background: #21252b;
+  --editor-selection-background: #3e4451;
+
+  --tree-line: #505867;
+  --comment: #5c6370;
+  --variable: #e06c75;
+  --constant-numeric: #d19a66;
+  --entity-module: #e5c07b;
+  --string: #98c379;
+  --operator: #56b6c2;
+  --entity-function: #61afef;
+  --keyword-control: #c678dd;
+}
+
+@font-face {
+  font-family: Lilex;
+  src: url("./fonts/Lilex.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}

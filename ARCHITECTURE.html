@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · msp-vibe-check</title>
+<link rel="stylesheet" href="viewer/theme.css">
+<script>
+if (location.pathname.endsWith('/')) document.querySelector('link').href = '../viewer/theme.css'
+</script>
+<style>
+:root { color-scheme: dark }
+body {
+  background: var(--editor-background);
+  color: var(--editor-foreground);
+  margin: 0;
+  padding-inline: 4vw;
+  font: 16px/1.6 Lilex, ui-monospace, Consolas, monospace;
+}
+main {
+  --name-width: clamp(13rem, 30vw, 18rem);
+  max-width: 48rem;
+  margin: clamp(3rem, 14vh, 10rem) auto 6rem;
+}
+h1 { margin: 0 0 .45rem; font-size: 1.35rem; letter-spacing: -.04em; font-weight: 600 }
+a { text-decoration: none; color: var(--entity-function) }
+h1 a { color: #d7dae0 }
+a:hover { text-decoration: underline; text-underline-offset: .2em }
+:focus-visible { outline: 2px solid var(--entity-function); outline-offset: 2px }
+details, .rules { position: relative; padding-left: 1.55rem }
+:is(details, .rules)::before, :is(details, .rules)::after { content: ""; position: absolute; left: .4rem; background: var(--tree-line) }
+:is(details, .rules)::before { width: 1px; top: 0; bottom: 0 }
+.rules::before { height: 1.35rem }
+:is(details, .rules)::after { height: 1px; top: 1.35rem; width: .9rem }
+.rules a, summary, section a { display: grid; grid-template-columns: var(--name-width) 1fr; align-items: baseline; padding: .45rem .45rem; border-radius: .25rem }
+.rules a { line-height: 1.8rem }
+.rules a:hover { background: var(--editor-selection-background); text-decoration: none }
+dialog { background: var(--sidebar-background); color: inherit; border: 1px solid var(--tree-line); border-radius: .4rem; width: min(28rem, 80vw); padding: 1.25rem }
+dialog::backdrop { background: #101217aa }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+dialog h2 { font-size: 1rem; color: var(--entity-function); margin: 0 }
+dialog button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: .4rem }
+dialog button:hover { color: white }
+dialog p { margin: 1rem 0 }
+summary { cursor: pointer; list-style: none; font-size: 1.1rem; line-height: 1.8rem }
+summary::-webkit-details-marker { display: none }
+summary:hover, section a:hover { background: var(--editor-selection-background) }
+b { font-weight: 600; color: var(--entity-module) }
+b::before { content: ""; display: inline-block; width: .38em; height: .38em; border: solid var(--editor-foreground); border-width: 0 2px 2px 0; transform: rotate(-45deg); margin: 0 .65em .1em .1em }
+details[open] b::before { transform: rotate(45deg) translateY(-.12em) }
+span { font-size: .9rem; color: #99a3b4; line-height: 1.5 }
+span::before { content: "// "; color: #818b9e }
+section { margin: .25rem 0 1rem 1rem; padding-left: 1rem; border-left: 1px solid var(--editor-selection-background); font-size: .9rem }
+section a { grid-template-columns: calc(var(--name-width) - 2rem) 1fr; padding-block: .45rem }
+section a:hover { text-decoration: none }
+p { max-width: 68ch; margin: .65rem .45rem; overflow-wrap: anywhere }
+code { font: inherit; color: var(--string) }
+::selection { background: var(--editor-selection-background); color: white }
+@media (max-width: 42rem) {
+  main { margin-top: 2.5rem }
+  h1 { margin-bottom: .65rem }
+  .rules a, summary, section a { grid-template-columns: 1fr }
+  summary span { margin-left: 1.45rem }
+  summary, .rules a { padding-bottom: .65rem }
+  span { font-size: .82rem }
+  section { margin-left: .8rem; padding-left: .5rem }
+}
+</style>
+</head>
+<body>
+<main aria-label="Architecture">
+<h1><a href="https://github.com/AndrewHaisting/msp-vibe-check">msp-vibe-check/</a></h1>
+<details id="library">
+<summary><b>library/</b><span>Builds and places models</span></summary>
+<section>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/tree/main/library/assets/">assets/<span>Model sources and build scripts</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/library/masters.mjs">masters.mjs<span>Build full-detail GLBs</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/library/placements.json">placements.json<span>Coordinates and headings</span></a>
+<p>Each model ID matches its directory name. The library rebuilds changed models in <code>library/out/originals/</code>. A model can appear in many places or none.</p>
+<p>Placements use WGS84 degrees. Heading measures the model’s −Z axis clockwise from north. Three.js yaw is its negative. The grid starts at 44.98° N, 93.26° W with zero height.</p>
+</section>
+</details>
+<details id="oven">
+<summary><b>oven/</b><span>Bakes models into 3D Tiles</span></summary>
+<section>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/tree/main/oven/spatial-oven/">spatial-oven/<span>Place models and divide the world</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/tree/main/oven/asset-oven/">asset-oven/<span>Optimize geometry and materials</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/oven/validate.mjs">validate.mjs<span>Check GLB integrity</span></a>
+<p>The spatial oven sets detail budgets. The asset oven builds each level from the original model. The result is a self-contained 3D Tiles directory in <code>oven/out/world/</code>.</p>
+<p>The grid origin lives in <code>root.extras.origin</code>. Each placement carries a transform, label and coordinates. Finer tiles replace coarser ones as geometric error decreases to zero.</p>
+</section>
+</details>
+<details id="renderer">
+<summary><b>renderer/</b><span>Draws the world or one model</span></summary>
+<section>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/renderer/world.js">world.js<span>Stream tiles and select detail</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/renderer/asset.js">asset.js<span>Draw and inspect a model</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/renderer/lighting.js">lighting.js<span>Light the scene</span></a>
+<p>The renderer owns the scene and GPU resources. It maps east, north, up to east, up, south and selects tiles by screen-space error. It reports bounds, loading state and visible detail levels to the viewer.</p>
+</section>
+</details>
+<details id="viewer">
+<summary><b>viewer/</b><span>Handles flight and inspection</span></summary>
+<section>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/tree/main/viewer/world/">world/<span>Camera, instruments and frame loop</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/tree/main/viewer/asset/">asset/<span>Model inspector and captures</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/viewer/world/serve.mjs">world/serve.mjs<span>Serve or bundle the site</span></a>
+<p>The viewer supplies the camera and asks the renderer to draw each frame. Open <code>/debug</code> for destinations and tile distances. The static site in <code>viewer/out/site/</code> includes the baked world and this page.</p>
+</section>
+</details>
+<details id="deploy">
+<summary><b>deploy/</b><span>Packages and publishes the site</span></summary>
+<section>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/tree/main/deploy/cloudflare/">cloudflare/<span>Hosting configuration and Worker</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/deploy/cloudflare/worker.js">cloudflare/worker.js<span>Serve compressed models</span></a>
+<a href="https://github.com/AndrewHaisting/msp-vibe-check/blob/main/deploy/cli.mjs">cli.mjs<span>Package, preview or publish</span></a>
+<p>Deploy copies the finished site into <code>deploy/out/cloudflare/</code>, compresses models and checks file sizes. Publishing requires <code>--publish</code> with the project CLI.</p>
+</section>
+</details>
+<div class="rules"><a href="#rules" aria-haspopup="dialog" aria-controls="rules">ARCHITECTURE.md<span>Architecture rules</span></a></div>
+</main>
+<dialog id="rules" aria-labelledby="rules-title" closedby="any">
+<form method="dialog">
+<h2 id="rules-title">ARCHITECTURE.md</h2>
+<button>Close</button>
+</form>
+<p>No rules documented here yet.</p>
+</dialog>
+<script>
+const rules = document.getElementById('rules')
+document.querySelector('.rules a').addEventListener('click', event => {
+  event.preventDefault()
+  rules.showModal()
+})
+
+function openLayer() {
+  const layer = document.getElementById(location.hash.slice(1))
+  if (layer === rules) rules.showModal()
+  if (layer instanceof HTMLDetailsElement) {
+    layer.open = true
+    layer.scrollIntoView({ block: 'nearest' })
+  }
+}
+window.addEventListener('hashchange', openLayer)
+openLayer()
+</script>
+</body>
+</html>

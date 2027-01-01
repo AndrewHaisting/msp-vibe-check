@@ -1,0 +1,8 @@
+node_modules/
+out/
+.cache/
+.wrangler/
+.DS_Store
+.worktrees/
+*.glb
+*.glb.gz

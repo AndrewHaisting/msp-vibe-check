@@ -1,0 +1,15 @@
+# Reference credits
+
+- [Guywelch2000, 2 August 2026, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grain_Belt_Beer_sign,_Nicollet_Island,_Minneapolis.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Dennsmi, 1 January 2018, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grain_Belt_Beer_Sign_at_Night_NRHP_1600511.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [the Star Tribune relighting report](https://www.startribune.com/article/467331393)
+- [Carol M. Highsmith, Library of Congress](https://www.loc.gov/pictures/item/2020723473/)
+- [night image](https://tile.loc.gov/storage-services/service/pnp/highsm/59900/59970v.jpg)
+- [TMB's installation account](https://tmbarchitectural.com/news/tmbs-ims-illuminates-iconic-minneapolis-grain-belt-beer-sign-landmark)
+- [Sharon Mollerus, 20 March 2026, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grain_Belt_Beer_sign,_Minneapolis,_20_March_2026.jpg)
+- [August Schwerdfeger, 29 July 2016, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grain_Belt_sign_2016-07-29.jpg)
+- [National Register nomination](https://npgallery.nps.gov/GetAsset/b59fc916-e2f0-44a5-ab2f-c111aae75e8d)
+- [Streets.mn photo essay](https://streets.mn/2024/11/06/framing-the-familiar-exploring-perspectives-on-the-grain-belt-sign/)
+- [an additional perspective](https://media.streets.mn/wp-content/uploads/2024/10/grain_belt_sign-1.jpg)
+- [TMB IMS Mk2 drawing](https://tmb.com/docs/ims/cad/IMS-Mk2-bulb-2D-drawing.pdf)
+- [IMS product sheet](https://tmb.com/docs/ims/pdf/IMS-LTR-web.pdf)

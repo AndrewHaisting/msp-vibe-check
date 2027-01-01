@@ -1,0 +1,37 @@
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:#18212b;color:white;font:14px system-ui,sans-serif;user-select:none}
+canvas {width:100vw;height:100dvh;display:block;touch-action:none;cursor:grab}
+canvas:active {cursor:grabbing}
+header,footer,aside,output {position:absolute;left:20px}
+header,footer,nav,section,.brand {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header {top:20px;right:20px}
+footer {bottom:20px;right:20px;justify-content:space-between}
+nav,.brand,aside,output,#measure {background:#131c24ef;border-radius:9px;padding:4px}
+nav {gap:2px}
+.brand {padding:6px 12px;margin-right:auto;font-weight:650}
+small {font:11px monospace;color:#abb8bc;letter-spacing:1px}
+button {font:inherit;color:inherit;cursor:pointer;border:none;border-radius:6px;padding:8px 12px;background:#131c24ef}
+nav button {background:transparent;padding:6px 10px}
+button:disabled {opacity:.48;cursor:default}
+button:hover:enabled {background:#405262}
+button[aria-pressed=true] {background:#d2f68b;color:#142723}
+button[aria-pressed=true]:hover {color:white}
+#measure {font:12px monospace;padding:10px}
+aside {left:auto;right:20px;top:76px;width:min(340px,90vw);padding:20px;line-height:1.45;max-height:68vh;overflow:auto;z-index:1}
+h2 {font-size:17px;margin:0}
+p:last-child {margin-bottom:0}
+dl {display:grid;grid-template-columns:auto 1fr;gap:8px}
+dt {color:#d2f68b;font:13px monospace}
+dd {margin:0}
+output {padding:10px 14px;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.clean :is(header,footer,aside) {display:none}
+@media(max-width:820px){header,footer{left:8px;right:8px}header{top:8px}footer{bottom:8px}small{display:none}button,nav button{font-size:12px;padding:6px}}
+details {position:relative;color-scheme:dark}
+summary,#stats,#sections {background:#131c24f5;color:white;padding:8px 10px;border-radius:8px}
+summary,#sections label {cursor:pointer}
+#sections {position:absolute;z-index:2;top:42px;right:0;min-width:180px;max-width:min(310px,80vw);max-height:55dvh;overflow:auto}
+#sections label {display:flex;align-items:center;gap:6px;padding:5px;overflow-wrap:anywhere}
+#sections input {accent-color:#d2f68b}
+#stats {font:12px monospace}
+@media(max-width:560px){details{position:static}#sections{right:0;top:100%}.brand{display:none}}

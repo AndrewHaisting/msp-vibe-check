@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asset · Inspection</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<main>
+  <canvas aria-label="Asset inspection viewport"></canvas>
+  <header>
+    <div class="brand">Asset <small>INSPECTOR</small></div>
+    <nav id="variants" aria-label="Model" hidden></nav>
+    <nav id="lights" aria-label="Illumination"><button>Day</button><button>Night</button></nav>
+    <details><summary>Sections</summary><div id="sections"></div></details>
+    <button id="save">Capture</button>
+    <button id="help" aria-label="Show controls">?</button>
+  </header>
+  <output id="status">Preparing viewer…</output>
+  <aside hidden>
+    <h2>Inspect the model</h2>
+    <p>Drag to orbit or look around. Scroll to approach. Double-click any surface to center it, then select 1 m or 10 cm.</p>
+    <dl>
+      <dt>W A S D</dt><dd>Move</dd>
+      <dt>Q / E</dt><dd>Down / up</dd>
+      <dt>Shift</dt><dd>Fly faster</dd>
+      <dt>F</dt><dd>Fit model</dd>
+      <dt>Tab</dt><dd>Next model on canvas</dd>
+      <dt>N</dt><dd>Day / night</dd>
+      <dt>H</dt><dd>Hide controls</dd>
+    </dl>
+    <p>Walk keeps your current height. Double-click the ground first to walk 1.65 m above that point. No collision detection.</p>
+  </aside>
+  <footer>
+    <section>
+      <nav id="mode" aria-label="Navigation"><button>Orbit</button><button>Fly</button><button>Walk</button></nav>
+      <span id="stats"></span>
+    </section>
+    <section>
+      <button id="fit">Fit</button>
+      <nav id="distance" aria-label="Distance"></nav>
+      <span id="measure"></span>
+    </section>
+  </footer>
+</main>
+<script type="module" src="main.js"></script>
+</html>
