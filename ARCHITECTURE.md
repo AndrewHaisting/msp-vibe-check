@@ -20,16 +20,16 @@ flowchart TD
 
 | Layer | Owns | Never does | Today |
 |---|---|---|---|
-| **library** | Editable sources, reviewed masters, geography, placements | Budget for distance | Two landmarks, no geography or placements |
-| **oven / spatial-compiler** | Tiling: placing everything in one world, cutting it into nested tiles, choosing each tile's detail | Simplify geometry itself | [Stadium experiment](experiments/stadium-tiles/README.md) |
+| **library** | Editable sources, reviewed masters, geography, placements | Budget for distance | Two landmarks with provisional placements |
+| **oven / spatial-compiler** | Tiling: placing everything in one world, cutting it into nested tiles, choosing each tile's detail | Simplify geometry itself | [Whole landmarks](oven/spatial-compiler/world.mjs) and optional [stadium subdivision](experiments/stadium-tiles/README.md) |
 | **oven / asset-compiler** | Reducing geometry and texture cost within an allowed error | Know where it is in the city | [C3](oven/asset-compiler/compiler/compile.mjs) |
-| **renderer** | Streaming tiles, picking which detail to show, materials, light, water, weather | Know about landmarks, or how the world was made | Mixed into the viewers |
-| **viewer** | Navigation, controls, interface, inspection tools | Touch tiles, meshes or shaders | [Stadium inspector](viewer/README.md) |
+| **renderer** | Streaming tiles, picking which detail to show, materials, light, water, weather | Know about landmarks, or how the world was made | [World renderer](renderer/world.js) |
+| **viewer** | Navigation, controls, interface, inspection tools | Touch tiles, meshes or shaders | [World viewer and stadium inspector](viewer/README.md) |
 
 ## What passes between them
 
-1. **library to oven.** Masters are self-contained GLBs in meters, each with its own local origin. Placements are separate data, so one tree can stand in many places. Geography supplies the terrain, shorelines and building footprints. The coordinate system and placement format are undecided.
-2. **oven to renderer.** A self-contained, standard 3D Tiles directory. Each tile states its error in meters. Anything else the renderer needs goes in metadata, never in filenames. List the glTF extensions used.
+1. **library to oven.** Masters are self-contained GLBs in meters, each with its own local origin. Each place has one `placement.json` shared by its Three.js and Blender versions. Reusable assets need no placement file. Latitude and longitude are WGS84 degrees. Heading is the compass bearing of the model’s −Z axis, clockwise from north in degrees. Three.js yaw is the negative of that angle. The oven uses the renderer package’s WGS84 east-north-up frame at 44.98° N, 93.26° W and sets both origins to zero height. There is no terrain, elevation or boundary data yet.
+2. **oven to renderer.** A self-contained, standard 3D Tiles directory. Each tile states its error in meters. Anything else the renderer needs goes in metadata, never in filenames. Tile coordinates are east, north, up in meters. The renderer maps them to east, up, south. The grid uses the WGS84 reference point in `root.extras.origin`. Each landmark child carries its label, latitude, longitude and heading in `extras`. The current GLBs use `EXT_mesh_gpu_instancing`, `KHR_mesh_quantization` and `KHR_materials_emissive_strength`.
 3. **viewer to renderer.** Camera, time, weather and quality go in. A picture, loading state and statistics come out.
 
 ## Principles

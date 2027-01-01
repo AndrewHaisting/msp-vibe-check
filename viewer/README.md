@@ -1,3 +1,39 @@
+# World
+
+Run `npm run oven -- world` and then `npm run viewer -- world`. Open the printed URL.
+Jump to a destination or hold its button to face it without moving. Orbit rotates
+around the view center. Starting to fly leaves orbit. A jump resets zoom.
+
+The speedometer shows current flight speed in m/s, including vertical movement.
+Heading is the camera bearing clockwise from grid north. Elevation is signed
+height relative to the zero grid in meters. There is no sea-level reference yet.
+
+| Flight | Desktop | Mobile |
+|---|---|---|
+| Look | Drag or click to capture the mouse, Esc to release | Drag |
+| Zoom | Scroll | Pinch |
+| Level flight · 12 m/s | WASD | Left stick |
+| Sprint · 30 m/s | Double-tap and hold W | Push the stick forward to the rim |
+| Fast · 110 m/s | Hold F or R | Hold Fast while moving |
+| Precision | Hold Z or C for 2 m/s | Move the stick slightly |
+| Rise / descend | Space / Shift or E / Q | Hold ↑ / ↓ |
+
+The table gives speeds near the grid. Above 36 m, level flight and vertical
+movement accelerate with height, up to the 2,450 m North up view. Hold F with
+Space or Shift to climb or descend at 110 m/s near the grid. Higher up, Fast
+uses the greater of 110 m/s and three times the normal vertical speed.
+Keyboard precision stays at 2 m/s for level flight or vertical movement.
+Space and Shift ease into vertical movement and brake quickly on release.
+Alt/Option-click also faces a destination. The grid has 100 m spacing.
+North up looks straight down on the east/north grid. Above 250 m the grid shows
+the WGS84 origin, 500 m axis marks and model origins. Arrows point along each
+model's −Z axis. The dashed distance uses the horizontal positions of those origins.
+The sign frame center and stadium turf both sit at zero. The tower extends below the grid.
+
+The default world uses both whole Three.js models compiled at the 10 m setting.
+Add `--tiles` to both commands for the experimental stadium subdivision. Its 0.2 m
+error is an estimate. The two builds live in `out/world/` and `out/world-tiled/`.
+
 # Stadium inspection
 
 Run `npm run viewer -- --a1 out/stadium-three/master.glb`. Optionally add `--a2 second.glb`. Open the printed local URL. Use Sections to show or hide groups, drag to rotate, scroll to approach, and double-click a surface to select it. Fit frames the whole model. Distance presets from 10 m up target the origin. Closer presets use a selected surface.

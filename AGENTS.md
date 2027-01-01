@@ -9,6 +9,8 @@ Keep usage beside the implementation. Every public command and subcommand
 supports `--help` and `-h` with a working example and exits successfully
 before doing any work. Link related commands from the layer's help.
 
+Document every mobile and desktop difference in the root README under “Mobile vs. desktop” when introducing it.
+
 ## Code comments
 
 Do not write comments in code, in any language, including shaders embedded in

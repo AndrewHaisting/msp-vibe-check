@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import { masters } from '../library/masters.mjs'
@@ -8,6 +8,41 @@ import { runValidate, validate } from './validate.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const [selection, ...args] = process.argv.slice(2)
+if (selection === 'world') {
+  if (args.some(arg => arg === '--help' || arg === '-h')) {
+    console.log(`Compile and place the reviewed Three.js landmarks in out/world/.
+
+  npm run oven -- world
+  npm run viewer -- world
+
+Add --tiles to both commands to try stadium subdivision in out/world-tiled/.`)
+    process.exit(0)
+  }
+  const tiles = args.length === 1 && args[0] === '--tiles'
+  if (args.length && !tiles) {
+    console.error('Usage: npm run oven -- world [--tiles]')
+    process.exit(1)
+  }
+  const dir = tiles ? 'out/world-tiled' : 'out/world'
+  await mkdir(dir, { recursive: true })
+  const places = [
+    { name: 'grain-belt-three', label: 'Grain Belt' },
+    { name: 'stadium-three', label: 'U.S. Bank Stadium', tiled: tiles }
+  ]
+  for (const place of places) {
+    const master = masters.get(place.name)
+    place.folder = 'library/' + master.path.split('/')[0]
+    await restore(place.name, master)
+    if (!place.tiled) {
+      const source = 'out/' + place.name
+      await compileAll(source + '/master.glb', source, [10])
+      await copyFile(source + '/10m.glb', dir + '/' + place.name + '.glb')
+    }
+  }
+  const { world } = await import('./spatial-compiler/world.mjs')
+  await world(places, dir)
+  process.exit(0)
+}
 if (selection === 'validate') {
   await runValidate(args)
   process.exit(0)
@@ -30,6 +65,7 @@ A master name always uses the reviewed snapshot, never your latest rebuild.
 Snapshots write to out/<master>/. Files write to out/trial/, replacing the last
 trial at that distance. Each positive distance selects one quality for the whole
 model and writes <meters>m.glb and <meters>m.glb.json.
+See npm run oven -- world --help to build the two-landmark world.
 See npm run oven -- validate --help to check an existing GLB.`)
   process.exit(0)
 }
@@ -51,9 +87,9 @@ async function restore(name, { hash, path }) {
   console.log('Verified', dir + '/master.glb')
 }
 
-async function compileAll(input, dir) {
+async function compileAll(input, dir, levels) {
   await mkdir(dir, { recursive: true })
-  for (const meters of distances) {
+  for (const meters of levels) {
     const output = dir + '/' + meters + 'm.glb'
     const result = await compile(input, meters, output)
     await validate(output)
@@ -62,11 +98,11 @@ async function compileAll(input, dir) {
   }
 }
 
-if (isFile) await compileAll(selection, 'out/trial')
+if (isFile) await compileAll(selection, 'out/trial', distances)
 else {
   for (const [name, master] of masters) {
     if (selection !== 'all' && selection !== name) continue
     await restore(name, master)
-    await compileAll('out/' + name + '/master.glb', 'out/' + name)
+    await compileAll('out/' + name + '/master.glb', 'out/' + name, distances)
   }
 }

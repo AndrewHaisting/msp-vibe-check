@@ -3,6 +3,17 @@ import { serve } from './server.mjs'
 import { capture } from './capture.mjs'
 
 const file = { type: 'string' }
+const world = {
+  options: { port: { type: 'string' }, tiles: { type: 'boolean' } },
+  usage: 'Usage: npm run viewer -- world [--tiles] [--port number]',
+  help: `Fly between the landmarks in out/world/ on a local port.
+
+  npm run oven -- world
+  npm run viewer -- world [--tiles] [--port number]
+
+Add --tiles to both commands for the subdivided stadium.
+Open the printed URL. Use the landmark buttons to jump between views.`
+}
 const inspecting = {
   options: { a1: file, a2: file, port: { type: 'string' } },
   usage: 'Usage: npm run viewer -- [--a1 file.glb] [--a2 file.glb] [--port number]. See npm run viewer -- --help',
@@ -13,6 +24,7 @@ const inspecting = {
   npm run viewer -- --a1 out/stadium-three/master.glb
 
 Open the printed URL. The port defaults to an available local port.
+See npm run viewer -- world --help to explore the compiled world.
 See npm run viewer -- capture --help for screenshots.`
 }
 const capturing = {
@@ -38,15 +50,19 @@ function parse(args, options) {
 
 const args = process.argv.slice(2)
 const isCapture = args[0] === 'capture'
-const { options, usage, help } = isCapture ? capturing : inspecting
+const isWorld = args[0] === 'world'
+const { options, usage, help } = isWorld ? world : isCapture ? capturing : inspecting
 if (args.some(arg => arg === '--help' || arg === '-h')) {
   console.log(help)
   process.exit(0)
 }
-const values = parse(isCapture ? args.slice(1) : args, options)
-if (!values || !(values.a1 || values.a2) || (isCapture && !values.out)) {
+const values = parse(isWorld || isCapture ? args.slice(1) : args, options)
+if (!values || !(isWorld || values.a1 || values.a2) || (isCapture && !values.out)) {
   console.error(usage)
   process.exit(1)
 }
-if (isCapture) await capture(values)
+if (isWorld) {
+  const { serveWorld } = await import('./world/serve.mjs')
+  await serveWorld(values)
+} else if (isCapture) await capture(values)
 else console.log('Open ' + (await serve(values)).url)

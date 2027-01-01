@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minneapolis · World</title>
+<style>
+body { margin:0; font:14px system-ui; color:#edf6ff; user-select:none; -webkit-user-select:none }
+aside { position:fixed; top:max(10px,env(safe-area-inset-top)); left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right)); width:fit-content; max-width:calc(100% - 20px); box-sizing:border-box; background:#102233ed; border-radius:12px; padding:12px; box-shadow:0 3px 16px #10223325 }
+nav,footer,section { display:flex; gap:6px; align-items:center }
+nav,footer { flex-wrap:wrap; font-size:12px }
+button { border:0; border-radius:6px; color:inherit; background:#314757; padding:9px; font:inherit; cursor:pointer; touch-action:manipulation }
+button[aria-pressed=true],button:active { background:#137268 }
+@media(hover:hover) { button:hover { background:#137268 } }
+footer { justify-content:space-between; color:#cadce8 }
+section { margin:10px 0; padding:10px 0; border-block:1px solid #ffffff26 }
+section div { flex:1; padding-left:8px; border-left:1px solid #ffffff26 }
+section div:first-child { border:0; padding:0 }
+small { display:block; font-size:10px; color:#afc7d8; text-transform:uppercase; letter-spacing:.08em }
+strong { display:block; margin-top:3px; font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap }
+#speed { color:#8be5d0 }
+#needle { display:inline-block; color:#8be5d0 }
+details { font-size:12px; color:#cadce8 }
+summary { cursor:pointer; padding:8px 0 0 }
+p { margin:6px 0 0 }
+#survey { position:fixed; inset:0; pointer-events:none }
+canvas:not([hidden]) { display:block; touch-action:none }
+#crosshair { display:none; position:fixed; top:50%; left:50%; width:18px; height:18px; translate:-50% -50%; pointer-events:none; mix-blend-mode:difference; background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat }
+.locked #crosshair { display:block }
+.fly-pad,.fly-lift { position:fixed; bottom:calc(20px + env(safe-area-inset-bottom)); touch-action:none; -webkit-touch-callout:none }
+.fly-pad { left:calc(22px + env(safe-area-inset-left)); width:112px; height:112px; border-radius:50%; border:2px solid #fff9; background:#10223360 }
+.fly-thumb { position:absolute; inset:30px; border-radius:50%; background:#fffe; box-shadow:0 2px 8px #0005; pointer-events:none }
+.fly-pad.fast .fly-thumb,.fly-lift button.on { background:#8be5d0; color:#102233 }
+.fly-lift:not([hidden]) { right:calc(20px + env(safe-area-inset-right)); display:grid; grid-template-columns:54px 54px; gap:8px }
+.fly-lift button { height:54px; border-radius:50%; touch-action:none; background:#102233bc; border:1px solid #fff9; font-size:23px }
+.fly-lift [data-fast] { grid-row:1 / 3; align-self:center; font-size:14px }
+.touch .desktop,body:not(.touch) .mobile { display:none }
+@media(max-width:520px),(max-height:500px) {
+  aside { padding:8px }
+  nav { gap:4px; font-size:clamp(10px,3vw,12px) }
+  button { padding:9px 6px }
+  strong { font-size:15px }
+  section { margin:5px 0; padding:5px 0 }
+  small { font-size:9px }
+}
+@media(max-height:500px) {
+  aside { max-height:46%; overflow:auto }
+  .fly-pad,.fly-lift { bottom:max(10px,env(safe-area-inset-bottom)) }
+}
+</style>
+<canvas></canvas>
+<canvas id="survey"></canvas>
+<div id="crosshair"></div>
+<aside>
+<nav><button>Overview</button><button>North up</button></nav>
+<section aria-label="Flight instruments">
+<div><small>Speed</small><strong id="speed"></strong></div>
+<div><small>Heading <span id="needle">↑</span></small><strong id="heading"></strong></div>
+<div><small>Elevation · grid</small><strong id="elevation"></strong></div>
+</section>
+<footer><button id="orbit" aria-pressed="false">Orbit</button><label><input type="checkbox" checked> 100 m grid</label><output>Loading…</output></footer>
+<details><summary>Controls</summary>
+<p class="desktop" id="hint"></p>
+<p class="desktop">WASD fly · Space up · Shift down · F fast · Z slow</p>
+<p class="desktop">Double-tap W to sprint · Alt/Option-click to face a landmark</p>
+<p class="mobile">Drag to look · Pinch to zoom · Hold a destination to face it</p>
+<p class="mobile">Stick to fly · Push to the rim to sprint · Arrows up/down</p>
+</details>
+</aside>
+<div class="fly-pad" hidden><div class="fly-thumb"></div></div>
+<div class="fly-lift" hidden>
+<button data-fast>Fast</button>
+<button data-rise="1" aria-label="Ascend">↑</button>
+<button data-rise="-1" aria-label="Descend">↓</button>
+</div>
+<script type="module" src="main.js"></script>
