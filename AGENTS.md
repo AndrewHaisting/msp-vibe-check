@@ -2,6 +2,13 @@
 
 Don't write automated tests. Run it and look.
 
+## Commands
+
+Give each layer with runnable tools an npm script named for the layer.
+Keep usage beside the implementation. Every public command and subcommand
+supports `--help` and `-h` with a working example and exits successfully
+before doing any work. Link related commands from the layer's help.
+
 ## Code comments
 
 Do not write comments in code, in any language, including shaders embedded in
