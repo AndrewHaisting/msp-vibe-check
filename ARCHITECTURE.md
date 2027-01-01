@@ -32,6 +32,19 @@ flowchart TD
 2. **oven to renderer.** A self-contained, standard 3D Tiles directory. Each tile states its error in meters. Anything else the renderer needs goes in metadata, never in filenames. Tile coordinates are east, north, up in meters. The renderer maps them to east, up, south. The grid uses the WGS84 reference point in `root.extras.origin`. Each landmark child carries its label, latitude, longitude and heading in `extras`. The current GLBs use `EXT_mesh_gpu_instancing`, `KHR_mesh_quantization` and `KHR_materials_emissive_strength`.
 3. **viewer to renderer.** Camera, time, weather and quality go in. A picture, loading state and statistics come out.
 
+## Viewer
+
+The [world viewer](viewer/world/main.js) owns one camera and frame loop for
+both routes. Flight and instruments work on their own. Only `/debug` loads
+[debug tools](viewer/world/debug.js). They add orbit, destinations and survey
+labels to the same camera. The renderer reports landmark positions, bounds and
+visible detail levels. The viewer chooses camera framing and formats the HUD.
+
+The [local inspector](viewer/main.js) opens individual GLBs directly. Its
+[capture command](viewer/capture.mjs) drives that same inspector for repeatable
+shots. It shares [environment lighting](renderer/room.js) with the world.
+Keep controls and rendering specific to each tool until they need the same behavior.
+
 ## Whole-landmark detail
 
 The oven reads increasing `lodDistances` from [world.json](oven/world.json).

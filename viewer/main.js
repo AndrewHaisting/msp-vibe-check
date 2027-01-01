@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { roomLighting } from '../renderer/room.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
@@ -41,11 +41,7 @@ function setup() {
     $('#stats').textContent = calls + ' draws · ' + triangles.toLocaleString('en-US') + ' tris · ' + instances.toLocaleString('en-US') + ' GPU instances'
   }
   renderer.toneMapping = T.ACESFilmicToneMapping
-  const pmrem = new T.PMREMGenerator(renderer)
-  const room = new RoomEnvironment()
-  scene.environment = pmrem.fromScene(room).texture
-  room.dispose()
-  pmrem.dispose()
+  scene.environment = roomLighting(renderer)
   composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
   bloom = new UnrealBloomPass(new T.Vector2(1, 1), .38, .25, .84)

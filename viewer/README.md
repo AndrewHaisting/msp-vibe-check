@@ -4,7 +4,7 @@ Run `npm run oven -- world` and then `npm run viewer -- world`. Open the printed
 The default HUD shows speed, heading and elevation. Touch the scene to reveal
 the flight controls. They fade after you lift your fingers.
 
-Append `?debug` to the URL for destinations, orbit, grid, controls and diagnostics.
+Open `/debug` for destinations, orbit, grid, controls and LOD diagnostics.
 Jump to a destination or hold its button to face it without moving. Orbit rotates
 around the view center. Starting to fly leaves orbit. A jump resets zoom.
 

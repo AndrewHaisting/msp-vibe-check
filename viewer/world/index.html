@@ -46,31 +46,18 @@ canvas:active { cursor:grabbing }
   aside { max-height:46%; overflow:auto }
   .fly-pad,.fly-lift { bottom:max(10px,env(safe-area-inset-bottom)) }
 }
-body:not(.debug) :is(nav,footer,details,#lod,#survey,#crosshair) { display:none }
 body:not(.debug) aside { pointer-events:none; width:min(340px,calc(100% - 20px)) }
 body:not(.debug) section { margin:0; padding:0; border:0 }
 body:not(.debug) :is(.fly-pad,.fly-lift) { opacity:0; transition:opacity .2s .8s }
 body:not(.debug).flying :is(.fly-pad,.fly-lift) { opacity:1; transition:none }
 </style>
 <canvas></canvas>
-<canvas id="survey"></canvas>
-<div id="crosshair"></div>
 <aside>
-<nav><button>Overview</button><button>North up</button></nav>
 <section aria-label="Flight instruments">
 <div><small>Speed</small><strong id="speed"></strong></div>
 <div><small>Heading <span id="needle">↑</span></small><strong id="heading"></strong></div>
 <div><small>Elevation</small><strong id="elevation"></strong></div>
 </section>
-<footer><button id="orbit" aria-pressed="false">Orbit</button><label><input type="checkbox" checked> 100 m grid</label><output>Loading…</output></footer>
-<p id="lod" hidden></p>
-<details><summary>Controls</summary>
-<p class="desktop" id="hint"></p>
-<p class="desktop">WASD fly · Space up · Shift down · F fast · Z slow</p>
-<p class="desktop">Double-tap W to sprint · Alt/Option-click to face a landmark</p>
-<p class="mobile">Drag to look · Pinch to zoom · Hold a destination to face it</p>
-<p class="mobile">Stick to fly · Push to the rim to sprint · Arrows up/down</p>
-</details>
 </aside>
 <div class="fly-pad" hidden><div class="fly-thumb"></div></div>
 <div class="fly-lift" hidden>
@@ -78,4 +65,4 @@ body:not(.debug).flying :is(.fly-pad,.fly-lift) { opacity:1; transition:none }
 <button data-rise="1" aria-label="Ascend">↑</button>
 <button data-rise="-1" aria-label="Descend">↓</button>
 </div>
-<script type="module" src="main.js"></script>
+<script type="module" src="/main.js"></script>

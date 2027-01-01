@@ -17,7 +17,7 @@ function liftSpeed(height, fast) {
   return fast ? Math.max(FAST, 3 * speed) : speed
 }
 
-export function createFlight(camera, canvas, { onLock }) {
+export function createFlight(camera, canvas) {
   const keys = new Set()
   const contacts = new Map()
   const touch = touchControls(canvas)
@@ -76,7 +76,6 @@ export function createFlight(camera, canvas, { onLock }) {
   window.addEventListener('blur', stop)
   document.addEventListener('pointerlockchange', () => {
     if (!locked()) stop()
-    onLock(locked())
   })
   window.addEventListener('keydown', event => {
     if (event.code === 'Escape') {
