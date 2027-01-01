@@ -10,13 +10,14 @@ if (process.argv.slice(2).some(arg => arg === '--help' || arg === '-h')) {
   Masters: ${[...masters.keys()].join(', ')}
 
   npm run library -- build stadium-three
-  npm run validate -- library/us-bank-stadium/three/output/master.glb
+  npm run oven -- library/us-bank-stadium/three/output/master.glb 200
 
 Grain Belt writes dist/master.glb and the stadium writes output/master.glb
 under the source's parent directory. Rebuilding replaces generated files.
 Blender builds use Blender 5.3.1. The stadium expects blender on PATH.
 Grain Belt expects /Applications/Blender.app and uv.
-See npm run oven -- --help to use the reviewed snapshots.`)
+The oven uses reviewed snapshots unless you pass it the rebuilt file, as above.
+See npm run oven -- --help.`)
   process.exit(0)
 }
 if (command !== 'build' || !masters.has(name) || extra.length) {

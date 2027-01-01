@@ -16,15 +16,20 @@ export async function validate(file) {
   return bytes
 }
 
-if (import.meta.main) {
-  if (process.argv.slice(2).some(arg => arg === '--help' || arg === '-h')) {
+export async function runValidate(args) {
+  if (args.some(arg => arg === '--help' || arg === '-h')) {
     console.log(`Check self-contained GLBs. Errors fail the command. Warnings are reported.
 
-  npm run validate -- <file.glb> [more.glb ...]
+  npm run oven -- validate <file.glb> [more.glb ...]
   npm run oven -- stadium-three 200
-  npm run validate -- out/stadium-three/200m.glb`)
-    process.exit(0)
+  npm run oven -- validate out/stadium-three/200m.glb`)
+    return
   }
-  assert.ok(process.argv.length > 2, 'Pass at least one GLB path')
-  for (const file of process.argv.slice(2)) await validate(file)
+  if (!args.length) {
+    console.error('Usage: npm run oven -- validate <file.glb> [more.glb ...]. See npm run oven -- validate --help')
+    process.exit(1)
+  }
+  for (const file of args) await validate(file)
 }
+
+if (import.meta.main) await runValidate(process.argv.slice(2))
