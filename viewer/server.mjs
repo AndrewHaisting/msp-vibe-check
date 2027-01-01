@@ -1,18 +1,9 @@
 import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
 import { stat, readFile } from 'node:fs/promises'
-import { pathToFileURL } from 'node:url'
-import { parseArgs } from 'node:util'
 import { pipeline } from 'node:stream/promises'
 import { build } from 'esbuild'
 import { fileURLToPath } from 'node:url'
-
-export function flags(options = {}) {
-  const file = { type: 'string' }
-  const { values } = parseArgs({ options: { a1: file, a2: file, ...options } })
-  if (!values.a1 && !values.a2) throw Error('Specify --a1 path.glb and/or --a2 path.glb')
-  return values
-}
 
 export async function serve({ a1, a2, port = 0, share }) {
   const host = share?.host ?? '127.0.0.1'
@@ -71,20 +62,4 @@ export async function serve({ a1, a2, port = 0, share }) {
       server.closeAllConnections()
     },
   }
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.slice(2).some(arg => arg === '--help' || arg === '-h')) {
-    console.log(`Inspect one or two GLBs in a local browser. Supply at least one slot.
-
-  npm run viewer -- [--a1 file.glb] [--a2 file.glb] [--port number]
-  npm run oven -- stadium-three
-  npm run viewer -- --a1 out/stadium-three/master.glb
-
-Open the printed URL. The port defaults to an available local port.
-See npm run capture -- --help for screenshots.`)
-    process.exit(0)
-  }
-  const { url } = await serve(flags({ port: { type: 'string' } }))
-  console.log('Open ' + url)
 }

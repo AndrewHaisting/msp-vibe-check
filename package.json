@@ -5,8 +5,7 @@
   "scripts": {
     "library": "node library/cli.mjs",
     "validate": "node oven/validate.mjs",
-    "viewer": "node viewer/server.mjs",
-    "capture": "node viewer/capture.mjs",
+    "viewer": "node viewer/cli.mjs",
     "oven": "node oven/cli.mjs"
   },
   "dependencies": {
