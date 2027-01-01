@@ -2,7 +2,7 @@
 
 Agents should spend their time creating an extraordinarily detailed Minneapolis. A shared build pipeline should make that city affordable to explore.
 
-This experiment tests the [master library and asset compiler](../../ARCHITECTURE.md).
+This experiment tests the [master library and asset compiler](../../ARCHITECTURE.html).
 
 Choose a starting workflow for the next landmark. One attempt per tool gives us a lead. We may keep both workflows for different tasks. A0 is the unchanged historical reference at 3a76700. Only A1 (JavaScript and Three.js) and A2 (Blender and Python) receive assignments. No journal.
 

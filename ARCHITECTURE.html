@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · msp-vibe-check</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#cdd9d7,#394743); --ink: light-dark(#096859,#79daca) }
+body { margin: auto; max-width: 48rem; padding: 3rem 5% 5rem; font: 16px/1.55 system-ui }
+h1 { font-size: clamp(2rem,6vw,3rem); letter-spacing: -.05em; margin: .2em 0 }
+h2 { margin: 2rem 0 .6rem; font-size: 1.25rem }
+small, a, b { color: var(--ink) }
+small { font-weight: 700; letter-spacing: .12em; text-transform: uppercase }
+details { border-top: 1px solid var(--line) }
+summary { cursor: pointer; padding: .9rem 0; font-weight: 600 }
+summary::marker { color: var(--ink) }
+b { display: inline-block; min-width: 8rem; font: bold 1rem monospace }
+pre { border-left: 2px solid var(--ink); padding-left: 1rem; overflow: auto; font-size: .9rem }
+code { overflow-wrap: anywhere }
+@media (max-width: 34rem) { summary span { display: block; margin-left: 1.1rem } }
+</style>
+</head>
+<body>
+<small>msp-vibe-check / Design</small>
+<h1>Architecture</h1>
+<p>Five proposed layers take a model from the artist’s workspace to the browser.
+The migration is pending. See <a href="#today">how the branch works today</a> for current commands and formats.</p>
+<h2>Layer boundaries</h2>
+<details>
+<summary><b>library/</b> <span>What exists and where</span></summary>
+<p>Each authored variant has a stable ID and exports a full-fidelity GLB with the same name. Placements refer to IDs so a model can appear in many places or none. The library owns source verification and export.</p>
+<pre>assets/
+  grain-belt-blender/
+  grain-belt-three/
+  us-bank-stadium-blender/
+  us-bank-stadium-three/
+placements.json
+out/originals/
+cli.mjs
+README.md</pre>
+</details>
+<details>
+<summary><b>oven/</b> <span>How to prepare the world for rendering</span></summary>
+<p>The spatial oven reads placements and originals, partitions the world and sets detail budgets. The asset oven optimizes geometry and materials within those budgets, independent of geography. Bake each level from the original. Use default distances unless the CLI overrides them.</p>
+<pre>asset-oven/
+spatial-oven/
+out/world/
+cli.mjs
+README.md</pre>
+<p>The result is a self-contained 3D Tiles directory. Put rendering information in tile metadata so filenames can change freely.</p>
+</details>
+<details>
+<summary><b>renderer/</b> <span>How to draw the scene</span></summary>
+<p>The renderer owns the scene, lighting and GPU resources. It streams a baked world and selects detail for the current camera, or draws an individual GLB. It reports bounds, loading state and statistics to the viewer.</p>
+<pre>world.js
+asset.js
+lighting.js
+README.md</pre>
+</details>
+<details>
+<summary><b>viewer/</b> <span>How people explore</span></summary>
+<p>The viewer owns the camera, controls, frame loop and interface. Both the world and the asset inspector ask the renderer to draw. The viewer packages the world and application into a host-independent static site.</p>
+<pre>world/
+asset/
+out/site/
+cli.mjs
+README.md</pre>
+</details>
+<details>
+<summary><b>deploy/</b> <span>How the site reaches visitors</span></summary>
+<p>Deploy consumes the finished site. It handles compression, routing, caching headers, platform limits and publishing. Cloudflare configuration and the Worker live together.</p>
+<pre>cloudflare/
+cli.mjs
+README.md</pre>
+</details>
+<p>Each producer owns its disposable <code>out/</code>. Consumers read published inputs without modifying them. A layer may keep a private <code>.cache/</code>. Neither directory belongs in Git.</p>
+<h2>Project CLI · proposed</h2>
+<p>The root executable dispatches commands and coordinates builds across layers. Each runnable layer owns its arguments, examples and guidance. The renderer exposes a JavaScript API.</p>
+<pre>./msp-vibe-check --help
+./msp-vibe-check library build
+./msp-vibe-check oven world --distances 10 200 1000
+./msp-vibe-check viewer world
+./msp-vibe-check viewer build
+./msp-vibe-check deploy cloudflare</pre>
+<p>Keep instructions beside the behavior they describe. Every command supports <code>--help</code> and <code>-h</code> without doing work. Use non-interactive commands, predictable exit codes, actionable errors and structured output where useful. Keep publishing explicit.</p>
+<h2 id="today">How the branch works today</h2>
+<p>Run <code>npm ci</code> and <code>npm run</code> to discover commands. See the <a href="README.md">README</a> for setup. The current build writes to a shared root <code>out/</code> and the viewer export runs the oven and packages for Cloudflare.</p>
+<details>
+<summary>Source models and coordinates</summary>
+<p>Reviewed masters are self-contained GLBs in meters with local origins. Both variants of a landmark share a provisional <code>placement.json</code>. Heading is the compass bearing of model −Z clockwise from north. Three.js yaw is its negative.</p>
+<p>The <a href="oven/spatial-compiler/world.mjs">spatial compiler</a> uses WGS84 degrees with an east-north-up frame at 44.98° N, 93.26° W. Heights are zero. The renderer maps east, north, up to east, up, south.</p>
+</details>
+<details>
+<summary>Tile metadata and detail selection</summary>
+<p>The reference point lives in <code>root.extras.origin</code>. Each landmark child carries its label, latitude, longitude and heading in <code>extras</code>. GLBs use <code>EXT_mesh_gpu_instancing</code>, <code>KHR_mesh_quantization</code> and <code>KHR_materials_emissive_strength</code>.</p>
+<p>The oven reads increasing distances from <a href="oven/world.json">world.json</a>. Whole landmarks form replacement chains with the transform on the outer tile. C3 estimates geometric error using target pixel size in meters. The finest tile uses zero. The <a href="renderer/world.js">renderer</a> selects detail by screen-space error. Stadium <a href="experiments/stadium-tiles/README.md">subdivision</a> is optional.</p>
+</details>
+<details>
+<summary>World and inspector</summary>
+<p>The <a href="viewer/world/main.js">world viewer</a> shares one camera and frame loop across both routes. Only <code>/debug</code> loads orbit, destinations and survey labels. The <a href="viewer/main.js">local inspector</a> still renders GLBs directly and shares <a href="renderer/room.js">lighting</a> with the world. The <a href="viewer/capture.mjs">capture command</a> drives the inspector for repeatable shots.</p>
+</details>
+</body>
+</html>

@@ -24,7 +24,7 @@ docstrings that describe a script's purpose or usage.
 
 ## Landmark workflows
 
-Read ARCHITECTURE.md for the layers and package.json for commands.
+Read ARCHITECTURE.html for the layers and package.json for commands.
 Edit the source in library/<place>/<tool>. When promoting a master, update its
 source, master.glb.gz (`gzip -n -c`) and library/SHA256SUMS together. Treat out/
 as disposable. Copy the C3 compiler before modifying it.
