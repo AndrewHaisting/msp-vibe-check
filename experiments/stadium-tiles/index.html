@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Oven · Stadium inspection</title>
+<style>
+body { margin:0; background:#cedbe0; font:14px system-ui }
+aside { position:absolute; top:16px; left:16px; background:#12222cee; color:white; padding:16px; border-radius:10px }
+nav { display:flex; gap:8px; margin:10px 0 }
+button,a { color:white; background:#364956; padding:6px 10px; border:0; border-radius:4px; text-decoration:none; font:inherit; cursor:pointer }
+.active,button:hover,a:hover { background:#126960 }
+output { display:block; font:13px/1.6 monospace; white-space:pre; margin-top:10px }
+</style>
+<aside>
+<strong>U.S. Bank Stadium</strong> · Oven inspection
+<nav><a href="?mode=tiles">Spatial</a><a href="?mode=200">C3 200 m</a><a href="?mode=10">C3 10 m</a></nav>
+<nav><button>Overview</button><button>West</button><button>East</button><button>Doors</button></nav>
+<label><input type="checkbox"> Bounds · gold fine / blue coarse / pink spanning</label>
+<output>Loading…</output>
+</aside>
+<script type="module" src="main.js"></script>
